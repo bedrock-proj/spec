@@ -1,4 +1,0 @@
-encodings:
-  plain:
-    pattern: '0000100'
-    syntax: ERET

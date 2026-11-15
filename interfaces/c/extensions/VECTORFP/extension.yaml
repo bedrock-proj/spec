@@ -1,5 +1,0 @@
-requires:
-- FP
-- VECTOR
-requires-isa:
-- VECTORFP

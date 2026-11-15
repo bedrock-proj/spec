@@ -1,4 +1,0 @@
-display:
-  canonical: processor state
-definition: >-
-  the complete architectural state set of a logical processor.

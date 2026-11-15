@@ -1,7 +1,0 @@
-display:
-  canonical: processor-state image
-  plural: processor-state images
-article: a
-definition: >-
-  an aggregate representation of multiple architectural-state components, such
-  as a reset-state table.

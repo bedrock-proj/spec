@@ -1,6 +1,0 @@
-name: Signed Divide Overflow
-summary: A signed integer division result cannot be represented in the selected destination width.
-code: 0x05
-family: INTEGER_DIVIDE
-frame: basic
-

@@ -1,8 +1,0 @@
-encodings:
-  pn_p:
-    pattern: 1111101001110000000010pppp
-    syntax: PNOT Pn(p)
-    fields:
-      p:
-        role: dst
-        type: VECTOR.field_types.Pn

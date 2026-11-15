@@ -1,7 +1,0 @@
-generator: generator.py
-inputs:
-- isa
-depends-on:
-- systemverilog-package
-outputs:
-  decoder: rtl/bedrock_decode_ea.sv

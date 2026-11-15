@@ -1,7 +1,0 @@
-value: 23
-family: section_relative
-result:
-  kind: integer
-  width_bits: 64
-  signed: false
-calculation: symbol + addend - section_base

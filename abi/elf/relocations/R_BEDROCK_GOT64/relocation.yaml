@@ -1,7 +1,0 @@
-value: 24
-family: got
-result:
-  kind: integer
-  width_bits: 64
-  signed: false
-calculation: got(symbol) + addend

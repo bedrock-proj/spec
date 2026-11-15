@@ -1,6 +1,0 @@
-summary: Canonical instruction-form catalog for the LLVM Bedrock MC layer.
-generator: generator.py
-inputs:
-- isa
-outputs:
-  catalog: BedrockGenISACatalog.td

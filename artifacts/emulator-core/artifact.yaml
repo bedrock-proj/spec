@@ -1,8 +1,0 @@
-generator: generator.py
-depends-on:
-- sail-model
-outputs:
-  implementation: emulator/core/bedrock_core.c
-  model-header: emulator/core/bedrock_core.h
-  abi-header: emulator/core/bedrock_core_abi.h
-  generation-stamp: emulator/core/.generation-stamp

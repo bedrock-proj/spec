@@ -1,8 +1,0 @@
-owner: base
-description: >-
-  Unprivileged PAUSE-like convergent hint; retires normally and permits a finite implementation-selected delay, including zero, before subsequent execution.
-signature:
-  result: void
-  parameters: []
-lowering:
-  operation: isa:base.instructions.RELAX

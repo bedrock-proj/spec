@@ -1,2 +1,0 @@
-instruction_order: acqrel
-thread_fence: [isa:base.instructions.AFENCE]

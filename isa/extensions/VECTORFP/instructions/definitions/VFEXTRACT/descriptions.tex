@@ -1,7 +1,0 @@
-VFEXTRACT interprets the scalar index as unsigned and selects that lane from
-Vn. The H, S, and D forms copy the selected floating-point value to Fn and
-leave FFLAGS unchanged.
-
-An index at or above the selected vector element count raises
-VECTOR\_LANE\_INDEX\_OUT\_OF\_RANGE. The faulting instruction
-commits no scalar result.

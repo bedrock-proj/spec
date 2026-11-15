@@ -1,8 +1,0 @@
-owner: base
-description: >-
-  Compiler and hardware read-ordering barrier.
-signature:
-  result: void
-  parameters: []
-lowering:
-  operation: isa:base.instructions.RFENCE

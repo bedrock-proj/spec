@@ -1,9 +1,0 @@
-name: Set Flags Image
-summary: Replaces integer FLAGS from an immediate bitmap.
-route: system_registers
-privileged: false
-operands:
-  mask:
-    role: source
-    access: read
-    value_type: integer

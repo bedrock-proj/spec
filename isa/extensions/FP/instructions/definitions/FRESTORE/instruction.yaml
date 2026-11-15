@@ -1,6 +1,0 @@
-name: Restore Floating-Point State
-summary: Restores the floating-point user-state record.
-route: data_movement
-privileged: false
-operands:
-  memory: {role: address, access: address, value_type: integer}

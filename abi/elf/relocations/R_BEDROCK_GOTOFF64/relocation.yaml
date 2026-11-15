@@ -1,7 +1,0 @@
-value: 28
-family: got
-result:
-  kind: integer
-  width_bits: 64
-  signed: true
-calculation: symbol + addend - got_base

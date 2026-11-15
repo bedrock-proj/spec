@@ -1,8 +1,0 @@
-value: 20
-family: call
-result:
-  kind: integer
-  width_bits: 16
-  signed: true
-calculation: symbol + addend - next_pc
-field: isa:base.payload_types.DISP16S

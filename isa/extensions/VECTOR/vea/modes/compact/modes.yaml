@@ -1,8 +1,0 @@
-name: VECTOR VEA compact
-modes:
-  - register
-  - stack_pointer_displaced
-  - program_counter_displaced
-  - absolute
-  - ext1
-  - ext2

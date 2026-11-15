@@ -1,8 +1,0 @@
-summary: Canonical Bedrock C ABI catalog for LLVM and Clang.
-generator: generator.py
-inputs:
-- isa
-- abi.c
-outputs:
-  calling-convention: BedrockGenCallingConv.td
-  catalog: BedrockGenCABI.inc

@@ -1,4 +1,0 @@
-instruction_order: relaxed
-load: [access]
-store: [access]
-thread_fence: []

@@ -1,6 +1,0 @@
-name: Unavailable Instruction Extension
-summary: The decoded instruction requires an architectural extension that is not available.
-code: 0x13
-family: INSTRUCTION_VALIDATION
-frame: basic
-

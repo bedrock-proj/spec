@@ -1,4 +1,0 @@
-title: Integer Intrinsics
-exposure: Bedrock-specific integer operations
-includes:
-- stdint.h

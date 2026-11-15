@@ -1,6 +1,0 @@
-name: Reserved Control Bits
-summary: Reserved state bits are nonzero or are changed in a prohibited manner.
-code: 0x41
-family: CONTROL_STATE
-frame: basic
-

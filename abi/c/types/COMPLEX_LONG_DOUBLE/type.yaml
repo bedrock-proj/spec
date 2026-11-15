@@ -1,5 +1,0 @@
-spelling: "long double _Complex"
-call_kind: complex_long_double
-size_bits: 128
-alignment_bytes: 8
-representation: complex_binary64

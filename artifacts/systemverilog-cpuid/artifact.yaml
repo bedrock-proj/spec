@@ -1,8 +1,0 @@
-generator: generator.py
-inputs:
-- isa
-depends-on:
-- systemverilog-package
-outputs:
-  package: rtl/bedrock_cpuid_pkg.sv
-  rom: rtl/bedrock_cpuid_rom.sv

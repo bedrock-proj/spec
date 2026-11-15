@@ -1,7 +1,0 @@
-value: 4
-family: absolute
-result:
-  kind: integer
-  width_bits: 64
-  signed: false
-calculation: symbol + addend

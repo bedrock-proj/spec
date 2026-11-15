@@ -1,5 +1,0 @@
-value: 37
-family: dynamic
-result:
-  kind: bytes
-calculation: copy(symbol, symbol_size)

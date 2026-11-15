@@ -1,8 +1,0 @@
-generator: generator.py
-inputs:
-- isa
-depends-on:
-- systemverilog-package
-outputs:
-  package: rtl/bedrock_register_pkg.sv
-  contracts: rtl/bedrock_register_contracts.sv

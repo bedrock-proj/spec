@@ -1,4 +1,0 @@
-encodings:
-  plain:
-    pattern: '10111000000000'
-    syntax: HALT

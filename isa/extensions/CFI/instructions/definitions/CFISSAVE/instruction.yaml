@@ -1,6 +1,0 @@
-name: Save Control-Flow Integrity Supervisor State
-summary: Saves the complete CFI supervisor-state record.
-route: data_movement
-privileged: true
-operands:
-  memory: {role: address, access: address, value_type: integer}

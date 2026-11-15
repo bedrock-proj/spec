@@ -1,9 +1,0 @@
-name: Predicate Set All
-summary: Set every significant position for the selected size.
-route: vector
-privileged: false
-operands:
-  dst:
-    role: destination
-    access: write
-    value_type: predicate

@@ -1,8 +1,0 @@
-encodings:
-  vn_v:
-    pattern: 111110100110100000000vvvvv
-    syntax: VCLR Vn(v)
-    fields:
-      v:
-        role: dst
-        type: VECTOR.field_types.Vn

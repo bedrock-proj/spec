@@ -1,9 +1,0 @@
-name: CPU Identification
-summary: Queries architectural discovery information through a selected Rn register.
-route: system_registers
-privileged: false
-operands:
-  reg:
-    role: destination
-    access: read_write
-    value_type: integer

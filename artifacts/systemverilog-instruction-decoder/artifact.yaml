@@ -1,8 +1,0 @@
-generator: generator.py
-inputs:
-- isa
-depends-on:
-- systemverilog-package
-outputs:
-  d0-decoder: rtl/bedrock_decode_d0.sv
-  d1-decoder: rtl/bedrock_decode_d1.sv

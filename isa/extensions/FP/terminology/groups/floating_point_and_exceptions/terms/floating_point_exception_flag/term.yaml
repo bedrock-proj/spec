@@ -1,6 +1,0 @@
-display:
-  canonical: floating-point exception flag
-  plural: floating-point exception flags
-article: a
-definition: >-
-  the accrued FFLAGS bit corresponding to a floating-point exception condition.

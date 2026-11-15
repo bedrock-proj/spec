@@ -1,5 +1,0 @@
-name: Protected Return
-summary: Authenticates and consumes a near continuation.
-route: control_flow
-privileged: false
-operands: {}

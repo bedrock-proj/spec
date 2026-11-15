@@ -1,5 +1,0 @@
-spelling: "scalable vector"
-call_kind: vector
-size_bits: "MAX_VLEN"
-alignment_bytes: 16
-representation: scalable_vector

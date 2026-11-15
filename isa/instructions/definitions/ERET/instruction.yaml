@@ -1,5 +1,0 @@
-name: Event Return
-summary: Return through a staged user context or from an architectural event.
-route: core_control
-privileged: true
-operands: {}

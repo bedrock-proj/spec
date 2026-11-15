@@ -1,9 +1,0 @@
-name: Read Floating-Point Status
-summary: Read the FPU status/control register into an Rn register.
-route: system_registers
-privileged: false
-operands:
-  dst:
-    role: destination
-    access: write
-    value_type: integer

@@ -1,9 +1,0 @@
-generator: generator.py
-inputs:
-- isa
-depends-on:
-- systemverilog-package
-outputs:
-  package: rtl/bedrock_event_pkg.sv
-  codec: rtl/bedrock_event_codec.sv
-  frame: rtl/bedrock_event_frame.sv

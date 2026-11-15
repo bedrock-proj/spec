@@ -1,9 +1,0 @@
-name: Synchronize Caches
-summary: Synchronize one cache-maintenance block for local instruction fetch.
-route: cache
-privileged: true
-operands:
-  target:
-    role: address
-    access: address
-    value_type: integer

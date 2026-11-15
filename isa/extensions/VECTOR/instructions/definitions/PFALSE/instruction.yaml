@@ -1,9 +1,0 @@
-name: Predicate Clear
-summary: Clear the complete predicate image.
-route: vector
-privileged: false
-operands:
-  dst:
-    role: destination
-    access: write
-    value_type: predicate

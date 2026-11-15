@@ -1,6 +1,0 @@
-name: Divide by Zero
-summary: An integer division operation has a zero divisor.
-code: 0x04
-family: INTEGER_DIVIDE
-frame: basic
-

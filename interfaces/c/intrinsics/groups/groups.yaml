@@ -1,9 +1,0 @@
-groups:
-- cache
-- core
-- fpu
-- integer
-- memory
-- mmu
-- sysreg
-- vector

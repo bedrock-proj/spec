@@ -1,5 +1,0 @@
-spelling: "__int128"
-call_kind: i128
-size_bits: 128
-alignment_bytes: 16
-representation: twos_complement

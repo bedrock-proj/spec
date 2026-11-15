@@ -1,5 +1,0 @@
-name: Reset
-summary: Perform warm reset; preserve BOOTPC and BOOTCFG.
-route: core_control
-privileged: true
-operands: {}

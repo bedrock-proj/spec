@@ -1,9 +1,0 @@
-name: Vector Lane Count
-summary: Write the number of lanes of the selected element width.
-route: vector
-privileged: false
-operands:
-  dst:
-    role: destination
-    access: write
-    value_type: integer

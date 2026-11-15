@@ -1,9 +1,0 @@
-name: Flush Data Cache
-summary: Write back and invalidate one cache-maintenance block.
-route: cache
-privileged: true
-operands:
-  target:
-    role: address
-    access: address
-    value_type: integer

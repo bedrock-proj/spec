@@ -1,8 +1,0 @@
-summary: Canonical Bedrock ELF ABI catalog for LLVM and LLD.
-generator: generator.py
-inputs:
-- isa
-- abi.elf
-outputs:
-  relocations: ELFRelocs/Bedrock.def
-  catalog: BedrockGenELFABI.inc

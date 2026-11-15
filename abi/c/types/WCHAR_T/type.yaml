@@ -1,5 +1,0 @@
-spelling: "wchar_t"
-call_kind: i32
-size_bits: 32
-alignment_bytes: 4
-representation: twos_complement

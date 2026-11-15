@@ -1,5 +1,0 @@
-name: Write Fence
-summary: Order prior writes before later writes.
-route: core_control
-privileged: false
-operands: {}

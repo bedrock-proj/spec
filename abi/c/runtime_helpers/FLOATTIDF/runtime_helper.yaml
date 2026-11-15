@@ -1,4 +1,0 @@
-symbol: __floattidf
-result: base.types.DOUBLE
-parameters:
-- base.types.INT128

@@ -1,4 +1,0 @@
-display:
-  canonical: read-as-zero
-definition: >-
-  a rule under which reads return zero while the field remains reserved.
