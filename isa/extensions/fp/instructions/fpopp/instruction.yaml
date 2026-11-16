@@ -1,0 +1,12 @@
+name: FPOPP
+description: Pops one canonical floating-point register pair selected by an inline pair index.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FPOPP FPAIRn(i)
+  - opcode_space: extrashort
+    encoding: "0101iii"
+    fields:
+      i: {name: pair, kind: register_pair, group: isa/extensions/FP/registers/FLOAT, access: write, width: isa/size#Q}
+    syntax_order: [pair]

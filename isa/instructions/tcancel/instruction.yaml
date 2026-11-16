@@ -1,0 +1,9 @@
+name: TCANCEL
+description: Atomically disarm the current deadline timer.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # TCANCEL
+  - opcode_space: short
+    encoding: "10111000000010"
+    syntax_order: []

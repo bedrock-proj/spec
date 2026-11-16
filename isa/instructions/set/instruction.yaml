@@ -1,0 +1,12 @@
+name: SET
+description: Writes integer one to the destination operand.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # SET Rn(r)
+  - opcode_space: short
+    encoding: "1000000000rrrr"
+    fields:
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    syntax_order: [dst]

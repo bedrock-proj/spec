@@ -1,0 +1,8 @@
+name: FLAGS
+description: Integer condition flags.
+layout: "____________ZNCV"
+fields:
+  Z: {name: Z, description: Result value is zero.}
+  N: {name: N, description: Most significant result bit at the operand size.}
+  C: {name: C, description: Unsigned carry out for addition or unsigned borrow for subtraction.}
+  V: {name: V, description: Signed overflow or an explicitly reported exceptional condition.}

@@ -1,0 +1,15 @@
+name: MOVNT
+description: Stores an Rn register value to memory with a non-temporal access hint.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: src}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # MOVNT.{B|W|L|Q}(z) Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111001110zz100sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]

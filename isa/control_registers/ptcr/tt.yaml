@@ -1,0 +1,4 @@
+name: TT
+rows:
+  - {value: 0b010, name: LA45, description: "LA45 three-level paging with 16-KiB L3/L2 and 4-KiB L1 table objects."}
+  - {value: 0b011, name: LA56, description: "LA56 four-level paging with 16-KiB L4/L3/L2 and 4-KiB L1 table objects."}

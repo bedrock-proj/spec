@@ -1,0 +1,4 @@
+name: SEGMENT
+description: Segment registers; SREG encodings select DS, SS and GS0 through GS5.
+width: 64
+encoded: true

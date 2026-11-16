@@ -1,0 +1,9 @@
+name: ILLEGAL
+description: Raise illegal-instruction exception.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # ILLEGAL
+  - opcode_space: extrashort
+    encoding: "0000000"
+    syntax_order: []

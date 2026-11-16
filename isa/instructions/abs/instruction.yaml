@@ -1,0 +1,21 @@
+name: ABS
+description: Replaces the destination with its selected-width two's-complement absolute value.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # ABS.{L|Q}(z) Rn(r)
+  - opcode_space: short
+    encoding: "10100z0100rrrr"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [dst]
+  # ABS.{B|W|L|Q}(z) <ea>(e)
+  - opcode_space: medium
+    encoding: "11100zz0000eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [dst]

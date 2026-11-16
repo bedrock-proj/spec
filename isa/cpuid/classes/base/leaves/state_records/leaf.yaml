@@ -1,0 +1,3 @@
+name: BASE_STATE_RECORDS
+leaf: 2
+description: "Common header and base user and supervisor record revisions."

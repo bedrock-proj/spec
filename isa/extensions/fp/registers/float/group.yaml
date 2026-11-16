@@ -1,0 +1,4 @@
+name: FLOAT
+description: Floating-point registers F0 through F15.
+width: 64
+encoded: true

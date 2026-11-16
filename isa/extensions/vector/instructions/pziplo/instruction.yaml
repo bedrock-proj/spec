@@ -1,0 +1,14 @@
+name: PZIPLO
+description: Interleave the lower halves of two predicate-lane sequences.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PZIPLO.{B|W|L|Q}(z) Pn(p), Pn(q), Pn(h)
+  - opcode_space: extralong
+    encoding: "11111101111111000zz001ppppqqqqhhhh"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      p: {name: left, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      q: {name: right, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      h: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+    syntax_order: [left, right, dst]

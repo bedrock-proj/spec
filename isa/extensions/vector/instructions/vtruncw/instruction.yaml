@@ -1,0 +1,14 @@
+name: VTRUNCW
+description: Copies the low W field from each L or Q source container.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VTRUNCW.{L|Q}(z) Pn(p), Vn(v), Vn(w)
+  - opcode_space: extralong
+    encoding: "11111101111010000zz0ppppvvvvvwwwww"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [L, Q], reason: reserved_vector_element_type}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: isa/size#W}
+    syntax_order: [govern, src, dst]

@@ -1,0 +1,7 @@
+name: BASEPREDEC
+kind: extended
+description: "Register base with predecrement in the operation default segment."
+encoding: "1bbbb101"
+fields:
+  b: {name: base, group: isa/registers/GENERAL}
+address: {base: {field: b, update: pre_dec}}

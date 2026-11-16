@@ -1,0 +1,9 @@
+name: CLRLINK
+description: Atomically discards the resident continuation without changing the CFI key.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # CLRLINK
+  - opcode_space: short
+    encoding: "01110000000000"
+    syntax_order: []

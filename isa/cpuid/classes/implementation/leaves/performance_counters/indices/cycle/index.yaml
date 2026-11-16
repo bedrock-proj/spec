@@ -1,0 +1,6 @@
+name: CYCLE
+index: 1
+description: "Presence of the CYCLE counter."
+layout: "_______________________________________________________________P"
+fields:
+  P: {name: PRESENT, kind: predicate, description: "The counter ID is available to RDPMC."}

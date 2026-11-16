@@ -1,0 +1,8 @@
+name: SEGZEROIDX
+kind: extended
+description: "Explicit segment, zero base and scaled index."
+encoding: "1sss10010010iiii"
+fields:
+  s: {name: segment, group: isa/registers/SEGMENT}
+  i: {name: index, group: isa/registers/GENERAL}
+address: {segment: s, index: {field: i}}

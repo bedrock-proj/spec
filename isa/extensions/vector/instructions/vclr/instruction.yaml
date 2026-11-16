@@ -1,0 +1,11 @@
+name: VCLR
+description: Writes zero to every byte of the complete destination vector image.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VCLR Vn(v)
+  - opcode_space: long
+    encoding: "111110100110100000000vvvvv"
+    fields:
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write}
+    syntax_order: [dst]

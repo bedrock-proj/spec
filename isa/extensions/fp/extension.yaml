@@ -1,0 +1,3 @@
+name: FP
+description: Floating-point instructions.
+cpuid: {index: 1, bit: 0}

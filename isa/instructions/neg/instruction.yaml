@@ -1,0 +1,21 @@
+name: NEG
+description: Writes the selected-width two's-complement negation of the destination.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # NEG.{L|Q}(z) Rn(r)
+  - opcode_space: short
+    encoding: "10100z0010rrrr"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [dst]
+  # NEG.{B|W|L|Q}(z) <ea>(e)
+  - opcode_space: medium
+    encoding: "11100zz1011eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [dst]

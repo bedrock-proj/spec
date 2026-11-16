@@ -1,0 +1,13 @@
+name: FSTATUS
+description: Floating-point exception enables, rounding mode, and NaN and subnormal handling modes.
+layout: "______DAFRRIZOUX"
+fields:
+  D: {name: DN, description: Produce the architectural default NaN.}
+  A: {name: DAZ, description: Treat subnormal inputs as signed zero.}
+  F: {name: FTZ, description: Flush tiny results to signed zero.}
+  R: {name: RM, description: Rounding mode.}
+  I: {name: NV_EN, description: Invalid operation exception enable.}
+  Z: {name: DZ_EN, description: Divide-by-zero exception enable.}
+  O: {name: OF_EN, description: Overflow exception enable.}
+  U: {name: UF_EN, description: Underflow exception enable.}
+  X: {name: NX_EN, description: Inexact exception enable.}

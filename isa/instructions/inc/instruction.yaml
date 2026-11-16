@@ -1,0 +1,21 @@
+name: INC
+description: Increments the selected-width destination modulo its width without changing FLAGS.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # INC.{L|Q}(z) Rn(r)
+  - opcode_space: short
+    encoding: "10100z0000rrrr"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [dst]
+  # INC.{B|W|L|Q}(z) <ea>(e)
+  - opcode_space: medium
+    encoding: "11100zz1001eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [dst]

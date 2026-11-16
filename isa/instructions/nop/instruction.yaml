@@ -1,0 +1,9 @@
+name: NOP
+description: No architectural state change.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # NOP
+  - opcode_space: extrashort
+    encoding: "0000001"
+    syntax_order: []

@@ -1,0 +1,7 @@
+name: SPIDX
+kind: extended
+description: "Stack pointer and scaled index; the segment is SS."
+encoding: "100010100010iiii"
+fields:
+  i: {name: index, group: isa/registers/GENERAL}
+address: {base: {register: isa/registers/SPECIAL/SP}, index: {field: i}}

@@ -1,0 +1,3 @@
+name: DTRDATA
+description: "Selected debug-trigger configuration or address-range word."
+selector: 0x0401

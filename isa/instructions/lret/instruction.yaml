@@ -1,0 +1,9 @@
+name: LRET
+description: Pops a long return frame and atomically restores CS:PC.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # LRET
+  - opcode_space: extrashort
+    encoding: "0000011"
+    syntax_order: []

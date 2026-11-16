@@ -1,0 +1,9 @@
+name: AFENCE
+description: Order prior memory operations before later memory operations.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # AFENCE
+  - opcode_space: extrashort
+    encoding: "0001100"
+    syntax_order: []

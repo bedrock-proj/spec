@@ -1,0 +1,24 @@
+name: BNDUXI
+description: Checks unsigned value membership in the exclusive-inclusive interval (lo, hi].
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: computed}
+flags: {Z: zero, N: zero, C: zero, V: computed}
+forms:
+  # BNDUXI.{B|W|L|Q}(z) Rn(l), <ea>(e), Rn(h)
+  - opcode_space: extralong
+    encoding: "11111100010000zz110llllhhhheeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      l: {name: lo, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      h: {name: hi, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: value, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+    syntax_order: [lo, value, hi]
+  # BNDUXI.{B|W|L|Q}(z) Rn(l), Rn(v), Rn(h)
+  - opcode_space: extralong
+    encoding: "11111100000000zz000110llllvvvvhhhh"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      l: {name: lo, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      v: {name: value, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      h: {name: hi, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+    syntax_order: [lo, value, hi]

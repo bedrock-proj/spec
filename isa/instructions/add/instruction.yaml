@@ -1,0 +1,102 @@
+name: ADD
+description: Adds the source operand to the destination operand.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # ADD.Q 8, SP
+  - opcode_space: extrashort
+    encoding: "0001110"
+    implicit:
+      size: {size: isa/size#Q}
+      src: {value: 8}
+      dst: {register: isa/registers/SPECIAL/SP, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # ADD.{L|Q}(z) Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "00001zssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # ADD.Q imm8(i), SP
+  - opcode_space: short
+    encoding: "100011iiiiiiii"
+    fields:
+      i: {name: src, kind: immediate, signed: false, access: read, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+      dst: {register: isa/registers/SPECIAL/SP, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # ADD.Q <imm16s>, SP
+  - opcode_space: medium
+    encoding: "111011110000000000"
+    payload:
+      src: {kind: immediate, bits: 16, signed: true, access: read, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+      dst: {register: isa/registers/SPECIAL/SP, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # ADD.Q <imm32s>, SP
+  - opcode_space: medium
+    encoding: "111011110000000001"
+    payload:
+      src: {kind: immediate, bits: 32, signed: true, access: read, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+      dst: {register: isa/registers/SPECIAL/SP, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # ADD.{B|W|L|Q}(z) Rn(s), <ea>(e)
+  - opcode_space: medium
+    encoding: "00001zzsssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]
+  # ADD.{B|W|L|Q}(z) <ea>(e), Rn(d)
+  - opcode_space: medium
+    encoding: "01001zzddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # ADD.{B|W|L|Q}(z) <imm8s>, <ea>(e)
+  - opcode_space: medium
+    encoding: "11100zz0001eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    payload:
+      src: {kind: immediate, bits: 8, signed: true, access: read, width: size}
+    syntax_order: [src, dst]
+  # ADD.{W|L|Q}(z) <imm16s>, <ea>(e)
+  - opcode_space: medium
+    encoding: "11100zz0010eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [W, L, Q], reason: immediate_wider_than_operation_size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    payload:
+      src: {kind: immediate, bits: 16, signed: true, access: read, width: size}
+    syntax_order: [src, dst]
+  # ADD.{L|Q}(z) <imm32s>, <ea>(e)
+  - opcode_space: medium
+    encoding: "111001z0011eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    payload:
+      src: {kind: immediate, bits: 32, signed: true, access: read, width: size}
+    syntax_order: [src, dst]
+  # ADD.Q <imm64>, <ea>(e)
+  - opcode_space: medium
+    encoding: "11101000000eeeeeee"
+    fields:
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    payload:
+      src: {kind: immediate, bits: 64, signed: false, access: read, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+    syntax_order: [src, dst]

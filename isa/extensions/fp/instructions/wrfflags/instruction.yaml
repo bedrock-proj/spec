@@ -1,0 +1,11 @@
+name: WRFFLAGS
+description: Write the accrued floating-point exception flags from an Rn register.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # WRFFLAGS Rn(s)
+  - opcode_space: medium
+    encoding: "11101101001011ssss"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#W}
+    syntax_order: [src]

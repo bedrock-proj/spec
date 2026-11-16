@@ -1,0 +1,33 @@
+name: FBNDIX
+description: Checks floating-point value membership in the inclusive-exclusive interval [lo, hi).
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: zero, N: zero, C: zero, V: computed}
+forms:
+  # FBNDIX.{S|D}(z) Fn(l), Fn(v), Fn(h)
+  - opcode_space: extralong
+    encoding: "111111001100101000001zllllvvvvhhhh"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      l: {name: lo, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+    syntax_order: [lo, value, hi]
+  # FBNDIX.{S|D}(z) Fn(l), <ea>(v), Fn(h)
+  - opcode_space: extralong
+    encoding: "111111001100100001zllllhhhhvvvvvvv"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      l: {name: lo, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      v: {name: value, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+    syntax_order: [lo, value, hi]
+  # FBNDIX.{S|D}(z) <ea>(l), Fn(v), <ea>(h)
+  - opcode_space: extralong
+    encoding: "111111001100001zvvvvlllllllhhhhhhh"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      l: {name: lo, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      h: {name: hi, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+    syntax_order: [lo, value, hi]

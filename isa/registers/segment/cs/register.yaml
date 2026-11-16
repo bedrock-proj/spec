@@ -1,0 +1,3 @@
+name: CS
+description: "Code segment; instruction fetch and PC-relative forms use it."
+format: isa/registers/formats/SEGMENT

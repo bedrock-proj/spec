@@ -1,0 +1,36 @@
+name: BSET
+description: Sets the indexed destination bit, sets Z when it was clear, and clears NCV.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: computed}
+flags: {Z: computed, N: zero, C: zero, V: zero}
+forms:
+  # BSET Rn(b), <ea>(e)
+  - opcode_space: long
+    encoding: "111100110000010bbbbeeeeeee"
+    fields:
+      b: {name: index, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: isa/size#Q,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [index, dst]
+  # BSET imm6(i), <ea>(e)
+  - opcode_space: long
+    encoding: "1111011100010iiiiiieeeeeee"
+    fields:
+      i: {name: index, kind: immediate, signed: false, access: read}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: isa/size#Q,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [index, dst]
+  # BSET Rn(b), Rn(e)
+  - opcode_space: medium
+    encoding: "1000000010bbbbeeee"
+    fields:
+      b: {name: index, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      e: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/size#Q}
+    syntax_order: [index, dst]
+  # BSET imm6(i), Rn(e)
+  - opcode_space: long
+    encoding: "1111011001101010eeeeiiiiii"
+    fields:
+      i: {name: index, kind: immediate, signed: false, access: read}
+      e: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/size#Q}
+    syntax_order: [index, dst]

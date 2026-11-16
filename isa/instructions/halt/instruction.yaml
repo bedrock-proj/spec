@@ -1,0 +1,9 @@
+name: HALT
+description: Halt the executing logical processor until an asynchronous architectural event is admitted.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # HALT
+  - opcode_space: short
+    encoding: "10111000000000"
+    syntax_order: []

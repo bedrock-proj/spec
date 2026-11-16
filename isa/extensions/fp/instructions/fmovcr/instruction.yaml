@@ -1,0 +1,15 @@
+name: FMOVCR
+description: Loads a named architectural binary64 constant selected by an unsigned 16-bit ID.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FMOVCR.{S|D}(z) <fconst_id>, Fn(d)
+  - opcode_space: medium
+    encoding: "11101100100z00dddd"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    payload:
+      fconst_id: {kind: immediate, bits: 16, signed: false, access: read}
+    syntax_order: [fconst_id, dst]

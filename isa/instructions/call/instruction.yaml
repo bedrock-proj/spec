@@ -1,0 +1,30 @@
+name: CALL
+description: Pushes the continuation PC and atomically transfers control to the validated target.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # CALL <imm16s>
+  - opcode_space: medium
+    encoding: "111011110000000010"
+    payload:
+      target: {kind: relative_target, bits: 16}
+    syntax_order: [target]
+  # CALL <imm32s>
+  - opcode_space: medium
+    encoding: "111011110000000011"
+    payload:
+      target: {kind: relative_target, bits: 32}
+    syntax_order: [target]
+  # CALL <ea>(e)
+  - opcode_space: medium
+    encoding: "11101000010eeeeeee"
+    fields:
+      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q,
+          exclude: [isa/ea/forms/IMM], reason: canonical_form_reclaim}
+    syntax_order: [target]
+  # CALL Rn(r)
+  - opcode_space: medium
+    encoding: "11101101000010rrrr"
+    fields:
+      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [target]

@@ -1,0 +1,8 @@
+name: ECR
+description: "Architectural event-delivery control."
+selector: 0x0002
+layout: "____________________________________________________MMMMN______V"
+fields:
+  M: {name: MAX_EDEPTH, description: "Maximum depth at which a maskable interrupt may be admitted."}
+  N: {name: NMI_P, description: "Hardware-managed coalesced pending-NMI state while entry is invalid or STATUS.NI is set; WRCR ignores the supplied bit."}
+  V: {name: V, description: "Architectural event-entry state is valid."}

@@ -1,0 +1,4 @@
+name: GENERAL
+description: General-purpose registers R0 through R15.
+width: 64
+encoded: true

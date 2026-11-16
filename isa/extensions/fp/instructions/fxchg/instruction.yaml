@@ -1,0 +1,13 @@
+name: FXCHG
+description: Exchanges the complete 64-bit images of two floating-point registers.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FXCHG Fn(l), Fn(r)
+  - opcode_space: medium
+    encoding: "1010100000llllrrrr"
+    fields:
+      l: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: isa/size#Q}
+      r: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: isa/size#Q}
+    syntax_order: [lhs, rhs]

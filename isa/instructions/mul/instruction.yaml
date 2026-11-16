@@ -1,0 +1,22 @@
+name: MUL
+description: Multiplies the destination by the source and keeps the low half.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # MUL.{B|W|L|Q}(z) <ea>(e), Rn(d)
+  - opcode_space: long
+    encoding: "1111001011zz101ddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # MUL.{B|W|L|Q}(z) Rn(s), Rn(d)
+  - opcode_space: medium
+    encoding: "10011zz101ssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]

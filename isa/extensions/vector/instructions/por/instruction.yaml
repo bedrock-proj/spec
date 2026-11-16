@@ -1,0 +1,12 @@
+name: POR
+description: OR corresponding bits of Ps and the old Pd into the complete Pd image.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # POR Pn(p), Pn(q)
+  - opcode_space: long
+    encoding: "111110100101100001ppppqqqq"
+    fields:
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
+    syntax_order: [src, dst]

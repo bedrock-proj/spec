@@ -1,0 +1,6 @@
+name: ITHRESH
+description: "Interrupt-identity priority threshold."
+selector: 0x0301
+layout: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
+fields:
+  T: {name: THRESHOLD, description: "Identities numerically less than the threshold are eligible; zero admits every identity."}

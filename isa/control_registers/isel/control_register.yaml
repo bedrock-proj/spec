@@ -1,0 +1,7 @@
+name: ISEL
+description: "Indirect interrupt-file bank and word selector."
+selector: 0x0303
+layout: "____________________________________________BBWWWWWWWWWWWWWWWWWW"
+fields:
+  B: {name: BANK, description: "View of the selected word through IDATA."}
+  W: {name: WORD, description: "Selected 64-identity word."}

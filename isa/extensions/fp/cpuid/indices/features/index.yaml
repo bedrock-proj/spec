@@ -1,0 +1,7 @@
+name: FEATURES
+index: 1
+description: "Floating-point feature bits and user-record revision."
+layout: "________________________________________________UUUUUUUU_______F"
+fields:
+  F: {name: FP16_CONVERT, kind: predicate, description: "binary16 conversion is available through FCVTH, FCVTUH and the H forms of FCVTS and FCVTD; it does not advertise binary16 arithmetic."}
+  U: {name: USER_RECORD_REVISION, kind: number, description: "8-bit floating-point user-state-record revision."}

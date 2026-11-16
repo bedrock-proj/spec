@@ -1,0 +1,12 @@
+name: PTRUE
+description: Set every significant position for the selected size.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PTRUE.{B|W|L|Q}(z) Pn(p)
+  - opcode_space: long
+    encoding: "11111010011100zz000000pppp"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+    syntax_order: [dst]

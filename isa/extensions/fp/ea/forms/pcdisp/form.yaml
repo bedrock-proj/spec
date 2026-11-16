@@ -1,0 +1,9 @@
+name: PCDISP
+kind: memory
+description: Address of the current instruction plus a displacement; the segment is CS.
+address: {base: {register: isa/registers/SPECIAL/PC}}
+variants:
+  - {encoding: "1010100", payload: {bits: 8, signed: true}}
+  - {encoding: "1010101", payload: {bits: 16, signed: true}}
+  - {encoding: "1010110", payload: {bits: 32, signed: true}}
+  - {encoding: "1010111", payload: {bits: 64, signed: false}}

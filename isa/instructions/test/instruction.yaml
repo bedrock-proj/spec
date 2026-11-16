@@ -1,0 +1,30 @@
+name: TEST
+description: Computes a bitwise conjunction and updates condition codes without storing the temporary value.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: computed}
+flags: {Z: computed, N: computed, C: zero, V: zero}
+forms:
+  # TEST.{L|Q}(z) Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "00111zssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+    syntax_order: [src, dst]
+  # TEST.{B|W|L|Q}(z) Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111001111zz010sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+    syntax_order: [src, dst]
+  # TEST.{B|W|L|Q}(z) <ea>(e), Rn(d)
+  - opcode_space: medium
+    encoding: "01111zzddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+    syntax_order: [src, dst]

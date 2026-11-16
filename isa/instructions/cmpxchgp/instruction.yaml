@@ -1,0 +1,17 @@
+name: CMPXCHGP
+description: Atomically compares and conditionally exchanges a 128-bit memory value using two canonical register pairs.
+privilege: unprivileged
+required_cpuid: [isa/cpuid/classes/BASE/leaves/BASE_INSTRUCTIONS/indices/FEATURES#CMPXCHGP]
+flags: {Z: computed, N: zero, C: zero, V: zero}
+forms:
+  # CMPXCHGP/order(o) PAIRn(x), PAIRn(d), <ea>(e)
+  - opcode_space: extralong
+    encoding: "111111000101100000oooxxxdddeeeeeee"
+    fields:
+      o: {name: order, kind: table, table: isa/memory_order, allowed: [{start: 0x0, end: 0x4}],
+          reason: memory_order_reserved_reclaimed}
+      x: {name: expected, kind: register_pair, group: isa/registers/GENERAL, access: read_write, width: isa/size#Q}
+      d: {name: desired, kind: register_pair, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      e: {name: memory, kind: ea, profile: isa/ea, role: value, access: read_write, width: expected,
+          exclude: [isa/ea/forms/IMM], reason: memory_operand_required}
+    syntax_order: [expected, desired, memory]

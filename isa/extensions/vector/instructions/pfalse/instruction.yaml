@@ -1,0 +1,11 @@
+name: PFALSE
+description: Clear the complete predicate image.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PFALSE Pn(p)
+  - opcode_space: long
+    encoding: "1111101001110000000001pppp"
+    fields:
+      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+    syntax_order: [dst]

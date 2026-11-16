@@ -1,0 +1,11 @@
+name: RDFLAGS
+description: Read the integer condition-code flags into an Rn register.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # RDFLAGS Rn(d)
+  - opcode_space: medium
+    encoding: "11101101000011dddd"
+    fields:
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    syntax_order: [dst]

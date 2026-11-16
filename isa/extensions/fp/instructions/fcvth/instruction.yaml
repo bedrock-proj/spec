@@ -1,0 +1,73 @@
+name: FCVTH
+description: Converts between H and signed B/W/L/Q integer or S/D floating-point representations.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
+forms:
+  # FCVTH.{S|D}(z) Fn(s), Fn(d)
+  - opcode_space: long
+    encoding: "11111011100110100zssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+          width: isa/extensions/FP/size#H}
+    syntax_order: [src, dst]
+  # FCVTH.{B|W|L|Q}(z) Fn(s), Rn(d)
+  - opcode_space: long
+    encoding: "1111101110011000zzssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+          width: isa/extensions/FP/size#H}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+    syntax_order: [src, dst]
+  # FCVTH.{B|W|L|Q}(z) Rn(s), Fn(d)
+  - opcode_space: long
+    encoding: "1111101110011001zzssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+          width: isa/extensions/FP/size#H}
+    syntax_order: [src, dst]
+  # FCVTH.{B|W|L|Q}(z) <ea>(e), Fn(d)
+  - opcode_space: long
+    encoding: "1111101100010zzddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+          width: isa/extensions/FP/size#H}
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+    syntax_order: [src, dst]
+  # FCVTH.{B|W|L|Q}(z) Fn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111101100011zzsssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+          width: isa/extensions/FP/size#H}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+    syntax_order: [src, dst]
+  # FCVTH.{S|D}(z) <ea>(e), Fn(d)
+  - opcode_space: long
+    encoding: "11111011011100zddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+          width: isa/extensions/FP/size#H}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size,
+          exclude: [isa/extensions/FP/ea/forms/IMM], reason: invalid_source}
+    syntax_order: [src, dst]
+  # FCVTH.{S|D}(z) Fn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "11111011011110zsssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+          width: isa/extensions/FP/size#H}
+      e: {name: dst, kind: ea, profile: isa/extensions/FP/ea, role: value, access: write, width: size,
+          exclude: [isa/extensions/FP/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]

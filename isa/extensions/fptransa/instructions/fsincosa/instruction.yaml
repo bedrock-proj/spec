@@ -1,0 +1,16 @@
+name: FSINCOSA
+description: Atomically writes paired sine and cosine approximations over the reduced pi/4 interval.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FSINCOSA.{S|D}(z) Fn(s), Fn(d), Fn(c)
+  - opcode_space: long
+    encoding: "1111100111z001ssssddddcccc"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: sin_dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+      c: {name: cos_dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, sin_dst, cos_dst]
+    overlaps: [{operands: [sin_dst, cos_dst], rule: illegal_instruction}]

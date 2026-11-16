@@ -1,0 +1,3 @@
+name: IDATA
+description: "Selected interrupt-file pending or enable word."
+selector: 0x0304

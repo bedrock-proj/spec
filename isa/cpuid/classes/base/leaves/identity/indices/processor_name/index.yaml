@@ -1,0 +1,6 @@
+name: PROCESSOR_NAME
+index: {start: 11, end: 18}
+description: "64-byte processor name, eight UTF-8 bytes per index in increasing index order."
+layout: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+fields:
+  B: {name: BYTES, kind: number, description: "Eight name bytes; the first byte occupies bits 7..0. A name shorter than 64 bytes ends with a zero byte."}

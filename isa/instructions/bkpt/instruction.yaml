@@ -1,0 +1,9 @@
+name: BKPT
+description: Raise the breakpoint exception.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # BKPT
+  - opcode_space: extrashort
+    encoding: "0000111"
+    syntax_order: []

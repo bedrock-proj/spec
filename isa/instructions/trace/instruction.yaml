@@ -1,0 +1,11 @@
+name: TRACE
+description: Records a marker and instruction boundary in the implementation trace stream.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # TRACE <imm16>
+  - opcode_space: medium
+    encoding: "111011110000001010"
+    payload:
+      marker: {kind: immediate, bits: 16, signed: false, access: read}
+    syntax_order: [marker]

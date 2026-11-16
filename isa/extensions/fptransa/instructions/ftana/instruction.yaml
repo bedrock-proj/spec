@@ -1,0 +1,14 @@
+name: FTANA
+description: Approximates tangent in radians over the reduced interval from minus pi/4 to pi/4.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FTANA.{S|D}(z) Fn(s), Fn(d)
+  - opcode_space: long
+    encoding: "1111100111z0101101ssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]

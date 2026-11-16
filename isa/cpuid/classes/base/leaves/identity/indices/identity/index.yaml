@@ -1,0 +1,8 @@
+name: IDENTITY
+index: 1
+description: "Vendor, architecture and implementation identifiers."
+layout: "VVVVVVVVVVVVVVVVAAAAAAAAAAAAAAAAIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII"
+fields:
+  I: {name: IMPLEMENTATION_ID, kind: number, description: "Implementation identifier assigned within the VENDOR_ID namespace."}
+  A: {name: ARCHITECTURE_ID, kind: number, description: "Identifier of the base ISA definition implemented by the processor."}
+  V: {name: VENDOR_ID, kind: number, description: "Vendor namespace in which IMPLEMENTATION_ID is interpreted."}

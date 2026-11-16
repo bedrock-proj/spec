@@ -1,0 +1,19 @@
+name: PLCALL
+description: Materializes an authenticated long-return record and transfers to a new CS:PC.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PLCALL Rn(r), <ea>(e)
+  - opcode_space: long
+    encoding: "111100100000010rrrreeeeeee"
+    fields:
+      r: {name: segment, kind: register, group: isa/registers/GENERAL, access: read}
+      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q}
+    syntax_order: [segment, target]
+  # PLCALL Rn(s), Rn(d)
+  - opcode_space: medium
+    encoding: "1000001010ssssdddd"
+    fields:
+      s: {name: segment, kind: register, group: isa/registers/GENERAL, access: read}
+      d: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [segment, target]

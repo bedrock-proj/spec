@@ -1,0 +1,13 @@
+name: DECF
+description: Decrements the destination operand and updates integer FLAGS.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: computed, N: computed, C: computed, V: computed}
+forms:
+  # DECF.{B|W|L|Q}(z) Rn(r)
+  - opcode_space: medium
+    encoding: "1110110000zz00rrrr"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [dst]

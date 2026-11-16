@@ -1,0 +1,13 @@
+name: WRCR
+description: Write a privileged control register from an Rn register.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # WRCR Rn(s), <imm16>
+  - opcode_space: medium
+    encoding: "11101101010001ssss"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    payload:
+      dst: {kind: control_register, access: write}
+    syntax_order: [src, dst]

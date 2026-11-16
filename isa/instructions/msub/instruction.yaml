@@ -1,0 +1,16 @@
+name: MSUB
+description: Subtracts the low product of two sources from the destination.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+required_cpuid: [isa/cpuid/classes/BASE/leaves/BASE_INSTRUCTIONS/indices/FEATURES#MADDSUB]
+forms:
+  # MSUB.{B|W|L|Q}(z) Rn(l), Rn(r), Rn(d)
+  - opcode_space: extralong
+    encoding: "111111000101010101zz00llllrrrrdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      l: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      r: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [lhs, rhs, dst]

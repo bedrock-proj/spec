@@ -1,0 +1,14 @@
+name: WAIT
+description: Waits while a memory value equals the expected register value.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # WAIT.{B|W|L|Q}(z) Rn(x), <ea>(e)
+  - opcode_space: xxlong
+    encoding: "11111111010000000000000000000zzxxxxeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      x: {name: expected, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: memory, kind: ea, profile: isa/ea, role: value, access: read, width: size,
+          exclude: [isa/ea/forms/IMM], reason: memory_operand_required}
+    syntax_order: [expected, memory]

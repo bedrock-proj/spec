@@ -1,0 +1,43 @@
+name: FCVTUD
+description: Converts between D and unsigned B/W/L/Q integers.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FCVTUD.{B|W|L|Q}(z) Fn(s), Rn(d)
+  - opcode_space: long
+    encoding: "1111101110111000zzssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+          width: isa/extensions/FP/size#D}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+    syntax_order: [src, dst]
+  # FCVTUD.{B|W|L|Q}(z) Rn(s), Fn(d)
+  - opcode_space: long
+    encoding: "1111101110111001zzssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+          width: isa/extensions/FP/size#D}
+    syntax_order: [src, dst]
+  # FCVTUD.{B|W|L|Q}(z) <ea>(e), Fn(d)
+  - opcode_space: long
+    encoding: "1111101101010zzddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+          width: isa/extensions/FP/size#D}
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+    syntax_order: [src, dst]
+  # FCVTUD.{B|W|L|Q}(z) Fn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111101101011zzsssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+          width: isa/extensions/FP/size#D}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+    syntax_order: [src, dst]

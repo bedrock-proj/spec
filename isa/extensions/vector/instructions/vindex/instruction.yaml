@@ -1,0 +1,12 @@
+name: VINDEX
+description: Writes each logical lane number to its destination element.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VINDEX.{B|W|L|Q}(z) Vn(v)
+  - opcode_space: long
+    encoding: "11111010011010zz00001vvvvv"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
+    syntax_order: [dst]

@@ -1,0 +1,12 @@
+sizes:
+  H: {bytes: 2}
+  S: {bytes: 4}
+  D: {bytes: 8}
+sets:
+  SIZE_SD:
+    - {size: S, value: 0}
+    - {size: D, value: 1}
+  SIZE_HSD:
+    - {size: H, value: 1}
+    - {size: S, value: 2}
+    - {size: D, value: 3}

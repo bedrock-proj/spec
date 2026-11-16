@@ -1,0 +1,14 @@
+name: PPACKHI
+description: Packs source predicate positions into the upper half of narrower destination positions.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PPACKHI.{W|L|Q}(z) Pn(p), Pn(q)
+  - opcode_space: long
+    encoding: "11111010010111zz10ppppqqqq"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x1, end: 0x3}],
+          reason: reserved_vector_element_type}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+    syntax_order: [src, dst]

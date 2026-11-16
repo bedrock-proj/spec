@@ -1,0 +1,57 @@
+name: REVBYTE
+description: Reverses byte order within the selected operand width and writes the result.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # REVBYTE.W Rn(r)
+  - opcode_space: short
+    encoding: "1011000001rrrr"
+    fields:
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [dst]
+  # REVBYTE.L Rn(r)
+  - opcode_space: short
+    encoding: "1011000010rrrr"
+    fields:
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    implicit:
+      size: {size: isa/size#L}
+    syntax_order: [dst]
+  # REVBYTE.Q Rn(r)
+  - opcode_space: short
+    encoding: "1011000011rrrr"
+    fields:
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+    syntax_order: [dst]
+  # REVBYTE.W <ea>(e)
+  - opcode_space: medium
+    encoding: "11101001011eeeeeee"
+    fields:
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [dst]
+  # REVBYTE.L <ea>(e)
+  - opcode_space: medium
+    encoding: "11101001100eeeeeee"
+    fields:
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#L}
+    syntax_order: [dst]
+  # REVBYTE.Q <ea>(e)
+  - opcode_space: medium
+    encoding: "11101001101eeeeeee"
+    fields:
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#Q}
+    syntax_order: [dst]

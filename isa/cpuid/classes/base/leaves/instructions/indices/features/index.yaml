@@ -1,0 +1,15 @@
+name: FEATURES
+index: 1
+description: "Optional base-instruction groups."
+layout: "______________________________________________________JIHGFEDCBA"
+fields:
+  A: {name: BF, kind: predicate, description: "BFEXTS, BFEXTU and BFINS."}
+  B: {name: CRC, kind: predicate, description: "CRC32 and CRC32C."}
+  C: {name: CMPXCHGP, kind: predicate, description: "CMPXCHGP."}
+  D: {name: ATOMIC, kind: predicate, description: "FETCHANDN, FETCHMAXS, FETCHMAXU, FETCHMINS, FETCHMINU and FETCHXCHG."}
+  E: {name: LDSTP, kind: predicate, description: "LDP and STP."}
+  F: {name: MADDSUB, kind: predicate, description: "MADD and MSUB."}
+  G: {name: MOVACQREL, kind: predicate, description: "MOVACQ and MOVREL."}
+  H: {name: BIC, kind: predicate, description: "BIC."}
+  I: {name: REVBIT, kind: predicate, description: "REVBIT."}
+  J: {name: SPECFENCE, kind: predicate, description: "SPECFENCE."}

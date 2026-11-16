@@ -1,0 +1,14 @@
+name: SETcc
+description: Writes one or zero to the destination according to the encoded condition.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # SETcc Rn(r)
+  - opcode_space: short
+    encoding: "100000ccccrrrr"
+    fields:
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
+          reason: condition_true_false_reclaimed}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    syntax_order: [dst]

@@ -1,0 +1,12 @@
+name: WAKE
+description: Wakes all waiters armed on the addressed location.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # WAKE <ea>(e)
+  - opcode_space: xxlong
+    encoding: "11111111010001000000000000000000000eeeeeee"
+    fields:
+      e: {name: address, kind: ea, profile: isa/ea, role: address, width: isa/size#Q,
+          exclude: [isa/ea/forms/IMM], reason: memory_operand_required}
+    syntax_order: [address]

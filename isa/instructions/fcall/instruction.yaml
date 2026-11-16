@@ -1,0 +1,29 @@
+name: FCALL
+description: Installs a resident continuation and transfers without return-record memory traffic.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FCALL <imm16s>
+  - opcode_space: medium
+    encoding: "100000100100010000"
+    payload:
+      target: {kind: relative_target, bits: 16}
+    syntax_order: [target]
+  # FCALL <imm32s>
+  - opcode_space: medium
+    encoding: "100000100100010001"
+    payload:
+      target: {kind: relative_target, bits: 32}
+    syntax_order: [target]
+  # FCALL <ea>(e)
+  - opcode_space: medium
+    encoding: "10000010001eeeeeee"
+    fields:
+      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: canonical_form_reclaim}
+    syntax_order: [target]
+  # FCALL Rn(r)
+  - opcode_space: medium
+    encoding: "10000010010000rrrr"
+    fields:
+      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [target]

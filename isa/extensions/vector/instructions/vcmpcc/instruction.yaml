@@ -1,0 +1,31 @@
+name: VCMPcc
+description: Compares active integer lanes and writes a complete predicate image.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VCMPcc.{B|W|L|Q}(x) Pn(p), Vn(v), Vn(w), Pn(q)
+  - opcode_space: extralong
+    encoding: "111111010xxxccccppppqqqqvvvvvwwwww"
+    fields:
+      x: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
+          reason: reserved_vector_element_type}
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0x5}, {start: 0xa, end: 0xf}],
+          reason: reserved_vector_comparison_condition}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+    syntax_order: [govern, lhs, rhs, dst]
+  # VCMPcc.{B|W|L|Q}(x) Pn(p), Vn(v), <ea>(e), Pn(q)
+  - opcode_space: xxlong
+    encoding: "111111110000000xxxccccppppqqqqvvvvveeeeeee"
+    fields:
+      x: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
+          reason: reserved_vector_element_type}
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0x5}, {start: 0xa, end: 0xf}],
+          reason: reserved_vector_comparison_condition}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read, width: size}
+    syntax_order: [govern, lhs, rhs, dst]

@@ -1,0 +1,6 @@
+name: SP
+kind: memory
+description: Stack pointer; the segment is SS.
+address: {base: {register: isa/registers/SPECIAL/SP}}
+variants:
+  - {encoding: "1011000"}

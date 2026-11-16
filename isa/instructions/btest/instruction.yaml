@@ -1,0 +1,34 @@
+name: BTEST
+description: Tests the indexed destination bit without writing it, sets Z when it is clear, and clears NCV.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: computed}
+flags: {Z: computed, N: zero, C: zero, V: zero}
+forms:
+  # BTEST Rn(b), <ea>(e)
+  - opcode_space: long
+    encoding: "111100110000011bbbbeeeeeee"
+    fields:
+      b: {name: index, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read, width: isa/size#Q}
+    syntax_order: [index, dst]
+  # BTEST imm6(i), <ea>(e)
+  - opcode_space: long
+    encoding: "1111011100011iiiiiieeeeeee"
+    fields:
+      i: {name: index, kind: immediate, signed: false, access: read}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read, width: isa/size#Q}
+    syntax_order: [index, dst]
+  # BTEST Rn(b), Rn(e)
+  - opcode_space: medium
+    encoding: "1000000011bbbbeeee"
+    fields:
+      b: {name: index, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      e: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [index, dst]
+  # BTEST imm6(i), Rn(e)
+  - opcode_space: long
+    encoding: "1111011001101011eeeeiiiiii"
+    fields:
+      i: {name: index, kind: immediate, signed: false, access: read}
+      e: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [index, dst]

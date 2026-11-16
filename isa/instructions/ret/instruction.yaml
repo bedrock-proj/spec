@@ -1,0 +1,9 @@
+name: RET
+description: Pops and validates a return PC, then atomically advances SP and transfers control.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # RET
+  - opcode_space: extrashort
+    encoding: "0000010"
+    syntax_order: []

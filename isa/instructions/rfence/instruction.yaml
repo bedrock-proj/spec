@@ -1,0 +1,9 @@
+name: RFENCE
+description: Order prior reads before later reads.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # RFENCE
+  - opcode_space: extrashort
+    encoding: "0001010"
+    syntax_order: []

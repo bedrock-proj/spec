@@ -1,0 +1,16 @@
+name: FETCHADD
+description: Atomically adds source to memory and returns the old memory value in the source register.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FETCHADD.{B|W|L|Q}(z)/order(o) Rn(s), <ea>(e)
+  - opcode_space: extralong
+    encoding: "11111100010010zz0000ooosssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      o: {name: order, kind: table, table: isa/memory_order, allowed: [{start: 0x0, end: 0x4}],
+          reason: memory_order_reserved_reclaimed}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      e: {name: memory, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: memory_operand_required}
+    syntax_order: [src, memory]

@@ -1,0 +1,17 @@
+sizes:
+  B: {bytes: 1}
+  W: {bytes: 2}
+  L: {bytes: 4}
+  Q: {bytes: 8}
+sets:
+  SIZE_BWLQ:
+    - {size: B, value: 0}
+    - {size: W, value: 1}
+    - {size: L, value: 2}
+    - {size: Q, value: 3}
+  SIZE_LQ:
+    - {size: L, value: 0}
+    - {size: Q, value: 1}
+  SIZE_BW:
+    - {size: B, value: 0}
+    - {size: W, value: 1}

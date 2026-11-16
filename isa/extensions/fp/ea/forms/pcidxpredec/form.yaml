@@ -1,0 +1,7 @@
+name: PCIDXPREDEC
+kind: extended
+description: "Current instruction address and predecremented scaled index; the segment is CS."
+encoding: "100010110001iiii"
+fields:
+  i: {name: index, group: isa/registers/GENERAL}
+address: {base: {register: isa/registers/SPECIAL/PC}, index: {field: i, update: pre_dec}}

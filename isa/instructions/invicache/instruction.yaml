@@ -1,0 +1,11 @@
+name: INVICACHE
+description: Invalidate one local instruction-cache maintenance block.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # INVICACHE <ea>(e)
+  - opcode_space: medium
+    encoding: "11101000101eeeeeee"
+    fields:
+      e: {name: address, kind: ea, profile: isa/ea, role: address, width: isa/size#Q}
+    syntax_order: [address]

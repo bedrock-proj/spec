@@ -1,0 +1,24 @@
+name: CLMULH
+description: Writes the high selected-width half of the carryless source-by-destination product.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # CLMULH.Q <ea>(e), Rn(d)
+  - opcode_space: long
+    encoding: "111100101011011ddddeeeeeee"
+    fields:
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+    syntax_order: [src, dst]
+  # CLMULH.Q Rn(s), Rn(d)
+  - opcode_space: medium
+    encoding: "1001011011ssssdddd"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+    syntax_order: [src, dst]

@@ -1,0 +1,6 @@
+name: IMPLEMENTATION_DEFINED
+index: {start: 4, end: 0xFFFF}
+description: "Presence of implementation-defined counter IDs."
+layout: "_______________________________________________________________P"
+fields:
+  P: {name: PRESENT, kind: predicate, description: "The counter ID is available to RDPMC."}

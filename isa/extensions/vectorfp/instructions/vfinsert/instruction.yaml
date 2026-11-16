@@ -1,0 +1,14 @@
+name: VFINSERT
+description: Replaces one indexed vector lane with a floating-point scalar value.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VFINSERT.{H|S|D}(z) Fn(r), Rn(s), Vn(v)
+  - opcode_space: extralong
+    encoding: "11111101111110000zz11rrrrssssvvvvv"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_HSD}
+      r: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      s: {name: index, kind: register, group: isa/registers/GENERAL, access: read}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+    syntax_order: [src, index, dst]

@@ -1,0 +1,13 @@
+name: RDPMC
+description: Read the 64-bit performance counter selected by a constant counter ID.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # RDPMC <imm16>, Rn(d)
+  - opcode_space: medium
+    encoding: "11101101000101dddd"
+    fields:
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    payload:
+      counter: {kind: table, table: isa/pmc_counter, bits: 16}
+    syntax_order: [counter, dst]

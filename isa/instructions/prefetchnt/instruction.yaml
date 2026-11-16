@@ -1,0 +1,12 @@
+name: PREFETCHNT
+description: Hint that EA will be read with non-temporal locality.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PREFETCHNT <ea>(e)
+  - opcode_space: medium
+    encoding: "11101001001eeeeeee"
+    fields:
+      e: {name: src, kind: ea, profile: isa/ea, role: address, width: isa/size#B}
+    syntax_order: [src]

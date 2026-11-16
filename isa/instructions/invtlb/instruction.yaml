@@ -1,0 +1,9 @@
+name: INVTLB
+description: Invalidate all TLB entries.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # INVTLB
+  - opcode_space: medium
+    encoding: "111011110000000101"
+    syntax_order: []

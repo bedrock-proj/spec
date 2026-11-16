@@ -1,0 +1,15 @@
+name: VFNMSUB
+description: Performs fused negative multiply-subtract on corresponding active floating-point elements.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VFNMSUB.{H|S|D}(z) Pn(p), Vn(v), Vn(w), Vn(y)
+  - opcode_space: extralong
+    encoding: "111111011101zz1ppppvvvvvwwwwwyyyyy"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_HSD}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: src1, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      w: {name: src2, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      y: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+    syntax_order: [govern, src1, src2, dst]

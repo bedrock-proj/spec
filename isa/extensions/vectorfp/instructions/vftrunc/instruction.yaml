@@ -1,0 +1,31 @@
+name: VFTRUNC
+description: Rounds each active floating-point element toward zero to an integral value in the same format.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VFTRUNC.{H|S|D}(z) Pn(p), Vn(v)
+  - opcode_space: long
+    encoding: "11111010000110zz1ppppvvvvv"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_HSD}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+    syntax_order: [govern, dst]
+  # VFTRUNC.{H|S|D}(z) Pn(p), <ea>(e), Vn(v)
+  - opcode_space: xxlong
+    encoding: "11111111000000100100zz1011ppppvvvvveeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_HSD}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read, width: size}
+    syntax_order: [govern, src, dst]
+  # VFTRUNC.{H|S|D}(z) Pn(p), Vn(v), <ea>(e)
+  - opcode_space: xxlong
+    encoding: "11111111000000100100zz1100ppppvvvvveeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_HSD}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read_write, width: size}
+    syntax_order: [govern, src, dst]

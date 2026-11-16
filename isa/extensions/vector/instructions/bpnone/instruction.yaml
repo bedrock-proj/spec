@@ -1,0 +1,20 @@
+name: BPNONE
+description: Branch if no bit is set.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # BPNONE Pn(p), <imm32s>
+  - opcode_space: long
+    encoding: "1111101001110000000100pppp"
+    fields:
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+    payload:
+      target: {kind: relative_target, bits: 32}
+    syntax_order: [src, target]
+  # BPNONE Pn(p), <ea>(e)
+  - opcode_space: xxlong
+    encoding: "1111111100000011000000000000011ppppeeeeeee"
+    fields:
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q}
+    syntax_order: [src, target]

@@ -1,0 +1,6 @@
+name: PARAMETERS
+index: 1
+description: "Physical-address width."
+layout: "__________________________________________________________PPPPPP"
+fields:
+  P: {name: PABITS, kind: number, description: "Physical-address bound, from 32 through 56; an address is representable only when it is less than 2^PABITS."}

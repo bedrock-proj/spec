@@ -1,0 +1,31 @@
+name: ADC
+description: Adds source and carry-in to the destination, writes the modular sum, and updates ZNCV.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: computed, N: computed, C: computed, V: computed}
+forms:
+  # ADC.{B|W|L|Q}(z) Rn(s), Rn(d)
+  - opcode_space: medium
+    encoding: "10000zz100ssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # ADC.{B|W|L|Q}(z) Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111001100zz100sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]
+  # ADC.{B|W|L|Q}(z) <ea>(e), Rn(s)
+  - opcode_space: long
+    encoding: "1111001000zz100sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      s: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]

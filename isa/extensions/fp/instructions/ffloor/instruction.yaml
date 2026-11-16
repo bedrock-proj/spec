@@ -1,0 +1,31 @@
+name: FFLOOR
+description: Rounds a floating-point source toward negative infinity in the selected format.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FFLOOR.{S|D}(z) Fn(s), Fn(d)
+  - opcode_space: medium
+    encoding: "101010z111ssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]
+  # FFLOOR.{S|D}(z) <ea>(e), Fn(d)
+  - opcode_space: long
+    encoding: "1111100100z1111ddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]
+  # FFLOOR.{S|D}(z) Fn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111100100z1010sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/FP/ea, role: value, access: write, width: size,
+          exclude: [isa/extensions/FP/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]

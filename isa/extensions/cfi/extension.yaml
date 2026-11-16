@@ -1,0 +1,3 @@
+name: CFI
+description: Control-flow integrity instructions.
+cpuid: {index: 1, bit: 5}

@@ -1,0 +1,22 @@
+name: FGETEXP
+description: Converts the source encoding's signed exponent to the selected floating-point format.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FGETEXP.{S|D}(z) <ea>(e), Fn(d)
+  - opcode_space: long
+    encoding: "1111100101z0000ddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]
+  # FGETEXP.{S|D}(z) Fn(s), Fn(d)
+  - opcode_space: medium
+    encoding: "101100z000ssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]

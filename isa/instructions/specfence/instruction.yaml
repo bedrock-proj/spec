@@ -1,0 +1,10 @@
+name: SPECFENCE
+description: Prevents younger instructions from executing speculatively across the fence.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+required_cpuid: [isa/cpuid/classes/BASE/leaves/BASE_INSTRUCTIONS/indices/FEATURES#SPECFENCE]
+forms:
+  # SPECFENCE
+  - opcode_space: extralong
+    encoding: "1111110001010100100000000000000000"
+    syntax_order: []

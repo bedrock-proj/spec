@@ -1,0 +1,11 @@
+name: WRSTATUS
+description: Write the processor STATUS register from an Rn register.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # WRSTATUS Rn(s)
+  - opcode_space: medium
+    encoding: "11101101010010ssss"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#W}
+    syntax_order: [src]

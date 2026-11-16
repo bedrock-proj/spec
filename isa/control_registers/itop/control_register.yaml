@@ -1,0 +1,6 @@
+name: ITOP
+description: "Highest-priority eligible interrupt identity."
+selector: 0x0302
+layout: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
+fields:
+  T: {name: TOP, description: "Lowest eligible identity, or zero when none is eligible."}

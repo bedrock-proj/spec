@@ -1,0 +1,9 @@
+name: WFENCE
+description: Order prior writes before later writes.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # WFENCE
+  - opcode_space: extrashort
+    encoding: "0001011"
+    syntax_order: []

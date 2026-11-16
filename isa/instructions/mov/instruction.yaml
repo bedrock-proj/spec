@@ -1,0 +1,76 @@
+name: MOV
+description: Copies the source operand to the destination operand.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # MOV.Q Rn(r), SP
+  - opcode_space: extrashort
+    encoding: "101rrrr"
+    fields:
+      r: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+      dst: {register: isa/registers/SPECIAL/SP, access: write, width: size}
+    syntax_order: [src, dst]
+  # MOV.Q SP, Rn(r)
+  - opcode_space: extrashort
+    encoding: "110rrrr"
+    fields:
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+      src: {register: isa/registers/SPECIAL/SP, access: read, width: size}
+    syntax_order: [src, dst]
+  # MOV.{L|Q}(z) Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "00000zssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+    syntax_order: [src, dst]
+  # MOV.B Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "100110ssssdddd"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+    implicit:
+      size: {size: isa/size#B}
+    syntax_order: [src, dst]
+  # MOV.W Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "100111ssssdddd"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [src, dst]
+  # MOV.{B|W|L|Q}(z) Rn(s), <ea>(e)
+  - opcode_space: medium
+    encoding: "00000zzsssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]
+  # MOV.{B|W|L|Q}(z) <ea>(e), Rn(d)
+  - opcode_space: medium
+    encoding: "01000zzddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+    syntax_order: [src, dst]
+  # MOV.{B|W|L|Q}(z) <ea>(s), <ea>(d)
+  - opcode_space: long
+    encoding: "1111000100zzsssssssddddddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]

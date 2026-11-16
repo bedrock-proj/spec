@@ -1,0 +1,32 @@
+name: XCHG
+description: Exchanges selected-width operand values, committing both destinations together.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # XCHG.{L|Q}(z) Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "01000zssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      s: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      d: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [lhs, rhs]
+  # XCHG.{B|W|L|Q}(z) Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111001111zz011sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      e: {name: rhs, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+    syntax_order: [lhs, rhs]
+  # XCHG.{B|W|L|Q}(z) <ea>(e), Rn(d)
+  - opcode_space: long
+    encoding: "1111001000zz001ddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: lhs, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+      d: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [lhs, rhs]

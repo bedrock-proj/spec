@@ -1,0 +1,13 @@
+name: STATUS
+description: Processor status.
+layout: "_____UDDDDIPRTNE"
+fields:
+  U: {name: UO, description: Outer active event originated in user mode.}
+  D: {name: EDEPTH, description: Current architectural event depth.}
+  I: {name: IE, description: Permits maskable-interrupt admission when the other admission conditions hold.}
+  P: {name: PM, description: Selects user mode when zero and supervisor mode when one.}
+  R: {name: RF, description: "One-shot suppression of automatic single-step, execution-breakpoint and memory-watchpoint stops."}
+  T: {name: TF, description: Requests post-success SINGLE_STEP for a trace unit when STATUS.RF is clear.}
+  N: {name: NI, description: Inhibits NMI admission while preserving the NMI pending state.}
+  E: {name: EA, description: Hardware-managed architectural event-active state.}
+reset: {warm: 0x10, cold: 0x10}

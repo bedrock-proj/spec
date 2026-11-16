@@ -1,0 +1,21 @@
+name: PTQUERY
+description: Reads the selected raw page-table descriptor without changing translation state.
+privilege: supervisor
+flags: {Z: computed, N: zero, C: zero, V: zero}
+forms:
+  # PTQUERY pt_level(i), <ea>(e), Rn(d)
+  - opcode_space: long
+    encoding: "111101101100iiiddddeeeeeee"
+    fields:
+      i: {name: level, kind: immediate, signed: false, access: read}
+      e: {name: src, kind: ea, profile: isa/ea, role: address, width: isa/size#B}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    syntax_order: [level, src, dst]
+  # PTQUERY pt_level(i), Rn(s), Rn(d)
+  - opcode_space: long
+    encoding: "111101100111000iiissssdddd"
+    fields:
+      i: {name: level, kind: immediate, signed: false, access: read}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    syntax_order: [level, src, dst]

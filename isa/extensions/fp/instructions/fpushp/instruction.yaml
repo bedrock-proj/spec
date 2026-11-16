@@ -1,0 +1,12 @@
+name: FPUSHP
+description: Pushes one canonical floating-point register pair selected by an inline pair index.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FPUSHP FPAIRn(i)
+  - opcode_space: extrashort
+    encoding: "0100iii"
+    fields:
+      i: {name: pair, kind: register_pair, group: isa/extensions/FP/registers/FLOAT, access: read, width: isa/size#Q}
+    syntax_order: [pair]

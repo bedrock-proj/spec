@@ -1,0 +1,73 @@
+name: OR
+description: Computes the bitwise OR of the source and destination operands.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # OR.{L|Q}(z) Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "00101zssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # OR.{B|W|L|Q}(z) Rn(s), <ea>(e)
+  - opcode_space: medium
+    encoding: "00101zzsssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]
+  # OR.{B|W|L|Q}(z) <ea>(e), Rn(d)
+  - opcode_space: medium
+    encoding: "01101zzddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # OR.{B|W|L|Q}(z) <imm8s>, <ea>(e)
+  - opcode_space: medium
+    encoding: "11100zz1101eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    payload:
+      src: {kind: immediate, bits: 8, signed: true, access: read, width: size}
+    syntax_order: [src, dst]
+  # OR.{W|L|Q}(z) <imm16s>, <ea>(e)
+  - opcode_space: medium
+    encoding: "11100zz1110eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [W, L, Q],
+          reason: immediate_wider_than_operation_size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    payload:
+      src: {kind: immediate, bits: 16, signed: true, access: read, width: size}
+    syntax_order: [src, dst]
+  # OR.{L|Q}(z) <imm32s>, <ea>(e)
+  - opcode_space: medium
+    encoding: "111001z1111eeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    payload:
+      src: {kind: immediate, bits: 32, signed: true, access: read, width: size}
+    syntax_order: [src, dst]
+  # OR.Q <imm64>, <ea>(e)
+  - opcode_space: medium
+    encoding: "11101000111eeeeeee"
+    fields:
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    payload:
+      src: {kind: immediate, bits: 64, signed: false, access: read, width: size}
+    implicit:
+      size: {size: isa/size#Q}
+    syntax_order: [src, dst]

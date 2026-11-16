@@ -1,0 +1,31 @@
+name: FINT
+description: Rounds a floating-point source to an integral value using FSTATUS.RM.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FINT.{S|D}(z) <ea>(e), Fn(d)
+  - opcode_space: long
+    encoding: "1111100101z0010ddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]
+  # FINT.{S|D}(z) Fn(s), Fn(d)
+  - opcode_space: medium
+    encoding: "101100z010ssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]
+  # FINT.{S|D}(z) Fn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111100100z1011sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/FP/ea, role: value, access: write, width: size,
+          exclude: [isa/extensions/FP/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]

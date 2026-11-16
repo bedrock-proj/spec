@@ -1,0 +1,12 @@
+name: SWPTA
+description: Switches the page table and enables address-space context matching.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # SWPTA Rn(p), Rn(a)
+  - opcode_space: medium
+    encoding: "1100000110ppppaaaa"
+    fields:
+      p: {name: page_table, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      a: {name: context, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#W}
+    syntax_order: [page_table, context]

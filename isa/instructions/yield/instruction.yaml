@@ -1,0 +1,9 @@
+name: YIELD
+description: Hints that the current logical processor may be deprioritized.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # YIELD
+  - opcode_space: extrashort
+    encoding: "0001001"
+    syntax_order: []

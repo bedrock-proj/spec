@@ -1,0 +1,20 @@
+name: PMOV
+description: Transfers a complete packed predicate image between a predicate register and memory.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PMOV <ea>(e), Pn(p)
+  - opcode_space: xxlong
+    encoding: "1111111100000011000000000000000ppppeeeeeee"
+    fields:
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: dst}
+      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+    syntax_order: [src, dst]
+  # PMOV Pn(p), <ea>(e)
+  - opcode_space: xxlong
+    encoding: "1111111100000011000000000000001ppppeeeeeee"
+    fields:
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: src,
+          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]

@@ -1,0 +1,14 @@
+name: VFEXTRACT
+description: Copies one indexed floating-point vector lane to a floating-point scalar register.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VFEXTRACT.{H|S|D}(z) Vn(v), Rn(r), Fn(s)
+  - opcode_space: extralong
+    encoding: "11111101111110000zz10rrrrssssvvvvv"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_HSD}
+      r: {name: index, kind: register, group: isa/registers/GENERAL, access: read}
+      s: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+    syntax_order: [src, index, dst]

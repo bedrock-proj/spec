@@ -1,0 +1,4 @@
+name: "P{n}"
+array: {n: {start: 0, end: 15}}
+description: "Predicate register {n}."
+encoding: "{n}"

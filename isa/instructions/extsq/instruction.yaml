@@ -1,0 +1,114 @@
+name: EXTSQ
+description: Sign-extends the selected source width to a quadword destination.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # EXTSQ.B Rn(s), Rn(d)
+  - opcode_space: medium
+    encoding: "1000100110ssssdddd"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    implicit:
+      size: {size: isa/size#B}
+    syntax_order: [src, dst]
+  # EXTSQ.W Rn(s), Rn(d)
+  - opcode_space: medium
+    encoding: "1000101110ssssdddd"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [src, dst]
+  # EXTSQ.L Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "100010ssssdddd"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    implicit:
+      size: {size: isa/size#L}
+    syntax_order: [src, dst]
+  # EXTSQ.B Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "111100110000110sssseeeeeee"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#B}
+    syntax_order: [src, dst]
+  # EXTSQ.B <ea>(e), Rn(d)
+  - opcode_space: medium
+    encoding: "1101100ddddeeeeeee"
+    fields:
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    implicit:
+      size: {size: isa/size#B}
+    syntax_order: [src, dst]
+  # EXTSQ.W Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "111100110001110sssseeeeeee"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [src, dst]
+  # EXTSQ.W <ea>(e), Rn(d)
+  - opcode_space: medium
+    encoding: "1101101ddddeeeeeee"
+    fields:
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [src, dst]
+  # EXTSQ.L Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "111100110010110sssseeeeeee"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#L}
+    syntax_order: [src, dst]
+  # EXTSQ.L <ea>(e), Rn(d)
+  - opcode_space: medium
+    encoding: "1101110ddddeeeeeee"
+    fields:
+      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    implicit:
+      size: {size: isa/size#L}
+    syntax_order: [src, dst]
+  # EXTSQ.B <ea>(s), <ea>(d)
+  - opcode_space: long
+    encoding: "111100000110sssssssddddddd"
+    fields:
+      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#B}
+    syntax_order: [src, dst]
+  # EXTSQ.W <ea>(s), <ea>(d)
+  - opcode_space: long
+    encoding: "111100000111sssssssddddddd"
+    fields:
+      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [src, dst]
+  # EXTSQ.L <ea>(s), <ea>(d)
+  - opcode_space: long
+    encoding: "111100001000sssssssddddddd"
+    fields:
+      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#L}
+    syntax_order: [src, dst]

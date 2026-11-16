@@ -1,0 +1,4 @@
+name: SPECIAL
+description: Registers outside every operand namespace that forms name directly.
+width: 64
+encoded: false

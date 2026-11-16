@@ -1,0 +1,14 @@
+name: VEXTRACT
+description: Copies one indexed integer vector lane to an integer scalar register.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VEXTRACT.{B|W|L|Q}(z) Vn(v), Rn(r), Rn(s)
+  - opcode_space: extralong
+    encoding: "11111101111110000zz00rrrrssssvvvvv"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      r: {name: index, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      s: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+    syntax_order: [src, index, dst]

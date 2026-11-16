@@ -1,0 +1,5 @@
+sets:
+  SIZE_TZZ_HSD:
+    - {size: isa/extensions/FP/size#H, value: 5}
+    - {size: isa/extensions/FP/size#S, value: 6}
+    - {size: isa/extensions/FP/size#D, value: 7}

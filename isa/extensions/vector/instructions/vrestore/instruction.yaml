@@ -1,0 +1,11 @@
+name: VRESTORE
+description: Restores the vector user-state record.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VRESTORE [Rn(r)]
+  - opcode_space: medium
+    encoding: "11101101011111rrrr"
+    fields:
+      r: {name: record, kind: register, group: isa/registers/GENERAL, role: address, access: read}
+    syntax_order: [record]

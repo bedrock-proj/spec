@@ -1,0 +1,8 @@
+name: GPR
+kind: memory
+description: Register base.
+fields:
+  r: {name: base, group: isa/registers/GENERAL}
+address: {base: {field: r}}
+variants:
+  - {encoding: "000rrrr"}

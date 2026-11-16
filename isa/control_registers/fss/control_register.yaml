@@ -1,0 +1,4 @@
+name: FSS
+description: "Fault and exception stack-segment image."
+selector: 0x0220
+format: isa/registers/formats/SEGMENT

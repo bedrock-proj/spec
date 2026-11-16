@@ -1,0 +1,13 @@
+name: PSLIDEDN
+description: Move predicate lanes toward lower indices and insert zero at the high end.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PSLIDEDN.{B|W|L|Q}(z) imm6(i), Pn(p)
+  - opcode_space: long
+    encoding: "11111010011111zzppppiiiiii"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
+      i: {name: count, kind: immediate, signed: false, access: read}
+    syntax_order: [count, dst]

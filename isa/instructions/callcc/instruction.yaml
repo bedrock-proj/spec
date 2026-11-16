@@ -1,0 +1,40 @@
+name: CALLcc
+description: Performs a call when the condition is true.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # CALLcc <imm16s>
+  - opcode_space: medium
+    encoding: "11101110000000cccc"
+    fields:
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
+          reason: condition_true_false_reclaimed}
+    payload:
+      target: {kind: relative_target, bits: 16}
+    syntax_order: [target]
+  # CALLcc <imm32s>
+  - opcode_space: medium
+    encoding: "11101110000001cccc"
+    fields:
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
+          reason: condition_true_false_reclaimed}
+    payload:
+      target: {kind: relative_target, bits: 32}
+    syntax_order: [target]
+  # CALLcc <ea>(e)
+  - opcode_space: long
+    encoding: "111101100010000cccceeeeeee"
+    fields:
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
+          reason: condition_true_false_reclaimed}
+      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q,
+          exclude: [isa/ea/forms/IMM], reason: canonical_form_reclaim}
+    syntax_order: [target]
+  # CALLcc Rn(r)
+  - opcode_space: long
+    encoding: "111101100110000000ccccrrrr"
+    fields:
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
+          reason: condition_true_false_reclaimed}
+      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [target]

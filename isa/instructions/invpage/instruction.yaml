@@ -1,0 +1,17 @@
+name: INVPAGE
+description: Invalidate TLB mapping containing a linear address.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # INVPAGE <ea>(e)
+  - opcode_space: medium
+    encoding: "11101000110eeeeeee"
+    fields:
+      e: {name: address, kind: ea, profile: isa/ea, role: address, width: isa/size#Q}
+    syntax_order: [address]
+  # INVPAGE Rn(r)
+  - opcode_space: medium
+    encoding: "11101101000110rrrr"
+    fields:
+      r: {name: address, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [address]

@@ -1,0 +1,13 @@
+name: PFIRST
+description: Return the first selected element index at a significant position.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PFIRST.{B|W|L|Q}(z) Pn(p), Rn(r)
+  - opcode_space: long
+    encoding: "11111010010100zz10rrrrpppp"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+    syntax_order: [src, dst]

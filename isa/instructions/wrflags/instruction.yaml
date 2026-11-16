@@ -1,0 +1,11 @@
+name: WRFLAGS
+description: Write the integer condition-code flags from an Rn register.
+privilege: unprivileged
+flags: {Z: computed, N: computed, C: computed, V: computed}
+forms:
+  # WRFLAGS Rn(s)
+  - opcode_space: medium
+    encoding: "11101101001100ssss"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#W}
+    syntax_order: [src]

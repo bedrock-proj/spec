@@ -1,0 +1,7 @@
+name: PARAMETERS
+index: 1
+description: "Vector length bound and user-record revision."
+layout: "________________________________________________UUUUUUUU____VVVV"
+fields:
+  V: {name: MAX_VLEN_LOG2_QUADWORDS, kind: number, description: "MAX_VLEN is 64 times 2 to this value bits, 0 through 5; VSTATUS.VLEN uses the same unit."}
+  U: {name: USER_RECORD_REVISION, kind: number, description: "8-bit vector user-state-record revision."}

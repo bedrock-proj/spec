@@ -1,0 +1,23 @@
+name: VFCVTD
+description: Converts active half-precision, single-precision, or signed integer elements to double precision.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VFCVTD.{H|S}(z) Pn(p), Vn(v), Vn(w)
+  - opcode_space: extralong
+    encoding: "11111101111010001zz1ppppvvvvvwwwww"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_HSD, allowed: [H, S], reason: reserved_vector_element_type}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: isa/extensions/FP/size#D}
+    syntax_order: [govern, src, dst]
+  # VFCVTD.{L|Q}(z) Pn(p), Vn(v), Vn(w)
+  - opcode_space: extralong
+    encoding: "11111101111010011zz0ppppvvvvvwwwww"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [L, Q], reason: reserved_vector_element_type}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: isa/extensions/FP/size#D}
+    syntax_order: [govern, src, dst]

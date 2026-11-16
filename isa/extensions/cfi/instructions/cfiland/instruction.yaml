@@ -1,0 +1,9 @@
+name: CFILAND
+description: Marks a valid destination for an enforced indirect control transfer.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # CFILAND
+  - opcode_space: extrashort
+    encoding: "0000110"
+    syntax_order: []

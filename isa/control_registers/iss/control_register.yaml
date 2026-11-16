@@ -1,0 +1,4 @@
+name: ISS
+description: "Maskable-interrupt stack-segment image."
+selector: 0x0210
+format: isa/registers/formats/SEGMENT

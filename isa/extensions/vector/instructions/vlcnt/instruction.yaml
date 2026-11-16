@@ -1,0 +1,12 @@
+name: VLCNT
+description: Write the number of lanes of the selected element width.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VLCNT.{B|W|L|Q}(z) Rn(r)
+  - opcode_space: long
+    encoding: "11111010011000zz000001rrrr"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    syntax_order: [dst]

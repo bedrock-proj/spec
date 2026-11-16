@@ -1,0 +1,11 @@
+name: SYNCCACHE
+description: Synchronize one cache-maintenance block for local instruction fetch.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # SYNCCACHE <ea>(e)
+  - opcode_space: medium
+    encoding: "11101010000eeeeeee"
+    fields:
+      e: {name: address, kind: ea, profile: isa/ea, role: address, width: isa/size#Q}
+    syntax_order: [address]

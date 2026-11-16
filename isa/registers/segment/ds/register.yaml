@@ -1,0 +1,4 @@
+name: DS
+description: "Default data segment."
+encoding: 0
+format: isa/registers/formats/SEGMENT

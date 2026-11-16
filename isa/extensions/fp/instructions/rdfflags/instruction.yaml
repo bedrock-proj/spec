@@ -1,0 +1,11 @@
+name: RDFFLAGS
+description: Read the accrued floating-point exception flags into an Rn register.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # RDFFLAGS Rn(d)
+  - opcode_space: medium
+    encoding: "11101101001111dddd"
+    fields:
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    syntax_order: [dst]

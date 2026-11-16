@@ -1,0 +1,31 @@
+name: VPOPCNT
+description: Counts the set bits in each active element.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VPOPCNT.{B|W|L|Q}(z) Pn(p), Vn(v)
+  - opcode_space: long
+    encoding: "11111010000100zz1ppppvvvvv"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+    syntax_order: [govern, dst]
+  # VPOPCNT.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
+  - opcode_space: xxlong
+    encoding: "11111111000000100011zz1111ppppvvvvveeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read, width: size}
+    syntax_order: [govern, src, dst]
+  # VPOPCNT.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
+  - opcode_space: xxlong
+    encoding: "11111111000000100100zz0100ppppvvvvveeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read_write, width: size}
+    syntax_order: [govern, src, dst]

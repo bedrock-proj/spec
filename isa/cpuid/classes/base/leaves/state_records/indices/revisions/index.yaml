@@ -1,0 +1,7 @@
+name: REVISIONS
+index: 1
+description: "Base user and supervisor state-record revisions."
+layout: "________________________________________________SSSSSSSSUUUUUUUU"
+fields:
+  U: {name: USER_RECORD_REVISION, kind: number, description: "8-bit format revision of the base user state record."}
+  S: {name: SUPERVISOR_RECORD_REVISION, kind: number, description: "8-bit format revision of the base supervisor state record."}

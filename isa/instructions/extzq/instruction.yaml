@@ -1,0 +1,60 @@
+name: EXTZQ
+description: Zero-extends the selected source width to a quadword destination.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # EXTZQ.B Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "111100110100000sssseeeeeee"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#B}
+    syntax_order: [src, dst]
+  # EXTZQ.W Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "111100110101000sssseeeeeee"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [src, dst]
+  # EXTZQ.L Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "111100110110000sssseeeeeee"
+    fields:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#L}
+    syntax_order: [src, dst]
+  # EXTZQ.B <ea>(s), <ea>(d)
+  - opcode_space: long
+    encoding: "111100001100sssssssddddddd"
+    fields:
+      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#B}
+    syntax_order: [src, dst]
+  # EXTZQ.W <ea>(s), <ea>(d)
+  - opcode_space: long
+    encoding: "111100001101sssssssddddddd"
+    fields:
+      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#W}
+    syntax_order: [src, dst]
+  # EXTZQ.L <ea>(s), <ea>(d)
+  - opcode_space: long
+    encoding: "111100001110sssssssddddddd"
+    fields:
+      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#Q, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+    implicit:
+      size: {size: isa/size#L}
+    syntax_order: [src, dst]

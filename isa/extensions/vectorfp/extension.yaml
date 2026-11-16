@@ -1,0 +1,4 @@
+name: VECTORFP
+description: Scalable-vector floating-point instructions.
+depends: [isa/extensions/VECTOR, isa/extensions/FP]
+cpuid: {index: 1, bit: 3}

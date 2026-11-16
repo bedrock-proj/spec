@@ -1,0 +1,13 @@
+name: RDCR
+description: Read a privileged control register.
+privilege: supervisor
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # RDCR <imm16>, Rn(d)
+  - opcode_space: medium
+    encoding: "11101101000001dddd"
+    fields:
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    payload:
+      src: {kind: control_register, access: read}
+    syntax_order: [src, dst]

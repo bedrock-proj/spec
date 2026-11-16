@@ -1,0 +1,32 @@
+name: SHL
+description: Left-shifts the destination by the count modulo its selected width without changing FLAGS.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # SHL.{L|Q}(z) Rn(s), Rn(d)
+  - opcode_space: short
+    encoding: "01010zssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+    syntax_order: [src, dst]
+  # SHL.{B|W|L|Q}(z) Rn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111001111zz000sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+    syntax_order: [src, dst]
+  # SHL.{B|W|L|Q}(z) imm6(i), <ea>(e)
+  - opcode_space: long
+    encoding: "1111010101zz1iiiiiieeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      i: {name: src, kind: immediate, signed: false, access: read}
+      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
+          reason: invalid_destination}
+    syntax_order: [src, dst]

@@ -1,0 +1,34 @@
+name: VABS
+description: Computes the absolute value of active integer elements.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VABS.{B|W|L|Q}(x) Pn(p), Vn(v)
+  - opcode_space: long
+    encoding: "1111101000000xxx1ppppvvvvv"
+    fields:
+      x: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
+          reason: reserved_vector_element_type}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+    syntax_order: [govern, dst]
+  # VABS.{B|W|L|Q}(x) Pn(p), <ea>(e), Vn(v)
+  - opcode_space: xxlong
+    encoding: "1111111100000010010xxx0010ppppvvvvveeeeeee"
+    fields:
+      x: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
+          reason: reserved_vector_element_type}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read, width: size}
+    syntax_order: [govern, src, dst]
+  # VABS.{B|W|L|Q}(x) Pn(p), Vn(v), <ea>(e)
+  - opcode_space: xxlong
+    encoding: "1111111100000010010xxx0011ppppvvvvveeeeeee"
+    fields:
+      x: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
+          reason: reserved_vector_element_type}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read_write, width: size}
+    syntax_order: [govern, src, dst]

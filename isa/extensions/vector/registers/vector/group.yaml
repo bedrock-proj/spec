@@ -1,0 +1,4 @@
+name: VECTOR
+description: Vector registers V0 through V31.
+width: VLEN
+encoded: true

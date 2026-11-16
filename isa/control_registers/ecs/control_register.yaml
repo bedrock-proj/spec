@@ -1,0 +1,4 @@
+name: ECS
+description: "Architectural event-entry code-segment image."
+selector: 0x0111
+format: isa/registers/formats/SEGMENT

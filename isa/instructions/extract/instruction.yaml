@@ -1,0 +1,15 @@
+name: EXTRACT
+description: Extracts a selected-width value from a concatenated pair of Rn registers.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: low_dst}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # EXTRACT.{B|W|L|Q}(z) imm7(i), Rn(h), Rn(l)
+  - opcode_space: extralong
+    encoding: "11111100000001zz000hhhhlllliiiiiii"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      h: {name: high, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      l: {name: low_dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      i: {name: count, kind: immediate, signed: false, access: read}
+    syntax_order: [count, high, low_dst]

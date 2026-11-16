@@ -1,0 +1,24 @@
+name: PUSH
+description: Pushes one Rn register value, SREG image, or the current CS image onto the stack.
+privilege: unprivileged
+repeat: {rep: true, repcc_observes: reg}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PUSH CS
+  - opcode_space: extrashort
+    encoding: "0001101"
+    implicit:
+      reg: {register: isa/registers/SEGMENT/CS, access: read}
+    syntax_order: [reg]
+  # PUSH Rn(r)
+  - opcode_space: extrashort
+    encoding: "011rrrr"
+    fields:
+      r: {name: reg, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [reg]
+  # PUSH SREG(s)
+  - opcode_space: short
+    encoding: "10111000001sss"
+    fields:
+      s: {name: reg, kind: register, group: isa/registers/SEGMENT, access: read}
+    syntax_order: [reg]

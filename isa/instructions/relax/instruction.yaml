@@ -1,0 +1,9 @@
+name: RELAX
+description: Permits a finite implementation-selected delay, including zero.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # RELAX
+  - opcode_space: extrashort
+    encoding: "0001000"
+    syntax_order: []

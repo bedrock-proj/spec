@@ -1,0 +1,29 @@
+name: TESTJcc
+description: Tests two Rn registers and branches on the selected condition without writing FLAGS.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # TESTJcc.{B|W|L|Q}(z) Rn(s), Rn(d), <imm8s>
+  - opcode_space: long
+    encoding: "111101000010zzccccssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
+          reason: condition_true_false_reclaimed}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+    payload:
+      target: {kind: relative_target, bits: 8}
+    syntax_order: [src, dst, target]
+  # TESTJcc.{B|W|L|Q}(z) Rn(s), Rn(d), <imm16s>
+  - opcode_space: long
+    encoding: "111101000011zzccccssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
+          reason: condition_true_false_reclaimed}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+    payload:
+      target: {kind: relative_target, bits: 16}
+    syntax_order: [src, dst, target]

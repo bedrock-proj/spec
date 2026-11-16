@@ -1,0 +1,6 @@
+name: STATE_RECORDS
+index: 1
+description: "CFI supervisor-record revision."
+layout: "________________________________________________________SSSSSSSS"
+fields:
+  S: {name: SUPERVISOR_RECORD_REVISION, kind: number, description: "8-bit CFI supervisor-state-record revision."}

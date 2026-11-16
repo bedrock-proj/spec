@@ -1,0 +1,12 @@
+name: VTOP
+description: Queries the current translation of a linear address without changing translation state.
+privilege: supervisor
+flags: {Z: computed, N: zero, C: zero, V: zero}
+forms:
+  # VTOP Rn(v), Rn(p)
+  - opcode_space: medium
+    encoding: "1100000111vvvvpppp"
+    fields:
+      v: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      p: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+    syntax_order: [src, dst]

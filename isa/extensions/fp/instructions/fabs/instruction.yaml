@@ -1,0 +1,31 @@
+name: FABS
+description: Clears the selected floating-point source sign and writes its magnitude.
+privilege: unprivileged
+repeat: {rep: true}
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # FABS.{S|D}(z) Fn(s), Fn(d)
+  - opcode_space: medium
+    encoding: "101000z000ssssdddd"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]
+  # FABS.{S|D}(z) <ea>(e), Fn(d)
+  - opcode_space: long
+    encoding: "1111100100z0000ddddeeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+    syntax_order: [src, dst]
+  # FABS.{S|D}(z) Fn(s), <ea>(e)
+  - opcode_space: long
+    encoding: "1111100100z1000sssseeeeeee"
+    fields:
+      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/FP/ea, role: value, access: write, width: size,
+          exclude: [isa/extensions/FP/ea/forms/IMM], reason: invalid_destination}
+    syntax_order: [src, dst]

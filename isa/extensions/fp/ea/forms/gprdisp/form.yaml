@@ -1,0 +1,11 @@
+name: GPRDISP
+kind: memory
+description: Register base plus a displacement.
+fields:
+  r: {name: base, group: isa/registers/GENERAL}
+address: {base: {field: r}}
+variants:
+  - {encoding: "001rrrr", payload: {bits: 8, signed: true}}
+  - {encoding: "010rrrr", payload: {bits: 16, signed: true}}
+  - {encoding: "011rrrr", payload: {bits: 32, signed: true}}
+  - {encoding: "100rrrr", payload: {bits: 64, signed: false}}

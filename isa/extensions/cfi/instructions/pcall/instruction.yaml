@@ -1,0 +1,30 @@
+name: PCALL
+description: Materializes an authenticated near-return record and transfers control.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PCALL <imm16s>
+  - opcode_space: medium
+    encoding: "100000011010010000"
+    payload:
+      target: {kind: relative_target, bits: 16}
+    syntax_order: [target]
+  # PCALL <imm32s>
+  - opcode_space: medium
+    encoding: "100000011010010001"
+    payload:
+      target: {kind: relative_target, bits: 32}
+    syntax_order: [target]
+  # PCALL <ea>(e)
+  - opcode_space: medium
+    encoding: "10000001100eeeeeee"
+    fields:
+      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q,
+          exclude: [isa/ea/forms/IMM], reason: canonical_form_reclaim}
+    syntax_order: [target]
+  # PCALL Rn(r)
+  - opcode_space: medium
+    encoding: "10000001101000rrrr"
+    fields:
+      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+    syntax_order: [target]

@@ -1,0 +1,9 @@
+name: PRET
+description: Authenticates and consumes a near continuation.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # PRET
+  - opcode_space: short
+    encoding: "01110000000001"
+    syntax_order: []

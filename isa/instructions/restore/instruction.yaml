@@ -1,0 +1,11 @@
+name: RESTORE
+description: Restores the base user-state record.
+privilege: unprivileged
+flags: {Z: computed, N: computed, C: computed, V: computed}
+forms:
+  # RESTORE [Rn(r)]
+  - opcode_space: medium
+    encoding: "11101101011001rrrr"
+    fields:
+      r: {name: record, kind: register, group: isa/registers/GENERAL, role: address, access: read}
+    syntax_order: [record]

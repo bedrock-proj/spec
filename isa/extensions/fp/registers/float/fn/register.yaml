@@ -1,0 +1,4 @@
+name: "F{n}"
+array: {n: {start: 0, end: 15}}
+description: "Floating-point register {n}."
+encoding: "{n}"

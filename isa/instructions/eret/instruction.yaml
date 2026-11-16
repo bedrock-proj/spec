@@ -1,0 +1,9 @@
+name: ERET
+description: Return through a staged user context or from an architectural event.
+privilege: supervisor
+flags: {Z: computed, N: computed, C: computed, V: computed}
+forms:
+  # ERET
+  - opcode_space: extrashort
+    encoding: "0000100"
+    syntax_order: []

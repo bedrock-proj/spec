@@ -1,0 +1,14 @@
+name: VLCADD
+description: Add a signed immediate multiple of the selected lane count to Rn.
+privilege: unprivileged
+flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+forms:
+  # VLCADD.{B|W|L|Q}(z) <imm8s>, Rn(r)
+  - opcode_space: long
+    encoding: "11111010011000zz000010rrrr"
+    fields:
+      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/size#Q}
+    payload:
+      src: {kind: immediate, bits: 8, signed: true, access: read}
+    syntax_order: [src, dst]
