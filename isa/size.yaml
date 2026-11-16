@@ -1,3 +1,4 @@
+name: SIZE
 sizes:
   B: {bytes: 1}
   W: {bytes: 2}
@@ -5,13 +6,13 @@ sizes:
   Q: {bytes: 8}
 sets:
   SIZE_BWLQ:
-    - {size: B, value: 0}
-    - {size: W, value: 1}
-    - {size: L, value: 2}
-    - {size: Q, value: 3}
+    - {size: isa/SIZE#B, value: 0}
+    - {size: isa/SIZE#W, value: 1}
+    - {size: isa/SIZE#L, value: 2}
+    - {size: isa/SIZE#Q, value: 3}
   SIZE_LQ:
-    - {size: L, value: 0}
-    - {size: Q, value: 1}
+    - {size: isa/SIZE#L, value: 0}
+    - {size: isa/SIZE#Q, value: 1}
   SIZE_BW:
-    - {size: B, value: 0}
-    - {size: W, value: 1}
+    - {size: isa/SIZE#B, value: 0}
+    - {size: isa/SIZE#W, value: 1}

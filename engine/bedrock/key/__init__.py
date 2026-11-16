@@ -1,11 +1,22 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Self
+from typing import Any, ClassVar, Self
+
+from bedrock.key.scope import KeyScope
 
 
-class Key(ABC):
-    """A key declared by a member. The key kind decides whether two keys in one space conflict."""
+class Key[S: KeyScope](ABC):
+    """A key a member declares. S is the scope in which two keys must not conflict.
+
+    of() reads the keys a member declares; label is the member's map key and position its place in the collection.
+    """
+
+    noun: ClassVar[str]
 
     @abstractmethod
     def conflicts(self, other: Self) -> bool: ...
+
+    @classmethod
+    def of(cls, member: Any, label: str | None, position: int, owner: Any, width: int | None) -> list[Key[Any]]:
+        raise TypeError(f"{cls.__name__} is not a collection key")

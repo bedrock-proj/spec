@@ -1,0 +1,16 @@
+name: USER
+description: "Vector user-state record: VSAVE writes it and VRESTORE replaces V0-V31, P0-P15 and VSTATUS from it."
+revision: 1
+align: 64
+slots:
+  - name: PRESENCE
+    layout: "________________PPPPPPPPPPPPPPPPVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"
+    fields:
+      V: {name: V, kind: presence, slots: {start: V0, end: V31}, description: "V0 through V31 are saved."}
+      P: {name: P, kind: presence, slots: {start: P0, end: P15}, description: "P0 through P15 are saved."}
+  - name: STATUS
+    layout: "________________________________SSSSSSSSSSSSSSSS________________"
+    fields:
+      S: {name: VSTATUS, kind: value, state: isa/registers/STATE/VSTATUS, description: "Vector status."}
+  - {registers: {start: isa/extensions/VECTOR/registers/VECTOR/V0, end: isa/extensions/VECTOR/registers/VECTOR/V31}, align: 64}
+  - {registers: {start: isa/extensions/VECTOR/registers/PREDICATE/P0, end: isa/extensions/VECTOR/registers/PREDICATE/P15}}

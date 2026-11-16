@@ -4,10 +4,11 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PPERM.{B|W|L|Q}(z) Vn(v), Pn(p)
-  - opcode_space: long
-    encoding: "11111010001000zz1ppppvvvvv"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111010001000zz1ppppvvvvv"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       v: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
     syntax_order: [index, dst]

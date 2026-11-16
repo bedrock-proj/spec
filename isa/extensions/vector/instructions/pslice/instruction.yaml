@@ -4,10 +4,11 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PSLICE.{B|W|L|Q}(z) Pn(p), imm6(i), Pn(q)
-  - opcode_space: extralong
-    encoding: "111111011111111000zzppppqqqqiiiiii"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111011111111000zzppppqqqqiiiiii"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       i: {name: count, kind: immediate, signed: false, access: read}

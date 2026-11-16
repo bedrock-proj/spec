@@ -4,11 +4,12 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # VLCADD.{B|W|L|Q}(z) <imm8s>, Rn(r)
-  - opcode_space: long
-    encoding: "11111010011000zz000010rrrr"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111010011000zz000010rrrr", bits: {src: 8}}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}
     payload:
-      src: {kind: immediate, bits: 8, signed: true, access: read}
+      src: {kind: immediate, signed: true, access: read}
     syntax_order: [src, dst]

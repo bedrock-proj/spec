@@ -1,33 +1,73 @@
-"""Instruction operands. An operand states its kind and the parameters of that kind."""
+"""Instruction operands. An operand states its kind; the unit's operand family maps a place and kind to a type."""
 
 from __future__ import annotations
 
-from enum import StrEnum
+from collections.abc import Callable
+from typing import Any, ClassVar, get_args
 
 from pydantic import BaseModel, ConfigDict
 
+from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.local_name import LocalName
-from bedrock.ref import Ref
-from bedrock.size import Size
 
-
-class Access(StrEnum):
-    READ = "read"
-    WRITE = "write"
-    READ_WRITE = "read_write"
+# Looks up another operand of the same form by name.
+Lookup = Callable[[str], "Operand | None"]
 
 
 class Operand(BaseModel):
+    """kind selects the type at a place; places lists where the type may appear."""
+
     model_config = ConfigDict(extra="forbid", populate_by_name=True, arbitrary_types_allowed=True)
 
     name: str
+    kind: str
+
+    places: ClassVar[frozenset[Place]] = frozenset()
+    # The operand defines the form's operation size (at most one per form).
+    sets_size: ClassVar[bool] = False
+
+    @classmethod
+    def kind_name(cls) -> str:
+        (kind,) = get_args(cls.model_fields["kind"].annotation)
+        return str(kind)
 
     @property
     def syntax_place(self) -> SyntaxPlace:
         return SyntaxPlace.LIST
 
+    @property
+    def parts(self) -> tuple[LocalName[Operand], ...]:
+        """Operands of the form written only inside this one."""
+        return ()
 
-# The width an operand's value is read or written at: a size operand of the same form (checked by the form),
-# or a fixed size.
-Width = Ref[Size] | LocalName[Operand]
+    def bind(self, lookup: Lookup) -> None:
+        """Bind the names of other operands of the form this operand refers to."""
+
+    def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:
+        """The values an encoding field takes for this operand; None takes every value. Needs resolved references."""
+        return None
+
+    def check_bits(self, bits: int, where: str) -> None:
+        """A payload operand's width in one variant of its form. Needs resolved references."""
+
+
+def parse_operand(place: Place, value: Any, context: Any) -> Operand:
+    """The operand type the unit sees for place and kind validates the value."""
+    if isinstance(value, Operand):
+        return value
+    load, origin = context["load"], context["origin"]
+    kinds = {kind: model for (where, kind), model in load.visible_members(Operand, origin).items() if where is place}
+    kind = value.get("kind") if isinstance(value, dict) else None
+    if kind not in kinds:
+        raise ValueError(f"a {place} operand has kind {', '.join(sorted(kinds))}, not {kind!r}")
+    operand: Operand = kinds[kind].model_validate(value, context=context)
+    return operand
+
+
+def bind_name(name: LocalName[Operand], lookup: Lookup, kinds: tuple[type[Operand], ...], what: str) -> Operand:
+    target = lookup(name.name)
+    if not isinstance(target, kinds):
+        raise ValueError(f"{name.name} is not {what}")
+    name.bind(target)
+    return target

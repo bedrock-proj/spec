@@ -21,3 +21,30 @@ ignore = ["UP038"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["bedrock"]
+
+[tool.importlinter]
+root_package = "bedrock"
+
+[[tool.importlinter.contracts]]
+name = "The engine does not know the ISA"
+type = "forbidden"
+source_modules = [
+    "bedrock.bit_field", "bedrock.bit_fields", "bedrock.bits", "bedrock.collection", "bedrock.entity",
+    "bedrock.errors", "bedrock.format", "bedrock.has_name", "bedrock.key", "bedrock.layout", "bedrock.loader", "bedrock.slot",
+    "bedrock.local_name", "bedrock.ref", "bedrock.spec", "bedrock.value_set", "bedrock.value_table",
+]
+forbidden_modules = [
+    "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.ea",
+    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
+    "bedrock.reset", "bedrock.size", "bedrock.state_record", "bedrock.unit", "bedrock.variant", "bedrock.fp", "bedrock.vector",
+]
+
+[[tool.importlinter.contracts]]
+name = "The ISA engine does not know an extension's engine"
+type = "forbidden"
+source_modules = [
+    "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.ea",
+    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
+    "bedrock.reset", "bedrock.size", "bedrock.state_record", "bedrock.unit", "bedrock.variant",
+]
+forbidden_modules = ["bedrock.fp", "bedrock.vector"]

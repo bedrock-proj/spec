@@ -5,29 +5,32 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # FMOVcc Fn(s), Fn(d)
-  - opcode_space: long
-    encoding: "11111000101000ccccssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111000101000ccccssssdddd"}
     fields:
-      c: {name: cc, kind: table, table: isa/condition_code}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: isa/size#Q}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: isa/size#Q}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: isa/SIZE#Q}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: isa/SIZE#Q}
     syntax_order: [src, dst]
   # FMOVcc.{S|D}(z) <ea>(e), Fn(d)
-  - opcode_space: long
-    encoding: "1111100000zccccddddeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111100000zccccddddeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
-      c: {name: cc, kind: table, table: isa/condition_code}
-      e: {name: src, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
     syntax_order: [src, dst]
   # FMOVcc.{S|D}(z) Fn(s), <ea>(e)
-  - opcode_space: long
-    encoding: "1111100001zccccsssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111100001zccccsssseeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
-      c: {name: cc, kind: table, table: isa/condition_code}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE}
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/FP/ea, role: value, access: write, width: size,
-          exclude: [isa/extensions/FP/ea/forms/IMM], reason: invalid_destination}
+      e: {name: dst, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: write, width: size,
+          exclude: [isa/extensions/FP/FEA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     syntax_order: [src, dst]

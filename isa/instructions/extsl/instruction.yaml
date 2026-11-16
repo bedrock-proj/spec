@@ -5,28 +5,31 @@ repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # EXTSL.B Rn(s), <ea>(e)
-  - opcode_space: long
-    encoding: "111100110100111sssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111100110100111sssseeeeeee"}
     fields:
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#L, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#L, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     implicit:
-      size: {size: isa/size#B}
+      size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # EXTSL.W Rn(s), <ea>(e)
-  - opcode_space: long
-    encoding: "111100110101111sssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111100110101111sssseeeeeee"}
     fields:
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#L, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#L, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     implicit:
-      size: {size: isa/size#W}
+      size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
   # EXTSL.{B|W}(z) <ea>(s), <ea>(d)
-  - opcode_space: long
-    encoding: "11110000010zsssssssddddddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11110000010zsssssssddddddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BW}
-      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#L, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BW}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#L, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     syntax_order: [src, dst]

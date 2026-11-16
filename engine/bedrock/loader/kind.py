@@ -1,31 +1,266 @@
+"""Declaration kinds and how their elements are loaded: element files, member directories and additions."""
+
 from __future__ import annotations
 
-import importlib
 from abc import ABC, abstractmethod
-from typing import Any, TypeVar
+from dataclasses import dataclass
+from pathlib import PurePosixPath
+from typing import Any, Protocol, get_args
 
+from pydantic import TypeAdapter, ValidationError
+
+from bedrock.bit_field import BitField
+from bedrock.collection import Collection
+from bedrock.collection.array import expand_member
+from bedrock.collection.layout import IN_FILE
+from bedrock.collection.layout.directory import DirectoryLayout
+from bedrock.entity import Entity
 from bedrock.errors import LoadError
+from bedrock.layout import LayoutMixin
 from bedrock.loader.context import LoadContext
+from bedrock.loader.registration import register
+from bedrock.value_table import ValueTable
+from bedrock.value_table.named import TableValue
+from bedrock.value_table.owner import ValueTableOwnerMixin
 
-Owner = TypeVar("Owner")
+
+class Owner(Protocol):
+    """What declarations are loaded under: its path and the directory of its files."""
+
+    @property
+    def path(self) -> str: ...
+
+    @property
+    def root(self) -> str: ...
 
 
-class Kind[Owner](ABC):
-    """One declaration kind. It loads its slot of an owner and checks it after references are resolved."""
+class Kind[O: Owner, C](ABC):
+    """One declaration kind: what an owner has of it and the checks that need resolved references."""
 
-    slot: str
+    name: str
 
     @abstractmethod
-    def load(self, context: LoadContext, owner: Owner) -> object | None:
+    def load(self, context: LoadContext, owner: O) -> C | None:
         """None when the owner has no declaration of this kind."""
 
-    def check(self, context: LoadContext, owner: Owner, content: Any) -> None:  # noqa: B027
-        """Checks that need resolved references, and key space registration."""
+    def check(self, context: LoadContext, owner: O, content: C) -> None:  # noqa: B027
+        """Checks that need resolved references."""
 
 
-def load_kind(module: str) -> Kind[Any]:
-    """A kind module exports KIND."""
-    kind = getattr(importlib.import_module(module), "KIND", None)
-    if not isinstance(kind, Kind):
-        raise LoadError(f"{module}: module does not define KIND")
-    return kind
+class DeclarationKind[O: Owner, E: Entity](Kind[O, E]):
+    """One named declaration an owner has at most once, in file. Its path is <owner path>/<name>."""
+
+    def __init__(self, name: str, file: str, element: type[E]) -> None:
+        self.name = name
+        self.file = file
+        self.element = element
+
+    def load(self, context: LoadContext, owner: O) -> E | None:
+        relative = f"{owner.root}/{self.file}"
+        if not context.exists(relative):
+            return None
+        directory = str(PurePosixPath(relative).parent)
+        element = load_element(context, self.element, context.read(relative), relative, directory, owner.path, owner)
+        if not isinstance(element, self.element):
+            raise LoadError(f"{relative}: only a collection member adds to another declaration")
+        return element
+
+
+class CollectionKind[O: Owner, E: Entity](Kind[O, Collection[Any, E]]):
+    """A collection of an owner, in member directories. Its path is <owner path>/<name>.
+
+    annotation is the collection type Collection[K, E]; it names the members' keys.
+    """
+
+    def __init__(self, name: str, layout: DirectoryLayout, annotation: Any) -> None:
+        self.name = name
+        self.layout = layout
+        self.annotation = annotation
+
+    def load(self, context: LoadContext, owner: O) -> Collection[Any, E] | None:
+        if not context.exists(self.layout.listing_file(owner.root)):
+            return None
+        return load_directory(
+            context, self.layout, owner.root, member_type(self.annotation), f"{owner.path}/{self.name}", owner
+        )
+
+
+@dataclass
+class Addition:
+    """A member file that adds to the declaration at target instead of declaring one (augments: <path>)."""
+
+    target: str
+    data: dict[str, Any]
+    relative: str
+    directory: str
+    origin: str
+    element: type[Entity]
+
+
+def member_type(annotation: Any) -> Any:
+    return get_args(annotation)[1]
+
+
+def load_directory(
+    context: LoadContext, layout: DirectoryLayout, directory: str, element: Any, path: str, parent: Any
+) -> Collection[Any, Any]:
+    """The members of a member-directory collection whose path is path. Additions wait in context.additions."""
+    collection: Collection[Any, Any] = Collection((), ())
+    collection.path = path
+    collection.layout = layout
+    for member_directory, relative in layout.members(context, directory):
+        for data in expand_member(context.read(relative), relative):
+            member = load_element(context, element, data, relative, member_directory, path, parent)
+            if isinstance(member, Addition):
+                context.additions.append(member)
+            else:
+                collection.add(member, member.name)
+    return collection
+
+
+def _origin(context: LoadContext, parent: Any) -> str:
+    """The owner a member belongs to: its parent's owner, or the parent itself when it is not a registered entity."""
+    return context.registry.origin(parent.path) if isinstance(parent, Entity) else parent.path
+
+
+def load_element(
+    context: LoadContext,
+    element: Any,
+    data: Any,
+    relative: str,
+    directory: str,
+    collection: str,
+    parent: Any,
+) -> Entity | Addition:
+    """Validates one element file, registers it at <collection>/<name> and loads its member directories.
+
+    element.select may pick a subtype from the data and the parent. A child collection is a field the element type
+    lists in children; its members are in member directories, not in the element file.
+    """
+    origin = _origin(context, parent)
+    if isinstance(data, dict) and "augments" in data:
+        if not isinstance(data["augments"], str):
+            raise LoadError(f"{relative}: augments names the path of the declaration it adds to")
+        return Addition(data["augments"], data, relative, directory, origin, element)
+    chosen = element.select(data, parent, context, origin, relative) if hasattr(element, "select") else element
+    children: dict[str, DirectoryLayout] = getattr(chosen, "children", {})
+    if isinstance(data, dict) and (written := sorted(set(children) & set(data))):
+        raise LoadError(f"{relative}: {', '.join(written)} are member directories, not fields of the file")
+    entity = context.validate(chosen, data, relative, origin)
+    register(context, entity, f"{collection}/{entity.name}", origin)
+    _load_value_tables(context, entity, directory, origin)
+    for name, layout in children.items():
+        annotation = type(entity).model_fields[name].annotation
+        if not layout.required and not context.exists(layout.listing_file(directory)):
+            child: Collection[Any, Any] = Collection((), ())
+            child.path, child.layout = entity.path, layout
+        else:
+            child = load_directory(context, layout, directory, member_type(annotation), entity.path, entity)
+        setattr(entity, name, child)
+    return entity
+
+
+def _load_value_tables(context: LoadContext, entity: Entity, directory: str, origin: str) -> None:
+    """The value tables a declaration lists: <name>.yaml beside its file, at <declaration path>/<table name>."""
+    if not isinstance(entity, ValueTableOwnerMixin):
+        return
+    for file in entity.value_tables:
+        relative = f"{directory}/{file}.yaml"
+        if not context.exists(relative):
+            raise LoadError(f"{relative}: {entity.path} lists value table {file}, which does not exist")
+        table = context.validate(ValueTable[TableValue], context.read(relative), relative, origin)
+        register(context, table, f"{entity.path}/{table.name}", origin)
+        entity._tables.append(table)
+
+
+def check_value_tables(context: LoadContext) -> None:
+    """A field's values is a table its own declaration lists. Needs resolved references."""
+    owned: dict[int, list[Any]] = {}
+    for entity in context.registry:
+        if isinstance(entity, ValueTableOwnerMixin):
+            for layout in _layouts(entity):
+                for field in layout.fields:
+                    owned[id(field)] = entity.tables
+    for entity in context.registry:
+        if isinstance(entity, BitField) and entity.values is not None:
+            table = entity.values.get()
+            if not any(table is own for own in owned.get(id(entity), [])):
+                raise LoadError(f"{entity.path}: {entity.values.path} is not a value table its declaration lists")
+
+
+def _layouts(model: Any) -> list[LayoutMixin[Any]]:
+    """The model if it has a layout, and the layouts among its in-file members."""
+    found = [model] if isinstance(model, LayoutMixin) else []
+    for name in type(model).model_fields:
+        value = getattr(model, name)
+        if isinstance(value, Collection) and value.layout is IN_FILE:
+            for member in value:
+                if isinstance(member, Entity):
+                    found.extend(_layouts(member))
+    return found
+
+
+def apply_additions(context: LoadContext) -> None:
+    """Adds the members of each waiting addition to the collections of the same fields of its target."""
+    pending, context.additions = context.additions, []
+    for addition in pending:
+        target = context.registry.get(addition.target)
+        if not isinstance(target, addition.element):
+            found = type(target).__name__ if target is not None else "nothing"
+            raise LoadError(
+                f"{addition.relative}: augments {addition.target}, {found}, not {addition.element.__name__}"
+            )
+        owner = context.registry.origin(target.path)
+        if owner not in context.visible(addition.origin):
+            unit, other = context.registry.get(addition.origin), context.registry.get(owner)
+            raise LoadError(
+                f"{addition.relative}: {addition.target} belongs to {other.name if other else owner}, "
+                f"which {unit.name if unit else addition.origin} does not depend on"
+            )
+        _add(context, addition, target)
+
+
+def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
+    children: dict[str, DirectoryLayout] = getattr(type(target), "children", {})
+    fields = type(target).model_fields
+    written = {key for key in addition.data if key not in ("name", "augments")}
+    collections = {name for name in fields if _is_collection(fields[name].annotation)} - set(children)
+    if "name" not in addition.data or written - collections:
+        raise LoadError(f"{addition.relative}: an addition has name, augments and member collections only")
+    for name, layout in children.items():
+        if not context.exists(layout.listing_file(addition.directory)):
+            continue
+        source = load_directory(
+            context, layout, addition.directory, member_type(fields[name].annotation), target.path, _At(addition)
+        )
+        for member in source:
+            getattr(target, name).add(member, member.name)
+    for name in sorted(written):
+        try:
+            members: Collection[Any, Any] = TypeAdapter(fields[name].annotation).validate_python(
+                addition.data[name], context={"load": context, "origin": addition.origin}
+            )
+        except ValidationError as error:
+            raise LoadError(f"{addition.relative}: {error}") from None
+        collection = getattr(target, name)
+        for label, member in zip(members.labels(), members, strict=True):
+            collection.add(member, label)
+            if isinstance(member, Entity):
+                register(context, member, collection.member_path(member.name), addition.origin)
+            else:
+                context.added[id(member)] = addition.origin
+
+
+@dataclass
+class _At:
+    """The parent of members an addition loads: they register under the target but belong to the adding owner."""
+
+    addition: Addition
+
+    @property
+    def path(self) -> str:
+        return self.addition.origin
+
+
+def _is_collection(annotation: Any) -> bool:
+    return getattr(annotation, "__origin__", None) is Collection or annotation is Collection

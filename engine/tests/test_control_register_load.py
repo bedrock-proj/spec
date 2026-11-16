@@ -2,21 +2,17 @@
 
 from __future__ import annotations
 
-import shutil
-import textwrap
-from pathlib import Path
+from typing import Any
 
 import pytest
+from conftest import Tree
 
+from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.errors import LoadError
-from bedrock.isa import load_isa
-
-SPEC = Path(__file__).resolve().parents[2]
 
 
-def test_control_registers_load_with_manual_selectors() -> None:
-    spec = load_isa(SPEC)
-    registers = spec.base.content("control_registers")
+def test_control_registers_load_with_manual_selectors(spec: Any) -> None:
+    registers = spec.base.content(CONTROL_REGISTERS)
     assert len(registers) == 31
     selectors = {register.name: register.selector for register in registers}
     assert selectors["PTCR"] == 0x0000 and selectors["UINFO"] == 0x010E and selectors["PMC"] == 0x1100
@@ -40,23 +36,9 @@ def test_control_registers_load_with_manual_selectors() -> None:
     assert pc.reset.warm.source.get() is spec.registry.get("isa/control_registers/BOOTPC")
 
 
-class Tree:
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        shutil.copytree(SPEC / "isa", root / "isa", ignore=shutil.ignore_patterns("__pycache__"))
-
-    def write(self, relative: str, body: str) -> None:
-        path = self.root / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(textwrap.dedent(body))
-
-    def load(self) -> object:
-        return load_isa(self.root)
-
-
 @pytest.fixture
-def tree(tmp_path: Path) -> Tree:
-    return Tree(tmp_path)
+def tree(make_tree: Any) -> Tree:
+    return make_tree()
 
 
 def test_selectors_are_unique(tree: Tree) -> None:
@@ -67,7 +49,7 @@ def test_selectors_are_unique(tree: Tree) -> None:
 
 def test_selector_fits_sixteen_bits(tree: Tree) -> None:
     tree.write("isa/control_registers/ascr/control_register.yaml", "name: ASCR\ndescription: test\nselector: 0x10000\n")
-    with pytest.raises(LoadError, match="selector"):
+    with pytest.raises(LoadError, match="ASCR: 0x10000 is not a 16-bit number"):
         tree.load()
 
 
@@ -81,22 +63,48 @@ def test_layout_is_sixty_four_bits(tree: Tree) -> None:
 
 
 def test_field_value_fits_the_field(tree: Tree) -> None:
-    tree.write("isa/control_registers/ptcr/tt.yaml", "name: TT\nrows:\n  - {value: 8, name: BIG, description: test}\n")
+    tree.replace(
+        "isa/control_registers/ptcr/tt.yaml", "rows:\n", "rows:\n  - {value: 8, name: BIG, description: test}\n"
+    )
     with pytest.raises(LoadError, match="value 8 does not fit isa/control_registers/PTCR#TT \\(3 bits\\)"):
         tree.load()
 
 
 def test_field_values_do_not_repeat(tree: Tree) -> None:
-    tree.write(
-        "isa/control_registers/ptcr/tt.yaml",
-        "name: TT\nrows:\n  - {value: 2, name: LA45, description: a}\n  - {value: 2, name: OTHER, description: b}\n",
+    tree.replace(
+        "isa/control_registers/ptcr/tt.yaml", "rows:\n", "rows:\n  - {value: 2, name: OTHER, description: b}\n"
     )
-    with pytest.raises(LoadError, match="PTCR/TT values"):
+    with pytest.raises(LoadError, match="PTCR/TT numbers"):
         tree.load()
 
 
 def test_control_register_names_are_registers_too(tree: Tree) -> None:
     tree.write("isa/registers/special/register.yaml", "- sp\n- pc\n- ptcr\n")
     tree.write("isa/registers/special/ptcr/register.yaml", "name: PTCR\ndescription: test\n")
-    with pytest.raises(LoadError, match="key PTCR in Register"):
+    with pytest.raises(LoadError, match="key PTCR in RegisterName"):
+        tree.load()
+
+
+PTCR = "isa/control_registers/ptcr/control_register.yaml"
+
+
+def test_listed_value_table_needs_its_file(tree: Tree) -> None:
+    (tree.root / "isa/control_registers/ptcr/tt.yaml").unlink()
+    with pytest.raises(LoadError, match="isa/control_registers/PTCR lists value table tt, which does not exist"):
+        tree.load()
+
+
+def test_unlisted_file_is_not_a_value_table(tree: Tree) -> None:
+    tree.replace(PTCR, "value_tables: [tt]\n", "")
+    with pytest.raises(LoadError, match="isa/control_registers/PTCR/TT: no declaration at this path"):
+        tree.load()
+
+
+def test_field_values_is_a_table_of_its_declaration(tree: Tree) -> None:
+    tree.replace(
+        "isa/control_registers/ascr/control_register.yaml",
+        "{name: AE, ",
+        "{name: AE, values: isa/control_registers/PTCR/TT, ",
+    )
+    with pytest.raises(LoadError, match="ASCR#AE: isa/control_registers/PTCR/TT is not a value table its declaration"):
         tree.load()

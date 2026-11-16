@@ -4,8 +4,9 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PAND Pn(p), Pn(q)
-  - opcode_space: long
-    encoding: "111110100101100000ppppqqqq"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111110100101100000ppppqqqq"}
     fields:
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}

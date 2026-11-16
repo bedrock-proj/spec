@@ -4,11 +4,12 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # REPcc Rn(r), (<instruction>)
-  - opcode_space: medium
-    encoding: "1110111110ccccrrrr"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "1110111110ccccrrrr"}
     fields:
-      c: {name: cc, kind: table, table: isa/condition_code, excluded: [F], reason: condition_false_reclaimed}
-      r: {name: counter, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/size#Q}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, excluded: [F], reason: isa/CONSTRAINT_REASON#CONDITION_FALSE_RECLAIMED}
+      r: {name: counter, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}
     implicit:
       body: {kind: next_instruction}
     syntax_order: [counter, body]

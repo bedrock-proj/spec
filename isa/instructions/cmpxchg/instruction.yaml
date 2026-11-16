@@ -4,14 +4,15 @@ privilege: unprivileged
 flags: {Z: computed, N: zero, C: zero, V: zero}
 forms:
   # CMPXCHG.{B|W|L|Q}(z)/order(o) Rn(x), Rn(d), <ea>(e)
-  - opcode_space: extralong
-    encoding: "11111100010100zzoooxxxxddddeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "11111100010100zzoooxxxxddddeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      o: {name: order, kind: table, table: isa/memory_order, allowed: [{start: 0x0, end: 0x4}],
-          reason: memory_order_reserved_reclaimed}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [{start: 0x0, end: 0x4}],
+          reason: isa/CONSTRAINT_REASON#MEMORY_ORDER_RESERVED_RECLAIMED}
       x: {name: expected, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
       d: {name: desired, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: memory, kind: ea, profile: isa/ea, role: value, access: read_write, width: size,
-          exclude: [isa/ea/forms/IMM], reason: memory_operand_required}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, access: read_write, width: size,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
     syntax_order: [expected, desired, memory]

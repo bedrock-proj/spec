@@ -4,28 +4,31 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # VCLZ.{B|W|L|Q}(z) Pn(p), Vn(v)
-  - opcode_space: long
-    encoding: "11111010000010zz1ppppvvvvv"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111010000010zz1ppppvvvvv"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
     syntax_order: [govern, dst]
   # VCLZ.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
-  - opcode_space: xxlong
-    encoding: "11111111000000100011zz0111ppppvvvvveeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "11111111000000100011zz0111ppppvvvvveeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
     syntax_order: [govern, src, dst]
   # VCLZ.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
-  - opcode_space: xxlong
-    encoding: "11111111000000100011zz1000ppppvvvvveeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "11111111000000100011zz1000ppppvvvvveeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read_write, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read_write, width: size}
     syntax_order: [govern, src, dst]

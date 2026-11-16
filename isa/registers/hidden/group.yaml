@@ -1,0 +1,4 @@
+name: HIDDEN
+description: Single-bit architectural state that no instruction names and that state records hold.
+width: 1
+encoded: false

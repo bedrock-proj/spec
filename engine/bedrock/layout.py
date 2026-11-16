@@ -2,34 +2,40 @@ from __future__ import annotations
 
 from typing import Self
 
-from pydantic import BaseModel, model_validator
+from pydantic import model_validator
 
 from bedrock.bit_field import BitField
-from bedrock.bits import BitPatternField
-from bedrock.collection import Collection
-from bedrock.key.bit_range import BitRange
+from bedrock.bit_fields import BitFieldsMixin
+from bedrock.bits import BitPattern, BitPatternField
+from bedrock.errors import LoadError
 
 
-class LayoutMixin[F: BitField](BaseModel):
+class LayoutMixin[F: BitField](BitFieldsMixin[F]):
     """A bit layout of named fields of type F; _ marks reserved bits. Without a layout there are no fields."""
 
     layout: BitPatternField | None = None
-    fields: Collection[BitRange, F] = Collection((), ())
+
+    def bit_patterns(self) -> list[BitPattern]:
+        return [self.layout] if self.layout is not None else []
 
     @model_validator(mode="after")
-    def _layout_matches_fields(self) -> Self:
-        letters = {letter for letter, _ in self.fields.labelled()}
-        if self.layout is None:
-            if letters:
-                raise ValueError("fields need a layout")
-            return self
-        if letters != self.layout.letters:
-            raise ValueError(
-                f"layout letters {sorted(self.layout.letters)} do not match field letters {sorted(letters)}"
-            )
-        if self.layout.fixed_mask:
+    def _layout_only(self) -> Self:
+        if self.layout is None and len(self.fields):
+            raise ValueError("fields need a layout")
+        if self.layout is not None and self.layout.fixed_mask:
             raise ValueError("a layout has only field letters and reserved bits")
-        labels = [field.name for field in self.fields]
-        if len(set(labels)) != len(labels):
-            raise ValueError(f"field names repeat: {labels}")
         return self
+
+    def check_values(self) -> None:
+        """Every named value fits its field. Needs resolved references."""
+        if self.layout is None:
+            return
+        for letter, field in self.fields.labelled():
+            if field.values is None:
+                continue
+            table = field.values.get()
+            table.check()
+            width = self.layout.run(letter).width
+            for row in table.rows:
+                if row.value >= 1 << width:
+                    raise LoadError(f"{row.path}: value {row.value} does not fit {field.path} ({width} bits)")

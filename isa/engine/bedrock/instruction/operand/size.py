@@ -1,19 +1,21 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.constraint import ValueConstraintMixin
+from bedrock.instruction.operand.mixin.table_values import TableValuesMixin
+from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
-from bedrock.ref import Ref
-from bedrock.size import SizeSet
+from bedrock.size.set import SizeSet
 
 
-class SizeOperand(Operand, ValueConstraintMixin):
+class SizeOperand(TableValuesMixin[SizeSet], Operand):
     """Selects the operation size by the values of a size set."""
 
+    places: ClassVar = frozenset({Place.FIELD})
+    sets_size: ClassVar[bool] = True
+
     kind: Literal["size"]
-    table: Ref[SizeSet]
 
     @property
     def syntax_place(self) -> SyntaxPlace:

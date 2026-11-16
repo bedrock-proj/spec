@@ -4,8 +4,9 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # SAVE [Rn(r)]
-  - opcode_space: medium
-    encoding: "11101101011000rrrr"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101101011000rrrr"}
     fields:
       r: {name: record, kind: register, group: isa/registers/GENERAL, role: address, access: read}
     syntax_order: [record]

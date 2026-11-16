@@ -4,8 +4,9 @@ privilege: unprivileged
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:
   # WRFLAGS Rn(s)
-  - opcode_space: medium
-    encoding: "11101101001100ssss"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101101001100ssss"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#W}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#W}
     syntax_order: [src]

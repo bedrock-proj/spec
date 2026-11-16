@@ -1,40 +1,33 @@
 from __future__ import annotations
 
-from pydantic import PrivateAttr
+from typing import ClassVar
 
+from pydantic import Field
+
+from bedrock.collection import Collection
+from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.entity import Entity
-from bedrock.ref import Ref
+from bedrock.key.keys import Keys
+from bedrock.key.name import Name
+from bedrock.key.number import Number
+from bedrock.key.scope import CollectionScope
 from bedrock.register import Register
+from bedrock.unit.scope import RegisterName
 
 
 class RegisterGroup(Entity):
-    """registers/<group>/group.yaml. width is bits, or the name of a width rule an extension defines.
+    """registers/<group>/group.yaml; its registers are the member directories that register.yaml lists.
 
-    In an encoded group a register may have an encoding that register fields select it by. A register
-    without one (CS) is not selectable by a register field; an implicit operand names it by path.
+    width is bits, or the name of a width rule a unit defines. In an encoded group a register may have an encoding
+    that register fields select it by. A register without one (CS) is not selectable; an implicit operand names it
+    by path.
     """
+
+    children: ClassVar = {"members": DirectoryLayout("", "register", "register")}
 
     description: str
     width: int | str
     encoded: bool
-
-    _members: list[Register] = PrivateAttr(default_factory=list)
-
-    @property
-    def members(self) -> tuple[Register, ...]:
-        return tuple(self._members)
-
-    def member(self, name: str) -> Register | None:
-        return next((register for register in self._members if register.name == name), None)
-
-
-class GroupAugment(Entity):
-    """Registers a unit adds to a group of a unit it depends on."""
-
-    augments: Ref[RegisterGroup]
-
-    _members: list[Register] = PrivateAttr(default_factory=list)
-
-    @property
-    def members(self) -> tuple[Register, ...]:
-        return tuple(self._members)
+    members: Collection[Keys[Name[RegisterName], Number[int, CollectionScope]], Register] = Field(
+        default_factory=lambda: Collection((), ())
+    )

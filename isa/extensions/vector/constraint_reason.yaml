@@ -1,0 +1,4 @@
+name: CONSTRAINT_REASON
+reasons:
+  RESERVED_VECTOR_ELEMENT_TYPE: {description: "Element-type selector values the vector extension reserves are left out."}
+  RESERVED_VECTOR_COMPARISON_CONDITION: {description: "Comparison conditions the vector extension reserves are left out."}

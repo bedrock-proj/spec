@@ -1,21 +1,25 @@
 from __future__ import annotations
 
-from pydantic import PrivateAttr
+from typing import ClassVar
 
+from pydantic import Field
+
+from bedrock.collection import Collection
+from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.ea.form import EaForm
 from bedrock.entity import Entity
+from bedrock.key.name import Name
+from bedrock.key.scope import CollectionScope
 
 
 class EaProfile(Entity):
-    """A unit's effective-address profile, declared in ea/ea.yaml; its forms are the collection ea/forms/.
+    """A unit's effective-address profile, declared in ea/ea.yaml; its forms are the member directories of ea/forms/.
 
-    Its forms share one compact encoding space and one name space.
+    compact_bits is the width of the compact field that selects a form. Its forms share one compact encoding space.
     """
 
+    children: ClassVar = {"forms": DirectoryLayout("forms", "form", "form")}
+
     description: str
-
-    _forms: list[EaForm] = PrivateAttr(default_factory=list)
-
-    @property
-    def forms(self) -> tuple[EaForm, ...]:
-        return tuple(self._forms)
+    compact_bits: int = Field(gt=0)
+    forms: Collection[Name[CollectionScope], EaForm] = Field(default_factory=lambda: Collection((), ()))

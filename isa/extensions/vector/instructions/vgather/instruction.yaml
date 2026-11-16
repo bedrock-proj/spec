@@ -4,14 +4,15 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Rn(s)], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010000zz0bbbbppppccccssssvvvvv"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "111111110000010000zz0bbbbppppccccssssvvvvv"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      s: {name: stride, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      s: {name: stride, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
     implicit:
       address: {kind: address, base: base, stride: stride, access: read, width: size}
@@ -19,41 +20,44 @@ forms:
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
   # VGATHER.L Pn(p), Pn(c), [Vn(x)], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010001000000ppppccccvvvvvxxxxx"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "111111110000010001000000ppppccccvvvvvxxxxx"}
     fields:
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
       x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
     implicit:
-      size: {size: isa/size#L}
+      size: {kind: size, size: isa/SIZE#L}
       address: {kind: address, index: index, access: read, width: size}
     syntax_order: [govern, completion, address, dst]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
   # VGATHER.Q Pn(p), Pn(c), [Vn(x)], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010001000001ppppccccvvvvvxxxxx"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "111111110000010001000001ppppccccvvvvvxxxxx"}
     fields:
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
       x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
     implicit:
-      size: {size: isa/size#Q}
+      size: {kind: size, size: isa/SIZE#Q}
       address: {kind: address, index: index, access: read, width: size}
     syntax_order: [govern, completion, address, dst]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
   # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x)], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010010zzbbbbppppccccvvvvvxxxxx"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "111111110000010010zzbbbbppppccccvvvvvxxxxx"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
@@ -65,11 +69,12 @@ forms:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
   # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale>], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010011zzbbbbppppccccvvvvvxxxxx"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "111111110000010011zzbbbbppppccccvvvvvxxxxx"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
@@ -81,53 +86,22 @@ forms:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
   # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale> + <disp8s>], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010100zzbbbbppppccccvvvvvxxxxx"
-    fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-    payload:
-      disp: {kind: displacement, bits: 8, signed: true}
-    implicit:
-      address: {kind: address, base: base, index: index, scaled: true, displacement: disp, access: read, width: size}
-    syntax_order: [govern, completion, address, dst]
-    overlaps:
-      - {operands: [govern, completion], rule: illegal_instruction}
-      - {operands: [address, dst], rule: illegal_instruction}
   # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale> + <disp16s>], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010101zzbbbbppppccccvvvvvxxxxx"
-    fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-    payload:
-      disp: {kind: displacement, bits: 16, signed: true}
-    implicit:
-      address: {kind: address, base: base, index: index, scaled: true, displacement: disp, access: read, width: size}
-    syntax_order: [govern, completion, address, dst]
-    overlaps:
-      - {operands: [govern, completion], rule: illegal_instruction}
-      - {operands: [address, dst], rule: illegal_instruction}
   # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale> + <disp32s>], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010110zzbbbbppppccccvvvvvxxxxx"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "111111110000010100zzbbbbppppccccvvvvvxxxxx", bits: {disp: 8}}
+      - {encoding: "111111110000010101zzbbbbppppccccvvvvvxxxxx", bits: {disp: 16}}
+      - {encoding: "111111110000010110zzbbbbppppccccvvvvvxxxxx", bits: {disp: 32}}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
       x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
     payload:
-      disp: {kind: displacement, bits: 32, signed: true}
+      disp: {kind: displacement, signed: true}
     implicit:
       address: {kind: address, base: base, index: index, scaled: true, displacement: disp, access: read, width: size}
     syntax_order: [govern, completion, address, dst]
@@ -135,17 +109,18 @@ forms:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
   # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale> + <disp64>], Vn(v)
-  - opcode_space: xxlong
-    encoding: "111111110000010111zzbbbbppppccccvvvvvxxxxx"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "111111110000010111zzbbbbppppccccvvvvvxxxxx", bits: {disp: 64}}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
       x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
     payload:
-      disp: {kind: displacement, bits: 64, signed: false}
+      disp: {kind: displacement, signed: false}
     implicit:
       address: {kind: address, base: base, index: index, scaled: true, displacement: disp, access: read, width: size}
     syntax_order: [govern, completion, address, dst]

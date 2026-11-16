@@ -1,0 +1,86 @@
+"""Loading the page-table hierarchy. Expected values come from manual 7.2 through 7.5 and Tables 7-2, 7-3, 7-4, 10-1."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from conftest import Tree
+
+from bedrock.errors import LoadError
+from bedrock.page_table.kind import PAGE_TABLE
+
+FILE = "isa/page_table/page_table.yaml"
+
+
+@pytest.fixture
+def tree(make_tree: Any) -> Tree:
+    return make_tree()
+
+
+def test_formats_differ_only_in_their_root(spec: Any) -> None:
+    table = spec.base.content(PAGE_TABLE)
+    assert table.path == "isa/PAGE_TABLE"
+    la45, la56 = table.formats
+    assert [(level.name, level.entries, level.table_bytes, level.leaf_offset_bits) for level in table.levels(la45)] == [
+        ("L3", 2048, 16384, 34),
+        ("L2", 2048, 16384, 23),
+        ("L1", 512, 4096, 14),
+    ]
+    assert [(level.name, level.leaf_bytes) for level in table.levels(la56)] == [
+        ("L4", 32 << 40),
+        ("L3", 16 << 30),
+        ("L2", 8 << 20),
+        ("L1", 16 << 10),
+    ]
+    assert (table.sign_bit(la45), table.sign_bit(la56)) == (44, 55)
+    assert la45.selector.get() is spec.registry.get("isa/control_registers/PTCR/TT#LA45")
+    assert spec.registry.get("isa/PAGE_TABLE#LA56") is la56
+
+
+def test_descriptors_follow_tables_7_2_and_7_4(spec: Any) -> None:
+    leaf = spec.registry.get("isa/PAGE_TABLE#LEAF")
+    assert (leaf.layout.run("F").msb, leaf.layout.run("F").lsb, leaf.layout.run("M").lsb) == (55, 14, 2)
+    pointer = spec.registry.get("isa/PAGE_TABLE#TABLE")
+    assert (pointer.layout.run("N").msb, pointer.layout.run("N").lsb, pointer.layout.run("R").lsb) == (55, 12, 2)
+    am = spec.registry.get("isa/PAGE_TABLE#LEAF.AM").values.get()
+    assert am.path == "isa/PAGE_TABLE/AM" and am.values["RX"] == 0b100 and am.values["MMIO_RW"] == 0b111
+    assert spec.registry.get("isa/PAGE_TABLE/CP").values["WRITE_COMBINING"] == 3
+
+
+def test_root_is_an_index_field(tree: Tree) -> None:
+    tree.replace(FILE, "root: L3", "root: OFFSET")
+    with pytest.raises(LoadError, match="LA45: root OFFSET is not an index field"):
+        tree.load()
+
+
+def test_every_tt_value_has_a_format(tree: Tree) -> None:
+    tree.replace(FILE, "PTCR/TT#LA56", "PTCR/TT#LA45")
+    with pytest.raises(LoadError, match="another format also has selector"):
+        tree.load()
+
+
+def test_linear_address_ends_with_the_offset(tree: Tree) -> None:
+    tree.replace(FILE, "kind: offset", "kind: index")
+    with pytest.raises(LoadError, match="a sign field, index fields and an offset field"):
+        tree.load()
+
+
+def test_descriptor_is_64_bits(tree: Tree) -> None:
+    tree.replace(FILE, 'layout: "______WW', 'layout: "_____WW')
+    with pytest.raises(LoadError, match="isa/PAGE_TABLE#LEAF: a descriptor has a 64-bit layout"):
+        tree.load()
+
+
+def test_value_fits_its_field(tree: Tree) -> None:
+    tree.replace("isa/page_table/cp.yaml", "{value: 3, name: WRITE_COMBINING", "{value: 4, name: WRITE_COMBINING")
+    with pytest.raises(LoadError, match="value 4 does not fit isa/PAGE_TABLE#LEAF.CP \\(2 bits\\)"):
+        tree.load()
+
+
+def test_tt_value_without_a_format(tree: Tree) -> None:
+    text = (tree.root / FILE).read_text()
+    start = text.index("  LA56:\n")
+    tree.write(FILE, text[:start] + text[text.index("descriptors:\n") :])
+    with pytest.raises(LoadError, match="PTCR/TT#LA56: no paging format has this selector"):
+        tree.load()

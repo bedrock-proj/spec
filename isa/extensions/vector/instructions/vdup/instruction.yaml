@@ -4,50 +4,55 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # VDUP.{B|W|L|Q}(z) Rn(r), Vn(v)
-  - opcode_space: long
-    encoding: "11111010010010zz0rrrrvvvvv"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111010010010zz0rrrrvvvvv"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       r: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
     syntax_order: [src, dst]
   # VDUP.B <imm8>, Vn(v)
-  - opcode_space: long
-    encoding: "111110100110100000010vvvvv"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111110100110100000010vvvvv", bits: {src: 8}}
     fields:
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
     payload:
-      src: {kind: immediate, bits: 8, signed: false, access: read, width: size}
+      src: {kind: immediate, signed: false, access: read, width: size}
     implicit:
-      size: {size: isa/size#B}
+      size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # VDUP.W <imm16>, Vn(v)
-  - opcode_space: long
-    encoding: "111110100110100100010vvvvv"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111110100110100100010vvvvv", bits: {src: 16}}
     fields:
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
     payload:
-      src: {kind: immediate, bits: 16, signed: false, access: read, width: size}
+      src: {kind: immediate, signed: false, access: read, width: size}
     implicit:
-      size: {size: isa/size#W}
+      size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
   # VDUP.L <imm32>, Vn(v)
-  - opcode_space: long
-    encoding: "111110100110101000010vvvvv"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111110100110101000010vvvvv", bits: {src: 32}}
     fields:
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
     payload:
-      src: {kind: immediate, bits: 32, signed: false, access: read, width: size}
+      src: {kind: immediate, signed: false, access: read, width: size}
     implicit:
-      size: {size: isa/size#L}
+      size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
   # VDUP.Q <imm64>, Vn(v)
-  - opcode_space: long
-    encoding: "111110100110101100010vvvvv"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111110100110101100010vvvvv", bits: {src: 64}}
     fields:
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
     payload:
-      src: {kind: immediate, bits: 64, signed: false, access: read, width: size}
+      src: {kind: immediate, signed: false, access: read, width: size}
     implicit:
-      size: {size: isa/size#Q}
+      size: {kind: size, size: isa/SIZE#Q}
     syntax_order: [src, dst]

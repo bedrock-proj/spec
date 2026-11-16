@@ -5,18 +5,20 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # FREM.{S|D}(z) <ea>(e), Fn(d)
-  - opcode_space: long
-    encoding: "1111100101z1110ddddeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111100101z1110ddddeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
-      e: {name: src, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: size}
     syntax_order: [src, dst]
   # FREM.{S|D}(z) Fn(s), Fn(d)
-  - opcode_space: medium
-    encoding: "101110z110ssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "101110z110ssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: size}
     syntax_order: [src, dst]

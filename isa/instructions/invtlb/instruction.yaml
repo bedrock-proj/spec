@@ -4,6 +4,7 @@ privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # INVTLB
-  - opcode_space: medium
-    encoding: "111011110000000101"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "111011110000000101"}
     syntax_order: []

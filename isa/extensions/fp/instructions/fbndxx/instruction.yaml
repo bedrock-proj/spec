@@ -5,29 +5,32 @@ repeat: {rep: true}
 flags: {Z: zero, N: zero, C: zero, V: computed}
 forms:
   # FBNDXX.{S|D}(z) Fn(l), Fn(v), Fn(h)
-  - opcode_space: extralong
-    encoding: "111111001100101000011zllllvvvvhhhh"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111001100101000011zllllvvvvhhhh"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
       l: {name: lo, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
       v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
       h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
     syntax_order: [lo, value, hi]
   # FBNDXX.{S|D}(z) Fn(l), <ea>(v), Fn(h)
-  - opcode_space: extralong
-    encoding: "111111001100100011zllllhhhhvvvvvvv"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111001100100011zllllhhhhvvvvvvv"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
       l: {name: lo, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
       h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      v: {name: value, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      v: {name: value, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
     syntax_order: [lo, value, hi]
   # FBNDXX.{S|D}(z) <ea>(l), Fn(v), <ea>(h)
-  - opcode_space: extralong
-    encoding: "111111001100011zvvvvlllllllhhhhhhh"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111001100011zvvvvlllllllhhhhhhh"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
       v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      l: {name: lo, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
-      h: {name: hi, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      l: {name: lo, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
+      h: {name: hi, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
     syntax_order: [lo, value, hi]

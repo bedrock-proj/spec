@@ -5,14 +5,16 @@ repeat: {rep: true, repcc_observes: reg}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # POP Rn(r)
-  - opcode_space: extrashort
-    encoding: "100rrrr"
+  - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
+    variants:
+      - {encoding: "100rrrr"}
     fields:
-      r: {name: reg, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+      r: {name: reg, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
     syntax_order: [reg]
   # POP SREG(s)
-  - opcode_space: short
-    encoding: "10111000010sss"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "10111000010sss"}
     fields:
       s: {name: reg, kind: register, group: isa/registers/SEGMENT, access: write}
     syntax_order: [reg]

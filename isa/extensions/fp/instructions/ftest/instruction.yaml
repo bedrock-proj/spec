@@ -5,16 +5,18 @@ repeat: {rep: true}
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:
   # FTEST.{S|D}(z) <ea>(e)
-  - opcode_space: long
-    encoding: "111101100000000000zeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111101100000000000zeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
-      e: {name: src, kind: ea, profile: isa/extensions/FP/ea, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
     syntax_order: [src]
   # FTEST.{S|D}(z) Fn(s)
-  - opcode_space: medium
-    encoding: "11101100100z01ssss"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101100100z01ssss"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
     syntax_order: [src]

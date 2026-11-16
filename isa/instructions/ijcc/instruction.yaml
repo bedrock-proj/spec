@@ -4,22 +4,24 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # IJcc Rn(i), Rn(b), <ea>(e)
-  - opcode_space: extralong
-    encoding: "111111000100110cccciiiibbbbeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111000100110cccciiiibbbbeeeeeee"}
     fields:
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x0, end: 0x0}, {start: 0x2, end: 0xf}],
-          reason: condition_false_reclaimed}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x0, end: 0x0}, {start: 0x2, end: 0xf}],
+          reason: isa/CONSTRAINT_REASON#CONDITION_FALSE_RECLAIMED}
       i: {name: index, kind: register, group: isa/registers/GENERAL, access: read_write}
       b: {name: bound, kind: register, group: isa/registers/GENERAL, access: read}
-      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q}
     syntax_order: [index, bound, target]
   # IJcc Rn(i), Rn(b), Rn(e)
-  - opcode_space: extralong
-    encoding: "111111000000100000cccciiiibbbbeeee"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111000000100000cccciiiibbbbeeee"}
     fields:
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x0, end: 0x0}, {start: 0x2, end: 0xf}],
-          reason: condition_false_reclaimed}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x0, end: 0x0}, {start: 0x2, end: 0xf}],
+          reason: isa/CONSTRAINT_REASON#CONDITION_FALSE_RECLAIMED}
       i: {name: index, kind: register, group: isa/registers/GENERAL, access: read_write}
       b: {name: bound, kind: register, group: isa/registers/GENERAL, access: read}
-      e: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      e: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
     syntax_order: [index, bound, target]

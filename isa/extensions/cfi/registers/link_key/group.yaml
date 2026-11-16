@@ -1,0 +1,4 @@
+name: LINK_KEY
+description: Pointer-authentication key of the L architectural-state family; zero is unconfigured.
+width: 64
+encoded: false

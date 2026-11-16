@@ -4,16 +4,18 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PLCALL Rn(r), <ea>(e)
-  - opcode_space: long
-    encoding: "111100100000010rrrreeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111100100000010rrrreeeeeee"}
     fields:
       r: {name: segment, kind: register, group: isa/registers/GENERAL, access: read}
-      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q}
     syntax_order: [segment, target]
   # PLCALL Rn(s), Rn(d)
-  - opcode_space: medium
-    encoding: "1000001010ssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "1000001010ssssdddd"}
     fields:
       s: {name: segment, kind: register, group: isa/registers/GENERAL, access: read}
-      d: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      d: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
     syntax_order: [segment, target]

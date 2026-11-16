@@ -1,16 +1,13 @@
 from __future__ import annotations
 
-from typing import Self
+from typing import ClassVar, Self
 
 from pydantic import Field, model_validator
 
-from bedrock.cpuid.field import CpuidField
+from bedrock.cpuid.field import CpuidField, CpuidFieldKind
 from bedrock.entity import Entity
 from bedrock.layout import LayoutMixin
 from bedrock.value_set import ValueRange
-
-MAX_INDEX = 0xFFFF
-RESULT_BITS = 64
 
 
 class CpuidIndex(Entity, LayoutMixin[CpuidField]):
@@ -19,24 +16,24 @@ class CpuidIndex(Entity, LayoutMixin[CpuidField]):
     Index 0 is the common header every leaf has, so a declared index starts at 1.
     """
 
+    result_bits: ClassVar[int] = 64
+
     index: int | ValueRange = Field(union_mode="left_to_right")
     description: str
 
     @model_validator(mode="after")
-    def _index_and_width(self) -> Self:
-        low, high = (self.index, self.index) if isinstance(self.index, int) else (self.index.start, self.index.end)
-        if low < 1 or high > MAX_INDEX:
-            raise ValueError(f"index {low}..{high} is outside 1..{MAX_INDEX:#x}")
+    def _result(self) -> Self:
+        if (self.index if isinstance(self.index, int) else self.index.start) < 1:
+            raise ValueError("index 0 is the leaf header; a declared index starts at 1")
         if self.layout is None:
             raise ValueError("a CPUID index needs the layout of its result")
-        if self.layout.width != RESULT_BITS:
-            raise ValueError(f"layout is {self.layout.width} bits; a CPUID result is {RESULT_BITS}")
+        if self.layout.width != self.result_bits:
+            raise ValueError(f"layout is {self.layout.width} bits; a CPUID result is {self.result_bits}")
+        for letter, field in self.fields.labelled():
+            if field.kind is CpuidFieldKind.PREDICATE and self.layout.run(letter).width != 1:
+                raise ValueError(f"{field.name}: a predicate is one bit")
         return self
 
     @property
-    def low(self) -> int:
-        return self.index if isinstance(self.index, int) else self.index.start
-
-    @property
-    def high(self) -> int:
-        return self.index if isinstance(self.index, int) else self.index.end
+    def number(self) -> int | ValueRange:
+        return self.index

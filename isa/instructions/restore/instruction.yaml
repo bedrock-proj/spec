@@ -4,8 +4,9 @@ privilege: unprivileged
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:
   # RESTORE [Rn(r)]
-  - opcode_space: medium
-    encoding: "11101101011001rrrr"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101101011001rrrr"}
     fields:
       r: {name: record, kind: register, group: isa/registers/GENERAL, role: address, access: read}
     syntax_order: [record]

@@ -4,8 +4,9 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PNOT Pn(p)
-  - opcode_space: long
-    encoding: "1111101001110000000010pppp"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111101001110000000010pppp"}
     fields:
       p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
     syntax_order: [dst]

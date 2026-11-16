@@ -5,53 +5,59 @@ repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # REVBYTE.W Rn(r)
-  - opcode_space: short
-    encoding: "1011000001rrrr"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "1011000001rrrr"}
     fields:
       r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
     implicit:
-      size: {size: isa/size#W}
+      size: {kind: size, size: isa/SIZE#W}
     syntax_order: [dst]
   # REVBYTE.L Rn(r)
-  - opcode_space: short
-    encoding: "1011000010rrrr"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "1011000010rrrr"}
     fields:
       r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
     implicit:
-      size: {size: isa/size#L}
+      size: {kind: size, size: isa/SIZE#L}
     syntax_order: [dst]
   # REVBYTE.Q Rn(r)
-  - opcode_space: short
-    encoding: "1011000011rrrr"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "1011000011rrrr"}
     fields:
       r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
     implicit:
-      size: {size: isa/size#Q}
+      size: {kind: size, size: isa/SIZE#Q}
     syntax_order: [dst]
   # REVBYTE.W <ea>(e)
-  - opcode_space: medium
-    encoding: "11101001011eeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101001011eeeeeee"}
     fields:
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
-          reason: invalid_destination}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read_write, width: size, exclude: [isa/EA/IMM],
+          reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     implicit:
-      size: {size: isa/size#W}
+      size: {kind: size, size: isa/SIZE#W}
     syntax_order: [dst]
   # REVBYTE.L <ea>(e)
-  - opcode_space: medium
-    encoding: "11101001100eeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101001100eeeeeee"}
     fields:
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
-          reason: invalid_destination}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read_write, width: size, exclude: [isa/EA/IMM],
+          reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     implicit:
-      size: {size: isa/size#L}
+      size: {kind: size, size: isa/SIZE#L}
     syntax_order: [dst]
   # REVBYTE.Q <ea>(e)
-  - opcode_space: medium
-    encoding: "11101001101eeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101001101eeeeeee"}
     fields:
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
-          reason: invalid_destination}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read_write, width: size, exclude: [isa/EA/IMM],
+          reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     implicit:
-      size: {size: isa/size#Q}
+      size: {kind: size, size: isa/SIZE#Q}
     syntax_order: [dst]

@@ -5,8 +5,9 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PUSHP PAIRn(i)
-  - opcode_space: extrashort
-    encoding: "0010iii"
+  - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
+    variants:
+      - {encoding: "0010iii"}
     fields:
-      i: {name: pair, kind: register_pair, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      i: {name: pair, kind: register_pair, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
     syntax_order: [pair]

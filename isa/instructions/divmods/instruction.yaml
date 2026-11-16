@@ -5,20 +5,22 @@ repeat: {rep: true, repcc_observes: quotient}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # DIVMODS.{B|W|L|Q}(z) <ea>(e), Rn(q), Rn(r)
-  - opcode_space: extralong
-    encoding: "11111100010001zz000qqqqrrrreeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "11111100010001zz000qqqqrrrreeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
       q: {name: quotient, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
       r: {name: remainder, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     syntax_order: [src, quotient, remainder]
     overlaps: [{operands: [quotient, remainder], rule: illegal_instruction}]
   # DIVMODS.{B|W|L|Q}(z) Rn(e), Rn(q), Rn(r)
-  - opcode_space: extralong
-    encoding: "11111100000000zz001000eeeeqqqqrrrr"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "11111100000000zz001000eeeeqqqqrrrr"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       e: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       q: {name: quotient, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
       r: {name: remainder, kind: register, group: isa/registers/GENERAL, access: write, width: size}

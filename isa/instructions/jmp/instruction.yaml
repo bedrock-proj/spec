@@ -4,35 +4,35 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # JMP imm8s(i)
-  - opcode_space: short
-    encoding: "100100iiiiiiii"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "100100iiiiiiii"}
     fields:
       i: {name: target, kind: relative_target}
     syntax_order: [target]
   # JMP <imm16s>
-  - opcode_space: medium
-    encoding: "111011110000000110"
-    payload:
-      target: {kind: relative_target, bits: 16}
-    syntax_order: [target]
   # JMP <imm32s>
-  - opcode_space: medium
-    encoding: "111011110000000111"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "111011110000000110", bits: {target: 16}}
+      - {encoding: "111011110000000111", bits: {target: 32}}
     payload:
-      target: {kind: relative_target, bits: 32}
+      target: {kind: relative_target}
     syntax_order: [target]
   # JMP.{L|Q}(z) <ea>(e)
-  - opcode_space: medium
-    encoding: "111001z1010eeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "111001z1010eeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
-      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: size,
-          exclude: [isa/ea/forms/IMM], reason: canonical_form_reclaim}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: size,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#CANONICAL_FORM_RECLAIM}
     syntax_order: [target]
   # JMP.{L|Q}(z) Rn(r)
-  - opcode_space: medium
-    encoding: "11101100001z10rrrr"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101100001z10rrrr"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
       r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: size}
     syntax_order: [target]

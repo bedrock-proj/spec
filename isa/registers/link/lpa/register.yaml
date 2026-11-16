@@ -1,0 +1,6 @@
+name: LPA
+description: Resident-link authentication state; SAVE and RESTORE preserve its complete image.
+layout: "APPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"
+fields:
+  A: {name: A, description: "A resident continuation is active."}
+  P: {name: PA, description: "Opaque pointer-authentication field; the CFI extension defines its meaning."}

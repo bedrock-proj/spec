@@ -5,34 +5,38 @@ repeat: {rep: true, repcc_observes: computed}
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:
   # CMP.{L|Q}(z) Rn(s), Rn(d)
-  - opcode_space: short
-    encoding: "00011zssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "00011zssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: size}
     syntax_order: [src, dst]
   # CMP.{B|W|L|Q}(z) Rn(s), <ea>(e)
-  - opcode_space: medium
-    encoding: "00011zzsssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "00011zzsssseeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read, width: size}
     syntax_order: [src, dst]
   # CMP.{B|W|L|Q}(z) <ea>(e), Rn(d)
-  - opcode_space: medium
-    encoding: "01011zzddddeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "01011zzddddeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: size}
     syntax_order: [src, dst]
   # CMP.{B|W|L|Q}(z) <ea>(s), <ea>(d)
-  - opcode_space: long
-    encoding: "1111000000zzsssssssddddddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111000000zzsssssssddddddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: read, width: size}
     syntax_order: [src, dst]

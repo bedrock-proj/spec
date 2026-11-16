@@ -3,13 +3,14 @@ description: Extracts a contiguous bitfield and sign-extends it.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
-required_cpuid: [isa/cpuid/classes/BASE/leaves/BASE_INSTRUCTIONS/indices/FEATURES#BF]
+required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#BF]
 forms:
   # BFEXTS.{B|W|L|Q}(z) imm6(l), imm6(w), Rn(s), Rn(d)
-  - opcode_space: extralong
-    encoding: "111111000011zzllllllwwwwwwssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111000011zzllllllwwwwwwssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       l: {name: lsb, kind: immediate, signed: false, access: read}
       w: {name: width, kind: immediate, signed: false, access: read}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}

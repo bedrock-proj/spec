@@ -2,14 +2,15 @@ name: MOVREL
 description: Stores to memory with release ordering.
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
-required_cpuid: [isa/cpuid/classes/BASE/leaves/BASE_INSTRUCTIONS/indices/FEATURES#MOVACQREL]
+required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#MOVACQREL]
 forms:
   # MOVREL.{B|W|L|Q}(z) Rn(s), <ea>(e)
-  - opcode_space: extralong
-    encoding: "111111000101010001zz000sssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111000101010001zz000sssseeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: memory, kind: ea, profile: isa/ea, role: value, access: write, width: size,
-          exclude: [isa/ea/forms/IMM], reason: memory_operand_required}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, access: write, width: size,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
     syntax_order: [src, memory]

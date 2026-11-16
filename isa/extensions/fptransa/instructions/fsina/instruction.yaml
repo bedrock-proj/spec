@@ -5,10 +5,11 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # FSINA.{S|D}(z) Fn(s), Fn(d)
-  - opcode_space: long
-    encoding: "1111100111z0101001ssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111100111z0101001ssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
     syntax_order: [src, dst]

@@ -5,10 +5,11 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # FCOPYSIGN.{S|D}(z) Fn(s), Fn(m), Fn(d)
-  - opcode_space: long
-    encoding: "1111100110z100ssssmmmmdddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111100110z100ssssmmmmdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/size#SIZE_SD}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
       s: {name: sign, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
       m: {name: magnitude, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}

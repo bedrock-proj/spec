@@ -1,0 +1,38 @@
+"""EA forms. A form groups encodings of one shape; its kind selects the form type from the unit's family."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from bedrock.bit_fields import BitFieldsMixin
+from bedrock.collection.emits_keys import EmitsKeysMixin
+from bedrock.ea.form.field import EaField
+from bedrock.entity import Entity
+from bedrock.errors import LoadError
+from bedrock.loader.context import LoadContext
+
+
+class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
+    description: str
+    kind: str
+
+    def escape_lengths(self) -> set[int]:
+        """Descriptor byte counts that may follow this form (only an escape has any)."""
+        return set()
+
+    def descriptor_length(self) -> int | None:
+        """This form's own descriptor byte count (only an extended form has one)."""
+        return None
+
+    @classmethod
+    def select(cls, data: Any, parent: Any, context: LoadContext, origin: str, relative: str) -> type[EaForm]:
+        kinds = context.visible_members(EaForm, origin)
+        kind = data.get("kind") if isinstance(data, dict) else None
+        if kind not in kinds:
+            unit = context.registry.get(origin)
+            raise LoadError(
+                f"{relative}: an EA form of {unit.name if unit else origin} has kind {', '.join(map(str, kinds))}, "
+                f"not {kind!r}"
+            )
+        chosen: type[EaForm] = kinds[kind]
+        return chosen

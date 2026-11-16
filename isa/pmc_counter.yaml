@@ -1,5 +1,0 @@
-name: PMC_COUNTER
-rows:
-  - {value: 1, name: CYCLE, description: "Each implementation cycle while PMC.EN is set."}
-  - {value: 2, name: INSTRET, description: "Each successfully committed architectural instruction."}
-  - {value: 3, name: PTWALK, description: "Start of a hardware page walk after a paging-enabled TLB miss."}

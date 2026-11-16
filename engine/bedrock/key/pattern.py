@@ -5,16 +5,18 @@ from dataclasses import dataclass, field
 
 from bedrock.bits import BitPattern
 from bedrock.key import Key
+from bedrock.key.scope import KeyScope
 
 
 @dataclass(frozen=True)
-class Pattern(Key):
+class Pattern[S: KeyScope](Key[S]):
     """A bit pattern. allowed maps a letter to its allowed values; a letter without an entry takes every value."""
 
     pattern: BitPattern
     allowed: Mapping[str, frozenset[int]] = field(default_factory=dict)
+    noun = "patterns"
 
-    def conflicts(self, other: Pattern) -> bool:
+    def conflicts(self, other: Pattern[S]) -> bool:
         a, b = self.pattern, other.pattern
         if a.width != b.width:
             return False
@@ -23,7 +25,7 @@ class Pattern(Key):
             return False
         return not (self._excludes(other) or other._excludes(self))
 
-    def _excludes(self, other: Pattern) -> bool:
+    def _excludes(self, other: Pattern[S]) -> bool:
         """Some allowed set of this pattern misses the other's fixed bits.
 
         Or misses the allowed set of the other's field at the same bits.

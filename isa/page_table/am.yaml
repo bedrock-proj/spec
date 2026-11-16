@@ -1,0 +1,10 @@
+name: AM
+rows:
+  - {value: 0b000, name: R, description: "Read; Normal class."}
+  - {value: 0b001, name: W, description: "Write; Normal class."}
+  - {value: 0b010, name: X, description: "Execute; Normal class."}
+  - {value: 0b011, name: RW, description: "Read and write; Normal class."}
+  - {value: 0b100, name: RX, description: "Read and execute; Normal class."}
+  - {value: 0b101, name: MMIO_R, description: "Read; MMIO class."}
+  - {value: 0b110, name: MMIO_W, description: "Write; MMIO class."}
+  - {value: 0b111, name: MMIO_RW, description: "Read and write; MMIO class."}

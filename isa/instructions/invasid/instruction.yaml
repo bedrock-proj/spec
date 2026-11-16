@@ -4,8 +4,9 @@ privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # INVASID <imm16>
-  - opcode_space: medium
-    encoding: "111011110000000100"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "111011110000000100", bits: {asid: 16}}
     payload:
-      asid: {kind: immediate, bits: 16, signed: false, access: read}
+      asid: {kind: immediate, signed: false, access: read}
     syntax_order: [asid]

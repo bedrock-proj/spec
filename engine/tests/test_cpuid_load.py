@@ -2,22 +2,19 @@
 
 from __future__ import annotations
 
-import shutil
-import textwrap
-from pathlib import Path
+from typing import Any
 
 import pytest
+from conftest import Tree
 
+from bedrock.cpuid.kind import CPUID_CLASSES, CPUID_INDICES
 from bedrock.errors import LoadError
-from bedrock.isa import load_isa
 
-SPEC = Path(__file__).resolve().parents[2]
 CLASSES = "isa/cpuid/classes"
 
 
-def test_classes_and_leaves_follow_table_16_3() -> None:
-    spec = load_isa(SPEC)
-    classes = spec.base.content("cpuid").classes
+def test_classes_and_leaves_follow_table_16_3(spec: Any) -> None:
+    classes = spec.base.content(CPUID_CLASSES)
     assert [(item.name, item.value) for item in classes] == [("BASE", 0), ("EXTENSION", 1), ("IMPLEMENTATION", 2)]
     leaves = [(leaf.name, leaf.leaf) for item in classes for leaf in item.leaves]
     assert leaves == [
@@ -32,8 +29,8 @@ def test_classes_and_leaves_follow_table_16_3() -> None:
         ("TIMEBASE", 5),
         ("DEBUG_TRIGGERS", 6),
     ]
-    descriptors = spec.registry.get("isa/cpuid/classes/IMPLEMENTATION/leaves/CACHE_TOPOLOGY/indices/DESCRIPTORS")
-    assert (descriptors.low, descriptors.high) == (2, 0xFFFF)
+    descriptors = spec.registry.get("isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS")
+    assert (descriptors.index.start, descriptors.index.end) == (2, 0xFFFF)
     assert [(field.name, descriptors.layout.run(letter).lsb) for letter, field in descriptors.fields.labelled()][
         :2
     ] == [
@@ -42,31 +39,16 @@ def test_classes_and_leaves_follow_table_16_3() -> None:
     ]
 
 
-def test_extension_indices_are_in_its_own_leaf() -> None:
-    spec = load_isa(SPEC)
+def test_extension_indices_are_in_its_own_leaf(spec: Any) -> None:
     flag = spec.registry.get("isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT")
     assert flag.kind == "predicate"
     assert spec.extensions.label("FP").cpuid.leaf == 1
-    assert spec.extensions.label("WAIT").content("cpuid") is None
-
-
-class Tree:
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        shutil.copytree(SPEC / "isa", root / "isa", ignore=shutil.ignore_patterns("__pycache__"))
-
-    def write(self, relative: str, body: str) -> None:
-        path = self.root / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(textwrap.dedent(body))
-
-    def load(self) -> object:
-        return load_isa(self.root)
+    assert spec.extensions.label("WAIT").content(CPUID_INDICES) is None
 
 
 @pytest.fixture
-def tree(tmp_path: Path) -> Tree:
-    return Tree(tmp_path)
+def tree(make_tree: Any) -> Tree:
+    return make_tree()
 
 
 PRESENT = """\

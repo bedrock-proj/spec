@@ -1,0 +1,14 @@
+name: USER
+description: "Floating-point user-state record: FSAVE writes it and FRESTORE replaces F0-F15, FFLAGS and FSTATUS from it."
+revision: 1
+align: 64
+slots:
+  - {registers: {start: isa/extensions/FP/registers/FLOAT/F0, end: isa/extensions/FP/registers/FLOAT/F15}}
+  - {register: isa/registers/STATE/FFLAGS}
+  - {register: isa/registers/STATE/FSTATUS}
+  - name: PRESENCE
+    layout: "______________________________________________sfFFFFFFFFFFFFFFFF"
+    fields:
+      F: {name: F, kind: presence, slots: {start: F0, end: F15}, description: "F0 through F15 are saved."}
+      f: {name: FFLAGS, kind: presence, slots: {start: FFLAGS, end: FFLAGS}, description: "FFLAGS is saved."}
+      s: {name: FSTATUS, kind: presence, slots: {start: FSTATUS, end: FSTATUS}, description: "FSTATUS is saved."}

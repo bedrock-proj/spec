@@ -1,14 +1,15 @@
 name: STP
 description: Stores one canonical register pair as a 128-bit memory value.
 privilege: unprivileged
-required_cpuid: [isa/cpuid/classes/BASE/leaves/BASE_INSTRUCTIONS/indices/FEATURES#LDSTP]
+required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#LDSTP]
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # STP PAIRn(s), <ea>(e)
-  - opcode_space: extralong
-    encoding: "111111000101011000000000ssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111000101011000000000ssseeeeeee"}
     fields:
-      s: {name: src, kind: register_pair, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
-      e: {name: memory, kind: ea, profile: isa/ea, role: value, access: write, width: src,
-          exclude: [isa/ea/forms/IMM], reason: memory_operand_required}
+      s: {name: src, kind: register_pair, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, access: write, width: src,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
     syntax_order: [src, memory]

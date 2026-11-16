@@ -3,25 +3,21 @@
 from __future__ import annotations
 
 import shutil
-import textwrap
-from pathlib import Path
+from typing import Any
 
 import pytest
+from conftest import SPEC, Tree
 
 from bedrock.errors import LoadError
-from bedrock.isa import load_isa
-
-SPEC = Path(__file__).resolve().parents[2]
 
 
-def test_base_profile_follows_table_6_1() -> None:
-    spec = load_isa(SPEC)
-    profile = spec.registry.get("isa/ea")
+def test_base_profile_follows_table_6_1(spec: Any) -> None:
+    profile = spec.registry.get("isa/EA")
     encodings = sorted(
         variant.encoding.text for form in profile.forms if hasattr(form, "variants") for variant in form.variants
     )
     assert len(encodings) == 30
-    gprdisp = spec.registry.get("isa/ea/forms/GPRDISP")
+    gprdisp = spec.registry.get("isa/EA/GPRDISP")
     assert [(v.encoding.text, v.payload.bits, v.payload.signed) for v in gprdisp.variants] == [
         ("001rrrr", 8, True),
         ("010rrrr", 16, True),
@@ -29,39 +25,25 @@ def test_base_profile_follows_table_6_1() -> None:
         ("100rrrr", 64, False),
     ]
     assert gprdisp.address.base.field == "r" and gprdisp.fields.label("r").group.get().path == "isa/registers/GENERAL"
-    assert spec.registry.get("isa/ea/forms/SPDISP").address.base.target.get().name == "SP"
-    ext = spec.registry.get("isa/ea/forms/BASEPOSTINC")
+    assert spec.registry.get("isa/EA/SPDISP").address.base.target.get().name == "SP"
+    ext = spec.registry.get("isa/EA/BASEPOSTINC")
     assert ext.encoding.width == 8 and ext.address.base.update == "post_inc" and ext.encoding.run("b").width == 4
-    escape = spec.registry.get("isa/ea/forms/EXT")
+    escape = spec.registry.get("isa/EA/EXT")
     assert [(v.encoding.text, v.descriptor_bytes) for v in escape.variants][4:6] == [("1100011", 1), ("1100100", 2)]
 
-    extended = [form for form in profile.forms if form.patterns()[0].width >= 8]
+    extended = [form for form in profile.forms if form.bit_patterns()[0].width >= 8]
     assert len(extended) == 18 and sum(form.encoding.width == 16 for form in extended) == 14
-    segindex = spec.registry.get("isa/ea/forms/SEGIDXPOSTINC")
+    segindex = spec.registry.get("isa/EA/SEGIDXPOSTINC")
     assert segindex.fields.label("s").group.get().path == "isa/registers/SEGMENT"
     assert segindex.address.index.update == "post_inc" and segindex.encoding.run("i").lsb == 0
 
-    dst = spec.registry.get("isa/instructions/ADD").forms[5].fields.label("e")
+    dst = spec.registry.get("isa/instructions/ADD").forms[4].fields.label("e")
     assert dst.profile.get() is profile and dst.exclude[0].get().name == "IMM"
 
 
-class Tree:
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        shutil.copytree(SPEC / "isa", root / "isa", ignore=shutil.ignore_patterns("__pycache__"))
-
-    def write(self, relative: str, body: str) -> None:
-        path = self.root / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(textwrap.dedent(body))
-
-    def load(self) -> object:
-        return load_isa(self.root)
-
-
 @pytest.fixture
-def tree(tmp_path: Path) -> Tree:
-    return Tree(tmp_path)
+def tree(make_tree: Any) -> Tree:
+    return make_tree(instructions=["add"])
 
 
 def test_compact_encodings_do_not_overlap(tree: Tree) -> None:
@@ -69,7 +51,7 @@ def test_compact_encodings_do_not_overlap(tree: Tree) -> None:
         "isa/ea/forms/sp/form.yaml",
         'name: SP\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "1010000"}\n',
     )
-    with pytest.raises(LoadError, match="EaCompact\\[isa/ea\\]"):
+    with pytest.raises(LoadError, match="EaCompactPattern\\[isa/EA\\]"):
         tree.load()
 
 
@@ -122,43 +104,41 @@ def test_ea_field_is_the_compact_width(tree: Tree) -> None:
     path = "isa/instructions/add/instruction.yaml"
     body = (SPEC / path).read_text().replace('encoding: "00001zzsssseeeeeee"', 'encoding: "000001zzsssseeeeee"')
     tree.write(path, body)
-    with pytest.raises(LoadError, match="field e \\(dst\\) is 6 bits; EA fields are 7"):
+    with pytest.raises(LoadError, match="field e \\(dst\\) is 6 bits; isa/EA fields are 7"):
         tree.load()
 
 
 def test_excluded_form_belongs_to_the_profile(tree: Tree) -> None:
     path = "isa/instructions/add/instruction.yaml"
-    body = (SPEC / path).read_text().replace("exclude: [isa/ea/forms/IMM]", "exclude: [isa/registers/GENERAL]", 1)
+    body = (SPEC / path).read_text().replace("exclude: [isa/EA/IMM]", "exclude: [isa/registers/GENERAL]", 1)
     tree.write(path, body)
     with pytest.raises(LoadError, match="expected EaForm, found RegisterGroup"):
         tree.load()
 
 
-def test_only_value_role_states_access(tree: Tree) -> None:
+def test_every_ea_operand_states_access(tree: Tree) -> None:
     path = "isa/instructions/add/instruction.yaml"
-    body = (SPEC / path).read_text().replace("role: value, access: read_write", "role: address, access: read_write", 1)
+    body = (SPEC / path).read_text().replace("role: value, access: read_write", "role: address", 1)
     tree.write(path, body)
-    with pytest.raises(LoadError, match="a value-role EA operand states access, and only it"):
+    with pytest.raises(LoadError, match="access\n  Field required"):
         tree.load()
 
 
-def test_fea_and_vea_follow_sections_6_1_1_and_6_1_2() -> None:
-    spec = load_isa(SPEC)
-
+def test_fea_and_vea_follow_sections_6_1_1_and_6_1_2(spec: Any) -> None:
     def encodings(path: str) -> set[str]:
         profile = spec.registry.get(path)
         return {v.encoding.text for form in profile.forms if hasattr(form, "variants") for v in form.variants}
 
     base, fea, vea = (
-        encodings("isa/ea"),
-        encodings("isa/extensions/FP/ea"),
-        encodings("isa/extensions/VECTOR/ea"),
+        encodings("isa/EA"),
+        encodings("isa/extensions/FP/FEA"),
+        encodings("isa/extensions/VECTOR/VEA"),
     )
     assert base - fea == {"1011000", "1011011", "1011100"}
     assert base - vea == {"1011000", "1011011", "1011100", "1011101", "1011110"}
-    immsf, immdf = spec.registry.get("isa/extensions/FP/ea/forms/IMM").variants
+    immsf, immdf = spec.registry.get("isa/extensions/FP/FEA/IMM").variants
     assert (immsf.payload.bits, immsf.payload.format, immdf.payload.format) == (32, "binary32", "binary64")
-    vea_ext = [f.name for f in spec.registry.get("isa/extensions/VECTOR/ea").forms if f.patterns()[0].width >= 8]
+    vea_ext = [f.name for f in spec.registry.get("isa/extensions/VECTOR/VEA").forms if f.bit_patterns()[0].width >= 8]
     assert len(vea_ext) == 16 and "SEGBASE" not in vea_ext and "SEGZERO" not in vea_ext
 
 
@@ -179,5 +159,13 @@ def test_float_payload_bits_match_the_format(tree: Tree) -> None:
 
 def test_profile_needs_its_forms(tree: Tree) -> None:
     shutil.rmtree(tree.root / "isa/extensions/vector/ea/forms")
-    with pytest.raises(LoadError, match="ea/forms/form.yaml for the forms of VEA does not exist"):
+    with pytest.raises(LoadError, match="ea/forms/form.yaml does not exist"):
+        tree.load()
+
+
+def test_float_immediate_is_not_a_vector_form_kind(tree: Tree) -> None:
+    body = (SPEC / "isa/extensions/fp/ea/forms/imm/form.yaml").read_text()
+    tree.write("isa/extensions/vector/ea/forms/imm/form.yaml", body)
+    tree.append("isa/extensions/vector/ea/forms/form.yaml", "imm")
+    with pytest.raises(LoadError, match="an EA form of VECTOR has kind"):
         tree.load()

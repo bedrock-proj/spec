@@ -4,13 +4,14 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PLOOP.{B|W|L|Q}(z) Rn(r), Rn(s), Pn(p), <ea>(e)
-  - opcode_space: xxlong
-    encoding: "11111111000000101010zz0rrrrssssppppeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "11111111000000101010zz0rrrrssssppppeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      r: {name: remaining, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/size#Q}
-      s: {name: offset, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      r: {name: remaining, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}
+      s: {name: offset, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}
       p: {name: predicate, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
-      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q}
     syntax_order: [remaining, offset, predicate, target]
     overlaps: [{operands: [remaining, offset], rule: illegal_instruction}]

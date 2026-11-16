@@ -4,6 +4,7 @@ privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # TCANCEL
-  - opcode_space: short
-    encoding: "10111000000010"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "10111000000010"}
     syntax_order: []

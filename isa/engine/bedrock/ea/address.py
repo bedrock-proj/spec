@@ -47,3 +47,8 @@ class Address(BaseModel):
     def letters(self) -> set[str]:
         named = [self.segment, getattr(self.base, "field", None), getattr(self.index, "field", None)]
         return {letter for letter in named if letter is not None}
+
+    def check_fields(self, fields: set[str]) -> None:
+        missing = self.letters() - fields
+        if missing:
+            raise ValueError(f"address names fields {sorted(missing)} the form does not have")

@@ -5,8 +5,9 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PREFETCHNT <ea>(e)
-  - opcode_space: medium
-    encoding: "11101001001eeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101001001eeeeeee"}
     fields:
-      e: {name: src, kind: ea, profile: isa/ea, role: address, width: isa/size#B}
+      e: {name: src, kind: ea, profile: isa/EA, role: address, access: read, width: isa/SIZE#B}
     syntax_order: [src]

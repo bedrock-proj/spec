@@ -4,47 +4,44 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # Jcc imm8s(i)
-  - opcode_space: short
-    encoding: "11cccciiiiiiii"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "11cccciiiiiiii"}
     fields:
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
-          reason: condition_true_false_reclaimed}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}],
+          reason: isa/CONSTRAINT_REASON#CONDITION_TRUE_FALSE_RECLAIMED}
       i: {name: target, kind: relative_target}
     syntax_order: [target]
   # Jcc <imm16s>
-  - opcode_space: medium
-    encoding: "11101110000010cccc"
-    fields:
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
-          reason: condition_true_false_reclaimed}
-    payload:
-      target: {kind: relative_target, bits: 16}
-    syntax_order: [target]
   # Jcc <imm32s>
-  - opcode_space: medium
-    encoding: "11101110000011cccc"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101110000010cccc", bits: {target: 16}}
+      - {encoding: "11101110000011cccc", bits: {target: 32}}
     fields:
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
-          reason: condition_true_false_reclaimed}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}],
+          reason: isa/CONSTRAINT_REASON#CONDITION_TRUE_FALSE_RECLAIMED}
     payload:
-      target: {kind: relative_target, bits: 32}
+      target: {kind: relative_target}
     syntax_order: [target]
   # Jcc.{L|Q}(z) <ea>(e)
-  - opcode_space: long
-    encoding: "11110110001001zcccceeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11110110001001zcccceeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
-          reason: condition_true_false_reclaimed}
-      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: size,
-          exclude: [isa/ea/forms/IMM], reason: canonical_form_reclaim}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}],
+          reason: isa/CONSTRAINT_REASON#CONDITION_TRUE_FALSE_RECLAIMED}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: size,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#CANONICAL_FORM_RECLAIM}
     syntax_order: [target]
   # Jcc.{L|Q}(z) Rn(r)
-  - opcode_space: long
-    encoding: "11110110011000001zccccrrrr"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11110110011000001zccccrrrr"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_LQ}
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [{start: 0x2, end: 0xf}],
-          reason: condition_true_false_reclaimed}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}],
+          reason: isa/CONSTRAINT_REASON#CONDITION_TRUE_FALSE_RECLAIMED}
       r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: size}
     syntax_order: [target]

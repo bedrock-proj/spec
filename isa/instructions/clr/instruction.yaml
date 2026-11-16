@@ -5,26 +5,29 @@ repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # CLR.Q Rn(r)
-  - opcode_space: extrashort
-    encoding: "111rrrr"
+  - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
+    variants:
+      - {encoding: "111rrrr"}
     fields:
       r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     implicit:
-      size: {size: isa/size#Q}
+      size: {kind: size, size: isa/SIZE#Q}
     syntax_order: [dst]
   # CLR.L Rn(r)
-  - opcode_space: short
-    encoding: "1011000000rrrr"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "1011000000rrrr"}
     fields:
       r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     implicit:
-      size: {size: isa/size#L}
+      size: {kind: size, size: isa/SIZE#L}
     syntax_order: [dst]
   # CLR.{B|W|L|Q}(z) <ea>(e)
-  - opcode_space: medium
-    encoding: "11100zz0111eeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11100zz0111eeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size,
-          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     syntax_order: [dst]

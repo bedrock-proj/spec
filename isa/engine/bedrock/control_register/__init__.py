@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
-from pydantic import Field
+from typing import ClassVar, Literal, get_args
 
-from bedrock.entity import Entity
-from bedrock.format import FormattedLayoutMixin
-from bedrock.reset import ResetMixin
+from bedrock.format.formatted import FormattedLayoutMixin
+from bedrock.reset import ResetState
+from bedrock.value_table.owner import ValueTableOwnerMixin
 
-WIDTH = 64
-SELECTOR_BITS = 16
+SelectorWidth = Literal[16]
 
 
-class ControlRegister(Entity, FormattedLayoutMixin, ResetMixin):
+class ControlRegister(ResetState, FormattedLayoutMixin, ValueTableOwnerMixin):
+    layout_bits: ClassVar[int] = 64
+    selector_bits: ClassVar[int] = get_args(SelectorWidth)[0]
+
     description: str
-    selector: int = Field(ge=0, lt=1 << SELECTOR_BITS)
+    selector: int
+
+    @property
+    def number(self) -> int:
+        return self.selector

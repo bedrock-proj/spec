@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from bedrock.entity import Entity
 from bedrock.ref import Ref
 
 
@@ -14,7 +15,7 @@ class ResetFrom(BaseModel):
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    source: Ref[ResetMixin] = Field(alias="from")
+    source: Ref[ResetState] = Field(alias="from")
 
 
 # preserve keeps the value across the reset; platform takes a value the platform supplies (cold reset only).
@@ -34,6 +35,10 @@ class ResetMixin(BaseModel):
     """State with warm and cold reset values."""
 
     reset: Reset = Field(default_factory=lambda: Reset())
+
+
+class ResetState(Entity, ResetMixin):
+    """Architectural state other state may take its reset value from."""
 
 
 ResetFrom.model_rebuild()

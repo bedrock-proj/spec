@@ -4,9 +4,10 @@ privilege: supervisor
 flags: {Z: computed, N: zero, C: zero, V: zero}
 forms:
   # VTOP Rn(v), Rn(p)
-  - opcode_space: medium
-    encoding: "1100000111vvvvpppp"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "1100000111vvvvpppp"}
     fields:
-      v: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
-      p: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+      v: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      p: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
     syntax_order: [src, dst]

@@ -4,19 +4,21 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # BPALL.{B|W|L|Q}(z) Pn(p), <imm32s>
-  - opcode_space: long
-    encoding: "11111010011100zz000101pppp"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111010011100zz000101pppp", bits: {target: 32}}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
     payload:
-      target: {kind: relative_target, bits: 32}
+      target: {kind: relative_target}
     syntax_order: [src, target]
   # BPALL.{B|W|L|Q}(z) Pn(p), <ea>(e)
-  - opcode_space: xxlong
-    encoding: "11111111000000110000zz000000100ppppeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "11111111000000110000zz000000100ppppeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q}
     syntax_order: [src, target]

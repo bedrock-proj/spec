@@ -1,0 +1,4 @@
+name: LINK
+description: Resident-link state of the L architectural-state family; not control registers and not operands.
+width: 64
+encoded: false

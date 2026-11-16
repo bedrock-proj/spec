@@ -1,0 +1,30 @@
+name: OPCODE_SPACE
+spaces:
+  EXTRASHORT:
+    description: "Opcode space in byte 0: header 0xxxxxxx, exactly 1 byte."
+    framing: "0"
+    bits: 7
+  SHORT:
+    description: "Opcode space in bytes 0-1: header 10xxxxxx, exactly 2 bytes."
+    framing: "10"
+    bits: 14
+  MEDIUM:
+    description: "Opcode space in bytes 0-2: extended selector 0-59, at least 3 bytes."
+    framing: "11LLLL"
+    bits: 18
+    selector: {bits: 6, values: [{start: 0, end: 59}]}
+  LONG:
+    description: "Opcode space in bytes 0-3: extended selector 60-62, at least 4 bytes."
+    framing: "11LLLL"
+    bits: 26
+    selector: {bits: 6, values: [{start: 60, end: 62}]}
+  EXTRALONG:
+    description: "Opcode space in bytes 0-4: extended selector 63 and prefix 1111110x, at least 5 bytes."
+    framing: "11LLLL"
+    bits: 34
+    selector: {bits: 8, values: [{start: 0b11111100, end: 0b11111101}]}
+  XXLONG:
+    description: "Opcode space in bytes 0-5: all-one eight-bit prefix, at least 6 bytes."
+    framing: "11LLLL"
+    bits: 42
+    selector: {bits: 8, values: [{start: 0b11111111, end: 0b11111111}]}

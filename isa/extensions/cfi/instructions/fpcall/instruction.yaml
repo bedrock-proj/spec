@@ -4,27 +4,26 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # FPCALL <imm16s>
-  - opcode_space: medium
-    encoding: "100000011110010000"
-    payload:
-      target: {kind: relative_target, bits: 16}
-    syntax_order: [target]
   # FPCALL <imm32s>
-  - opcode_space: medium
-    encoding: "100000011110010001"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "100000011110010000", bits: {target: 16}}
+      - {encoding: "100000011110010001", bits: {target: 32}}
     payload:
-      target: {kind: relative_target, bits: 32}
+      target: {kind: relative_target}
     syntax_order: [target]
   # FPCALL <ea>(e)
-  - opcode_space: medium
-    encoding: "10000001110eeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "10000001110eeeeeee"}
     fields:
-      e: {name: target, kind: ea, profile: isa/ea, role: control_target, width: isa/size#Q,
-          exclude: [isa/ea/forms/IMM], reason: canonical_form_reclaim}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#CANONICAL_FORM_RECLAIM}
     syntax_order: [target]
   # FPCALL Rn(r)
-  - opcode_space: medium
-    encoding: "10000001111000rrrr"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "10000001111000rrrr"}
     fields:
-      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
     syntax_order: [target]

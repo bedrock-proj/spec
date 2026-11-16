@@ -1,6 +1,7 @@
 name: PTCR
 description: "Page-table root and translation control."
 selector: 0x0000
+value_tables: [tt]
 layout: "________RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR__________TTTP"
 fields:
   R: {name: ROOT_PAGE, description: "Physical frame number of the selected page-table root; when PTCR.PE is one, must fit PABITS."}

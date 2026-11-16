@@ -5,36 +5,40 @@ repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # MOVCU.{B|W|L|Q}(z) <ea>(s), <ea>(d)
-  - opcode_space: long
-    encoding: "1111000101zzsssssssddddddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111000101zzsssssssddddddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size,
-          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     syntax_order: [src, dst]
   # MOVCU.{B|W|L|Q}(z) Rn(s), Rn(d)
-  - opcode_space: medium
-    encoding: "10010zz000ssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "10010zz000ssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     syntax_order: [src, dst]
   # MOVCU.{B|W|L|Q}(z) Rn(s), <ea>(d)
-  - opcode_space: long
-    encoding: "1111001110zz000ssssddddddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111001110zz000ssssddddddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size,
-          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     syntax_order: [src, dst]
   # MOVCU.{B|W|L|Q}(z) <ea>(s), Rn(d)
-  - opcode_space: long
-    encoding: "1111001010zz000ddddsssssss"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111001010zz000ddddsssssss"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     syntax_order: [src, dst]

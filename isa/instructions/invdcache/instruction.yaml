@@ -4,8 +4,9 @@ privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # INVDCACHE <ea>(e)
-  - opcode_space: medium
-    encoding: "11101000100eeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101000100eeeeeee"}
     fields:
-      e: {name: address, kind: ea, profile: isa/ea, role: address, width: isa/size#Q}
+      e: {name: address, kind: ea, profile: isa/EA, role: address, access: read, width: isa/SIZE#Q}
     syntax_order: [address]

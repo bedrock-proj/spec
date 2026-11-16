@@ -1,7 +1,5 @@
-"""Engine code of the FP extension."""
+"""Engine code of the FP extension: what it adds to the families of the units that depend on it."""
 
-from bedrock.fp.ea import FloatImmediateForm
-from bedrock.fp.fconst import FconstTable
+from bedrock.fp.ea.float_immediate import FloatImmediateForm
 
-EA_FORM_KINDS = {"float_immediate": FloatImmediateForm}
-VALUE_TABLES = {"fconst": FconstTable}
+CONTRIBUTIONS = (FloatImmediateForm,)

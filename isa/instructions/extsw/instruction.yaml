@@ -5,20 +5,22 @@ repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # EXTSW.B Rn(s), <ea>(e)
-  - opcode_space: long
-    encoding: "111100110000111sssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111100110000111sssseeeeeee"}
     fields:
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#W, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#W, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     implicit:
-      size: {size: isa/size#B}
+      size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # EXTSW.B <ea>(s), <ea>(d)
-  - opcode_space: long
-    encoding: "111100001001sssssssddddddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "111100001001sssssssddddddd"}
     fields:
-      s: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: isa/size#W, exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#W, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     implicit:
-      size: {size: isa/size#B}
+      size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]

@@ -5,18 +5,20 @@ repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # CLZ.{B|W|L|Q}(z) <ea>(e), Rn(d)
-  - opcode_space: long
-    encoding: "1111001010zz101ddddeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111001010zz101ddddeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     syntax_order: [src, dst]
   # CLZ.{B|W|L|Q}(z) Rn(s), Rn(d)
-  - opcode_space: medium
-    encoding: "10010zz101ssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "10010zz101ssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     syntax_order: [src, dst]

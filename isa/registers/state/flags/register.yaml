@@ -1,5 +1,6 @@
 name: FLAGS
 description: Integer condition flags.
+role: flags
 layout: "____________ZNCV"
 fields:
   Z: {name: Z, description: Result value is zero.}

@@ -4,22 +4,24 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # VTESTZ.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w), Pn(q)
-  - opcode_space: extralong
-    encoding: "111111011000zz00ppppqqqqvvvvvwwwww"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111011000zz00ppppqqqqvvvvvwwwww"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
       v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
       w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
     syntax_order: [govern, lhs, rhs, dst]
   # VTESTZ.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e), Pn(q)
-  - opcode_space: xxlong
-    encoding: "11111111000000101000zzppppqqqqvvvvveeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "11111111000000101000zzppppqqqqvvvvveeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
       v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read, width: size}
+      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
     syntax_order: [govern, lhs, rhs, dst]

@@ -1,0 +1,6 @@
+name: CP
+rows:
+  - {value: 0, name: WRITE_BACK, description: "Write-back cacheable: reads, fetches and stores may keep coherent cache copies."}
+  - {value: 1, name: UNCACHED, description: "Coherent uncached: accesses enter coherence without retaining a cache copy."}
+  - {value: 2, name: WRITE_THROUGH, description: "Coherent write-through: only clean coherent cache copies are retained."}
+  - {value: 3, name: WRITE_COMBINING, description: "Coherent write-combining: adjacent byte writes may combine before entering coherence."}

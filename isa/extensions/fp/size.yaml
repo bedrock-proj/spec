@@ -1,12 +1,17 @@
+name: SIZE
 sizes:
   H: {bytes: 2}
   S: {bytes: 4}
   D: {bytes: 8}
 sets:
   SIZE_SD:
-    - {size: S, value: 0}
-    - {size: D, value: 1}
+    - {size: isa/extensions/FP/SIZE#S, value: 0}
+    - {size: isa/extensions/FP/SIZE#D, value: 1}
   SIZE_HSD:
-    - {size: H, value: 1}
-    - {size: S, value: 2}
-    - {size: D, value: 3}
+    - {size: isa/extensions/FP/SIZE#H, value: 1}
+    - {size: isa/extensions/FP/SIZE#S, value: 2}
+    - {size: isa/extensions/FP/SIZE#D, value: 3}
+  SIZE_TZZ_HSD:
+    - {size: isa/extensions/FP/SIZE#H, value: 5}
+    - {size: isa/extensions/FP/SIZE#S, value: 6}
+    - {size: isa/extensions/FP/SIZE#D, value: 7}

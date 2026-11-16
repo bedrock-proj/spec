@@ -3,13 +3,14 @@ description: Clears destination bits selected by the source operand.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
-required_cpuid: [isa/cpuid/classes/BASE/leaves/BASE_INSTRUCTIONS/indices/FEATURES#BIC]
+required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#BIC]
 forms:
   # BIC.{B|W|L|Q}(z) Rn(s), Rn(d)
-  - opcode_space: extralong
-    encoding: "111111000101010011zz000000ssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111000101010011zz000000ssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
     syntax_order: [src, dst]

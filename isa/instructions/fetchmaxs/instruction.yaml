@@ -2,16 +2,17 @@ name: FETCHMAXS
 description: Atomically stores the signed maximum of memory and source and returns the old value.
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
-required_cpuid: [isa/cpuid/classes/BASE/leaves/BASE_INSTRUCTIONS/indices/FEATURES#ATOMIC]
+required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#ATOMIC]
 forms:
   # FETCHMAXS.{B|W|L|Q}(z)/order(o) Rn(s), <ea>(e)
-  - opcode_space: extralong
-    encoding: "11111100010010zz1001ooosssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "11111100010010zz1001ooosssseeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      o: {name: order, kind: table, table: isa/memory_order, allowed: [{start: 0x0, end: 0x4}],
-          reason: memory_order_reserved_reclaimed}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [{start: 0x0, end: 0x4}],
+          reason: isa/CONSTRAINT_REASON#MEMORY_ORDER_RESERVED_RECLAIMED}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
-      e: {name: memory, kind: ea, profile: isa/ea, role: value, access: read_write, width: size, exclude: [isa/ea/forms/IMM],
-          reason: memory_operand_required}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, access: read_write, width: size, exclude: [isa/EA/IMM],
+          reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
     syntax_order: [src, memory]

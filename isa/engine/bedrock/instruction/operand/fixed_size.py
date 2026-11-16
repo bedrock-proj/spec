@@ -1,15 +1,21 @@
 from __future__ import annotations
 
+from typing import ClassVar, Literal
+
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.fixed import FixedOperandMixin
+from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.ref import Ref
 from bedrock.size import Size
 
 
-class FixedSizeOperand(Operand, FixedOperandMixin):
+class FixedSizeOperand(Operand):
     """The operation size of a form that has no size selector field (the .Q of ADD.Q 8, SP)."""
 
+    places: ClassVar = frozenset({Place.IMPLICIT})
+    sets_size: ClassVar[bool] = True
+
+    kind: Literal["size"]
     size: Ref[Size]
 
     @property

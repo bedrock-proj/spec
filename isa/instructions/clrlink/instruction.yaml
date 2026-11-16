@@ -4,6 +4,7 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # CLRLINK
-  - opcode_space: short
-    encoding: "01110000000000"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "01110000000000"}
     syntax_order: []

@@ -4,10 +4,11 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PHEAD.{B|W|L|Q}(z) Rn(r), Pn(p)
-  - opcode_space: long
-    encoding: "11111010010100zz00rrrrpppp"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111010010100zz00rrrrpppp"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      r: {name: count, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      r: {name: count, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
     syntax_order: [count, dst]

@@ -5,19 +5,21 @@ repeat: {rep: true, repcc_observes: computed}
 flags: {Z: zero, N: zero, C: zero, V: computed}
 forms:
   # BNDSXI.{B|W|L|Q}(z) Rn(l), <ea>(e), Rn(h)
-  - opcode_space: extralong
-    encoding: "11111100010000zz010llllhhhheeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "11111100010000zz010llllhhhheeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       l: {name: lo, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       h: {name: hi, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: value, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+      e: {name: value, kind: ea, profile: isa/EA, role: value, access: read, width: size}
     syntax_order: [lo, value, hi]
   # BNDSXI.{B|W|L|Q}(z) Rn(l), Rn(v), Rn(h)
-  - opcode_space: extralong
-    encoding: "11111100000000zz000010llllvvvvhhhh"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "11111100000000zz000010llllvvvvhhhh"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       l: {name: lo, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       v: {name: value, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       h: {name: hi, kind: register, group: isa/registers/GENERAL, access: read, width: size}

@@ -5,39 +5,43 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # FCVTUS.{B|W|L|Q}(z) Fn(s), Rn(d)
-  - opcode_space: long
-    encoding: "1111101110101000zzssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111101110101000zzssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
-          width: isa/extensions/FP/size#S}
+          width: isa/extensions/FP/SIZE#S}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) Rn(s), Fn(d)
-  - opcode_space: long
-    encoding: "1111101110101001zzssssdddd"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111101110101001zzssssdddd"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
-          width: isa/extensions/FP/size#S}
+          width: isa/extensions/FP/SIZE#S}
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) <ea>(e), Fn(d)
-  - opcode_space: long
-    encoding: "1111101100110zzddddeeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111101100110zzddddeeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
-          width: isa/extensions/FP/size#S}
-      e: {name: src, kind: ea, profile: isa/ea, role: value, access: read, width: size}
+          width: isa/extensions/FP/SIZE#S}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) Fn(s), <ea>(e)
-  - opcode_space: long
-    encoding: "1111101100111zzsssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111101100111zzsssseeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
-          width: isa/extensions/FP/size#S}
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size, exclude: [isa/ea/forms/IMM],
-          reason: invalid_destination}
+          width: isa/extensions/FP/SIZE#S}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size, exclude: [isa/EA/IMM],
+          reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     syntax_order: [src, dst]

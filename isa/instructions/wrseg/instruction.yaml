@@ -4,9 +4,10 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # WRSEG Rn(d), SREG(s)
-  - opcode_space: medium
-    encoding: "11101111110sssdddd"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101111110sssdddd"}
     fields:
-      d: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
-      s: {name: dst, kind: register, group: isa/registers/SEGMENT, access: write, width: isa/size#Q}
+      d: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      s: {name: dst, kind: register, group: isa/registers/SEGMENT, access: write, width: isa/SIZE#Q}
     syntax_order: [src, dst]

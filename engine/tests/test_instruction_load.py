@@ -2,32 +2,31 @@
 
 from __future__ import annotations
 
-import shutil
 import textwrap
-from pathlib import Path
+from typing import Any
 
 import pytest
+from conftest import Tree
 
 from bedrock.errors import LoadError
-from bedrock.isa import load_isa
-
-SPEC = Path(__file__).resolve().parents[2]
+from bedrock.instruction.kind import INSTRUCTIONS
 
 
-def test_add_loads_with_manual_encodings() -> None:
-    spec = load_isa(SPEC)
-    add = spec.base.content("instructions").label("ADD")
+def test_add_loads_with_manual_encodings(spec: Any) -> None:
+    add = spec.base.content(INSTRUCTIONS).label("ADD")
 
     assert add.path == "isa/instructions/ADD"
     assert add.name == "ADD"
-    assert [form.opcode_space.value for form in add.forms] == ["extrashort", "short", "short"] + ["medium"] * 8
+    spaces = [form.opcode_space.get().name for form in add.forms]
+    assert spaces == ["EXTRASHORT", "SHORT", "SHORT"] + ["MEDIUM"] * 7
 
     short = add.forms[1]
-    assert short.encoding.width == 14
-    assert [(run.letter, run.msb, run.lsb) for run in short.encoding.runs] == [("z", 8, 8), ("s", 7, 4), ("d", 3, 0)]
+    encoding = short.variants[0].encoding
+    assert encoding.width == 14
+    assert [(run.letter, run.msb, run.lsb) for run in encoding.runs] == [("z", 8, 8), ("s", 7, 4), ("d", 3, 0)]
     size = short.fields.label("z")
-    assert size.table.get().path == "isa/size#SIZE_LQ"
-    assert [(code.name, code.value) for code in size.table.get().codes] == [("L", 0), ("Q", 1)]
+    assert size.table.get().path == "isa/SIZE#SIZE_LQ"
+    assert [(row.names(), row.value) for row in size.table.get().rows] == [(("L",), 0), (("Q",), 1)]
     assert short.fields.label("s").width.get() is size
 
     extrashort = add.forms[0]
@@ -36,29 +35,11 @@ def test_add_loads_with_manual_encodings() -> None:
     assert extrashort.implicit.label("dst").width.get() is fixed_size
     assert extrashort.implicit.label("src").value == 8
 
-
-class Tree:
-    """A minimal spec tree that reuses the real size table, registers and control registers."""
-
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        (root / "isa/instructions").mkdir(parents=True)
-        (root / "isa/base.yaml").write_text("name: BASE\ndescription: test\n")
-        shutil.copy(SPEC / "isa/size.yaml", root / "isa/size.yaml")
-        shutil.copytree(SPEC / "isa/registers", root / "isa/registers")
-        shutil.copytree(SPEC / "isa/control_registers", root / "isa/control_registers")
-        self.names: list[str] = []
-
-    def instruction(self, name: str, body: str) -> None:
-        directory = self.root / "isa/instructions" / name
-        directory.mkdir()
-        (directory / "instruction.yaml").write_text(f"name: {name.upper()}\n" + textwrap.dedent(body))
-        self.names.append(name)
-        listing = "".join(f"- {item}\n" for item in self.names)
-        (self.root / "isa/instructions/instruction.yaml").write_text(listing)
-
-    def load(self) -> object:
-        return load_isa(self.root)
+    sp_immediate = add.forms[3]
+    assert [(v.encoding.text, v.bits) for v in sp_immediate.variants] == [
+        ("111011110000000000", {"src": 16}),
+        ("111011110000000001", {"src": 32}),
+    ]
 
 
 HEADER = """\
@@ -69,10 +50,11 @@ forms:
 """
 
 REGISTER_FORM = """\
-  - opcode_space: short
-    encoding: "{encoding}"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {{encoding: "{encoding}"}}
     fields:
-      z: {{name: size, kind: size, table: isa/size#SIZE_LQ{allowed}}}
+      z: {{name: size, kind: size, table: isa/SIZE#SIZE_LQ{allowed}}}
       s: {{name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}}
       d: {{name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}}
     syntax_order: [src, dst]
@@ -84,8 +66,8 @@ def register_form(encoding: str = "00001zssssdddd", allowed: str = "") -> str:
 
 
 @pytest.fixture
-def tree(tmp_path: Path) -> Tree:
-    return Tree(tmp_path)
+def tree(make_tree: Any) -> Tree:
+    return make_tree()
 
 
 def test_minimal_tree_loads(tree: Tree) -> None:
@@ -115,24 +97,24 @@ def test_medium_selector_range(tree: Tree) -> None:
     body = HEADER + textwrap.indent(
         textwrap.dedent(
             """\
-            - opcode_space: medium
-              encoding: "111100000000000000"
+            - opcode_space: isa/OPCODE_SPACE#MEDIUM
+              variants: [{encoding: "111100000000000000"}]
               implicit:
-                size: {size: isa/size#Q}
+                size: {kind: size, size: isa/SIZE#Q}
               syntax_order: []
             """
         ),
         "  ",
     )
     tree.instruction("nop", body)
-    with pytest.raises(LoadError, match="outside medium: \\[60"):
+    with pytest.raises(LoadError, match="outside MEDIUM: \\[60"):
         tree.load()
 
 
 def test_overlapping_forms_in_one_opcode_space(tree: Tree) -> None:
     tree.instruction("add", HEADER + register_form())
     tree.instruction("sub", HEADER + register_form())
-    with pytest.raises(LoadError, match="Opcode\\[short\\]"):
+    with pytest.raises(LoadError, match="OpcodePattern\\[isa/OPCODE_SPACE#SHORT\\]"):
         tree.load()
 
 
@@ -144,7 +126,7 @@ def test_disjoint_allowed_values_do_not_overlap(tree: Tree) -> None:
 
 def test_listing_names_a_member_once(tree: Tree) -> None:
     tree.instruction("add", HEADER + register_form())
-    (tree.root / "isa/instructions/instruction.yaml").write_text("- add\n- add\n")
+    tree.write("isa/instructions/instruction.yaml", "- add\n- add\n")
     with pytest.raises(LoadError, match="listed twice"):
         tree.load()
 
@@ -168,7 +150,7 @@ def test_unresolved_reference(tree: Tree) -> None:
 
 
 def test_reference_to_wrong_kind(tree: Tree) -> None:
-    tree.instruction("add", HEADER + register_form().replace("isa/size#SIZE_LQ", "isa/size#Q"))
+    tree.instruction("add", HEADER + register_form().replace("isa/SIZE#SIZE_LQ", "isa/SIZE#Q"))
     with pytest.raises(LoadError, match="expected SizeSet, found Size"):
         tree.load()
 
@@ -195,42 +177,116 @@ def test_repcc_operand_exists_in_every_form(tree: Tree) -> None:
 
 
 def test_listed_member_needs_its_file(tree: Tree) -> None:
-    (tree.root / "isa/instructions/instruction.yaml").write_text("- add\n")
+    tree.write("isa/instructions/instruction.yaml", "- add\n")
     with pytest.raises(LoadError, match="does not exist"):
         tree.load()
 
 
 IMMEDIATE_FORM = """\
-  - opcode_space: short
-    encoding: "100011iiiiiiii"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "100011iiiiiiii"}
     fields:
-      i: {{name: src, kind: immediate, signed: false{bits}, access: read}}
+      i: {name: src, kind: immediate, signed: false, access: read}
     syntax_order: [src]
 """
 
 PAYLOAD_FORM = """\
-  - opcode_space: medium
-    encoding: "111011110000000000"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {{encoding: "111011110000000000"{bits}}}
+      - {{encoding: "111011110000000001", bits: {{src: 32}}}}
     payload:
-      src: {{kind: immediate, signed: true{bits}, access: read}}
+      src: {{kind: immediate, signed: true, access: read}}
     syntax_order: [src]
 """
 
 
-def test_encoded_immediate_takes_its_width_from_the_field(tree: Tree) -> None:
-    tree.instruction("add", HEADER + IMMEDIATE_FORM.format(bits=", bits: 8"))
-    with pytest.raises(LoadError, match="takes its width from the field"):
+def test_payload_operand_takes_its_bits_from_every_variant(tree: Tree) -> None:
+    tree.instruction("add", HEADER + PAYLOAD_FORM.format(bits=""))
+    with pytest.raises(LoadError, match="gives bits for \\[\\], not \\['src'\\]"):
         tree.load()
 
 
-def test_payload_immediate_needs_bits(tree: Tree) -> None:
-    tree.instruction("add", HEADER + PAYLOAD_FORM.format(bits=""))
-    with pytest.raises(LoadError, match="needs bits"):
+def test_variant_bits_name_payload_operands(tree: Tree) -> None:
+    tree.instruction("add", HEADER + PAYLOAD_FORM.format(bits=", bits: {src: 16, other: 8}"))
+    with pytest.raises(LoadError, match="gives bits for \\['other', 'src'\\]"):
         tree.load()
 
 
 def test_immediates_load_with_their_widths(tree: Tree) -> None:
-    tree.instruction("add", HEADER + IMMEDIATE_FORM.format(bits="") + PAYLOAD_FORM.format(bits=", bits: 16"))
-    forms = tree.load().base.content("instructions")[0].forms
-    assert forms[0].encoding.run("i").width == 8 and not forms[0].fields.label("i").signed
-    assert forms[1].payload.label("src").bits == 16 and forms[1].payload.label("src").signed
+    tree.instruction("add", HEADER + IMMEDIATE_FORM + PAYLOAD_FORM.format(bits=", bits: {src: 16}"))
+    forms = tree.load().base.content(INSTRUCTIONS)[0].forms
+    assert forms[0].variants[0].encoding.run("i").width == 8 and not forms[0].fields.label("i").signed
+    assert [variant.bits["src"] for variant in forms[1].variants] == [16, 32]
+    assert forms[1].payload.label("src").signed
+
+
+def test_each_variant_takes_its_own_opcode_key(tree: Tree) -> None:
+    tree.instruction("add", HEADER + PAYLOAD_FORM.format(bits=", bits: {src: 16}"))
+    other = PAYLOAD_FORM.format(bits=", bits: {src: 16}").replace('"111011110000000000"', '"111011110000000010"')
+    tree.instruction("sub", HEADER + other)
+    with pytest.raises(LoadError, match="key 111011110000000001 in OpcodePattern"):
+        tree.load()
+
+
+def test_flags_name_every_field_of_the_flags_register(tree: Tree) -> None:
+    tree.instruction("add", HEADER.replace(", V: unchanged", "") + register_form())
+    with pytest.raises(LoadError, match="flags names \\['C', 'N', 'Z'\\], not FLAGS fields"):
+        tree.load()
+
+
+def test_flags_name_only_fields_of_the_flags_register(tree: Tree) -> None:
+    tree.instruction("add", HEADER.replace("V: unchanged", "V: unchanged, X: zero") + register_form())
+    with pytest.raises(LoadError, match="not FLAGS fields"):
+        tree.load()
+
+
+def test_computed_is_not_an_operand_name(tree: Tree) -> None:
+    tree.instruction(
+        "add", HEADER + register_form().replace("name: src", "name: computed").replace("[src, dst]", "[computed, dst]")
+    )
+    with pytest.raises(LoadError, match="computed is not an operand name"):
+        tree.load()
+
+
+def test_repcc_may_observe_the_computed_result(tree: Tree) -> None:
+    body = HEADER.replace("flags:", "repeat: {rep: true, repcc_observes: computed}\nflags:") + register_form()
+    tree.instruction("add", body)
+    repeat = tree.load().base.content(INSTRUCTIONS)[0].repeat
+    assert type(repeat.repcc_observes).__name__ == "ComputedResult"
+
+
+FP_FORM = """\
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "1111111111111111111111111111111111ssssdddd"}
+    fields:
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+    implicit:
+      size: {kind: size, size: isa/extensions/FP/SIZE#D}
+    syntax_order: [src, dst]
+"""
+
+
+def test_extension_adds_forms_to_a_base_instruction(make_tree: Any) -> None:
+    tree = make_tree(instructions=["add"])
+    tree.write(
+        "isa/extensions/fp/instructions/add/instruction.yaml",
+        "name: ADD\naugments: isa/instructions/ADD\nforms:\n" + FP_FORM,
+    )
+    tree.append("isa/extensions/fp/instructions/instruction.yaml", "add")
+    add = tree.load().registry.get("isa/instructions/ADD")
+    assert len(add.forms) == 11 and add.forms[10].fields.label("s").group.get().name == "FLOAT"
+
+
+def test_added_forms_follow_the_adding_unit(make_tree: Any) -> None:
+    tree = make_tree(instructions=["add"])
+    tree.write(
+        "isa/extensions/vector/instructions/add/instruction.yaml",
+        "name: ADD\naugments: isa/instructions/ADD\nforms:\n" + FP_FORM,
+    )
+    tree.append("isa/extensions/vector/instructions/instruction.yaml", "add")
+    with pytest.raises(LoadError, match="belongs to FP, which VECTOR does not depend on"):
+        tree.load()

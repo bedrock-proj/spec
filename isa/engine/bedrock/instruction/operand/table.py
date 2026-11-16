@@ -1,25 +1,20 @@
 from __future__ import annotations
 
-from typing import Literal
-
-from pydantic import Field
+from typing import Any, ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.constraint import ValueConstraintMixin
+from bedrock.instruction.operand.mixin.table_values import TableValuesMixin
+from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.operand_table import OperandTable
-from bedrock.ref import Ref
 
 
-class TableOperand(Operand, ValueConstraintMixin):
-    """Selects a row of an operand table (condition, memory order, counter ID). The table type places it in syntax.
+class TableOperand(TableValuesMixin[OperandTable[Any]], Operand):
+    """Selects a row of an operand table (condition, memory order). The table type places it in syntax."""
 
-    In an encoding field its width is the field's; a payload states bits.
-    """
+    places: ClassVar = frozenset({Place.FIELD, Place.PAYLOAD})
 
     kind: Literal["table"]
-    table: Ref[OperandTable]  # type: ignore[type-arg]
-    bits: int | None = Field(default=None, gt=0)
 
     @property
     def syntax_place(self) -> SyntaxPlace:

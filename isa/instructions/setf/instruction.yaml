@@ -4,8 +4,9 @@ privilege: unprivileged
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:
   # SETF flags_bitmap(m)
-  - opcode_space: medium
-    encoding: "11101110010001mmmm"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101110010001mmmm"}
     fields:
       m: {name: flags_bitmap, kind: immediate, signed: false, access: read}
     syntax_order: [flags_bitmap]

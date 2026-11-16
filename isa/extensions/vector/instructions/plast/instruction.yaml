@@ -4,10 +4,11 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PLAST.{B|W|L|Q}(z) Pn(p), Rn(r)
-  - opcode_space: long
-    encoding: "11111010010100zz11rrrrpppp"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111010010100zz11rrrrpppp"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
-      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
     syntax_order: [src, dst]

@@ -4,8 +4,9 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PSEL Pn(p), Pn(q), Pn(h)
-  - opcode_space: extralong
-    encoding: "1111110111111100000000ppppqqqqhhhh"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "1111110111111100000000ppppqqqqhhhh"}
     fields:
       p: {name: control, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}

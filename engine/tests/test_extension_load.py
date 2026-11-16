@@ -4,89 +4,75 @@ from __future__ import annotations
 
 import shutil
 import textwrap
-from pathlib import Path
+from typing import Any
 
 import pytest
+from conftest import SPEC, Tree
 
 from bedrock.errors import LoadError
-from bedrock.isa import load_isa
+from bedrock.instruction.kind import INSTRUCTIONS
+from bedrock.size.kind import SIZE
 
-SPEC = Path(__file__).resolve().parents[2]
 
-
-def test_extensions_load_with_their_sizes() -> None:
-    spec = load_isa(SPEC)
+def test_extensions_load_with_their_sizes(spec: Any) -> None:
     fp, vector = spec.extensions.label("FP"), spec.extensions.label("VECTOR")
 
     assert (fp.path, fp.name, vector.name) == ("isa/extensions/FP", "FP", "VECTOR")
-    sizes = fp.content("size")
+    sizes = fp.content(SIZE)
+    assert sizes.path == "isa/extensions/FP/SIZE"
     assert [(size.name, size.bytes) for size in sizes.sizes] == [("H", 2), ("S", 4), ("D", 8)]
     hsd = sizes.sets.label("SIZE_HSD")
-    assert [(code.name, code.value) for code in hsd.codes] == [("H", 1), ("S", 2), ("D", 3)]
+    assert [(row.names()[0], row.value) for row in hsd.rows] == [("H", 1), ("S", 2), ("D", 3)]
 
-    fadd = fp.content("instructions").label("FADD")
+    fadd = fp.content(INSTRUCTIONS).label("FADD")
     assert fadd.path == "isa/extensions/FP/instructions/FADD"
     assert fadd.repeat.rep and fadd.repeat.repcc_observes is None
     form = fadd.forms[0]
     assert form.fields.label("z").table.get() is sizes.sets.label("SIZE_SD")
 
-    vadd = vector.content("instructions").label("VADD")
+    vadd = vector.content(INSTRUCTIONS).label("VADD")
     form = vadd.forms[0]
-    assert form.encoding.width == 34
-    assert [(run.letter, run.msb, run.lsb) for run in form.encoding.runs] == [
+    encoding = form.variants[0].encoding
+    assert encoding.width == 34
+    assert [(run.letter, run.msb, run.lsb) for run in encoding.runs] == [
         ("x", 17, 15),
         ("p", 13, 10),
         ("v", 9, 5),
         ("w", 4, 0),
     ]
-    assert form.fields.label("x").table.get().path == "isa/size#SIZE_BWLQ"
+    assert form.fields.label("x").table.get().path == "isa/SIZE#SIZE_BWLQ"
 
 
-class Tree:
-    """A base with the real size table, registers and control registers, and the given extensions."""
-
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        (root / "isa").mkdir()
-        (root / "isa/base.yaml").write_text("name: BASE\ndescription: test\n")
-        shutil.copy(SPEC / "isa/size.yaml", root / "isa/size.yaml")
-        shutil.copytree(SPEC / "isa/registers", root / "isa/registers")
-        shutil.copytree(SPEC / "isa/control_registers", root / "isa/control_registers")
-        self.extensions: list[str] = []
-
-    def extension(self, name: str, unit: str = "", size: str = "", instruction: str = "") -> None:
-        directory = self.root / "isa/extensions" / name
-        directory.mkdir(parents=True)
-        bit = "" if "cpuid:" in unit else f"cpuid: {{index: 1, bit: {len(self.extensions)}}}\n"
-        (directory / "extension.yaml").write_text(
-            f"name: {name.upper()}\ndescription: test\n" + bit + textwrap.dedent(unit)
-        )
-        for part in ("engine", "registers"):
-            source = SPEC / "isa/extensions" / name / part
-            if source.is_dir():
-                shutil.copytree(source, directory / part)
-        if size:
-            (directory / "size.yaml").write_text(textwrap.dedent(size))
-        if instruction:
-            (directory / "instructions/only").mkdir(parents=True)
-            (directory / "instructions/instruction.yaml").write_text("- only\n")
-            (directory / "instructions/only/instruction.yaml").write_text("name: ONLY\n" + textwrap.dedent(instruction))
-        self.extensions.append(name)
-        listing = "".join(f"- {item}\n" for item in self.extensions)
-        (self.root / "isa/extensions/extension.yaml").write_text(listing)
-
-    def load(self) -> object:
-        return load_isa(self.root)
+def extension(tree: Tree, name: str, unit: str = "", size: str = "", instruction: str = "") -> None:
+    """Adds extension name, listed last: its declaration, the real engine and registers, and the given files."""
+    directory = f"isa/extensions/{name}"
+    listing = tree.root / "isa/extensions/extension.yaml"
+    count = listing.read_text().count("- ")
+    bit = "" if "cpuid:" in unit else f"cpuid: {{index: 1, bit: {count}}}\n"
+    tree.write(
+        f"{directory}/extension.yaml", f"name: {name.upper()}\ndescription: test\n" + bit + textwrap.dedent(unit)
+    )
+    for part in ("engine", "registers"):
+        source = SPEC / directory / part
+        if source.is_dir():
+            shutil.copytree(source, tree.root / directory / part, ignore=shutil.ignore_patterns("__pycache__"))
+    if size:
+        tree.write(f"{directory}/size.yaml", size)
+    if instruction:
+        tree.write(f"{directory}/instructions/instruction.yaml", "- only\n")
+        tree.write(f"{directory}/instructions/only/instruction.yaml", "name: ONLY\n" + textwrap.dedent(instruction))
+    tree.append("isa/extensions/extension.yaml", name)
 
 
 FP_SIZES = """\
+name: SIZE
 sizes:
   S: {bytes: 4}
   D: {bytes: 8}
 sets:
   SIZE_SD:
-    - {size: S, value: 0}
-    - {size: D, value: 1}
+    - {size: isa/extensions/FP/SIZE#S, value: 0}
+    - {size: isa/extensions/FP/SIZE#D, value: 1}
 """
 
 
@@ -96,8 +82,9 @@ description: test
 privilege: unprivileged
 flags: {{Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
-  - opcode_space: medium
-    encoding: "{encoding}"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {{encoding: "{encoding}"}}
     fields:
       z: {{name: size, kind: size, table: {table}}}
       s: {{name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}}
@@ -107,66 +94,68 @@ forms:
 
 
 @pytest.fixture
-def tree(tmp_path: Path) -> Tree:
-    return Tree(tmp_path)
+def tree(make_tree: Any) -> Tree:
+    return make_tree(extensions=())
 
 
 def test_extension_uses_its_own_size_set(tree: Tree) -> None:
-    tree.extension("fp", size=FP_SIZES, instruction=instruction("isa/extensions/FP/size#SIZE_SD"))
+    extension(tree, "fp", size=FP_SIZES, instruction=instruction("isa/extensions/FP/SIZE#SIZE_SD"))
     tree.load()
 
 
 def test_dependent_extension_uses_the_size_set_it_depends_on(tree: Tree) -> None:
-    tree.extension("fp", size=FP_SIZES)
-    tree.extension(
+    extension(tree, "fp", size=FP_SIZES)
+    extension(
+        tree,
         "vectorfp",
         unit="depends: [isa/extensions/FP]\n",
-        instruction=instruction("isa/extensions/FP/size#SIZE_SD"),
+        instruction=instruction("isa/extensions/FP/SIZE#SIZE_SD"),
     )
     tree.load()
 
 
 def test_extension_cannot_use_a_unit_it_does_not_depend_on(tree: Tree) -> None:
     sizes = """\
+    name: SIZE
     sets:
       SIZE_S:
-        - {size: isa/extensions/FP/size#S, value: 0}
+        - {size: isa/extensions/FP/SIZE#S, value: 0}
     """
-    tree.extension("fp", size=FP_SIZES)
-    tree.extension("vector", size=sizes)
+    extension(tree, "fp", size=FP_SIZES)
+    extension(tree, "vector", size=sizes)
     with pytest.raises(LoadError, match="belongs to FP, which VECTOR does not depend on"):
         tree.load()
 
 
 def test_extension_cannot_use_a_register_group_of_a_unit_it_does_not_depend_on(tree: Tree) -> None:
-    tree.extension("fp", size=FP_SIZES)
-    tree.extension("vector", instruction=instruction("isa/size#SIZE_LQ"))
+    extension(tree, "fp", size=FP_SIZES)
+    extension(tree, "vector", instruction=instruction("isa/SIZE#SIZE_LQ"))
     with pytest.raises(LoadError, match="belongs to FP, which VECTOR does not depend on"):
         tree.load()
 
 
 def test_size_names_are_unique_across_units(tree: Tree) -> None:
-    tree.extension("fp", size=FP_SIZES.replace("D: {bytes: 8}", "Q: {bytes: 8}").replace("size: D", "size: Q"))
-    with pytest.raises(LoadError, match="key Q in Size"):
+    extension(tree, "fp", size=FP_SIZES.replace("D: {bytes: 8}", "Q: {bytes: 8}").replace("FP/SIZE#D", "FP/SIZE#Q"))
+    with pytest.raises(LoadError, match="key Q in SizeName"):
         tree.load()
 
 
 def test_size_set_row_can_point_at_a_size_of_another_unit(tree: Tree) -> None:
     sizes = """\
+    name: SIZE
     sets:
       SIZE_SQ:
-        - {size: isa/extensions/FP/size#S, value: 0}
-        - {size: isa/size#Q, value: 1}
+        - {size: isa/extensions/FP/SIZE#S, value: 0}
+        - {size: isa/SIZE#Q, value: 1}
     """
-    tree.extension("fp", size=FP_SIZES)
-    tree.extension("other", unit="depends: [isa/extensions/FP]\n", size=sizes)
+    extension(tree, "fp", size=FP_SIZES)
+    extension(tree, "other", unit="depends: [isa/extensions/FP]\n", size=sizes)
     spec = tree.load()
-    codes = spec.extensions[1].content("size").sets.label("SIZE_SQ").codes
-    assert [(code.name, code.target.bytes) for code in codes] == [("S", 4), ("Q", 8)]
+    rows = spec.extensions[1].content(SIZE).sets.label("SIZE_SQ").rows
+    assert [(row.names()[0], row.target.bytes) for row in rows] == [("S", 4), ("Q", 8)]
 
 
-def test_extension_directory_follows_figure_16_4() -> None:
-    spec = load_isa(SPEC)
+def test_extension_directory_follows_figure_16_4(spec: Any) -> None:
     bits = {unit.name: (unit.cpuid.index, unit.cpuid.bit, unit.cpuid.leaf) for unit in spec.extensions}
     assert bits == {
         "FP": (1, 0, 1),
@@ -181,22 +170,27 @@ def test_extension_directory_follows_figure_16_4() -> None:
 
 
 def test_extensions_do_not_share_a_cpuid_bit(tree: Tree) -> None:
-    tree.extension("fp")
-    tree.extension("other", unit="cpuid: {index: 1, bit: 0}\n")
-    with pytest.raises(LoadError, match="ExtensionLeaf"):
+    extension(tree, "fp")
+    extension(tree, "other", unit="cpuid: {index: 1, bit: 0}\n")
+    with pytest.raises(LoadError, match="key 0x1 in isa/extensions numbers"):
         tree.load()
 
 
-def test_extension_needs_a_cpuid_bit(tmp_path: Path) -> None:
-    tree = Tree(tmp_path)
-    tree.extension("fp")
-    (tmp_path / "isa/extensions/fp/extension.yaml").write_text("name: FP\ndescription: test\n")
+def test_extension_needs_a_cpuid_bit(tree: Tree) -> None:
+    extension(tree, "fp")
+    tree.write("isa/extensions/fp/extension.yaml", "name: FP\ndescription: test\n")
     with pytest.raises(LoadError, match="needs its cpuid bit"):
         tree.load()
 
 
-def test_base_has_no_cpuid(tmp_path: Path) -> None:
-    tree = Tree(tmp_path)
-    (tmp_path / "isa/base.yaml").write_text("name: BASE\ndescription: test\ncpuid: {index: 1, bit: 9}\n")
+def test_base_has_no_cpuid(tree: Tree) -> None:
+    tree.write("isa/base.yaml", "name: BASE\ndescription: test\ncpuid: {index: 1, bit: 9}\n")
     with pytest.raises(LoadError, match="the base has no depends and no cpuid"):
+        tree.load()
+
+
+def test_size_set_rows_name_each_size_once(tree: Tree) -> None:
+    sizes = FP_SIZES.replace("FP/SIZE#D, value: 1", "FP/SIZE#S, value: 1")
+    extension(tree, "fp", size=sizes)
+    with pytest.raises(LoadError, match="key S in isa/extensions/FP/SIZE#SIZE_SD names"):
         tree.load()

@@ -1,2 +1,3 @@
 name: VEA
 description: Vector effective-address profile.
+compact_bits: 7

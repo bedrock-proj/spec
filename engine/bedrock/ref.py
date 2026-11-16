@@ -47,6 +47,8 @@ class Ref[E: Entity]:
     def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
         arguments = get_args(source)
         target = arguments[0] if arguments else Entity
+        # A parametrized pydantic model (ValueTable[Any]) is checked as its generic origin.
+        target = getattr(target, "__pydantic_generic_metadata__", {}).get("origin") or target
 
         def make(path: str) -> Ref[Any]:
             if not PATH.fullmatch(path):

@@ -4,10 +4,11 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # VSLIDEUP.{B|W|L|Q}(z) Pn(p), imm6(i), Vn(v)
-  - opcode_space: extralong
-    encoding: "11111101111100101zzppppvvvvviiiiii"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "11111101111100101zzppppvvvvviiiiii"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
       i: {name: count, kind: immediate, signed: false, access: read}

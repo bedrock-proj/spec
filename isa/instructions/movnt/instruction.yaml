@@ -5,11 +5,12 @@ repeat: {rep: true, repcc_observes: src}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # MOVNT.{B|W|L|Q}(z) Rn(s), <ea>(e)
-  - opcode_space: long
-    encoding: "1111001110zz100sssseeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111001110zz100sssseeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/ea, role: value, access: write, width: size,
-          exclude: [isa/ea/forms/IMM], reason: invalid_destination}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
+          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     syntax_order: [src, dst]

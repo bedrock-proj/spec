@@ -1,18 +1,15 @@
 from __future__ import annotations
 
-from typing import Literal
-
-from pydantic import Field
+from typing import ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.constraint import ValueConstraintMixin
+from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMixin
+from bedrock.instruction.operand.place import Place
 
 
-class RelativeTargetOperand(Operand, ValueConstraintMixin):
-    """A signed branch displacement from the instruction's PC.
+class RelativeTargetOperand(ValueConstraintMixin, Operand):
+    """A signed branch displacement from the instruction's PC."""
 
-    In an encoding field its width is the field's; a payload states bits.
-    """
+    places: ClassVar = frozenset({Place.FIELD, Place.PAYLOAD})
 
     kind: Literal["relative_target"]
-    bits: int | None = Field(default=None, gt=0)

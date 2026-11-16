@@ -4,6 +4,7 @@ privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # HALT
-  - opcode_space: short
-    encoding: "10111000000000"
+  - opcode_space: isa/OPCODE_SPACE#SHORT
+    variants:
+      - {encoding: "10111000000000"}
     syntax_order: []

@@ -4,6 +4,7 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # YIELD
-  - opcode_space: extrashort
-    encoding: "0001001"
+  - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
+    variants:
+      - {encoding: "0001001"}
     syntax_order: []

@@ -4,8 +4,9 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # TRACE <imm16>
-  - opcode_space: medium
-    encoding: "111011110000001010"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "111011110000001010", bits: {marker: 16}}
     payload:
-      marker: {kind: immediate, bits: 16, signed: false, access: read}
+      marker: {kind: immediate, signed: false, access: read}
     syntax_order: [marker]

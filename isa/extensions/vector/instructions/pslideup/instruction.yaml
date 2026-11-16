@@ -4,10 +4,11 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PSLIDEUP.{B|W|L|Q}(z) imm6(i), Pn(p)
-  - opcode_space: long
-    encoding: "11111010011110zzppppiiiiii"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "11111010011110zzppppiiiiii"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
       i: {name: count, kind: immediate, signed: false, access: read}
     syntax_order: [count, dst]

@@ -4,31 +4,34 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # VNEG.{B|W|L|Q}(x) Pn(p), Vn(v)
-  - opcode_space: long
-    encoding: "1111101000000xxx0ppppvvvvv"
+  - opcode_space: isa/OPCODE_SPACE#LONG
+    variants:
+      - {encoding: "1111101000000xxx0ppppvvvvv"}
     fields:
-      x: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
-          reason: reserved_vector_element_type}
+      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
+          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
     syntax_order: [govern, dst]
   # VNEG.{B|W|L|Q}(x) Pn(p), <ea>(e), Vn(v)
-  - opcode_space: xxlong
-    encoding: "1111111100000010010xxx0000ppppvvvvveeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "1111111100000010010xxx0000ppppvvvvveeeeeee"}
     fields:
-      x: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
-          reason: reserved_vector_element_type}
+      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
+          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
     syntax_order: [govern, src, dst]
   # VNEG.{B|W|L|Q}(x) Pn(p), Vn(v), <ea>(e)
-  - opcode_space: xxlong
-    encoding: "1111111100000010010xxx0001ppppvvvvveeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "1111111100000010010xxx0001ppppvvvvveeeeeee"}
     fields:
-      x: {name: size, kind: size, table: isa/size#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
-          reason: reserved_vector_element_type}
+      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
+          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read_write, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read_write, width: size}
     syntax_order: [govern, src, dst]

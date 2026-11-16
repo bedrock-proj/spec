@@ -1,8 +1,12 @@
-"""Engine code of the VECTOR extension."""
+"""Engine code of the VECTOR extension: what it adds to the families of the units that depend on it."""
 
-from bedrock.register.width import WidthRule
+from bedrock.vector.operand.address import AddressOperand
+from bedrock.vector.operand.displacement import DisplacementOperand
+from bedrock.vector.width import VlenWidth
 
-WIDTH_RULES: tuple[WidthRule, ...] = (
-    WidthRule("VLEN", lambda vlen: vlen),
-    WidthRule("VLEN/8", lambda vlen: vlen // 8),
+CONTRIBUTIONS = (
+    VlenWidth("VLEN", 1),
+    VlenWidth("VLEN/8", 8),
+    AddressOperand,
+    DisplacementOperand,
 )

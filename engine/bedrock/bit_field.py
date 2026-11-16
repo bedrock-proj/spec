@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from bedrock.entity import Entity
 from bedrock.ref import Ref
 from bedrock.value_table import ValueTable
@@ -12,4 +14,4 @@ class BitField(Entity):
     """
 
     description: str
-    values: Ref[ValueTable] | None = None
+    values: Ref[ValueTable[Any]] | None = None

@@ -4,17 +4,19 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # RDSEG SREG(s), Rn(d)
-  - opcode_space: medium
-    encoding: "11101111111sssdddd"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101111111sssdddd"}
     fields:
       s: {name: src, kind: register, group: isa/registers/SEGMENT, access: read}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
     syntax_order: [src, dst]
   # RDSEG CS, Rn(d)
-  - opcode_space: medium
-    encoding: "11101101010000dddd"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "11101101010000dddd"}
     fields:
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/size#Q}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
     implicit:
-      src: {register: isa/registers/SEGMENT/CS, access: read}
+      src: {kind: register, register: isa/registers/SEGMENT/CS, access: read}
     syntax_order: [src, dst]

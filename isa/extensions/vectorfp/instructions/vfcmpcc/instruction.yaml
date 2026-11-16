@@ -4,24 +4,26 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # VFCMPcc.{H|S|D}(x) Pn(p), Vn(v), Vn(w), Pn(q)
-  - opcode_space: extralong
-    encoding: "111111010xxxccccppppqqqqvvvvvwwwww"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "111111010xxxccccppppqqqqvvvvvwwwww"}
     fields:
-      x: {name: size, kind: size, table: isa/extensions/VECTORFP/size#SIZE_TZZ_HSD}
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [EQ, NE, VS, VC, LT, GE, LE, GT], reason: reserved_vector_comparison_condition}
+      x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [EQ, NE, VS, VC, LT, GE, LE, GT], reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_COMPARISON_CONDITION}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
       v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
       w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
     syntax_order: [govern, lhs, rhs, dst]
   # VFCMPcc.{H|S|D}(x) Pn(p), Vn(v), <ea>(e), Pn(q)
-  - opcode_space: xxlong
-    encoding: "111111110000000xxxccccppppqqqqvvvvveeeeeee"
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      - {encoding: "111111110000000xxxccccppppqqqqvvvvveeeeeee"}
     fields:
-      x: {name: size, kind: size, table: isa/extensions/VECTORFP/size#SIZE_TZZ_HSD}
-      c: {name: cc, kind: table, table: isa/condition_code, allowed: [EQ, NE, VS, VC, LT, GE, LE, GT], reason: reserved_vector_comparison_condition}
+      x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [EQ, NE, VS, VC, LT, GE, LE, GT], reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_COMPARISON_CONDITION}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
       v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/ea, role: value, access: read, width: size}
+      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
     syntax_order: [govern, lhs, rhs, dst]

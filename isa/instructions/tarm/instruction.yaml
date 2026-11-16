@@ -4,9 +4,10 @@ privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # TARM Rn(d), Rn(i)
-  - opcode_space: medium
-    encoding: "1100000100ddddiiii"
+  - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    variants:
+      - {encoding: "1100000100ddddiiii"}
     fields:
-      d: {name: deadline, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
-      i: {name: identity, kind: register, group: isa/registers/GENERAL, access: read, width: isa/size#Q}
+      d: {name: deadline, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      i: {name: identity, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
     syntax_order: [deadline, identity]

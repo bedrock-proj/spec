@@ -4,10 +4,11 @@ privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PUZIPHI.{B|W|L|Q}(z) Pn(p), Pn(q), Pn(h)
-  - opcode_space: extralong
-    encoding: "11111101111111000zz100ppppqqqqhhhh"
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      - {encoding: "11111101111111000zz100ppppqqqqhhhh"}
     fields:
-      z: {name: size, kind: size, table: isa/size#SIZE_BWLQ}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: left, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: right, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       h: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}

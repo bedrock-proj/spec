@@ -4,6 +4,7 @@ privilege: supervisor
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:
   # ERET
-  - opcode_space: extrashort
-    encoding: "0000100"
+  - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
+    variants:
+      - {encoding: "0000100"}
     syntax_order: []

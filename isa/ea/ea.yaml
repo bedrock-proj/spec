@@ -1,2 +1,3 @@
 name: EA
 description: Base seven-bit compact effective-address profile.
+compact_bits: 7
