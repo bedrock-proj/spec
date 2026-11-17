@@ -67,6 +67,9 @@
 <% endif %>
 \end{BedrockInstructionForm}
 <% endfor %>
+<% for text in sections %>
+<< text >>
+<% endfor %>
 <% if prose %>
 \BedrockInstructionDescriptionHeading{Detailed Semantics}
 <% for text in prose %>

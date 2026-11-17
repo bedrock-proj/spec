@@ -8,18 +8,13 @@ from typing import Any
 import pytest
 from conftest import Tree
 
-from bedrock.document import TEMPLATES, fragments, lookup, reference
+from bedrock.document import reference, renderer
 from bedrock.errors import LoadError
-from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
-from bedrock.generator.document import Render, write
-from bedrock.generator.latex import environment, escape, label
+from bedrock.generator.document import write
+from bedrock.generator.latex import escape, label
 from bedrock.instruction.kind import INSTRUCTIONS
 
 ADD = "isa/instructions/add/instruction.yaml"
-
-
-def render(spec: Any, root: Path) -> Render:
-    return Render(root, environment([TEMPLATES, COMMON_TEMPLATES]), list(spec.registry), lookup(spec), fragments(spec))
 
 
 def test_escape_and_label() -> None:
@@ -37,7 +32,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
         "isa/chapters/instruction_reference/chapter.tex",
     ]
     assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters
-    text = write(document, render(spec, root), tmp_path).read_text()
+    text = write(document, renderer(spec, root), tmp_path).read_text()
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
     assert r"\BedrockSelectorRow{}{0x0400}{\hyperref[bedrock:isa/control_registers/DTRSEL]{DTRSEL}}" in text
     assert r"\BedrockFieldRow{bedrock:isa/control_registers/DTRSEL:BANK}{BANK}{17..16}" in text
@@ -72,7 +67,7 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
     tree: Tree = make_tree(["add", "eret", "reset"])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
     spec = tree.load()
-    text = write(reference(spec, tree.root), render(spec, tree.root), tmp_path / "out").read_text()
+    text = write(reference(spec, tree.root), renderer(spec, tree.root), tmp_path / "out").read_text()
     assert "Detailed Semantics}\nADD adds its operands." in text
 
 
@@ -95,10 +90,10 @@ def test_a_fragment_call_names_a_known_fragment(make_tree: Any, tmp_path: Path) 
     tree.write("isa/chapters/terminology/chapter.tex", "\\BedrockFragment{isa}{nothing}\n")
     spec = tree.load()
     with pytest.raises(LoadError, match="isa has no fragment 'nothing'"):
-        write(reference(spec, tree.root), render(spec, tree.root), tmp_path / "out")
+        write(reference(spec, tree.root), renderer(spec, tree.root), tmp_path / "out")
     tree.write("isa/chapters/terminology/chapter.tex", "\\BedrockFragment{isa/nowhere}{terms}\n")
     with pytest.raises(LoadError, match="names isa/nowhere, which no declaration or collection has"):
-        write(reference(spec, tree.root), render(spec, tree.root), tmp_path / "out")
+        write(reference(spec, tree.root), renderer(spec, tree.root), tmp_path / "out")
 
 
 def test_a_selected_group_writes_its_notation(make_tree: Any) -> None:
@@ -110,10 +105,22 @@ def test_a_selected_group_writes_its_notation(make_tree: Any) -> None:
 
 def test_a_shared_cpuid_requirement_shows_once(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), render(spec, root), tmp_path).read_text()
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
     page = text[text.index("{bedrock:isa/extensions/FP/instructions/FADD}") :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
     assert page.count("Required CPUID") == 1
     page = text[text.index("{bedrock:isa/extensions/FP/instructions/FCVTD}") :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
     assert page.count("Required CPUID") == len(spec.registry.get("isa/extensions/FP/instructions/FCVTD").forms)
+
+
+def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    page = text[text.index("{bedrock:isa/extensions/FPTRANSA/instructions/FSINA}") :]
+    page = page[: page.index(r"\end{BedrockInstruction}")]
+    assert r"\BedrockInstructionField{Contract ID}{1 (revision 1)}" in page
+    assert r"\item sin(+0) = +0" in page
+    assert text.count("{Accuracy Contract}") == sum(
+        1 for instruction in spec.extensions.label("FPTRANSA").content(INSTRUCTIONS) if instruction.accuracy_contract
+    )

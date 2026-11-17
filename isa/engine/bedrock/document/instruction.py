@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -34,13 +35,26 @@ class Segment:
     fixed: bool
 
 
-def entries(render: Render, instructions: Collection[Any, Instruction]) -> str:
+@dataclass(frozen=True)
+class InstructionSection:
+    """A part an extension adds to instruction pages, before the detailed semantics: render gives its LaTeX, or None
+    for an instruction it says nothing about.
+    """
+
+    render: Callable[[Render, Instruction], str | None]
+
+
+def entries(
+    render: Render, instructions: Collection[Any, Instruction], sections: Sequence[InstructionSection] = ()
+) -> str:
     table = next(entity for entity in render.entities if isinstance(entity, OpcodeSpaceTable))
     events = {"relation": table.operand_relation_event.get().name, "reserved": table.reserved_value_event.get().name}
-    return "\n".join(entry(render, instruction, events) for instruction in instructions)
+    return "\n".join(entry(render, instruction, events, sections) for instruction in instructions)
 
 
-def entry(render: Render, instruction: Instruction, events: dict[str, str]) -> str:
+def entry(
+    render: Render, instruction: Instruction, events: dict[str, str], sections: Sequence[InstructionSection]
+) -> str:
     forms = [form_view(instruction, form, index) for index, form in enumerate(instruction.forms)]
     # Every form's CPUID requirement once with the instruction when they match, else with each form.
     shared = {tuple(form["requirements"]) for form in forms}
@@ -55,6 +69,7 @@ def entry(render: Render, instruction: Instruction, events: dict[str, str]) -> s
         syntax=list(dict.fromkeys(line for form in forms for line in form["syntax"])),
         events=events,
         requirements=requirements,
+        sections=[text for section in sections if (text := section.render(render, instruction)) is not None],
         flags_changed=any(effect != "unchanged" for effect in instruction.flags.values()),
         prose=render.prose(instruction),
     )

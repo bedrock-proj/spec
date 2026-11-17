@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import importlib
+from functools import partial
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.document import control_register, instruction, term
+from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
-from bedrock.generator.document import Document
+from bedrock.generator.document import Document, Render
+from bedrock.generator.latex import environment
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
 from bedrock.unit import Unit
@@ -19,23 +23,38 @@ FRAGMENTS = (
     Fragment(Unit, "terms", term.terms),
     Fragment(CONTROL_REGISTERS, "selectors", control_register.selectors),
     Fragment(CONTROL_REGISTERS, "formats", control_register.formats),
-    Fragment(INSTRUCTIONS, "entries", instruction.entries),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"
-# An extension's own fragments: FRAGMENTS of bedrock.<directory>.document, if its engine has one.
+# An extension's own part of the document, if its engine has one: bedrock.<directory>.document with any of
+# FRAGMENTS, INSTRUCTION_SECTIONS and TEMPLATES (the directory of its templates).
 EXTENSION_MODULE = "bedrock.{directory}.document"
 
 
-def fragments(spec: IsaSpec) -> list[Fragment]:
-    found = list(FRAGMENTS)
+def _extension_modules(spec: IsaSpec) -> list[ModuleType]:
+    modules = []
     for unit in spec.extensions:
         try:
-            module = importlib.import_module(EXTENSION_MODULE.format(directory=Path(unit.root).name))
+            modules.append(importlib.import_module(EXTENSION_MODULE.format(directory=Path(unit.root).name)))
         except ModuleNotFoundError:
             continue
+    return modules
+
+
+def fragments(spec: IsaSpec) -> list[Fragment]:
+    modules = _extension_modules(spec)
+    sections = [section for module in modules for section in getattr(module, "INSTRUCTION_SECTIONS", ())]
+    found = [*FRAGMENTS, Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections))]
+    for module in modules:
         found.extend(getattr(module, "FRAGMENTS", ()))
     return found
+
+
+def renderer(spec: IsaSpec, root: Path) -> Render:
+    """What the reference renders with: the base's templates, each extension's, then the common ones."""
+    extensions = [module.TEMPLATES for module in _extension_modules(spec) if hasattr(module, "TEMPLATES")]
+    env = environment([TEMPLATES, *extensions, COMMON_TEMPLATES])
+    return Render(root, env, list(spec.registry), lookup(spec), fragments(spec))
 
 
 def lookup(spec: IsaSpec) -> Lookup:

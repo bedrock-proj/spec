@@ -1,0 +1,11 @@
+\BedrockInstructionDescriptionHeading{Accuracy Contract}
+\BedrockInstructionField{Contract ID}{<< contract.contract_id >> (revision << contract.revision >>)}
+\BedrockInstructionField{Reference}{<< contract.reference|tex >>}
+\BedrockInstructionField{Domain}{<< contract.domain|tex >>}
+<% for title, items in [("Special values", contract.special_values), ("Anchors", contract.anchors), ("Properties", contract.properties)] if items %>
+\BedrockInstructionField{<< title >>}{\begin{itemize}[nosep,leftmargin=1em]
+<% for item in items %>
+\item << item|tex >>
+<% endfor %>
+\end{itemize}}
+<% endfor %>
