@@ -97,6 +97,26 @@
     \advance\BedrockFormatFieldX by \BedrockFormatFieldBits
     \advance\BedrockFormatFieldHigh by -\BedrockFormatFieldBits
   \fi}
+% A field too narrow for its name: an empty cell with a leader line down to the name. #3 is the depth of the
+% name below the row, in callout pitches; #4 is r or l, the side of the line the name sits on. The generator
+% chooses depths and sides so names and lines do not cross, and sets \BedrockFormatRowLabelDrop to the deepest.
+\newcommand{\BedrockFormatCalloutPitch}{0.72}
+\newcommand{\BedrockFormatRowLabelDrop}{0}
+\newcommand{\BedrockFormatCallout}[4]{%
+  \ifBedrockFormatRowMeasuring\else
+    \pgfmathsetmacro{\BedrockFormatCalloutX}{\the\BedrockFormatFieldX + #2/2}%
+    \pgfmathsetmacro{\BedrockFormatCalloutY}{\BedrockFormatRowY - \BedrockFormatCalloutPitch*(#3) + 0.10}%
+    \if#4r
+      \draw[draw=RuleGray,line width=0.35pt] (\BedrockFormatCalloutX,\BedrockFormatRowY)
+        -- (\BedrockFormatCalloutX,\BedrockFormatCalloutY) -- ++(0.8,0)
+        node[anchor=west,font=\BedrockFormatFieldFont,inner sep=1pt] {#1};
+    \else
+      \draw[draw=RuleGray,line width=0.35pt] (\BedrockFormatCalloutX,\BedrockFormatRowY)
+        -- (\BedrockFormatCalloutX,\BedrockFormatCalloutY) -- ++(-0.8,0)
+        node[anchor=east,font=\BedrockFormatFieldFont,inner sep=1pt] {#1};
+    \fi
+  \fi
+  \BedrockFormatField{}{#2}}
 \newcommand{\BedrockFormatField}[2]{%
   \BedrockFormatFieldStyled{#1}{#2}{draw=RuleGray,fill=BedrockVariableFill,line width=0.35pt}}
 \newcommand{\BedrockFormatFieldCode}[2]{\BedrockFormatField{#1}{#2}}
@@ -149,7 +169,7 @@
   \else
     \pgfmathsetmacro{\BedrockFormatRowY}{-\BedrockFormatRowPitch*\the\BedrockFormatRowIndex}
     \node[anchor=north,font=\BedrockFormatPositionFont]
-      at ({\the\BedrockFormatRowBits/2},{\BedrockFormatRowY - 0.16}) {#1};
+      at ({\the\BedrockFormatRowBits/2},{\BedrockFormatRowY - 0.16 - \BedrockFormatCalloutPitch*\BedrockFormatRowLabelDrop}) {#1};
     \BedrockFormatFieldX=0
     \BedrockFormatRowLow=#3\relax
     \BedrockFormatFieldHigh=#2\relax

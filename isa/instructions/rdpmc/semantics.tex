@@ -1,21 +1,7 @@
 RDPMC writes the 64-bit counter that the immediate counter ID selects to the destination register. Each privilege
-level can read each implemented counter.
+level can read each counter.
 
-The three standard counters are mandatory:
-\begin{description}
-\item[\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS/CYCLE} (ID 1)] increments once in each
-implementation cycle while \BedrockRef{isa/control_registers/PMC#EN} is one.
-\item[\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS/INSTRET} (ID 2)] increments once for each
-architectural instruction that commits successfully. Each repeat-body iteration that commits successfully counts as one
-event. A faulting instruction does not count.
-\item[\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS/PTWALK} (ID 3)] increments when a hardware page
-walk starts after a TLB miss with paging enabled. A walk that later reports a page fault counts. A segment-bound
-failure or a canonical-address failure that the processor detects before the walk starts does not count.
-\end{description}
-Each counter wraps modulo $2^{64}$. A cold reset or a warm RESET clears each counter to zero. When
-\BedrockRef{isa/control_registers/PMC#EN} is zero, the counters keep their values and do not increment.
-
-ID 0 does not select a counter, because index 0 of the
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf is the common discovery header of that leaf.
-IDs 4 through \texttt{0xFFFF} select implementation-defined counters. Software finds them through
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS/IMPLEMENTATION_DEFINED}.
+The ID of a counter is the index of its presence predicate in the
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf. ID 0 selects no counter, because index 0 of
+that leaf is its common header. The standard counters \BedrockRef{isa/registers/PERFORMANCE/CYCLE},
+\BedrockRef{isa/registers/PERFORMANCE/INSTRET} and \BedrockRef{isa/registers/PERFORMANCE/PTWALK} are mandatory.

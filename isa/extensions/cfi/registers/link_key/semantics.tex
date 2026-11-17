@@ -1,0 +1,9 @@
+LKL and LKH are supervisor-only members of the L architectural-state family. Together they form one 128-bit
+pointer-authentication key for each context. They are not control registers. No RDCR, WRCR or other instruction reads
+or writes one half alone.
+
+When the combined value is zero, the key is unconfigured. A nonzero key enables CFI
+indirect-landing checks and permits the protected call and return instructions. Supervisor software moves both halves
+atomically with \BedrockRef{isa/extensions/CFI/instructions/CFISSAVE} and
+\BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE}. A change of the key invalidates every protected continuation
+made with the earlier key. CLRLINK does not change the key.

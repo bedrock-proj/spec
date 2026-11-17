@@ -7,6 +7,7 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.control_register import ControlRegister
 from bedrock.document.layout import render_layout
+from bedrock.document.register import title
 from bedrock.generator.document import Render
 
 
@@ -17,7 +18,8 @@ def selectors(render: Render, registers: Collection[Any, ControlRegister]) -> st
 
 def formats(render: Render, registers: Collection[Any, ControlRegister]) -> str:
     """Each register in selector order: its description, prose and layout. Registers that share a format are one
-    section, where the first of them comes: its members, and the format's diagram and fields once.
+    section, where the first of them comes: its members, and the format's diagram and fields once, linking to where
+    the register chapter describes the format.
     """
     ordered = sorted(registers, key=lambda register: register.selector)
     parts = []
@@ -33,11 +35,13 @@ def formats(render: Render, registers: Collection[Any, ControlRegister]) -> str:
         members = [member for member in ordered if member.format is not None and member.format.path == shared.path]
         layout = None
         if shared.layout is not None:
-            layout = render_layout(render, title(shared.name), shared.layout, dict(shared.fields.labelled()))
+            layout = render_layout(
+                render, title(shared.name), shared.layout, dict(shared.fields.labelled()), anchored=False
+            )
         prose = [(member, render.prose(member)) for member in members]
         parts.append(
             render.template(
-                "register_group.tex.j2",
+                "control_register_format.tex.j2",
                 format=shared,
                 title=title(shared.name),
                 members=members,
@@ -53,8 +57,3 @@ def _register(render: Render, register: ControlRegister) -> str:
     if register.layout is not None:
         layout = render_layout(render, register.name, register.layout, dict(register.fields.labelled()))
     return render.template("register.tex.j2", register=register, prose=render.prose(register), layout=layout)
-
-
-def title(name: str) -> str:
-    """A name in words as a heading or caption shows it (segment register value: Segment Register Value)."""
-    return " ".join(word[:1].upper() + word[1:] for word in name.split(" "))

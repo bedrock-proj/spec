@@ -6,7 +6,6 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 2
-  revision: 1
   reference: '$\cos(x)$ in radians'
   domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
   special_values:

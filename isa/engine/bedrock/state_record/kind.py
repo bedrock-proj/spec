@@ -6,8 +6,6 @@ from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
-from bedrock.cpuid.index import CpuidIndex
-from bedrock.errors import LoadError
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
@@ -40,15 +38,6 @@ class StateRecordKind(CollectionKind[IsaUnit, StateRecord]):
         rules = context.visible_members(WidthRule, unit.path)
         for record in records:
             record.check_slots(context, rules)
-        for index in (entity for entity in context.registry if isinstance(entity, CpuidIndex)):
-            for letter, field in index.fields.labelled():
-                if field.revision_of is None or field.revision_of.get() not in records:
-                    continue
-                record, width = field.revision_of.get(), index.field_width(letter)
-                if record.revision >= 1 << width:
-                    raise LoadError(
-                        f"{field.path}: revision {record.revision} of {record.path} does not fit {width} bits"
-                    )
 
 
 STATE_RECORDS = StateRecordKind(

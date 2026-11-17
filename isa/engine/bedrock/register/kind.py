@@ -6,6 +6,7 @@ from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
+from bedrock.cpuid.field import CpuidFieldKind
 from bedrock.errors import LoadError
 from bedrock.format import Format
 from bedrock.key.name import Name
@@ -42,6 +43,13 @@ class RegisterKind(CollectionKind[Unit, RegisterGroup]):
                         f"{register.path}: layout is {layout.width} bits; {group.path} registers are {group.width}"
                     )
                 register.check_values()
+                if (
+                    register.availability is not None
+                    and register.availability.get().kind is not CpuidFieldKind.PREDICATE
+                ):
+                    raise LoadError(
+                        f"{register.path}: availability {register.availability.path} is not a CPUID predicate"
+                    )
 
 
 REGISTER_FORMATS = FormatKind(

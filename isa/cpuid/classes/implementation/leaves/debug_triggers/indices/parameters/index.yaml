@@ -3,4 +3,4 @@ index: 1
 description: "Debug-trigger slot count."
 layout: "________________________________________________SSSSSSSSSSSSSSSS"
 fields:
-  S: {name: SLOT_COUNT, kind: number, description: "Exact number of slots accepted by DTRSEL.SLOT; at least four."}
+  S: {name: SLOT_COUNT, kind: number, description: 'Exact number of slots that DTRSEL.SLOT accepts, at least 4.'}

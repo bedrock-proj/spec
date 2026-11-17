@@ -1,0 +1,8 @@
+Software uses the optional-extension directory as the first availability check. Before software uses an optional
+behavior or reads its parameter leaf, it checks every availability bit that the behavior requires. A result of a
+parameter leaf does not show that the extension is available.
+
+Each extension owns one discovery leaf in this class. If the availability bit of the extension is bit $m$ of directory
+index $n$, with $1 \le n \le 1023$ and $0 \le m \le 63$, its discovery leaf is $64(n - 1) + m + 1$. Each availability
+bit gives a different leaf. An extension with no other discovery results still has its leaf, which holds only the
+common header. The chapter of each extension describes its discovery leaf.

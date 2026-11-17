@@ -58,11 +58,6 @@ def test_cfi_record_follows_section_17_5(spec: Any) -> None:
     assert offsets(spec.registry.get("isa/extensions/CFI/state_records/SUPERVISOR")) == ({"LKL": 0, "LKH": 8}, 16)
 
 
-def test_cpuid_reports_record_revisions(spec: Any) -> None:
-    field = spec.registry.get("isa/extensions/FP/cpuid/indices/FEATURES#USER_RECORD_REVISION")
-    assert field.revision_of.get() is spec.registry.get("isa/extensions/FP/state_records/USER")
-
-
 def test_presence_field_has_a_bit_per_slot(tree: Tree) -> None:
     tree.replace(FP, "slots: {start: F0, end: F15}", "slots: {start: F0, end: F14}")
     with pytest.raises(LoadError, match="16 bits for 15 slot units"):
@@ -80,12 +75,6 @@ def test_value_field_is_as_wide_as_its_register(tree: Tree) -> None:
         "isa/state_records/supervisor.yaml", "state: isa/registers/HIDDEN/DFA", "state: isa/registers/STATE/FLAGS"
     )
     with pytest.raises(LoadError, match="1 bits; isa/registers/STATE/FLAGS uses 4"):
-        tree.load()
-
-
-def test_revision_fits_its_cpuid_field(tree: Tree) -> None:
-    tree.replace(FP, "revision: 1", "revision: 256")
-    with pytest.raises(LoadError, match="revision 256 of isa/extensions/FP/state_records/USER does not fit 8 bits"):
         tree.load()
 
 

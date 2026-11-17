@@ -1,0 +1,25 @@
+\subsection{<< leaf.name|tex >>}<% if leaf.anchor %>\BedrockAnchor{<< leaf.anchor|label >>}<% endif %>%
+<% if description %><< description|tex >> <% endif %>Class \texttt{<< "0x%08X"|format(leaf.class_value) >>}, leaf \texttt{<< "0x%04X"|format(leaf.number) >>} uses the query selector \texttt{<< "0x%016X"|format(leaf.selector) >>~\textbar{}~index}.
+<% for text in prose %>
+
+<< text >>
+<% endfor %>
+
+\begin{BedrockIndexTable}{<< leaf.name|tex >> Indexes}
+  \BedrockIndexRow{}{0x0000}{HEADER}{Common discovery header.}
+<% for index, number, layout in indices %>
+  \BedrockIndexRow{<< index.path|label >>}{<< number >>}{<< index.name|tex >>}{<< index.description|tex >>}
+<% endfor %>
+\end{BedrockIndexTable}
+
+\subsubsection*{HEADER (index \texttt{0x0000})}
+<< header >>
+<% for index, number, layout in indices %>
+
+\subsubsection*{<< index.name|tex >> (index \texttt{<< number >>})}
+<< layout >>
+<% for text in index_prose[index.path] %>
+
+<< text >>
+<% endfor %>
+<% endfor %>

@@ -10,19 +10,23 @@ from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
-from bedrock.document import control_register, instruction, term
+from bedrock.cpuid.kind import CPUID_CLASSES
+from bedrock.document import control_register, cpuid, instruction, register, term
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import Document, Render
-from bedrock.generator.latex import environment
+from bedrock.generator.latex import environment, label
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
+from bedrock.register.kind import REGISTERS
 from bedrock.unit import Unit
 
 FRAGMENTS = (
     Fragment(Unit, "terms", term.terms),
     Fragment(CONTROL_REGISTERS, "selectors", control_register.selectors),
     Fragment(CONTROL_REGISTERS, "formats", control_register.formats),
+    Fragment(CPUID_CLASSES, "selector", cpuid.selector),
+    Fragment(CPUID_CLASSES, "directory", cpuid.directory),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -44,7 +48,13 @@ def _extension_modules(spec: IsaSpec) -> list[ModuleType]:
 def fragments(spec: IsaSpec) -> list[Fragment]:
     modules = _extension_modules(spec)
     sections = [section for module in modules for section in getattr(module, "INSTRUCTION_SECTIONS", ())]
-    found = [*FRAGMENTS, Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections))]
+    found = [
+        *FRAGMENTS,
+        Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections)),
+        Fragment(REGISTERS, "groups", partial(register.groups, spec=spec)),
+        Fragment(CPUID_CLASSES, "leaves", partial(cpuid.leaves, spec=spec)),
+        Fragment(Unit, "discovery", partial(cpuid.discovery, spec=spec)),
+    ]
     for module in modules:
         found.extend(getattr(module, "FRAGMENTS", ()))
     return found
@@ -73,11 +83,17 @@ def lookup(spec: IsaSpec) -> Lookup:
 
 
 def reference(spec: IsaSpec, root: Path) -> Document:
-    """The base's chapters, then each extension's, in each unit's chapters/chapter.yaml order (U-022)."""
+    """The base's chapters, then each extension's, in each unit's chapters/chapter.yaml order (U-022). The first
+    chapter of each extension is where a link to the extension goes.
+    """
     chapters = []
+    anchors = {}
     for unit in spec.units:
         listing = root / unit.root / "chapters/chapter.yaml"
         if listing.is_file():
             names = [line[2:].strip() for line in listing.read_text().splitlines() if line.startswith("- ")]
-            chapters += [f"{unit.root}/chapters/{name}/chapter.tex" for name in names]
-    return Document("Bedrock Programmer's Reference Manual", "PROGRAMMER'S REFERENCE MANUAL", chapters)
+            files = [f"{unit.root}/chapters/{name}/chapter.tex" for name in names]
+            if files and unit is not spec.base:
+                anchors[files[0]] = label(unit.path)
+            chapters += files
+    return Document("Bedrock Programmer's Reference Manual", "PROGRAMMER'S REFERENCE MANUAL", chapters, anchors)

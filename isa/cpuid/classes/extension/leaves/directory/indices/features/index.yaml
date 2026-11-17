@@ -3,9 +3,9 @@ index: 1
 description: "Optional-extension availability bits."
 layout: "__________________________________________________________CWEVPF"
 fields:
-  F: {name: FP, kind: predicate, description: "FP is available."}
-  P: {name: FPTRANSA, kind: predicate, description: "FPTRANSA is available."}
-  V: {name: VECTOR, kind: predicate, description: "VECTOR is available."}
-  E: {name: VECTORFP, kind: predicate, description: "VECTORFP is available."}
-  W: {name: WAIT, kind: predicate, description: "WAIT is available."}
-  C: {name: CFI, kind: predicate, description: "CFI is available."}
+  F: {name: FP, kind: predicate, description: "Floating-point extension."}
+  P: {name: FPTRANSA, kind: predicate, description: "Approximate floating-point transcendental extension."}
+  V: {name: VECTOR, kind: predicate, description: "Scalable-vector extension."}
+  E: {name: VECTORFP, kind: predicate, description: "Scalable-vector floating-point extension."}
+  W: {name: WAIT, kind: predicate, description: "Address-wait extension."}
+  C: {name: CFI, kind: predicate, description: "Control-flow integrity extension."}

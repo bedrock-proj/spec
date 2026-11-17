@@ -1,0 +1,5 @@
+name: TYPE
+rows:
+  - {value: 1, name: DATA, description: "Data cache."}
+  - {value: 2, name: INSTRUCTION, description: "Instruction cache."}
+  - {value: 3, name: UNIFIED, description: "Unified cache."}

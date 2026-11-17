@@ -20,7 +20,7 @@ def tree(make_tree: Any) -> Tree:
 
 def test_contracts_follow_table_16_10(spec: Any) -> None:
     fsina = spec.registry.get("isa/extensions/FPTRANSA/instructions/FSINA").accuracy_contract
-    assert (fsina.contract_id, fsina.revision, fsina.reference) == (1, 1, r"$\sin(x)$ in radians")
+    assert (fsina.contract_id, fsina.reference) == (1, r"$\sin(x)$ in radians")
     assert fsina.anchors == [r"$\sin(+0) = +0$", r"$\sin(-0) = -0$"]
     assert spec.registry.get("isa/extensions/FPTRANSA/instructions/FLOG10A").accuracy_contract.contract_id == 19
 
@@ -42,10 +42,4 @@ def test_fptransa_instruction_needs_its_contract(tree: Tree) -> None:
 def test_contract_ids_do_not_repeat(tree: Tree) -> None:
     tree.replace(FCOSA, "contract_id: 2", "contract_id: 1")
     with pytest.raises(LoadError, match="key 0x1 in isa/extensions/FPTRANSA/cpuid/indices numbers"):
-        tree.load()
-
-
-def test_revision_fits_the_result(tree: Tree) -> None:
-    tree.replace(FSINA, "revision: 1", "revision: 256")
-    with pytest.raises(LoadError, match="revision 256 does not fit CONTRACT_REVISION \\(8 bits\\)"):
         tree.load()

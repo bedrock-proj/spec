@@ -20,7 +20,6 @@ def test_classes_and_leaves_follow_table_16_3(spec: Any) -> None:
     assert leaves == [
         ("BASE_IDENTITY", 0),
         ("BASE_INSTRUCTIONS", 1),
-        ("BASE_STATE_RECORDS", 2),
         ("EXTENSION_DIRECTORY", 0),
         ("IMPLEMENTATION_DIRECTORY", 0),
         ("CACHE_TOPOLOGY", 1),
@@ -77,7 +76,7 @@ def test_predicate_is_one_bit(tree: Tree) -> None:
 
 
 def test_index_ranges_do_not_overlap(tree: Tree) -> None:
-    path = f"{CLASSES}/implementation/leaves/performance_counters/indices/ptwalk/index.yaml"
-    tree.write(path, PRESENT.format(name="PTWALK", index=4, layout="_" * 63 + "P"))
-    with pytest.raises(LoadError, match="key 0x4..0xffff .* conflicts with 0x4 at .*/PTWALK"):
+    path = f"{CLASSES}/implementation/leaves/cache_topology/indices/maintenance/index.yaml"
+    tree.write(path, PRESENT.format(name="MAINTENANCE", index=2, layout="_" * 63 + "P"))
+    with pytest.raises(LoadError, match="key 0x2..0xffff .* conflicts with 0x2 at .*/MAINTENANCE"):
         tree.load()

@@ -111,6 +111,24 @@ def test_medium_selector_range(tree: Tree) -> None:
         tree.load()
 
 
+def test_no_standard_form_in_the_custom_space(tree: Tree) -> None:
+    body = HEADER + textwrap.indent(
+        textwrap.dedent(
+            """\
+            - opcode_space: isa/OPCODE_SPACE#CUSTOM
+              variants: [{encoding: "1111111000000000000000000000000000"}]
+              implicit:
+                size: {kind: size, size: isa/SIZE#Q}
+              syntax_order: []
+            """
+        ),
+        "  ",
+    )
+    tree.instruction("nop", body)
+    with pytest.raises(LoadError, match="CUSTOM is reserved for custom extensions"):
+        tree.load()
+
+
 def test_overlapping_forms_in_one_opcode_space(tree: Tree) -> None:
     tree.instruction("add", HEADER + register_form())
     tree.instruction("sub", HEADER + register_form())
@@ -278,7 +296,7 @@ def test_extension_adds_forms_to_a_base_instruction(make_tree: Any) -> None:
     )
     tree.append("isa/extensions/fp/instructions/instruction.yaml", "add")
     add = tree.load().registry.get("isa/instructions/ADD")
-    assert len(add.forms) == 11 and add.forms[10].fields.label("s").group.get().name == "FLOAT"
+    assert len(add.forms) == 11 and add.forms[10].fields.label("s").group.get().identity == "FLOAT"
 
 
 def test_added_forms_follow_the_adding_unit(make_tree: Any) -> None:

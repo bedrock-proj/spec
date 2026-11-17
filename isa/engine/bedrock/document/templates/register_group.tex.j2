@@ -1,12 +1,35 @@
-\subsection*{<< title|tex >> Control Registers}
-<% for member in members %>\BedrockAnchor{<< member.path|label >>}\texttt{<< member.name|tex >>}<% if loop.revindex == 2 %>, and <% elif not loop.last %>, <% endif %><% endfor %> each hold a << format.name|tex >>. << format.description|tex >>
-<% if layout %>
+\subsection{<< title|tex >>}<% if own %>\BedrockAnchor{<< group.path|label >>}<% endif %>%
+<% if own %><< group.description|tex >> Each is << group.width|tex >> <% if group.width == 1 %>bit<% else %>bits<% endif %> wide<% if group.notation %>; an operand that selects one is written << group.notation|tex >><% endif %>.<% endif %>
+<% for text in group_prose %>
 
-<< layout >>
+<< text >>
+<% endfor %>
+
+<% if group.encoded %>
+\begin{BedrockEncodedRegisterTable}{<< title|tex >>}
+<% for row, reset in rows %>
+  \BedrockEncodedRegisterRow{<% for register in row.registers %>\BedrockAnchor{<< register.path|label >>}<% endfor %>}{<< row.name|tex >>}{<< row.encoding >>}{<< reset >>}{<< row.description|tex >>}
+<% endfor %>
+\end{BedrockEncodedRegisterTable}
+<% else %>
+\begin{BedrockRegisterTable}{<< title|tex >>}
+<% for row, reset in rows %>
+  \BedrockRegisterRow{<% for register in row.registers %>\BedrockAnchor{<< register.path|label >>}<% endfor %>}{<< row.name|tex >>}{<< reset >>}{<< row.description|tex >>}
+<% endfor %>
+\end{BedrockRegisterTable}
 <% endif %>
-<% for member, texts in prose %>
+<% for text in formats %>
+
+<< text >>
+<% endfor %>
+<% for register, layout in layouts %>
+
+\subsubsection*{<< register.name|tex >>}
+<< layout >>
+<% endfor %>
+<% for register, texts in prose %>
 <% for text in texts %>
 
-\paragraph{<< member.name|tex >>} << text >>
+\paragraph{<< register.name|tex >>} << text >>
 <% endfor %>
 <% endfor %>

@@ -1,3 +1,4 @@
 name: TIMEBASE
 leaf: 5
 description: "Common header and the architectural timebase rate."
+prose: [semantics]

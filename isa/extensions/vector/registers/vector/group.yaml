@@ -1,5 +1,7 @@
-name: VECTOR
+identifier: VECTOR
+name: "vector registers"
 description: Vector registers V0 through V31.
+prose: [semantics]
 width: VLEN
 encoded: true
 notation: Vn

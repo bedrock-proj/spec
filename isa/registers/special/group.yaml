@@ -1,4 +1,6 @@
-name: SPECIAL
+identifier: SPECIAL
+name: "special registers"
 description: Registers outside every operand namespace that forms name directly.
+prose: [semantics]
 width: 64
 encoded: false

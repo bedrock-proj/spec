@@ -32,3 +32,9 @@ spaces:
     framing: "11LLLL"
     bits: 42
     selector: {bits: 8, values: [{start: 0b11111111, end: 0b11111111}]}
+  CUSTOM:
+    description: "Opcode space for custom extensions in bytes 0-4: extended selector 63 and prefix 11111110, at least 5 bytes. The standard ISA assigns no encoding in it."
+    framing: "11LLLL"
+    bits: 34
+    selector: {bits: 8, values: [{start: 0b11111110, end: 0b11111110}]}
+    custom: true

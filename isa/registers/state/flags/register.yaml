@@ -1,5 +1,6 @@
 name: FLAGS
 description: Integer condition flags.
+prose: [semantics]
 role: flags
 layout: "____________ZNCV"
 fields:

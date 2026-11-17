@@ -1,0 +1,11 @@
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} limits every physical address of the current
+logical processor. The limit applies to:
+\begin{itemize}
+\item page-table roots,
+\item the PFN of each present leaf descriptor,
+\item the NEXT\_TABLE of each present table descriptor,
+\item translated addresses,
+\item physical addresses when paging is disabled.
+\end{itemize}
+PABITS does not select the translation-table format, which \BedrockRef{isa/control_registers/PTCR#TT}
+selects. PABITS is also not part of the identity of a translation-cache entry.

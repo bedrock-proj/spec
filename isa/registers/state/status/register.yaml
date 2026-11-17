@@ -1,5 +1,6 @@
 name: STATUS
 description: Processor status.
+prose: [semantics]
 layout: "_____UDDDDIPRTNE"
 fields:
   U: {name: UO, description: Outer active event originated in user mode.}

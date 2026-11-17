@@ -1,0 +1,7 @@
+\begin{BedrockIndexTable}{FPTRANSA Accuracy Contracts}
+<% for contract, instruction in rows %>
+  \BedrockIndexRow{}{<< "0x%04X"|format(contract.contract_id) >>}{\BedrockLink{<< instruction.path|label >>}{<< instruction.name|tex >>}}{<< contract.reference|tex >>; << contract.domain|tex >>}
+<% endfor %>
+\end{BedrockIndexTable}
+
+<< result >>

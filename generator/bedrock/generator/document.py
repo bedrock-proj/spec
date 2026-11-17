@@ -77,17 +77,30 @@ class Render:
 
 @dataclass(frozen=True)
 class Document:
-    """A document's title lines and its chapter files, relative to the spec root, in order."""
+    """A document's title lines and its chapter files, relative to the spec root, in order. anchors gives a chapter
+    the link label that its first line (the chapter heading) defines.
+    """
 
     title: str
     running_title: str
     chapters: list[str]
+    anchors: dict[str, str] = field(default_factory=dict)
 
 
 def write(document: Document, render: Render, output: Path) -> Path:
     """main.tex in output: the document template around the expanded chapters."""
-    chapters = [render.expand((render.root / chapter).read_text(), chapter) for chapter in document.chapters]
+    chapters = [
+        _anchored(render.expand((render.root / chapter).read_text(), chapter), document.anchors.get(chapter))
+        for chapter in document.chapters
+    ]
     output.mkdir(parents=True, exist_ok=True)
     main = output / "main.tex"
     main.write_text(render.template("document.tex.j2", document=document, chapters=chapters))
     return main
+
+
+def _anchored(text: str, anchor: str | None) -> str:
+    if anchor is None:
+        return text
+    heading, _, rest = text.partition("\n")
+    return f"{heading}\\BedrockAnchor{{{anchor}}}%\n{rest}"

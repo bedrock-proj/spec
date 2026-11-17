@@ -1,6 +1,5 @@
 name: SUPERVISOR
 description: "Base supervisor-state record: SSAVE writes it and SRESTORE replaces STATUS and DFA from it."
-revision: 1
 align: 8
 slots:
   - name: SUPERVISOR_STATE

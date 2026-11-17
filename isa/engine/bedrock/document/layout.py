@@ -12,6 +12,12 @@ from bedrock.generator.document import Render
 # Format-diagram metrics (style/bedrock-reference/format-diagram.sty): a bit cell and a 7pt Courier character, in pt.
 CELL = 0.087 * 72
 CHARACTER = 4.2
+# A callout's horizontal stub and the name's inner separation, in bit cells (\BedrockFormatCallout).
+STUB = 0.8
+SEPARATION = 1 / CELL
+# Bit cells across the text width (5.91in, style/bedrock-reference/base.sty); a centered diagram's names may reach
+# past the row up to it.
+PAGE_BITS = 5.91 / 0.087
 
 
 @dataclass(frozen=True)
@@ -30,6 +36,15 @@ class Span:
     @property
     def bits(self) -> str:
         return str(self.msb) if self.msb == self.lsb else f"{self.msb}..{self.lsb}"
+
+
+@dataclass(frozen=True)
+class Callout:
+    """A field too narrow for its name: the name sits depth levels below the row, on side r or l of its line."""
+
+    span: Span
+    depth: int
+    side: str
 
 
 def spans(layout: BitPattern, fields: dict[str, BitField]) -> list[Span]:
@@ -55,30 +70,89 @@ def fits(text: str, bits: int, cell: float = CELL) -> bool:
     return len(text) * CHARACTER + 1 <= bits * cell
 
 
+def callouts(parts: list[Span], width: int) -> list[Callout]:
+    """Depths and sides for the names that do not fit their fields, so that no name overlaps another name or crosses a
+    leader line. A line runs down from the middle of its field to its depth. Names are placed one at a time, each at
+    the shallowest depth where it fits, and a name never covers a line not yet placed. Three orders are tried and the
+    shallowest result is used: as in the Arm register diagrams, names in the left half on the left of their lines from
+    the left end and names in the right half on the right from the right end; every name on the left from the left
+    end; every name on the right from the right end.
+    """
+    lines: list[tuple[float, Span]] = []
+    position = 0
+    for span in parts:
+        if span.field is not None and not fits(span.field.name, span.width):
+            lines.append((position + span.width / 2, span))
+        position += span.width
+    halves = [(entry, "l") for entry in lines if entry[0] < width / 2]
+    halves += [(entry, "r") for entry in reversed(lines) if entry[0] >= width / 2]
+    orders = [halves, [(entry, "l") for entry in lines], [(entry, "r") for entry in reversed(lines)]]
+    found = [placed for placed in (_place(order, len(lines), width) for order in orders) if placed is not None]
+    if lines and not found:
+        names = ", ".join(span.field.name for _, span in lines if span.field is not None)
+        raise ValueError(f"no room below the diagram for the names {names}")
+    return min(found, key=lambda placed: max((callout.depth for callout in placed), default=0)) if found else []
+
+
+def _place(order: list[tuple[tuple[float, Span], str]], count: int, width: int) -> list[Callout] | None:
+    margin = (PAGE_BITS - width) / 2
+    unplaced = {line for (line, _), _ in order}
+    placed: list[tuple[float, float, float, int]] = []  # (line x, name left, name right, depth)
+    result = []
+    for (line, span), side in order:
+        assert span.field is not None
+        unplaced.discard(line)
+        size = STUB + SEPARATION * 2 + len(span.field.name) * CHARACTER / CELL
+        left, right = (line - size, line) if side == "l" else (line, line + size)
+        if left < -margin or right > width + margin or any(left <= other <= right for other in unplaced):
+            return None
+        depth = next(
+            (
+                depth
+                for depth in range(1, count + 2)
+                if not any(
+                    (d == depth and left < other_right and other_left < right)
+                    or (d >= depth and left <= x <= right)
+                    or (d < depth and other_left <= line <= other_right)
+                    for x, other_left, other_right, d in placed
+                )
+            ),
+            None,
+        )
+        if depth is None:
+            return None
+        placed.append((line, left, right, depth))
+        result.append(Callout(span, depth, side))
+    return result
+
+
 def render_layout(
-    render: Render, owner: str, layout: BitPattern, fields: dict[str, BitField], anchored: bool = True
+    render: Render,
+    owner: str,
+    layout: BitPattern,
+    fields: dict[str, BitField],
+    anchored: bool = True,
+    meanings: dict[str, str] | None = None,
 ) -> str:
     """The diagram of owner's layout, its field table and the value tables its fields name. A layout borrowed from a
     format is anchored where the format is described, so its rows here define no link targets.
     """
     parts = spans(layout, fields)
-    shown = []
-    abbreviations = []
+    named = {callout.span.msb: callout for callout in callouts(parts, layout.width)}
+    shown: list[tuple[str, Span, Callout | None]] = []
     for span in parts:
         if span.field is None:
-            shown.append(("reserved" if fits("reserved", span.width) else "", span))
-        elif fits(span.field.name, span.width):
-            shown.append((span.field.name, span))
+            shown.append(("reserved" if fits("reserved", span.width) else "", span, None))
         else:
-            shown.append((span.letter, span))
-            abbreviations.append((span.letter, span.field.name))
+            shown.append((span.field.name, span, named.get(span.msb)))
     tables: list[Any] = [field.values.get() for field in fields.values() if field.values is not None]
     return render.template(
         "layout.tex.j2",
         owner=owner,
         width=layout.width,
         shown=shown,
-        abbreviations=abbreviations,
+        meanings=meanings or {},
+        drop=max((callout.depth for callout in named.values()), default=0),
         spans=parts,
         tables=tables,
         anchored=anchored,

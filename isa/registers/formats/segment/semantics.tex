@@ -1,0 +1,9 @@
+The processor computes these quantities exactly, without 64-bit truncation:
+\[
+\mathit{base} = \mathrm{BASE\_PAGE} \times 4096,\qquad
+\mathit{span} = \mathrm{M} \times 2^{\mathrm{E}} \times 4096,\qquad
+\mathit{limit} = \mathit{base} + \mathit{span}.
+\]
+A value with M equal to zero is a valid disabled segment. An enabled segment is valid only when
+$\mathit{limit} \le 2^{64}$. Segment pre-translation defines the address checks and faults of the disabled,
+translated-window and bounds-only modes.

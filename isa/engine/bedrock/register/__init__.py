@@ -6,7 +6,9 @@ from enum import StrEnum
 
 from pydantic import Field
 
+from bedrock.cpuid.field import CpuidField
 from bedrock.format.formatted import FormattedLayoutMixin
+from bedrock.ref import Ref
 from bedrock.reset import ResetState
 from bedrock.value_table.owner import ValueTableOwnerMixin
 
@@ -18,11 +20,16 @@ class RegisterRole(StrEnum):
 
 
 class Register(ResetState, FormattedLayoutMixin, ValueTableOwnerMixin):
-    """encoding is present only in an encoded group. Its layout, own or by format, is as long as the group width."""
+    """encoding is present only in an encoded group. Its layout, own or by format, is as long as the group width.
+
+    availability names the CPUID predicate that reports whether the register is implemented (a performance counter);
+    a register without one exists wherever its unit is available.
+    """
 
     description: str
     encoding: int | None = Field(default=None, ge=0)
     role: RegisterRole | None = None
+    availability: Ref[CpuidField] | None = None
 
     @property
     def number(self) -> int | None:

@@ -26,6 +26,23 @@ A field table whose named rows start with a link target; every cell must sit on 
   \BedrockSelectorRow{cr:DTRSEL}{0x0400}{DTRSEL}{Runtime debug-trigger slot and bank selector.}
 \end{BedrockSelectorTable}
 
+\begin{BedrockEncodedRegisterTable}{General-Purpose Registers}
+  \BedrockEncodedRegisterRow{\BedrockAnchor{reg:R0}\BedrockAnchor{reg:R1}}{R0--R15}{0--15}{\texttt{0}}{General-purpose register $n$.}
+\end{BedrockEncodedRegisterTable}
+
+\begin{BedrockRegisterTable}{Special Registers}
+  \BedrockRegisterRow{\BedrockAnchor{reg:PC}}{PC}{from \texttt{BOOTPC}}{Program counter; PC-relative forms use CS.}
+\end{BedrockRegisterTable}
+
+\begin{BedrockLeafTable}{CPUID Class and Leaf Directory}
+  \BedrockLeafRow{0x00000002}{0x0002}{\texttt{PERFORMANCE\_COUNTERS}}{0x0000--0x0003}{Common header and standard RDPMC-counter presence.}
+\end{BedrockLeafTable}
+
+\begin{BedrockIndexTable}{CACHE\_TOPOLOGY Indexes}
+  \BedrockIndexRow{}{0x0000}{HEADER}{Common discovery header.}
+  \BedrockIndexRow{cpuid:DESCRIPTORS}{0x0002--0xFFFF}{DESCRIPTORS}{Dense array of cache descriptors.}
+\end{BedrockIndexTable}
+
 A link to \hyperref[cr:UINFO:EVENT_CODE]{UINFO.EVENT\_CODE} and one to \hyperref[value:42]{VALUE\_42}.
 
 \begin{BedrockReferenceTable}{}{L{1.2in}L{4.2in}}{\textbf{Column} & \textbf{Hand-written table in chapter prose}}

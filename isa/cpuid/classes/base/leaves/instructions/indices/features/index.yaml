@@ -3,13 +3,13 @@ index: 1
 description: "Optional base-instruction groups."
 layout: "______________________________________________________JIHGFEDCBA"
 fields:
-  A: {name: BF, kind: predicate, description: "BFEXTS, BFEXTU and BFINS."}
-  B: {name: CRC, kind: predicate, description: "CRC32 and CRC32C."}
-  C: {name: CMPXCHGP, kind: predicate, description: "CMPXCHGP."}
-  D: {name: ATOMIC, kind: predicate, description: "FETCHANDN, FETCHMAXS, FETCHMAXU, FETCHMINS, FETCHMINU and FETCHXCHG."}
-  E: {name: LDSTP, kind: predicate, description: "LDP and STP."}
-  F: {name: MADDSUB, kind: predicate, description: "MADD and MSUB."}
-  G: {name: MOVACQREL, kind: predicate, description: "MOVACQ and MOVREL."}
-  H: {name: BIC, kind: predicate, description: "BIC."}
-  I: {name: REVBIT, kind: predicate, description: "REVBIT."}
-  J: {name: SPECFENCE, kind: predicate, description: "SPECFENCE."}
+  A: {name: BF, kind: predicate, description: "Bit-field extract and insert instructions."}
+  B: {name: CRC, kind: predicate, description: "CRC-32 instructions."}
+  C: {name: CMPXCHGP, kind: predicate, description: "Paired compare-and-exchange instruction."}
+  D: {name: ATOMIC, kind: predicate, description: "Atomic read-modify-write instructions."}
+  E: {name: LDSTP, kind: predicate, description: "Paired load and store instructions."}
+  F: {name: MADDSUB, kind: predicate, description: "Multiply-add and multiply-subtract instructions."}
+  G: {name: MOVACQREL, kind: predicate, description: "Acquire and release move instructions."}
+  H: {name: BIC, kind: predicate, description: "Bit-clear instruction."}
+  I: {name: REVBIT, kind: predicate, description: "Bit-reversal instruction."}
+  J: {name: SPECFENCE, kind: predicate, description: "Speculation fence instruction."}

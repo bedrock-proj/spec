@@ -6,7 +6,6 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 9
-  revision: 1
   reference: '$\cosh(x)$'
   domain: "all finite values and signed infinity after DAZ"
   special_values:

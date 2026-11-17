@@ -1,3 +1,4 @@
 name: EXTENSION_DIRECTORY
 leaf: 0
 description: "Common header and optional architectural-group bits."
+prose: [semantics]

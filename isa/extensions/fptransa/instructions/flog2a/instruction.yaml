@@ -6,7 +6,6 @@ repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 18
-  revision: 1
   reference: '$\log_2(x)$'
   domain: "positive finite values and positive infinity after DAZ; signed zero is the DZ boundary"
   special_values:

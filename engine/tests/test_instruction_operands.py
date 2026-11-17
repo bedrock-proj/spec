@@ -151,7 +151,7 @@ def test_required_cpuid_is_a_predicate(tree: Tree) -> None:
     replace(
         tree,
         "required_cpuid: [FEATURE]",
-        "required_cpuid: [isa/cpuid/classes/BASE/BASE_STATE_RECORDS/REVISIONS#USER_RECORD_REVISION]",
+        "required_cpuid: [isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS]",
     )
     with pytest.raises(LoadError, match="is a number, not a predicate"):
         tree.load()

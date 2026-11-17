@@ -20,15 +20,22 @@ class Selector(BaseModel):
 
 
 class OpcodeSpace(Entity):
+    """custom marks a space reserved for custom extensions (manual 5.2): the standard ISA assigns no encoding in it."""
+
     named_by_key = True
 
     description: str
     framing: BitPatternField
     bits: int = Field(gt=0)
     selector: Selector | None = None
+    custom: bool = False
 
     def check(self, encoding: BitPattern, where: str) -> None:
         """The bits after the framing have the space's length and select only the space's class values."""
+        if self.custom:
+            raise LoadError(
+                f"{where}: {self.name} is reserved for custom extensions; the standard ISA assigns no encoding"
+            )
         if encoding.width != self.bits:
             raise LoadError(
                 f"{where}: a {self.name} encoding has {self.bits} bits after the framing ({self.framing.text}), "

@@ -4,13 +4,13 @@ type: the root leaf (class 0 leaf 0), the directory leaf of another class, and a
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Any, ClassVar, Literal
 
 from pydantic import Field
 
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
+from bedrock.cpuid.fixed_field import FixedField
 from bedrock.cpuid.index import CpuidIndex
 from bedrock.entity import Entity
 from bedrock.key.keys import Keys
@@ -19,26 +19,16 @@ from bedrock.key.number import Number
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 
-
-@dataclass(frozen=True)
-class HeaderField:
-    """A number field of a leaf's index 0 (manual Figure 16-2): the greatest selector recognized below it."""
-
-    name: str
-    msb: int
-    lsb: int
-
-
-MAX_CLASS = HeaderField("MAX_CLASS", 63, 32)
-MAX_LEAF = HeaderField("MAX_LEAF", 31, 16)
-MAX_INDEX = HeaderField("MAX_INDEX", 15, 0)
+MAX_CLASS = FixedField("MAX_CLASS", 63, 32, "Greatest class the implementation recognizes.")
+MAX_LEAF = FixedField("MAX_LEAF", 31, 16, "Greatest leaf recognized within the selected class.")
+MAX_INDEX = FixedField("MAX_INDEX", 15, 0, "Greatest index recognized within the selected leaf.")
 
 
 class CpuidLeaf(Entity):
     """A leaf of a class. header is the layout of its index 0, which the engine defines; other bits are reserved."""
 
     children: ClassVar = {"indices": DirectoryLayout("indices", "index", "index", required=False)}
-    header: ClassVar[tuple[HeaderField, ...]] = ()
+    header: ClassVar[tuple[FixedField, ...]] = ()
 
     leaf: int
     description: str

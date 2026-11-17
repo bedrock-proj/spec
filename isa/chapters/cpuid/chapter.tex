@@ -1,0 +1,33 @@
+\section{CPUID Feature Discovery}
+
+CPUID reports optional instruction groups, implementation properties and feature-specific parameters. \BedrockRef{isa/instructions/CPUID} uses one Rn register for both the query selector and the result.
+Software writes the selector into that register before CPUID runs and reads the 64-bit result from it afterward.
+
+\subsection{Query Model}
+
+A query selector names a discovery class, a leaf in that class and a result index in that leaf.
+\BedrockFragment{isa/cpuid/classes}{selector}
+
+CPUID is unprivileged. The results of a logical processor stay the same until that logical processor is reset. A
+result applies only to the logical processor that returned it. Software keeps cached discovery results per logical
+processor and uses the results of each logical processor before it selects optional behavior on it.
+
+Index 0 of every leaf is a common header, and the results of the leaf start at index 1. The header of each leaf shows
+which fields it holds. A leaf can leave indices unused below its MAX\_INDEX. CPUID returns zero for a class, leaf or
+index that the implementation does not recognize.
+
+A result field is a feature predicate unless its description says that it holds a number. A set predicate only permits
+the behavior it names. The privilege, operand and availability checks of each instruction still apply. The name of a
+number field gives its unit. Software ignores reserved result bits.
+
+\subsection{Classes and Leaves}
+
+The discovery classes divide the results by subject. Class \texttt{0x00000000} holds the base ISA and the
+implementation identity. Class \texttt{0x00000001} holds the optional extensions. Class \texttt{0x00000002} holds the
+implementation properties. Classes \texttt{0x80000000} through \texttt{0xFFFFFFFF} are implementation-defined, and
+this specification does not define their contents. A vendor reports its own features, counters and instructions there.
+Leaf 0 of each class is the directory of that class. Software reads the class and leaf
+directory before it uses an optional feature bit.
+\BedrockFragment{isa/cpuid/classes}{directory}
+
+\BedrockFragment{isa/cpuid/classes}{leaves}

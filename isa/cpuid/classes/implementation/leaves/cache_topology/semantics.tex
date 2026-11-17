@@ -1,0 +1,10 @@
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} is a power of two from 1 through 4096. It has the same value
+on every logical processor of one normal-memory coherence domain. Every cache-line size that the leaf reports divides
+it.
+
+Each descriptor has a nonzero \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#LEVEL}. The descriptors are in increasing order of cache
+level, then cache type, then sharing level, then sharing ID. The sharing levels describe strictly nested sets of
+logical processors. Two descriptors have the same \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#SHARING_LEVEL} and
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#SHARING_ID} exactly when they name the same set. At sharing level 0,
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#SHARING_LP_COUNT_MINUS1} is zero. No two descriptors have the same cache type, cache
+level, sharing level and sharing ID.

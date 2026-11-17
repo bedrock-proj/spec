@@ -75,7 +75,9 @@
     {\textbf{Field} & \textbf{Bits} & \textbf{Meaning}}%
 }{%
   \end{BedrockReferenceTable}}
-\newcommand{\BedrockFieldRow}[4]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4\\}
+% A long field name may break after each underscore.
+\newcommand{\BedrockBreakableName}[1]{{\def\_{\textunderscore\allowbreak}\texttt{#1}}}
+\newcommand{\BedrockFieldRow}[4]{\BedrockAnchor{#1}\BedrockBreakableName{#2} & \texttt{#3} & #4\\}
 \newcommand{\BedrockReservedRow}[1]{\BedrockAnchor{}reserved & \texttt{#1} & must be zero\\}
 
 % Named values of a table: value, name and meaning.
@@ -93,6 +95,36 @@
 }{%
   \end{BedrockReferenceTable}}
 \newcommand{\BedrockSelectorRow}[4]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4\\}
+
+% Registers of a group: name, reset value and description; the encoded form adds the operand encoding.
+\NewDocumentEnvironment{BedrockRegisterTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.55in}L{1.05in}L{2.80in}}%
+    {\textbf{Register} & \textbf{Reset} & \textbf{Description}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockRegisterRow}[4]{#1\texttt{#2} & #3 & #4\\}
+\NewDocumentEnvironment{BedrockEncodedRegisterTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.05in}L{0.75in}L{1.05in}L{2.55in}}%
+    {\textbf{Register} & \textbf{Encoding} & \textbf{Reset} & \textbf{Description}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockEncodedRegisterRow}[5]{#1\texttt{#2} & \texttt{#3} & #4 & #5\\}
+
+% CPUID leaves: class, leaf, name, the indices it defines and a summary.
+\NewDocumentEnvironment{BedrockLeafTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{0.80in}L{0.50in}L{1.65in}L{1.00in}L{1.45in}}%
+    {\textbf{Class} & \textbf{Leaf} & \textbf{Name} & \textbf{Indexes} & \textbf{Summary}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockLeafRow}[5]{\texttt{#1} & \texttt{#2} & #3 & \texttt{#4} & #5\\}
+
+% Indices of a CPUID leaf: index or index range, query name and contents.
+\NewDocumentEnvironment{BedrockIndexTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.25in}L{1.55in}L{2.60in}}%
+    {\textbf{Index} & \textbf{Query} & \textbf{Contents}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockIndexRow}[4]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4\\}
 
 % Terminology: each term in bold, run into its definition paragraph.
 \newenvironment{BedrockTermList}{\par}{\par}

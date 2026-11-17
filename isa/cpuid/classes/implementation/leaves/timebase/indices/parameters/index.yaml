@@ -3,4 +3,4 @@ index: 1
 description: "Timebase rate."
 layout: "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
 fields:
-  T: {name: TICKS_PER_SECOND, kind: number, description: "Exact nonzero integer rate at which the architectural timebase advances."}
+  T: {name: TICKS_PER_SECOND, kind: number, description: 'Rate of the architectural timebase, in ticks per second. It is an exact nonzero integer.'}

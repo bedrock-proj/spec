@@ -1,0 +1,6 @@
+name: RM
+rows:
+  - {value: 0, name: NEAREST_EVEN, description: "Round to nearest, ties to even."}
+  - {value: 1, name: TOWARD_ZERO, description: "Round toward zero."}
+  - {value: 2, name: TOWARD_NEGATIVE, description: "Round toward negative infinity."}
+  - {value: 3, name: TOWARD_POSITIVE, description: "Round toward positive infinity."}

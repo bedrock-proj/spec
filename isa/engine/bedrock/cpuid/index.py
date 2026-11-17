@@ -8,12 +8,14 @@ from bedrock.cpuid.field import CpuidField, CpuidFieldKind
 from bedrock.entity import Entity
 from bedrock.layout import LayoutMixin
 from bedrock.value_set import ValueRange
+from bedrock.value_table.owner import ValueTableOwnerMixin
 
 
-class CpuidIndex(Entity, LayoutMixin[CpuidField]):
+class CpuidIndex(Entity, LayoutMixin[CpuidField], ValueTableOwnerMixin):
     """One 64-bit result of a leaf. index is a number or, for a dense array of like results, a range.
 
-    Index 0 is the common header every leaf has, so a declared index starts at 1.
+    Index 0 is the common header every leaf has, so a declared index starts at 1. A number field whose values have
+    names points at a value table beside the declaration.
     """
 
     result_bits: ClassVar[int] = 64

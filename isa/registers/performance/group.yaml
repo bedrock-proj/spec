@@ -1,0 +1,6 @@
+identifier: PERFORMANCE
+name: "performance registers"
+description: Performance counters that RDPMC reads by counter ID.
+width: 64
+encoded: false
+prose: [semantics]
