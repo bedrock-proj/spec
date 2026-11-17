@@ -6,6 +6,9 @@
 <% endfor %>
 \end{BedrockSyntax}
 \BedrockInstructionField{Privilege}{<< instruction.privilege.value|capitalize >>}
+<% if requirements %>
+\BedrockInstructionField{Required CPUID}{<< requirements|join(", ")|tex >>}
+<% endif %>
 \BedrockInstructionField{Repeat}{<% if instruction.repeat is none %>Not repeat eligible<% elif instruction.repeat.repcc_observes is not none %>REP and REPcc eligible<% elif instruction.repeat.rep %>REP eligible<% else %>Not repeat eligible<% endif %>}
 <% if flags_changed %>
 \begin{BedrockFlagEffects}{FLAGS}

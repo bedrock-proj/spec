@@ -36,6 +36,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
         "isa/chapters/control_registers/chapter.tex",
         "isa/chapters/instruction_reference/chapter.tex",
     ]
+    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters
     text = write(document, render(spec, root), tmp_path).read_text()
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
     assert r"\BedrockSelectorRow{}{0x0400}{\hyperref[bedrock:isa/control_registers/DTRSEL]{DTRSEL}}" in text
@@ -50,7 +51,8 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     assert r"\BedrockCodeLine{SETF flags\_bitmap}" in text
     assert r"\BedrockCodeLine{EXTRACT.\{B|W|L|Q\} imm7, Rn, Rn}" in text
     assert r"\BedrockFragment" not in text
-    forms = sum(len(instruction.forms) for instruction in spec.base.content(INSTRUCTIONS))
+    units = [spec.base, *spec.extensions]
+    forms = sum(len(instruction.forms) for unit in units for instruction in unit.content(INSTRUCTIONS))
     assert text.count(r"\begin{BedrockInstructionForm}") == forms
     assert r"\texttt{z} & \texttt{size} & Operation size: B, W, L or Q\\" in text
     assert r"\texttt{e} & \texttt{dst} & <ea> (EA), read and written\\" in text
@@ -104,3 +106,14 @@ def test_a_selected_group_writes_its_notation(make_tree: Any) -> None:
     tree.replace("isa/registers/general/group.yaml", "notation: Rn\n", "")
     with pytest.raises(LoadError, match="isa/registers/GENERAL has no notation, so .* has no assembler syntax"):
         tree.load()
+
+
+def test_a_shared_cpuid_requirement_shows_once(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), render(spec, root), tmp_path).read_text()
+    page = text[text.index("{bedrock:isa/extensions/FP/instructions/FADD}") :]
+    page = page[: page.index(r"\end{BedrockInstruction}")]
+    assert page.count("Required CPUID") == 1
+    page = text[text.index("{bedrock:isa/extensions/FP/instructions/FCVTD}") :]
+    page = page[: page.index(r"\end{BedrockInstruction}")]
+    assert page.count("Required CPUID") == len(spec.registry.get("isa/extensions/FP/instructions/FCVTD").forms)

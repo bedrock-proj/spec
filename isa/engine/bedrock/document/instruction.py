@@ -42,12 +42,19 @@ def entries(render: Render, instructions: Collection[Any, Instruction]) -> str:
 
 def entry(render: Render, instruction: Instruction, events: dict[str, str]) -> str:
     forms = [form_view(instruction, form, index) for index, form in enumerate(instruction.forms)]
+    # Every form's CPUID requirement once with the instruction when they match, else with each form.
+    shared = {tuple(form["requirements"]) for form in forms}
+    requirements = list(shared.pop()) if len(shared) == 1 else []
+    if requirements:
+        for form in forms:
+            form["requirements"] = []
     return render.template(
         "instruction.tex.j2",
         instruction=instruction,
         forms=forms,
         syntax=list(dict.fromkeys(line for form in forms for line in form["syntax"])),
         events=events,
+        requirements=requirements,
         flags_changed=any(effect != "unchanged" for effect in instruction.flags.values()),
         prose=render.prose(instruction),
     )
