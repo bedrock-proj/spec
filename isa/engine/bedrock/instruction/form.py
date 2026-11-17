@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Annotated, Any
 
-from pydantic import ConfigDict, Field, PlainValidator, ValidationInfo, model_validator
+from pydantic import ConfigDict, Field, PlainValidator, PrivateAttr, ValidationInfo, model_validator
 
 from bedrock.bit_fields import BitFieldsMixin
 from bedrock.bits import BitPattern
@@ -15,6 +15,7 @@ from bedrock.cpuid.field import CpuidField
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand, bind_name, parse_operand
 from bedrock.instruction.operand.place import Place
+from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.overlap import Overlap
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.key.bit_range import BitRange
@@ -95,6 +96,30 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
     def operand(self, name: str) -> Operand | None:
         return next((operand for operand in self.operands() if operand.name == name), None)
 
+    _origin: str = PrivateAttr(default="")
+    _requirements: tuple[CpuidField, ...] = PrivateAttr(default=())
+
+    @model_validator(mode="after")
+    def _remember_origin(self, info: ValidationInfo) -> Form:
+        if info.context is not None:
+            self._origin = info.context["origin"]
+        return self
+
+    @property
+    def origin(self) -> str:
+        """The path of the unit that declared this form; a unit may add forms to another's mnemonic (U-108)."""
+        return self._origin
+
+    @property
+    def requirements(self) -> tuple[CpuidField, ...]:
+        """Every CPUID predicate the form needs: the availability bits of its units and their dependencies, then the
+        mnemonic's and the form's required_cpuid (U-101, U-189). The instruction kind sets it.
+        """
+        return self._requirements
+
+    def require(self, fields: tuple[CpuidField, ...]) -> None:
+        self._requirements = fields
+
     @model_validator(mode="after")
     def _check(self) -> Form:
         names = [operand.name for operand in self.operands()]
@@ -135,6 +160,17 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
         order = [name.name for name in self.syntax_order]
         if sorted(listed) != sorted(order):
             raise LoadError(f"{where}: syntax_order {order} must list exactly the operands {sorted(listed)}")
+
+    def mnemonic_operand(self, where: str) -> TableOperand | None:
+        """The operand written into the mnemonic (the condition of SETcc), if the form has one."""
+        found = [operand for operand in self.operands() if operand.syntax_place is SyntaxPlace.MNEMONIC]
+        if len(found) > 1:
+            raise LoadError(f"{where}: one operand is written into the mnemonic, not {[o.name for o in found]}")
+        if not found:
+            return None
+        if not isinstance(found[0], TableOperand):
+            raise LoadError(f"{where}: {found[0].name} is written into the mnemonic but selects no table row")
+        return found[0]
 
     def opcode_key(self, variant: FormVariant, where: str) -> Pattern[OpcodePattern]:
         """The key in the opcode space, with the values each field allows. Needs resolved references."""

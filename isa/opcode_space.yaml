@@ -2,6 +2,7 @@ name: OPCODE_SPACE
 default_event: isa/event/classes/EXCEPTION/INVALID_OPCODE
 reserved_value_event: isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING
 unavailable_event: isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION
+operand_relation_event: isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION
 spaces:
   EXTRASHORT:
     description: "Opcode space in byte 0: header 0xxxxxxx, exactly 1 byte."

@@ -1,3 +1,3 @@
 name: WAIT
 description: Address wait instructions.
-cpuid: {index: 1, bit: 4}
+availability: isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#WAIT

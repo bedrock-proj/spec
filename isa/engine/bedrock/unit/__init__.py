@@ -1,13 +1,16 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import PrivateAttr
 
 from bedrock.entity import Entity
 from bedrock.loader.kind import Kind
 from bedrock.ref import Ref
-from bedrock.unit.extension_bit import ExtensionBit
+
+if TYPE_CHECKING:
+    # The CPUID modules reach the unit's scopes, so the ISA loader rebuilds Unit once CpuidField exists.
+    from bedrock.cpuid.field import CpuidField
 
 
 class Unit(Entity):
@@ -15,7 +18,8 @@ class Unit(Entity):
 
     description: str | None = None
     depends: list[Ref[Unit]] = []
-    cpuid: ExtensionBit | None = None
+    # The extension's availability bit in the CPUID extension directory (manual 16.6); the base has none.
+    availability: Ref[CpuidField] | None = None
 
     _root: str = PrivateAttr(default="")
     _contents: dict[Kind[Any, Any], Any] = PrivateAttr(default_factory=dict)
@@ -24,11 +28,6 @@ class Unit(Entity):
     def root(self) -> str:
         """The directory of this unit's files (isa for the base)."""
         return self._root
-
-    @property
-    def number(self) -> int | None:
-        """The extension's discovery leaf; the base has none."""
-        return self.cpuid.leaf if self.cpuid is not None else None
 
     def content[C](self, kind: Kind[Unit, C]) -> C | None:
         return self._contents.get(kind)

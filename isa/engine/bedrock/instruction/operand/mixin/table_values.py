@@ -23,3 +23,9 @@ class TableValuesMixin[T: ValueTable[Any]](ValueConstraintMixin):
         source = self.table.get()
         if source.width > bits:
             raise LoadError(f"{where}: {self.name} is {bits} bits; {source.path} needs {source.width}")
+
+    def allowed_names(self, where: str) -> list[str]:
+        """The table's names, other spellings included, whose values this operand allows, in table order."""
+        source = self.table.get()
+        values = self.constrained_values(source.values, source.width, f"{where}: {self.name}")
+        return [name for name, value in source.values.items() if values is None or value in values]

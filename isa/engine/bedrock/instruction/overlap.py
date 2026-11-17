@@ -9,7 +9,10 @@ from bedrock.local_name import LocalName
 
 
 class OverlapRule(StrEnum):
-    """Manual Restrictions, Operand overlap: what an encoding whose two operands name the same thing does."""
+    """Manual Restrictions, Operand overlap: what an encoding whose two operands name the same thing does.
+
+    illegal_instruction raises the opcode space table's operand_relation_event (INVALID_OPERAND_RELATION).
+    """
 
     ILLEGAL_INSTRUCTION = "illegal_instruction"
 

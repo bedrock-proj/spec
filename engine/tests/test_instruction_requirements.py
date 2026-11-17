@@ -1,0 +1,67 @@
+"""What an instruction form requires and how its mnemonic is spelled. Expected values come from manual 9.1
+(Table 9-1), 16.6 (Figure 16-4), 16.7 and the SETcc, CRC32, FCVTH and VFADD entries.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from conftest import Tree
+
+from bedrock.errors import LoadError
+from bedrock.instruction.kind import INSTRUCTIONS
+
+FP16_CONVERT = "isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT"
+DIRECTORY = "isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES"
+
+
+def requirements(unit: Any, name: str) -> list[str]:
+    form = next(iter(unit.content(INSTRUCTIONS).label(name).forms))
+    return [field.path for field in form.requirements]
+
+
+def test_requirements_add_the_availability_bits_of_the_unit_and_its_dependencies(spec: Any) -> None:
+    assert requirements(spec.base, "ADD") == []
+    assert requirements(spec.base, "CRC32") == ["isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#CRC"]
+    assert requirements(spec.extensions.label("FP"), "FCVTH") == [f"{DIRECTORY}#FP", FP16_CONVERT]
+    assert requirements(spec.extensions.label("VECTORFP"), "VFADD") == [
+        f"{DIRECTORY}#VECTORFP",
+        f"{DIRECTORY}#VECTOR",
+        f"{DIRECTORY}#FP",
+    ]
+
+
+def test_required_cpuid_does_not_name_an_availability_bit(make_tree: Any) -> None:
+    tree: Tree = make_tree(["fcvth"])
+    tree.replace("isa/extensions/fp/instructions/fcvth/instruction.yaml", FP16_CONVERT, f"{DIRECTORY}#FP")
+    with pytest.raises(LoadError, match="is an availability bit, which the loader adds"):
+        tree.load()
+
+
+def test_condition_mnemonics_spell_each_allowed_condition(spec: Any) -> None:
+    setcc = spec.base.content(INSTRUCTIONS).label("SETcc")
+    spellings = setcc.spellings(next(iter(setcc.forms)), setcc.path)
+    assert spellings[:4] == ["SETEQ", "SETZ", "SETNE", "SETNZ"]
+    assert spellings[-1] == "SETGT" and "SETT" not in spellings and "SETF" not in spellings
+    add = spec.base.content(INSTRUCTIONS).label("ADD")
+    assert add.spellings(next(iter(add.forms)), add.path) == ["ADD"]
+
+
+def test_the_lowercase_part_of_a_mnemonic_is_its_condition_operand(make_tree: Any) -> None:
+    tree: Tree = make_tree(["setcc"])
+    tree.replace("isa/instructions/setcc/instruction.yaml", "name: SETcc", "name: SETCOND")
+    with pytest.raises(LoadError, match=r"lowercase part of SETCOND .* \(cc\)"):
+        tree.load()
+
+
+def test_a_mnemonic_without_a_condition_operand_is_uppercase(make_tree: Any) -> None:
+    tree: Tree = make_tree(["add"])
+    tree.replace("isa/instructions/add/instruction.yaml", "name: ADD", "name: ADDcc")
+    with pytest.raises(LoadError, match="lowercase part of ADDcc .*the form has none"):
+        tree.load()
+
+
+def test_a_forbidden_overlap_raises_invalid_operand_relation(spec: Any) -> None:
+    table = spec.registry.get("isa/OPCODE_SPACE")
+    assert table.operand_relation_event.get().path == "isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION"

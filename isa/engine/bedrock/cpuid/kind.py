@@ -1,5 +1,6 @@
-"""CPUID kinds. The base declares cpuid/classes/<class>/leaves/<leaf>/indices/. An extension declares only
-cpuid/indices/, the indices of its own discovery leaf, whose number comes from its extension-directory bit.
+"""CPUID kinds. The base declares cpuid/classes/<class>/leaves/<leaf>/indices/, the extensions' availability bits
+included. An extension declares only cpuid/indices/, the indices of its own discovery leaf, whose number comes from
+its availability bit.
 """
 
 from __future__ import annotations
@@ -9,8 +10,8 @@ from typing import Any, Literal
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.cpuid.cpuid_class import CpuidClass
+from bedrock.cpuid.cpuid_class.extension import ExtensionClass, units_with_availability
 from bedrock.cpuid.index import CpuidIndex
-from bedrock.cpuid.leaf.extension_directory import extensions
 from bedrock.errors import LoadError
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
@@ -23,18 +24,20 @@ from bedrock.unit import Unit
 
 class ClassKind(CollectionKind[Unit, CpuidClass]):
     def check(self, context: LoadContext, unit: Unit, classes: Collection[Any, CpuidClass]) -> None:
-        if unit.cpuid is not None:
+        if unit.availability is not None:
             raise LoadError(f"{unit.path}: an extension declares no CPUID classes or leaves")
         for item in classes:
             item.check_directory()
-        units = extensions(context)
+            if isinstance(item, ExtensionClass):
+                item.check_availability(context)
+        units = units_with_availability(context)
         if units and not any(item.holds_extensions for item in classes):
             raise LoadError(f"{units[0].path}: no CPUID extension class holds its discovery leaf")
 
 
 class IndexKind(CollectionKind[Unit, CpuidIndex]):
     def check(self, context: LoadContext, unit: Unit, indices: Collection[Any, CpuidIndex]) -> None:
-        if unit.cpuid is None:
+        if unit.availability is None:
             raise LoadError(f"{indices.path}: only an extension has the indices of its own discovery leaf")
 
 

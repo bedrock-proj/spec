@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import textwrap
 from typing import Any
@@ -43,14 +44,39 @@ def test_extensions_load_with_their_sizes(spec: Any) -> None:
     assert form.fields.label("x").table.get().path == "isa/SIZE#SIZE_BWLQ"
 
 
-def extension(tree: Tree, name: str, unit: str = "", size: str = "", instruction: str = "") -> None:
-    """Adds extension name, listed last: its declaration, the real engine and registers, and the given files."""
-    directory = f"isa/extensions/{name}"
-    listing = tree.root / "isa/extensions/extension.yaml"
-    count = listing.read_text().count("- ")
-    bit = "" if "cpuid:" in unit else f"cpuid: {{index: 1, bit: {count}}}\n"
+FEATURES = "isa/cpuid/classes/extension/leaves/directory/indices/features/index.yaml"
+FEATURES_PATH = "isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES"
+
+
+def availability_bits(tree: Tree, names: list[str]) -> None:
+    """The extension directory's FEATURES index with one availability bit per name, from bit 0."""
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[: len(names)]
+    fields = "".join(
+        f"  {letter}: {{name: {name}, kind: predicate, description: test}}\n"
+        for letter, name in zip(letters, names, strict=True)
+    )
     tree.write(
-        f"{directory}/extension.yaml", f"name: {name.upper()}\ndescription: test\n" + bit + textwrap.dedent(unit)
+        FEATURES,
+        f'name: FEATURES\nindex: 1\ndescription: test\nlayout: "{"_" * (64 - len(names))}{letters[::-1]}"\n'
+        + (f"fields:\n{fields}" if names else ""),
+    )
+
+
+def extension(
+    tree: Tree, name: str, unit: str = "", size: str = "", instruction: str = "", availability: str | None = None
+) -> None:
+    """Adds extension name, listed last: its declaration, its availability bit (a new FEATURES bit unless
+    availability names another extension's), the real engine and registers, and the given files.
+    """
+    directory = f"isa/extensions/{name}"
+    if availability is None:
+        availability = name.upper()
+        names = re.findall(r"name: (\w+), kind", (tree.root / FEATURES).read_text())
+        availability_bits(tree, [*names, availability])
+    tree.write(
+        f"{directory}/extension.yaml",
+        f"name: {name.upper()}\ndescription: test\navailability: {FEATURES_PATH}#{availability}\n"
+        + textwrap.dedent(unit),
     )
     for part in ("engine", "registers"):
         source = SPEC / directory / part
@@ -95,7 +121,9 @@ forms:
 
 @pytest.fixture
 def tree(make_tree: Any) -> Tree:
-    return make_tree(extensions=())
+    made: Tree = make_tree(extensions=())
+    availability_bits(made, [])
+    return made
 
 
 def test_extension_uses_its_own_size_set(tree: Tree) -> None:
@@ -156,36 +184,50 @@ def test_size_set_row_can_point_at_a_size_of_another_unit(tree: Tree) -> None:
 
 
 def test_extension_directory_follows_figure_16_4(spec: Any) -> None:
-    bits = {unit.name: (unit.cpuid.index, unit.cpuid.bit, unit.cpuid.leaf) for unit in spec.extensions}
-    assert bits == {
-        "FP": (1, 0, 1),
-        "FPTRANSA": (1, 1, 2),
-        "VECTOR": (1, 2, 3),
-        "VECTORFP": (1, 3, 4),
-        "WAIT": (1, 4, 5),
-        "CFI": (1, 5, 6),
-    }
+    directory = spec.registry.get("isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY")
+    leaves = directory.discovery_leaves()
+    bits = {unit.name: leaves[unit.availability.path] for unit in spec.extensions}
+    assert bits == {"FP": 1, "FPTRANSA": 2, "VECTOR": 3, "VECTORFP": 4, "WAIT": 5, "CFI": 6}
+    assert all(unit.availability.path == f"{FEATURES_PATH}#{unit.name}" for unit in spec.extensions)
     vectorfp = spec.extensions.label("VECTORFP")
     assert [dependency.get().name for dependency in vectorfp.depends] == ["VECTOR", "FP"]
 
 
 def test_extensions_do_not_share_a_cpuid_bit(tree: Tree) -> None:
     extension(tree, "fp")
-    extension(tree, "other", unit="cpuid: {index: 1, bit: 0}\n")
-    with pytest.raises(LoadError, match="key 0x1 in isa/extensions numbers"):
+    extension(tree, "other", availability="FP")
+    with pytest.raises(LoadError, match="key 0x1 in isa/cpuid/classes/EXTENSION"):
         tree.load()
 
 
 def test_extension_needs_a_cpuid_bit(tree: Tree) -> None:
     extension(tree, "fp")
     tree.write("isa/extensions/fp/extension.yaml", "name: FP\ndescription: test\n")
-    with pytest.raises(LoadError, match="needs its cpuid bit"):
+    with pytest.raises(LoadError, match="needs its availability bit"):
+        tree.load()
+
+
+def test_every_availability_bit_belongs_to_an_extension(tree: Tree) -> None:
+    extension(tree, "fp")
+    availability_bits(tree, ["FP", "UNUSED"])
+    with pytest.raises(LoadError, match="FEATURES#UNUSED: no extension declares this availability bit"):
+        tree.load()
+
+
+def test_availability_is_a_directory_predicate(tree: Tree) -> None:
+    extension(tree, "fp")
+    tree.replace(
+        "isa/extensions/fp/extension.yaml",
+        f"{FEATURES_PATH}#FP",
+        "isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#BF",
+    )
+    with pytest.raises(LoadError, match="is not a predicate of isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY"):
         tree.load()
 
 
 def test_base_has_no_cpuid(tree: Tree) -> None:
-    tree.write("isa/base.yaml", "name: BASE\ndescription: test\ncpuid: {index: 1, bit: 9}\n")
-    with pytest.raises(LoadError, match="the base has no depends and no cpuid"):
+    tree.write("isa/base.yaml", f"name: BASE\ndescription: test\navailability: {FEATURES_PATH}#FP\n")
+    with pytest.raises(LoadError, match="the base has no depends and no availability"):
         tree.load()
 
 

@@ -11,12 +11,11 @@ from typing import Any, get_args
 
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
+from bedrock.cpuid.field import CpuidField
 from bedrock.ea.form import EaForm
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
-from bedrock.key.keys import Keys
 from bedrock.key.name import Name
-from bedrock.key.number import Number
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind, Kind, apply_additions, check_value_tables
@@ -32,7 +31,9 @@ BASE_MODULE = "bedrock.base"
 # An extension's engine code is isa/extensions/<dir>/engine/bedrock/<dir>/, entered through extension.py.
 EXTENSION_MODULE = "bedrock.{directory}.extension"
 EXTENSIONS = DirectoryLayout("extensions", "extension", "extension")
-ExtensionCollection = Collection[Keys[Name[CollectionScope], Number[int, CollectionScope]], Unit]
+ExtensionCollection = Collection[Name[CollectionScope], Unit]
+
+Unit.model_rebuild(_types_namespace={"CpuidField": CpuidField})
 
 
 @dataclass
@@ -112,11 +113,11 @@ def load_isa(spec_root: Path) -> IsaSpec:
             extensions.add(unit, unit.name)
     units = (base, *extensions)
 
-    if base.depends or base.cpuid is not None:
-        raise LoadError(f"{base.path}: the base has no depends and no cpuid")
+    if base.depends or base.availability is not None:
+        raise LoadError(f"{base.path}: the base has no depends and no availability")
     for unit in extensions:
-        if unit.cpuid is None:
-            raise LoadError(f"{unit.path}: an extension needs its cpuid bit in the extension directory")
+        if unit.availability is None:
+            raise LoadError(f"{unit.path}: an extension needs its availability bit in the CPUID extension directory")
     for unit in units:
         for dependency in unit.depends:
             dependency.resolve(context.registry)

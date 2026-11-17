@@ -42,7 +42,8 @@ def test_classes_and_leaves_follow_table_16_3(spec: Any) -> None:
 def test_extension_indices_are_in_its_own_leaf(spec: Any) -> None:
     flag = spec.registry.get("isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT")
     assert flag.kind == "predicate"
-    assert spec.extensions.label("FP").cpuid.leaf == 1
+    directory = spec.registry.get("isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY")
+    assert directory.discovery_leaves()[spec.extensions.label("FP").availability.path] == 1
     assert spec.extensions.label("WAIT").content(CPUID_INDICES) is None
 
 
@@ -59,14 +60,6 @@ layout: "{layout}"
 fields:
   P: {{name: PRESENT, kind: predicate, description: test}}
 """
-
-
-def test_extension_directory_indices_are_generated(tree: Tree) -> None:
-    leaf = f"{CLASSES}/extension/leaves/directory"
-    tree.write(f"{leaf}/indices/index.yaml", "- features\n")
-    tree.write(f"{leaf}/indices/features/index.yaml", PRESENT.format(name="FEATURES", index=1, layout="_" * 63 + "P"))
-    with pytest.raises(LoadError, match="generated extension directory: key 0x1 .* conflicts with 0x1 at .*/FEATURES"):
-        tree.load()
 
 
 def test_extension_discovery_leaves_are_generated(tree: Tree) -> None:

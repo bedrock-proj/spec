@@ -7,6 +7,7 @@ from pydantic import ConfigDict, Field, model_validator
 from bedrock.collection import Collection
 from bedrock.cpuid.field import CpuidField
 from bedrock.entity import Entity
+from bedrock.errors import LoadError
 from bedrock.instruction.flags import Flags
 from bedrock.instruction.form import Form
 from bedrock.instruction.privilege import Privilege
@@ -24,6 +25,26 @@ class Instruction(Entity):
     flags: Flags
     forms: Collection[Slot, Form] = Field(default_factory=lambda: Collection((), ()))
     required_cpuid: list[Ref[CpuidField]] = []
+
+    def spellings(self, form: Form, where: str) -> list[str]:
+        """The mnemonic as written for form: the name with its mnemonic operand's name replaced by each name of a
+        value the operand allows (SETcc → SETEQ, SETZ, …). Needs resolved references.
+        """
+        operand = form.mnemonic_operand(where)
+        if operand is None:
+            return [self.name]
+        return [self.name.replace(operand.name, name) for name in operand.allowed_names(where)]
+
+    def check_mnemonic(self, form: Form, where: str) -> None:
+        """The lowercase part of the name is exactly the name of the form's mnemonic operand, written once."""
+        operand = form.mnemonic_operand(where)
+        placeholder = operand.name if operand is not None else ""
+        rest = self.name.replace(placeholder, "", 1) if placeholder else self.name
+        if (placeholder and self.name.count(placeholder) != 1) or rest != rest.upper():
+            raise LoadError(
+                f"{where}: the lowercase part of {self.name} is the name of the operand written into the mnemonic"
+                f" ({placeholder or 'the form has none'})"
+            )
 
     @model_validator(mode="after")
     def _check(self) -> Instruction:
