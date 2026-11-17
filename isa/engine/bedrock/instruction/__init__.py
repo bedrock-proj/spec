@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from pydantic import ConfigDict, Field, model_validator
+from typing import Any
 
+from pydantic import ConfigDict, Field, PrivateAttr, model_validator
+
+from bedrock.attachment import AttachedFile, Attachment, AttachmentOwnerMixin
 from bedrock.collection import Collection
 from bedrock.cpuid.field import CpuidField
 from bedrock.entity import Entity
@@ -13,10 +16,15 @@ from bedrock.instruction.form import Form
 from bedrock.instruction.privilege import Privilege
 from bedrock.instruction.repeat import ComputedResult, Repeat
 from bedrock.key.slot import Slot
+from bedrock.operand_table import OperandTable
 from bedrock.ref import Ref
 
 
-class Instruction(Entity):
+class Instruction(Entity, AttachmentOwnerMixin):
+    """One mnemonic. operand_tables names the tables beside instruction.yaml that only its operands select from
+    (FMOVCR's constants); each file's kind picks its table type.
+    """
+
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     description: str
@@ -25,6 +33,16 @@ class Instruction(Entity):
     flags: Flags
     forms: Collection[Slot, Form] = Field(default_factory=lambda: Collection((), ()))
     required_cpuid: list[Ref[CpuidField]] = []
+    operand_tables: list[AttachedFile] = []
+
+    _tables: list[OperandTable[Any]] = PrivateAttr(default_factory=list)
+
+    @property
+    def tables(self) -> list[OperandTable[Any]]:
+        return list(self._tables)
+
+    def attachments(self) -> list[Attachment]:
+        return [Attachment(file, OperandTable, self._tables.append) for file in self.operand_tables]
 
     def spellings(self, form: Form, where: str) -> list[str]:
         """The mnemonic as written for form: the name with its mnemonic operand's name replaced by each name of a

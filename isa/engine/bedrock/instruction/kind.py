@@ -10,6 +10,7 @@ from bedrock.cpuid.field import CpuidField, CpuidFieldKind
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form
+from bedrock.instruction.operand.table import TableOperand
 from bedrock.key.name import Name
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind
@@ -22,6 +23,9 @@ from bedrock.unit.scope import Mnemonic
 class InstructionKind(CollectionKind[Unit, Instruction]):
     def check(self, context: LoadContext, unit: Unit, instructions: Collection[Any, Instruction]) -> None:
         flags = _flags_fields(context)
+        attached = {
+            id(table): owner for owner in context.registry if isinstance(owner, Instruction) for table in owner.tables
+        }
         availability = {
             entity.availability.path
             for entity in context.registry
@@ -37,6 +41,7 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
                 where = f"{instruction.path} form {index}"
                 form.check(where)
                 instruction.check_mnemonic(form, where)
+                _check_own_tables(instruction, form, attached, where)
                 _check_predicates(form.required_cpuid, availability, where)
                 form.require(_requirements(context, instruction, form))
 
@@ -57,6 +62,15 @@ def _check_predicates(required: list[Ref[CpuidField]], availability: set[str], w
             raise LoadError(f"{where}: required_cpuid {item.path} is an availability bit, which the loader adds")
         if item.get().kind is not CpuidFieldKind.PREDICATE:
             raise LoadError(f"{where}: required_cpuid {item.path} is a number, not a predicate")
+
+
+def _check_own_tables(instruction: Instruction, form: Form, attached: dict[int, Instruction], where: str) -> None:
+    """A table attached to an instruction is selected only by that instruction's operands."""
+    for operand in form.operands():
+        if isinstance(operand, TableOperand):
+            owner = attached.get(id(operand.table.get()))
+            if owner is not None and owner is not instruction:
+                raise LoadError(f"{where}: {operand.name} selects {operand.table.path}, a table of {owner.path}")
 
 
 def _requirements(context: LoadContext, instruction: Instruction, form: Form) -> tuple[CpuidField, ...]:

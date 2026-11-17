@@ -23,6 +23,7 @@ from bedrock.loader.kind import CollectionKind, Kind, apply_additions, check_val
 from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys, register
 from bedrock.loader.registry import Registry
+from bedrock.operand_table import OperandTable
 from bedrock.register.width import WidthRule
 from bedrock.schema_extension import SchemaExtension
 from bedrock.spec import Spec
@@ -98,6 +99,9 @@ def _contribute(context: LoadContext, origin: str, items: Any) -> None:
         elif isinstance(item, type) and issubclass(item, EaForm):
             (kind,) = get_args(item.model_fields["kind"].annotation)
             context.family(EaForm).add(origin, kind, item)
+        elif isinstance(item, type) and issubclass(item, OperandTable):
+            (kind,) = get_args(item.model_fields["kind"].annotation)
+            context.family(OperandTable).add(origin, kind, item)
         elif isinstance(item, type) and issubclass(item, Operand):
             for place in item.places:
                 context.family(Operand).add(origin, (place, item.kind_name()), item)

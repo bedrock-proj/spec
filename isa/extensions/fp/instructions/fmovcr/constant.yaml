@@ -1,0 +1,43 @@
+name: CONSTANT
+kind: float_constant
+rows:
+  - {value: 0x00, name: ZERO, s: 0x00000000, d: 0x0000000000000000, description: "+0.0."}
+  - {value: 0x01, name: NEG_ZERO, s: 0x80000000, d: 0x8000000000000000, description: "-0.0."}
+  - {value: 0x02, name: ONE, s: 0x3F800000, d: 0x3FF0000000000000, description: "1.0."}
+  - {value: 0x03, name: NEG_ONE, s: 0xBF800000, d: 0xBFF0000000000000, description: "-1.0."}
+  - {value: 0x04, name: HALF, s: 0x3F000000, d: 0x3FE0000000000000, description: "0.5."}
+  - {value: 0x05, name: NEG_HALF, s: 0xBF000000, d: 0xBFE0000000000000, description: "-0.5."}
+  - {value: 0x06, name: TWO, s: 0x40000000, d: 0x4000000000000000, description: "2.0."}
+  - {value: 0x07, name: NEG_TWO, s: 0xC0000000, d: 0xC000000000000000, description: "-2.0."}
+  - {value: 0x08, name: TEN, s: 0x41200000, d: 0x4024000000000000, description: "10.0."}
+  - {value: 0x09, name: NEG_TEN, s: 0xC1200000, d: 0xC024000000000000, description: "-10.0."}
+  - {value: 0x10, name: PI, s: 0x40490FDB, d: 0x400921FB54442D18, description: "Pi, rounded to nearest."}
+  - {value: 0x11, name: PI_2, s: 0x3FC90FDB, d: 0x3FF921FB54442D18, description: "Pi/2, rounded to nearest."}
+  - {value: 0x12, name: PI_4, s: 0x3F490FDB, d: 0x3FE921FB54442D18, description: "Pi/4, rounded to nearest."}
+  - {value: 0x13, name: TWO_PI, s: 0x40C90FDB, d: 0x401921FB54442D18, description: "2*pi, rounded to nearest."}
+  - {value: 0x14, name: INV_PI, s: 0x3EA2F983, d: 0x3FD45F306DC9C883, description: "1/pi, rounded to nearest."}
+  - {value: 0x15, name: TWO_INV_PI, s: 0x3F22F983, d: 0x3FE45F306DC9C883, description: "2/pi, rounded to nearest."}
+  - {value: 0x16, name: SQRT2, s: 0x3FB504F3, d: 0x3FF6A09E667F3BCD, description: "Sqrt(2), rounded to nearest."}
+  - {value: 0x17, name: SQRT1_2, s: 0x3F3504F3, d: 0x3FE6A09E667F3BCD, description: "1/sqrt(2), rounded to nearest."}
+  - {value: 0x18, name: E, s: 0x402DF854, d: 0x4005BF0A8B145769, description: "E, rounded to nearest."}
+  - {value: 0x19, name: LOG2E, s: 0x3FB8AA3B, d: 0x3FF71547652B82FE, description: "Log2(e), rounded to nearest."}
+  - {value: 0x1A, name: LOG10E, s: 0x3EDE5BD9, d: 0x3FDBCB7B1526E50E, description: "Log10(e), rounded to nearest."}
+  - {value: 0x1B, name: LN2, s: 0x3F317218, d: 0x3FE62E42FEFA39EF, description: "Ln(2), rounded to nearest."}
+  - {value: 0x1C, name: LN10, s: 0x40135D8E, d: 0x40026BB1BBB55516, description: "Ln(10), rounded to nearest."}
+  - {value: 0x1D, name: LOG2_10, s: 0x40549A78, d: 0x400A934F0979A371, description: "Log2(10), rounded to nearest."}
+  - {value: 0x1E, name: LOG10_2, s: 0x3E9A209B, d: 0x3FD34413509F79FF, description: "Log10(2), rounded to nearest."}
+  - {value: 0x20, name: INF, s: 0x7F800000, d: 0x7FF0000000000000, description: "+infinity."}
+  - {value: 0x21, name: NEG_INF, s: 0xFF800000, d: 0xFFF0000000000000, description: "-infinity."}
+  - {value: 0x22, name: QNAN, s: 0x7FC00000, d: 0x7FF8000000000000, description: "The architectural default quiet NaN."}
+  - {value: 0x23, name: NEG_QNAN, s: 0xFFC00000, d: 0xFFF8000000000000, description: "The default quiet NaN with the sign set."}
+  - {value: 0x24, name: SNAN, s: 0x7F800001, d: 0x7FF0000000000001, description: "Signaling NaN with fraction 1."}
+  - {value: 0x25, name: NEG_SNAN, s: 0xFF800001, d: 0xFFF0000000000001, description: "Signaling NaN with fraction 1 and the sign set."}
+  - {value: 0x26, name: MAX, s: 0x7F7FFFFF, d: 0x7FEFFFFFFFFFFFFF, description: "Largest finite value of the format."}
+  - {value: 0x27, name: NEG_MAX, s: 0xFF7FFFFF, d: 0xFFEFFFFFFFFFFFFF, description: "Most negative finite value of the format."}
+  - {value: 0x28, name: MIN_NORMAL, s: 0x00800000, d: 0x0010000000000000, description: "Smallest positive normal value of the format."}
+  - {value: 0x29, name: NEG_MIN_NORMAL, s: 0x80800000, d: 0x8010000000000000, description: "Negative smallest normal value of the format."}
+  - {value: 0x2A, name: MIN_SUBNORMAL, s: 0x00000001, d: 0x0000000000000001, description: "Smallest positive subnormal value of the format."}
+  - {value: 0x2B, name: NEG_MIN_SUBNORMAL, s: 0x80000001, d: 0x8000000000000001, description: "Negative smallest subnormal value of the format."}
+  - {value: 0x2C, name: EPSILON, s: 0x34000000, d: 0x3CB0000000000000, description: "Distance from 1.0 to the next larger value of the format."}
+  - {value: 0x2D, name: MAX_SUBNORMAL, s: 0x007FFFFF, d: 0x000FFFFFFFFFFFFF, description: "Largest subnormal value of the format."}
+  - {value: 0x2E, name: NEG_MAX_SUBNORMAL, s: 0x807FFFFF, d: 0x800FFFFFFFFFFFFF, description: "Negative largest subnormal value of the format."}
