@@ -4,6 +4,7 @@ type: the root leaf (class 0 leaf 0), the directory leaf of another class, and a
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, ClassVar, Literal
 
 from pydantic import Field
@@ -19,11 +20,25 @@ from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 
 
+@dataclass(frozen=True)
+class HeaderField:
+    """A number field of a leaf's index 0 (manual Figure 16-2): the greatest selector recognized below it."""
+
+    name: str
+    msb: int
+    lsb: int
+
+
+MAX_CLASS = HeaderField("MAX_CLASS", 63, 32)
+MAX_LEAF = HeaderField("MAX_LEAF", 31, 16)
+MAX_INDEX = HeaderField("MAX_INDEX", 15, 0)
+
+
 class CpuidLeaf(Entity):
-    """A leaf of a class. header names the fields of its index 0, which the engine defines."""
+    """A leaf of a class. header is the layout of its index 0, which the engine defines; other bits are reserved."""
 
     children: ClassVar = {"indices": DirectoryLayout("indices", "index", "index", required=False)}
-    header: ClassVar[tuple[str, ...]] = ()
+    header: ClassVar[tuple[HeaderField, ...]] = ()
 
     leaf: int
     description: str
@@ -42,12 +57,12 @@ class CpuidLeaf(Entity):
 
 
 class RootLeaf(CpuidLeaf):
-    header = ("MAX_CLASS", "MAX_LEAF", "MAX_INDEX")
+    header = (MAX_CLASS, MAX_LEAF, MAX_INDEX)
 
 
 class DirectoryLeaf(CpuidLeaf):
-    header = ("MAX_LEAF", "MAX_INDEX")
+    header = (MAX_LEAF, MAX_INDEX)
 
 
 class InformationLeaf(CpuidLeaf):
-    header = ("MAX_INDEX",)
+    header = (MAX_INDEX,)

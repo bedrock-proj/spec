@@ -3,11 +3,13 @@
 from bedrock.constraint_reason.kind import CONSTRAINT_REASON
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES, CPUID_INDICES
+from bedrock.debug.kind import TRIGGER_SLOT
 from bedrock.ea.form.compact.escape import EscapeForm
 from bedrock.ea.form.compact.immediate import ImmediateForm
 from bedrock.ea.form.compact.memory import MemoryForm
 from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.kind import EA
+from bedrock.ea.update import UpdateAmount
 from bedrock.event.kind import ERROR_CODES, EVENT_CLASSES, EVENT_FRAME, FRAME_TYPES
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.instruction.operand.control_register import ControlRegisterOperand
@@ -43,12 +45,15 @@ CONTRIBUTIONS = (
     CPUID_CLASSES,
     CPUID_INDICES,
     PAGE_TABLE,
+    TRIGGER_SLOT,
     STATE_RECORDS,
     EVENT_FRAME,
     FRAME_TYPES,
     ERROR_CODES,
     EVENT_CLASSES,
     EA,
+    UpdateAmount("scale", "The EA interpretation width in bytes (manual 6)."),
+    UpdateAmount("one", "One element of the index register (manual 6.3)."),
     INSTRUCTIONS,
     TERMS,
     MemoryForm,

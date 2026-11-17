@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from bedrock.ea.profile import EaProfile
+from bedrock.ea.update import UpdateAmount
 from bedrock.errors import LoadError
 from bedrock.key.name import Name
 from bedrock.loader.context import LoadContext
@@ -14,6 +15,10 @@ from bedrock.unit.scope import EaProfileName
 class EaKind(DeclarationKind[Unit, EaProfile]):
     def check(self, context: LoadContext, unit: Unit, profile: EaProfile) -> None:
         context.space(EaProfileName, None, Name.noun).add(Name(profile.name), profile.path)
+        amounts = context.visible_members(UpdateAmount, unit.path)
+        for register, amount in (("base", profile.update.base), ("index", profile.update.index)):
+            if amount not in amounts:
+                raise LoadError(f"{profile.path}: {register} update {amount!r} is not one of {sorted(amounts)}")
         escapes = {length for form in profile.forms for length in form.escape_lengths()}
         for form in profile.forms:
             length = form.descriptor_length()

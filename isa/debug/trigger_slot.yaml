@@ -1,0 +1,20 @@
+name: TRIGGER_SLOT
+description: "One debug-trigger slot: a half-open range [LOW, HIGH) and the access kinds and permission domains it matches."
+words:
+  CONFIG:
+    bank: 0
+    description: "Validity, access-kind and privilege-domain controls."
+    layout: "__________________________________________________________SUWRXV"
+    fields:
+      V: {name: VALID, description: "The slot participates in matching."}
+      X: {name: MATCH_EXECUTE, description: "Match instruction execution at the architectural PC."}
+      R: {name: MATCH_READ, description: "Match instruction-owned data reads."}
+      W: {name: MATCH_WRITE, description: "Match instruction-owned data writes."}
+      U: {name: MATCH_USER, description: "Match accesses in the user permission domain."}
+      S: {name: MATCH_SUPERVISOR, description: "Match accesses in the supervisor permission domain."}
+  LOW:
+    bank: 1
+    description: "Inclusive low effective-address or PC bound."
+  HIGH:
+    bank: 2
+    description: "Exclusive high effective-address or PC bound."

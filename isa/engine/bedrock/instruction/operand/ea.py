@@ -53,13 +53,21 @@ class EaOperand(WidthMixin, Operand):
         return super().accepts_width(target) or isinstance(target, GroupOperand)
 
     def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:
+        """Every compact value but those of the excluded compact forms. An excluded value decodes as a value the
+        operand does not allow, like any other operand's (U-167); an excluded descriptor form is checked after the
+        descriptor is read.
+        """
         profile = self.profile.get()
         if width != profile.compact_bits:
             raise LoadError(
                 f"{where}: field {letter} ({self.name}) is {width} bits; "
                 f"{profile.path} fields are {profile.compact_bits}"
             )
+        removed: set[int] = set()
         for excluded in self.exclude:
-            if excluded.get() not in profile.forms:
+            form = excluded.get()
+            if form not in profile.forms:
                 raise LoadError(f"{where}: {self.name} excludes {excluded.path}, which is not in {profile.path}")
-        return None
+            if form.descriptor_length() is None:
+                removed.update(value for pattern in form.bit_patterns() for value in pattern.values_in(width - 1, 0))
+        return frozenset(range(1 << width)) - removed if removed else None

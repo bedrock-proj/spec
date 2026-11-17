@@ -1,3 +1,3 @@
 name: DTRDATA
-description: "Selected debug-trigger configuration or address-range word."
+description: "The TRIGGER_SLOT word DTRSEL selects: CONFIG, LOW or HIGH of slot DTRSEL.SLOT."
 selector: 0x0401

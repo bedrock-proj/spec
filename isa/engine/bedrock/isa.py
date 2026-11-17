@@ -13,6 +13,7 @@ from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.cpuid.field import CpuidField
 from bedrock.ea.form import EaForm
+from bedrock.ea.update import UpdateAmount
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
@@ -90,6 +91,8 @@ def _contribute(context: LoadContext, origin: str, items: Any) -> None:
         elif isinstance(item, SchemaExtension):
             for name in item.fields:
                 context.family(SchemaExtension).add(origin, (item.target.__name__, name), item)
+        elif isinstance(item, UpdateAmount):
+            context.family(UpdateAmount).add(origin, item.name, item)
         elif isinstance(item, WidthRule):
             context.family(WidthRule).add(origin, item.name, item)
         elif isinstance(item, type) and issubclass(item, EaForm):

@@ -2,3 +2,4 @@ name: FEA
 description: Floating-point effective-address profile.
 compact_bits: 7
 default_event: isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM
+update: {base: scale, index: one}
