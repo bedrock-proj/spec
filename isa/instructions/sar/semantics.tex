@@ -1,0 +1,7 @@
+SAR shifts the selected-width destination value right by the effective count. It fills the vacated high bits with copies
+of the sign bit and writes the result to the destination. The effective count is the count operand modulo the selected
+width: modulo 8 for B, 16 for W, 32 for L and 64 for Q.
+
+When the effective count is zero, the selected-width result equals the original selected-width value. SAR still writes
+the destination. An Rn destination receives the result sign-extended to 64 bits when the size is not Q. A memory
+destination receives the same selected bytes again.

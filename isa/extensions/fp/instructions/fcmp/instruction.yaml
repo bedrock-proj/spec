@@ -1,5 +1,7 @@
 name: FCMP
+title: "Floating-Point Compare"
 description: Compares two floating-point operands and writes their relation to integer condition flags.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: computed, N: computed, C: computed, V: computed}

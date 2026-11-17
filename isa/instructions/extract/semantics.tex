@@ -1,0 +1,9 @@
+Let \(n\) be the selected operand width. EXTRACT forms the \(2n\)-bit concatenation of the high register as the upper
+half and the original value of the low register as the lower half:
+\[
+  T = \operatorname{concat}\bigl(Rn(\mathrm{high})[n-1:0],
+                                Rn(\mathrm{low})[n-1:0]\bigr).
+\]
+The immediate is an unsigned seven-bit shift count. EXTRACT shifts \(T\) right logically by that count and writes the
+low \(n\) bits to the low register. A count greater than or equal to \(2n\) produces zero. The high register does not
+change.

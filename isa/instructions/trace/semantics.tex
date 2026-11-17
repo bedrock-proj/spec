@@ -1,0 +1,6 @@
+When the implementation trace stream is enabled, TRACE appends the low 16-bit marker and the current instruction
+boundary to that stream. Otherwise TRACE completes without a change to the \BedrockRef{isa/terms/ARCHITECTURAL_STATE}.
+\BedrockRef{isa/registers/STATE/STATUS#RF} does not suppress the marker.
+
+TRACE is a marker instruction. It is different from the trace unit that \BedrockRef{isa/registers/STATE/STATUS#TF}
+selects, and different from the \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} architectural event.

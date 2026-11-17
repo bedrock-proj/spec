@@ -1,2 +1,0 @@
-name: "opcode space"
-definition: "The contiguous leading region of an encoded instruction, from byte 0 through the byte immediately before the first payload. It includes the header and may contain operand or control fields in addition to the opcode."

@@ -1,3 +1,4 @@
 name: ISP
 description: "Maskable-interrupt stack top."
+prose: [semantics]
 selector: 0x0211

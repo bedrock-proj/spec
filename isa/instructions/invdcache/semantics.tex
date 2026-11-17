@@ -1,0 +1,4 @@
+INVDCACHE computes and translates the address EA. It does not read an operand value from that address. The
+address selects one maintenance block of the size that CPUID reports. INVDCACHE discards each copy of that block in a
+data cache or a unified cache in the coherence domain, and it does not write back modified data. INVDCACHE retires
+after the invalidation of the block is complete.

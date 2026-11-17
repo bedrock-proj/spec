@@ -1,4 +1,5 @@
 name: MOVUU
+title: "Move User To User"
 description: Copies from user-domain memory to user-domain memory.
 privilege: supervisor
 repeat: {rep: true, repcc_observes: dst}

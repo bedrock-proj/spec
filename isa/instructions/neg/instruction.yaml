@@ -1,4 +1,5 @@
 name: NEG
+title: "Negate"
 description: Writes the selected-width two's-complement negation of the destination.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

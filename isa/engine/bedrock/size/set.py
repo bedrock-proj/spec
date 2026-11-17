@@ -14,7 +14,7 @@ class SizeCode(ValueRow):
     size: Ref[Size]
 
     def names(self) -> tuple[str, ...]:
-        return (self.size.get().name,)
+        return (self.size.get().identity,)
 
     @property
     def target(self) -> Size:

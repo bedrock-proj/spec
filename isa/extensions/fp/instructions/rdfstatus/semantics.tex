@@ -1,0 +1,6 @@
+RDFSTATUS zero-extends the architectural 16-bit \BedrockRef{isa/registers/STATE/FSTATUS} register to 64 bits. It writes
+the result to the destination register.
+
+FSTATUS holds the enable bits for the \BedrockRef[floating-point exception
+conditions]{isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION}, the rounding mode and the bits that control NaN
+and subnormal handling. \BedrockRef{isa/registers/STATE/FFLAGS} holds the accrued floating-point exception flags.

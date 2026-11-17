@@ -1,0 +1,3 @@
+VRESTORE validates the complete source range, whose size depends on MAX\_VLEN, and the bitmap of the source. Then it
+replaces the vector user state atomically. A clear bit installs the corresponding initial value, and VRESTORE does not
+read that payload value. An all-clear bitmap makes the vector state clean. Any set bit makes it modified.

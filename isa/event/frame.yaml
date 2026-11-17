@@ -6,8 +6,8 @@ slots:
     description: "Frame shape, saved nesting state, saved FLAGS and saved STATUS (manual Table 14-5)."
     layout: "____________SSSSSSSSSSSSSSSSFFFF___________________DTTTTZZZZZZZZ"
     fields:
-      S: {name: STATUS, kind: value, state: isa/registers/STATE/STATUS, description: "Saved STATUS image, including EDEPTH and UO."}
-      F: {name: FLAGS, kind: value, state: isa/registers/STATE/FLAGS, description: "Saved FLAGS image."}
+      S: {name: STATUS, kind: value, state: isa/registers/STATE/STATUS, description: "Saved STATUS value, including EDEPTH and UO."}
+      F: {name: FLAGS, kind: value, state: isa/registers/STATE/FLAGS, description: "Saved FLAGS value."}
       D: {name: SAVED_DFA, kind: value, state: isa/registers/HIDDEN/DFA, description: "Prior delivery-failure-active state."}
       T: {name: FRAME_TYPE, kind: frame_type, description: "Payload layout code; it does not classify the event."}
       Z: {name: FRAME_SIZE, kind: frame_size, description: "Total allocated frame size in 8-byte units."}

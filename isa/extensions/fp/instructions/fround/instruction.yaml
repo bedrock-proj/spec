@@ -1,4 +1,5 @@
 name: FROUND
+title: "Floating-Point Round"
 description: Rounds a floating-point source to a nearest-even integral value independently of FSTATUS.RM.
 privilege: unprivileged
 repeat: {rep: true}

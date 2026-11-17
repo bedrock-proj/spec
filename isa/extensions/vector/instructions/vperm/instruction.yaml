@@ -1,5 +1,7 @@
 name: VPERM
+title: "Vector Permute"
 description: Select source lanes with vector indices; out-of-range indices produce zero.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

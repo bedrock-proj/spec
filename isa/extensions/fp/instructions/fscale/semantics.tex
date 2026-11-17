@@ -1,0 +1,12 @@
+FSCALE scales the destination by an integral power of two that it derives from the source. It writes the rounded
+result to the destination.
+
+Let $x$ be the destination value after DAZ processing. Let $k$ be the source value rounded to an integer with the
+current rounding mode. Before rounding to the format, the result is
+\[
+  x \times 2^k .
+\]
+A NaN operand propagates under the common floating-point rules. When $x$ is zero or infinity, the multiplication
+keeps that value and its sign. The conversion of the source to $k$ can generate NX. The final rounding can generate
+OF, UF or NX. An enabled \BedrockRef{isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} before the destination write.

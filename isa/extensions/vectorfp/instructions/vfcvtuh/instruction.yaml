@@ -1,5 +1,7 @@
 name: VFCVTUH
+title: "Vector Floating-Point Convert Unsigned to Half Precision"
 description: Converts active unsigned integer elements to half-precision floating point.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

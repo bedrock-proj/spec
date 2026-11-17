@@ -1,2 +1,0 @@
-name: "stack pointer register"
-definition: "The register SP. It lies outside the four-bit Rn namespace and uses SS as the fixed segment for SP-relative addressing."

@@ -1,5 +1,7 @@
 name: CMP
+title: "Compare"
 description: Computes a comparison result and updates condition codes without storing the temporary value.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
 flags: {Z: computed, N: computed, C: computed, V: computed}

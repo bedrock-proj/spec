@@ -1,2 +1,0 @@
-name: "control register"
-definition: "A privileged register exposed through the CR operand class, such as PTCR, ASCR, ECR, EPC, UCTL, and UINFO."

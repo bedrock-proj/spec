@@ -1,0 +1,9 @@
+HALT retires with the following instruction as its \BedrockRef{isa/terms/continuation}. Then, at that instruction
+boundary, the processor applies the event priority and admission rules of the architectural event processing model. If
+the model selects an event, the processor delivers that event with the continuation as its saved PC before it enters the
+halted state.
+
+Otherwise, the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR} stops instruction fetch. When an asynchronous
+architectural event later becomes admissible, the logical processor leaves the halted state. It delivers that event with
+the continuation as its saved PC, and the delivery comes before the continuation executes. Only the executing logical
+processor enters the halted state.

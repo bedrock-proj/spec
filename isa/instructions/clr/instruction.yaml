@@ -1,4 +1,5 @@
 name: CLR
+title: "Clear"
 description: Writes zero to the selected-width destination.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

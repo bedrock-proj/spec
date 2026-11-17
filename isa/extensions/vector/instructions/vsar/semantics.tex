@@ -1,0 +1,9 @@
+The governing predicate selects the active destination elements. An immediate count applies to every active destination
+element. A vector or memory count source supplies the count from the lane that corresponds to the element. VSAR takes
+the low six bits of each supplied count and reduces the value modulo the selected B, W, L or Q element width in bits.
+The resulting count shifts the old destination element to the right. VSAR copies the sign bit into the vacated high
+positions. An effective count of zero writes the original selected-width value of that active element.
+
+With a vector-register destination, VSAR updates the active lanes, and the inactive lanes keep their previous values. A
+memory destination is an encoded lane-wise read-modify-write. VSAR reads each active element, shifts it and writes it
+back. The inactive elements keep their previous values.

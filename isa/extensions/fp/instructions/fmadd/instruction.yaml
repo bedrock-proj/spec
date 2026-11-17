@@ -1,4 +1,5 @@
 name: FMADD
+title: "Floating-Point Fused Multiply Add"
 description: Computes the source product plus the old destination as one fused operation and rounds once.
 privilege: unprivileged
 repeat: {rep: true}

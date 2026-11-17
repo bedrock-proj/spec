@@ -1,4 +1,5 @@
 name: FABS
+title: "Floating-Point Absolute Value"
 description: Clears the selected floating-point source sign and writes its magnitude.
 privilege: unprivileged
 repeat: {rep: true}

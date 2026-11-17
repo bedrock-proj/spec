@@ -1,4 +1,5 @@
 name: BOOTPC
 description: "Warm-reset target supplied by the platform at cold reset."
+prose: [semantics]
 selector: 0x1000
 reset: {warm: preserve, cold: platform}

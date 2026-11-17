@@ -1,4 +1,4 @@
 name: UCS
-description: "User-return code-segment image."
+description: "User-return code-segment value."
 selector: 0x010A
 format: isa/registers/formats/SEGMENT

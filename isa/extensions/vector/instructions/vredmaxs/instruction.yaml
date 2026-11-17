@@ -1,5 +1,7 @@
 name: VREDMAXS
+title: "Vector Signed Maximum Reduction"
 description: Finds the signed maximum of selected integer lanes and writes the scalar result to Rn.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

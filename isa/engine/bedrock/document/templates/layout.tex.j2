@@ -1,0 +1,29 @@
+\begin{BedrockListedFormatDiagram}{<< owner|tex >> Format}
+\BedrockFormatRow{<< owner|tex >>[<< width - 1 >>:0]}{%
+<% for text, span in shown %>
+<% if span.field is none %>\BedrockFormatReserved{<< text|tex >>}{<< span.width >>}<% else %>\BedrockFormatField{<< text|tex >>}{<< span.width >>}<% endif %>
+
+<% endfor %>
+}
+\end{BedrockListedFormatDiagram}
+<% if abbreviations %>
+<% for letter, name in abbreviations %><< letter|tex >> abbreviates << owner|tex >>.<< name|tex >><% if not loop.last %>, <% endif %><% endfor %> in the diagram.
+<% endif %>
+
+\begin{BedrockFieldTable}{<< owner|tex >> Fields}
+<% for span in spans %>
+<% if span.field is none %>
+  \BedrockReservedRow{<< span.bits >>}
+<% else %>
+  \BedrockFieldRow{<% if anchored %><< span.field.path|label >><% endif %>}{<< span.field.name|tex >>}{<< span.bits >>}{<< span.field.description|tex >>}
+<% endif %>
+<% endfor %>
+\end{BedrockFieldTable}
+<% for table in tables %>
+
+\begin{BedrockValueTable}{<< owner|tex >>.<< table.name|tex >> Values}
+<% for row in table.rows %>
+  \BedrockValueRow{<% if anchored %><< row.path|label >><% endif %>}{<< row.value >>}{<< row.name|tex >>}{<< row.description|tex >>}
+<% endfor %>
+\end{BedrockValueTable}
+<% endfor %>

@@ -12,3 +12,9 @@ class NextInstructionOperand(Operand):
     places: ClassVar = frozenset({Place.IMPLICIT})
 
     kind: Literal["next_instruction"]
+
+    def notation(self, bits: int | None) -> str:
+        return "<instruction>"
+
+    def summary(self) -> str:
+        return "The instruction that follows, repeated"

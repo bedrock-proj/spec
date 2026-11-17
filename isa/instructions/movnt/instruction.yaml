@@ -1,4 +1,5 @@
 name: MOVNT
+title: "Move Non-Temporal"
 description: Stores an Rn register value to memory with a non-temporal access hint.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: src}

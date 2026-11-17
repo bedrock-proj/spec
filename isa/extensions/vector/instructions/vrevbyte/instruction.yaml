@@ -1,5 +1,7 @@
 name: VREVBYTE
+title: "Vector Byte-Order Reverse"
 description: Reverses the byte order within each active element.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

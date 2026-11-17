@@ -1,0 +1,18 @@
+LRET is a long return, which is a control transfer that changes the segment. LRET reads the long-return frame from
+SS:SP and commits CS and PC together.
+
+The long-return frame is 16 bytes, and LRET reads it through the old SS context. The \BedrockRef{isa/terms/continuation} PC is the Q value at
+offset 0, which is the current SP. The return CS value is the Q value at offset 8, which is SP+8.
+
+LRET executes in this order:
+\begin{enumerate}
+\item LRET requires \BedrockRef{isa/registers/LINK/LPA#A} to be zero. If it is one, LRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to the stack.
+\item LRET reads both 8-byte words of the frame through the old SS context. It does not change SP.
+\item LRET validates the complete return CS value. An invalid value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+\item LRET validates the offset of the \BedrockRef{isa/terms/continuation} PC against the return CS. It probes the executable translation at the
+resulting linear address.
+\item LRET advances SP by 16 bytes and loads the return CS and the \BedrockRef{isa/terms/continuation} PC. These changes commit together as one
+control transfer.
+\end{enumerate}
+When a frame read or the validation of the return target faults, SP, CS and PC do not change. A translation failure of
+the frame or of the return target raises the applicable \texttt{ADDRESS\_TRANSLATION} family event.

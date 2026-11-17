@@ -1,0 +1,3 @@
+WAKE broadcasts to every waiter whose armed monitor has the same resolved physical start address as the operand. WAKE
+does not read or modify memory, and it does not order memory operations. A producer normally publishes the changed
+condition with release ordering before it executes WAKE.

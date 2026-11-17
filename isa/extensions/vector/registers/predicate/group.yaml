@@ -2,3 +2,4 @@ name: PREDICATE
 description: Predicate registers P0 through P15, one bit per vector byte.
 width: VLEN/8
 encoded: true
+notation: Pn

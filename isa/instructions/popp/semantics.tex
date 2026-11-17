@@ -1,0 +1,10 @@
+The pair index $k$ selects R$2k$ as the first register and R$(2k+1)$ as the second register. The eight pairs
+are (R0, R1), (R2, R3), (R4, R5), (R6, R7), (R8, R9), (R10, R11), (R12, R13) and (R14, R15). All eight pair indices
+are valid.
+
+POPP reads the complete two-slot stack range through the old SS:SP before it changes either destination register or
+SP. For a pair (\emph{first}, \emph{second}), POPP reads the second register from old SP and the first register from
+old SP plus 8. Both destination registers and the SP update to old SP plus 16 commit together. A fault before the
+commit changes neither destination register nor SP.
+
+In an epilogue, a sequence of POPP instructions in reverse canonical order can restore several pairs.

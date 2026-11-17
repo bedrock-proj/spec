@@ -1,5 +1,7 @@
 name: VFNMSUB
+title: "Vector Floating-Point Fused Negative Multiply-Subtract"
 description: Performs fused negative multiply-subtract on corresponding active floating-point elements.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -1,4 +1,5 @@
 name: FTANA
+title: "Approximate Floating-Point Tangent"
 description: Approximates tangent in radians over the reduced interval from minus pi/4 to pi/4.
 privilege: unprivileged
 repeat: {rep: true}

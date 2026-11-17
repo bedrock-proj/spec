@@ -1,0 +1,4 @@
+INVPAGE computes the linear address of the source. It does not read memory. INVPAGE invalidates each cached
+leaf-aligned mapping range that contains this address, when the mapping is global or belongs to the current ASID.
+INVPAGE also discards matching translation results that are in progress. This invalidation completes before INVPAGE
+retires.

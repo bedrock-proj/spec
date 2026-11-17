@@ -1,0 +1,13 @@
+For each active B, W, L or Q element, VNEG computes the two's-complement negation at the selected width.
+
+The three forms differ in where the operands are:
+\begin{description}
+\item[Register form] VNEG reads each active destination lane and overwrites it with the result.
+\item[Memory-source form] VNEG reads each active memory element and writes the result to the corresponding destination
+lane.
+\item[Memory-destination form] VNEG transforms each active element of the source register and writes the result to the
+corresponding memory element.
+\end{description}
+In the register form and the memory-source form, an inactive destination lane keeps its previous value. In the
+memory-destination form, an inactive memory element keeps its previous value. The destination transaction is therefore a
+lane-wise read-modify-write.

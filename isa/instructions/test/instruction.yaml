@@ -1,5 +1,7 @@
 name: TEST
+title: "Test"
 description: Computes a bitwise conjunction and updates condition codes without storing the temporary value.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
 flags: {Z: computed, N: computed, C: zero, V: zero}

@@ -1,4 +1,5 @@
 name: BIC
+title: "Bit Clear"
 description: Clears destination bits selected by the source operand.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

@@ -1,5 +1,7 @@
 name: BNDSIX
+title: "Signed Bounds Check Inclusive-Exclusive"
 description: Checks signed value membership in the inclusive-exclusive interval [lo, hi).
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
 flags: {Z: zero, N: zero, C: zero, V: computed}

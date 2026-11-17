@@ -1,0 +1,10 @@
+Before the operation, the quotient register holds the unsigned dividend and the source supplies the unsigned divisor.
+Let \(n\) be the selected operand width, \(d\) the dividend and \(s\) the divisor. DIVMODU computes
+\[
+  q = \lfloor d/s \rfloor,
+  \qquad r = d - qs .
+\]
+The result satisfies dividend = quotient \(\times\) divisor + remainder. For a nonzero divisor, \(0 \le r < s\). On
+success, the quotient register receives \(q\) and the separate remainder register receives \(r\).
+
+A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}, and no destination changes.

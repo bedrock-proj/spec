@@ -1,0 +1,11 @@
+WRSTATUS validates the low 16 bits of the source register. Then it updates \BedrockRef{isa/registers/STATE/STATUS#IE},
+\BedrockRef{isa/registers/STATE/STATUS#NI}, \BedrockRef{isa/registers/STATE/STATUS#TF} and
+\BedrockRef{isa/registers/STATE/STATUS#RF} atomically.
+
+Reserved bits \BedrockRef{isa/terms/MUST_BE_ZERO}. The supplied values of \BedrockRef{isa/registers/STATE/STATUS#PM},
+\BedrockRef{isa/registers/STATE/STATUS#EA}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and
+\BedrockRef{isa/registers/STATE/STATUS#UO} must equal the current values. A source that breaks either rule raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS} and does not change STATUS.
+
+If WRSTATUS clears \BedrockRef{isa/registers/STATE/STATUS#NI} while an \BedrockRef{isa/event/classes/NMI} is pending,
+the processor admits that NMI at the next instruction boundary.

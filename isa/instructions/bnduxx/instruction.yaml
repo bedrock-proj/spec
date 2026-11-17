@@ -1,5 +1,7 @@
 name: BNDUXX
+title: "Unsigned Bounds Check Exclusive-Exclusive"
 description: Checks unsigned value membership in the exclusive-exclusive interval (lo, hi).
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
 flags: {Z: zero, N: zero, C: zero, V: computed}

@@ -1,0 +1,9 @@
+MODU treats both operands as unsigned integers at the selected width. The destination supplies the dividend $d$,
+and the source supplies the divisor $s$. MODU computes the quotient $q$ and the remainder $r$:
+\[
+  q = \lfloor d/s \rfloor,
+  \qquad r = d - qs .
+\]
+For a nonzero divisor, $0 \le r < s$. MODU writes $r$ to the destination.
+
+A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}, and the destination does not change.

@@ -1,4 +1,5 @@
 name: FMOV
+title: "Floating-Point Move"
 description: Copies the source operand to the destination operand.
 privilege: unprivileged
 repeat: {rep: true}

@@ -1,0 +1,6 @@
+WRSEG validates a 64-bit segment-register value from the source register. It writes the value to the selected
+\BedrockRef[segment register]{isa/registers/SEGMENT}.
+
+WRSEG validates the complete source value before the \BedrockRef{isa/terms/ARCHITECTURAL_STATE} changes. An invalid
+value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. When validation fails, the selected segment
+register stays unchanged.

@@ -1,5 +1,7 @@
 name: SETF
+title: "Set Flags"
 description: Replaces integer FLAGS from an immediate bitmap.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:
@@ -8,5 +10,5 @@ forms:
     variants:
       - {encoding: "11101110010001mmmm"}
     fields:
-      m: {name: flags_bitmap, kind: immediate, signed: false, access: read}
+      m: {name: flags_bitmap, kind: immediate, signed: false, access: read, value: bitmap}
     syntax_order: [flags_bitmap]

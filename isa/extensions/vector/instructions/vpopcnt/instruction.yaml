@@ -1,5 +1,7 @@
 name: VPOPCNT
+title: "Vector Population Count"
 description: Counts the set bits in each active element.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

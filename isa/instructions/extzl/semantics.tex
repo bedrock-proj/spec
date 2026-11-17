@@ -1,0 +1,4 @@
+EXTZL zero-extends the source from the instruction size to long size and stores the four-byte result to an EA
+destination. The low source-size bytes of the source are copied into the result, and zeros fill the remaining high
+bits. EXTZL has no register destination form. \BedrockRef[MOV.B]{isa/instructions/MOV} and
+\BedrockRef[MOV.W]{isa/instructions/MOV} give a zero-extended register result.

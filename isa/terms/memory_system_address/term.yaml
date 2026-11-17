@@ -1,2 +1,0 @@
-name: "memory-system address"
-definition: "The byte address presented to the memory subsystem after every active architectural translation stage."

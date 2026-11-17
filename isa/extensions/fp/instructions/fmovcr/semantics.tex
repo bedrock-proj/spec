@@ -1,0 +1,4 @@
+FMOVCR writes the fixed bit pattern of the selected constant to the destination. The rounding, DAZ, FTZ and
+default-NaN modes in \BedrockRef{isa/registers/STATE/FSTATUS} do not affect it. A signaling NaN constant loads as a
+bitwise move and does not itself raise NV. A later floating-point operation that consumes the value applies its normal
+NaN rules.

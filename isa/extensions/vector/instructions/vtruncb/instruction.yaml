@@ -1,5 +1,7 @@
 name: VTRUNCB
+title: "Vector Truncation to Byte"
 description: Copies the low B field from each W, L, or Q source container.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

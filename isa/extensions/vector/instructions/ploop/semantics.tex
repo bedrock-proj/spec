@@ -1,0 +1,16 @@
+PLOOP reads an unsigned remaining count from \texttt{remaining} and an unsigned lane offset from \texttt{offset}.
+Let $N$ be the number of lanes for the selected element width.
+
+When the remaining count is zero, PLOOP transfers control to the target. It does not change the predicate or the two
+scalar registers.
+
+When the remaining count is not zero and the offset is equal to or greater than $N$, PLOOP raises
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LOOP_OFFSET_OUT_OF_RANGE} and commits no state. Otherwise the
+iteration is valid, and PLOOP does these steps:
+\begin{itemize}
+\item It sets the next $\min(\operatorname{remaining},\,N-\operatorname{offset})$ significant predicate positions.
+\item It clears every other bit in the current predicate execution value.
+\item It subtracts the number of set positions from the remaining count.
+\item It clears the offset register.
+\end{itemize}
+Then execution falls through to the next instruction.

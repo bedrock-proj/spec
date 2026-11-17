@@ -1,0 +1,11 @@
+The governing predicate selects the destination elements that VMULHSU updates. At the selected B, W, L or Q width,
+VMULHSU interprets the old destination as a two's-complement signed value and the corresponding source as an unsigned
+value. It forms their product at twice that width. The upper half of the product, one element width wide, replaces the
+destination element. An unselected destination element keeps its previous bit pattern.
+
+\begin{description}
+\item[Register form] The old destination-register lane is signed. The source-register lane is unsigned.
+\item[Memory-source form] The old destination-register lane is signed. The corresponding memory source is unsigned.
+\item[Memory-destination form] The old memory destination is signed. The corresponding source-register lane is
+unsigned. VMULHSU writes the upper half back to that memory element.
+\end{description}

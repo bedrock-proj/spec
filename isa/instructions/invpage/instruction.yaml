@@ -1,5 +1,7 @@
 name: INVPAGE
+title: "Invalidate TLB Page"
 description: Invalidate TLB mapping containing a linear address.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -21,12 +21,14 @@ from bedrock.ref import Ref
 
 
 class Instruction(Entity, AttachmentOwnerMixin):
-    """One mnemonic. operand_tables names the tables beside instruction.yaml that only its operands select from
-    (FMOVCR's constants); each file's kind picks its table type.
+    """One mnemonic. title is its name in words, which the page header shows beside the mnemonic. operand_tables
+    names the tables beside instruction.yaml that only its operands select from (FMOVCR's constants); each file's
+    kind picks its table type.
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
+    title: str = Field(min_length=1)
     description: str
     privilege: Privilege
     repeat: Repeat | None = None

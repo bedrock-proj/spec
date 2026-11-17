@@ -1,0 +1,3 @@
+VPERM reads an element index from each active source lane. If the index is less than the selected vector lane count,
+VPERM copies the old destination lane with that number to the destination lane. An out-of-range index writes zero. In
+each inactive lane, the destination keeps its old value.

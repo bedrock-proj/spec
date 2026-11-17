@@ -1,5 +1,7 @@
 name: CFISRESTORE
+title: "Restore Control-Flow Integrity Supervisor State"
 description: Atomically restores the complete CFI supervisor-state record.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

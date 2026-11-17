@@ -1,0 +1,5 @@
+POP reads and validates the stack value without changing \BedrockRef{isa/terms/ARCHITECTURAL_STATE}. For an SREG destination, POP validates the segment
+value before the commit. Then POP updates the destination and advances SP. These two changes commit together. A fault
+in an earlier access or validation leaves both unchanged.
+
+POP SS reads the stack value through the old SS. The new SS becomes visible only at the final commit.

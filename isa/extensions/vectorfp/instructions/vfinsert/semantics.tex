@@ -1,0 +1,7 @@
+VFINSERT treats the scalar index as unsigned. It replaces only the lane at that index of the destination vector register
+with the H, S or D value from the source F register. Every lane at another index keeps its previous value. VFINSERT
+leaves \BedrockRef{isa/registers/STATE/FFLAGS} unchanged.
+
+If the index is equal to or greater than the element count at the selected width, VFINSERT raises
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LANE_INDEX_OUT_OF_RANGE}. The faulting instruction commits no destination
+change.

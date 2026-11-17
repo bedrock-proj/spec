@@ -1,0 +1,4 @@
+JMP validates the target under the current control context and then transfers control to it.
+
+In the EA forms and the register forms, JMP.L reads the low 32 bits of the target from the register or memory
+operand. It zero-extends them to a 64-bit near target. JMP.Q uses the complete 64-bit target.

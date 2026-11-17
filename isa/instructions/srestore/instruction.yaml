@@ -1,5 +1,7 @@
 name: SRESTORE
+title: "Restore Base Supervisor State"
 description: Restores the base supervisor-state record.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

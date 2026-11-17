@@ -1,0 +1,7 @@
+Until SPECFENCE retires, no architecturally younger instruction may issue an operation that is externally observable or
+transiently data-dependent. When SPECFENCE retires, no architecturally older conditional control transfer or faulting
+instruction may remain unresolved.
+
+SPECFENCE changes no register, flag or memory value. It is not a memory-ordering fence. Programs that need architectural
+memory ordering use \BedrockRef{isa/instructions/RFENCE}, \BedrockRef{isa/instructions/WFENCE} or
+\BedrockRef{isa/instructions/AFENCE}.

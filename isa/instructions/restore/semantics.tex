@@ -1,0 +1,7 @@
+RESTORE reads one 200-byte base user-state record, \BedrockRef{isa/state_records/USER}, from the address that Rn holds
+before the instruction executes. The address must be 8-byte aligned. RESTORE validates each GS value and the FLAGS
+value. Then it atomically replaces R0 through R15, GS0 through GS5, FLAGS, \BedrockRef{isa/registers/LINK/LPC} and the
+complete opaque \BedrockRef{isa/registers/LINK/LPA} value.
+
+RESTORE does not read or change supervisor state or extension state. An address fault, an access fault or a validation
+fault leaves the architectural state unchanged.

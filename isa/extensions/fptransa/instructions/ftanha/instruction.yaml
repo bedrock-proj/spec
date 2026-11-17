@@ -1,4 +1,5 @@
 name: FTANHA
+title: "Approximate Floating-Point Hyperbolic Tangent"
 description: Approximates hyperbolic tangent for finite values and signed infinity.
 privilege: unprivileged
 repeat: {rep: true}

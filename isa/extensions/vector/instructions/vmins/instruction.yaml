@@ -1,5 +1,7 @@
 name: VMINS
+title: "Vector Signed Minimum"
 description: Selects the lesser signed value from each active destination/source element pair.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

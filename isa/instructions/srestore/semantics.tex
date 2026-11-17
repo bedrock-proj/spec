@@ -1,0 +1,4 @@
+SRESTORE reads one 8-byte base supervisor-state record, \BedrockRef{isa/state_records/SUPERVISOR}, from the address that
+Rn holds. The address must be 8-byte aligned. Bits 63 through 17 of the record must be zero. SRESTORE validates the
+complete combination of \BedrockRef{isa/registers/STATE/STATUS} and \BedrockRef{isa/registers/HIDDEN/DFA} event state.
+Then it atomically replaces STATUS and DFA. A fault leaves the architectural state unchanged.

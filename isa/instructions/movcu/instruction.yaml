@@ -1,5 +1,7 @@
 name: MOVCU
+title: "Move Current To User"
 description: Copies from a current-domain source to user-domain memory.
+prose: [semantics]
 privilege: supervisor
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
@@ -14,15 +16,6 @@ forms:
       d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
           exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
     syntax_order: [src, dst]
-  # MOVCU.{B|W|L|Q}(z) Rn(s), Rn(d)
-  - opcode_space: isa/OPCODE_SPACE#MEDIUM
-    variants:
-      - {encoding: "10010zz000ssssdddd"}
-    fields:
-      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
-    syntax_order: [src, dst]
   # MOVCU.{B|W|L|Q}(z) Rn(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
@@ -32,13 +25,4 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
       d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
           exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    syntax_order: [src, dst]
-  # MOVCU.{B|W|L|Q}(z) <ea>(s), Rn(d)
-  - opcode_space: isa/OPCODE_SPACE#LONG
-    variants:
-      - {encoding: "1111001010zz000ddddsssssss"}
-    fields:
-      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
     syntax_order: [src, dst]

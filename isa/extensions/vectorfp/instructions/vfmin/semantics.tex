@@ -1,0 +1,7 @@
+VFMIN applies the scalar floating-point minimum rules to each active destination element and the corresponding source
+element. The register form and the memory-source form write the selected value to the destination vector lane. An
+inactive destination lane keeps its previous value.
+
+The memory-destination form combines each active destination element with the corresponding source-register element and
+writes the selected value back to that memory element. An inactive memory element keeps its previous value, so the
+destination transaction is a lane-wise read-modify-write.

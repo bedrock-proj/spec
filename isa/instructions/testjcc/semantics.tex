@@ -1,0 +1,4 @@
+TESTJcc computes the same temporary result as \BedrockRef{isa/instructions/TEST} at the selected operand size. It
+evaluates the encoded condition from that temporary result. When the condition is true, TESTJcc branches to the relative
+target. Only the branch decision uses the computed condition. TESTJcc does not read or write the architectural
+\BedrockRef{isa/registers/STATE/FLAGS}.

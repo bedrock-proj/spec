@@ -1,0 +1,10 @@
+The governing predicate selects the destination elements that VMAXU updates. For each selected element, VMAXU interprets
+the old destination and the corresponding source as unsigned B, W, L or Q values. The bit pattern of the greater value
+replaces the destination element. An unselected destination element keeps its previous bit pattern.
+
+\begin{description}
+\item[Register form] VMAXU reads both operands from corresponding vector lanes.
+\item[Memory-source form] VMAXU reads the source elements from memory and updates the destination register lanes.
+\item[Memory-destination form] VMAXU reads each selected destination element, compares it with the corresponding
+source-register lane and writes the selected bit pattern back to that memory element.
+\end{description}

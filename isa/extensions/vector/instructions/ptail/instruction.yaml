@@ -1,5 +1,7 @@
 name: PTAIL
+title: "Predicate Tail"
 description: Set significant positions before unsigned(Rcount) mod lane_count.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

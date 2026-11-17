@@ -1,5 +1,7 @@
 name: CRC32
+title: "CRC-32 Update"
 description: Updates a 32-bit CRC accumulator with selected source bytes.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

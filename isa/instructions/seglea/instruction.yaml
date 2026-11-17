@@ -1,5 +1,7 @@
 name: SEGLEA
+title: "Segment Load Effective Address"
 description: Computes segment pre-translation of the effective-address point and reports bounds failure in FLAGS.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
 flags: {Z: zero, N: zero, C: zero, V: computed}

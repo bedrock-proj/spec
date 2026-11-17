@@ -1,5 +1,7 @@
 name: SWPT
+title: "Switch Page Table"
 description: Atomically installs PTCR and clears ASCR as a page-table switch.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -1,5 +1,7 @@
 name: SSAVE
+title: "Save Base Supervisor State"
 description: Saves the base supervisor-state record.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

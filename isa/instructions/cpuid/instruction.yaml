@@ -1,5 +1,7 @@
 name: CPUID
+title: "CPU Identification"
 description: Queries architectural discovery information through a selected Rn register.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

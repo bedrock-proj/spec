@@ -1,2 +1,0 @@
-name: "Long Call"
-definition: "The instruction family that creates a two-value return context while changing the code segment and program counter."

@@ -1,5 +1,7 @@
 name: FGETEXP
+title: "Floating-Point Get Exponent"
 description: Converts the source encoding's signed exponent to the selected floating-point format.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

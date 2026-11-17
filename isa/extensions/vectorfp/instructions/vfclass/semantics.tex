@@ -1,0 +1,26 @@
+For each active H, S or D element, bits 0 through 9 of the result are a one-hot bitmap of the element class. All higher
+bits of the destination element are zero.
+\begin{description}
+\item[Bit 0] negative infinity
+\item[Bit 1] negative normal
+\item[Bit 2] negative subnormal
+\item[Bit 3] negative zero
+\item[Bit 4] positive zero
+\item[Bit 5] positive subnormal
+\item[Bit 6] positive normal
+\item[Bit 7] positive infinity
+\item[Bit 8] signaling NaN
+\item[Bit 9] quiet NaN
+\end{description}
+
+Each form reads and writes the elements as follows:
+\begin{description}
+\item[Register form] VFCLASS classifies each old destination lane and writes the result back to that lane.
+\item[Memory-source form] VFCLASS reads each active memory element and writes the result to the corresponding
+destination lane.
+\item[Memory-destination form] VFCLASS classifies each active element of the source register and writes the result to
+the corresponding memory element.
+\end{description}
+In the register form and the memory-source form, an inactive destination lane keeps its previous value. In the
+memory-destination form, an inactive memory element keeps its previous value, so the destination transaction is a
+lane-wise read-modify-write.

@@ -1,0 +1,4 @@
+PSLICE forms one sequence of typed lanes at the selected size. The sequence is the significant predicate positions
+of the old destination, followed by the significant predicate positions of the source. PSLICE writes the destination
+from a window of this sequence. The window starts at the unsigned immediate count, and its length is the
+architectural typed-lane count. Window positions past the end of the sequence become zero. PSLICE writes the complete destination predicate value and clears every bit outside its significant positions.

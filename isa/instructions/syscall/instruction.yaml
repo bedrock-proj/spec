@@ -1,5 +1,7 @@
 name: SYSCALL
+title: "System Call"
 description: Raise the SYSTEM_CALL architectural event.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

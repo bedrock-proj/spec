@@ -1,4 +1,5 @@
 name: MAXU
+title: "Unsigned Maximum"
 description: Writes the unsigned greater of source and destination to the destination.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

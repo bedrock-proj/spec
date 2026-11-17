@@ -1,5 +1,7 @@
 name: PTRUE
+title: "Predicate Set All"
 description: Set every significant position for the selected size.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

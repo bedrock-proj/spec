@@ -1,5 +1,7 @@
 name: POP
+title: "Pop"
 description: Pops one 64-bit stack value into an Rn or SREG destination.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: reg}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

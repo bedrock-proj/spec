@@ -1,4 +1,4 @@
-"""State records (manual 17): the memory image a SAVE-class instruction writes for one owner's state."""
+"""State records (manual 17): the record a SAVE-class instruction writes to memory for one owner's state."""
 
 from __future__ import annotations
 

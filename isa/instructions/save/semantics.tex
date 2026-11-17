@@ -1,0 +1,8 @@
+SAVE writes one base user-state record, \BedrockRef{isa/state_records/USER}, at the address that Rn holds before the
+instruction executes. The address must be 8-byte aligned. The 200-byte record holds R0 through R15, GS0 through GS5, the
+FLAGS value, \BedrockRef{isa/registers/LINK/LPC} and the complete opaque \BedrockRef{isa/registers/LINK/LPA} value. It
+holds no supervisor state and no key state that an extension owns.
+
+SAVE validates the complete record range before it writes any byte. SAVE only takes a snapshot and does not change the
+architectural state. An address fault or an access fault leaves the architectural state and the destination record
+unchanged.

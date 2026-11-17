@@ -1,5 +1,7 @@
 name: PTRNHI
+title: "Predicate Odd-Lane Transpose"
 description: Interleave odd-position predicate lanes from two sources.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

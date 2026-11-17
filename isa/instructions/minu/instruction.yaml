@@ -1,4 +1,5 @@
 name: MINU
+title: "Unsigned Minimum"
 description: Writes the unsigned lesser of source and destination to the destination.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

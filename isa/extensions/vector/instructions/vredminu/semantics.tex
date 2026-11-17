@@ -1,0 +1,7 @@
+The governing predicate selects the source elements that take part. The Vn form reads these elements from the vector
+source. The VEA form first reads a complete vector-length source from memory. Then it applies the same predicate
+selection.
+
+VREDMINU compares the selected elements as unsigned B, W, L or Q values. The least value is the reduction result. Its
+bit pattern at the selected width goes to the low bits of Rn. All higher bits of Rn are zero. If the predicate selects
+no elements, the low result bits are all ones at the selected width.

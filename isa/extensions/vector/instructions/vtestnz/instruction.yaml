@@ -1,5 +1,7 @@
 name: VTESTNZ
+title: "Vector Bitwise Test Nonzero"
 description: Sets significant result bits where the governed element-wise AND is nonzero and clears all other bits.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

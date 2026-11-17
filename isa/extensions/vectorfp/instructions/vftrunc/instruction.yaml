@@ -1,5 +1,7 @@
 name: VFTRUNC
+title: "Vector Floating-Point Truncate to Integral"
 description: Rounds each active floating-point element toward zero to an integral value in the same format.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

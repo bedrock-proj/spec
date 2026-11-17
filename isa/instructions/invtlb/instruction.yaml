@@ -1,5 +1,7 @@
 name: INVTLB
+title: "Invalidate TLB"
 description: Invalidate all TLB entries.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

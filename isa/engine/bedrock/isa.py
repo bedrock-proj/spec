@@ -19,7 +19,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
-from bedrock.loader.kind import CollectionKind, Kind, apply_additions, check_value_tables
+from bedrock.loader.kind import CollectionKind, Kind, apply_additions, bind_prose, check_prose, check_value_tables
 from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys, register
 from bedrock.loader.registry import Registry
@@ -52,8 +52,9 @@ class IsaSpec(Spec):
 def _unit(context: LoadContext, relative: str, directory: str, path: str | None) -> Unit:
     """The base has path isa; an extension has path isa/extensions/<name>. A unit is its own owner."""
     unit = context.validate(Unit, context.read(relative) or {}, relative, "isa")
-    own = "isa" if path is None else f"{path}/{unit.name}"
+    own = "isa" if path is None else f"{path}/{unit.identity}"
     register(context, unit, own, own)
+    bind_prose(context, unit, directory, relative)
     unit._root = directory
     return unit
 
@@ -117,7 +118,7 @@ def load_isa(spec_root: Path) -> IsaSpec:
     if context.exists(EXTENSIONS.listing_file("isa")):
         for directory, relative in EXTENSIONS.members(context, "isa"):
             unit = _unit(context, relative, directory, extensions.path)
-            extensions.add(unit, unit.name)
+            extensions.add(unit, unit.identity)
     units = (base, *extensions)
 
     if base.depends or base.availability is not None:
@@ -151,6 +152,7 @@ def load_isa(spec_root: Path) -> IsaSpec:
 
     resolve_all(context)
     check_value_tables(context)
+    check_prose(context)
     check_collection(context, extensions, ExtensionCollection, None, extensions.path)
     for unit in units:
         for kind, content in unit.contents():

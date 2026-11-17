@@ -1,2 +1,0 @@
-name: "state register"
-definition: "Named architectural state such as FLAGS or STATUS. RDFLAGS, WRFLAGS, RDSTATUS, and WRSTATUS access these registers."

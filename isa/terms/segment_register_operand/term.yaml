@@ -1,2 +1,0 @@
-name: "segment register operand"
-definition: "A 64-bit segment register exposed through the SREG operand class. The SREG selector table maps its eight encodings to DS, SS, and GS0 through GS5. RDSEG CS and PUSH CS read the current CS image through their fixed CS encodings."

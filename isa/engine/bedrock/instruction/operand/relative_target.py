@@ -13,3 +13,9 @@ class RelativeTargetOperand(ValueConstraintMixin, Operand):
     places: ClassVar = frozenset({Place.FIELD, Place.PAYLOAD})
 
     kind: Literal["relative_target"]
+
+    def notation(self, bits: int | None) -> str:
+        return f"imm{bits}s"
+
+    def summary(self) -> str:
+        return "Signed displacement from the instruction address"

@@ -1,5 +1,7 @@
 name: PPACKHI
+title: "Predicate Pack to Upper Half"
 description: Packs source predicate positions into the upper half of narrower destination positions.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

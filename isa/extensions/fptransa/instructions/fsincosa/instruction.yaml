@@ -1,4 +1,5 @@
 name: FSINCOSA
+title: "Approximate Floating-Point Sine And Cosine"
 description: Atomically writes paired sine and cosine approximations over the reduced pi/4 interval.
 privilege: unprivileged
 repeat: {rep: true}

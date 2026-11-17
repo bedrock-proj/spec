@@ -1,5 +1,7 @@
 name: EXTZL
+title: "Zero Extend To Long"
 description: Zero-extends the selected source width to a longword EA destination.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

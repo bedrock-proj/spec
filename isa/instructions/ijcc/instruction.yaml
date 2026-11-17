@@ -1,5 +1,7 @@
 name: IJcc
+title: "Increment And Jump Conditional"
 description: Increments the index and branches only when it differs from the bound and the condition is true.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -1,2 +1,0 @@
-name: "padding"
-definition: "Trailing encoded-record content that carries no information. Payload accounting excludes padding."

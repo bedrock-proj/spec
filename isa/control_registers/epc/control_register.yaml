@@ -1,3 +1,4 @@
 name: EPC
 description: "Common architectural event-entry program counter."
+prose: [semantics]
 selector: 0x0110

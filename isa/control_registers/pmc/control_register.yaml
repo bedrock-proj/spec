@@ -1,5 +1,6 @@
 name: PMC
 description: "Performance-monitor enable."
+prose: [semantics]
 selector: 0x1100
 layout: "_______________________________________________________________E"
 fields:

@@ -1,5 +1,7 @@
 name: VFABS
+title: "Vector Floating-Point Absolute Value"
 description: Clears the sign of active floating-point elements.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

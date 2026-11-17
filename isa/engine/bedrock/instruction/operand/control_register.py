@@ -20,3 +20,9 @@ class ControlRegisterOperand(Operand):
     def check_bits(self, bits: int, where: str) -> None:
         if bits != ControlRegister.selector_bits:
             raise LoadError(f"{where}: {self.name} is {bits} bits; a selector is {ControlRegister.selector_bits}")
+
+    def notation(self, bits: int | None) -> str:
+        return f"imm{bits}"
+
+    def summary(self) -> str:
+        return "Control-register selector"

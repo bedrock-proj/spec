@@ -1,4 +1,5 @@
 name: NOT
+title: "Bitwise Not"
 description: Writes the selected-width bitwise complement of the destination.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

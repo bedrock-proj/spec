@@ -1,5 +1,7 @@
 name: TESTJcc
+title: "Test And Jump Conditional"
 description: Tests two Rn registers and branches on the selected condition without writing FLAGS.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

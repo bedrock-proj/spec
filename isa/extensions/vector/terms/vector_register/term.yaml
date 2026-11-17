@@ -1,2 +1,0 @@
-name: "vector register"
-definition: "One of the 32 VLEN-bit registers V0 through V31."

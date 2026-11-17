@@ -1,0 +1,10 @@
+The pair index $k$ selects R$2k$ as the first register and R$(2k+1)$ as the second register. The eight pairs
+are (R0, R1), (R2, R3), (R4, R5), (R6, R7), (R8, R9), (R10, R11), (R12, R13) and (R14, R15). All eight pair indices
+are valid.
+
+PUSHP captures both register values and the old SS:SP. It validates the complete two-slot stack range before it
+changes either slot or SP. For a pair (\emph{first}, \emph{second}), PUSHP stores the second register at old SP minus
+16 and the first register at old SP minus 8. Both stores and the SP update to old SP minus 16 commit together. A fault
+before the commit changes neither slot nor SP.
+
+In a prologue, a sequence of PUSHP instructions in canonical order can save several pairs.

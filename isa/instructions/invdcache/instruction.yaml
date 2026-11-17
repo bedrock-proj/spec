@@ -1,5 +1,7 @@
 name: INVDCACHE
+title: "Invalidate Data Cache"
 description: Invalidate one data-cache maintenance block.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

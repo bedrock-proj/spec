@@ -1,2 +1,0 @@
-name: "bounds-only segment"
-definition: "An enabled segment with bounds-only mode set. It treats the effective address as already linear and checks only that it lies inside the segment window."

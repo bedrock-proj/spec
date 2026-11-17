@@ -1,4 +1,5 @@
 name: FNMADD
+title: "Floating-Point Fused Negative Multiply Add"
 description: Computes the negated source product minus the old destination as one fused operation and rounds once.
 privilege: unprivileged
 repeat: {rep: true}

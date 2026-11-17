@@ -1,5 +1,7 @@
 name: VEXTSL
+title: "Vector Signed Extension to Long"
 description: Sign-extends B or W source elements to L destination elements.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

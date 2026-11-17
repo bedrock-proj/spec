@@ -1,5 +1,7 @@
 name: SBB
+title: "Subtract With Borrow"
 description: Subtracts source and C borrow from destination, writes the modular difference, and updates ZNCV.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: computed, N: computed, C: computed, V: computed}

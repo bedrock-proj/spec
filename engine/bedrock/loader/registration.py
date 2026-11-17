@@ -24,7 +24,7 @@ def register(context: LoadContext, entity: Entity, path: str, origin: str) -> No
             value.path = entity.path
             for member in value:
                 if isinstance(member, Entity):
-                    register(context, member, value.member_path(member.name), origin)
+                    register(context, member, value.member_path(member.identity), origin)
 
 
 def check_keys(context: LoadContext, model: BaseModel, where: str, parent: Any) -> None:

@@ -36,6 +36,12 @@ class Operand(BaseModel):
     def syntax_place(self) -> SyntaxPlace:
         return SyntaxPlace.LIST
 
+    def notation(self, bits: int | None) -> str:
+        """How assembler syntax writes the operand; bits is its field or payload width, None when implicit. A payload
+        operand is written in angle brackets by the form; an operand that may bring a payload brackets itself (<ea>).
+        """
+        return self.name
+
     @property
     def parts(self) -> tuple[LocalName[Operand], ...]:
         """Operands of the form written only inside this one."""
@@ -50,6 +56,10 @@ class Operand(BaseModel):
 
     def check_bits(self, bits: int, where: str) -> None:
         """A payload operand's width in one variant of its form. Needs resolved references."""
+
+    def summary(self) -> str:
+        """What the operand is, as an instruction entry's operand table says it."""
+        return self.kind.replace("_", " ").capitalize()
 
 
 def parse_operand(place: Place, value: Any, context: Any) -> Operand:

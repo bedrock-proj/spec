@@ -1,3 +1,4 @@
 name: SSP
 description: "User-origin system-call initial stack top."
+prose: [semantics]
 selector: 0x0201

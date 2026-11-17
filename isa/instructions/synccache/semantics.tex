@@ -1,0 +1,4 @@
+SYNCCACHE computes and translates its address-role EA. The EA selects one maintenance block, and CPUID reports the size
+of that block. SYNCCACHE writes the dirty data of the block into normal-memory coherence throughout the coherence
+domain. It invalidates the matching instruction state, decoded state and prefetch state of the executing
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR}. Then it serializes later instruction fetch.

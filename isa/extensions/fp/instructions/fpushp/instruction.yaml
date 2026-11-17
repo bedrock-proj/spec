@@ -1,5 +1,7 @@
 name: FPUSHP
+title: "Floating-Point Push Register Pair"
 description: Pushes one canonical floating-point register pair selected by an inline pair index.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

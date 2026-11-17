@@ -1,5 +1,7 @@
 name: VCLR
-description: Writes zero to every byte of the complete destination vector image.
+title: "Vector Clear"
+description: Writes zero to every byte of the complete destination vector value.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

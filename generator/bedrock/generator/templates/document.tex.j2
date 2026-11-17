@@ -1,0 +1,13 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockArchitectureName}{Bedrock}
+\newcommand{\BedrockDocumentTitle}{<< document.title >>}
+\newcommand{\BedrockRunningTitle}{<< document.running_title >>}
+\newcommand{\BedrockFooterTitle}{BEDROCK ARCHITECTURE}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{<< document.title >>}{}{}
+\BedrockFrontMatter
+<% for chapter in chapters %>
+<< chapter >>
+<% endfor %>
+\end{document}

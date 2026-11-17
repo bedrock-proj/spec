@@ -1,0 +1,4 @@
+FPCALL requires a configured CFI key. It reserves the 16-byte footprint of a protected near call, but it does not
+access that memory range. It installs the continuation PC and a nonzero PA in \BedrockRef{isa/registers/LINK/LPC} and
+\BedrockRef{isa/registers/LINK/LPA}. The PA uses the same near-return domain as
+\BedrockRef{isa/extensions/CFI/instructions/PCALL}, and the same binding to SS:SP after the allocation.

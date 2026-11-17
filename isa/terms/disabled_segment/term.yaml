@@ -1,2 +1,0 @@
-name: "disabled segment"
-definition: "A segment with a zero size mantissa. It performs no segment-window check or base addition and passes the effective address through as the linear address."

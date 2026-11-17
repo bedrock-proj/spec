@@ -20,3 +20,7 @@ class SizeOperand(TableValuesMixin[SizeSet], Operand):
     @property
     def syntax_place(self) -> SyntaxPlace:
         return SyntaxPlace.SUFFIX
+
+    def summary(self, where: str = "") -> str:
+        names = self.allowed_names(where)
+        return "Operation size: " + (", ".join(names[:-1]) + " or " + names[-1] if len(names) > 1 else names[0])

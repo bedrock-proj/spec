@@ -1,5 +1,7 @@
 name: CLMUL
+title: "Carryless Multiply"
 description: Writes the low selected-width half of the carryless source-by-destination product.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

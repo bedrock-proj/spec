@@ -1,4 +1,5 @@
 name: POPCNT
+title: "Population Count"
 description: Counts set bits in the selected-width source and writes the count.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

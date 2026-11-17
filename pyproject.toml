@@ -2,14 +2,14 @@
 name = "bedrock-spec-engine"
 version = "0.0.0"
 requires-python = ">=3.13"
-dependencies = ["pydantic>=2.12", "ruamel.yaml>=0.18"]
+dependencies = ["pydantic>=2.12", "ruamel.yaml>=0.18", "jinja2>=3.1"]
 
 [tool.setuptools.packages.find]
-where = ["engine", "isa/engine"]
+where = ["engine", "isa/engine", "generator"]
 
 [tool.pytest.ini_options]
 testpaths = ["engine/tests"]
-pythonpath = ["engine", "isa/engine"]
+pythonpath = ["engine", "isa/engine", "generator"]
 
 [tool.ruff]
 line-length = 120
@@ -37,6 +37,7 @@ forbidden_modules = [
     "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
     "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
+    "bedrock.document", "bedrock.generator",
 ]
 
 [[tool.importlinter.contracts]]
@@ -48,3 +49,24 @@ source_modules = [
     "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
 ]
 forbidden_modules = ["bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
+
+[[tool.importlinter.contracts]]
+name = "The ISA engine does not know the document generator"
+type = "forbidden"
+source_modules = [
+    "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
+    "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
+]
+forbidden_modules = ["bedrock.document", "bedrock.generator"]
+
+[[tool.importlinter.contracts]]
+name = "The common generator does not know the ISA"
+type = "forbidden"
+source_modules = ["bedrock.generator"]
+forbidden_modules = [
+    "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
+    "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
+    "bedrock.document", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
+]

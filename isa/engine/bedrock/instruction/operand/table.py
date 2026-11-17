@@ -19,3 +19,6 @@ class TableOperand(TableValuesMixin[OperandTable[Any]], Operand):
     @property
     def syntax_place(self) -> SyntaxPlace:
         return self.table.get().syntax_place
+
+    def summary(self) -> str:
+        return self.table.get().name.replace("_", " ").capitalize()

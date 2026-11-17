@@ -1,5 +1,7 @@
 name: BCHG
+title: "Bit Change"
 description: Toggles the indexed destination bit, sets Z when it was clear, and clears NCV.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
 flags: {Z: computed, N: zero, C: zero, V: zero}

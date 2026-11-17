@@ -1,5 +1,6 @@
 name: ICAP
 description: "Implemented interrupt-identity capability."
+prose: [semantics]
 selector: 0x0300
 layout: "________________________________________MMMMMMMMMMMMMMMMMMMMMMMM"
 fields:

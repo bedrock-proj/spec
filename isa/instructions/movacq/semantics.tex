@@ -1,0 +1,4 @@
+The load has acquire ordering. Later memory operations by the same \BedrockRef{isa/terms/LOGICAL_PROCESSOR} are ordered after it. MOVACQ does not
+impose release ordering or global sequentially consistent ordering.
+
+When the size is less than Q, MOVACQ zero-extends the loaded value to 64 bits in the destination register.

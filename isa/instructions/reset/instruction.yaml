@@ -1,5 +1,7 @@
 name: RESET
+title: "Reset"
 description: Perform warm reset; preserve BOOTPC and BOOTCFG.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: zero, N: zero, C: zero, V: zero}
 forms:

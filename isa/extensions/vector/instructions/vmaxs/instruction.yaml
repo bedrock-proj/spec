@@ -1,5 +1,7 @@
 name: VMAXS
+title: "Vector Signed Maximum"
 description: Selects the greater signed value from each active destination/source element pair.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

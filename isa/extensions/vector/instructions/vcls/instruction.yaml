@@ -1,5 +1,7 @@
 name: VCLS
+title: "Vector Count Leading Ones"
 description: Counts consecutive one bits from the high end of each active element.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

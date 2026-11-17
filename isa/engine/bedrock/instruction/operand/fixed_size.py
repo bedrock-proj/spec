@@ -21,3 +21,6 @@ class FixedSizeOperand(Operand):
     @property
     def syntax_place(self) -> SyntaxPlace:
         return SyntaxPlace.SUFFIX
+
+    def summary(self) -> str:
+        return f"Operation size: {self.size.get().name}"

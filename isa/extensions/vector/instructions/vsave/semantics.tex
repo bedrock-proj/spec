@@ -1,0 +1,4 @@
+VSAVE writes one vector user-state record. The record is 64-byte aligned, and its size depends on MAX\_VLEN. For a clean
+initial vector state, VSAVE may use an all-clear presence bitmap. Otherwise, VSAVE may conservatively mark and write
+every vector, predicate and \BedrockRef{isa/registers/STATE/VSTATUS} value. VSAVE does not change the clean or modified
+state.

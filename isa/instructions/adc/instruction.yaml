@@ -1,5 +1,7 @@
 name: ADC
+title: "Add With Carry"
 description: Adds source and carry-in to the destination, writes the modular sum, and updates ZNCV.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: computed, N: computed, C: computed, V: computed}

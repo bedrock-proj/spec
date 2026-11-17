@@ -1,5 +1,7 @@
 name: RELAX
+title: "Relax"
 description: Permits a finite implementation-selected delay, including zero.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

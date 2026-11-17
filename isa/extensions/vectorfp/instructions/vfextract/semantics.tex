@@ -1,0 +1,7 @@
+VFEXTRACT treats the scalar index as unsigned and selects the lane at that index of the source vector register. It
+copies the H, S or D value of that lane to the destination F register and leaves \BedrockRef{isa/registers/STATE/FFLAGS}
+unchanged.
+
+If the index is equal to or greater than the element count at the selected width, VFEXTRACT raises
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LANE_INDEX_OUT_OF_RANGE}. The faulting instruction commits no scalar
+result.

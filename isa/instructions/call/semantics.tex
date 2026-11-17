@@ -1,0 +1,13 @@
+CALL pushes the PC of the following instruction as one 64-bit stack value. Then it transfers control to the target.
+A memory EA operand supplies the address of a 64-bit target in memory. A register operand supplies the target value.
+
+CALL executes in this order:
+\begin{enumerate}
+\item CALL requires \BedrockRef{isa/registers/LINK/LPA#A} to be zero. If it is one, CALL raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to the target or the stack.
+\item CALL evaluates the target operand in the old architectural context. It validates the target under the current CS.
+\item CALL probes the 8-byte store of the return address through the old SS:SP.
+\item CALL writes the return address, decrements SP and loads the new PC. These three changes commit together as one
+control transfer.
+\end{enumerate}
+A fault before the last step changes neither the stack nor PC.

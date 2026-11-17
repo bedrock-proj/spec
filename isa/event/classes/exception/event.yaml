@@ -27,7 +27,7 @@
 - unsupported_mmio_operation
 - invalid_control_selector
 - reserved_control_bits
-- invalid_control_image
+- invalid_control_value
 - invalid_control_transition
 - bus_no_responder
 - bus_access_denied

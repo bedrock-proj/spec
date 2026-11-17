@@ -1,4 +1,5 @@
 name: FNEG
+title: "Floating-Point Negate"
 description: Complements the selected floating-point source sign bit.
 privilege: unprivileged
 repeat: {rep: true}

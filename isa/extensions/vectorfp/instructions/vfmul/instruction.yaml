@@ -1,5 +1,7 @@
 name: VFMUL
+title: "Vector Floating-Point Multiply"
 description: Multiplies corresponding active floating-point elements.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

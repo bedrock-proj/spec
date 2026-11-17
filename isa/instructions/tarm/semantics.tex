@@ -1,0 +1,12 @@
+TARM atomically installs the absolute deadline from the first register and the interrupt identity from the second
+register. The identity must be in the implemented range 1 through \BedrockRef{isa/control_registers/ICAP#MAX_ID}. If it
+is not, TARM raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the timer
+state.
+
+The signed modular distance from the current timebase to the deadline decides whether the deadline is in the future:
+\begin{description}
+\item[Positive distance] TARM arms the timer. The new arm replaces any earlier arm.
+\item[Zero or negative distance] TARM immediately posts the identity to the interrupt file of the executing
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR}. The timer stays disarmed.
+\end{description}
+TARM does not clear pending state that an earlier expiry posted. TARM does not order memory operations.

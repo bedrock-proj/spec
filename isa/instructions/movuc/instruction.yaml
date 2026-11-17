@@ -1,5 +1,7 @@
 name: MOVUC
+title: "Move User To Current"
 description: Copies from user-domain memory to a current-domain destination.
+prose: [semantics]
 privilege: supervisor
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

@@ -1,5 +1,7 @@
 name: VOR
+title: "Vector Bitwise OR"
 description: Applies bitwise OR to corresponding active vector elements.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

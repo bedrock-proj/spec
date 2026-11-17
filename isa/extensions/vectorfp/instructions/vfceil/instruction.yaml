@@ -1,5 +1,7 @@
 name: VFCEIL
+title: "Vector Floating-Point Ceiling"
 description: Rounds each active floating-point element upward to an integral value in the same format.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

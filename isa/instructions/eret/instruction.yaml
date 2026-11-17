@@ -1,5 +1,7 @@
 name: ERET
+title: "Event Return"
 description: Return through a staged user context or from an architectural event.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:

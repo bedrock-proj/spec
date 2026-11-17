@@ -1,0 +1,10 @@
+The governing predicate selects the destination elements that VMINU updates. For each selected element, VMINU interprets
+the old destination and the corresponding source as unsigned B, W, L or Q values. The bit pattern of the lesser value
+replaces the destination element. An unselected destination element keeps its previous bit pattern.
+
+\begin{description}
+\item[Register form] VMINU reads both operands from corresponding vector lanes.
+\item[Memory-source form] VMINU reads the source elements from memory and updates the destination register lanes.
+\item[Memory-destination form] VMINU reads each selected destination element, compares it with the corresponding
+source-register lane and writes the selected bit pattern back to that memory element.
+\end{description}

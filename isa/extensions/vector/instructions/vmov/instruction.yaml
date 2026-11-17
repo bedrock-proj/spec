@@ -1,5 +1,7 @@
 name: VMOV
+title: "Vector Move"
 description: Copies or merges vector elements between registers and contiguous memory.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

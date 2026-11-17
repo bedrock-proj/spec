@@ -1,2 +1,0 @@
-name: "pre-segment virtual address"
-definition: "A virtual-address value before segment pre-translation. Segment pre-translation either converts it to a linear address or reports the architecturally defined fault."

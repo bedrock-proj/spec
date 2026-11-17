@@ -1,5 +1,7 @@
 name: TARM
+title: "Arm Deadline Timer"
 description: Atomically install an absolute deadline and interrupt identity.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

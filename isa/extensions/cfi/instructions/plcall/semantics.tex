@@ -1,0 +1,3 @@
+PLCALL requires a configured CFI key. It writes a 24-byte long-return record. The record holds the \BedrockRef{isa/terms/continuation} PC at
+offset 0, the \BedrockRef{isa/terms/continuation} CS at offset 8 and a nonzero PA at offset 16. The PA binds both \BedrockRef{isa/terms/continuation} values to SS:SP after the
+allocation. The domain of this PA is separate from the domain of protected near returns.

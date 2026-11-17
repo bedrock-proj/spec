@@ -1,4 +1,5 @@
 name: SETcc
+title: "Set Conditional"
 description: Writes one or zero to the destination according to the encoded condition.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

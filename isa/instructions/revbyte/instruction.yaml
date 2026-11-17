@@ -1,4 +1,5 @@
 name: REVBYTE
+title: "Reverse Bytes"
 description: Reverses byte order within the selected operand width and writes the result.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

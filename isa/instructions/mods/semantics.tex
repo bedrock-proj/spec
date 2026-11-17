@@ -1,0 +1,13 @@
+MODS treats both operands as signed two's-complement integers at the selected width. The destination supplies the
+dividend $d$, and the source supplies the divisor $s$. MODS computes the quotient $q$ and the remainder $r$ of
+division that truncates toward zero:
+\[
+  q = \operatorname{trunc}(d/s),
+  \qquad r = d - qs .
+\]
+A nonzero remainder therefore has the sign of the dividend. MODS writes $r$ to the destination. When the width is less
+than Q, MODS sign-extends the remainder to 64 bits.
+
+A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. The most negative value divided by
+$-1$ raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. In both cases the destination does not
+change.

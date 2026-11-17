@@ -1,5 +1,7 @@
 name: VMULHS
+title: "Vector Signed Multiply High"
 description: Writes the high half of each active signed destination/source product.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

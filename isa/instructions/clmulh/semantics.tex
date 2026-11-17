@@ -1,0 +1,7 @@
+CLMULH treats each operand as a polynomial over \(\operatorname{GF}(2)\). Bit \(i\) of the operand is the coefficient of
+\(x^i\). For an operand width of \(n\) bits, the double-width product is
+\[
+  P = \bigoplus_{i=0}^{n-1} s_i (d \ll i) .
+\]
+Addition in this expression is exclusive-or, so no carry propagates between bit positions. CLMULH writes the high \(n\)
+bits of \(P\) to the destination.

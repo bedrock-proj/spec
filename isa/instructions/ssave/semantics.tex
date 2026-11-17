@@ -1,0 +1,4 @@
+SSAVE writes one 8-byte base supervisor-state record, \BedrockRef{isa/state_records/SUPERVISOR}, at the address that Rn
+holds. The address must be 8-byte aligned. Bits 15 through 0 of the record hold \BedrockRef{isa/registers/STATE/STATUS},
+bit 16 holds \BedrockRef{isa/registers/HIDDEN/DFA}, and bits 63 through 17 are zero. SSAVE only takes a snapshot and
+does not change the architectural state.

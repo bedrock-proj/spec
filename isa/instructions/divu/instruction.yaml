@@ -1,5 +1,7 @@
 name: DIVU
+title: "Unsigned Divide"
 description: Divides the unsigned destination by source and writes the quotient.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

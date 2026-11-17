@@ -1,0 +1,7 @@
+VFCMPcc compares each pair of corresponding active elements under the encoded condition. The register form reads both
+elements from vector registers. The memory form reads the right-hand element from the corresponding active
+\BedrockRef{isa/extensions/VECTOR/VEA} location. The H, S and D forms apply the selected condition under the common
+floating-point comparison rules.
+
+VFCMPcc writes a complete predicate value to the destination. It sets a significant result bit when the governing bit is
+set and the selected relation is true. It clears every other predicate bit.

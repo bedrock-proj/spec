@@ -1,4 +1,5 @@
 name: FDIV
+title: "Floating-Point Divide"
 description: Divides the destination value by the source under the floating-point environment.
 privilege: unprivileged
 repeat: {rep: true}

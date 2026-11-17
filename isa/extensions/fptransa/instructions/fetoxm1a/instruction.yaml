@@ -1,4 +1,5 @@
 name: FETOXM1A
+title: "Approximate Floating-Point e To x Minus One"
 description: Approximates e raised to the source minus one without an intermediate rounded exponential.
 privilege: unprivileged
 repeat: {rep: true}

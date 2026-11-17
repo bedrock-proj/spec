@@ -1,2 +1,3 @@
+identifier: INSTRUCTION_ADDRESS
 name: "instruction address"
 definition: "The numeric address of an instruction."

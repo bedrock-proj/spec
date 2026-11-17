@@ -1,5 +1,7 @@
 name: FMOD
+title: "Floating-Point Modulo"
 description: Computes the destination modulo the source using a quotient truncated toward zero.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

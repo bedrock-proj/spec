@@ -1,5 +1,7 @@
 name: CFISSAVE
+title: "Save Control-Flow Integrity Supervisor State"
 description: Saves the complete CFI supervisor-state record.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

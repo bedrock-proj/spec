@@ -1,0 +1,11 @@
+The governing predicate selects the destination elements that VMULHS updates. VMULHS interprets the old destination and
+the corresponding source as two's-complement signed values at the selected B, W, L or Q width. It forms their product at
+twice that width. The upper half of the product, one element width wide, replaces the destination element. An unselected
+destination element keeps its previous bit pattern.
+
+\begin{description}
+\item[Register form] VMULHS reads both operands from corresponding vector lanes.
+\item[Memory-source form] VMULHS reads the source elements from memory and updates the destination register lanes.
+\item[Memory-destination form] VMULHS treats each selected memory element as the old destination, multiplies it by the
+corresponding source-register lane and writes the upper half back to that memory element.
+\end{description}

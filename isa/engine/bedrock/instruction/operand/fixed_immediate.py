@@ -13,3 +13,9 @@ class FixedImmediateOperand(Operand):
 
     kind: Literal["value"]
     value: int
+
+    def notation(self, bits: int | None) -> str:
+        return str(self.value)
+
+    def summary(self) -> str:
+        return f"The value {self.value}"

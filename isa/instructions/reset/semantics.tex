@@ -1,0 +1,8 @@
+RESET serializes earlier memory effects. Then it applies the complete architectural warm-reset state to the executing
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR} and resumes execution at \BedrockRef{isa/control_registers/BOOTPC}. RESET
+affects only the executing logical processor.
+
+Before the reset-state transition commits, all earlier memory effects and pending write-combining stores of that logical
+processor complete. No effect of a younger instruction becomes visible. The event reset and context state rules define
+all register, hidden-state and cache effects of the transition. Instruction-fetch synchronization completes before the
+processor fetches the first instruction at BOOTPC.

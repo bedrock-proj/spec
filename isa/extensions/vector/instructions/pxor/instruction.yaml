@@ -1,5 +1,7 @@
 name: PXOR
-description: XOR corresponding bits of Ps and the old Pd into the complete Pd image.
+title: "Predicate Bitwise XOR"
+description: XOR corresponding bits of Ps and the old Pd into the complete Pd value.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

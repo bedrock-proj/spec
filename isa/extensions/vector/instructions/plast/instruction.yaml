@@ -1,5 +1,7 @@
 name: PLAST
+title: "Last Set Predicate Lane"
 description: Return the last selected element index at a significant position.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -1,5 +1,7 @@
 name: PSEL
+title: "Predicate Select"
 description: Replace bits of Pd selected by Pc with bits from Ps.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

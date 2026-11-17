@@ -10,6 +10,7 @@ from bedrock.cpuid.field import CpuidField, CpuidFieldKind
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form
+from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.key.name import Name
 from bedrock.loader.context import LoadContext
@@ -41,6 +42,9 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
                 where = f"{instruction.path} form {index}"
                 form.check(where)
                 instruction.check_mnemonic(form, where)
+                for operand in form.operands():
+                    if isinstance(operand, GroupOperand):
+                        operand.notation(None)
                 _check_own_tables(instruction, form, attached, where)
                 _check_predicates(form.required_cpuid, availability, where)
                 form.require(_requirements(context, instruction, form))

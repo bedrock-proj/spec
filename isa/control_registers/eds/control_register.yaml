@@ -1,4 +1,4 @@
 name: EDS
-description: "Architectural event-entry data-segment image."
+description: "Architectural event-entry data-segment value."
 selector: 0x0112
 format: isa/registers/formats/SEGMENT

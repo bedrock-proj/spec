@@ -1,5 +1,7 @@
 name: VCMPcc
-description: Compares active integer lanes and writes a complete predicate image.
+title: "Vector Conditional Compare"
+description: Compares active integer lanes and writes a complete predicate value.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

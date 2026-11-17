@@ -1,4 +1,5 @@
 name: FMOVcc
+title: "Floating-Point Conditional Move"
 description: Copies a floating-point source only when the encoded integer condition is true.
 privilege: unprivileged
 repeat: {rep: true}

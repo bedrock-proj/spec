@@ -1,0 +1,10 @@
+DIVS interprets both operands as signed integers at the selected width. Let \(n\) be the selected operand width,
+\(d\) the two's-complement dividend and \(s\) the two's-complement divisor. DIVS computes
+\[
+  q = \operatorname{trunc}(d/s),
+  \qquad r = d - qs .
+\]
+A nonzero remainder therefore has the sign of the dividend. The destination supplies the dividend and receives \(q\).
+When the size is smaller than Q, DIVS sign-extends the quotient to 64 bits.
+
+A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. The most negative value divided by \(-1\) raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. In both cases no destination changes.

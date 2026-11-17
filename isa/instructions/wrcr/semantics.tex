@@ -1,0 +1,11 @@
+WRCR resolves its selector in the architectural control-register space. An unassigned selector, a read-only register or
+a read-only indirect view raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
+
+For a writable target, WRCR forms the candidate value as the definition of the selected register specifies. It validates
+every value condition and transition condition that the target owns before it changes the
+\BedrockRef{isa/terms/ARCHITECTURAL_STATE}. A rejected write leaves the register unchanged. It also leaves every
+associated selector, bank, cache and transition state unchanged. A successful write commits the candidate value and all
+side effects that the target defines as one atomic operation.
+
+The selected register or its owning subsystem defines the writable fields and ignored fields, the value constraints, the
+transition constraints and the commit effects.

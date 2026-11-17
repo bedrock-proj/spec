@@ -1,4 +1,5 @@
 name: FLOGNP1A
+title: "Approximate Floating-Point Natural Log Plus One"
 description: Approximates natural log of one plus the source, with minus one as the divide-by-zero boundary.
 privilege: unprivileged
 repeat: {rep: true}

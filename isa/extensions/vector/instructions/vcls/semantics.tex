@@ -1,0 +1,8 @@
+The register form replaces each active destination lane with the number of consecutive one bits at the high end of its
+old selected-width value. The memory-source form counts the leading one bits of each active memory element. It writes
+the count to the corresponding destination lane. In both forms, an inactive destination lane keeps its previous value.
+
+The memory-destination form counts the leading one bits of each active lane of the source register. It writes the count
+to the corresponding memory element. An inactive memory element stays unchanged.
+
+If every bit of an element is one, the count equals the element width in bits.

@@ -1,5 +1,7 @@
 name: VFCVTD
+title: "Vector Floating-Point Convert to Double Precision"
 description: Converts active half-precision, single-precision, or signed integer elements to double precision.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

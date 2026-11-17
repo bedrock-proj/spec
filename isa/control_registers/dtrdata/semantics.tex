@@ -1,0 +1,21 @@
+Warm and cold reset disable every trigger slot.
+
+A slot is staged while \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID} is zero. Software writes
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG}, \BedrockRef{isa/debug/TRIGGER_SLOT#LOW} and
+\BedrockRef{isa/debug/TRIGGER_SLOT#HIGH} in any order. Its final write sets VALID to one. This activation validates
+all of these conditions in one step:
+\begin{itemize}
+\item LOW is less than HIGH.
+\item At least one of \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_EXECUTE},
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_READ} and \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_WRITE} is
+one.
+\item At least one of \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_USER} and
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_SUPERVISOR} is one.
+\item Every reserved bit is zero.
+\end{itemize}
+
+While a slot is active, no write to LOW or HIGH and no other change to CONFIG is permitted. To replace an active slot,
+software first writes the current CONFIG value with only VALID cleared.
+
+A successful WRCR to DTRDATA replaces the selected staged word or activates the complete staged slot, in one step. A
+rejected write changes neither the slot nor \BedrockRef{isa/control_registers/DTRSEL}.

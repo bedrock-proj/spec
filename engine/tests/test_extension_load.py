@@ -86,7 +86,10 @@ def extension(
         tree.write(f"{directory}/size.yaml", size)
     if instruction:
         tree.write(f"{directory}/instructions/instruction.yaml", "- only\n")
-        tree.write(f"{directory}/instructions/only/instruction.yaml", "name: ONLY\n" + textwrap.dedent(instruction))
+        tree.write(
+            f"{directory}/instructions/only/instruction.yaml",
+            "name: ONLY\ntitle: test\n" + textwrap.dedent(instruction),
+        )
     tree.append("isa/extensions/extension.yaml", name)
 
 

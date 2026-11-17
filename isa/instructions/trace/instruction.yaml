@@ -1,5 +1,7 @@
 name: TRACE
+title: "Trace Stream Marker"
 description: Records a marker and instruction boundary in the implementation trace stream.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

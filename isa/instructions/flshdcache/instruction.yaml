@@ -1,5 +1,7 @@
 name: FLSHDCACHE
+title: "Flush Data Cache"
 description: Write back and invalidate one cache-maintenance block.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

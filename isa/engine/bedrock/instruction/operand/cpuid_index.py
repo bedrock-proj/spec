@@ -27,6 +27,12 @@ class CpuidIndexOperand(Operand):
             if max(_values(index.index)) >= 1 << bits:
                 raise LoadError(f"{where}: {self.name} is {bits} bits; {index.path} does not fit")
 
+    def notation(self, bits: int | None) -> str:
+        return f"imm{bits}"
+
+    def summary(self) -> str:
+        return f"Index of the CPUID leaf {self.leaf.get().name}"
+
 
 def _values(index: int | ValueRange) -> range:
     return range(index, index + 1) if isinstance(index, int) else range(index.start, index.end + 1)

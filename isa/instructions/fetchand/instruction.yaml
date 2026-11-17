@@ -1,4 +1,5 @@
 name: FETCHAND
+title: "Atomic Fetch And"
 description: Atomically ANDs source with memory and returns the old memory value in the source register.
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

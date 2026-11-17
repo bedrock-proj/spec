@@ -1,4 +1,5 @@
 name: FINT
+title: "Floating-Point Integral Value"
 description: Rounds a floating-point source to an integral value using FSTATUS.RM.
 privilege: unprivileged
 repeat: {rep: true}

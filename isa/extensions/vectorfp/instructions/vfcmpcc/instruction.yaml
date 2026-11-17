@@ -1,5 +1,7 @@
 name: VFCMPcc
-description: Compares active floating-point lanes and writes a complete predicate image.
+title: "Vector Floating-Point Conditional Compare"
+description: Compares active floating-point lanes and writes a complete predicate value.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -1,5 +1,7 @@
 name: VTOP
+title: "Virtual To Physical Query"
 description: Queries the current translation of a linear address without changing translation state.
+prose: [semantics]
 privilege: supervisor
 flags: {Z: computed, N: zero, C: zero, V: zero}
 forms:

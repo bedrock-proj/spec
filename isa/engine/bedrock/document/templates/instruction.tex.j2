@@ -1,0 +1,73 @@
+\begin{BedrockInstruction}{<< instruction.name|tex >>}{<< instruction.title|tex >>}{<< instruction.path|label >>}
+\BedrockOperationField{Operation}{<< instruction.description|tex >>}
+\begin{BedrockSyntax}
+<% for line in syntax %>
+\BedrockCodeLine{<< line|tex >>}
+<% endfor %>
+\end{BedrockSyntax}
+\BedrockInstructionField{Privilege}{<< instruction.privilege.value|capitalize >>}
+\BedrockInstructionField{Repeat}{<% if instruction.repeat is none %>Not repeat eligible<% elif instruction.repeat.repcc_observes is not none %>REP and REPcc eligible<% elif instruction.repeat.rep %>REP eligible<% else %>Not repeat eligible<% endif %>}
+<% if flags_changed %>
+\begin{BedrockFlagEffects}{FLAGS}
+<% for flag, effect in instruction.flags.items() %>
+\BedrockFlagEffect{<< flag|tex >>}{<< effect.value >>}
+<% endfor %>
+\end{BedrockFlagEffects}
+<% else %>
+\BedrockInstructionField{FLAGS}{Unchanged}
+<% endif %>
+\BedrockInstructionFormsHeading
+<% for form in forms %>
+\begin{BedrockInstructionForm}
+<% for line in form.syntax|unique %>
+\noindent\texttt{<< line|tex >>}\par
+<% endfor %>
+<% if form.requirements %>
+\BedrockInstructionField{Required CPUID}{<< form.requirements|join(", ")|tex >>}
+<% endif %>
+<% for rows in form.rows %>
+\begin{BedrockBitDiagram}{Format: << form.syntax[loop.index0]|tex >>}
+<% for start, bytes in rows %>
+\BedrockBitFieldRow{}{\BedrockByteRowLabels{<< start >>}{<< bytes|length >>}}{%
+<% for byte in bytes %>
+<% if not loop.first %>\BedrockBitGap{1}
+<% endif %>
+<% for segment in byte %>
+<% if segment.fixed %>\BedrockBitFixed{<< segment.label >>}{<< segment.width >>}<% else %>\BedrockBitVariable{<< segment.label|tex >>}{<< segment.width >>}<% endif %>
+<% endfor %>
+<% endfor %>
+}
+<% endfor %>
+\end{BedrockBitDiagram}
+<% endfor %>
+<% if form.abbreviations %>
+<% for short, name in form.abbreviations %><< short|tex >> is << name|tex >><% if not loop.last %>, <% endif %><% endfor %>.
+<% endif %>
+<% if form.operands %>
+\begin{BedrockReferenceTable}{}{L{0.50in}L{1.10in}L{3.80in}}{\textbf{Field} & \textbf{Operand} & \textbf{Meaning}}
+<% for letter, name, meaning in form.operands %>
+\texttt{<< letter|tex >>} & \texttt{<< name|tex >>} & << meaning|tex >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endif %>
+<% if form.constraints or form.overlaps or form.sums %>
+\BedrockInstructionRestrictionsHeading
+<% for name, relation, values, reason in form.constraints %>
+\BedrockInstructionConstraint{<< name|tex >>}{<< relation >>}{<< values|tex >>}{<< reason|tex >>}
+<% endfor %>
+<% for first, second in form.overlaps %>
+\BedrockInstructionOverlap{<< first|tex >>}{<< second|tex >>}{<< events.relation|tex >>}
+<% endfor %>
+<% for first, second in form.sums %>
+\BedrockInstructionSum{<< first|tex >>}{<< second|tex >>}{<< events.reserved|tex >>}
+<% endfor %>
+<% endif %>
+\end{BedrockInstructionForm}
+<% endfor %>
+<% if prose %>
+\BedrockInstructionDescriptionHeading{Detailed Semantics}
+<% for text in prose %>
+<< text >>
+<% endfor %>
+<% endif %>
+\end{BedrockInstruction}

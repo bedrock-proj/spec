@@ -1,5 +1,7 @@
 name: RESTORE
+title: "Restore Base User State"
 description: Restores the base user-state record.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:

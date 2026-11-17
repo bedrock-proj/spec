@@ -1,4 +1,5 @@
 name: FATANA
+title: "Approximate Floating-Point Arc Tangent"
 description: Approximates arctangent in radians for finite values and signed infinity.
 privilege: unprivileged
 repeat: {rep: true}

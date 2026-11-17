@@ -1,5 +1,7 @@
 name: LCALL
+title: "Long Call"
 description: Pushes a long return frame and atomically transfers control to a new CS:PC pair.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

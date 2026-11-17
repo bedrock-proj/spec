@@ -13,3 +13,9 @@ class DisplacementOperand(Operand):
 
     kind: Literal["displacement"]
     signed: bool
+
+    def notation(self, bits: int | None) -> str:
+        return f"disp{bits}{'s' if self.signed else ''}"
+
+    def summary(self) -> str:
+        return "Signed displacement" if self.signed else "Unsigned displacement"

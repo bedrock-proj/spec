@@ -1,4 +1,5 @@
 name: FLOG2A
+title: "Approximate Floating-Point Log Base 2"
 description: Approximates base-2 logarithm for positive values, with zero as the divide-by-zero boundary.
 privilege: unprivileged
 repeat: {rep: true}

@@ -1,4 +1,4 @@
 name: UDS
-description: "User-return data-segment image."
+description: "User-return data-segment value."
 selector: 0x010B
 format: isa/registers/formats/SEGMENT

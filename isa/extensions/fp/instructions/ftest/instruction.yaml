@@ -1,5 +1,7 @@
 name: FTEST
+title: "Floating-Point Test"
 description: Compares a floating-point source with positive zero and writes integer condition flags.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: computed, N: computed, C: computed, V: computed}

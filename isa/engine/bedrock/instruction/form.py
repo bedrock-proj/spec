@@ -16,6 +16,7 @@ from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand, bind_name, parse_operand
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.operand.table import TableOperand
+from bedrock.instruction.operand_sum import OperandSum
 from bedrock.instruction.overlap import Overlap
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.key.bit_range import BitRange
@@ -73,6 +74,7 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
     )
     syntax_order: list[LocalName[Operand]]
     overlaps: list[Overlap] = []
+    sums: list[OperandSum] = []
     required_cpuid: list[Ref[CpuidField]] = []
 
     @model_validator(mode="before")
@@ -138,6 +140,8 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
             operand.bind(self.operand)
         for overlap in self.overlaps:
             overlap.bind(self.operand)
+        for limit in self.sums:
+            limit.bind(self.operand)
         for name in self.syntax_order:
             bind_name(name, self.operand, (Operand,), "an operand of this form")
         return self

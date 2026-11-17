@@ -1,4 +1,5 @@
 name: LEA
+title: "Load Effective Address"
 description: Computes the source effective address without reading memory and writes it to the destination.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

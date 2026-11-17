@@ -11,7 +11,7 @@ class ConditionCode(TableValue):
     aliases: list[str] = []
 
     def names(self) -> tuple[str, ...]:
-        return (self.name, *self.aliases)
+        return (self.identity, *self.aliases)
 
 
 class ConditionCodeTable(OperandTable[ConditionCode]):

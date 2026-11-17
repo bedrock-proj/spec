@@ -1,4 +1,5 @@
 name: AND
+title: "Bitwise And"
 description: Computes the bitwise AND of the source and destination operands.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

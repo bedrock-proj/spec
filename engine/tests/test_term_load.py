@@ -16,39 +16,30 @@ def tree(make_tree: Any) -> Tree:
     return make_tree()
 
 
-def test_base_terms_follow_chapter_2(spec: Any) -> None:
-    terms = spec.base.content(TERMS)
-    names = [term.name for term in terms]
-    assert len(names) == 62
-    assert names[:3] == ["effective address (EA)", "pre-segment virtual address", "linear address"]
-    assert names[-1] == "illegal use"
-    assert {"physical frame number (PFN)", "Long Call", "SINGLE_STEP", "must be zero"} <= set(names)
-    ea = spec.registry.get("isa/terms/effective address (EA)")
-    assert ea.definition.startswith("The address value or operand designator produced by an addressing mode")
+def test_base_terms_are_concepts_from_outside_the_document(spec: Any) -> None:
+    names = [term.name for term in spec.base.content(TERMS)]
+    assert len(names) == 16
+    assert {"logical processor", "architectural state", "opcode", "must be zero", "illegal use"} <= set(names)
+    assert not {"effective address (EA)", "long call", "SINGLE_STEP", "Rn register"} & set(names)
+    processor = spec.registry.get("isa/terms/LOGICAL_PROCESSOR")
+    assert processor.definition.startswith("An architecturally independent execution context")
 
 
 def test_extension_terms_belong_to_their_extension(spec: Any) -> None:
-    fp, vector = spec.extensions.label("FP"), spec.extensions.label("VECTOR")
-    assert [term.name for term in fp.content(TERMS)] == [
-        "floating-point exception condition",
-        "floating-point exception flag",
-    ]
-    assert [term.name for term in vector.content(TERMS)] == [
-        "vector register",
-        "predicate register",
-        "logical vector lane",
-    ]
-    assert spec.registry.origin("isa/extensions/VECTOR/terms/vector register") == "isa/extensions/VECTOR"
+    fp = spec.extensions.label("FP")
+    assert [term.name for term in fp.content(TERMS)] == ["floating-point exception condition"]
+    assert spec.registry.origin("isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION") == "isa/extensions/FP"
 
 
 def test_a_unit_without_terms_loads(spec: Any) -> None:
     assert spec.extensions.label("WAIT").content(TERMS) is None
+    assert spec.extensions.label("VECTOR").content(TERMS) is None
 
 
 def test_two_terms_with_one_name_are_rejected(tree: Tree) -> None:
-    tree.write("isa/terms/linear_address_again/term.yaml", 'name: "linear address"\ndefinition: "Again."\n')
-    tree.append("isa/terms/term.yaml", "linear_address_again")
-    with pytest.raises(LoadError, match="linear address"):
+    tree.write("isa/terms/thread_again/term.yaml", 'name: "thread"\ndefinition: "Again."\n')
+    tree.append("isa/terms/term.yaml", "thread_again")
+    with pytest.raises(LoadError, match="thread"):
         tree.load()
 
 
@@ -56,4 +47,11 @@ def test_a_term_needs_a_definition(tree: Tree) -> None:
     tree.write("isa/terms/empty/term.yaml", 'name: "empty"\ndefinition: ""\n')
     tree.append("isa/terms/term.yaml", "empty")
     with pytest.raises(LoadError, match="definition"):
+        tree.load()
+
+
+def test_a_name_in_words_needs_an_identifier(tree: Tree) -> None:
+    tree.write("isa/terms/two_words/term.yaml", 'name: "two words"\ndefinition: "A term."\n')
+    tree.append("isa/terms/term.yaml", "two_words")
+    with pytest.raises(LoadError, match="'two words' is not an identifier, so the declaration needs an identifier"):
         tree.load()

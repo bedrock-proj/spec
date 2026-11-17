@@ -1,5 +1,7 @@
 name: INCF
+title: "Increment And Set Flags"
 description: Increments the destination operand and updates integer FLAGS.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: computed, N: computed, C: computed, V: computed}

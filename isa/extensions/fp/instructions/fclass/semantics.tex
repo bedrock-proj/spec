@@ -1,0 +1,17 @@
+FCLASS examines the S or D source encoding and does not generate a
+\BedrockRef[floating-point exception condition]{isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION}. The sign,
+exponent, fraction and NaN quiet bit of the encoding directly select one class bit. FCLASS sets that bit in the
+destination and clears every other bit, so bits 63 through 10 are always zero.
+
+\begin{description}
+\item[Bit 0] negative infinity
+\item[Bit 1] negative normal
+\item[Bit 2] negative subnormal
+\item[Bit 3] negative zero
+\item[Bit 4] positive zero
+\item[Bit 5] positive subnormal
+\item[Bit 6] positive normal
+\item[Bit 7] positive infinity
+\item[Bit 8] signaling NaN
+\item[Bit 9] quiet NaN
+\end{description}

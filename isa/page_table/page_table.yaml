@@ -30,7 +30,7 @@ descriptors:
       A: {name: A, description: "Accessed state."}
       G: {name: G, description: "Global translation."}
       U: {name: U, description: "User-domain permission."}
-      M: {name: AM, description: "Permission and Normal/MMIO access class.", values: isa/PAGE_TABLE/AM}
+      M: {name: AM, description: "Permission and normal or MMIO access class.", values: isa/PAGE_TABLE/AM}
       T: {name: T, description: "Layout selector; zero selects the leaf layout."}
       P: {name: P, description: "Present."}
   TABLE:

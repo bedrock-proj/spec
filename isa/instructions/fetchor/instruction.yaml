@@ -1,4 +1,5 @@
 name: FETCHOR
+title: "Atomic Fetch Or"
 description: Atomically ORs source with memory and returns the old memory value in the source register.
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

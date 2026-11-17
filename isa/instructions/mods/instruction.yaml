@@ -1,5 +1,7 @@
 name: MODS
+title: "Signed Modulo"
 description: Writes the signed remainder of destination-by-source truncation-toward-zero division.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

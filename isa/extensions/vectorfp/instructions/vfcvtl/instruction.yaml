@@ -1,5 +1,7 @@
 name: VFCVTL
+title: "Vector Floating-Point Convert to Signed Longword"
 description: Converts active floating-point elements to signed longwords.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

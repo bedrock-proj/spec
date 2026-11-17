@@ -1,2 +1,3 @@
+identifier: ARCHITECTURAL_STATE
 name: "architectural state"
 definition: "Programmer-visible current state."

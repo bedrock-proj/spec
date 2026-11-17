@@ -1,5 +1,7 @@
 name: VFMADD
+title: "Vector Floating-Point Fused Multiply-Add"
 description: Performs fused multiply-add on corresponding active floating-point elements.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -1,0 +1,10 @@
+The governing predicate selects the destination elements that VMINS updates. For each selected element, VMINS interprets
+the old destination and the corresponding source as two's-complement signed B, W, L or Q values. The bit pattern of the
+lesser value replaces the destination element. An unselected destination element keeps its previous bit pattern.
+
+\begin{description}
+\item[Register form] VMINS reads both operands from corresponding vector lanes.
+\item[Memory-source form] VMINS reads the source elements from memory and updates the destination register lanes.
+\item[Memory-destination form] VMINS reads each selected destination element, compares it with the corresponding
+source-register lane and writes the selected bit pattern back to that memory element.
+\end{description}

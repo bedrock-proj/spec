@@ -1,4 +1,4 @@
 name: SSS
-description: "User-origin system-call stack-segment image."
+description: "User-origin system-call stack-segment value."
 selector: 0x0200
 format: isa/registers/formats/SEGMENT

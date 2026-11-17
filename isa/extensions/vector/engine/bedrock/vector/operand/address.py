@@ -54,3 +54,6 @@ class AddressOperand(WidthMixin, Operand):
                 bind_name(slot, lookup, (RegisterOperand,), f"a register operand (part of {self.name})")
         if self.displacement is not None:
             bind_name(self.displacement, lookup, (DisplacementOperand,), f"a displacement (part of {self.name})")
+
+    def summary(self) -> str:
+        return f"Per-lane address, {self.access.words}"

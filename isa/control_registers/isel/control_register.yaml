@@ -1,5 +1,6 @@
 name: ISEL
 description: "Indirect interrupt-file bank and word selector."
+prose: [semantics]
 selector: 0x0303
 layout: "____________________________________________BBWWWWWWWWWWWWWWWWWW"
 fields:

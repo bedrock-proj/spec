@@ -1,2 +1,0 @@
-name: "processor-state image"
-definition: "An aggregate representation of multiple architectural-state components, such as a reset-state table."

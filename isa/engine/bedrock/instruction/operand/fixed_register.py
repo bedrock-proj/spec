@@ -20,3 +20,9 @@ class FixedRegisterOperand(WidthMixin, Operand):
     kind: Literal["register"]
     target: Ref[Register] = Field(alias="register")
     access: Access
+
+    def notation(self, bits: int | None) -> str:
+        return self.target.get().name
+
+    def summary(self) -> str:
+        return f"{self.target.get().name}, {self.access.words}"

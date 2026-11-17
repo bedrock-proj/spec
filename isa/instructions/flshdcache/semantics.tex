@@ -1,0 +1,7 @@
+FLSHDCACHE computes and translates the address EA. It does not read an operand value. The address selects one
+maintenance block, with the block size that CPUID reports in
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES}.
+
+FLSHDCACHE finds every data or unified cache copy of the block in the coherence domain. It writes the dirty bytes of
+each copy into normal-memory coherence, then invalidates the copy. FLSHDCACHE retires only after the whole block is
+complete.

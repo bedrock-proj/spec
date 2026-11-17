@@ -1,0 +1,17 @@
+FREM computes the IEEE floating-point remainder, which uses a quotient rounded to the nearest integer with ties to even.
+It writes the remainder to the destination in the selected format.
+
+After DAZ processing, let $x$ be the original destination value and $y$ the source value. For finite valid operands,
+FREM takes $q$ as $x/y$ rounded to the nearest integer with ties to even and computes
+\[
+  r = x - qy
+\]
+with exact intermediate arithmetic. A zero result has the sign of $x$.
+
+\begin{itemize}
+\item A signaling NaN generates NV. A NaN input produces the selected quiet NaN.
+\item An infinite $x$ or a zero $y$ generates NV and produces the architectural default quiet NaN.
+\item An infinite $y$ with a finite $x$ returns $x$.
+\end{itemize}
+An enabled \BedrockRef{isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} before the destination write.

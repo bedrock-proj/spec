@@ -1,2 +1,0 @@
-name: "Long Jump"
-definition: "The instruction family that changes the code segment and program counter without creating a return context."

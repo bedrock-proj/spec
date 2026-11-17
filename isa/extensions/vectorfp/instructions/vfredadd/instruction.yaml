@@ -1,5 +1,7 @@
 name: VFREDADD
+title: "Vector Floating-Point Add Reduction"
 description: Reduces active floating-point elements to one scalar sum.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

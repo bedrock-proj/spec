@@ -1,4 +1,5 @@
 name: FLOG10A
+title: "Approximate Floating-Point Log Base 10"
 description: Approximates base-10 logarithm for positive values, with zero as the divide-by-zero boundary.
 privilege: unprivileged
 repeat: {rep: true}

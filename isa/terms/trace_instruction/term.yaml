@@ -1,2 +1,0 @@
-name: "TRACE instruction"
-definition: "The marker instruction that records its immediate marker and current instruction boundary in the implementation trace stream when that stream is enabled."

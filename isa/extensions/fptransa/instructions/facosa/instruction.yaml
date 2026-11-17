@@ -1,4 +1,5 @@
 name: FACOSA
+title: "Approximate Floating-Point Arc Cosine"
 description: Approximates arccosine in radians for finite source magnitudes at most one.
 privilege: unprivileged
 repeat: {rep: true}

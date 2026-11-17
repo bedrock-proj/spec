@@ -1,0 +1,12 @@
+Before the operation, the quotient register holds the signed dividend and the source supplies the signed divisor. Let
+\(n\) be the selected operand width, \(d\) the two's-complement dividend and \(s\) the two's-complement divisor.
+DIVMODS computes
+\[
+  q = \operatorname{trunc}(d/s),
+  \qquad r = d - qs .
+\]
+The quotient is truncated toward zero, so a nonzero remainder has the sign of the dividend. The result satisfies
+dividend = quotient \(\times\) divisor + remainder. On success, the quotient register receives \(q\) and the separate
+remainder register receives \(r\). When the size is smaller than Q, DIVMODS sign-extends each result to 64 bits.
+
+A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. The most negative value divided by \(-1\) raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. In both cases no destination changes.

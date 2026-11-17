@@ -1,4 +1,5 @@
 name: FLOGNA
+title: "Approximate Floating-Point Natural Log"
 description: Approximates natural logarithm for positive values, with zero as the divide-by-zero boundary.
 privilege: unprivileged
 repeat: {rep: true}

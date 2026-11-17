@@ -1,0 +1,4 @@
+WRBKDCACHE computes and translates the address EA. It does not read an operand value from that address. The address
+selects one maintenance block of the size that CPUID reports. WRBKDCACHE writes the dirty bytes of each copy of that
+block in a data cache or a unified cache in the coherence domain into normal-memory coherence. It keeps the clean
+copies. WRBKDCACHE retires after the operation on the block is complete.

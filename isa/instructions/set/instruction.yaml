@@ -1,4 +1,5 @@
 name: SET
+title: "Set True"
 description: Writes integer one to the destination operand.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

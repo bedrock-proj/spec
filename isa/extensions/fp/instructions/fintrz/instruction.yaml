@@ -1,4 +1,5 @@
 name: FINTRZ
+title: "Floating-Point Integral Toward Zero"
 description: Rounds a floating-point source toward zero to an integral value.
 privilege: unprivileged
 repeat: {rep: true}

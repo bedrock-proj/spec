@@ -1,0 +1,3 @@
+SWPT validates the supplied page-table control value. Then it replaces \BedrockRef{isa/control_registers/PTCR} with that
+value and clears \BedrockRef{isa/control_registers/ASCR}. These two changes form one architectural page-table switch. A
+PTCR validation failure leaves both registers unchanged.

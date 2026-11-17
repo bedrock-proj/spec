@@ -1,0 +1,8 @@
+The suffix selects the other representation of the conversion. \texttt{.B}, \texttt{.W}, \texttt{.L} and \texttt{.Q}
+select signed integers. \texttt{.S} and \texttt{.D} select binary32 and binary64.
+
+When both operands are F registers, the source has the suffix format and the destination has H format. When one operand
+is an F register and the other is a general register or memory, the F register has H format and the other operand has
+the suffix representation.
+
+H is a format for conversion and storage only. FCVTH does not add scalar arithmetic in H format.

@@ -1,5 +1,7 @@
 name: CMPXCHG
+title: "Compare And Exchange"
 description: Atomically compares memory with the expected register, conditionally stores, and returns the observed value.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: computed, N: zero, C: zero, V: zero}
 forms:

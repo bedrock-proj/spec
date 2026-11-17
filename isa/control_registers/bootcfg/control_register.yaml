@@ -1,4 +1,5 @@
 name: BOOTCFG
 description: "Opaque platform boot configuration preserved by warm reset."
+prose: [semantics]
 selector: 0x1001
 reset: {warm: preserve, cold: platform}

@@ -1,5 +1,7 @@
 name: WAKE
+title: "Wake Address Waiters"
 description: Wakes all waiters armed on the addressed location.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

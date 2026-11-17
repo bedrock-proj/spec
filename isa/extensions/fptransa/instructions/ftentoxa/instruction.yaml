@@ -1,4 +1,5 @@
 name: FTENTOXA
+title: "Approximate Floating-Point 10 To x"
 description: Approximates ten raised to the source for finite values and signed infinity.
 privilege: unprivileged
 repeat: {rep: true}

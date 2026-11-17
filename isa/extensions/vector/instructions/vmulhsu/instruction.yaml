@@ -1,5 +1,7 @@
 name: VMULHSU
+title: "Vector Signed-by-Unsigned Multiply High"
 description: Writes the high half of each active signed-destination by unsigned-source product.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

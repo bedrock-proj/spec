@@ -1,5 +1,7 @@
 name: BNDUII
+title: "Unsigned Bounds Check Inclusive-Inclusive"
 description: Checks unsigned value membership in the inclusive-inclusive interval [lo, hi].
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
 flags: {Z: zero, N: zero, C: zero, V: computed}

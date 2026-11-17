@@ -1,2 +1,0 @@
-name: "Rn register"
-definition: "A general-purpose register selected through the four-bit Rn operand namespace. It may hold integers, addresses, counters, selectors, or temporary data according to the instruction encoding."

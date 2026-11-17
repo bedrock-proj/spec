@@ -1,0 +1,3 @@
+CMPJcc computes the same temporary compare result as \BedrockRef{isa/instructions/CMP} for the selected operand size.
+It evaluates the encoded condition from that result and branches to the relative target when the condition is true.
+Only the branch decision uses the computed condition. CMPJcc does not read or write the architectural FLAGS.

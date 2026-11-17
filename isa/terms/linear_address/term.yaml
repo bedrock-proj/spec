@@ -1,2 +1,0 @@
-name: "linear address"
-definition: "The result of segment pre-translation. The page-table walker consumes it when paging is enabled; otherwise the memory system uses it directly."

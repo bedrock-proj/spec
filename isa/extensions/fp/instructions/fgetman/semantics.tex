@@ -1,0 +1,6 @@
+FGETMAN extracts the normalized significand of the source in the selected format.
+
+For a normal finite source, the result keeps the sign and the fraction of the source and replaces the exponent with
+the bias. The magnitude of the result is then in $[1,2)$. A zero, subnormal, infinity or NaN source keeps its source
+encoding, subject to the architectural signaling-NaN and default-NaN rules. The S and D encodings use their own
+exponent and fraction widths.

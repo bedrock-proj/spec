@@ -1,5 +1,7 @@
 name: FCLASS
+title: "Floating-Point Classify"
 description: Classifies an S- or D-format source into a one-hot integer bitmap without changing FFLAGS.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

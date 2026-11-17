@@ -1,4 +1,5 @@
 name: MULHU
+title: "Unsigned Multiply High"
 description: Writes the high half of the unsigned 64-bit source-by-destination product.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

@@ -78,7 +78,8 @@ class Tree:
 
     def instruction(self, name: str, body: str, unit: str = "isa") -> None:
         """A new base (or unit) instruction member named name, listed last."""
-        self.write(f"{unit}/instructions/{name}/instruction.yaml", f"name: {name.upper()}\n" + textwrap.dedent(body))
+        body = f"name: {name.upper()}\ntitle: test\n" + textwrap.dedent(body)
+        self.write(f"{unit}/instructions/{name}/instruction.yaml", body)
         self.append(f"{unit}/instructions/instruction.yaml", name)
 
     def load(self) -> Any:

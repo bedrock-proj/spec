@@ -1,4 +1,5 @@
 name: FCOPYSIGN
+title: "Floating-Point Copy Sign"
 description: Combines a magnitude source with the sign bit of a separate floating-point source.
 privilege: unprivileged
 repeat: {rep: true}

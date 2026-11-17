@@ -1,5 +1,7 @@
 name: PHEAD
+title: "Predicate Head"
 description: Sets predicate positions from the count remainder through the final lane.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

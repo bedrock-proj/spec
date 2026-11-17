@@ -1,29 +1,59 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar
+import re
+from typing import Any, ClassVar, Self
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
+
+from bedrock.attachment import AttachedFile
+
+IDENTIFIER = re.compile(r"[A-Za-z0-9_]+")
 
 
 class Entity(BaseModel):
     """Something other declarations point at by path. It declares its own name.
 
-    Its path is the path of the collection it is in, then /name (or #name inside a file).
+    name is what documents show. identifier is what paths and references use; a name that is itself an identifier
+    serves as both, so identifier is written only when the name is not one (a term, a format a document names in
+    words). Its path is the path of the collection it is in, then /identity (or #identity inside a file). A
+    declaration with a file of its own names its long prose in prose: each <name>.tex beside that file, in order
+    (U-020).
     """
 
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(pattern=r"^[A-Za-z0-9_]+$")
+    name: str = Field(min_length=1)
+    identifier: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]+$")
+    prose: list[AttachedFile] = []
 
     # In a collection written as a map, the map key is the name (sizes, size sets, opcode spaces).
     named_by_key: ClassVar[bool] = False
 
     _path: str = PrivateAttr(default="")
+    _prose_files: tuple[str, ...] = PrivateAttr(default=())
+
+    @property
+    def prose_files(self) -> tuple[str, ...]:
+        """The prose files prose names, relative to the spec root. The loader sets them."""
+        return self._prose_files
+
+    @model_validator(mode="after")
+    def _identity(self) -> Self:
+        if self.identifier is None and not IDENTIFIER.fullmatch(self.name):
+            raise ValueError(f"name {self.name!r} is not an identifier, so the declaration needs an identifier")
+        return self
+
+    @property
+    def identity(self) -> str:
+        """The identifier, or the name when it is itself one: the path fragment and the key."""
+        return self.identifier if self.identifier is not None else self.name
 
     @classmethod
     def keyed(cls, key: str, body: Any) -> Any:
-        """The data of a member written under map key key, when named_by_key."""
-        return {"name": key, **body} if isinstance(body, dict) else body
+        """The data of a member written under map key key, when named_by_key: the key is its identity."""
+        if not isinstance(body, dict):
+            return body
+        return {"identifier": key, **body} if "name" in body else {"name": key, **body}
 
     @property
     def path(self) -> str:

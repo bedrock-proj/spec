@@ -1,5 +1,7 @@
 name: VFMAX
+title: "Vector Floating-Point Maximum"
 description: Selects the floating-point maximum in each active lane.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

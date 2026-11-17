@@ -1,0 +1,19 @@
+CMPXCHG compares memory with the original value of the expected register:
+\begin{itemize}
+\item If they are equal, CMPXCHG stores the desired register to memory and sets \BedrockRef{isa/registers/STATE/FLAGS#Z}.
+\item Otherwise memory does not change and CMPXCHG clears \BedrockRef{isa/registers/STATE/FLAGS#Z}.
+\end{itemize}
+In both cases the expected register receives the value that CMPXCHG read from memory. The memory read, the optional
+memory write, the update of the expected register and the flag update form one atomic read-modify-write operation.
+
+The encoded memory order governs the complete operation on both comparison outcomes. On failure, the observed memory
+read is the ordering event of the operation:
+\begin{description}
+\item[\BedrockRef{isa/MEMORY_ORDER#ACQUIRE}] orders later memory operations after that read.
+\item[\BedrockRef{isa/MEMORY_ORDER#RELEASE}] orders earlier memory operations before that read.
+\item[\BedrockRef{isa/MEMORY_ORDER#SEQCST}] places that read in the global sequentially consistent order.
+\end{description}
+On success, the memory write carries the same selected order to observers of that write. A failed comparison makes
+no memory write and creates no release sequence.
+
+A memory-access fault exposes none of these updates.

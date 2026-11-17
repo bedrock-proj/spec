@@ -28,7 +28,7 @@ class EaRole(StrEnum):
 class EaOperand(WidthMixin, Operand):
     """An operand encoded by the compact field of an EA profile. width is the interpretation width (and index scale).
 
-    A memory value as wide as a register operand of the form (a register pair in LDP, a predicate image in PMOV)
+    A memory value as wide as a register operand of the form (a register pair in LDP, a predicate value in PMOV)
     names that operand as its width.
     """
 
@@ -71,3 +71,14 @@ class EaOperand(WidthMixin, Operand):
             if form.descriptor_length() is None:
                 removed.update(value for pattern in form.bit_patterns() for value in pattern.values_in(width - 1, 0))
         return frozenset(range(1 << width)) - removed if removed else None
+
+    def notation(self, bits: int | None) -> str:
+        return "<ea>"
+
+    def summary(self) -> str:
+        profile = self.profile.get().name
+        if self.role is EaRole.ADDRESS:
+            return f"<ea> ({profile}), its address"
+        if self.role is EaRole.CONTROL_TARGET:
+            return f"<ea> ({profile}), the control-transfer target"
+        return f"<ea> ({profile}), {self.access.words}"

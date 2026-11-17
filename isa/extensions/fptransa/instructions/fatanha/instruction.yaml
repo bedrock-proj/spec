@@ -1,4 +1,5 @@
 name: FATANHA
+title: "Approximate Floating-Point Hyperbolic Arc Tangent"
 description: Approximates hyperbolic arctangent for finite source magnitudes at most one.
 privilege: unprivileged
 repeat: {rep: true}

@@ -1,5 +1,6 @@
 name: ITHRESH
 description: "Interrupt-identity priority threshold."
+prose: [semantics]
 selector: 0x0301
 layout: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
 fields:

@@ -1,5 +1,7 @@
 name: FCVTD
+title: "Convert to Double Precision"
 description: Converts between D and signed B/W/L/Q integer or H/S floating-point representations.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

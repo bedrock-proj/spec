@@ -1,5 +1,5 @@
 name: LPA
-description: Resident-link authentication state; SAVE and RESTORE preserve its complete image.
+description: Resident-link authentication state; SAVE and RESTORE preserve its complete value.
 layout: "APPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"
 fields:
   A: {name: A, description: "A resident continuation is active."}

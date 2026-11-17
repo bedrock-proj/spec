@@ -1,5 +1,7 @@
 name: FSQRT
+title: "Floating-Point Square Root"
 description: Computes the selected-format square root of a floating-point source.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

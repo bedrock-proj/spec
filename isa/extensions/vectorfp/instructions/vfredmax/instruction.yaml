@@ -1,5 +1,7 @@
 name: VFREDMAX
+title: "Vector Floating-Point Maximum Reduction"
 description: Reduces active floating-point elements to one maximum value.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

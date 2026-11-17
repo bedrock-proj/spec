@@ -1,5 +1,6 @@
 name: ASCR
 description: "Address-space identifier control."
+prose: [semantics]
 selector: 0x0001
 layout: "________________________________AAAAAAAAAAAAAAAA_______________E"
 fields:

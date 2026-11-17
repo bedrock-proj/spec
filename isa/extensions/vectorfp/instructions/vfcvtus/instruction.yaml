@@ -1,5 +1,7 @@
 name: VFCVTUS
+title: "Vector Floating-Point Convert Unsigned to Single Precision"
 description: Converts active unsigned integer elements to single-precision floating point.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

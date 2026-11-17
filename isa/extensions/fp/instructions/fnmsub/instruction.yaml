@@ -1,4 +1,5 @@
 name: FNMSUB
+title: "Floating-Point Fused Negative Multiply Subtract"
 description: Computes the old destination minus the source product as one fused operation and rounds once.
 privilege: unprivileged
 repeat: {rep: true}

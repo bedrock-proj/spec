@@ -1,5 +1,7 @@
 name: BTEST
+title: "Bit Test"
 description: Tests the indexed destination bit without writing it, sets Z when it is clear, and clears NCV.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
 flags: {Z: computed, N: zero, C: zero, V: zero}

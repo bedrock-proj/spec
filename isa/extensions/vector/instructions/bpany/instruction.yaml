@@ -1,5 +1,7 @@
 name: BPANY
+title: "Branch on Any Predicate Bit"
 description: Branch if any bit is set.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

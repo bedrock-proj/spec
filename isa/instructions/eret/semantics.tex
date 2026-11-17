@@ -1,0 +1,38 @@
+ERET classifies the return source before any stack access. It then returns atomically through a valid staged or
+outer-event U bank, or it restores a valid active supervisor event frame.
+
+ERET executes in this order:
+\begin{enumerate}
+\item ERET classifies the return source before any stack access.
+  \begin{itemize}
+  \item A staged direct user entry requires supervisor mode, \BedrockRef{isa/registers/STATE/STATUS#EA} clear,
+    \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} zero, \BedrockRef{isa/registers/STATE/STATUS#UO} clear and
+    \BedrockRef{isa/control_registers/UCTL#V} set.
+  \item An outer user-event return requires \BedrockRef{isa/registers/STATE/STATUS#EA} set,
+    \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} one, \BedrockRef{isa/registers/STATE/STATUS#UO} set and
+    \BedrockRef{isa/control_registers/UCTL#V} set.
+  \item Other active supervisor returns use the memory frame.
+  \end{itemize}
+\item For a U-bank return, ERET validates \BedrockRef{isa/control_registers/UCTL},
+  \BedrockRef{isa/control_registers/UINFO}, the user segments and pointers, and the executable
+  \BedrockRef{isa/control_registers/UPC}. It then atomically restores the user state and clears
+  \BedrockRef{isa/control_registers/UCTL#V}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
+  \BedrockRef{isa/registers/STATE/STATUS#UO}, \BedrockRef{isa/registers/STATE/STATUS#EA} and the current
+  \BedrockRef{isa/registers/HIDDEN/DFA}. A U-bank return performs no stack access.
+\item For a stacked return, ERET reads and decodes \BedrockRef{isa/event/FRAME#FRAME_CONTROL} at SS:SP without
+  changing SP. It accepts only the defined \BedrockRef{isa/event/frame_types/BASIC},
+  \BedrockRef{isa/event/frame_types/ERROR}, \BedrockRef{isa/event/frame_types/PAGE} and
+  \BedrockRef{isa/event/frame_types/AUXILIARY} sizes, and all reserved bits must be zero.
+\item ERET checks that the saved \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} plus one equals the current depth. It
+  also checks that the saved and current \BedrockRef{isa/registers/STATE/STATUS#UO} preserve the outer-origin chain.
+\item ERET reads the complete selected frame. It validates \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FLAGS},
+  \BedrockRef{isa/event/FRAME#FRAME_CONTROL.STATUS}, CS, DS, SS, SP and an executable canonical PC. This step does not
+  change the \BedrockRef[architectural state]{isa/terms/ARCHITECTURAL_STATE}.
+\item ERET ignores the value in the \BedrockRef{isa/event/FRAME#PADDING} slot of the fixed header at offset +0x38.
+\item ERET atomically restores the validated \BedrockRef[architectural state]{isa/terms/ARCHITECTURAL_STATE}, and
+  restores the current \BedrockRef{isa/registers/HIDDEN/DFA} from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_DFA}.
+  The hidden repeat state stays clear. If the saved PC identifies a repeat prefix, the processor decodes and executes
+  that prefix normally after the return.
+\item After the restoration, ERET admits a pending NMI before the next instruction boundary when
+  \BedrockRef{isa/registers/STATE/STATUS#NI} is clear and \BedrockRef{isa/control_registers/ECR#NMI_P} is set.
+\end{enumerate}

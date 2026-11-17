@@ -1,5 +1,7 @@
 name: VEXTSW
+title: "Vector Signed Extension to Word"
 description: Sign-extends B source elements to W destination elements.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -1,4 +1,5 @@
 name: FMUL
+title: "Floating-Point Multiply"
 description: Multiplies the source and destination values under the floating-point environment.
 privilege: unprivileged
 repeat: {rep: true}

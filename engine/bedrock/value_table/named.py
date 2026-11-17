@@ -11,4 +11,4 @@ class TableValue(Entity, ValueRow):
 
     def names(self) -> tuple[str, ...]:
         """Every spelling of the row; no two rows of a table share one."""
-        return (self.name,)
+        return (self.identity,)

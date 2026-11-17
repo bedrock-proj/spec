@@ -1,4 +1,4 @@
-"""Terms: the unit a term belongs to declares it, and the document glossary collects them."""
+"""Terms: the unit a term belongs to declares it, and the document's terminology collects them."""
 
 from __future__ import annotations
 
@@ -8,11 +8,8 @@ from bedrock.entity import Entity
 
 
 class Term(Entity):
-    """A term and its short definition; a longer explanation goes in term.tex beside it.
-
-    The name is the term as the manual writes it, so it may have spaces, hyphens, slashes and a parenthesized
-    abbreviation.
+    """A concept a reader needs from outside the document (U-191), and its short definition. The name is the term
+    in words; the identifier names it in paths.
     """
 
-    name: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9 ()/_-]*$")
     definition: str = Field(min_length=1)

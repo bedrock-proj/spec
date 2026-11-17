@@ -1,0 +1,6 @@
+The suffix selects the other representation of the conversion. \texttt{.B}, \texttt{.W}, \texttt{.L} and \texttt{.Q}
+select signed 8-, 16-, 32- and 64-bit integers. \texttt{.H} and \texttt{.D} select binary16 and binary64.
+
+When both operands are F registers, the source has the suffix format and the destination has S format. When one operand
+is an F register and the other is a general register or memory, the F register has S format and the other operand has
+the suffix representation. The operand order selects the direction of the conversion.

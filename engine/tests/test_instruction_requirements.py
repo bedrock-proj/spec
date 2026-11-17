@@ -65,3 +65,24 @@ def test_a_mnemonic_without_a_condition_operand_is_uppercase(make_tree: Any) -> 
 def test_a_forbidden_overlap_raises_invalid_operand_relation(spec: Any) -> None:
     table = spec.registry.get("isa/OPCODE_SPACE")
     assert table.operand_relation_event.get().path == "isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION"
+
+
+def test_a_bitfield_sum_stays_below_the_operation_size(spec: Any) -> None:
+    form = next(iter(spec.base.content(INSTRUCTIONS).label("BFEXTU").forms))
+    (limit,) = form.sums
+    assert [name.get().name for name in limit.operands] == ["lsb", "width"]
+    assert limit.below.get() is form.operand("size")
+
+
+def test_a_sum_adds_immediates(make_tree: Any) -> None:
+    tree: Tree = make_tree(["bfextu"])
+    tree.replace("isa/instructions/bfextu/instruction.yaml", "operands: [lsb, width]", "operands: [lsb, src]")
+    with pytest.raises(LoadError, match="src is not an immediate operand of this form"):
+        tree.load()
+
+
+def test_a_sum_is_below_the_size_operand(make_tree: Any) -> None:
+    tree: Tree = make_tree(["bfextu"])
+    tree.replace("isa/instructions/bfextu/instruction.yaml", "below: size", "below: width")
+    with pytest.raises(LoadError, match="width is not the size operand of this form"):
+        tree.load()

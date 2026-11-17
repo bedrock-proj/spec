@@ -1,5 +1,7 @@
 name: VFFLOOR
+title: "Vector Floating-Point Floor"
 description: Rounds each active floating-point element downward to an integral value in the same format.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

@@ -1,5 +1,7 @@
 name: FBNDXX
+title: "Floating-Point Bounds Check Exclusive-Exclusive"
 description: Checks floating-point value membership in the exclusive-exclusive interval (lo, hi).
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: zero, N: zero, C: zero, V: computed}

@@ -1,5 +1,7 @@
 name: WRFLAGS
+title: "Write Flags"
 description: Write the integer condition-code flags from an Rn register.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: computed, N: computed, C: computed, V: computed}
 forms:

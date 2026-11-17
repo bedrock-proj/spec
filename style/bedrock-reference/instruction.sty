@@ -8,11 +8,20 @@
   {\Large\bfseries #1} & {\bfseries #2} & {\Large\bfseries #1}\\%
   \end{tabular*}
   \vspace{4pt}\hrule height 0.45pt\vspace{9pt}}
+% An instruction entry starts on a new page, so each entry is found by its header at the top of a page.
 \newenvironment{BedrockInstruction}[3]{%
+  \clearpage
   \BedrockInstructionHeader{#1}{#2}{\label{#3}}%
 }{%
   \par}
 \newcommand{\BedrockInstructionField}[2]{\BedrockBlockField{#1:}{#2}}
+% One form of an entry: its syntax, encoding diagrams, operand table and restrictions on one page. The block
+% moves to the next page whole when it does not fit.
+\newenvironment{BedrockInstructionForm}{%
+  \par\vspace{4pt}\noindent\begin{minipage}{\linewidth}%
+  \setlength{\parskip}{4pt}\BedrockUnbreakabletrue
+}{%
+  \end{minipage}\par\vspace{4pt}}
 \newcommand{\BedrockOperationField}[2]{%
   \par\Needspace{0.45in}%
   \noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.32in}@{\hspace{0.14in}}>{\raggedright\arraybackslash}X@{}}%
@@ -68,6 +77,12 @@
 \newcommand{\BedrockInstructionOverlap}[3]{%
   \BedrockInstructionRestrictionRow{Operand overlap}{%
     \texttt{#1} and \texttt{#2} name different state; an encoding where they name the same state raises
+    \texttt{#3}.}}
+% #1 and #2 the operands whose encoded values must add to less than the operation size in bits, #3 the event an
+% encoding whose sum is not less raises.
+\newcommand{\BedrockInstructionSum}[3]{%
+  \BedrockInstructionRestrictionRow{Operand sum}{%
+    \texttt{#1} + \texttt{#2} is less than the operation size in bits; an encoding where it is not raises
     \texttt{#3}.}}
 \newcommand{\BedrockInstructionDescriptionHeading}[1]{%
   \par\Needspace{0.80in}%

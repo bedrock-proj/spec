@@ -1,4 +1,5 @@
 name: DEC
+title: "Decrement"
 description: Decrements the selected-width destination modulo its width without changing FLAGS.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

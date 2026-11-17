@@ -1,5 +1,7 @@
 name: ROR
+title: "Rotate Right"
 description: Rotates the destination right by the count modulo the selected width without changing FLAGS.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

@@ -1,5 +1,6 @@
 name: FXCHG
-description: Exchanges the complete 64-bit images of two floating-point registers.
+title: "Floating-Point Exchange"
+description: Exchanges the complete 64-bit values of two floating-point registers.
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

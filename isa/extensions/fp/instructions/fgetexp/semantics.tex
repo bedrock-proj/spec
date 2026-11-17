@@ -1,0 +1,7 @@
+FGETEXP derives a signed integer exponent from the exponent field of the source. It converts that integer to the
+selected floating-point format and writes it to the destination.
+
+For S format, FGETEXP treats an exponent field of zero as a biased exponent of one, then subtracts the bias 127. For
+D format, it also treats an exponent field of zero as one, then subtracts the bias 1023. As a result, a zero or
+subnormal source gives the minimum normal exponent. An infinity or NaN source gives the exponent that its all-ones
+exponent field produces.

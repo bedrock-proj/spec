@@ -1,5 +1,7 @@
 name: VFCVTUD
+title: "Vector Floating-Point Convert Unsigned to Double Precision"
 description: Converts active unsigned integer elements to double-precision floating point.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

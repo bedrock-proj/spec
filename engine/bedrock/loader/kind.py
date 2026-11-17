@@ -117,7 +117,7 @@ def load_directory(
             if isinstance(member, Addition):
                 context.additions.append(member)
             else:
-                collection.add(member, member.name)
+                collection.add(member, member.identity)
     return collection
 
 
@@ -150,7 +150,8 @@ def load_element(
     if isinstance(data, dict) and (written := sorted(set(children) & set(data))):
         raise LoadError(f"{relative}: {', '.join(written)} are member directories, not fields of the file")
     entity = context.validate(chosen, data, relative, origin)
-    register(context, entity, f"{collection}/{entity.name}", origin)
+    register(context, entity, f"{collection}/{entity.identity}", origin)
+    bind_prose(context, entity, directory, relative)
     _load_attachments(context, entity, directory)
     for name, layout in children.items():
         annotation = type(entity).model_fields[name].annotation
@@ -161,6 +162,24 @@ def load_element(
             child = load_directory(context, layout, directory, member_type(annotation), entity.path, entity)
         setattr(entity, name, child)
     return entity
+
+
+def bind_prose(context: LoadContext, entity: Entity, directory: str, relative: str) -> None:
+    """The files prose names, each <name>.tex beside the declaration's own file."""
+    if len(set(entity.prose)) != len(entity.prose):
+        raise LoadError(f"{relative}: prose names a file twice")
+    files = tuple(f"{directory}/{name}.tex" for name in entity.prose)
+    for file in files:
+        if not context.exists(file):
+            raise LoadError(f"{relative}: prose names {PurePosixPath(file).stem}, but {file} does not exist")
+    entity._prose_files = files
+
+
+def check_prose(context: LoadContext) -> None:
+    """Only a declaration with a file of its own has prose; an element inside a file has a description only."""
+    for entity in context.registry:
+        if entity.prose and not entity.prose_files:
+            raise LoadError(f"{entity.path}: only a declaration with a file of its own has prose")
 
 
 def _load_attachments(context: LoadContext, entity: Entity, directory: str) -> None:
@@ -238,7 +257,7 @@ def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
             context, layout, addition.directory, member_type(fields[name].annotation), target.path, _At(addition)
         )
         for member in source:
-            getattr(target, name).add(member, member.name)
+            getattr(target, name).add(member, member.identity)
     for name in sorted(written):
         try:
             members: Collection[Any, Any] = TypeAdapter(fields[name].annotation).validate_python(
@@ -250,7 +269,7 @@ def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
         for label, member in zip(members.labels(), members, strict=True):
             collection.add(member, label)
             if isinstance(member, Entity):
-                register(context, member, collection.member_path(member.name), addition.origin)
+                register(context, member, collection.member_path(member.identity), addition.origin)
             else:
                 context.added[id(member)] = addition.origin
 

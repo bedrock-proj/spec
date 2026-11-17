@@ -1,5 +1,7 @@
 name: MOVcc
+title: "Move Conditional"
 description: Copies source to destination only when the encoded condition is true.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

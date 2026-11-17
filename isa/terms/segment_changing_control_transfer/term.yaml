@@ -1,2 +1,0 @@
-name: "segment-changing control transfer"
-definition: "A transfer that updates CS and PC in one architectural commit. Long jumps, long calls, and long returns belong to this category."

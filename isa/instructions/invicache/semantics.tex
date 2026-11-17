@@ -1,0 +1,3 @@
+INVICACHE computes and translates the address EA. It does not fetch from that address. The address selects one
+maintenance block of the size that CPUID reports. INVICACHE invalidates the matching instruction-cache state, decoded
+state and prefetch state of the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR}. INVICACHE also serializes later instruction fetch.

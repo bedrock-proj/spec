@@ -1,5 +1,6 @@
 name: PTCR
 description: "Page-table root and translation control."
+prose: [semantics]
 selector: 0x0000
 value_tables: [tt]
 layout: "________RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR__________TTTP"

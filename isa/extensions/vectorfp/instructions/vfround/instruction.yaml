@@ -1,5 +1,7 @@
 name: VFROUND
+title: "Vector Floating-Point Round to Integral"
 description: Rounds each active floating-point element to an integral value in the same format using the current rounding mode.
+prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:

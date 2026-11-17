@@ -1,0 +1,19 @@
+SYSCALL raises the explicit synchronous \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} event. The event code is
+\texttt{0x00000003}, the priority is 4 and the frame class is \BedrockRef{isa/event/frame_types/BASIC}. The saved PC is
+the address of the following instruction. SYSCALL is valid only in user mode when no architectural event is active.
+
+On a successful entry, the common event mechanism makes these changes atomically:
+\begin{itemize}
+\item It saves the user \BedrockRef{isa/terms/continuation} in \BedrockRef{isa/control_registers/UPC},
+\BedrockRef{isa/control_registers/USP}, \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS},
+\BedrockRef{isa/control_registers/USS}, \BedrockRef{isa/control_registers/UCTL} and
+\BedrockRef{isa/control_registers/UINFO}.
+\item It loads CS, DS and PC from \BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS} and
+\BedrockRef{isa/control_registers/EPC}.
+\item It selects \BedrockRef{isa/control_registers/SSS}:\BedrockRef{isa/control_registers/SSP} as the stack.
+\item It sets \BedrockRef{isa/registers/STATE/STATUS#PM}, \BedrockRef{isa/registers/STATE/STATUS#EA} and
+\BedrockRef{isa/registers/STATE/STATUS#UO}, and sets \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} to 1.
+\end{itemize}
+SYSTEM\_CALL has no payload. The entry therefore writes no memory frame and does not access stack memory.
+\BedrockRef{isa/instructions/ERET} returns from the handler. To restart the one-byte SYSCALL instruction, software
+subtracts one from UPC before ERET.

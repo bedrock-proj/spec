@@ -33,7 +33,7 @@ class StateRecordKind(CollectionKind[IsaUnit, StateRecord]):
             relative = f"{directory}/{file}.yaml"
             record = load_element(context, StateRecord, context.read(relative), relative, directory, records.path, unit)
             assert isinstance(record, StateRecord)
-            records.add(record, record.name)
+            records.add(record, record.identity)
         return records
 
     def check(self, context: LoadContext, unit: IsaUnit, records: Collection[Any, StateRecord]) -> None:

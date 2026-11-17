@@ -1,0 +1,6 @@
+AFENCE is a full cumulative fence. On the same \BedrockRef[logical processor]{isa/terms/LOGICAL_PROCESSOR}, every
+earlier memory read and write is ordered before every later memory read and write. Memory effects that the processor
+observed before the fence propagate before the effects that are ordered after it. Every AFENCE takes part in the single
+global sequentially consistent order.
+
+AFENCE performs no memory access and changes no register or flag.

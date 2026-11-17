@@ -1,0 +1,10 @@
+PMOV transfers one complete current predicate execution value between the predicate register and contiguous
+memory. The transfer holds \BedrockRef{isa/registers/STATE/VSTATUS#VLEN}/64 bytes for the current VLEN. No element
+predicate applies to either form.
+
+In the form with a memory source, PMOV replaces the low VLEN/8 bits of the destination predicate. It keeps the storage
+bits at VLEN/8 and above. In the form with a memory destination, PMOV stores the low VLEN/8 bits of the source
+predicate.
+
+The effective-address calculation, the value transfer and any effective-address auto-update commit together as one
+vector memory operation. A fault commits none of these effects.

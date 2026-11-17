@@ -1,4 +1,5 @@
 name: FASINA
+title: "Approximate Floating-Point Arc Sine"
 description: Approximates arcsine in radians for finite source magnitudes at most one.
 privilege: unprivileged
 repeat: {rep: true}

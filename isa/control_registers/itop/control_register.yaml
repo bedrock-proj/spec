@@ -1,5 +1,6 @@
 name: ITOP
 description: "Highest-priority eligible interrupt identity."
+prose: [semantics]
 selector: 0x0302
 layout: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
 fields:

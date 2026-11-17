@@ -1,0 +1,29 @@
+In this description, \texttt{Pg} is the governing predicate and \texttt{Ps} is the completion predicate. $E$ is the
+selected element width in bytes, and $N=VLEN/(8E)$ for the current VLEN. $G$ is the typed governing-predicate value. Its
+significant bits are \texttt{Pg[iE]} for $0\leq i<N$.
+
+Before VSCATTER attempts a lane, it replaces \texttt{Ps} with its typed value \texttt{Ps AND G}. VSCATTER clears all
+bits outside the typed predicate value below VLEN/8. It keeps the bits at or above VLEN/8.
+
+If \texttt{G AND NOT Ps} is empty, the instruction completes normally, and the low VLEN/8 bits of \texttt{Ps} equal
+\texttt{G}. Otherwise, VSCATTER executes one pending lane:
+\begin{enumerate}
+\item VSCATTER selects one pending lane $i$.
+\item It calculates the effective address of that lane from the selected address form.
+\item It issues exactly one $E$-byte normal-memory store of source lane $i$ through the default data segment.
+\item On success, it sets \texttt{Ps[iE]}. It commits the store and the completion bit at a lane-completion boundary.
+\end{enumerate}
+If more lanes are pending, the PC continues to identify this VSCATTER. Execution may admit an asynchronous event before
+VSCATTER attempts another lane. Each entry or re-entry evaluates the current VLEN again. A lane-completion boundary is
+not an instruction retirement or a debug-trace boundary.
+
+The architecture does not specify the order of lane selection. When the stores of two lanes overlap in physical memory,
+the final value of each overlapping byte is therefore unspecified. Each successful lane still performs exactly one
+$E$-byte store and sets its completion bit.
+
+A failure that VSCATTER reports before the point of no return of the store leaves the completion bit clear. The
+instruction can then be retried safely. A failure that VSCATTER reports after the store becomes irrevocable sets the
+completion bit. It defers an imprecise \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK} to a subsequent boundary.
+Software emulation must perform the store, or explicitly waive it, before it sets the completion bit.
+
+The address vector and the source vector may name the same vector register. VSCATTER is not permitted for MMIO.

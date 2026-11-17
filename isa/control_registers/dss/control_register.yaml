@@ -1,4 +1,4 @@
 name: DSS
-description: "Double-fault stack-segment image."
+description: "Double-fault stack-segment value."
 selector: 0x0230
 format: isa/registers/formats/SEGMENT

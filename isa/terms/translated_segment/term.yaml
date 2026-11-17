@@ -1,2 +1,0 @@
-name: "translated segment"
-definition: "An enabled segment with bounds-only mode clear. It checks the effective address as an offset within the segment span and then adds the segment base."
