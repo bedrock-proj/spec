@@ -1,0 +1,5 @@
+name: EXECUTION_BREAKPOINT_ERROR_CODE
+description: "The execution trigger that matched."
+layout: "________________________________________________SSSSSSSSSSSSSSSS"
+fields:
+  S: {name: TRIGGER_SLOT, description: "Zero-based trigger-slot number."}

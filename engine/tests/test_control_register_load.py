@@ -90,7 +90,7 @@ PTCR = "isa/control_registers/ptcr/control_register.yaml"
 
 def test_listed_value_table_needs_its_file(tree: Tree) -> None:
     (tree.root / "isa/control_registers/ptcr/tt.yaml").unlink()
-    with pytest.raises(LoadError, match="isa/control_registers/PTCR lists value table tt, which does not exist"):
+    with pytest.raises(LoadError, match="isa/control_registers/PTCR names tt, which does not exist"):
         tree.load()
 
 

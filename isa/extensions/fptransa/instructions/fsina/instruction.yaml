@@ -3,6 +3,21 @@ description: Approximates sine in radians over the reduced interval from minus p
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 1
+  revision: 1
+  reference: "sin(x) in radians"
+  domain: "finite x with abs(x) <= pi/4 after DAZ"
+  special_values:
+    - "Infinite source or source magnitude above pi/4: NV is generated and the result is the architectural default quiet NaN."
+    - "Zero source: the result is the source."
+  anchors:
+    - "sin(+0) = +0"
+    - "sin(-0) = -0"
+  properties:
+    - "odd"
+    - "monotonically increasing on the contract domain"
+    - "result is in [-sqrt(2)/2, sqrt(2)/2]"
 forms:
   # FSINA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

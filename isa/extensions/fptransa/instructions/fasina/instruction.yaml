@@ -3,6 +3,21 @@ description: Approximates arcsine in radians for finite source magnitudes at mos
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 5
+  revision: 1
+  reference: "asin(x) in radians"
+  domain: "finite x with abs(x) <= 1 after DAZ"
+  special_values:
+    - "Zero source: the result is the source."
+    - "A finite source with magnitude greater than one, or either infinity, generates NV and produces the architectural default quiet NaN."
+  anchors:
+    - "asin(+0) = +0"
+    - "asin(-0) = -0"
+  properties:
+    - "odd"
+    - "monotonically increasing on [-1, 1]"
+    - "result is in [-pi/2, pi/2]"
 forms:
   # FASINA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

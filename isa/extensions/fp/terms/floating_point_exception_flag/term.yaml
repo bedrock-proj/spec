@@ -1,0 +1,2 @@
+name: "floating-point exception flag"
+definition: "The accrued FFLAGS bit corresponding to a floating-point exception condition."

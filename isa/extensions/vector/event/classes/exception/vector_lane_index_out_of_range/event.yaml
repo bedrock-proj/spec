@@ -1,0 +1,4 @@
+name: VECTOR_LANE_INDEX_OUT_OF_RANGE
+description: "A vector lane index is out of range."
+selector: 0x51
+frame_type: isa/event/frame_types/BASIC

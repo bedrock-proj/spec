@@ -1,0 +1,5 @@
+name: PHYSICAL_ADDRESS_FAULT
+description: "The physical address does not fit PABITS."
+selector: 0x30
+frame_type: isa/event/frame_types/PAGE
+error_code: isa/event/error_codes/PAGE_ERROR_CODE

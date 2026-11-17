@@ -24,6 +24,7 @@ from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys, register
 from bedrock.loader.registry import Registry
 from bedrock.register.width import WidthRule
+from bedrock.schema_extension import SchemaExtension
 from bedrock.spec import Spec
 from bedrock.unit import Unit
 
@@ -85,6 +86,9 @@ def _contribute(context: LoadContext, origin: str, items: Any) -> None:
     for item in items:
         if isinstance(item, Kind):
             context.family(Kind).add(origin, item.name, item)
+        elif isinstance(item, SchemaExtension):
+            for name in item.fields:
+                context.family(SchemaExtension).add(origin, (item.target.__name__, name), item)
         elif isinstance(item, WidthRule):
             context.family(WidthRule).add(origin, item.name, item)
         elif isinstance(item, type) and issubclass(item, EaForm):

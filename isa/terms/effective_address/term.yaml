@@ -1,0 +1,2 @@
+name: "effective address (EA)"
+definition: "The address value or operand designator produced by an addressing mode before segment pre-translation. A memory EA produces an address, while register and immediate EAs name register and immediate operands."

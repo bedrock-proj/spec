@@ -1,0 +1,4 @@
+name: INVALID_CONTROL_SELECTOR
+description: "RDCR or WRCR names no control register."
+selector: 0x40
+frame_type: isa/event/frame_types/BASIC

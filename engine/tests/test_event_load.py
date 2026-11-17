@@ -1,0 +1,135 @@
+"""Loading events. Expected values come from manual chapter 14 (Tables 14-1 through 14-11, Figures 14-2 and 14-3)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from conftest import Tree
+
+from bedrock.errors import LoadError
+from bedrock.event.kind import EVENT_CLASSES, FRAME_TYPES
+
+EXCEPTION = "isa/event/classes/EXCEPTION"
+
+
+@pytest.fixture
+def tree(make_tree: Any) -> Tree:
+    return make_tree()
+
+
+def test_classes_follow_table_14_1(spec: Any) -> None:
+    classes = spec.base.content(EVENT_CLASSES)
+    assert [(c.name, c.value, c.selector_policy) for c in classes] == [
+        ("EXCEPTION", 0, "fixed"),
+        ("INTERRUPT", 1, "identity"),
+        ("NMI", 2, "source"),
+    ]
+
+
+def test_event_codes_follow_table_14_2(spec: Any) -> None:
+    exception = spec.registry.get(EXCEPTION)
+    codes = {event.name: exception.code(event) for event in exception.events}
+    assert codes["SINGLE_STEP"] == 0x00 and codes["SYSTEM_CALL"] == 0x03 and codes["DIVIDE_BY_ZERO"] == 0x04
+    assert codes["INVALID_OPCODE"] == 0x10 and codes["MACHINE_CHECK"] == 0x7C
+    assert codes["FLOATING_POINT_EXCEPTION"] == 0x60 and codes["VECTOR_LANE_INDEX_OUT_OF_RANGE"] == 0x51
+    assert (codes["INDIRECT_LANDING_VIOLATION"], codes["RETURN_AUTHENTICATION_FAILURE"]) == (0x44, 0x45)
+    assert spec.registry.get(f"{EXCEPTION}/FLOATING_POINT_EXCEPTION") is not None
+    assert spec.registry.origin(f"{EXCEPTION}/FLOATING_POINT_EXCEPTION") == "isa/extensions/FP"
+
+
+def test_frame_header_follows_figure_14_2(spec: Any) -> None:
+    frame = spec.registry.get("isa/event/FRAME")
+    placed, size = frame.layout()
+    assert size == 64 and [(unit.name, unit.offset) for unit in placed][::2] == [
+        ("FRAME_CONTROL", 0x00),
+        ("SAVED_PC", 0x10),
+        ("SAVED_CS", 0x20),
+        ("SAVED_SS", 0x30),
+    ]
+    control = spec.registry.get("isa/event/FRAME#FRAME_CONTROL")
+    assert [(field.name, control.layout.run(letter).lsb) for letter, field in control.fields.labelled()] == [
+        ("STATUS", 36),
+        ("FLAGS", 32),
+        ("SAVED_DFA", 12),
+        ("FRAME_TYPE", 8),
+        ("FRAME_SIZE", 0),
+    ]
+
+
+def test_frame_types_follow_table_14_6(spec: Any) -> None:
+    types = spec.base.content(FRAME_TYPES)
+    assert [
+        (t.name, t.code, t.payload_bytes, t.allocated_bytes, t.total_bytes(64), t.frame_size(64), t.last_slot)
+        for t in types
+    ] == [
+        ("BASIC", 0, 0, 0, 64, 8, None),
+        ("ERROR", 1, 8, 16, 80, 10, "ERROR_CODE"),
+        ("PAGE", 2, 24, 32, 96, 12, "FAULT_LINEAR"),
+        ("AUXILIARY", 3, 32, 32, 96, 12, "EVENT_AUX"),
+    ]
+
+
+def test_error_codes_follow_section_14_7(spec: Any) -> None:
+    page = spec.registry.get(f"{EXCEPTION}/PAGE_NOT_PRESENT").error_layout
+    assert page.path == "isa/event/error_codes/PAGE_ERROR_CODE"
+    assert (page.layout.run("C").lsb, page.layout.run("V").lsb, page.layout.run("Z").lsb) == (8, 12, 27)
+    machine = spec.registry.get(f"{EXCEPTION}/MACHINE_CHECK").error_layout
+    assert machine.path == f"{EXCEPTION}/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE"
+    assert spec.registry.get(f"{machine.path}/SEVERITY").values["FATAL"] == 2
+    assert spec.registry.get(f"{EXCEPTION}/SYSTEM_CALL").error_layout is None
+
+
+def test_decode_default_events(spec: Any) -> None:
+    assert spec.registry.get("isa/OPCODE_SPACE").default_event.get().name == "INVALID_OPCODE"
+    assert spec.registry.get("isa/extensions/VECTOR/VEA").default_event.get().name == "INVALID_ADDRESSING_FORM"
+
+
+def test_selectors_do_not_repeat_in_a_class(tree: Tree) -> None:
+    tree.replace("isa/event/classes/exception/divide_by_zero/event.yaml", "selector: 0x04", "selector: 0x03")
+    with pytest.raises(LoadError, match="key 0x3 in isa/event/classes/EXCEPTION numbers"):
+        tree.load()
+
+
+def test_selector_is_24_bits(tree: Tree) -> None:
+    tree.replace("isa/event/classes/exception/divide_by_zero/event.yaml", "selector: 0x04", "selector: 0x1000000")
+    with pytest.raises(LoadError, match="is not a 24-bit number"):
+        tree.load()
+
+
+def test_error_code_goes_with_a_payload(tree: Tree) -> None:
+    tree.replace("isa/event/classes/exception/system_call/event.yaml", "frame_types/BASIC", "frame_types/ERROR")
+    with pytest.raises(LoadError, match="SYSTEM_CALL: an event has an error code exactly when"):
+        tree.load()
+
+
+def test_own_error_code_needs_its_file(tree: Tree) -> None:
+    (tree.root / "isa/event/classes/exception/machine_check/error_code.yaml").unlink()
+    with pytest.raises(LoadError, match="MACHINE_CHECK names error_code, which does not exist"):
+        tree.load()
+
+
+def test_only_a_fixed_class_declares_events(tree: Tree) -> None:
+    tree.write("isa/event/classes/interrupt/event.yaml", "- tick\n")
+    tree.write(
+        "isa/event/classes/interrupt/tick/event.yaml",
+        "name: TICK\ndescription: t\nselector: 1\nframe_type: isa/event/frame_types/BASIC\n",
+    )
+    with pytest.raises(LoadError, match="INTERRUPT: only a fixed-selector class declares events"):
+        tree.load()
+
+
+def test_payload_slot_is_one_of_the_frame(tree: Tree) -> None:
+    tree.replace("isa/event/frame_types/error/frame_type.yaml", "FRAME#ERROR_CODE", "FRAME#PADDING")
+    with pytest.raises(LoadError, match="isa/event/FRAME#PADDING is not a payload slot"):
+        tree.load()
+
+
+def test_event_names_are_unique_across_units(tree: Tree) -> None:
+    tree.replace(
+        "isa/extensions/vector/event/classes/exception/vector_loop_offset_out_of_range/event.yaml",
+        "name: VECTOR_LOOP_OFFSET_OUT_OF_RANGE",
+        "name: DIVIDE_BY_ZERO",
+    )
+    with pytest.raises(LoadError, match="DIVIDE_BY_ZERO"):
+        tree.load()

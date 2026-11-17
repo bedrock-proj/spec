@@ -47,3 +47,7 @@ class EaCompactPattern(SharedScope):
 
 class EaDescriptorPattern(SharedScope):
     """Extended descriptors of one EA profile; the owner is the profile path."""
+
+
+class EventName(SharedScope):
+    """Event names of every class and unit."""

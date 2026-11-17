@@ -1,0 +1,5 @@
+name: BUS_DATA_ERROR
+description: "The access returned a data error."
+selector: 0x73
+frame_type: isa/event/frame_types/AUXILIARY
+error_code: isa/event/error_codes/BUS_FAILURE_ERROR_CODE

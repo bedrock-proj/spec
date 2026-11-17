@@ -1,0 +1,2 @@
+name: "segment register image"
+definition: "The 64-bit architectural value containing the segment base page, size exponent, size mantissa, and bounds-only enable bit."

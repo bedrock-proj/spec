@@ -1,0 +1,5 @@
+name: SEVERITY
+rows:
+  - {value: 0, name: CORRECTED, description: "Corrected; a trap that saves the following instruction."}
+  - {value: 1, name: RECOVERABLE, description: "Recoverable under the valid continuation combinations."}
+  - {value: 2, name: FATAL, description: "Fatal; the saved state is for diagnosis only."}

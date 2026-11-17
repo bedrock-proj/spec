@@ -1,0 +1,4 @@
+name: INVALID_CONTROL_IMAGE
+description: "A written control image is invalid."
+selector: 0x42
+frame_type: isa/event/frame_types/BASIC

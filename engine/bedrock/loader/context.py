@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TypeVar
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, create_model
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
@@ -13,6 +13,7 @@ from bedrock.errors import LoadError
 from bedrock.key.scope import CollectionScope, KeyScope, KeySpace
 from bedrock.loader.family import Family
 from bedrock.loader.registry import Registry
+from bedrock.schema_extension import SchemaExtension
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -32,6 +33,7 @@ class LoadContext:
     additions: list[Any] = field(default_factory=list)
     # Members another owner added to a collection that are not entities: id(member) -> the adding owner.
     added: dict[int, str] = field(default_factory=dict)
+    _extended: dict[Any, Any] = field(default_factory=dict)
 
     def exists(self, relative: str) -> bool:
         return (self.root / relative).is_file()
@@ -43,9 +45,9 @@ class LoadContext:
             raise LoadError(f"{relative}: {error}") from None
 
     def validate(self, model: type[M], data: Any, relative: str, origin: str) -> M:
-        """Validation sees the families visible to origin."""
+        """Validation sees origin's visible families; the model takes the fields its visible owners add."""
         try:
-            return model.model_validate(data, context={"load": self, "origin": origin})
+            return self.extended(model, origin).model_validate(data, context={"load": self, "origin": origin})
         except ValidationError as error:
             raise LoadError(f"{relative}: {error}") from None
 
@@ -58,6 +60,26 @@ class LoadContext:
                 name = scope.__name__ if owner is None else f"{scope.__name__}[{owner}]"
             self.spaces[key] = KeySpace(name)
         return self.spaces[key]
+
+    def extended(self, model: type[M], origin: str) -> type[M]:
+        """model with the fields the owners visible to origin add to it or to a type it derives from."""
+        extensions = {
+            id(extension): extension
+            for extension in self.visible_members(SchemaExtension, origin).values()
+            if issubclass(model, extension.target)
+        }
+        if not extensions:
+            return model
+        key = (model, frozenset(extensions))
+        if key not in self._extended:
+            fields: dict[str, Any] = {
+                name: (annotation, ...)
+                for extension in extensions.values()
+                for name, annotation in extension.fields.items()
+            }
+            self._extended[key] = create_model(model.__name__, __base__=model, __module__=model.__module__, **fields)
+        extended: type[M] = self._extended[key]
+        return extended
 
     def family(self, root: type) -> Family[Any]:
         if root not in self.families:

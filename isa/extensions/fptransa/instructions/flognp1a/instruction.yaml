@@ -3,6 +3,22 @@ description: Approximates natural log of one plus the source, with minus one as 
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 17
+  revision: 1
+  reference: "ln(1 + x), without an intermediate rounded addition"
+  domain: "finite x >= -1 and positive infinity after DAZ; -1 is the DZ boundary"
+  special_values:
+    - "Source equal to -1: DZ is generated and the result is -infinity."
+    - "Source below -1: NV is generated and the result is the architectural default quiet NaN."
+    - "Positive infinity: the result is +infinity."
+    - "Zero source: the result is the source."
+  anchors:
+    - "log1p(+0) = +0"
+    - "log1p(-0) = -0"
+    - "log1p(-1) = -infinity"
+  properties:
+    - "strictly increasing on (-1, +infinity)"
 forms:
   # FLOGNP1A.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

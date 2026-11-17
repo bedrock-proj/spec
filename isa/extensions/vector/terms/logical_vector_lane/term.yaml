@@ -1,0 +1,2 @@
+name: "logical vector lane"
+definition: "One selected-width element. Predicate bit iE governs lane i for an E-byte element. VLEN is the reset-stable implementation-selected vector register width in bits."

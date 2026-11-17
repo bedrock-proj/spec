@@ -8,6 +8,7 @@ from bedrock.ea.form.compact.immediate import ImmediateForm
 from bedrock.ea.form.compact.memory import MemoryForm
 from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.kind import EA
+from bedrock.event.kind import ERROR_CODES, EVENT_CLASSES, EVENT_FRAME, FRAME_TYPES
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.instruction.operand.control_register import ControlRegisterOperand
 from bedrock.instruction.operand.cpuid_index import CpuidIndexOperand
@@ -28,6 +29,7 @@ from bedrock.page_table.kind import PAGE_TABLE
 from bedrock.register.kind import REGISTER_FORMATS, REGISTERS
 from bedrock.size.kind import SIZE
 from bedrock.state_record.kind import STATE_RECORDS
+from bedrock.term.kind import TERMS
 
 CONTRIBUTIONS = (
     OPCODE_SPACE,
@@ -42,8 +44,13 @@ CONTRIBUTIONS = (
     CPUID_INDICES,
     PAGE_TABLE,
     STATE_RECORDS,
+    EVENT_FRAME,
+    FRAME_TYPES,
+    ERROR_CODES,
+    EVENT_CLASSES,
     EA,
     INSTRUCTIONS,
+    TERMS,
     MemoryForm,
     ImmediateForm,
     EscapeForm,

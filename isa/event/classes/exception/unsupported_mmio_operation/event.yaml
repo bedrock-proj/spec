@@ -1,0 +1,5 @@
+name: UNSUPPORTED_MMIO_OPERATION
+description: "The operation is not supported on MMIO."
+selector: 0x32
+frame_type: isa/event/frame_types/PAGE
+error_code: isa/event/error_codes/PAGE_ERROR_CODE

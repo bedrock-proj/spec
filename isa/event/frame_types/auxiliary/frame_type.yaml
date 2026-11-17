@@ -1,0 +1,4 @@
+name: AUXILIARY
+code: 3
+description: "Error code, address context and auxiliary information."
+payload_slots: [isa/event/FRAME#ERROR_CODE, isa/event/FRAME#FAULT_EA, isa/event/FRAME#FAULT_LINEAR, isa/event/FRAME#EVENT_AUX]

@@ -1,0 +1,2 @@
+name: "memory operation"
+definition: "An instruction-level semantic operation that may contain one or more memory accesses or memory events."

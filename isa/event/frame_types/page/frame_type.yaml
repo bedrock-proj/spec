@@ -1,0 +1,4 @@
+name: PAGE
+code: 2
+description: "Error code with effective- and linear-address context."
+payload_slots: [isa/event/FRAME#ERROR_CODE, isa/event/FRAME#FAULT_EA, isa/event/FRAME#FAULT_LINEAR]

@@ -1,0 +1,2 @@
+name: "physical address"
+definition: "The byte address produced by page-table translation. With paging disabled, the linear address is used directly after the implementation PABITS check."

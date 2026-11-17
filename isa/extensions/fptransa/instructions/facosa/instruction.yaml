@@ -3,6 +3,19 @@ description: Approximates arccosine in radians for finite source magnitudes at m
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 6
+  revision: 1
+  reference: "acos(x) in radians"
+  domain: "finite x with abs(x) <= 1 after DAZ"
+  special_values:
+    - "Source +1: the result is positive zero."
+    - "A finite source with magnitude greater than one, or either infinity, generates NV and produces the architectural default quiet NaN."
+  anchors:
+    - "acos(+1) = +0"
+  properties:
+    - "monotonically decreasing on [-1, 1]"
+    - "result is in [0, pi]"
 forms:
   # FACOSA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

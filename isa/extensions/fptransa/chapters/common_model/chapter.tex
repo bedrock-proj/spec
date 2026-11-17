@@ -1,0 +1,20 @@
+\section{FPTRANSA Common Model}
+
+For an approximate transcendental instruction, $x'$ is the source after \texttt{FSTATUS.DAZ},
+$y = f(x')$ is the exact real reference value named by the instruction's accuracy contract, and $a$ is
+the approximate result before \texttt{FSTATUS.FTZ}. For a format with precision $p$ and minimum normal
+exponent $e_{\min}$,
+\[
+  \mathrm{ulp}_F(y) =
+  \begin{cases}
+    2^{\max(\lfloor \log_2 |y| \rfloor - p + 1,\; e_{\min} - p + 1)}, & y \neq 0,\\
+    2^{e_{\min} - p + 1}, & y = 0.
+  \end{cases}
+\]
+The measured error is $|a - y| / \mathrm{ulp}_F(y)$. The bound applies only to finite reference values
+within the selected format's finite range; NaN, infinity and overflow follow the instruction's
+special-value rules.
+
+Every present accuracy contract guarantees at most 4 ULP for both the S and D formats, corresponding to at
+least 21 and 50 worst-case relative precision bits respectively for nonzero normal results. CPUID may
+advertise a smaller certified bound.

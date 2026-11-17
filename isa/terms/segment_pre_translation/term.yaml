@@ -1,0 +1,2 @@
+name: "segment pre-translation"
+definition: "The stage between effective-address calculation and paging. A disabled segment passes the EA through. A translated window checks an offset and adds its base, while a bounds-only window checks an already-linear address without adding the base."

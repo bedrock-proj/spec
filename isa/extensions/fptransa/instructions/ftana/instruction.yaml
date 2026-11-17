@@ -3,6 +3,21 @@ description: Approximates tangent in radians over the reduced interval from minu
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 3
+  revision: 1
+  reference: "tan(x) in radians"
+  domain: "finite x with abs(x) <= pi/4 after DAZ"
+  special_values:
+    - "Infinite source or source magnitude above pi/4: NV is generated and the result is the architectural default quiet NaN."
+    - "Zero source: the result is the source."
+  anchors:
+    - "tan(+0) = +0"
+    - "tan(-0) = -0"
+  properties:
+    - "odd"
+    - "monotonically increasing on the contract domain"
+    - "result is in [-1, 1]"
 forms:
   # FTANA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

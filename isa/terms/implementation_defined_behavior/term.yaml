@@ -1,0 +1,2 @@
+name: "implementation-defined behavior"
+definition: "Behavior selected by the implementation and published through CPUID, platform documentation, or firmware."

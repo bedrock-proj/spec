@@ -1,0 +1,4 @@
+name: DIVIDE_BY_ZERO
+description: "An integer division had a zero divisor."
+selector: 0x04
+frame_type: isa/event/frame_types/BASIC

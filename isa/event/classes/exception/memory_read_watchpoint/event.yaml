@@ -1,0 +1,5 @@
+name: MEMORY_READ_WATCHPOINT
+description: "A read watchpoint matched before the access took effect."
+selector: 0x07
+frame_type: isa/event/frame_types/PAGE
+error_code: isa/event/error_codes/MEMORY_WATCHPOINT_ERROR_CODE

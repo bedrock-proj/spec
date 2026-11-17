@@ -1,0 +1,5 @@
+name: BUS_OTHER_ERROR
+description: "The access failed for another bus reason."
+selector: 0x74
+frame_type: isa/event/frame_types/AUXILIARY
+error_code: isa/event/error_codes/BUS_FAILURE_ERROR_CODE

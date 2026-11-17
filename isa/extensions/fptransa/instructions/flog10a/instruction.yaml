@@ -3,6 +3,22 @@ description: Approximates base-10 logarithm for positive values, with zero as th
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 19
+  revision: 1
+  reference: "log10(x)"
+  domain: "positive finite values and positive infinity after DAZ; signed zero is the DZ boundary"
+  special_values:
+    - "Zero source: DZ is generated and the result is -infinity."
+    - "Negative source: NV is generated and the result is the architectural default quiet NaN."
+    - "Positive infinity: the result is +infinity."
+    - "Unit source: the result is positive zero."
+  anchors:
+    - "log10(+1) = +0"
+    - "log10(signed 0) = -infinity"
+    - "log10(+infinity) = +infinity"
+  properties:
+    - "strictly increasing on the positive domain"
 forms:
   # FLOG10A.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

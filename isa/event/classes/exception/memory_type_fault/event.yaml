@@ -1,0 +1,5 @@
+name: MEMORY_TYPE_FAULT
+description: "The access is not supported for the memory type of the translation."
+selector: 0x26
+frame_type: isa/event/frame_types/PAGE
+error_code: isa/event/error_codes/PAGE_ERROR_CODE

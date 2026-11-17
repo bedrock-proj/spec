@@ -1,0 +1,4 @@
+name: INDIRECT_LANDING_VIOLATION
+description: "A taken indirect transfer with a configured CFI key did not land on CFILAND."
+selector: 0x44
+frame_type: isa/event/frame_types/BASIC

@@ -1,0 +1,5 @@
+name: MACHINE_CHECK
+description: "A machine check was detected."
+selector: 0x7C
+frame_type: isa/event/frame_types/AUXILIARY
+error_code: own

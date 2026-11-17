@@ -79,7 +79,7 @@ def test_value_field_is_as_wide_as_its_register(tree: Tree) -> None:
     tree.replace(
         "isa/state_records/supervisor.yaml", "state: isa/registers/HIDDEN/DFA", "state: isa/registers/STATE/FLAGS"
     )
-    with pytest.raises(LoadError, match="1 bits; isa/registers/STATE/FLAGS is 16"):
+    with pytest.raises(LoadError, match="1 bits; isa/registers/STATE/FLAGS uses 4"):
         tree.load()
 
 

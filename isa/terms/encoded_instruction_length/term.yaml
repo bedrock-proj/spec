@@ -1,0 +1,2 @@
+name: "encoded instruction length"
+definition: "The required instruction length plus any trailing padding in the encoded record."

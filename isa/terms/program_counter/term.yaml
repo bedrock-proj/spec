@@ -1,0 +1,2 @@
+name: "program counter"
+definition: "The architectural state object that selects instruction execution."

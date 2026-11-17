@@ -1,0 +1,5 @@
+name: MALFORMED_PAGE_TABLE_ENTRY
+description: "A present page-table entry is structurally invalid."
+selector: 0x22
+frame_type: isa/event/frame_types/PAGE
+error_code: isa/event/error_codes/PAGE_ERROR_CODE

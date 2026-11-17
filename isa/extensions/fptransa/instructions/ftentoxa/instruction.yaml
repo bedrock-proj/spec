@@ -3,6 +3,22 @@ description: Approximates ten raised to the source for finite values and signed 
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 15
+  revision: 1
+  reference: "10 to the x"
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - "Positive infinity: the result is +infinity."
+    - "Negative infinity: the result is positive zero."
+    - "Zero source: the result is positive one."
+  anchors:
+    - "10^(+/-0) = +1"
+    - "10^(+infinity) = +infinity"
+    - "10^(-infinity) = +0"
+  properties:
+    - "strictly increasing for finite inputs"
+    - "result is nonnegative"
 forms:
   # FTENTOXA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

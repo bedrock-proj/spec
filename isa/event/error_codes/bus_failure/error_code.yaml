@@ -1,0 +1,15 @@
+name: BUS_FAILURE_ERROR_CODE
+description: "Access context of a bus-failure event (manual Table 14-11)."
+value_tables: [access, access_size]
+layout: "_________________________________RZZZALEOOOOOOOO_VVVTUCC________"
+fields:
+  R: {name: RETRY_SAFE, description: "Retry cannot duplicate an external effect."}
+  A: {name: EVENT_AUX_VALID, description: "EVENT_AUX holds the final byte address of the failed access."}
+  L: {name: FAULT_LINEAR_VALID, description: "FAULT_LINEAR was produced."}
+  E: {name: FAULT_EA_VALID, description: "FAULT_EA was produced."}
+  O: {name: OPERAND, description: "Zero-based explicit operand ordinal; 0xff for an implicit fetch or stack access."}
+  V: {name: WALK_LEVEL, description: "Zero before or outside a walk; 1 through 4 identify the PTE level."}
+  T: {name: ATOMIC, description: "The access was an atomic read-modify-write."}
+  U: {name: USER_DOMAIN, description: "The access selected the user-domain permission path."}
+  C: {name: ACCESS, description: "The kind of access.", values: isa/event/error_codes/BUS_FAILURE_ERROR_CODE/ACCESS}
+  Z: {name: ACCESS_SIZE, description: "The architectural transfer width.", values: isa/event/error_codes/BUS_FAILURE_ERROR_CODE/ACCESS_SIZE}

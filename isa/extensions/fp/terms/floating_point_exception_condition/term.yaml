@@ -1,0 +1,2 @@
+name: "floating-point exception condition"
+definition: "An IEEE-754 condition such as NV, DZ, OF, UF, or NX. An enabled condition raises the FLOATING_POINT_EXCEPTION architectural event before the instruction commits the effects suppressed by that event."

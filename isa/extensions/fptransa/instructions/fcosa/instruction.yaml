@@ -3,6 +3,21 @@ description: Approximates cosine in radians over the reduced interval from minus
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 2
+  revision: 1
+  reference: "cos(x) in radians"
+  domain: "finite x with abs(x) <= pi/4 after DAZ"
+  special_values:
+    - "Infinite source or source magnitude above pi/4: NV is generated and the result is the architectural default quiet NaN."
+    - "Zero source: the result is positive one."
+  anchors:
+    - "cos(+0) = +1"
+    - "cos(-0) = +1"
+  properties:
+    - "even"
+    - "nondecreasing on [-pi/4, 0] and nonincreasing on [0, pi/4]"
+    - "result is in [sqrt(2)/2, 1]"
 forms:
   # FCOSA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

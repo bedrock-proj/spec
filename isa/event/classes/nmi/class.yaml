@@ -1,0 +1,4 @@
+name: NMI
+value: 0x02
+description: Non-maskable interrupt; the event source supplies the selector.
+selector_policy: source

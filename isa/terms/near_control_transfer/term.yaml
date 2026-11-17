@@ -1,0 +1,2 @@
+name: "near control transfer"
+definition: "A CALL, RET, JMP, or conditional branch that changes only PC within the current code-segment context."

@@ -1,0 +1,10 @@
+name: MEMORY_WATCHPOINT_ERROR_CODE
+description: "The watchpoint and access that matched (manual Table 14-8)."
+layout: "_____________________LMUZZZZZZZZZZZZZZZZOOOOOOOOSSSSSSSSSSSSSSSS"
+fields:
+  L: {name: LINEAR_VALID, description: "FAULT_LINEAR holds the segment-pretranslated address."}
+  M: {name: MMIO, description: "The translated access was MMIO rather than Normal."}
+  U: {name: USER_DOMAIN, description: "The access selected the user permission domain."}
+  Z: {name: ACCESS_SIZE, description: "Number of bytes in the matched access."}
+  O: {name: OPERAND, description: "Zero-based explicit memory-operand ordinal; 0xff for an implicit data access."}
+  S: {name: TRIGGER_SLOT, description: "Zero-based winning trigger-slot number."}

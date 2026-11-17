@@ -9,6 +9,7 @@ from typing import Any, Protocol, get_args
 
 from pydantic import TypeAdapter, ValidationError
 
+from bedrock.attachment import AttachmentOwnerMixin
 from bedrock.bit_field import BitField
 from bedrock.collection import Collection
 from bedrock.collection.array import expand_member
@@ -19,8 +20,6 @@ from bedrock.errors import LoadError
 from bedrock.layout import LayoutMixin
 from bedrock.loader.context import LoadContext
 from bedrock.loader.registration import register
-from bedrock.value_table import ValueTable
-from bedrock.value_table.named import TableValue
 from bedrock.value_table.owner import ValueTableOwnerMixin
 
 
@@ -48,19 +47,23 @@ class Kind[O: Owner, C](ABC):
 
 
 class DeclarationKind[O: Owner, E: Entity](Kind[O, E]):
-    """One named declaration an owner has at most once, in file. Its path is <owner path>/<name>."""
+    """One named declaration an owner has at most once, in file. Its path is <owner path>/<declared name>, or
+    <owner path>/<concept>/<declared name> when it belongs to a concept of the owner (event/frame.yaml).
+    """
 
-    def __init__(self, name: str, file: str, element: type[E]) -> None:
+    def __init__(self, name: str, file: str, element: type[E], concept: str | None = None) -> None:
         self.name = name
         self.file = file
         self.element = element
+        self.concept = concept
 
     def load(self, context: LoadContext, owner: O) -> E | None:
         relative = f"{owner.root}/{self.file}"
         if not context.exists(relative):
             return None
         directory = str(PurePosixPath(relative).parent)
-        element = load_element(context, self.element, context.read(relative), relative, directory, owner.path, owner)
+        parent = f"{owner.path}/{self.concept}" if self.concept else owner.path
+        element = load_element(context, self.element, context.read(relative), relative, directory, parent, owner)
         if not isinstance(element, self.element):
             raise LoadError(f"{relative}: only a collection member adds to another declaration")
         return element
@@ -148,7 +151,7 @@ def load_element(
         raise LoadError(f"{relative}: {', '.join(written)} are member directories, not fields of the file")
     entity = context.validate(chosen, data, relative, origin)
     register(context, entity, f"{collection}/{entity.name}", origin)
-    _load_value_tables(context, entity, directory, origin)
+    _load_attachments(context, entity, directory)
     for name, layout in children.items():
         annotation = type(entity).model_fields[name].annotation
         if not layout.required and not context.exists(layout.listing_file(directory)):
@@ -160,17 +163,18 @@ def load_element(
     return entity
 
 
-def _load_value_tables(context: LoadContext, entity: Entity, directory: str, origin: str) -> None:
-    """The value tables a declaration lists: <name>.yaml beside its file, at <declaration path>/<table name>."""
-    if not isinstance(entity, ValueTableOwnerMixin):
+def _load_attachments(context: LoadContext, entity: Entity, directory: str) -> None:
+    """The declarations an owner names, each <file>.yaml beside the owner's file, at <owner path>/<their name>."""
+    if not isinstance(entity, AttachmentOwnerMixin):
         return
-    for file in entity.value_tables:
-        relative = f"{directory}/{file}.yaml"
+    for attachment in entity.attachments():
+        relative = f"{directory}/{attachment.file}.yaml"
         if not context.exists(relative):
-            raise LoadError(f"{relative}: {entity.path} lists value table {file}, which does not exist")
-        table = context.validate(ValueTable[TableValue], context.read(relative), relative, origin)
-        register(context, table, f"{entity.path}/{table.name}", origin)
-        entity._tables.append(table)
+            raise LoadError(f"{relative}: {entity.path} names {attachment.file}, which does not exist")
+        attached = load_element(
+            context, attachment.model, context.read(relative), relative, directory, entity.path, entity
+        )
+        attachment.bind(attached)
 
 
 def check_value_tables(context: LoadContext) -> None:

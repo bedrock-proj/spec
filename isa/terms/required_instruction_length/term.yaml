@@ -1,0 +1,2 @@
+name: "required instruction length"
+definition: "The opcode-space length plus the length of every payload. It excludes padding."

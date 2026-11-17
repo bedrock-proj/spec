@@ -1,0 +1,9 @@
+name: FLOATING_POINT_EXCEPTION_ERROR_CODE
+description: "The enabled floating-point conditions the operation raised (manual Figure 14-6)."
+layout: "___________________________________________________________IZOUX"
+fields:
+  I: {name: NV, description: "Invalid operation."}
+  Z: {name: DZ, description: "Division by zero."}
+  O: {name: OF, description: "Overflow."}
+  U: {name: UF, description: "Underflow."}
+  X: {name: NX, description: "Inexact."}

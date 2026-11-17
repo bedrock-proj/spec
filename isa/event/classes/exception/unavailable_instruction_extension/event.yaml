@@ -1,0 +1,4 @@
+name: UNAVAILABLE_INSTRUCTION_EXTENSION
+description: "A CPUID bit the encoding requires is clear."
+selector: 0x13
+frame_type: isa/event/frame_types/BASIC

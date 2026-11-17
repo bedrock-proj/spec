@@ -3,6 +3,22 @@ description: Approximates two raised to the source for finite values and signed 
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 14
+  revision: 1
+  reference: "2 to the x"
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - "Positive infinity: the result is +infinity."
+    - "Negative infinity: the result is positive zero."
+    - "Zero source: the result is positive one."
+  anchors:
+    - "2^(+/-0) = +1"
+    - "2^(+infinity) = +infinity"
+    - "2^(-infinity) = +0"
+  properties:
+    - "strictly increasing for finite inputs"
+    - "result is nonnegative"
 forms:
   # FTWOTOXA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

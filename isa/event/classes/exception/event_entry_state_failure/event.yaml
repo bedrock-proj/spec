@@ -1,0 +1,5 @@
+name: EVENT_ENTRY_STATE_FAILURE
+description: "Delivery failed validating the common entry context."
+selector: 0x78
+frame_type: isa/event/frame_types/AUXILIARY
+error_code: isa/event/error_codes/DELIVERY_FAILURE_ERROR_CODE

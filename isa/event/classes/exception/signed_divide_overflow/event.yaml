@@ -1,0 +1,4 @@
+name: SIGNED_DIVIDE_OVERFLOW
+description: "A signed integer division had a quotient that does not fit the operation size."
+selector: 0x05
+frame_type: isa/event/frame_types/BASIC

@@ -1,0 +1,4 @@
+name: RESERVED_INSTRUCTION_ENCODING
+description: "A field value is outside the values its operand allows."
+selector: 0x12
+frame_type: isa/event/frame_types/BASIC

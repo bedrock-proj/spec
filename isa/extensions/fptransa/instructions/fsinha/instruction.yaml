@@ -3,6 +3,20 @@ description: Approximates hyperbolic sine for finite values and signed infinity.
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 8
+  revision: 1
+  reference: "sinh(x)"
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - "Infinite or zero source: the result is the source."
+  anchors:
+    - "sinh(+0) = +0"
+    - "sinh(-0) = -0"
+    - "sinh(infinity) = infinity with the input sign"
+  properties:
+    - "odd"
+    - "monotonically increasing"
 forms:
   # FSINHA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

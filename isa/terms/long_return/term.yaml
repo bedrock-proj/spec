@@ -1,0 +1,2 @@
+name: "Long Return"
+definition: "The instruction family that consumes a two-value return context to restore the code segment and program counter."

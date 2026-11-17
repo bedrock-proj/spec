@@ -1,0 +1,4 @@
+name: INVALID_OPCODE
+description: "No instruction encoding matches the bit string."
+selector: 0x10
+frame_type: isa/event/frame_types/BASIC

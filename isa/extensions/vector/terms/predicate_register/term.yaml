@@ -1,0 +1,2 @@
+name: "predicate register"
+definition: "One of P0 through P15 that contains one governing bit for each byte of a vector register."

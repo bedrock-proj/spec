@@ -1,0 +1,7 @@
+name: ACCESS_SIZE
+rows:
+  - {value: 0, name: UNAVAILABLE, description: "No B, W, L or Q width applies."}
+  - {value: 1, name: B, description: "Byte."}
+  - {value: 2, name: W, description: "Word."}
+  - {value: 3, name: L, description: "Long."}
+  - {value: 4, name: Q, description: "Quad."}

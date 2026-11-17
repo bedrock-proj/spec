@@ -1,0 +1,2 @@
+name: "payload"
+definition: "An independently determined unit after the opcode space that supplies additional information and increases the required instruction length. Adjacent units are separate payloads when their presence, length, or meaning is determined independently."

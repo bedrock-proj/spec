@@ -3,6 +3,20 @@ description: Approximates arctangent in radians for finite values and signed inf
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+accuracy_contract:
+  contract_id: 7
+  revision: 1
+  reference: "atan(x) in radians"
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - "Zero source: the result is the source."
+  anchors:
+    - "atan(+0) = +0"
+    - "atan(-0) = -0"
+  properties:
+    - "odd"
+    - "monotonically increasing"
+    - "finite results are in [-pi/2, pi/2]"
 forms:
   # FATANA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

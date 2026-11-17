@@ -1,0 +1,5 @@
+name: BUS_NO_RESPONDER
+description: "No device responded to the access."
+selector: 0x70
+frame_type: isa/event/frame_types/AUXILIARY
+error_code: isa/event/error_codes/BUS_FAILURE_ERROR_CODE

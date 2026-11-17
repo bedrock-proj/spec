@@ -1,0 +1,2 @@
+name: "SINGLE_STEP"
+definition: "The architectural event delivered after successful completion of a TF-selected trace unit when RF does not suppress the automatic debug stop."
