@@ -1,22 +1,22 @@
 name: FETOXA
 title: "Approximate Floating-Point e To x"
-description: Approximates e raised to the source for finite values and signed infinity.
+description: 'Approximates $e^x$ for finite values and signed infinity.'
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 12
   revision: 1
-  reference: "e to the x"
+  reference: '$e^x$'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
-    - "Positive infinity: the result is +infinity."
+    - 'Positive infinity: the result is $+\infty$.'
     - "Negative infinity: the result is positive zero."
     - "Zero source: the result is positive one."
   anchors:
-    - "exp(+/-0) = +1"
-    - "exp(+infinity) = +infinity"
-    - "exp(-infinity) = +0"
+    - '$e^{\pm 0} = +1$'
+    - '$e^{+\infty} = +\infty$'
+    - '$e^{-\infty} = +0$'
   properties:
     - "strictly increasing for finite inputs"
     - "result is nonnegative"

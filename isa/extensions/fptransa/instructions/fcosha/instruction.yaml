@@ -7,19 +7,19 @@ flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 9
   revision: 1
-  reference: "cosh(x)"
+  reference: '$\cosh(x)$'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
-    - "Infinite source: the result is +infinity."
+    - 'Infinite source: the result is $+\infty$.'
     - "Zero source: the result is positive one."
   anchors:
-    - "cosh(+0) = +1"
-    - "cosh(-0) = +1"
-    - "cosh(infinity) = +infinity"
+    - '$\cosh(+0) = +1$'
+    - '$\cosh(-0) = +1$'
+    - '$\cosh(\pm\infty) = +\infty$'
   properties:
     - "even"
     - "nonincreasing below zero and nondecreasing above zero"
-    - "result is at least 1"
+    - 'result is at least $1$'
 forms:
   # FCOSHA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

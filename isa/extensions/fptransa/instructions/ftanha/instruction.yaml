@@ -7,19 +7,19 @@ flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 10
   revision: 1
-  reference: "tanh(x)"
+  reference: '$\tanh(x)$'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
     - "Infinite source: the result is one with the sign of the source."
     - "Zero source: the result is the source."
   anchors:
-    - "tanh(+0) = +0"
-    - "tanh(-0) = -0"
-    - "tanh(signed infinity) = signed 1"
+    - '$\tanh(+0) = +0$'
+    - '$\tanh(-0) = -0$'
+    - '$\tanh(\pm\infty) = \pm 1$'
   properties:
     - "odd"
     - "monotonically increasing"
-    - "result is in [-1, 1]"
+    - 'result is in $[-1, 1]$'
 forms:
   # FTANHA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

@@ -1,25 +1,25 @@
 name: FATANHA
 title: "Approximate Floating-Point Hyperbolic Arc Tangent"
-description: Approximates hyperbolic arctangent for finite source magnitudes at most one.
+description: 'Approximates hyperbolic arctangent for finite sources with $|x| \le 1$.'
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 11
   revision: 1
-  reference: "atanh(x)"
-  domain: "finite x with abs(x) <= 1 after DAZ"
+  reference: '$\operatorname{artanh}(x)$'
+  domain: 'finite $x$ with $|x| \le 1$ after DAZ'
   special_values:
     - "Zero source: the result is the source."
-    - "Source +1 or -1 generates DZ and returns infinity with the source sign."
+    - 'Source $+1$ or $-1$ generates DZ and returns infinity with the source sign.'
     - "A finite source with magnitude greater than one, or either infinity, generates NV and produces the architectural default quiet NaN."
   anchors:
-    - "atanh(+0) = +0"
-    - "atanh(-0) = -0"
-    - "atanh(+/-1) = +/-infinity"
+    - '$\operatorname{artanh}(+0) = +0$'
+    - '$\operatorname{artanh}(-0) = -0$'
+    - '$\operatorname{artanh}(\pm 1) = \pm\infty$'
   properties:
     - "odd"
-    - "monotonically increasing on (-1, 1)"
+    - 'monotonically increasing on $(-1, 1)$'
 forms:
   # FATANHA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

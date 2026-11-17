@@ -7,17 +7,17 @@ flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 18
   revision: 1
-  reference: "log2(x)"
+  reference: '$\log_2(x)$'
   domain: "positive finite values and positive infinity after DAZ; signed zero is the DZ boundary"
   special_values:
-    - "Zero source: DZ is generated and the result is -infinity."
+    - 'Zero source: DZ is generated and the result is $-\infty$.'
     - "Negative source: NV is generated and the result is the architectural default quiet NaN."
-    - "Positive infinity: the result is +infinity."
+    - 'Positive infinity: the result is $+\infty$.'
     - "Unit source: the result is positive zero."
   anchors:
-    - "log2(+1) = +0"
-    - "log2(signed 0) = -infinity"
-    - "log2(+infinity) = +infinity"
+    - '$\log_2(+1) = +0$'
+    - '$\log_2(\pm 0) = -\infty$'
+    - '$\log_2(+\infty) = +\infty$'
   properties:
     - "strictly increasing on the positive domain"
 forms:

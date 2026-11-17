@@ -7,17 +7,17 @@ flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 16
   revision: 1
-  reference: "ln(x)"
+  reference: '$\ln(x)$'
   domain: "positive finite values and positive infinity after DAZ; signed zero is the DZ boundary"
   special_values:
-    - "Zero source: DZ is generated and the result is -infinity."
+    - 'Zero source: DZ is generated and the result is $-\infty$.'
     - "Negative source: NV is generated and the result is the architectural default quiet NaN."
-    - "Positive infinity: the result is +infinity."
+    - 'Positive infinity: the result is $+\infty$.'
     - "Unit source: the result is positive zero."
   anchors:
-    - "ln(+1) = +0"
-    - "ln(signed 0) = -infinity"
-    - "ln(+infinity) = +infinity"
+    - '$\ln(+1) = +0$'
+    - '$\ln(\pm 0) = -\infty$'
+    - '$\ln(+\infty) = +\infty$'
   properties:
     - "strictly increasing on the positive domain"
 forms:

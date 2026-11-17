@@ -1,22 +1,22 @@
 name: FTENTOXA
 title: "Approximate Floating-Point 10 To x"
-description: Approximates ten raised to the source for finite values and signed infinity.
+description: 'Approximates $10^x$ for finite values and signed infinity.'
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 15
   revision: 1
-  reference: "10 to the x"
+  reference: '$10^x$'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
-    - "Positive infinity: the result is +infinity."
+    - 'Positive infinity: the result is $+\infty$.'
     - "Negative infinity: the result is positive zero."
     - "Zero source: the result is positive one."
   anchors:
-    - "10^(+/-0) = +1"
-    - "10^(+infinity) = +infinity"
-    - "10^(-infinity) = +0"
+    - '$10^{\pm 0} = +1$'
+    - '$10^{+\infty} = +\infty$'
+    - '$10^{-\infty} = +0$'
   properties:
     - "strictly increasing for finite inputs"
     - "result is nonnegative"

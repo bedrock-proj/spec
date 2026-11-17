@@ -7,17 +7,17 @@ flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 19
   revision: 1
-  reference: "log10(x)"
+  reference: '$\log_{10}(x)$'
   domain: "positive finite values and positive infinity after DAZ; signed zero is the DZ boundary"
   special_values:
-    - "Zero source: DZ is generated and the result is -infinity."
+    - 'Zero source: DZ is generated and the result is $-\infty$.'
     - "Negative source: NV is generated and the result is the architectural default quiet NaN."
-    - "Positive infinity: the result is +infinity."
+    - 'Positive infinity: the result is $+\infty$.'
     - "Unit source: the result is positive zero."
   anchors:
-    - "log10(+1) = +0"
-    - "log10(signed 0) = -infinity"
-    - "log10(+infinity) = +infinity"
+    - '$\log_{10}(+1) = +0$'
+    - '$\log_{10}(\pm 0) = -\infty$'
+    - '$\log_{10}(+\infty) = +\infty$'
   properties:
     - "strictly increasing on the positive domain"
 forms:

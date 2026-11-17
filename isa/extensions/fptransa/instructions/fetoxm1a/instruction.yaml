@@ -1,25 +1,25 @@
 name: FETOXM1A
 title: "Approximate Floating-Point e To x Minus One"
-description: Approximates e raised to the source minus one without an intermediate rounded exponential.
+description: 'Approximates $e^x - 1$ without an intermediate rounded exponential.'
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 13
   revision: 1
-  reference: "e to the x minus 1, without an intermediate rounded exponential"
+  reference: '$e^x - 1$, without an intermediate rounded exponential'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
-    - "Positive infinity: the result is +infinity."
-    - "Negative infinity: the result is -1."
+    - 'Positive infinity: the result is $+\infty$.'
+    - 'Negative infinity: the result is $-1$.'
     - "Zero source: the result is the source."
   anchors:
-    - "expm1(+0) = +0"
-    - "expm1(-0) = -0"
-    - "expm1(-infinity) = -1"
+    - '$e^{+0} - 1 = +0$'
+    - '$e^{-0} - 1 = -0$'
+    - '$e^{-\infty} - 1 = -1$'
   properties:
     - "strictly increasing for finite inputs"
-    - "result is at least -1"
+    - 'result is at least $-1$'
 forms:
   # FETOXM1A.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

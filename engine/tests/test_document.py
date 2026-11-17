@@ -19,6 +19,7 @@ ADD = "isa/instructions/add/instruction.yaml"
 
 def test_escape_and_label() -> None:
     assert escape("EVENT_CODE & 50%") == r"EVENT\_CODE \& 50\%"
+    assert escape(r"finite $x$ with $|x| \le \pi/4$ & 5$") == r"finite $x$ with $|x| \le \pi/4$ \& 5\$"
     assert label("isa/terms/effective address (EA)") == "bedrock:isa/terms/effective-address--EA-"
     assert label("isa/control_registers/UINFO#EVENT_CODE") == "bedrock:isa/control_registers/UINFO:EVENT_CODE"
 
@@ -120,7 +121,7 @@ def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, tmp_path: P
     page = text[text.index("{bedrock:isa/extensions/FPTRANSA/instructions/FSINA}") :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
     assert r"\BedrockInstructionField{Contract ID}{1 (revision 1)}" in page
-    assert r"\item sin(+0) = +0" in page
+    assert r"\item $\sin(+0) = +0$" in page
     assert text.count("{Accuracy Contract}") == sum(
         1 for instruction in spec.extensions.label("FPTRANSA").content(INSTRUCTIONS) if instruction.accuracy_contract
     )

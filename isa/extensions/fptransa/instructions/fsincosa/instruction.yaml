@@ -1,21 +1,21 @@
 name: FSINCOSA
 title: "Approximate Floating-Point Sine And Cosine"
-description: Atomically writes paired sine and cosine approximations over the reduced pi/4 interval.
+description: 'Atomically writes paired sine and cosine approximations over the reduced interval $[-\pi/4, \pi/4]$.'
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 accuracy_contract:
   contract_id: 4
   revision: 1
-  reference: "paired sin(x) and cos(x) in radians"
-  domain: "finite x with abs(x) <= pi/4 after DAZ"
+  reference: 'paired $\sin(x)$ and $\cos(x)$ in radians'
+  domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
   special_values:
     - "Matching destination registers: INVALID_OPERAND_RELATION is raised before operands or floating-point state are read."
-    - "Infinite source or source magnitude above pi/4: NV is generated and both results are the architectural default quiet NaN."
+    - 'Infinite source or source magnitude above $\pi/4$: NV is generated and both results are the architectural default quiet NaN.'
     - "Zero source: the sine result preserves the source zero and the cosine result is positive one."
   anchors:
-    - "sin(+0) = +0 and cos(+0) = +1"
-    - "sin(-0) = -0 and cos(-0) = +1"
+    - '$\sin(+0) = +0$ and $\cos(+0) = +1$'
+    - '$\sin(-0) = -0$ and $\cos(-0) = +1$'
   properties:
     - "the ULP bound applies independently to both results"
     - "separate FSINA and FCOSA executions may produce different results"

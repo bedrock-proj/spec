@@ -20,8 +20,8 @@ def tree(make_tree: Any) -> Tree:
 
 def test_contracts_follow_table_16_10(spec: Any) -> None:
     fsina = spec.registry.get("isa/extensions/FPTRANSA/instructions/FSINA").accuracy_contract
-    assert (fsina.contract_id, fsina.revision, fsina.reference) == (1, 1, "sin(x) in radians")
-    assert fsina.anchors == ["sin(+0) = +0", "sin(-0) = -0"]
+    assert (fsina.contract_id, fsina.revision, fsina.reference) == (1, 1, r"$\sin(x)$ in radians")
+    assert fsina.anchors == [r"$\sin(+0) = +0$", r"$\sin(-0) = -0$"]
     assert spec.registry.get("isa/extensions/FPTRANSA/instructions/FLOG10A").accuracy_contract.contract_id == 19
 
 
