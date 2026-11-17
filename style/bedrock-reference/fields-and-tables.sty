@@ -1,0 +1,86 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesFile{bedrock-reference/fields-and-tables.sty}[2026/11/17 Bedrock reference fields and tables]
+
+% Label-and-text rows outside tables.
+\newcommand{\BedrockField}[2]{%
+  \par\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.46in}X@{}}%
+  \textbf{#1} & #2%
+  \end{tabularx}\par\vspace{2pt}}
+\newcommand{\BedrockBlockField}[2]{%
+  \par\Needspace{0.45in}%
+  \begin{description}[style=multiline,leftmargin=1.46in,labelwidth=1.32in,labelsep=0.14in,%
+    topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt]%
+  \item[\textbf{#1}] \raggedright #2%
+  \end{description}\vspace{2pt}}
+\newenvironment{BedrockRaggedBlock}{%
+  \begingroup\raggedright
+}{%
+  \par\endgroup}
+\newenvironment{BedrockFormBlock}[1]{%
+  \Needspace{#1}%
+  \par\vspace{7pt}\noindent\begin{minipage}{\linewidth}\footnotesize
+}{%
+  \par\end{minipage}\par}
+
+% A link target. It starts horizontal mode first: in a p{} cell, which begins in vertical mode, a bare
+% \phantomsection would put an empty line above the cell text.
+\newcommand{\BedrockAnchor}[1]{%
+  \leavevmode\if\relax\detokenize{#1}\relax\else\phantomsection\label{#1}\fi}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% The one table every reference table is drawn with: #1 caption (empty for none), #2 column
+% specification, #3 header cells. The header repeats on every page the table spans.
+\NewDocumentEnvironment{BedrockReferenceTable}{m m m}{%
+  \par\Needspace{0.9in}%
+  \if\relax\detokenize{#1}\relax\else\BedrockTableCaption{#1}\fi
+  \begingroup\footnotesize
+  \setlength{\aboverulesep}{0pt}%
+  \setlength{\belowrulesep}{0pt}%
+  \setlength{\extrarowheight}{1.2pt}%
+  \setlength{\LTpre}{2pt}%
+  \setlength{\LTpost}{2pt}%
+  \begin{longtable}{@{}#2@{}}%
+  \toprule
+  \rowcolor{BedrockHeaderFill}#3\\
+  \midrule
+  \endhead
+}{%
+  \bottomrule
+  \end{longtable}%
+  \endgroup}
+
+% Fields of a layout: name, bit range and meaning.
+\NewDocumentEnvironment{BedrockFieldTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.05in}L{0.70in}L{3.65in}}%
+    {\textbf{Field} & \textbf{Bits} & \textbf{Meaning}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockFieldRow}[4]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4\\}
+\newcommand{\BedrockReservedRow}[1]{\BedrockAnchor{}reserved & \texttt{#1} & must be zero\\}
+
+% Named values of a table: value, name and meaning.
+\NewDocumentEnvironment{BedrockValueTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{0.70in}L{1.15in}L{3.55in}}%
+    {\textbf{Value} & \textbf{Name} & \textbf{Meaning}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockValueRow}[4]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4\\}
+
+% Assignments of a selector space: selector, what it names (#2 heads the column) and its use.
+\NewDocumentEnvironment{BedrockSelectorTable}{m m}{%
+  \begin{BedrockReferenceTable}{#1}{L{0.80in}L{1.10in}L{3.50in}}%
+    {\textbf{Selector} & \textbf{#2} & \textbf{Use}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockSelectorRow}[4]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4\\}
+
+% Glossary: term and definition.
+\NewDocumentEnvironment{BedrockTermList}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.60in}L{3.80in}}%
+    {\textbf{Term} & \textbf{Definition}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockTermRow}[3]{\BedrockAnchor{#1}\textbf{#2} & #3\\}
+
+\endinput

@@ -1,0 +1,172 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Style Components}
+\newcommand{\BedrockRunningTitle}{STYLE COMPONENTS}
+\usepackage{bedrock-reference}
+% Every component of style/bedrock-reference once. Build: latexmk -pdf -outdir=build/style style/test/components.tex
+% with TEXINPUTS=style//: so the package is found.
+\begin{document}
+\BedrockMakeTitlePage{Style Components}{Every component once}{}
+\BedrockFrontMatter
+
+\section{Tables}
+A field table whose named rows start with a link target; every cell must sit on the row's first line.
+
+\begin{BedrockFieldTable}{UINFO Fields}
+  \BedrockReservedRow{63..32}
+  \BedrockFieldRow{cr:UINFO:EVENT_CODE}{EVENT\_CODE}{31..0}{code for the outer user-origin event and its optional payload shape}
+\end{BedrockFieldTable}
+
+\begin{BedrockValueTable}{PTCR.TT Values}
+  \BedrockValueRow{cr:PTCR:TT:LA45}{0}{LA45}{Three-level paging: the walk starts at the L3 table.}
+  \BedrockValueRow{cr:PTCR:TT:LA56}{1}{LA56}{Four-level paging: the walk starts at the L4 table.}
+\end{BedrockValueTable}
+
+\begin{BedrockSelectorTable}{Control-Register Selector Assignments}{Register}
+  \BedrockSelectorRow{cr:PTCR}{0x0000}{PTCR}{Page-table root and translation control.}
+  \BedrockSelectorRow{cr:DTRSEL}{0x0400}{DTRSEL}{Runtime debug-trigger slot and bank selector.}
+\end{BedrockSelectorTable}
+
+A link to \hyperref[cr:UINFO:EVENT_CODE]{UINFO.EVENT\_CODE} and one to \hyperref[term:42]{sample term 42}.
+
+\begin{BedrockReferenceTable}{}{L{1.2in}L{4.2in}}{\textbf{Column} & \textbf{Hand-written table in chapter prose}}
+  \BedrockAnchor{prose:row}first & a hand-written row with a link target\\
+  second & a plain row\\
+\end{BedrockReferenceTable}
+
+\begin{BedrockTermList}{Terms Across a Page Break}
+  \BedrockTermRow{term:1}{sample term 1}{Definition 1, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:2}{sample term 2}{Definition 2, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:3}{sample term 3}{Definition 3, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:4}{sample term 4}{Definition 4, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:5}{sample term 5}{Definition 5, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:6}{sample term 6}{Definition 6, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:7}{sample term 7}{Definition 7, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:8}{sample term 8}{Definition 8, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:9}{sample term 9}{Definition 9, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:10}{sample term 10}{Definition 10, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:11}{sample term 11}{Definition 11, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:12}{sample term 12}{Definition 12, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:13}{sample term 13}{Definition 13, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:14}{sample term 14}{Definition 14, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:15}{sample term 15}{Definition 15, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:16}{sample term 16}{Definition 16, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:17}{sample term 17}{Definition 17, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:18}{sample term 18}{Definition 18, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:19}{sample term 19}{Definition 19, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:20}{sample term 20}{Definition 20, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:21}{sample term 21}{Definition 21, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:22}{sample term 22}{Definition 22, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:23}{sample term 23}{Definition 23, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:24}{sample term 24}{Definition 24, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:25}{sample term 25}{Definition 25, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:26}{sample term 26}{Definition 26, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:27}{sample term 27}{Definition 27, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:28}{sample term 28}{Definition 28, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:29}{sample term 29}{Definition 29, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:30}{sample term 30}{Definition 30, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:31}{sample term 31}{Definition 31, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:32}{sample term 32}{Definition 32, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:33}{sample term 33}{Definition 33, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:34}{sample term 34}{Definition 34, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:35}{sample term 35}{Definition 35, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:36}{sample term 36}{Definition 36, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:37}{sample term 37}{Definition 37, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:38}{sample term 38}{Definition 38, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:39}{sample term 39}{Definition 39, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:40}{sample term 40}{Definition 40, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:41}{sample term 41}{Definition 41, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:42}{sample term 42}{Definition 42, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:43}{sample term 43}{Definition 43, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:44}{sample term 44}{Definition 44, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:45}{sample term 45}{Definition 45, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:46}{sample term 46}{Definition 46, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:47}{sample term 47}{Definition 47, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:48}{sample term 48}{Definition 48, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:49}{sample term 49}{Definition 49, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:50}{sample term 50}{Definition 50, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:51}{sample term 51}{Definition 51, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:52}{sample term 52}{Definition 52, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:53}{sample term 53}{Definition 53, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:54}{sample term 54}{Definition 54, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:55}{sample term 55}{Definition 55, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:56}{sample term 56}{Definition 56, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:57}{sample term 57}{Definition 57, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:58}{sample term 58}{Definition 58, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:59}{sample term 59}{Definition 59, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+  \BedrockTermRow{term:60}{sample term 60}{Definition 60, long enough to wrap onto a second line of the definition column so row heights vary across the page break.}
+\end{BedrockTermList}
+
+\section{Fields}
+\BedrockField{Field}{A label and its text on one row.}
+\BedrockBlockField{Block field}{A label whose text wraps as a block beside it, long enough to take more than one line of the text column.}
+
+\section{Diagrams}
+\begin{BedrockListedFormatDiagram}{UINFO Format}
+\BedrockFormatRow{UINFO[63:0]}{%
+\BedrockFormatReserved{reserved}{32}
+\BedrockFormatField{EVENT\_CODE}{32}
+}
+\end{BedrockListedFormatDiagram}
+
+\begin{BedrockBitDiagram}{Format: Instruction format for FMOVCR.\{S|D\}(z) <fconst\_id>, Fn(d)}
+\BedrockBitFieldRow{}{\BedrockByteRowLabels{0}{3}}{%
+\BedrockBitFixed{11}{2}\BedrockBitVariable{L}{4}\BedrockBitFixed{11}{2}
+\BedrockBitGap{1}
+\BedrockBitFixed{10110010}{8}
+\BedrockBitGap{1}
+\BedrockBitFixed{0}{1}\BedrockBitVariable{z}{1}\BedrockBitFixed{00}{2}\BedrockBitVariable{d}{4}
+}
+\end{BedrockBitDiagram}
+
+\begin{BedrockListedStackFrameDiagram}{Event Frame}
+\BedrockStackFrameSlot{+0x18}{SAVED\_SS}
+\BedrockStackFrameSlot{+0x10}{SAVED\_PC}
+\BedrockStackFrameSlot{+0x08}{EVENT\_INFO}
+\BedrockStackFrameSPSlot{+0x00}{FRAME\_CONTROL}
+\BedrockStackFramePayload{}{ERROR\_CODE}
+\end{BedrockListedStackFrameDiagram}
+
+\begin{BedrockMemoryRecordDiagram}{User State Record}{2.2in}
+\BedrockMemoryRecordSlot{0x00}{1}{header}
+\BedrockMemoryRecordZeroSlot{0x08}{1}{reserved}
+\BedrockMemoryRecordSeriesBegin{0x10}{$16 \times 8$ bytes}
+\BedrockMemoryRecordSeriesRow{1}{R0}
+\BedrockMemoryRecordSeriesEllipsis{1}
+\BedrockMemoryRecordSeriesRow{1}{R15}
+\BedrockMemoryRecordSeriesEnd
+\end{BedrockMemoryRecordDiagram}
+
+\BedrockEAFlowStart{2.14in}{GPRDISP Address Generation}%
+  \BedrockEAFlowLabeledBox{BASE}{base}{0.9}{4.62}{2.2}{Rn(b)}{1}%
+  \BedrockEAFlowLabeledBox{EA}{ea}{0.18}{4.62}{2.2}{Rn(b) + disp16s}{1}%
+  \draw[bedrockFlowArrow] (base.south) -- (ea.north);%
+  \BedrockEAFlowMemoryTail{ea}{-0.54}{4.62}{2.2}%
+\BedrockEAFlowEnd
+
+\begin{BedrockListedByteOrderDiagram}{Little-Endian Byte Order for a 32-Bit Value}{byte}{address}{increasing addresses}{least significant byte first}{most significant byte last}
+\BedrockByteCell{$V[7..0]$}{A+0}
+\BedrockByteCell{$V[15..8]$}{A+1}
+\BedrockByteCell{$V[23..16]$}{A+2}
+\BedrockByteCell{$V[31..24]$}{A+3}
+\end{BedrockListedByteOrderDiagram}
+
+\begin{BedrockListedTikzDiagram}{0.8in}{1in}{1in}{Plain TikZ Figure}
+\draw[bedrockFlowArrow] (0,0) -- (1,0);
+\end{BedrockListedTikzDiagram}
+
+\section{Instruction Entry}
+\begin{BedrockInstruction}{FMOVCR}{Floating-Point Move Constant}{insn:FMOVCR}
+\BedrockOperationField{Operation}{Loads a named architectural constant in the selected format.}
+\begin{BedrockSyntax}
+\BedrockCodeLine{FMOVCR.\{S|D\}(z) <fconst\_id>, Fn(d)}
+\end{BedrockSyntax}
+\BedrockInstructionField{Privilege}{Unprivileged}
+\begin{BedrockFlagEffects}{FLAGS}
+\BedrockFlagEffect{Z}{unchanged}
+\BedrockFlagEffect{N}{unchanged}
+\end{BedrockFlagEffects}
+\BedrockInstructionRestrictionsHeading
+\BedrockInstructionConstraint{dst}{excludes}{IMM}{The operand cannot be written, so the encoding is not a destination.}
+\BedrockInstructionOverlap{quotient}{remainder}{INVALID\_OPERAND\_RELATION}
+\end{BedrockInstruction}
+\end{document}
