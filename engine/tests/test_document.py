@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from conftest import Tree
 
-from bedrock.document import reference, renderer
+from bedrock.document import ea, reference, renderer
 from bedrock.document.layout import callouts, spans
 from bedrock.errors import LoadError
 from bedrock.generator.document import write
@@ -29,11 +29,12 @@ def test_escape_and_label() -> None:
 def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
-    assert document.chapters[:6] == [
+    assert document.chapters[:7] == [
         "isa/chapters/terminology/chapter.tex",
         "isa/chapters/registers/chapter.tex",
         "isa/chapters/control_registers/chapter.tex",
         "isa/chapters/encoding/chapter.tex",
+        "isa/chapters/effective_address/chapter.tex",
         "isa/chapters/cpuid/chapter.tex",
         "isa/chapters/instruction_reference/chapter.tex",
     ]
@@ -68,10 +69,23 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     assert r"\subsection*{UCS}" not in text
 
 
+def test_a_preview_holds_only_the_named_chapters(spec: Any) -> None:
+    document = reference(spec, Path(__file__).resolve().parents[2])
+    assert document.only(["encoding", "isa/extensions/fp/chapters/effective_address"]).chapters == [
+        "isa/chapters/encoding/chapter.tex",
+        "isa/extensions/fp/chapters/effective_address/chapter.tex",
+    ]
+    with pytest.raises(LoadError, match="give a path"):
+        document.only(["effective_address"])
+    with pytest.raises(LoadError, match="no chapter 'nowhere'"):
+        document.only(["nowhere"])
+
+
 def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: Path) -> None:
-    # The register and control-register prose links to these instructions, so the whole document needs them.
+    # The chapter prose links to these instructions, so the whole document needs them.
     linked = ["eret", "reset", "rdseg", "push", "rdflags", "wrflags", "rdstatus", "wrstatus", "fcall", "clrlink"]
     linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake", "illegal"]
+    linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter"]
     tree: Tree = make_tree(["add", *linked])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
     spec = tree.load()
@@ -197,7 +211,7 @@ def test_the_encoding_chapter(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
     # Decode results in the order of U-201: the first condition that holds gives the event.
-    results = text[text.index("Decode checks the conditions below in order") :]
+    results = text[text.index("\\subsection{Decode Results}") :]
     results = results[: results.index("\\end{enumerate}")]
     order = [
         "INVALID_OPCODE",
@@ -244,8 +258,55 @@ def test_the_opcode_map_tells_forms_apart_by_field_values(spec: Any, tmp_path: P
         if name:
             assert (bits, values) not in shown, f"{name} and {shown[bits, values]} show the same row {bits} {values}"
             shown[bits, values] = name
-    # VADD takes the integer sizes B through Q, VFADD the floating-point sizes H, S and D, in the same bits.
-    add, fadd = "1111110111100000xxx0..............", r"\texttt{x}: "
-    assert shown[add, fadd + "0--3"] == "VADD" and shown[add, fadd + "5--7"] == "VFADD"
     # SET is condition 0 in the bits where SETcc takes the conditions 2 through 15.
     assert shown["1000000000....", ""] == "SET" and shown["100000cccc....", r"\texttt{c}: 2--15"] == "SETcc"
+
+
+def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    # The compact index links each encoding to the section of its form, and joins the values no form takes.
+    gprdisp = r"\BedrockLink{bedrock:isa/EA/GPRDISP}{Register Displaced Memory}"
+    assert r"\texttt{001rrrr} & 0x10--0x1F & \texttt{[Rn(r) + disp8s]} & " + gprdisp in text
+    assert r"  & 0x60--0x6F & \multicolumn{2}{l}{no form}\\" in text
+    # A section for each form: heading from its title and autoupdate, notation with a predecrement kept whole.
+    assert (
+        r"\subsubsection{Extended Explicit-Segment Indexed / Postincrement}\BedrockAnchor{bedrock:isa/EA/SEGIDXPOSTINC}"
+        in text
+    )
+    assert r"\subsubsection{Extended Explicit-Segment Indexed / Plain}\BedrockAnchor{bedrock:isa/EA/SEGIDX}" in text
+    assert r"\BedrockCodeLine{\texttt{[SREG(s):Rn(b) + -{}-Rn(i) * scale + displacement]}}" in text
+    assert r"\BedrockBlockField{Update:}{After use, Rn(i) increases by 1, before scaling.}" in text
+    # The figure: a postincrement updates beside the value path; a predecrement feeds the updated value on.
+    post = text[text.index("{Extended Explicit-Segment Indexed / Postincrement Address Generation}") :]
+    assert r"(iu) {+};" in post[:2000] and r"\draw[bedrockFlowArrow] (i.south -| m) -- (m);" in post[:2000]
+    pre = text[text.index("{Extended Explicit-Segment Indexed / Predecrement Address Generation}") :]
+    assert r"\draw[bedrockFlowArrow] (iu) -- (m);" in pre[:2000]
+    # FEA lists the EA forms it does not use; VEA draws its autoupdate forms with its own amounts.
+    fea = text[text.index(r"\section{FP Effective Addresses}") :]
+    assert r"\item \BedrockLink{bedrock:isa/EA/SP}{Stack Pointer Indirect} (\texttt{1011000})" in fea
+    vea = text[text.index(r"\section{VECTOR Effective Addresses}") :]
+    assert "After use, Rn(b) increases by VLEN/8 bytes, the length of one vector register." in vea
+    assert r"\BedrockAnchor{bedrock:isa/EA/BASEPOSTINC}" not in vea
+
+
+def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> None:
+    tree: Tree = make_tree()
+    tree.write(
+        "isa/extensions/fp/ea/forms/fsp/form.yaml",
+        """\
+        name: FSP
+        title: Stack-Pointer Short Displaced Memory
+        kind: memory
+        description: t
+        address: {base: {register: isa/registers/SPECIAL/SP}}
+        variants:
+          - {encoding: "1101100", payload: {bits: 16, signed: true}}
+        """,
+    )
+    tree.append("isa/extensions/fp/ea/forms/form.yaml", "fsp")
+    spec = tree.load()
+    text = ea.forms(renderer(spec, tree.root), spec.registry.get("isa/extensions/FP/FEA"))
+    heading = r"\subsubsection{Compact Stack-Pointer Short Displaced Memory}"
+    assert heading + r"\BedrockAnchor{bedrock:isa/extensions/FP/FEA/FSP}" in text
+    assert r"\BedrockLink{bedrock:isa/registers/SEGMENT/SS}{\texttt{SS}}." in text

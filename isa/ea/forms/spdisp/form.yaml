@@ -1,4 +1,5 @@
 name: SPDISP
+title: "Stack-Pointer Displaced Memory"
 kind: memory
 description: Stack pointer plus a displacement; the segment is SS.
 address: {base: {register: isa/registers/SPECIAL/SP}}

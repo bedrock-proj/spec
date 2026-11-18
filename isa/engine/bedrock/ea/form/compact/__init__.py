@@ -21,6 +21,10 @@ class Payload(BaseModel):
     bits: int = Field(gt=0)
     signed: bool
 
+    def notation(self, prefix: str) -> str:
+        """prefix, the width and s for a signed payload: disp8s, abs64, imm32s."""
+        return f"{prefix}{self.bits}{'s' if self.signed else ''}"
+
 
 class CompactVariant[P: BaseModel](Variant):
     """One compact encoding of the form and the payload of type P it appends, if any."""
@@ -32,6 +36,13 @@ class CompactForm[V: CompactVariant[Any]](EaForm):
     """A form selected by the profile's compact field."""
 
     variants: list[V] = Field(min_length=1)
+
+    def notations(self) -> list[str]:
+        return [self.notation(variant) for variant in self.variants]
+
+    def notation(self, variant: V) -> str:
+        """One encoding's assembler notation."""
+        raise NotImplementedError
 
     def bit_patterns(self) -> list[BitPattern]:
         return [variant.encoding for variant in self.variants]

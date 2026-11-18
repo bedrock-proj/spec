@@ -11,7 +11,8 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES
-from bedrock.document import control_register, cpuid, encoding, instruction, register, term
+from bedrock.document import control_register, cpuid, ea, encoding, instruction, register, term
+from bedrock.ea.profile import EaProfile
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import Document, Render
@@ -61,6 +62,11 @@ def fragments(spec: IsaSpec) -> list[Fragment]:
         Fragment(OpcodeSpaceTable, "record", partial(encoding.record, spec=spec)),
         Fragment(OpcodeSpaceTable, "examples", partial(encoding.examples, spec=spec)),
         Fragment(OpcodeSpaceTable, "map", partial(encoding.opcode_map, spec=spec)),
+        Fragment(EaProfile, "compact", ea.compact),
+        Fragment(EaProfile, "descriptors", ea.descriptors),
+        Fragment(EaProfile, "forms", ea.forms),
+        Fragment(EaProfile, "unused", partial(ea.unused, spec=spec)),
+        Fragment(EaProfile, "updates", ea.updates),
     ]
     for module in modules:
         found.extend(getattr(module, "FRAGMENTS", ()))

@@ -1,0 +1,8 @@
+<% from "ea_rows.tex.j2" import code %>
+<# The EXT escape has no section of its own; a link to it comes here. #>
+<% for form in escapes %>\BedrockAnchor{<< form.path|label >>}<% endfor %>
+\begin{BedrockReferenceTable}{<< profile.name|tex >> Extended Descriptors}{L{1.20in}L{2.55in}L{1.65in}}{\textbf{Descriptor} & \textbf{Notation} & \textbf{Form}}
+<% for row in rows %>
+  \texttt{<< row.bits >>} & << code(row.notation) >> & \BedrockLink{<< row.form.path|label >>}{<< row.form.title|tex >>}\\
+<% endfor %>
+\end{BedrockReferenceTable}

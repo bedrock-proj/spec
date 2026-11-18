@@ -1,8 +1,0 @@
-name: SEGBASEPOSTINC
-kind: extended
-description: "Explicit segment with a postincremented register base."
-encoding: "1sss1000bbbb0000"
-fields:
-  s: {name: segment, group: isa/registers/SEGMENT}
-  b: {name: base, group: isa/registers/GENERAL}
-address: {segment: s, base: {field: b, update: post_inc}}

@@ -1,8 +1,0 @@
-name: SEGZEROIDXPREDEC
-kind: extended
-description: "Explicit segment, zero base and predecremented scaled index."
-encoding: "1sss10010001iiii"
-fields:
-  s: {name: segment, group: isa/registers/SEGMENT}
-  i: {name: index, group: isa/registers/GENERAL}
-address: {segment: s, index: {field: i, update: pre_dec}}

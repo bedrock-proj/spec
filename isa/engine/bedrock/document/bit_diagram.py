@@ -21,11 +21,21 @@ class Segment:
     fixed: bool
 
 
-def diagram_bytes(bits: str, abbreviations: list[tuple[str, str]]) -> list[list[Segment]]:
-    """The bit string from bit 7 of its first byte, byte by byte. A label too wide for its bits joins abbreviations."""
+def byte_strings(bits: str) -> list[str]:
+    """The bit string split into its bytes, from bit 7 of its first byte."""
     if len(bits) % 8:
         raise ValueError(f"bit string of {len(bits)} bits is not whole bytes")
-    return [_segments(bits[start : start + 8], abbreviations) for start in range(0, len(bits), 8)]
+    return [bits[start : start + 8] for start in range(0, len(bits), 8)]
+
+
+def diagram_bytes(bits: str, abbreviations: list[tuple[str, str]]) -> list[list[Segment]]:
+    """The bit string from bit 7 of its first byte, byte by byte. A label too wide for its bits joins abbreviations."""
+    return [_segments(byte, abbreviations) for byte in byte_strings(bits)]
+
+
+def diagram_field(bits: str, abbreviations: list[tuple[str, str]]) -> list[Segment]:
+    """A field of any width, as one run of segments numbered from its msb down to 0."""
+    return _segments(bits, abbreviations)
 
 
 def diagram_rows(bits: str, abbreviations: list[tuple[str, str]]) -> list[tuple[int, list[list[Segment]]]]:

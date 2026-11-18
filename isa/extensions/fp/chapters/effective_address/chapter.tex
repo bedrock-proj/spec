@@ -1,0 +1,18 @@
+\section{FP Effective Addresses}
+
+An EA operand that names the profile \BedrockRef{isa/extensions/FP/FEA} uses the forms of \BedrockRef{isa/EA} for
+memory operands, the EXT escapes and the extended descriptors. FEA does not use these forms of EA:
+\BedrockFragment{isa/extensions/FP/FEA}{unused}
+A compact value of one of these forms has no form in FEA unless the floating-point immediate of FEA takes it.
+
+The immsf payload is 32 bits and holds the exact IEEE 754 binary32 interchange encoding. The immdf payload is 64 bits
+and holds the exact binary64 interchange encoding. An S or D instruction can take either payload. The payload format is
+the source format, and the size suffix of the instruction is the operation format. When the two formats differ, operand
+evaluation converts the immediate to the operation format before the instruction operation. The conversion uses the
+architectural IEEE 754 environment and the rounding mode in \BedrockRef{isa/registers/STATE/FSTATUS#RM}.
+
+The floating-point exception causes of the conversion join the causes of the operation. The processor tests and commits
+them together, under the precise floating-point fault rules.
+
+\subsection{Forms}
+\BedrockFragment{isa/extensions/FP/FEA}{forms}

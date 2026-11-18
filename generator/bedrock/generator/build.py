@@ -37,6 +37,28 @@ def build(main: Path, style: Path) -> Path:
     return main.with_suffix(".pdf")
 
 
+def preview(main: Path, style: Path) -> Path:
+    """One pdflatex run beside main.tex, for a look at part of a document: references to other chapters, the table
+    of contents and the warnings are left as they come out. Returns the PDF.
+
+    The files a run writes for the next one go first, so the lists do not show what an earlier preview held.
+    """
+    for suffix in (".aux", ".toc", ".lof", ".lot", ".out"):
+        main.with_suffix(suffix).unlink(missing_ok=True)
+    environment = {**os.environ, "TEXINPUTS": f"{style}//:"}
+    result = subprocess.run(
+        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", main.name],
+        cwd=main.parent,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"pdflatex failed; see {main.with_suffix('.log')}")
+    return main.with_suffix(".pdf")
+
+
 def defects(log: str) -> list[str]:
     """Each DEFECT line of a LaTeX log with the line after it, which holds the rest of a wrapped message."""
     lines = log.splitlines()

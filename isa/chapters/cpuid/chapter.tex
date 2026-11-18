@@ -1,33 +1,55 @@
 \section{CPUID Feature Discovery}
 
-CPUID reports optional instruction groups, implementation properties and feature-specific parameters. \BedrockRef{isa/instructions/CPUID} uses one Rn register for both the query selector and the result.
-Software writes the selector into that register before CPUID runs and reads the 64-bit result from it afterward.
+\BedrockRef{isa/instructions/CPUID} reads a query selector from one Rn register and writes the selected 64-bit result
+to the same register.
 
 \subsection{Query Model}
 
 A query selector names a discovery class, a leaf in that class and a result index in that leaf.
 \BedrockFragment{isa/cpuid/classes}{selector}
 
-CPUID is unprivileged. The results of a logical processor stay the same until that logical processor is reset. A
-result applies only to the logical processor that returned it. Software keeps cached discovery results per logical
-processor and uses the results of each logical processor before it selects optional behavior on it.
+CPUID is unprivileged. A result applies only to the logical processor that returned it. The results of a logical
+processor stay the same until that logical processor is reset.
 
-Index 0 of every leaf is a common header, and the results of the leaf start at index 1. The header of each leaf shows
-which fields it holds. A leaf can leave indices unused below its MAX\_INDEX. CPUID returns zero for a class, leaf or
-index that the implementation does not recognize.
+Index 0 of every leaf is the header of that leaf, and the results of the leaf start at index 1. In classes
+\texttt{0x00000000} through \texttt{0x00000002}, the header holds these fields:
+\begin{itemize}
+\item MAX\_CLASS, MAX\_LEAF and MAX\_INDEX in leaf 0 of class \texttt{0x00000000}.
+\item MAX\_LEAF and MAX\_INDEX in leaf 0 of classes \texttt{0x00000001} and \texttt{0x00000002}.
+\item MAX\_INDEX in each leaf from leaf 1 up.
+\end{itemize}
+The other bits of a header are reserved. A class can leave leaves unused below its MAX\_LEAF, and a leaf can leave
+indices unused below its MAX\_INDEX. CPUID returns zero for a class, leaf or index that the implementation does not
+recognize. Software ignores reserved result bits.
 
-A result field is a feature predicate unless its description says that it holds a number. A set predicate only permits
-the behavior it names. The privilege, operand and availability checks of each instruction still apply. The name of a
-number field gives its unit. Software ignores reserved result bits.
+\subsection{Feature Predicates}
+
+A result field is a feature predicate or a number. A feature predicate is one bit. The field table of a predicate gives
+what 1 and 0 mean. A predicate that is 1 permits the behavior that its description names. The other rules of that
+behavior still apply, such as the privilege and operand checks of an instruction.
+
+The availability bit of an extension is its predicate in the
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES} index of
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY}. When the availability bit of an extension is 1, the
+availability bit of each extension that it depends on is 1. An instruction form requires these predicates:
+\begin{itemize}
+\item the availability bit of each extension that declares the form or its instruction,
+\item the availability bit of each extension that one of those extensions depends on, directly or through another
+extension,
+\item each other predicate that the instruction or the form names.
+\end{itemize}
+The Required CPUID entry of an instruction lists these predicates for all its forms, or for each form when they differ.
 
 \subsection{Classes and Leaves}
 
-The discovery classes divide the results by subject. Class \texttt{0x00000000} holds the base ISA and the
-implementation identity. Class \texttt{0x00000001} holds the optional extensions. Class \texttt{0x00000002} holds the
-implementation properties. Classes \texttt{0x80000000} through \texttt{0xFFFFFFFF} are implementation-defined, and
-this specification does not define their contents. A vendor reports its own features, counters and instructions there.
-Leaf 0 of each class is the directory of that class. Software reads the class and leaf
-directory before it uses an optional feature bit.
+Class \texttt{0x00000000} holds the base ISA and the implementation identity. Class \texttt{0x00000001} holds the
+availability bits and the discovery leaves of the optional extensions. Class \texttt{0x00000002} holds the
+implementation properties. Classes \texttt{0x80000000} through \texttt{0xFFFFFFFF} are implementation-defined, and this
+specification does not define their contents. An implementation reports features, counters and instructions that this
+specification does not define only in these classes.
 \BedrockFragment{isa/cpuid/classes}{directory}
+
+The Indexes column gives the indices that this specification defines in each leaf. For a leaf with a range of indices,
+the MAX\_INDEX that the implementation reports can be smaller than the end of the range.
 
 \BedrockFragment{isa/cpuid/classes}{leaves}

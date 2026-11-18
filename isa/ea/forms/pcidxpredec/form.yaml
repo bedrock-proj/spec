@@ -1,4 +1,5 @@
 name: PCIDXPREDEC
+title: "Program-Counter Indexed"
 kind: extended
 description: "Current instruction address and predecremented scaled index; the segment is CS."
 encoding: "100010110001iiii"

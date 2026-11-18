@@ -1,4 +1,5 @@
 name: SPIDXPREDEC
+title: "Stack-Pointer Indexed"
 kind: extended
 description: "Stack pointer and predecremented scaled index; the segment is SS."
 encoding: "100010100001iiii"

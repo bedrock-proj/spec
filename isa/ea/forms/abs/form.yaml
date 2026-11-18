@@ -1,4 +1,5 @@
 name: ABS
+title: "Absolute Memory"
 kind: memory
 description: Absolute address in the operation default segment.
 role: absolute

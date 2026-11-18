@@ -1,24 +1,37 @@
-"""python -m bedrock.document <spec root> <output directory>: writes main.tex and builds the PDF."""
+"""python -m bedrock.document <spec root> <output directory> [--chapter NAME ...]: writes main.tex and builds the
+PDF. With --chapter, the document holds only those chapters and one pdflatex run builds it, for a quick look.
+"""
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
 from bedrock.document import reference, renderer
-from bedrock.generator.build import build
+from bedrock.generator.build import build, preview
 from bedrock.generator.document import write
 from bedrock.isa import load_isa
 
 
 def main(arguments: list[str]) -> int:
-    if len(arguments) != 2:
-        print("usage: python -m bedrock.document <spec root> <output directory>", file=sys.stderr)
-        return 2
-    root, output = Path(arguments[0]).resolve(), Path(arguments[1]).resolve()
+    parser = argparse.ArgumentParser(prog="python -m bedrock.document")
+    parser.add_argument("root", type=Path, help="the spec root")
+    parser.add_argument("output", type=Path, help="the output directory")
+    parser.add_argument(
+        "--chapter",
+        action="append",
+        default=[],
+        help="a chapter directory, by name or by path from the spec root; repeat for more",
+    )
+    options = parser.parse_args(arguments)
+    root, output = options.root.resolve(), options.output.resolve()
     spec = load_isa(root)
-    main_tex = write(reference(spec, root), renderer(spec, root), output)
-    print(build(main_tex, root / "style"))
+    document = reference(spec, root)
+    if options.chapter:
+        document = document.only(options.chapter)
+    main_tex = write(document, renderer(spec, root), output)
+    print((preview if options.chapter else build)(main_tex, root / "style"))
     return 0
 
 

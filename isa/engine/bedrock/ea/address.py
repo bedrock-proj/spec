@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from bedrock.ref import Ref
 from bedrock.register import Register
+
+if TYPE_CHECKING:
+    from bedrock.ea.form.field import EaField
 
 
 class Update(StrEnum):
@@ -44,6 +49,16 @@ class Address(BaseModel):
     base: FieldRegister | FixedRegister | None = None
     index: FieldRegister | None = None
 
+    def notation(self, fields: Mapping[str, EaField], displacement: str | None) -> str:
+        """The assembler notation (manual 6): [SREG(s):base + index * scale + displacement], a missing base as 0."""
+        terms = [_register(self.base, fields) if self.base is not None else "0"]
+        if self.index is not None:
+            terms.append(f"{_register(self.index, fields)} * scale")
+        if displacement is not None:
+            terms.append(displacement)
+        segment = f"{_selector(self.segment, fields)}:" if self.segment is not None else ""
+        return f"[{segment}{' + '.join(terms)}]"
+
     def letters(self) -> set[str]:
         named = [self.segment, getattr(self.base, "field", None), getattr(self.index, "field", None)]
         return {letter for letter in named if letter is not None}
@@ -52,3 +67,16 @@ class Address(BaseModel):
         missing = self.letters() - fields
         if missing:
             raise ValueError(f"address names fields {sorted(missing)} the form does not have")
+
+
+def _selector(letter: str, fields: Mapping[str, EaField]) -> str:
+    return f"{fields[letter].group.get().notation}({letter})"
+
+
+def _register(register: FieldRegister | FixedRegister, fields: Mapping[str, EaField]) -> str:
+    name = _selector(register.field, fields) if isinstance(register, FieldRegister) else register.target.get().name
+    if register.update is Update.POST_INC:
+        return f"{name}++"
+    if register.update is Update.PRE_DEC:
+        return f"--{name}"
+    return name

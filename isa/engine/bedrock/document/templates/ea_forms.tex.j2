@@ -1,0 +1,34 @@
+<% from "ea_rows.tex.j2" import code %>
+<% from "bit_diagram.tex.j2" import bit_row, field_row %>
+<% from "ea_flow.tex.j2" import figure %>
+<% for section in sections %>
+<# Each form starts a page, as an instruction entry does, so its figures stay with it. #>
+\clearpage
+\subsubsection{<< section.heading|tex >>}<% if section.anchored %>\BedrockAnchor{<< section.form.path|label >>}<% endif %>%
+
+<< section.form.description|tex >>
+\begin{BedrockSyntax}
+<% for notation in section.notations %>
+\BedrockCodeLine{<< code(notation) >>}
+<% endfor %>
+\end{BedrockSyntax}
+<% if section.segment %>
+\BedrockBlockField{Segment:}{<< section.segment >>}
+<% endif %>
+\BedrockBlockField{Payload:}{<< section.payload|tex >>}
+<% if section.updates %>
+\BedrockBlockField{Update:}{<< section.updates|join(" ")|tex|replace("--", "-{}-") >>}
+<% endif %>
+<% if section.descriptor %>
+\begin{BedrockBitDiagram}{<< section.heading|tex >> Encoding}
+<< bit_row("", 0, section.descriptor) >>
+\end{BedrockBitDiagram}
+<% else %>
+\begin{BedrockStackedBitDiagram}{<< section.heading|tex >> Encoding}
+<% for label, segments in section.fields %>
+<< field_row(label|tex, segments) >>
+<% endfor %>
+\end{BedrockStackedBitDiagram}
+<% endif %>
+<< figure(section.flow, section.heading ~ (" Address Generation" if section.flow.memory else " Operand Generation")) >>
+<% endfor %>

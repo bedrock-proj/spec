@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -85,6 +85,21 @@ class Document:
     running_title: str
     chapters: list[str]
     anchors: dict[str, str] = field(default_factory=dict)
+
+    def only(self, names: list[str]) -> Document:
+        """The document with only the named chapters. A name is a chapter's directory, by its name or by its path
+        from the spec root; a directory name that more than one unit uses must be given as a path.
+        """
+        directories = {chapter: Path(chapter).parent for chapter in self.chapters}
+        chosen = set()
+        for name in names:
+            found = [chapter for chapter, directory in directories.items() if name in (directory.name, str(directory))]
+            if not found:
+                raise LoadError(f"no chapter {name!r}; chapters are {', '.join(map(str, directories.values()))}")
+            if len(found) > 1:
+                raise LoadError(f"chapter {name!r} names {', '.join(str(directories[c]) for c in found)}; give a path")
+            chosen.add(found[0])
+        return replace(self, chapters=[chapter for chapter in self.chapters if chapter in chosen])
 
 
 def write(document: Document, render: Render, output: Path) -> Path:

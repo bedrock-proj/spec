@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
 from typing import Any
 
 import pytest
@@ -29,7 +28,7 @@ def test_base_profile_follows_table_6_1(spec: Any) -> None:
     ext = spec.registry.get("isa/EA/BASEPOSTINC")
     assert ext.encoding.width == 8 and ext.address.base.update == "post_inc" and ext.encoding.run("b").width == 4
     escape = spec.registry.get("isa/EA/EXT")
-    assert [(v.encoding.text, v.descriptor_bytes) for v in escape.variants][4:6] == [("1100011", 1), ("1100100", 2)]
+    assert [(v.encoding.text, v.descriptor_bytes) for v in escape.variants][4:6] == [("1110100", 1), ("1111000", 2)]
 
     extended = [form for form in profile.forms if form.bit_patterns()[0].width >= 8]
     assert len(extended) == 18 and sum(form.encoding.width == 16 for form in extended) == 14
@@ -49,7 +48,7 @@ def tree(make_tree: Any) -> Tree:
 def test_compact_encodings_do_not_overlap(tree: Tree) -> None:
     tree.write(
         "isa/ea/forms/sp/form.yaml",
-        'name: SP\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "1010000"}\n',
+        'name: SP\ntitle: t\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "1010000"}\n',
     )
     with pytest.raises(LoadError, match="EaCompactPattern\\[isa/EA\\]"):
         tree.load()
@@ -58,7 +57,7 @@ def test_compact_encodings_do_not_overlap(tree: Tree) -> None:
 def test_compact_encoding_is_seven_bits(tree: Tree) -> None:
     tree.write(
         "isa/ea/forms/sp/form.yaml",
-        'name: SP\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "101100"}\n',
+        'name: SP\ntitle: t\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "101100"}\n',
     )
     with pytest.raises(LoadError, match="is not 7 bits"):
         tree.load()
@@ -127,18 +126,20 @@ def test_every_ea_operand_states_access(tree: Tree) -> None:
 def test_fea_and_vea_follow_sections_6_1_1_and_6_1_2(spec: Any) -> None:
     def encodings(path: str) -> set[str]:
         profile = spec.registry.get(path)
-        return {v.encoding.text for form in profile.forms if hasattr(form, "variants") for v in form.variants}
+        return {v.encoding.text for form in profile.all_forms if hasattr(form, "variants") for v in form.variants}
 
     base, fea, vea = (
         encodings("isa/EA"),
         encodings("isa/extensions/FP/FEA"),
         encodings("isa/extensions/VECTOR/VEA"),
     )
-    assert base - fea == {"1011000", "1011011", "1011100"}
-    assert base - vea == {"1011000", "1011011", "1011100", "1011101", "1011110"}
+    assert base - fea == {"1011000", "1011100", "1011101"}
+    assert base - vea == {"1011000", "1011100", "1011101", "1011110", "1011111"}
     immsf, immdf = spec.registry.get("isa/extensions/FP/FEA/IMM").variants
     assert (immsf.payload.bits, immsf.payload.format, immdf.payload.format) == (32, "binary32", "binary64")
-    vea_ext = [f.name for f in spec.registry.get("isa/extensions/VECTOR/VEA").forms if f.bit_patterns()[0].width >= 8]
+    vea_ext = [
+        f.name for f in spec.registry.get("isa/extensions/VECTOR/VEA").all_forms if f.bit_patterns()[0].width >= 8
+    ]
     assert len(vea_ext) == 16 and "SEGBASE" not in vea_ext and "SEGZERO" not in vea_ext
 
 
@@ -157,9 +158,23 @@ def test_float_payload_bits_match_the_format(tree: Tree) -> None:
         tree.load()
 
 
-def test_profile_needs_its_forms(tree: Tree) -> None:
-    shutil.rmtree(tree.root / "isa/extensions/vector/ea/forms")
-    with pytest.raises(LoadError, match="ea/forms/form.yaml does not exist"):
+def test_a_shared_form_is_the_base_form(spec: Any) -> None:
+    fea = spec.registry.get("isa/extensions/FP/FEA")
+    assert spec.registry.get("isa/EA/GPRDISP") in fea.all_forms
+    assert spec.registry.get("isa/extensions/FP/FEA/GPRDISP") is None
+
+
+def _share(tree: Tree, profile: str, form: str) -> None:
+    listing = tree.root / f"isa/extensions/{profile}/ea/ea.yaml"
+    listing.write_text(listing.read_text() + f"  - isa/EA/{form}\n")
+
+
+def test_a_shared_form_takes_compact_values_in_the_sharing_profile(tree: Tree) -> None:
+    body = (SPEC / "isa/ea/forms/sp/form.yaml").read_text().replace("name: SP", "name: STACK")
+    tree.write("isa/extensions/vector/ea/forms/stack/form.yaml", body)
+    tree.append("isa/extensions/vector/ea/forms/form.yaml", "stack")
+    _share(tree, "vector", "SP")
+    with pytest.raises(LoadError, match="1011000"):
         tree.load()
 
 
@@ -168,4 +183,22 @@ def test_float_immediate_is_not_a_vector_form_kind(tree: Tree) -> None:
     tree.write("isa/extensions/vector/ea/forms/imm/form.yaml", body)
     tree.append("isa/extensions/vector/ea/forms/form.yaml", "imm")
     with pytest.raises(LoadError, match="an EA form of VECTOR has kind"):
+        tree.load()
+
+
+def test_shared_forms_come_from_one_profile(tree: Tree) -> None:
+    tree.write(
+        "isa/extensions/fptransa/ea/ea.yaml",
+        """\
+        name: TEA
+        description: t
+        compact_bits: 7
+        default_event: isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM
+        update: {base: scale, index: one}
+        shared:
+          - isa/EA/GPR
+          - isa/extensions/FP/FEA/IMM
+        """,
+    )
+    with pytest.raises(LoadError, match="isa/EA/GPR is a form of isa/EA and isa/extensions/FP/FEA/IMM is a form of"):
         tree.load()

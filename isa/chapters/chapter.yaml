@@ -2,6 +2,7 @@
 - registers
 - control_registers
 - encoding
+- effective_address
 - cpuid
 - instruction_reference
 - opcode_map

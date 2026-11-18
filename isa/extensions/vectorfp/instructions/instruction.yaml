@@ -1,16 +1,17 @@
+# The commented instructions wait for a new encoding: their x bits are an opcode slot, not a size field.
 - vfdup
-- vfneg
-- vfabs
+# - vfneg
+# - vfabs
 - vfsqrt
 - vfround
 - vftrunc
 - vffloor
 - vfceil
 - vfclass
-- vfcmpcc
-- vfadd
-- vfsub
-- vfmul
+# - vfcmpcc
+# - vfadd
+# - vfsub
+# - vfmul
 - vfmin
 - vfmax
 - vfdiv

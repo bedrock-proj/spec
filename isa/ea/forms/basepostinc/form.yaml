@@ -1,4 +1,5 @@
 name: BASEPOSTINC
+title: "Default-Segment Base with Autoupdate"
 kind: extended
 description: "Register base with postincrement in the operation default segment."
 encoding: "1bbbb100"

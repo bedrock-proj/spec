@@ -1,0 +1,7 @@
+<% if forms %>
+\begin{itemize}
+<% for form in forms %>
+\item \BedrockLink{<< form.path|label >>}{<< form.title|tex >>} (\texttt{<< form.bit_patterns()|map(attribute="text")|join(", ") >>})
+<% endfor %>
+\end{itemize}
+<% endif %>

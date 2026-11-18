@@ -1,4 +1,5 @@
 name: SEGZEROIDXPREDEC
+title: "Explicit-Segment Zero-Base Indexed"
 kind: extended
 description: "Explicit segment, zero base and predecremented scaled index."
 encoding: "1sss10010001iiii"

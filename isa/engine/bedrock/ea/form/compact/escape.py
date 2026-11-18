@@ -18,5 +18,13 @@ class EscapeForm(CompactForm[EscapeVariant]):
 
     kind: Literal["escape"]
 
+    def notation(self, variant: EscapeVariant) -> str:
+        """What the encoding selects: the descriptor byte count and the displacement. An escape has no assembler
+        notation of its own.
+        """
+        length = f"{variant.descriptor_bytes} byte{'s' if variant.descriptor_bytes > 1 else ''}"
+        displacement = variant.payload.notation("disp") if variant.payload is not None else "no displacement"
+        return f"EXT ({length}, {displacement})"
+
     def escape_lengths(self) -> set[int]:
         return {variant.descriptor_bytes for variant in self.variants}

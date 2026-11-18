@@ -1,4 +1,5 @@
 name: GPRDISP
+title: "Register Displaced Memory"
 kind: memory
 description: Register base plus a displacement.
 fields:

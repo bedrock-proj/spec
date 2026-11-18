@@ -25,7 +25,7 @@ def test_requirements_add_the_availability_bits_of_the_unit_and_its_dependencies
     assert requirements(spec.base, "ADD") == []
     assert requirements(spec.base, "CRC32") == ["isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#CRC"]
     assert requirements(spec.extensions.label("FP"), "FCVTH") == [f"{DIRECTORY}#FP", FP16_CONVERT]
-    assert requirements(spec.extensions.label("VECTORFP"), "VFADD") == [
+    assert requirements(spec.extensions.label("VECTORFP"), "VFDIV") == [
         f"{DIRECTORY}#VECTORFP",
         f"{DIRECTORY}#VECTOR",
         f"{DIRECTORY}#FP",
@@ -85,4 +85,15 @@ def test_a_sum_is_below_the_size_operand(make_tree: Any) -> None:
     tree: Tree = make_tree(["bfextu"])
     tree.replace("isa/instructions/bfextu/instruction.yaml", "below: size", "below: width")
     with pytest.raises(LoadError, match="width is not the size operand of this form"):
+        tree.load()
+
+
+def test_an_ea_operand_names_a_profile_of_a_unit_the_form_uses(make_tree: Any) -> None:
+    tree: Tree = make_tree(["add"])
+    tree.replace(
+        "isa/instructions/add/instruction.yaml",
+        "{name: src, kind: ea, profile: isa/EA,",
+        "{name: src, kind: ea, profile: isa/extensions/FP/FEA,",
+    )
+    with pytest.raises(LoadError, match="isa/extensions/FP/FEA belongs to FP, which BASE does not depend on"):
         tree.load()

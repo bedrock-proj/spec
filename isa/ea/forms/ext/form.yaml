@@ -1,14 +1,15 @@
 name: EXT
+title: "Extended-Descriptor Escape"
 kind: escape
 description: Extended descriptor bytes follow, then the displacement this encoding selects.
 variants:
-  - {encoding: "1011111", descriptor_bytes: 1, payload: {bits: 8, signed: true}}
-  - {encoding: "1100000", descriptor_bytes: 1, payload: {bits: 16, signed: true}}
-  - {encoding: "1100001", descriptor_bytes: 1, payload: {bits: 32, signed: true}}
-  - {encoding: "1100010", descriptor_bytes: 1, payload: {bits: 64, signed: false}}
-  - {encoding: "1100011", descriptor_bytes: 1}
-  - {encoding: "1100100", descriptor_bytes: 2, payload: {bits: 8, signed: true}}
-  - {encoding: "1100101", descriptor_bytes: 2, payload: {bits: 16, signed: true}}
-  - {encoding: "1100110", descriptor_bytes: 2, payload: {bits: 32, signed: true}}
-  - {encoding: "1100111", descriptor_bytes: 2, payload: {bits: 64, signed: false}}
-  - {encoding: "1101000", descriptor_bytes: 2}
+  - {encoding: "1110000", descriptor_bytes: 1, payload: {bits: 8, signed: true}}
+  - {encoding: "1110001", descriptor_bytes: 1, payload: {bits: 16, signed: true}}
+  - {encoding: "1110010", descriptor_bytes: 1, payload: {bits: 32, signed: true}}
+  - {encoding: "1110011", descriptor_bytes: 1, payload: {bits: 64, signed: false}}
+  - {encoding: "1110100", descriptor_bytes: 1}
+  - {encoding: "1111000", descriptor_bytes: 2, payload: {bits: 8, signed: true}}
+  - {encoding: "1111001", descriptor_bytes: 2, payload: {bits: 16, signed: true}}
+  - {encoding: "1111010", descriptor_bytes: 2, payload: {bits: 32, signed: true}}
+  - {encoding: "1111011", descriptor_bytes: 2, payload: {bits: 64, signed: false}}
+  - {encoding: "1111100", descriptor_bytes: 2}

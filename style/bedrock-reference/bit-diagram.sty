@@ -115,7 +115,7 @@
       \BedrockBitMaxRowLabelWidth=\BedrockBitRowLabelWidth
     \fi
   \else
-    \pgfmathsetmacro{\BedrockBitRowY}{-2.60*\the\BedrockBitRowIndex}
+    \pgfmathsetmacro{\BedrockBitRowY}{-\BedrockBitRowPitch*\the\BedrockBitRowIndex}
     \node[anchor=east,font=\BedrockFormatPositionFont,inner sep=0pt]
       at (-0.35,{\BedrockBitRowY + 0.5}) {#1};
     #2
@@ -131,14 +131,18 @@
   \fi}
 \newcommand{\BedrockBitRowWithLabels}[3]{\BedrockBitRowBody{#1}{#2}{#3}{1}}
 \newcommand{\BedrockBitFieldRow}[3]{\BedrockBitRowBody{#1}{#2}{#3}{0}}
-\newcommand{\BedrockBitRow}[2]{\BedrockBitRowWithLabels{#1}{\BedrockBitDefaultLabels}{#2}}
+% A row of a stacked diagram: only the first row carries the bit numbers.
+\newcommand{\BedrockBitStackRow}[2]{%
+  \BedrockBitRowWithLabels{#1}{\ifnum\BedrockBitRowIndex=0 \BedrockBitDefaultLabels\fi}{#2}}
+% The distance between rows, in units of the y scale: room for the bit numbers above each row.
+\newcommand{\BedrockBitRowPitch}{2.60}
 \newcommand{\BedrockRenderBitDiagram}[3]{%
   \begingroup
   \BedrockBitDiagramRows=0
   \BedrockBitDiagramMaxBits=0
   \BedrockBitMaxRowLabelWidth=0pt
   \BedrockBitDiagramMeasuringtrue#2\BedrockBitDiagramMeasuringfalse
-  \pgfmathsetmacro{\BedrockBitDiagramNeedSpace}{0.90 + 0.58*\the\BedrockBitDiagramRows}
+  \pgfmathsetmacro{\BedrockBitDiagramNeedSpace}{0.90 + 0.22*\BedrockBitRowPitch*\the\BedrockBitDiagramRows}
   \pgfmathsetlength{\BedrockBitDiagramWidth}
     {\the\BedrockBitDiagramMaxBits*\BedrockBitDiagramXScale in}%
   \advance\BedrockBitDiagramWidth by \BedrockBitMaxRowLabelWidth
@@ -157,6 +161,11 @@
   \end{center}%
   \endgroup}
 \NewDocumentEnvironment{BedrockBitDiagram}{m +b}{%
+  \BedrockRenderBitDiagram{#1}{#2}{\BedrockCaption}%
+}{}
+% Rows of one field stacked close under one set of bit numbers.
+\NewDocumentEnvironment{BedrockStackedBitDiagram}{m +b}{%
+  \renewcommand{\BedrockBitRowPitch}{1.30}%
   \BedrockRenderBitDiagram{#1}{#2}{\BedrockCaption}%
 }{}
 \NewDocumentEnvironment{BedrockListedBitDiagram}{m o +b}{%

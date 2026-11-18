@@ -1,8 +1,9 @@
 name: IMM
+title: "Integer Immediate"
 kind: immediate
 description: Immediate value.
 variants:
-  - {encoding: "1011011", payload: {bits: 8, signed: true}}
-  - {encoding: "1011100", payload: {bits: 16, signed: true}}
-  - {encoding: "1011101", payload: {bits: 32, signed: true}}
-  - {encoding: "1011110", payload: {bits: 64, signed: false}}
+  - {encoding: "1011100", payload: {bits: 8, signed: true}}
+  - {encoding: "1011101", payload: {bits: 16, signed: true}}
+  - {encoding: "1011110", payload: {bits: 32, signed: true}}
+  - {encoding: "1011111", payload: {bits: 64, signed: false}}

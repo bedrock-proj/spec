@@ -1,4 +1,5 @@
 name: PCDISP
+title: "Program-Counter Displaced Memory"
 kind: memory
 description: Address of the current instruction plus a displacement; the segment is CS.
 address: {base: {register: isa/registers/SPECIAL/PC}}

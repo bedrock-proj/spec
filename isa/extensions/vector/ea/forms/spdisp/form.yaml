@@ -1,9 +1,0 @@
-name: SPDISP
-kind: memory
-description: Stack pointer plus a displacement; the segment is SS.
-address: {base: {register: isa/registers/SPECIAL/SP}}
-variants:
-  - {encoding: "1010000", payload: {bits: 8, signed: true}}
-  - {encoding: "1010001", payload: {bits: 16, signed: true}}
-  - {encoding: "1010010", payload: {bits: 32, signed: true}}
-  - {encoding: "1010011", payload: {bits: 64, signed: false}}

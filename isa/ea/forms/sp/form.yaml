@@ -1,4 +1,5 @@
 name: SP
+title: "Stack Pointer Indirect"
 kind: memory
 description: Stack pointer; the segment is SS.
 address: {base: {register: isa/registers/SPECIAL/SP}}

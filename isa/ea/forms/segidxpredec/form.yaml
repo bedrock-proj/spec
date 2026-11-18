@@ -1,4 +1,5 @@
 name: SEGIDXPREDEC
+title: "Explicit-Segment Indexed"
 kind: extended
 description: "Explicit segment, register base and predecremented scaled index."
 encoding: "1sss0001bbbbiiii"

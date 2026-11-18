@@ -161,12 +161,18 @@ A link to \hyperref[cr:UINFO:EVENT_CODE]{UINFO.EVENT\_CODE} and one to \hyperref
 \BedrockMemoryRecordSeriesEnd
 \end{BedrockMemoryRecordDiagram}
 
-\BedrockEAFlowStart{2.14in}{GPRDISP Address Generation}%
-  \BedrockEAFlowLabeledBox{BASE}{base}{0.9}{4.62}{2.2}{Rn(b)}{1}%
-  \BedrockEAFlowLabeledBox{EA}{ea}{0.18}{4.62}{2.2}{Rn(b) + disp16s}{1}%
-  \draw[bedrockFlowArrow] (base.south) -- (ea.north);%
-  \BedrockEAFlowMemoryTail{ea}{-0.54}{4.62}{2.2}%
-\BedrockEAFlowEnd
+\begin{BedrockGenerationFlow}{GPRDISP Address Generation}{3.4in}
+\node[bedrockFlowWord, bedrockFlowBits] (s) {Rn(b)};
+\node[bedrockFlowOp, below=of s] (d) {+};
+\node[bedrockFlowAux, left=of d] (da) {displacement};
+\draw[bedrockFlowArrow] (s) -- (d);
+\draw[bedrockFlowArrow] (da) -- (d);
+\node[bedrockFlowWord, bedrockFlowBits, below=of d] (r) {EFFECTIVE ADDRESS};
+\draw[bedrockFlowArrow] (d) -- (r);
+\node[bedrockFlowTarget, below=of r] (mem) {OPERAND};
+\draw[bedrockFlowArrow] (r) -- node[right,font=\scriptsize] {POINTS TO} (mem);
+\BedrockFlowRowLabels{s/BASE REGISTER, d/DISPLACEMENT, r/OPERAND POINTER, mem/MEMORY}
+\end{BedrockGenerationFlow}
 
 \begin{BedrockListedByteOrderDiagram}{Little-Endian Byte Order for a 32-Bit Value}{byte}{address}{increasing addresses}{least significant byte first}{most significant byte last}
 \BedrockByteCell{$V[7..0]$}{A+0}

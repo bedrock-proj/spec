@@ -1,4 +1,5 @@
 name: PCIDX
+title: "Program-Counter Indexed"
 kind: extended
 description: "Current instruction address and scaled index; the segment is CS."
 encoding: "100010110010iiii"

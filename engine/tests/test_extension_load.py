@@ -31,17 +31,17 @@ def test_extensions_load_with_their_sizes(spec: Any) -> None:
     form = fadd.forms[0]
     assert form.fields.label("z").table.get() is sizes.sets.label("SIZE_SD")
 
-    vadd = vector.content(INSTRUCTIONS).label("VADD")
-    form = vadd.forms[0]
+    vand = vector.content(INSTRUCTIONS).label("VAND")
+    form = vand.forms[0]
     encoding = form.variants[0].encoding
     assert encoding.width == 34
     assert [(run.letter, run.msb, run.lsb) for run in encoding.runs] == [
-        ("x", 17, 15),
+        ("z", 16, 15),
         ("p", 13, 10),
         ("v", 9, 5),
         ("w", 4, 0),
     ]
-    assert form.fields.label("x").table.get().path == "isa/SIZE#SIZE_BWLQ"
+    assert form.fields.label("z").table.get().path == "isa/SIZE#SIZE_BWLQ"
 
 
 FEATURES = "isa/cpuid/classes/extension/leaves/directory/indices/features/index.yaml"

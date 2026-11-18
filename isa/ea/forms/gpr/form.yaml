@@ -1,4 +1,5 @@
 name: GPR
+title: "Register Memory"
 kind: memory
 description: Register base.
 fields:

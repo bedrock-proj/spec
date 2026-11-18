@@ -1,4 +1,5 @@
 name: SEGZERO
+title: "Explicit Segment with Zero Base"
 kind: extended
 description: "Explicit segment with a zero base."
 encoding: "1sss0011"

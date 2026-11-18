@@ -1,4 +1,5 @@
 name: SEGBASEPREDEC
+title: "Explicit-Segment Base with Autoupdate"
 kind: extended
 description: "Explicit segment with a predecremented register base."
 encoding: "1sss1000bbbb0001"

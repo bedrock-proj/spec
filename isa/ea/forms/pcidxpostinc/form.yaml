@@ -1,4 +1,5 @@
 name: PCIDXPOSTINC
+title: "Program-Counter Indexed"
 kind: extended
 description: "Current instruction address and postincremented scaled index; the segment is CS."
 encoding: "100010110000iiii"

@@ -66,7 +66,7 @@ class EaOperand(WidthMixin, Operand):
         removed: set[int] = set()
         for excluded in self.exclude:
             form = excluded.get()
-            if form not in profile.forms:
+            if form not in profile.all_forms:
                 raise LoadError(f"{where}: {self.name} excludes {excluded.path}, which is not in {profile.path}")
             if form.descriptor_length() is None:
                 removed.update(value for pattern in form.bit_patterns() for value in pattern.values_in(width - 1, 0))

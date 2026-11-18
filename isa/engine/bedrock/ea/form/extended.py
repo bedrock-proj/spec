@@ -23,6 +23,10 @@ class ExtendedForm(EaForm):
     def bit_patterns(self) -> list[BitPattern]:
         return [self.encoding]
 
+    def notations(self) -> list[str]:
+        """The displacement is the one the EXT escape selects."""
+        return [self.address.notation(dict(self.fields.labelled()), "displacement")]
+
     def descriptor_length(self) -> int:
         return self.encoding.width // 8
 

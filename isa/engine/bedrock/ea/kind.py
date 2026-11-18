@@ -15,12 +15,10 @@ from bedrock.unit.scope import EaProfileName
 class EaKind(DeclarationKind[Unit, EaProfile]):
     def check(self, context: LoadContext, unit: Unit, profile: EaProfile) -> None:
         context.space(EaProfileName, None, Name.noun).add(Name(profile.identity), profile.path)
-        amounts = context.visible_members(UpdateAmount, unit.path)
-        for register, amount in (("base", profile.update.base), ("index", profile.update.index)):
-            if amount not in amounts:
-                raise LoadError(f"{profile.path}: {register} update {amount!r} is not one of {sorted(amounts)}")
-        escapes = {length for form in profile.forms for length in form.escape_lengths()}
-        for form in profile.forms:
+        profile.update.resolve(context.visible_members(UpdateAmount, unit.path), profile.path)
+        self._check_shared(context, profile)
+        escapes = {length for form in profile.all_forms for length in form.escape_lengths()}
+        for form in profile.all_forms:
             length = form.descriptor_length()
             if length is not None and length not in escapes:
                 raise LoadError(
@@ -31,6 +29,25 @@ class EaKind(DeclarationKind[Unit, EaProfile]):
                     raise LoadError(f"{form.path}: compact encoding {pattern.text} is not {profile.compact_bits} bits")
                 for letter, field in form.fields.labelled():
                     field.check_field_width(letter, pattern.run(letter).width, form.path)
+
+    @staticmethod
+    def _check_shared(context: LoadContext, profile: EaProfile) -> None:
+        """The forms a profile shares are forms of one profile, the profile its document compares it with."""
+        first: tuple[str, str] | None = None
+        for shared in profile.shared:
+            form = shared.get()
+            owner = next(
+                found.path
+                for found in context.registry
+                if isinstance(found, EaProfile) and any(own is form for own in found.forms)
+            )
+            if first is None:
+                first = (form.path, owner)
+            elif owner != first[1]:
+                raise LoadError(
+                    f"{profile.path}: shared forms come from one profile, but {first[0]} is a form of {first[1]} "
+                    f"and {form.path} is a form of {owner}"
+                )
 
 
 EA = EaKind("ea", "ea/ea.yaml", EaProfile)

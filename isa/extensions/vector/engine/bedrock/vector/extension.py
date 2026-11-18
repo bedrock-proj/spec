@@ -8,10 +8,8 @@ from bedrock.vector.width import VlenWidth
 CONTRIBUTIONS = (
     VlenWidth("VLEN", 1),
     VlenWidth("VLEN/8", 8),
-    UpdateAmount("vlen_bytes", "VLEN/8 bytes, one vector register (manual 6.1.2)."),
-    UpdateAmount(
-        "element_count", "The instruction's number of elements, before the element-size scale (manual 6.1.2)."
-    ),
+    UpdateAmount("vlen_bytes", "VLEN/8", "VLEN/8 bytes, the length of one vector register"),
+    UpdateAmount("element_count", "element count", "the number of elements of the instruction, before scaling"),
     AddressOperand,
     DisplacementOperand,
 )

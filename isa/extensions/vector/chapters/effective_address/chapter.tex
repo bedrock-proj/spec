@@ -1,0 +1,19 @@
+\section{VECTOR Effective Addresses}
+
+An EA operand that names the profile \BedrockRef{isa/extensions/VECTOR/VEA} uses the forms of \BedrockRef{isa/EA} for
+memory operands, the EXT escapes and the extended descriptors. VEA does not use these forms of EA. Their compact
+values and descriptors have no form in VEA:
+\BedrockFragment{isa/extensions/VECTOR/VEA}{unused}
+
+The effective address of a VEA memory form is the anchor address of the operand. Let $E$ be the element size of the
+instruction in bytes. Lane $n$ accesses the address $\mathit{anchor} + nE$, modulo $2^{64}$.
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}
+do not use VEA. They define their own addressing.
+
+Predicate activity does not change the autoupdate amounts of VEA.
+
+\subsection{Autoupdate Forms}
+
+Each section gives an autoupdate form that VEA shares from EA. Its Update line and its generation figure give the VEA
+amounts.
+\BedrockFragment{isa/extensions/VECTOR/VEA}{updates}

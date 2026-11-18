@@ -1,0 +1,67 @@
+<# The generation figure of one EA form: flow is an ea_flow.Flow. The main column runs down from the start term;
+   each later term joins it through an operation. main is the node the value comes from; place is the node the next
+   row goes below and shift aligns that row with the main column, since a postincrement row sits off the column. #>
+<% macro register_update(register, node, op, aux) %>
+<% if register.update %>
+\node[bedrockFlowOp, below=of << node >><% if register.post %>, xshift=-0.65in<% endif %>] (<< op >>) {<< register.sign >>};
+\node[bedrockFlowAux, left=of << op >>] (<< aux >>) {<< register.amount|tex >>};
+\BedrockFlowFeedback{<< node >>}{<< op >>}
+\draw[bedrockFlowArrow] (<< aux >>) -- (<< op >>);
+<% endif %>
+<% endmacro %>
+<% macro figure(flow, caption) %>
+<% set labels = ["s/" ~ flow.start.label] %>
+<# A row is a node of at most 0.22in and a 0.15in gap; the caption adds about 0.4in. #>
+\begin{BedrockGenerationFlow}{<< caption|tex >>}{<< "%.2f"|format(flow.rows * 0.37 + 0.4) >>in}
+\node[bedrockFlowWord, bedrockFlowBits] (s) {<< flow.start.text|tex >>};
+<% set main = namespace(node="s") %>
+<% set place = namespace(node="s", shift=0.0) %>
+<% if flow.start.update is defined and flow.start.update %>
+<< register_update(flow.start, "s", "bu", "ba") >>
+<% set labels = labels + ["bu/BASE UPDATE"] %>
+<% if not flow.start.post %><% set main.node = "bu" %><% endif %>
+<% set place.node = "bu" %>
+<% if flow.start.post %><% set place.shift = 0.65 %><% endif %>
+<% endif %>
+<% if flow.displacement %>
+\node[bedrockFlowOp, below=of << place.node >>, xshift=<< place.shift >>in] (d) {+};
+\node[bedrockFlowAux, left=of d] (da) {<< flow.displacement.text|tex >>};
+\draw[bedrockFlowArrow] (<< main.node >>) -- (d);
+\draw[bedrockFlowArrow] (da) -- (d);
+<% set main.node = "d" %>
+<% set place.node = "d" %><% set place.shift = 0.0 %>
+<% set labels = labels + ["d/" ~ flow.displacement.label] %>
+<% endif %>
+<% if flow.index %>
+\node[bedrockFlowWord, bedrockFlowBits, below=of << place.node >>, xshift=<< place.shift - 1.6 >>in] (i) {<< flow.index.text|tex >>};
+<% set labels = labels + ["i/" ~ flow.index.label] %>
+<% set value = namespace(node="i") %>
+<% if flow.index.update %>
+<< register_update(flow.index, "i", "iu", "ia") >>
+<% set labels = labels + ["iu/INDEX UPDATE"] %>
+<% if not flow.index.post %><% set value.node = "iu" %><% endif %>
+\node[bedrockFlowOp, below=of iu<% if flow.index.post %>, xshift=0.65in<% endif %>] (m) {$\times$};
+<% else %>
+\node[bedrockFlowOp, below=of i] (m) {$\times$};
+<% endif %>
+\node[bedrockFlowAux, left=of m] (ma) {<< flow.scale.text|tex >>};
+\draw[bedrockFlowArrow] (<< value.node >><% if value.node == "i" %>.south -| m<% endif %>) -- (m);
+\draw[bedrockFlowArrow] (ma) -- (m);
+\node[bedrockFlowOp] (j) at (<< main.node >> |- m) {+};
+\draw[bedrockFlowArrow] (<< main.node >>) -- (j);
+\draw[bedrockFlowArrow] (m) -- (j);
+<% set main.node = "j" %>
+<% set place.node = "j" %><% set place.shift = 0.0 %>
+<% set labels = labels + ["m/" ~ flow.scale.label] %>
+<% endif %>
+\node[<% if flow.memory %>bedrockFlowWord, bedrockFlowBits<% else %>bedrockFlowWord<% endif %>, below=of << place.node >>, xshift=<< place.shift >>in] (r) {<< flow.result.text|tex >>};
+\draw[bedrockFlowArrow] (<< main.node >>) -- (r);
+<% set labels = labels + ["r/" ~ flow.result.label] %>
+<% if flow.memory %>
+\node[bedrockFlowTarget, below=of r] (mem) {OPERAND};
+\draw[bedrockFlowArrow] (r) -- node[right,font=\scriptsize] {POINTS TO} (mem);
+<% set labels = labels + ["mem/MEMORY"] %>
+<% endif %>
+\BedrockFlowRowLabels{<< labels|join(", ") >>}
+\end{BedrockGenerationFlow}
+<% endmacro %>

@@ -1,3 +1,4 @@
+# The commented instructions wait for a new encoding: their x bits are an opcode slot, not a size field.
 - vrestore
 - vsave
 - vdup
@@ -26,8 +27,8 @@
 - bpany
 - bpnone
 - bpall
-- vneg
-- vabs
+# - vneg
+# - vabs
 - vnot
 - vclz
 - vctz
@@ -38,12 +39,12 @@
 - pperm
 - pslideup
 - pslidedn
-- vcmpcc
+# - vcmpcc
 - vtestz
 - vtestnz
-- vadd
-- vsub
-- vmul
+# - vadd
+# - vsub
+# - vmul
 - vand
 - vor
 - vxor

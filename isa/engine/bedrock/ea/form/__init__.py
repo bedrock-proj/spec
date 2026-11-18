@@ -13,12 +13,19 @@ from bedrock.loader.context import LoadContext
 
 
 class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
+    """title is the name a reader sees; forms that differ only in their autoupdate share it."""
+
+    title: str
     description: str
     kind: str
 
     def escape_lengths(self) -> set[int]:
         """Descriptor byte counts that may follow this form (only an escape has any)."""
         return set()
+
+    def notations(self) -> list[str]:
+        """The assembler notation of each encoding, as manual Table 6-1 and 6.3 write it."""
+        raise NotImplementedError
 
     def descriptor_length(self) -> int | None:
         """This form's own descriptor byte count (only an extended form has one)."""
