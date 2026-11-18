@@ -29,12 +29,12 @@ forms:
     variants:
       - {encoding: "100101iiiiiiii"}
     fields:
-      i: {name: imm, kind: immediate, signed: false, access: read, width: size, allowed: [{start: 0x1, end: 0xff}],
+      i: {name: src, kind: immediate, signed: false, access: read, width: size, allowed: [{start: 0x1, end: 0xff}],
           reason: isa/CONSTRAINT_REASON#ZERO_IMMEDIATE_RECLAIMED}
     implicit:
       size: {kind: size, size: isa/SIZE#Q}
       dst: {kind: register, register: isa/registers/SPECIAL/SP, access: read_write, width: size}
-    syntax_order: [imm, dst]
+    syntax_order: [src, dst]
   # SUB.Q <imm16s>, SP
   # SUB.Q <imm32s>, SP
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

@@ -1,6 +1,6 @@
 name: FETCHMINS
 title: "Atomic Fetch Signed Minimum"
-description: Atomically stores the signed minimum of memory and source and returns the old value.
+description: Atomically stores the signed minimum of memory and the value and returns the old value.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
@@ -14,7 +14,7 @@ forms:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [{start: 0x0, end: 0x4}],
           reason: isa/CONSTRAINT_REASON#MEMORY_ORDER_RESERVED_RECLAIMED}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      s: {name: value, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
       e: {name: memory, kind: ea, profile: isa/EA, role: value, access: read_write, width: size, exclude: [isa/EA/IMM],
           reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
-    syntax_order: [src, memory]
+    syntax_order: [value, memory]

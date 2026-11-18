@@ -10,6 +10,6 @@ forms:
     variants:
       - {encoding: "1010100000llllrrrr"}
     fields:
-      l: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: isa/SIZE#Q}
-      r: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: isa/SIZE#Q}
-    syntax_order: [lhs, rhs]
+      l: {name: first, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: isa/SIZE#Q}
+      r: {name: second, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: isa/SIZE#Q}
+    syntax_order: [first, second]

@@ -3,7 +3,7 @@ title: "Push"
 description: Pushes one Rn register value, SREG value, or the current CS value onto the stack.
 prose: [semantics]
 privilege: unprivileged
-repeat: {rep: true, repcc_observes: reg}
+repeat: {rep: true, repcc_observes: src}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # PUSH CS
@@ -11,19 +11,19 @@ forms:
     variants:
       - {encoding: "0001101"}
     implicit:
-      reg: {kind: register, register: isa/registers/SEGMENT/CS, access: read}
-    syntax_order: [reg]
+      src: {kind: register, register: isa/registers/SEGMENT/CS, access: read}
+    syntax_order: [src]
   # PUSH Rn(r)
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "011rrrr"}
     fields:
-      r: {name: reg, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-    syntax_order: [reg]
+      r: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+    syntax_order: [src]
   # PUSH SREG(s)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "10111000001sss"}
     fields:
-      s: {name: reg, kind: register, group: isa/registers/SEGMENT, access: read}
-    syntax_order: [reg]
+      s: {name: src, kind: register, group: isa/registers/SEGMENT, access: read}
+    syntax_order: [src]

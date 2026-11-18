@@ -11,5 +11,5 @@ forms:
     variants:
       - {encoding: "0011iii"}
     fields:
-      i: {name: pair, kind: register_pair, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-    syntax_order: [pair]
+      i: {name: dst, kind: register_pair, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+    syntax_order: [dst]

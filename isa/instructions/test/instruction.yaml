@@ -12,24 +12,24 @@ forms:
       - {encoding: "00111zssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-    syntax_order: [src, dst]
+      s: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      d: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+    syntax_order: [rhs, lhs]
   # TEST.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001111zz010sssseeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-    syntax_order: [src, dst]
+      s: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: lhs, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+    syntax_order: [rhs, lhs]
   # TEST.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "01111zzddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-    syntax_order: [src, dst]
+      e: {name: rhs, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      d: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+    syntax_order: [rhs, lhs]

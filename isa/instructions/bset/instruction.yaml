@@ -1,6 +1,6 @@
 name: BSET
 title: "Bit Set"
-description: Sets the indexed destination bit, sets Z when it was clear, and clears NCV.
+description: Sets the selected bit of the destination, sets Z when the bit was clear, and clears NCV.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
@@ -11,32 +11,32 @@ forms:
     variants:
       - {encoding: "111100110000010bbbbeeeeeee"}
     fields:
-      b: {name: index, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      b: {name: bit, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read_write, width: isa/SIZE#Q,
           exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    syntax_order: [index, dst]
+    syntax_order: [bit, dst]
   # BSET imm6(i), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111011100010iiiiiieeeeeee"}
     fields:
-      i: {name: index, kind: immediate, signed: false, access: read}
+      i: {name: bit, kind: immediate, signed: false, access: read}
       e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read_write, width: isa/SIZE#Q,
           exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    syntax_order: [index, dst]
+    syntax_order: [bit, dst]
   # BSET Rn(b), Rn(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1000000010bbbbeeee"}
     fields:
-      b: {name: index, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      b: {name: bit, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
       e: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}
-    syntax_order: [index, dst]
+    syntax_order: [bit, dst]
   # BSET imm6(i), Rn(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111011001101010eeeeiiiiii"}
     fields:
-      i: {name: index, kind: immediate, signed: false, access: read}
+      i: {name: bit, kind: immediate, signed: false, access: read}
       e: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}
-    syntax_order: [index, dst]
+    syntax_order: [bit, dst]

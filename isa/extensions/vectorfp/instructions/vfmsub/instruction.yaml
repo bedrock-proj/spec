@@ -12,7 +12,7 @@ forms:
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src1, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: src2, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
       y: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-    syntax_order: [govern, src1, src2, dst]
+    syntax_order: [govern, lhs, rhs, dst]

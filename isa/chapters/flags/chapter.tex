@@ -34,12 +34,12 @@ unsigned difference is less than 0. Otherwise, C is 0. For a subtraction, a C of
 For an instruction that does not add or subtract, the description of the instruction gives the value of each computed
 flag.
 
-For example, \BedrockRef{isa/instructions/CMP} subtracts the source from the destination. A B comparison with the
-destination \texttt{0x01} and the source \texttt{0x02} gives the result value \texttt{0xFF}. Z is 0 because the result
+For example, \BedrockRef{isa/instructions/CMP} subtracts its operand \texttt{rhs} from its operand \texttt{lhs}. A B
+comparison with \texttt{lhs} = \texttt{0x01} and \texttt{rhs} = \texttt{0x02} gives the result value \texttt{0xFF}. Z is 0 because the result
 value is not zero. N is 1 because bit 7 of \texttt{0xFF} is 1. C is 1 because $1 - 2$ is less than 0. V is 0 because
 the signed result $-1$ is in range.
 
-A B comparison with the destination \texttt{0x80} and the source \texttt{0x01} gives the result value \texttt{0x7F}.
+A B comparison with \texttt{lhs} = \texttt{0x80} and \texttt{rhs} = \texttt{0x01} gives the result value \texttt{0x7F}.
 Z is 0 and N is 0. C is 0 because $128 - 1$ is not less than 0. V is 1 because the signed result $-128 - 1 = -129$ is
 less than $-128$.
 
@@ -54,16 +54,16 @@ true.
 In assembly syntax, the name or an alias of the condition replaces \texttt{cc} in the mnemonic. For example,
 \BedrockRef{isa/instructions/SETcc} with the condition EQ is \texttt{SETEQ}, and its alias Z gives \texttt{SETZ}.
 
-The unsigned conditions ULT, UGE, ULE and UGT and the signed conditions LT, GE, LE and GT give the relation of the
-destination to the source after a subtraction of the source from the destination. EQ and NE give equality for both
+The unsigned conditions ULT, UGE, ULE and UGT and the signed conditions LT, GE, LE and GT give the relation of
+\texttt{lhs} to \texttt{rhs} after a subtraction of \texttt{rhs} from \texttt{lhs}. EQ and NE give equality for both
 interpretations.
 
 For example, the first comparison of the previous example writes Z = 0, N = 1, C = 1 and V = 0. The conditions T, NE,
-ULT, MI, VC, ULE, LT and LE are true. The destination \texttt{0x01} is less than the source \texttt{0x02} in both
+ULT, MI, VC, ULE, LT and LE are true. \texttt{lhs} = \texttt{0x01} is less than \texttt{rhs} = \texttt{0x02} in both
 interpretations.
 
-The second comparison writes Z = 0, N = 0, C = 0 and V = 1. As signed values, the destination is $-128$ and the source
-is 1. LT is true because N differs from V, although N is 0. As unsigned values, the destination is 128 and the source is
+The second comparison writes Z = 0, N = 0, C = 0 and V = 1. As signed values, \texttt{lhs} is $-128$ and \texttt{rhs} is
+1. LT is true because N differs from V, although N is 0. As unsigned values, \texttt{lhs} is 128 and \texttt{rhs} is
 1. UGT is true because C and Z are 0.
 
 \subsection{Instructions with a Condition}

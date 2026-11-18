@@ -12,15 +12,15 @@ forms:
       - {encoding: "101000z111ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-    syntax_order: [src, dst]
+      s: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      d: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+    syntax_order: [rhs, lhs]
   # FCMP.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100100z0111ddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-    syntax_order: [src, dst]
+      e: {name: rhs, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
+      d: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+    syntax_order: [rhs, lhs]

@@ -11,7 +11,7 @@ forms:
       - {encoding: "11111101111111000zz110ppppqqqqhhhh"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: left, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      q: {name: right, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      p: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      q: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       h: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
-    syntax_order: [left, right, dst]
+    syntax_order: [lhs, rhs, dst]

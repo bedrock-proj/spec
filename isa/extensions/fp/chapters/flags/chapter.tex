@@ -1,9 +1,11 @@
 \subsection{Floating-Point Comparisons}
 
 \BedrockRef{isa/extensions/FP/instructions/FCMP} and \BedrockRef{isa/extensions/FP/instructions/FTEST} compare two
-floating-point values and write their relation to FLAGS. The relation is the IEEE 754 comparison relation of the two
-values: greater, equal, less or unordered. The relation is unordered when an operand is a NaN. A signaling NaN operand
-also generates NV.
+floating-point values and write their relation to FLAGS. FCMP gives the relation of its operand \texttt{lhs} to its
+operand \texttt{rhs}. FTEST gives the relation of its operand to positive zero. The relation is the IEEE 754 comparison
+relation of the two values: greater, equal, less or unordered. The relation of a value $x$ to a value $y$ is less when
+$x < y$ and greater when $x > y$. The relation is unordered when an operand is a NaN. A signaling NaN operand also
+generates NV.
 
 Each relation writes these values to Z, N, C and V:
 \begin{BedrockReferenceTable}{Flags of a Floating-Point Relation}{L{1.20in}L{0.60in}L{0.60in}L{0.60in}L{0.60in}}{\textbf{Relation} & \textbf{Z} & \textbf{N} & \textbf{C} & \textbf{V}}

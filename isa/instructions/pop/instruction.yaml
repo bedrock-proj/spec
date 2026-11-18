@@ -3,7 +3,7 @@ title: "Pop"
 description: Pops one 64-bit stack value into an Rn or SREG destination.
 prose: [semantics]
 privilege: unprivileged
-repeat: {rep: true, repcc_observes: reg}
+repeat: {rep: true, repcc_observes: dst}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
   # POP Rn(r)
@@ -11,12 +11,12 @@ forms:
     variants:
       - {encoding: "100rrrr"}
     fields:
-      r: {name: reg, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-    syntax_order: [reg]
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+    syntax_order: [dst]
   # POP SREG(s)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "10111000010sss"}
     fields:
-      s: {name: reg, kind: register, group: isa/registers/SEGMENT, access: write}
-    syntax_order: [reg]
+      s: {name: dst, kind: register, group: isa/registers/SEGMENT, access: write}
+    syntax_order: [dst]
