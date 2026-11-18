@@ -75,6 +75,14 @@ class Render:
         return chosen[0].render(self, target)
 
 
+def anchor(render: Render, entity: Entity) -> str:
+    """The link label of a declaration, placed where its prose describes it."""
+    return f"\\BedrockAnchor{{{label(entity.path)}}}"
+
+
+ANCHOR = Fragment(Entity, "anchor", anchor)
+
+
 @dataclass(frozen=True)
 class Document:
     """A document's title lines and its chapters in order. A chapter is its prose files, relative to the spec root: the

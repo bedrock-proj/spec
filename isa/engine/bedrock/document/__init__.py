@@ -15,7 +15,7 @@ from bedrock.document import condition, control_register, cpuid, ea, encoding, i
 from bedrock.ea.profile import EaProfile
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
-from bedrock.generator.document import Document, Render
+from bedrock.generator.document import ANCHOR, Document, Render
 from bedrock.generator.latex import environment, label
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
@@ -26,6 +26,7 @@ from bedrock.size.table import SizeTable
 from bedrock.unit import Unit
 
 FRAGMENTS = (
+    ANCHOR,
     Fragment(Unit, "terms", term.terms),
     Fragment(CONTROL_REGISTERS, "selectors", control_register.selectors),
     Fragment(CONTROL_REGISTERS, "formats", control_register.formats),

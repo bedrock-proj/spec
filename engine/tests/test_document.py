@@ -309,6 +309,9 @@ def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
     assert r"(iu) {+};" in post[:2000] and r"\draw[bedrockFlowArrow] (i.south -| m) -- (m);" in post[:2000]
     pre = text[text.index("{Extended Explicit-Segment Indexed / Predecrement Address Generation}") :]
     assert r"\draw[bedrockFlowArrow] (iu) -- (m);" in pre[:2000]
+    # Each profile's section is where a link to the profile goes.
+    for profile in ("isa/EA", "isa/extensions/FP/FEA", "isa/extensions/VECTOR/VEA"):
+        assert text.count(rf"\BedrockAnchor{{bedrock:{profile}}}") == 1
     # FEA lists the EA forms it does not use; VEA draws its autoupdate forms with its own amounts.
     fea = text[text.index(r"\subsection{FEA Profile}") :]
     assert r"\item \BedrockLink{bedrock:isa/EA/SP}{Stack Pointer Indirect} (\texttt{1011000})" in fea
