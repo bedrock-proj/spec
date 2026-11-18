@@ -4,9 +4,9 @@
 \newcommand{\BedrockInstructionHeader}[3]{%
   \phantomsection#3%
   \Needspace{1.3in}
-  \noindent\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}c r@{}}%
+  \noindent\begin{tabularx}{\linewidth}{@{}l>{\centering\arraybackslash}X r@{}}%
   {\Large\bfseries #1} & {\bfseries #2} & {\Large\bfseries #1}\\%
-  \end{tabular*}
+  \end{tabularx}
   \vspace{4pt}\hrule height 0.45pt\vspace{9pt}}
 % An instruction entry starts on a new page, so each entry is found by its header at the top of a page.
 \newenvironment{BedrockInstruction}[3]{%
