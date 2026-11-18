@@ -1,7 +1,8 @@
-VFCMPcc compares each pair of corresponding active elements under the encoded condition. The register form reads both
-elements from vector registers. The memory form reads the right-hand element from the corresponding active
-\BedrockRef{isa/extensions/VECTOR/VEA} location. The H, S and D forms apply the selected condition under the common
-floating-point comparison rules.
+VFCMPcc compares each pair of corresponding active elements. The register form reads both elements from vector
+registers. The memory form reads the \texttt{rhs} element from the corresponding active
+\BedrockRef{isa/extensions/VECTOR/VEA} location. The condition is a floating-point condition, as the Floating-Point
+Conditions section of the Flags and Condition Codes chapter gives. It tests the relation of the \texttt{lhs} element to
+the \texttt{rhs} element in the H, S or D format.
 
 VFCMPcc writes a complete predicate value to the destination. It sets a significant result bit when the governing bit is
-set and the selected relation is true. It clears every other predicate bit.
+set and the condition is true for that element. It clears every other predicate bit.

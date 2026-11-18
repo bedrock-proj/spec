@@ -1,0 +1,18 @@
+name: FLOAT_CONDITION
+rows:
+  - {value: 0b0000, name: F, description: "Never true."}
+  - {value: 0b0001, name: GT, description: "Greater than (IEEE 754 compareSignalingGreater)."}
+  - {value: 0b0010, name: EQ, description: "Equal (IEEE 754 compareQuietEqual)."}
+  - {value: 0b0011, name: GE, description: "Greater than or equal (IEEE 754 compareSignalingGreaterEqual)."}
+  - {value: 0b0100, name: LT, description: "Less than (IEEE 754 compareSignalingLess)."}
+  - {value: 0b0101, name: LG, description: "Less than or greater than."}
+  - {value: 0b0110, name: LE, description: "Less than or equal (IEEE 754 compareSignalingLessEqual)."}
+  - {value: 0b0111, name: OR, description: "Ordered (IEEE 754 compareQuietOrdered)."}
+  - {value: 0b1000, name: UN, description: "Unordered (IEEE 754 compareQuietUnordered)."}
+  - {value: 0b1001, name: UGT, description: "Unordered or greater than (IEEE 754 compareSignalingGreaterUnordered)."}
+  - {value: 0b1010, name: UEQ, description: "Unordered or equal."}
+  - {value: 0b1011, name: UGE, description: "Unordered, greater than or equal (IEEE 754 compareSignalingNotLess)."}
+  - {value: 0b1100, name: ULT, description: "Unordered or less than (IEEE 754 compareSignalingLessUnordered)."}
+  - {value: 0b1101, name: NE, description: "Not equal (IEEE 754 compareQuietNotEqual)."}
+  - {value: 0b1110, name: ULE, description: "Unordered, less than or equal (IEEE 754 compareSignalingNotGreater)."}
+  - {value: 0b1111, name: T, description: "Always true."}

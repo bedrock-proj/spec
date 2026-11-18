@@ -11,7 +11,7 @@ forms:
       - {encoding: "111111010xxxccccppppqqqqvvvvvwwwww"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
-      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [EQ, NE, VS, VC, LT, GE, LE, GT], reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_COMPARISON_CONDITION}
+      c: {name: cc, kind: table, table: isa/extensions/FP/FLOAT_CONDITION}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
       v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
@@ -23,7 +23,7 @@ forms:
       - {encoding: "111111100000000xxxccccppppqqqqvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
-      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [EQ, NE, VS, VC, LT, GE, LE, GT], reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_COMPARISON_CONDITION}
+      c: {name: cc, kind: table, table: isa/extensions/FP/FLOAT_CONDITION}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
       v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}

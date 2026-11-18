@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from bedrock.document.layout import fits
+from bedrock.fp.condition import FloatConditionTable
 from bedrock.fp.float_format import FloatFormat
 from bedrock.generator import Fragment
 from bedrock.generator.document import Render
@@ -70,7 +71,14 @@ def format_fields(render: Render, table: SizeTable) -> str:
     return render.template("float_format_fields.tex.j2", width=width, rows=rows)
 
 
+def conditions(render: Render, table: FloatConditionTable) -> str:
+    """Each floating-point condition: its value, its name, the relations in which it is true and its meaning."""
+    rows = [(row, ", ".join(relation.name.lower() for relation in row.relations()) or "none") for row in table.rows]
+    return render.template("float_conditions.tex.j2", rows=rows, width=table.width)
+
+
 FRAGMENTS = (
+    Fragment(FloatConditionTable, "conditions", conditions),
     Fragment(SizeTable, "formats", formats),
     Fragment(SizeTable, "format_fields", format_fields),
     Fragment(SizeTable, "special_values", special_values),

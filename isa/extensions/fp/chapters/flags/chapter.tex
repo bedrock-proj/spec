@@ -15,8 +15,44 @@ Each relation writes these values to Z, N, C and V:
   unordered & 0 & 0 & 0 & 1\\
 \end{BedrockReferenceTable}
 
-A condition then tests these flags as it tests the flags of an integer result. For example, ULT is true only for less,
-and LT is true for less and for unordered. GT is true only for greater, and UGT is true for greater and for unordered.
-VS is true only for unordered.
+A condition then tests these flags as it tests the flags of an integer result. A condition tests only FLAGS. It does
+not read \BedrockRef{isa/registers/STATE/FFLAGS}.
 
-A condition tests only FLAGS. It does not read \BedrockRef{isa/registers/STATE/FFLAGS}.
+The two conditions of each pair in the condition table are complements, so for each pair one condition is true for
+unordered. After FCMP or FTEST, these conditions give the IEEE 754 relations of $x$ to $y$:
+\begin{BedrockReferenceTable}{Conditions after a Floating-Point Comparison}{L{1.40in}L{2.00in}L{1.40in}}{\textbf{Relation} & \textbf{True for} & \textbf{Condition}}
+  $x < y$ & less & ULT or MI\\
+  $x \le y$ & less, equal & ULE\\
+  $x > y$ & greater & GT\\
+  $x \ge y$ & greater, equal & GE\\
+  $x = y$ & equal & EQ\\
+  $x \ne y$ & less, greater, unordered & NE\\
+  unordered & unordered & VS\\
+\end{BedrockReferenceTable}
+LT is true for less and for unordered, and LE is true for less, equal and unordered.
+
+\subsubsection{Floating-Point Conditions}
+
+A floating-point condition is a test of the relation of two floating-point values. It does not read FLAGS. A
+floating-point condition operand encodes the condition in 4 bits, and each bit stands for one relation:
+\begin{itemize}
+\item Bit 0 stands for greater.
+\item Bit 1 stands for equal.
+\item Bit 2 stands for less.
+\item Bit 3 stands for unordered.
+\end{itemize}
+The condition is true when the bit of the relation of the two values is 1. The table gives each condition. The True
+for column gives the relations of its 1 bits.
+\BedrockFragment{isa/extensions/FP/FLOAT_CONDITION}{conditions}
+
+The complement of a condition has each of its 4 bits inverted. For example, LT is \texttt{0100} and UGE is
+\texttt{1011}. A condition whose name starts with U is also true for unordered.
+
+A comparison under a floating-point condition generates NV in these cases:
+\begin{itemize}
+\item An operand is a signaling NaN.
+\item An operand is a quiet NaN, and the condition is true for exactly one of less and greater. These conditions are
+GT, GE, LT, LE, UGT, UGE, ULT and ULE.
+\end{itemize}
+For example, LT with a quiet NaN operand is false and generates NV. NE with a quiet NaN operand is true and generates no
+cause.
