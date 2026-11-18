@@ -3,6 +3,9 @@ default_event: isa/event/classes/EXCEPTION/INVALID_OPCODE
 reserved_value_event: isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING
 unavailable_event: isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION
 operand_relation_event: isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION
+truncated_event: isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION
+length: {field: L, base: 3, invalid: [15]}
+class_bits: 8
 spaces:
   EXTRASHORT:
     description: "Opcode space in byte 0: header 0xxxxxxx, exactly 1 byte."
@@ -13,28 +16,28 @@ spaces:
     framing: "10"
     bits: 14
   MEDIUM:
-    description: "Opcode space in bytes 0-2: extended selector 0-59, at least 3 bytes."
+    description: "Opcode space in bytes 0-2: class values 0-239, at least 3 bytes."
     framing: "11LLLL"
     bits: 18
-    selector: {bits: 6, values: [{start: 0, end: 59}]}
+    classes: [{start: 0, end: 239}]
   LONG:
-    description: "Opcode space in bytes 0-3: extended selector 60-62, at least 4 bytes."
+    description: "Opcode space in bytes 0-3: class values 240-251, at least 4 bytes."
     framing: "11LLLL"
     bits: 26
-    selector: {bits: 6, values: [{start: 60, end: 62}]}
+    classes: [{start: 240, end: 251}]
   EXTRALONG:
-    description: "Opcode space in bytes 0-4: extended selector 63 and prefix 1111110x, at least 5 bytes."
+    description: "Opcode space in bytes 0-4: class values 252-253, at least 5 bytes."
     framing: "11LLLL"
     bits: 34
-    selector: {bits: 8, values: [{start: 0b11111100, end: 0b11111101}]}
+    classes: [{start: 252, end: 253}]
   XXLONG:
-    description: "Opcode space in bytes 0-5: all-one eight-bit prefix, at least 6 bytes."
+    description: "Opcode space in bytes 0-5: class value 254, at least 6 bytes."
     framing: "11LLLL"
     bits: 42
-    selector: {bits: 8, values: [{start: 0b11111111, end: 0b11111111}]}
+    classes: [{start: 254, end: 254}]
   CUSTOM:
-    description: "Opcode space for custom extensions in bytes 0-4: extended selector 63 and prefix 11111110, at least 5 bytes. The standard ISA assigns no encoding in it."
+    description: "Opcode space for custom extensions in bytes 0-4: class value 255, at least 5 bytes. The standard ISA assigns no encoding in it."
     framing: "11LLLL"
     bits: 34
-    selector: {bits: 8, values: [{start: 0b11111110, end: 0b11111110}]}
+    classes: [{start: 255, end: 255}]
     custom: true

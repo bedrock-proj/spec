@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -28,10 +29,11 @@ def test_escape_and_label() -> None:
 def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
-    assert document.chapters[:5] == [
+    assert document.chapters[:6] == [
         "isa/chapters/terminology/chapter.tex",
         "isa/chapters/registers/chapter.tex",
         "isa/chapters/control_registers/chapter.tex",
+        "isa/chapters/encoding/chapter.tex",
         "isa/chapters/cpuid/chapter.tex",
         "isa/chapters/instruction_reference/chapter.tex",
     ]
@@ -69,7 +71,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
 def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: Path) -> None:
     # The register and control-register prose links to these instructions, so the whole document needs them.
     linked = ["eret", "reset", "rdseg", "push", "rdflags", "wrflags", "rdstatus", "wrstatus", "fcall", "clrlink"]
-    linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake"]
+    linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake", "illegal"]
     tree: Tree = make_tree(["add", *linked])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
     spec = tree.load()
@@ -189,3 +191,61 @@ def test_cpuid_fields_say_what_each_value_means(spec: Any, tmp_path: Path) -> No
     assert fptransa + r" It also needs \BedrockLink{bedrock:isa/extensions/FP}{\texttt{FP}}." in text
     assert r"\BedrockAnchor{bedrock:isa/extensions/FPTRANSA}" in text
     assert r"{UNIFIED}{Unified cache.}" in text
+
+
+def test_the_encoding_chapter(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    # Decode results in the order of U-201: the first condition that holds gives the event.
+    results = text[text.index("Decode checks the conditions below in order") :]
+    results = results[: results.index("\\end{enumerate}")]
+    order = [
+        "INVALID_OPCODE",
+        "TRUNCATED_INSTRUCTION",
+        "INVALID_OPCODE",
+        "UNAVAILABLE_INSTRUCTION_EXTENSION",
+    ]
+    order += [
+        "RESERVED_INSTRUCTION_ENCODING",
+        "INVALID_ADDRESSING_FORM",
+        "TRUNCATED_INSTRUCTION",
+        "INVALID_ADDRESSING_FORM",
+    ]
+    order += ["RESERVED_INSTRUCTION_ENCODING", "INVALID_OPERAND_RELATION"]
+    found = re.findall(r"EXCEPTION/([A-Z_]+)\}", results)
+    assert found == order
+    # Bits 7..2 of byte 0: 0 and 10 are fixed lengths, 11LLLL is 3 + L bytes up to 17; L = 15 is invalid.
+    assert r"\texttt{0xxxxx} & 1\\" in text and r"\texttt{10xxxx} & 2\\" in text
+    assert r"\texttt{110000} & 3\\" in text and r"\texttt{111110} & 17\\" in text
+    assert r"\texttt{111111} & invalid\\" in text
+    assert r"\textbf{Class value (byte 0 bits 1..0, byte 1 bits 7..2)}" in text
+    assert r"\texttt{MEDIUM} & \texttt{11} & 0--239 & 3 & 3 through 17\\" in text
+    assert r"\texttt{CUSTOM} & \texttt{11} & 255 (custom extensions) & 5 & 5 through 17\\" in text
+    assert r"\begin{BedrockBitDiagram}{Format: MOV.\{L|Q\} Rn, Rn}" in text
+    # The header figure: each framing up to the end of the byte that holds its last framing or class bit.
+    assert r"\BedrockBitFixed{10}{2}\BedrockBitVariable{E}{6}}" in text
+    assert r"\BedrockBitFixed{11}{2}\BedrockBitVariable{L}{4}\BedrockBitVariable{C}{2}\BedrockBitGap{1}" in text
+    assert r"\BedrockBitVariable{C}{6}\BedrockBitVariable{E}{2}}" in text
+    assert r"Opcode space & 1 through 6\\" in text and r"Padding & 0 through 14\\" in text
+    # The opcode map: ILLEGAL is byte 0x00, and MEDIUM has no unassigned row in another space's class values.
+    assert r"\texttt{0000000} &  & \BedrockLink{bedrock:isa/instructions/ILLEGAL}{\texttt{ILLEGAL}} & --\\" in text
+    medium = text[text.index("{MEDIUM Opcode Space Map}") : text.index("{LONG Opcode Space Map}")]
+    assert r"\texttt{1111" not in medium
+    assert "{CUSTOM Opcode Space Map}" not in text
+
+
+def test_the_opcode_map_tells_forms_apart_by_field_values(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    link = r"\\BedrockLink\{[^}]*\}\{\\texttt\{([^}]*)\}\}"
+    rows = re.findall(r"^  \\texttt\{([^}]*)\} & (.*?) & (?:" + link + r"|unassigned) &", text, re.M)
+    shown: dict[tuple[str, str], str] = {}
+    for bits, values, name in rows:
+        if name:
+            assert (bits, values) not in shown, f"{name} and {shown[bits, values]} show the same row {bits} {values}"
+            shown[bits, values] = name
+    # VADD takes the integer sizes B through Q, VFADD the floating-point sizes H, S and D, in the same bits.
+    add, fadd = "1111110111100000xxx0..............", r"\texttt{x}: "
+    assert shown[add, fadd + "0--3"] == "VADD" and shown[add, fadd + "5--7"] == "VFADD"
+    # SET is condition 0 in the bits where SETcc takes the conditions 2 through 15.
+    assert shown["1000000000....", ""] == "SET" and shown["100000cccc....", r"\texttt{c}: 2--15"] == "SETcc"

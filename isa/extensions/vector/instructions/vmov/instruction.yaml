@@ -26,7 +26,7 @@ forms:
   # VMOV.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111000000100000zz0000ppppvvvvveeeeeee"}
+      - {encoding: "11111110000000100000zz0000ppppvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
@@ -36,7 +36,7 @@ forms:
   # VMOV.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111000000100000zz0001ppppvvvvveeeeeee"}
+      - {encoding: "11111110000000100000zz0001ppppvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}

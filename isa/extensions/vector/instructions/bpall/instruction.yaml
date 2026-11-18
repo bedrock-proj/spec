@@ -18,7 +18,7 @@ forms:
   # BPALL.{B|W|L|Q}(z) Pn(p), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111000000110000zz000000100ppppeeeeeee"}
+      - {encoding: "11111110000000110000zz000000100ppppeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}

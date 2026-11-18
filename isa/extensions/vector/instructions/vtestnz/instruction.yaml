@@ -19,7 +19,7 @@ forms:
   # VTESTNZ.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111000000101001zzppppqqqqvvvvveeeeeee"}
+      - {encoding: "11111110000000101001zzppppqqqqvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}

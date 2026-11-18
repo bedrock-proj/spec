@@ -19,7 +19,7 @@ forms:
   # VSUB.{B|W|L|Q}(x) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111100000010000xxx0101ppppvvvvveeeeeee"}
+      - {encoding: "1111111000000010000xxx0101ppppvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
           reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
@@ -30,7 +30,7 @@ forms:
   # VSUB.{B|W|L|Q}(x) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111100000010000xxx0110ppppvvvvveeeeeee"}
+      - {encoding: "1111111000000010000xxx0110ppppvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
           reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}

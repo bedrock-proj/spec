@@ -8,7 +8,7 @@ forms:
   # VMOVZ.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111000000100000zz0010ppppvvvvveeeeeee"}
+      - {encoding: "11111110000000100000zz0010ppppvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}

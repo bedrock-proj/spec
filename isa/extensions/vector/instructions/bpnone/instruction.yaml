@@ -17,7 +17,7 @@ forms:
   # BPNONE Pn(p), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111100000011000000000000011ppppeeeeeee"}
+      - {encoding: "1111111000000011000000000000011ppppeeeeeee"}
     fields:
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q}

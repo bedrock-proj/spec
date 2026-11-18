@@ -1,7 +1,12 @@
 from __future__ import annotations
 
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
 from bedrock.collection import Collection
 from bedrock.entity import Entity
+from bedrock.errors import LoadError
 from bedrock.event import Event
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
@@ -9,13 +14,33 @@ from bedrock.opcode_space import OpcodeSpace
 from bedrock.ref import Ref
 
 
+class LengthField(BaseModel):
+    """The field of a framing that encodes the instruction length: field value + base bytes (manual 5.2). An invalid
+    field value encodes no length and no encoding matches it; decode raises the table's default_event for it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    field: str = Field(pattern=r"^[A-Za-z]$")
+    base: int = Field(gt=0)
+    invalid: list[int] = []
+
+    def values(self, width: int) -> list[int]:
+        """The field values that encode a length."""
+        return [value for value in range(1 << width) if value not in self.invalid]
+
+
 class OpcodeSpaceTable(Entity):
     """isa/opcode_space.yaml. A space is named by its map key.
 
-    The events decode raises (U-167): default_event for a bit string no encoding matches, reserved_value_event for
-    a field value outside the values its operand allows or field values whose sum a form forbids, unavailable_event
-    when a CPUID bit the form requires is off, operand_relation_event when operands an overlap forbids name the same
-    state (U-116).
+    The events decode raises (U-167): default_event for a bit string no encoding matches, an invalid length value
+    included; reserved_value_event for a field value outside the values its operand allows or field values whose sum
+    a form forbids; unavailable_event when a CPUID bit the form requires is off, operand_relation_event when
+    operands an overlap forbids name the same state (U-116), truncated_event when the encoded length cannot hold the
+    opcode space and its payloads.
+
+    A space whose framing has no length field is exactly as long as its framing and bits; a framing with the length
+    field encodes the instruction length itself.
     """
 
     spaces: Collection[Name[CollectionScope], OpcodeSpace]
@@ -23,3 +48,34 @@ class OpcodeSpaceTable(Entity):
     reserved_value_event: Ref[Event]
     unavailable_event: Ref[Event]
     operand_relation_event: Ref[Event]
+    truncated_event: Ref[Event]
+    length: LengthField
+    # The class field that follows an extended framing: its values select the opcode space (manual 5.2).
+    class_bits: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _lengths(self) -> Self:
+        taken: dict[int, str] = {}
+        for space in self.spaces:
+            space._class_bits = self.class_bits
+            for item in space.classes or ():
+                for value in range(item.start, item.end + 1):
+                    if value >= 1 << self.class_bits:
+                        raise LoadError(f"{space.name}: class value {value} does not fit {self.class_bits} bits")
+                    if value in taken:
+                        raise LoadError(f"{space.name}: class value {value} also selects {taken[value]}")
+                    taken[value] = space.name
+            if self.extended(space) and space.bytes > self.max_length:
+                raise LoadError(
+                    f"{space.name}: {space.bytes} bytes exceed the longest encoded length {self.max_length}"
+                )
+        return self
+
+    def extended(self, space: OpcodeSpace) -> bool:
+        """The space's framing holds the length field, so the instruction can be longer than the space."""
+        return self.length.field in space.framing.letters
+
+    @property
+    def max_length(self) -> int:
+        widths = [space.framing.run(self.length.field).width for space in self.spaces if self.extended(space)]
+        return self.length.base + max(self.length.values(max(widths))) if widths else 0

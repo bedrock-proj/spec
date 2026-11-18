@@ -1,5 +1,7 @@
 - terminology
 - registers
 - control_registers
+- encoding
 - cpuid
 - instruction_reference
+- opcode_map

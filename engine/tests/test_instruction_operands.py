@@ -24,7 +24,7 @@ PROBE = (
     + """\
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111110000001oooxxxrrrr0000000000000000"}
+      - {encoding: "1111111010000001oooxxxrrrr0000000000000000"}
     fields:
       o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [RELAXED, SEQCST],
           reason: isa/CONSTRAINT_REASON#MEMORY_ORDER_RESERVED_RECLAIMED}
@@ -34,7 +34,7 @@ PROBE = (
     overlaps: [{operands: [pair, record], rule: illegal_instruction}]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "111111111000001000000000000000000000000000", bits: {target: 16, selector: 16}}
+      - {encoding: "111111101000001000000000000000000000000000", bits: {target: 16, selector: 16}}
     payload:
       target: {kind: relative_target}
       selector: {kind: control_register, access: read}
@@ -42,7 +42,7 @@ PROBE = (
     required_cpuid: [FEATURE]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111110000100tttttttt000000000000000000"}
+      - {encoding: "1111111010000100tttttttt000000000000000000"}
     fields:
       t: {name: target, kind: relative_target, excluded: [{start: 0, end: 0}],
           reason: isa/CONSTRAINT_REASON#CANONICAL_FORM_RECLAIM}
@@ -55,7 +55,7 @@ GATHER = (
     + """\
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111110000011bbbbxxxx000000000000000000", bits: {disp: 8}}
+      - {encoding: "1111111010000011bbbbxxxx000000000000000000", bits: {disp: 8}}
     fields:
       b: {name: base, kind: register, group: isa/registers/GENERAL, access: read}
       x: {name: index, kind: register, group: isa/registers/GENERAL, access: read}
@@ -142,7 +142,7 @@ def test_fp_holds_the_tzz_sizes(spec: Any) -> None:
 
 
 def test_pair_field_holds_every_pair(tree: Tree) -> None:
-    replace(tree, '"1111111110000001oooxxxrrrr0000000000000000"', '"11111111000000010oooxxrrrr0000000000000000"')
+    replace(tree, '"1111111010000001oooxxxrrrr0000000000000000"', '"11111110000000010oooxxrrrr0000000000000000"')
     with pytest.raises(LoadError, match="field x \\(pair\\) is 2 bits; R8 encodes as 8"):
         tree.load()
 

@@ -8,7 +8,7 @@ forms:
   # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Rn(s)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "111111110000011000zz0bbbbppppccccssssvvvvv"}
+      - {encoding: "111111100000011000zz0bbbbppppccccssssvvvvv"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
@@ -24,7 +24,7 @@ forms:
   # VSCATTER.L Pn(p), Pn(c), Vn(v), [Vn(x)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "111111110000011001000000ppppccccvvvvvxxxxx"}
+      - {encoding: "111111100000011001000000ppppccccvvvvvxxxxx"}
     fields:
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
@@ -39,7 +39,7 @@ forms:
   # VSCATTER.Q Pn(p), Pn(c), Vn(v), [Vn(x)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "111111110000011001000001ppppccccvvvvvxxxxx"}
+      - {encoding: "111111100000011001000001ppppccccvvvvvxxxxx"}
     fields:
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
       c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
@@ -54,7 +54,7 @@ forms:
   # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "111111110000011010zzbbbbppppccccvvvvvxxxxx"}
+      - {encoding: "111111100000011010zzbbbbppppccccvvvvvxxxxx"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
@@ -70,7 +70,7 @@ forms:
   # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x) * <scale>]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "111111110000011011zzbbbbppppccccvvvvvxxxxx"}
+      - {encoding: "111111100000011011zzbbbbppppccccvvvvvxxxxx"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
@@ -88,9 +88,9 @@ forms:
   # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x) * <scale> + <disp32s>]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "111111110000011100zzbbbbppppccccvvvvvxxxxx", bits: {disp: 8}}
-      - {encoding: "111111110000011101zzbbbbppppccccvvvvvxxxxx", bits: {disp: 16}}
-      - {encoding: "111111110000011110zzbbbbppppccccvvvvvxxxxx", bits: {disp: 32}}
+      - {encoding: "111111100000011100zzbbbbppppccccvvvvvxxxxx", bits: {disp: 8}}
+      - {encoding: "111111100000011101zzbbbbppppccccvvvvvxxxxx", bits: {disp: 16}}
+      - {encoding: "111111100000011110zzbbbbppppccccvvvvvxxxxx", bits: {disp: 32}}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
@@ -108,7 +108,7 @@ forms:
   # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x) * <scale> + <disp64>]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "111111110000011111zzbbbbppppccccvvvvvxxxxx", bits: {disp: 64}}
+      - {encoding: "111111100000011111zzbbbbppppccccvvvvvxxxxx", bits: {disp: 64}}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}

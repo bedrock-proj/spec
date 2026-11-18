@@ -18,7 +18,7 @@ forms:
   # VFREDMAX.{H|S|D}(z) Pn(p), <ea>(e), Fn(r)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111000000101110zz01010pppprrrreeeeeee"}
+      - {encoding: "11111110000000101110zz01010pppprrrreeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}

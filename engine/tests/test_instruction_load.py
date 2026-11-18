@@ -93,7 +93,7 @@ def test_opcode_space_length(tree: Tree) -> None:
         tree.load()
 
 
-def test_medium_selector_range(tree: Tree) -> None:
+def test_medium_class_values(tree: Tree) -> None:
     body = HEADER + textwrap.indent(
         textwrap.dedent(
             """\
@@ -107,7 +107,7 @@ def test_medium_selector_range(tree: Tree) -> None:
         "  ",
     )
     tree.instruction("nop", body)
-    with pytest.raises(LoadError, match="outside MEDIUM: \\[60"):
+    with pytest.raises(LoadError, match="outside MEDIUM: \\[240\\]"):
         tree.load()
 
 
@@ -116,7 +116,7 @@ def test_no_standard_form_in_the_custom_space(tree: Tree) -> None:
         textwrap.dedent(
             """\
             - opcode_space: isa/OPCODE_SPACE#CUSTOM
-              variants: [{encoding: "1111111000000000000000000000000000"}]
+              variants: [{encoding: "1111111100000000000000000000000000"}]
               implicit:
                 size: {kind: size, size: isa/SIZE#Q}
               syntax_order: []
@@ -278,7 +278,7 @@ def test_repcc_may_observe_the_computed_result(tree: Tree) -> None:
 FP_FORM = """\
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111111111111111111111111111111ssssdddd"}
+      - {encoding: "1111111011111111111111111111111111ssssdddd"}
     fields:
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}

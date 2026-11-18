@@ -8,7 +8,7 @@ forms:
   # PLOOP.{B|W|L|Q}(z) Rn(r), Rn(s), Pn(p), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111000000101010zz0rrrrssssppppeeeeeee"}
+      - {encoding: "11111110000000101010zz0rrrrssssppppeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       r: {name: remaining, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}

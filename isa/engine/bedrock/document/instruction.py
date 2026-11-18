@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from bedrock.collection import Collection
+from bedrock.document.bit_diagram import Segment, diagram_rows
 from bedrock.ea.form import EaForm
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
@@ -19,20 +20,6 @@ from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMi
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.value_set import ValueRange
-
-# Bit-diagram metrics (style/bedrock-reference/bit-diagram.sty): a bit cell and a 7pt Courier character, in pt.
-BIT_CELL = 0.0715625 * 72
-CHARACTER = 4.2
-ROW_BYTES = 8
-
-
-@dataclass(frozen=True)
-class Segment:
-    """Bits of one byte that show one label: fixed bits show their values."""
-
-    label: str
-    width: int
-    fixed: bool
 
 
 @dataclass(frozen=True)
@@ -128,34 +115,7 @@ def bit_rows(
     """The opcode space byte by byte, in rows of at most eight bytes: (first byte, bytes). Payloads follow the
     opcode space and are not drawn.
     """
-    bits = form.opcode_space.get().framing.text + variant.encoding.text
-    if len(bits) % 8:
-        raise ValueError(f"opcode space of {len(bits)} bits is not whole bytes")
-    byte_list = [_segments(bits[start : start + 8], abbreviations) for start in range(0, len(bits), 8)]
-    return [(start, byte_list[start : start + ROW_BYTES]) for start in range(0, len(byte_list), ROW_BYTES)]
-
-
-def _segments(byte: str, abbreviations: list[tuple[str, str]]) -> list[Segment]:
-    segments: list[Segment] = []
-    for char in byte:
-        fixed = char in "01"
-        last = segments[-1] if segments else None
-        if last is not None and last.fixed == fixed and (fixed or last.label == char):
-            segments[-1] = Segment(last.label + char if fixed else last.label, last.width + 1, fixed)
-        else:
-            segments.append(Segment(char, 1, fixed))
-    return [_fitted(segment, abbreviations) for segment in segments]
-
-
-def _fitted(segment: Segment, abbreviations: list[tuple[str, str]]) -> Segment:
-    """A label too wide for its bits becomes p1, p2, ...; the entry lists what each stands for."""
-    if segment.fixed or len(segment.label) * CHARACTER + 0.5 <= segment.width * BIT_CELL:
-        return segment
-    known = {name: short for short, name in abbreviations}
-    if segment.label not in known:
-        known[segment.label] = f"p{len(abbreviations) + 1}"
-        abbreviations.append((known[segment.label], segment.label))
-    return Segment(known[segment.label], segment.width, False)
+    return diagram_rows(form.opcode_space.get().framing.text + variant.encoding.text, abbreviations)
 
 
 def operand_line(letter: str, operand: Operand) -> tuple[str, str, str]:

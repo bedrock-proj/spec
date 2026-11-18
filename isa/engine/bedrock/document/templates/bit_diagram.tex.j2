@@ -1,0 +1,11 @@
+<# One \BedrockBitFieldRow: name labels the row, start is the number of its first byte, bytes are lists of segments. #>
+<% macro bit_row(name, start, bytes) %>
+\BedrockBitFieldRow{<< name >>}{\BedrockByteRowLabels{<< start >>}{<< bytes|length >>}}{%
+<% for byte in bytes %>
+<% if not loop.first %>\BedrockBitGap{1}
+<% endif %>
+<% for segment in byte %>
+<% if segment.fixed %>\BedrockBitFixed{<< segment.label >>}{<< segment.width >>}<% else %>\BedrockBitVariable{<< segment.label|tex >>}{<< segment.width >>}<% endif %>
+<% endfor %>
+<% endfor %>
+}<% endmacro %>

@@ -8,7 +8,7 @@ forms:
   # WAKE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111010001000000000000000000000eeeeeee"}
+      - {encoding: "11111110010001000000000000000000000eeeeeee"}
     fields:
       e: {name: address, kind: ea, profile: isa/EA, role: address, access: read, width: isa/SIZE#Q,
           exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}

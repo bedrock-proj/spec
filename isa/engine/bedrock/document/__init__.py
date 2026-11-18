@@ -11,13 +11,14 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES
-from bedrock.document import control_register, cpuid, instruction, register, term
+from bedrock.document import control_register, cpuid, encoding, instruction, register, term
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import Document, Render
 from bedrock.generator.latex import environment, label
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
+from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register.kind import REGISTERS
 from bedrock.unit import Unit
 
@@ -27,6 +28,9 @@ FRAGMENTS = (
     Fragment(CONTROL_REGISTERS, "formats", control_register.formats),
     Fragment(CPUID_CLASSES, "selector", cpuid.selector),
     Fragment(CPUID_CLASSES, "directory", cpuid.directory),
+    Fragment(OpcodeSpaceTable, "headers", encoding.headers),
+    Fragment(OpcodeSpaceTable, "lengths", encoding.lengths),
+    Fragment(OpcodeSpaceTable, "spaces", encoding.spaces),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -54,6 +58,9 @@ def fragments(spec: IsaSpec) -> list[Fragment]:
         Fragment(REGISTERS, "groups", partial(register.groups, spec=spec)),
         Fragment(CPUID_CLASSES, "leaves", partial(cpuid.leaves, spec=spec)),
         Fragment(Unit, "discovery", partial(cpuid.discovery, spec=spec)),
+        Fragment(OpcodeSpaceTable, "record", partial(encoding.record, spec=spec)),
+        Fragment(OpcodeSpaceTable, "examples", partial(encoding.examples, spec=spec)),
+        Fragment(OpcodeSpaceTable, "map", partial(encoding.opcode_map, spec=spec)),
     ]
     for module in modules:
         found.extend(getattr(module, "FRAGMENTS", ()))

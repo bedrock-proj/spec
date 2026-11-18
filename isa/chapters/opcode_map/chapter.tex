@@ -1,0 +1,11 @@
+\section{Opcode Map}
+
+This chapter lists, for each opcode space except the custom opcode space, the bits of each form after the framing and
+the instruction the form encodes. The bits read in instruction-stream order from the first bit after the framing. A
+letter is a field whose operand takes only some of its values, and the Field values column lists the values that the
+form encodes in that field. A dot is a bit that the row does not fix. A row marked unassigned is a bit pattern whose
+fixed bits match no form. A bit pattern whose fixed bits match a form but whose field value no row lists is not
+unassigned: its field holds a value that the operand does not allow. The Decode Results section of the Instruction
+Encoding chapter gives the result of decoding each of these bit patterns. The rows are in increasing order of their
+bits, with each dot and letter read as 0.
+\BedrockFragment{isa/OPCODE_SPACE}{map}

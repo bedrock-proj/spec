@@ -18,7 +18,7 @@ forms:
   # VFADD.{H|S|D}(x) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111100000010000xxx0011ppppvvvvveeeeeee"}
+      - {encoding: "1111111000000010000xxx0011ppppvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
@@ -28,7 +28,7 @@ forms:
   # VFADD.{H|S|D}(x) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111100000010000xxx0100ppppvvvvveeeeeee"}
+      - {encoding: "1111111000000010000xxx0100ppppvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}

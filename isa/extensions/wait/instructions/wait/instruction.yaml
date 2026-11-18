@@ -8,7 +8,7 @@ forms:
   # WAIT.{B|W|L|Q}(z) Rn(x), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "11111111010000000000000000000zzxxxxeeeeeee"}
+      - {encoding: "11111110010000000000000000000zzxxxxeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       x: {name: expected, kind: register, group: isa/registers/GENERAL, access: read, width: size}

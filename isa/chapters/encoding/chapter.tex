@@ -1,0 +1,112 @@
+\section{Instruction Encoding}
+
+\subsection{Length and Opcode Space}
+
+The byte that PC addresses is byte 0 of the current instruction. Bits 7 through 2 of byte 0 determine the encoded
+length of the instruction. Byte 0 and bits 7 through 2 of byte 1 determine the opcode space of the instruction and the
+size of that opcode space. The processor determines both before it evaluates any operand.
+
+The framing of an instruction is the leading bits of byte 0, from bit 7. The framing of an extrashort instruction
+is \texttt{0}, and the instruction is 1 byte long. The framing of a short instruction is \texttt{10}, and the
+instruction is 2 bytes long. The framing of an extended instruction is \texttt{11} followed by a 4-bit value $L$ in
+bits 5 through 2. $L$ from 0 through 14 gives an encoded length of $3 + L$ bytes, so an instruction is at most 17 bytes
+long. The value 15 of $L$ is invalid and raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPCODE}.
+\BedrockFragment{isa/OPCODE_SPACE}{lengths}
+
+The header of an instruction is byte 0 for an extrashort or short instruction and bytes 0 and 1 for an extended
+instruction. For an extended instruction, bits 1 and 0 of byte 0 followed by bits 7 through 2 of byte 1 form an 8-bit
+class value C. The figure shows the header of each framing. E marks a header bit after the framing and the class value;
+the form of the opcode space defines it.
+\BedrockFragment{isa/OPCODE_SPACE}{headers}
+
+The class value selects the opcode space. The standard ISA assigns no encoding in the custom opcode space.
+\BedrockFragment{isa/OPCODE_SPACE}{spaces}
+
+\subsection{Instruction Record}
+
+An instruction is a record of its encoded length. The record has three parts in increasing address order:
+\begin{itemize}
+\item The opcode space starts at byte 0 and includes the header. It holds fixed opcode bits and operand-selector
+fields.
+\item The payloads follow the opcode space. An extended EA descriptor, a displacement, an immediate, a bitmap and any
+other value that an instruction appends to its opcode space is a payload. Each unit that the instruction selects
+independently is a separate payload.
+\item Padding follows the last payload and fills the record to its encoded length.
+\end{itemize}
+\BedrockFragment{isa/OPCODE_SPACE}{record}
+The required length of an instruction is the length of its opcode space plus the length of each payload it requires.
+An extrashort or short instruction has no payload and no padding. An extended instruction can be longer than its
+required length. Each byte of its padding can hold any value, and the processor does not interpret it. Padding never
+extends an operand, a payload, a descriptor or the opcode space.
+
+The required length depends on the payloads that the operands of a form select, such as the width of an EA
+displacement. A combination whose required length exceeds 17 bytes has no encoding. No encoded length can hold it, so
+an instruction stream that selects it raises \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION}.
+
+The processor fetches the complete record, padding included, and checks the fetch permissions of each byte before it
+validates the encoding or evaluates an operand. An inaccessible padding byte therefore raises the fault of that
+instruction fetch. When the encoded length is shorter than the opcode space or the required length, the instruction
+raises \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION} before it changes any architectural state.
+
+\subsection{Payload Order}
+
+Payloads occupy increasing addresses in decode order. Every extended EA descriptor comes before every other payload,
+and several extended EA descriptors appear in the order of their operands in the instruction. The other payloads follow
+in the order of their operands. So an extended EA descriptor and its displacement are separate payloads, and the
+displacement follows every extended EA descriptor of the instruction.
+
+\subsection{Bit and Byte Order}
+
+The opcode space is a bit string in instruction-stream order. It starts at bit 7 of byte 0, runs to bit 0 of byte 0,
+continues at bit 7 of byte 1, and so on to bit 0 of its last byte. A field of the opcode space can cross a byte
+boundary. Its more significant bits are then in the byte at the lower address.
+
+A multi-byte payload is little-endian: byte $A$ holds bits 7 through 0 of the value, byte $A + 1$ holds bits 15 through
+8, and so on. A signed displacement or immediate is a two's-complement value of its declared width. The instruction or
+the EA form that reads it sign-extends it after that.
+
+\subsection{Decode Results}
+
+An unassigned or reserved encoding defines no other behavior. Decode checks the conditions below in order and raises the
+event of the first condition that holds. It raises no event of a later condition.
+\begin{enumerate}
+\item The fault of that instruction fetch when a byte of the record is inaccessible to instruction fetch.
+\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPCODE} when $L$ is 15.
+\item \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION} when the encoded length is shorter than the opcode
+space.
+\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPCODE} when no form of the opcode space matches the fixed bits.
+\item \BedrockRef{isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION} when a CPUID bit that the matching form
+requires is clear.
+\item \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} when a field holds a value that its operand
+does not allow, or when the values of two fields have a sum that the form forbids.
+\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM} when an EA compact selector matches no EA form.
+\item \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION} when the required length is longer than the encoded
+length.
+\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM} when an extended EA descriptor matches no EA
+form, or \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} when it matches an EA form that its
+operand excludes.
+\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION} when two operands that must differ name the same
+state.
+\end{enumerate}
+
+The byte \texttt{0x00} is the extrashort instruction \BedrockRef{isa/instructions/ILLEGAL}, so an instruction stream of
+zero bytes raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_ILLEGAL_INSTRUCTION}. A byte 0 of \texttt{0xFF} holds
+the invalid $L$ value 15, so an instruction stream of all-one bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPCODE}.
+
+\subsection{Assembly Length}
+
+An assembler accepts \texttt{LEN n,} before an instruction, where $3 \le n \le 17$. It requests an encoded length of $n$
+bytes and applies only to an extended form. With \texttt{LEN}, the assembler selects an extended form that encodes the
+operands. If no extended form encodes the operands, or if $n$ is less than the required length of the selected form, the
+assembler reports an error. Without \texttt{LEN}, the assembler emits the required length. The assembler fills the
+padding with zero bytes.
+
+A disassembler emits \texttt{LEN n,} when the encoded length exceeds the required length, so that reassembly keeps the
+length. It does not keep the values of the padding bytes.
+
+\subsection{Representative Encodings}
+
+These diagrams show the opcode space of one form of each opcode space, byte by byte from byte 0. Each row reads from
+bit 7 to bit 0. A field can cross a byte boundary.
+\BedrockFragment{isa/OPCODE_SPACE}{examples}

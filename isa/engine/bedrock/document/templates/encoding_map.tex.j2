@@ -1,0 +1,12 @@
+<% for space, rows in sections %>
+\subsection{<< space.name|tex >> Opcode Space}
+\begin{BedrockReferenceTable}{<< space.name|tex >> Opcode Space Map}{L{2.50in}L{1.10in}L{1.00in}L{0.90in}}{\textbf{Bits after the framing} & \textbf{Field values} & \textbf{Instruction} & \textbf{Extension}}
+<% for bits, limits, instruction, unit in rows %>
+<% if instruction is none %>
+  \texttt{<< bits >>} & & unassigned & \\
+<% else %>
+  \texttt{<< bits >>} & <% for letter, values in limits %>\texttt{<< letter >>}: << values >><% if not loop.last %>; <% endif %><% endfor %> & \BedrockLink{<< instruction.path|label >>}{\texttt{<< instruction.name|tex >>}} & <% if unit is sameas base %>--<% else %>\BedrockLink{<< unit.path|label >>}{\texttt{<< unit.name|tex >>}}<% endif %>\\
+<% endif %>
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endfor %>
