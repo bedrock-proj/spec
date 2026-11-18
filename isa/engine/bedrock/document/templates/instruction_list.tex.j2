@@ -1,0 +1,3 @@
+\begin{quote}
+<% for instruction in instructions %>\BedrockLink{<< instruction.path|label >>}{\texttt{<< instruction.name|tex >>}}<% if not loop.last %>, <% endif %><% endfor %>
+\end{quote}

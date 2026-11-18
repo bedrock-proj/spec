@@ -1,6 +1,6 @@
 name: CONDITION_CODE
 rows:
-  - {value: 0b0000, name: T, description: "Always true; JMP is the canonical alias of Jcc.T."}
+  - {value: 0b0000, name: T, description: "Always true."}
   - {value: 0b0001, name: F, description: "Always false."}
   - {value: 0b0010, name: EQ, aliases: [Z], description: "Equal: FLAGS.Z is set."}
   - {value: 0b0011, name: NE, aliases: [NZ], description: "Not equal: FLAGS.Z is clear."}
@@ -10,9 +10,9 @@ rows:
   - {value: 0b0111, name: PL, aliases: [NN], description: "Plus: FLAGS.N is clear."}
   - {value: 0b1000, name: VS, aliases: [V], description: "Overflow: FLAGS.V is set."}
   - {value: 0b1001, name: VC, aliases: [NV], description: "No overflow: FLAGS.V is clear."}
-  - {value: 0b1010, name: ULE, description: "Unsigned lower or same."}
-  - {value: 0b1011, name: UGT, description: "Unsigned higher."}
-  - {value: 0b1100, name: LT, description: "Signed less than."}
-  - {value: 0b1101, name: GE, description: "Signed greater than or equal."}
-  - {value: 0b1110, name: LE, description: "Signed less than or equal."}
-  - {value: 0b1111, name: GT, description: "Signed greater than."}
+  - {value: 0b1010, name: ULE, description: "Unsigned lower or same: FLAGS.C is set or FLAGS.Z is set."}
+  - {value: 0b1011, name: UGT, description: "Unsigned higher: FLAGS.C is clear and FLAGS.Z is clear."}
+  - {value: 0b1100, name: LT, description: "Signed less than: FLAGS.N differs from FLAGS.V."}
+  - {value: 0b1101, name: GE, description: "Signed greater than or equal: FLAGS.N equals FLAGS.V."}
+  - {value: 0b1110, name: LE, description: "Signed less than or equal: FLAGS.Z is set, or FLAGS.N differs from FLAGS.V."}
+  - {value: 0b1111, name: GT, description: "Signed greater than: FLAGS.Z is clear and FLAGS.N equals FLAGS.V."}

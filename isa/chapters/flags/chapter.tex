@@ -1,0 +1,88 @@
+\section{Flags and Condition Codes}
+
+\subsection{Integer Flags}
+
+The register \BedrockRef{isa/registers/STATE/FLAGS} holds four integer flags: \BedrockRef{isa/registers/STATE/FLAGS#Z},
+\BedrockRef{isa/registers/STATE/FLAGS#N}, \BedrockRef{isa/registers/STATE/FLAGS#C} and
+\BedrockRef{isa/registers/STATE/FLAGS#V}. A condition reads these four flags.
+
+An instruction writes all four flags or none of them. An instruction that writes no flag leaves FLAGS unchanged. The
+page of an instruction that writes FLAGS has a FLAGS Effects table. The table gives one effect for each flag:
+\begin{itemize}
+\item \texttt{zero}: the instruction writes 0 to the flag.
+\item \texttt{one}: the instruction writes 1 to the flag.
+\item \texttt{computed}: the instruction writes a value that its description defines.
+\end{itemize}
+The page of an instruction that writes no flag gives FLAGS as Unchanged.
+
+These instructions write FLAGS:
+\BedrockFragment{isa/instructions}{flag_writers}
+
+\subsubsection{Flags of an Integer Result}
+
+An integer addition or subtraction of $n$ bits computes its flags from the exact result. The exact result is the sum or
+the difference of the operands, and of the carry or the borrow that comes in, with no limit on its bits. The result
+value is the low $n$ bits of the exact result. An instruction that computes its flags from an integer addition or
+subtraction writes them as follows:
+\begin{itemize}
+\item Z is 1 when all $n$ bits of the result value are 0. Otherwise, Z is 0.
+\item N is bit $n - 1$ of the result value.
+\item For an addition, C is 1 when the exact unsigned sum is $2^{n}$ or more. For a subtraction, C is 1 when the exact
+unsigned difference is less than 0. Otherwise, C is 0. For a subtraction, a C of 1 is a borrow.
+\item V is 1 when the exact signed result is less than $-2^{n-1}$ or more than $2^{n-1} - 1$. Otherwise, V is 0.
+\end{itemize}
+For an instruction that does not add or subtract, the description of the instruction gives the value of each computed
+flag.
+
+For example, \BedrockRef{isa/instructions/CMP} subtracts the source from the destination. A B comparison with the
+destination \texttt{0x01} and the source \texttt{0x02} gives the result value \texttt{0xFF}. Z is 0 because the result
+value is not zero. N is 1 because bit 7 of \texttt{0xFF} is 1. C is 1 because $1 - 2$ is less than 0. V is 0 because
+the signed result $-1$ is in range.
+
+A B comparison with the destination \texttt{0x80} and the source \texttt{0x01} gives the result value \texttt{0x7F}.
+Z is 0 and N is 0. C is 0 because $128 - 1$ is not less than 0. V is 1 because the signed result $-128 - 1 = -129$ is
+less than $-128$.
+
+\subsection{Conditions}
+
+A condition is a test of the four flags. A condition operand of an instruction encodes a condition in 4 bits. The table
+gives each condition. The Value column is its encoding. The Aliases column gives other names that the assembler accepts
+for the condition. The Meaning column gives the relation that the condition tests and the flag values that make it
+true.
+\BedrockFragment{isa/CONDITION_CODE}{conditions}
+
+In assembly syntax, the name or an alias of the condition replaces \texttt{cc} in the mnemonic. For example,
+\BedrockRef{isa/instructions/SETcc} with the condition EQ is \texttt{SETEQ}, and its alias Z gives \texttt{SETZ}.
+
+The unsigned conditions ULT, UGE, ULE and UGT and the signed conditions LT, GE, LE and GT give the relation of the
+destination to the source after a subtraction of the source from the destination. EQ and NE give equality for both
+interpretations.
+
+For example, the first comparison of the previous example writes Z = 0, N = 1, C = 1 and V = 0. The conditions T, NE,
+ULT, MI, VC, ULE, LT and LE are true. The destination \texttt{0x01} is less than the source \texttt{0x02} in both
+interpretations.
+
+The second comparison writes Z = 0, N = 0, C = 0 and V = 1. As signed values, the destination is $-128$ and the source
+is 1. LT is true because N differs from V, although N is 0. As unsigned values, the destination is 128 and the source is
+1. UGT is true because C and Z are 0.
+
+\subsection{Instructions with a Condition}
+
+These instructions have a condition operand:
+\BedrockFragment{isa/CONDITION_CODE}{consumers}
+
+A form can leave out conditions. The Restrictions of the form give the conditions that its condition operand takes.
+
+An instruction with a condition operand tests the condition on the four flags of FLAGS, unless its description gives
+other values. FLAGS then holds the values that the last instruction before it in program order wrote to FLAGS. These
+instructions test the condition on other values and do not read FLAGS:
+\begin{itemize}
+\item \BedrockRef{isa/instructions/CMPJcc} tests the flags that \BedrockRef{isa/instructions/CMP} computes for its two
+operands.
+\item \BedrockRef{isa/instructions/TESTJcc} tests the flags that \BedrockRef{isa/instructions/TEST} computes for its
+two operands.
+\item \BedrockRef{isa/instructions/REPcc} tests flags that it makes from the value that the repeated instruction gives.
+\end{itemize}
+
+An instruction with a condition operand does not write FLAGS. The description of the instruction gives the action that
+the condition controls and what the instruction does when the condition is false.

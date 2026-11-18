@@ -12,12 +12,14 @@ from bedrock.ea.form import EaForm
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
+from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.fixed_size import FixedSizeOperand
 from bedrock.instruction.operand.mixin.table_values import TableValuesMixin
 from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMixin
 from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.value_set import ValueRange
 
@@ -29,6 +31,11 @@ class InstructionSection:
     """
 
     render: Callable[[Render, Instruction], str | None]
+
+
+def every_instruction(spec: IsaSpec) -> list[Instruction]:
+    """Every instruction of the base and the extensions, in unit and instruction order."""
+    return [instruction for unit in spec.units for instruction in unit.content(INSTRUCTIONS) or ()]
 
 
 def entries(

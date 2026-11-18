@@ -4,6 +4,7 @@
 - control_registers
 - encoding
 - effective_address
+- flags
 - cpuid
 - instruction_reference
 - opcode_map

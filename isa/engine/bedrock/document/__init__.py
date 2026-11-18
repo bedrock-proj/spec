@@ -11,7 +11,7 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES
-from bedrock.document import control_register, cpuid, ea, encoding, instruction, register, size, term
+from bedrock.document import condition, control_register, cpuid, ea, encoding, instruction, register, size, term
 from bedrock.ea.profile import EaProfile
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
@@ -20,6 +20,7 @@ from bedrock.generator.latex import environment, label
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
+from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.register.kind import REGISTERS
 from bedrock.size.table import SizeTable
 from bedrock.unit import Unit
@@ -36,6 +37,7 @@ FRAGMENTS = (
     Fragment(SizeTable, "subfields", size.subfields),
     Fragment(SizeTable, "integer_ranges", size.integer_ranges),
     Fragment(SizeTable, "integer_formats", size.integer_formats),
+    Fragment(ConditionCodeTable, "conditions", condition.conditions),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -60,6 +62,8 @@ def fragments(spec: IsaSpec) -> list[Fragment]:
     found = [
         *FRAGMENTS,
         Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections)),
+        Fragment(INSTRUCTIONS, "flag_writers", partial(condition.flag_writers, spec=spec)),
+        Fragment(ConditionCodeTable, "consumers", partial(condition.consumers, spec=spec)),
         Fragment(REGISTERS, "groups", partial(register.groups, spec=spec)),
         Fragment(CPUID_CLASSES, "leaves", partial(cpuid.leaves, spec=spec)),
         Fragment(Unit, "discovery", partial(cpuid.discovery, spec=spec)),

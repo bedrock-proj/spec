@@ -1,12 +1,3 @@
-FTEST compares the operand with positive zero in the selected format. It writes the relation to
-\BedrockRef{isa/registers/STATE/FLAGS#Z}, \BedrockRef{isa/registers/STATE/FLAGS#N},
-\BedrockRef{isa/registers/STATE/FLAGS#C} and \BedrockRef{isa/registers/STATE/FLAGS#V}. Each value below gives Z, N, C
-and V in that order.
-\begin{description}
-\item[Greater] 0000
-\item[Equal] 1000
-\item[Less] 0110
-\item[Unordered] 0001
-\end{description}
-A quiet NaN operand makes the relation unordered. A signaling NaN operand also makes the relation unordered, and it
-generates NV.
+FTEST compares the operand with positive zero in the selected format. It writes their relation to
+\BedrockRef{isa/registers/STATE/FLAGS} as the Floating-Point Comparisons section of the Flags and Condition Codes
+chapter gives.

@@ -29,13 +29,14 @@ def test_escape_and_label() -> None:
 def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
-    assert [files[0] for files in document.chapters[:8]] == [
+    assert [files[0] for files in document.chapters[:9]] == [
         "isa/chapters/terminology/chapter.tex",
         "isa/chapters/registers/chapter.tex",
         "isa/chapters/data_formats/chapter.tex",
         "isa/chapters/control_registers/chapter.tex",
         "isa/chapters/encoding/chapter.tex",
         "isa/chapters/effective_address/chapter.tex",
+        "isa/chapters/flags/chapter.tex",
         "isa/chapters/cpuid/chapter.tex",
         "isa/chapters/instruction_reference/chapter.tex",
     ]
@@ -43,8 +44,9 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
         "isa/chapters/data_formats/chapter.tex",
         "isa/extensions/fp/chapters/data_formats/chapter.tex",
         "isa/extensions/vector/chapters/data_formats/chapter.tex",
+        "isa/extensions/vectorfp/chapters/data_formats/chapter.tex",
     ]
-    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[7]
+    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[8]
     assert ["isa/extensions/fptransa/chapters/common_model/chapter.tex"] in document.chapters
     text = write(document, renderer(spec, root), tmp_path).read_text()
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
@@ -106,6 +108,7 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
     linked = ["eret", "reset", "rdseg", "push", "rdflags", "wrflags", "rdstatus", "wrstatus", "fcall", "clrlink"]
     linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake", "illegal"]
     linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter", "fneg", "fmadd", "vextzq"]
+    linked += ["cmp", "test", "setcc", "cmpjcc", "testjcc", "fcmp", "ftest"]
     tree: Tree = make_tree(["add", *linked])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
     spec = tree.load()
@@ -312,6 +315,20 @@ def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
     vea = text[text.index(r"\subsection{VEA Profile}") :]
     assert "After use, Rn(b) increases by VLEN/8 bytes, the length of one vector register." in vea
     assert r"\BedrockAnchor{bedrock:isa/EA/BASEPOSTINC}" not in vea
+
+
+def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    # Manual Table 9-1: the 4-bit encoding, the name and the aliases of each condition.
+    assert r"\texttt{0100} & \texttt{ULT} & \texttt{C} & " in text
+    # Writers and condition takers come from every unit; ADD leaves FLAGS unchanged (manual 9.2).
+    writers = text[text.index("These instructions write FLAGS:") : text.index(r"\subsubsection{Flags of an Integer")]
+    assert r"{bedrock:isa/extensions/FP/instructions/FCMP}" in writers and "{bedrock:isa/instructions/CMP}" in writers
+    assert "{bedrock:isa/instructions/ADD}" not in writers
+    takers = text[text.index("These instructions have a condition operand:") :][:3000]
+    assert "{bedrock:isa/extensions/FP/instructions/FMOVcc}" in takers
+    assert "{bedrock:isa/instructions/Jcc}" in takers and "{bedrock:isa/instructions/JMP}" not in takers
 
 
 def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> None:

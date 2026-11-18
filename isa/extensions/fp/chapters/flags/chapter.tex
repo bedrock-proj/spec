@@ -1,0 +1,20 @@
+\subsection{Floating-Point Comparisons}
+
+\BedrockRef{isa/extensions/FP/instructions/FCMP} and \BedrockRef{isa/extensions/FP/instructions/FTEST} compare two
+floating-point values and write their relation to FLAGS. The relation is the IEEE 754 comparison relation of the two
+values: greater, equal, less or unordered. The relation is unordered when an operand is a NaN. A signaling NaN operand
+also generates NV.
+
+Each relation writes these values to Z, N, C and V:
+\begin{BedrockReferenceTable}{Flags of a Floating-Point Relation}{L{1.20in}L{0.60in}L{0.60in}L{0.60in}L{0.60in}}{\textbf{Relation} & \textbf{Z} & \textbf{N} & \textbf{C} & \textbf{V}}
+  greater & 0 & 0 & 0 & 0\\
+  equal & 1 & 0 & 0 & 0\\
+  less & 0 & 1 & 1 & 0\\
+  unordered & 0 & 0 & 0 & 1\\
+\end{BedrockReferenceTable}
+
+A condition then tests these flags as it tests the flags of an integer result. For example, ULT is true only for less,
+and LT is true for less and for unordered. GT is true only for greater, and UGT is true for greater and for unordered.
+VS is true only for unordered.
+
+A condition tests only FLAGS. It does not read \BedrockRef{isa/registers/STATE/FFLAGS}.

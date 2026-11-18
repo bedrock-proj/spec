@@ -1,4 +1,5 @@
 - data_formats
 - effective_address
+- flags
 - cpuid
 - instruction_reference
