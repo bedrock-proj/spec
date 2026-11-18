@@ -1,4 +1,4 @@
-\section{VECTOR Effective Addresses}
+\subsection{VEA Profile}
 
 An EA operand that names the profile \BedrockRef{isa/extensions/VECTOR/VEA} uses the forms of \BedrockRef{isa/EA} for
 memory operands, the EXT escapes and the extended descriptors. VEA does not use these forms of EA. Their compact
@@ -11,8 +11,6 @@ instruction in bytes. Lane $n$ accesses the address $\mathit{anchor} + nE$, modu
 do not use VEA. They define their own addressing.
 
 Predicate activity does not change the autoupdate amounts of VEA.
-
-\subsection{Autoupdate Forms}
 
 Each section gives an autoupdate form that VEA shares from EA. Its Update line and its generation figure give the VEA
 amounts.

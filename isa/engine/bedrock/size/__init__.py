@@ -8,6 +8,9 @@ from bedrock.entity import Entity
 
 
 class Size(Entity):
+    """title is the name of the size in words, such as Byte."""
+
     named_by_key = True
 
     bytes: int = Field(gt=0)
+    title: str = Field(min_length=1)

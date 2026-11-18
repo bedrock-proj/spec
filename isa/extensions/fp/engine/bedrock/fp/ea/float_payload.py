@@ -1,19 +1,10 @@
 from __future__ import annotations
 
-from enum import StrEnum
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-
-class FloatFormat(StrEnum):
-    """IEEE 754 interchange formats."""
-
-    BINARY32 = "binary32"
-    BINARY64 = "binary64"
-
-
-FLOAT_BITS = {FloatFormat.BINARY32: 32, FloatFormat.BINARY64: 64}
+from bedrock.fp.float_format import FloatFormat
 
 
 class FloatPayload(BaseModel):
@@ -26,6 +17,6 @@ class FloatPayload(BaseModel):
 
     @model_validator(mode="after")
     def _bits(self) -> Self:
-        if FLOAT_BITS[self.format] != self.bits:
-            raise ValueError(f"{self.format} is {FLOAT_BITS[self.format]} bits, not {self.bits}")
+        if self.format.bits != self.bits:
+            raise ValueError(f"{self.format} is {self.format.bits} bits, not {self.bits}")
         return self

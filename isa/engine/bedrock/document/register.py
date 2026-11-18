@@ -16,6 +16,7 @@ from bedrock.generator.latex import escape, label
 from bedrock.isa import IsaSpec
 from bedrock.register import Register
 from bedrock.register.group import RegisterGroup
+from bedrock.register.kind import REGISTERS
 from bedrock.reset import Reset, ResetFrom, ResetValue
 
 NUMBERED = re.compile(r"(\D+)(\d+)")
@@ -51,28 +52,25 @@ class Row:
 
 
 def groups(render: Render, registers: Collection[Any, RegisterGroup], spec: IsaSpec) -> str:
-    """Every group the unit of registers declares, then every other group it adds members to, each with only the
-    members this unit declares. A shared format is described at the first group whose members use it.
+    """Every group of every unit, in unit order, with every member that any unit declares in it. A shared format is
+    described at the first group whose members use it.
     """
-    assert registers.path is not None, "a fragment path names only collections that have one"
-    unit = registers.path.rsplit("/", 1)[0]
-    declared = list(registers)
-    added = [
-        group
-        for group in spec.registry
-        if isinstance(group, RegisterGroup)
-        and group not in declared
-        and any(spec.registry.origin(member.path) == unit for member in group.members)
-    ]
+    names = {unit.path: "" if unit is spec.base else unit.name for unit in spec.units}
     described: set[str] = set()
     parts = []
-    for group in [*declared, *added]:
-        members = [member for member in group.members if spec.registry.origin(member.path) == unit]
-        parts.append(_group(render, group, members, group in declared, described))
+    for unit in spec.units:
+        for group in unit.content(REGISTERS) or ():
+            owners = {member.path: names[spec.registry.origin(member.path)] for member in group.members}
+            owner = names[spec.registry.origin(group.path)] or None
+            parts.append(_group(render, group, owner, owners if len(set(owners.values())) > 1 else {}, described))
     return "\n".join(parts)
 
 
-def _group(render: Render, group: RegisterGroup, members: list[Register], own: bool, described: set[str]) -> str:
+def _group(render: Render, group: RegisterGroup, owner: str | None, owners: dict[str, str], described: set[str]) -> str:
+    """A group: owner names the extension that declares it, and owners the unit of each member when the members come
+    from more than one unit.
+    """
+    members = list(group.members)
     formats = []
     for member in members:
         if member.format is not None and member.format.path not in described:
@@ -85,14 +83,18 @@ def _group(render: Render, group: RegisterGroup, members: list[Register], own: b
         if member.format is None and member.layout is not None
     ]
     prose = [(member, render.prose(member)) for member in members if member.prose_files]
-    rows = [(row, reset_text(row.registers[0].reset)) for row in _rows(members)]
+    rows = [
+        (row, reset_text(row.registers[0].reset), owners.get(row.registers[0].path, ""))
+        for row in _rows(members, owners)
+    ]
     return render.template(
         "register_group.tex.j2",
         group=group,
         title=title(group.name),
-        own=own,
+        owner=owner,
+        mixed=bool(owners),
         rows=rows,
-        group_prose=render.prose(group) if own else [],
+        group_prose=render.prose(group),
         formats=formats,
         layouts=layouts,
         prose=prose,
@@ -108,10 +110,10 @@ def _format(render: Render, shared: Format) -> str:
     )
 
 
-def _rows(members: list[Register]) -> list[Row]:
+def _rows(members: list[Register], owners: dict[str, str]) -> list[Row]:
     rows: list[list[Register]] = []
     for member in members:
-        if rows and _follows(rows[-1][-1], member):
+        if rows and owners.get(rows[-1][-1].path) == owners.get(member.path) and _follows(rows[-1][-1], member):
             rows[-1].append(member)
         else:
             rows.append([member])

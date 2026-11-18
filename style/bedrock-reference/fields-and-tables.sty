@@ -109,6 +109,19 @@
 }{%
   \end{BedrockReferenceTable}}
 \newcommand{\BedrockEncodedRegisterRow}[5]{#1\texttt{#2} & \texttt{#3} & #4 & #5\\}
+% The same tables for a group whose registers come from more than one unit: the Extension column names the unit.
+\NewDocumentEnvironment{BedrockRegisterTableWithExtension}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.35in}L{0.95in}L{0.80in}L{2.30in}}%
+    {\textbf{Register} & \textbf{Reset} & \textbf{Extension} & \textbf{Description}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockRegisterRowWithExtension}[5]{#1\texttt{#2} & #3 & #4 & #5\\}
+\NewDocumentEnvironment{BedrockEncodedRegisterTableWithExtension}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.00in}L{0.70in}L{0.85in}L{0.80in}L{2.05in}}%
+    {\textbf{Register} & \textbf{Encoding} & \textbf{Reset} & \textbf{Extension} & \textbf{Description}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockEncodedRegisterRowWithExtension}[6]{#1\texttt{#2} & \texttt{#3} & #4 & #5 & #6\\}
 
 % CPUID leaves: class, leaf, name, the indices it defines and a summary.
 \NewDocumentEnvironment{BedrockLeafTable}{m}{%

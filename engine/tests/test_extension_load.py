@@ -96,8 +96,8 @@ def extension(
 FP_SIZES = """\
 name: SIZE
 sizes:
-  S: {bytes: 4}
-  D: {bytes: 8}
+  S: {title: Single, bytes: 4, format: binary32}
+  D: {title: Double, bytes: 8, format: binary64}
 sets:
   SIZE_SD:
     - {size: isa/extensions/FP/SIZE#S, value: 0}
@@ -166,8 +166,26 @@ def test_extension_cannot_use_a_register_group_of_a_unit_it_does_not_depend_on(t
 
 
 def test_size_names_are_unique_across_units(tree: Tree) -> None:
-    extension(tree, "fp", size=FP_SIZES.replace("D: {bytes: 8}", "Q: {bytes: 8}").replace("FP/SIZE#D", "FP/SIZE#Q"))
+    extension(
+        tree,
+        "fp",
+        size=FP_SIZES.replace("D: {title: Double, bytes: 8,", "Q: {title: Double, bytes: 8,").replace(
+            "FP/SIZE#D", "FP/SIZE#Q"
+        ),
+    )
     with pytest.raises(LoadError, match="key Q in SizeName"):
+        tree.load()
+
+
+def test_only_a_size_of_fp_or_a_unit_that_depends_on_it_has_a_format(tree: Tree) -> None:
+    extension(tree, "fp", size=FP_SIZES.replace(", format: binary64", ""))
+    with pytest.raises(LoadError, match="D.format\n  Field required"):
+        tree.load()
+
+
+def test_a_base_size_has_no_format(tree: Tree) -> None:
+    tree.replace("isa/size.yaml", "B: {title: Byte, bytes: 1}", "B: {title: Byte, bytes: 1, format: binary16}")
+    with pytest.raises(LoadError, match="B.format\n  Extra inputs are not permitted"):
         tree.load()
 
 

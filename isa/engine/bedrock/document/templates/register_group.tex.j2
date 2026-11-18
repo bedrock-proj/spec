@@ -1,23 +1,16 @@
-\subsection{<< title|tex >>}<% if own %>\BedrockAnchor{<< group.path|label >>}<% endif %>%
-<% if own %><< group.description|tex >> Each is << group.width|tex >> <% if group.width == 1 %>bit<% else %>bits<% endif %> wide<% if group.notation %>; an operand that selects one is written << group.notation|tex >><% endif %>.<% endif %>
+\subsection{<< title|tex >>}\BedrockAnchor{<< group.path|label >>}%
+<< group.description|tex >> Each is << group.width|tex >> <% if group.width == 1 %>bit<% else %>bits<% endif %> wide<% if group.notation %>; an operand that selects one is written << group.notation|tex >><% endif %>.<% if owner %> These registers are part of the << owner|tex >> extension.<% endif %><% if mixed %> The Extension column names the extension that a register is part of; a register with no extension is part of the base ISA.<% endif %>
 <% for text in group_prose %>
 
 << text >>
 <% endfor %>
 
-<% if group.encoded %>
-\begin{BedrockEncodedRegisterTable}{<< title|tex >>}
-<% for row, reset in rows %>
-  \BedrockEncodedRegisterRow{<% for register in row.registers %>\BedrockAnchor{<< register.path|label >>}<% endfor %>}{<< row.name|tex >>}{<< row.encoding >>}{<< reset >>}{<< row.description|tex >>}
+<% set table = ("BedrockEncodedRegisterTable" if group.encoded else "BedrockRegisterTable") ~ ("WithExtension" if mixed else "") %>
+\begin{<< table >>}{<< title|tex >>}
+<% for row, reset, extension in rows %>
+  \<< "BedrockEncodedRegisterRow" if group.encoded else "BedrockRegisterRow" >><% if mixed %>WithExtension<% endif %>{<% for register in row.registers %>\BedrockAnchor{<< register.path|label >>}<% endfor %>}{<< row.name|tex >>}<% if group.encoded %>{<< row.encoding >>}<% endif %>{<< reset >>}<% if mixed %>{<< extension|tex >>}<% endif %>{<< row.description|tex >>}
 <% endfor %>
-\end{BedrockEncodedRegisterTable}
-<% else %>
-\begin{BedrockRegisterTable}{<< title|tex >>}
-<% for row, reset in rows %>
-  \BedrockRegisterRow{<% for register in row.registers %>\BedrockAnchor{<< register.path|label >>}<% endfor %>}{<< row.name|tex >>}{<< reset >>}{<< row.description|tex >>}
-<% endfor %>
-\end{BedrockRegisterTable}
-<% endif %>
+\end{<< table >>}
 <% for text in formats %>
 
 << text >>

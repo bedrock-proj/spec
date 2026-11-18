@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any, Literal, get_args, get_origin
 
-from pydantic import GetCoreSchemaHandler
+from pydantic import BaseModel, GetCoreSchemaHandler
 from pydantic_core import core_schema
 
 from bedrock.collection.layout import IN_FILE, CollectionLayout
@@ -67,6 +67,19 @@ class Collection[K: Key[Any], E]:
     def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
         _, member = get_args(source)
         member_schema = handler.generate_schema(member)
+        if isinstance(member, type) and issubclass(member, BaseModel):
+            model: type[BaseModel] = member
+
+            def extended(value: Any, inner: Any, info: core_schema.ValidationInfo) -> Any:
+                # A member takes the fields that the owners visible to the loading owner add (SchemaExtension).
+                context = info.context
+                if isinstance(value, dict) and isinstance(context, dict) and "load" in context:
+                    chosen = context["load"].extended(model, context["origin"])
+                    if chosen is not model:
+                        return chosen.model_validate(value, context=context)
+                return inner(value)
+
+            member_schema = core_schema.with_info_wrap_validator_function(extended, member_schema)
 
         def from_list(members: list[Any]) -> Collection[Any, Any]:
             return cls(tuple(members))

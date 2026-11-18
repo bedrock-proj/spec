@@ -81,10 +81,20 @@ def discovery(render: Render, unit: Unit, spec: IsaSpec) -> str:
     number = extension.directory().discovery_leaves()[unit.availability.path]
     indices = unit.content(CPUID_INDICES)
     shown = Leaf(f"{unit.name} Discovery", None, extension.value, number, InformationLeaf.header, list(indices or ()))
-    return _leaf(render, shown, None, [], field_meanings(spec))
+    return _leaf(render, shown, None, [], field_meanings(spec), heading=False)
 
 
-def _leaf(render: Render, leaf: Leaf, description: str | None, prose: list[str], meanings: dict[str, str]) -> str:
+def _leaf(
+    render: Render,
+    leaf: Leaf,
+    description: str | None,
+    prose: list[str],
+    meanings: dict[str, str],
+    heading: bool = True,
+) -> str:
+    """A leaf: its selector, its index table and each index. A part of the document that already heads the leaf
+    renders it without heading.
+    """
     indices = [
         (
             index,
@@ -104,6 +114,7 @@ def _leaf(render: Render, leaf: Leaf, description: str | None, prose: list[str],
     ]
     return render.template(
         "cpuid_leaf.tex.j2",
+        heading=heading,
         leaf=leaf,
         description=description,
         prose=prose,

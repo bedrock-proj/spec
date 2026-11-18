@@ -77,36 +77,49 @@ class Render:
 
 @dataclass(frozen=True)
 class Document:
-    """A document's title lines and its chapter files, relative to the spec root, in order. anchors gives a chapter
-    the link label that its first line (the chapter heading) defines.
+    """A document's title lines and its chapters in order. A chapter is its prose files, relative to the spec root: the
+    first holds the chapter heading and each other one joins it as a part. anchors gives a file the link label that
+    its first line (its heading) defines.
     """
 
     title: str
     running_title: str
-    chapters: list[str]
+    chapters: list[list[str]]
     anchors: dict[str, str] = field(default_factory=dict)
 
     def only(self, names: list[str]) -> Document:
-        """The document with only the named chapters. A name is a chapter's directory, by its name or by its path
-        from the spec root; a directory name that more than one unit uses must be given as a path.
+        """The document with only the named chapters. A name is the directory of a chapter file, by its name or by
+        its path from the spec root, and selects the whole chapter that the file is in. A name whose directories are in
+        more than one chapter must be given as a path.
         """
-        directories = {chapter: Path(chapter).parent for chapter in self.chapters}
-        chosen = set()
+        chosen: list[int] = []
         for name in names:
-            found = [chapter for chapter, directory in directories.items() if name in (directory.name, str(directory))]
+            found = sorted(
+                {
+                    number
+                    for number, files in enumerate(self.chapters)
+                    for file in files
+                    if name in (Path(file).parent.name, str(Path(file).parent))
+                }
+            )
             if not found:
-                raise LoadError(f"no chapter {name!r}; chapters are {', '.join(map(str, directories.values()))}")
+                listed = ", ".join(str(Path(file).parent) for files in self.chapters for file in files)
+                raise LoadError(f"no chapter {name!r}; chapters are {listed}")
             if len(found) > 1:
-                raise LoadError(f"chapter {name!r} names {', '.join(str(directories[c]) for c in found)}; give a path")
-            chosen.add(found[0])
-        return replace(self, chapters=[chapter for chapter in self.chapters if chapter in chosen])
+                where = ", ".join(str(Path(self.chapters[number][0]).parent) for number in found)
+                raise LoadError(f"chapter {name!r} names {where}; give a path")
+            chosen.append(found[0])
+        return replace(self, chapters=[files for number, files in enumerate(self.chapters) if number in chosen])
 
 
 def write(document: Document, render: Render, output: Path) -> Path:
     """main.tex in output: the document template around the expanded chapters."""
     chapters = [
-        _anchored(render.expand((render.root / chapter).read_text(), chapter), document.anchors.get(chapter))
-        for chapter in document.chapters
+        "\n\n".join(
+            _anchored(render.expand((render.root / file).read_text(), file), document.anchors.get(file))
+            for file in files
+        )
+        for files in document.chapters
     ]
     output.mkdir(parents=True, exist_ok=True)
     main = output / "main.tex"

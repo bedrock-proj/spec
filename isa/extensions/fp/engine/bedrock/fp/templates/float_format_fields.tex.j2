@@ -1,0 +1,11 @@
+\begin{BedrockListedFormatDiagram}{Floating-Point Formats in a << width >>-Bit Register}
+<% for name, drop, fields in rows %>
+\def\BedrockFormatRowLabelDrop{<< drop >>}%
+\BedrockFormatRow{<< name|tex >>}{%
+<% for field, bits, callout in fields %>
+<% if callout %>\BedrockFormatCallout{<< field >>}{<< bits >>}{1}{l}<% else %>\BedrockFormatField{<< field >>}{<< bits >>}<% endif %>
+
+<% endfor %>
+}
+<% endfor %>
+\end{BedrockListedFormatDiagram}

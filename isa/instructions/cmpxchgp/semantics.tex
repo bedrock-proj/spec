@@ -1,5 +1,5 @@
-CMPXCHGP treats each canonical register pair as a 128-bit little-endian integer. The even register supplies bits 63:0
-and the following odd register supplies bits 127:64.
+CMPXCHGP treats each canonical register pair as a 128-bit little-endian integer. The even register supplies bits 63 through 0
+and the following odd register supplies bits 127 through 64.
 
 CMPXCHGP atomically reads a naturally aligned 16-byte memory value and compares it with the original expected pair.
 It stores the original desired pair only when both halves are equal. In both cases the expected pair receives the old

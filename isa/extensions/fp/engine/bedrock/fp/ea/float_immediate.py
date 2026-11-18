@@ -5,7 +5,8 @@ from typing import Literal, Self
 from pydantic import model_validator
 
 from bedrock.ea.form.compact import CompactForm, CompactVariant
-from bedrock.fp.ea.float_payload import FloatFormat, FloatPayload
+from bedrock.fp.ea.float_payload import FloatPayload
+from bedrock.fp.float_format import FloatFormat
 
 # The letter of a floating-point immediate's format in its notation: immsf, immdf (manual 6.1.1).
 FORMAT_LETTER = {FloatFormat.BINARY32: "s", FloatFormat.BINARY64: "d"}

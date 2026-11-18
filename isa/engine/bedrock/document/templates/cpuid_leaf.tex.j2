@@ -1,5 +1,5 @@
-\subsection{<< leaf.name|tex >>}<% if leaf.anchor %>\BedrockAnchor{<< leaf.anchor|label >>}<% endif %>%
-<% if description %><< description|tex >> <% endif %>Class \texttt{<< "0x%08X"|format(leaf.class_value) >>}, leaf \texttt{<< "0x%04X"|format(leaf.number) >>} uses the query selector \texttt{<< "0x%016X"|format(leaf.selector) >>~\textbar{}~index}.
+<% if heading %>\subsection{<< leaf.name|tex >>}<% if leaf.anchor %>\BedrockAnchor{<< leaf.anchor|label >>}<% endif %>%
+<% endif %><% if description %><< description|tex >> <% endif %>Class \texttt{<< "0x%08X"|format(leaf.class_value) >>}, leaf \texttt{<< "0x%04X"|format(leaf.number) >>} uses the query selector \texttt{<< "0x%016X"|format(leaf.selector) >>~\textbar{}~index}.
 <% for text in prose %>
 
 << text >>

@@ -29,18 +29,35 @@ def test_escape_and_label() -> None:
 def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
-    assert document.chapters[:7] == [
+    assert [files[0] for files in document.chapters[:8]] == [
         "isa/chapters/terminology/chapter.tex",
         "isa/chapters/registers/chapter.tex",
+        "isa/chapters/data_formats/chapter.tex",
         "isa/chapters/control_registers/chapter.tex",
         "isa/chapters/encoding/chapter.tex",
         "isa/chapters/effective_address/chapter.tex",
         "isa/chapters/cpuid/chapter.tex",
         "isa/chapters/instruction_reference/chapter.tex",
     ]
-    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters
+    assert document.chapters[2] == [
+        "isa/chapters/data_formats/chapter.tex",
+        "isa/extensions/fp/chapters/data_formats/chapter.tex",
+        "isa/extensions/vector/chapters/data_formats/chapter.tex",
+    ]
+    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[7]
+    assert ["isa/extensions/fptransa/chapters/common_model/chapter.tex"] in document.chapters
     text = write(document, renderer(spec, root), tmp_path).read_text()
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
+    assert r"\BedrockAnchor{bedrock:isa/SIZE:B}\texttt{B} & Byte & 1 & \\" in text
+    assert r"\BedrockFormatField{extension}{56}" in text
+    assert r"\BedrockAnchor{bedrock:isa/extensions/FP/SIZE:H}\texttt{H} & Half & 2 & FP\\" in text
+    assert r"\texttt{H} & binary16 & 5 & 10 & 15\\" in text
+    assert r"Default NaN & \texttt{0x7E00} & \texttt{0x7FC00000} & \texttt{0x7FF8000000000000}\\" in text
+    assert r"Largest positive finite & \texttt{0x7BFF} & \texttt{0x7F7FFFFF} & \texttt{0x7FEFFFFFFFFFFFFF}\\" in text
+    assert r"\texttt{B} & $0$ through $255$ & $-128$ through $127$\\" in text
+    assert r"\BedrockFormatRow{Q signed}{%" in text
+    assert r"\BedrockFormatCallout{exponent}{5}{1}{l}" in text
+    assert text.count(r"\subsection{Floating-Point Registers}") == 1
     assert r"\BedrockSelectorRow{}{0x0400}{\hyperref[bedrock:isa/control_registers/DTRSEL]{DTRSEL}}" in text
     assert r"\BedrockFieldRow{bedrock:isa/control_registers/DTRSEL:BANK}{BANK}{17..16}" in text
     assert r"\BedrockCodeLine{ADD.Q 8, SP}" in text
@@ -72,11 +89,14 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
 def test_a_preview_holds_only_the_named_chapters(spec: Any) -> None:
     document = reference(spec, Path(__file__).resolve().parents[2])
     assert document.only(["encoding", "isa/extensions/fp/chapters/effective_address"]).chapters == [
-        "isa/chapters/encoding/chapter.tex",
-        "isa/extensions/fp/chapters/effective_address/chapter.tex",
+        ["isa/chapters/encoding/chapter.tex"],
+        [
+            "isa/chapters/effective_address/chapter.tex",
+            "isa/extensions/fp/chapters/effective_address/chapter.tex",
+            "isa/extensions/vector/chapters/effective_address/chapter.tex",
+        ],
     ]
-    with pytest.raises(LoadError, match="give a path"):
-        document.only(["effective_address"])
+    assert len(document.only(["cpuid"]).chapters) == 1
     with pytest.raises(LoadError, match="no chapter 'nowhere'"):
         document.only(["nowhere"])
 
@@ -85,7 +105,7 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
     # The chapter prose links to these instructions, so the whole document needs them.
     linked = ["eret", "reset", "rdseg", "push", "rdflags", "wrflags", "rdstatus", "wrstatus", "fcall", "clrlink"]
     linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake", "illegal"]
-    linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter"]
+    linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter", "fneg", "fmadd", "vextzq"]
     tree: Tree = make_tree(["add", *linked])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
     spec = tree.load()
@@ -128,7 +148,7 @@ def test_a_selected_group_writes_its_notation(make_tree: Any) -> None:
 def test_a_shared_cpuid_requirement_shows_once(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
-    pages = text.index(r"\section{FP Instruction Reference}")
+    pages = text.index(r"\subsection{FP Instructions}")
     page = text[text.index("{bedrock:isa/extensions/FP/instructions/FADD}", pages) :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
     assert page.count("Required CPUID") == 1
@@ -140,7 +160,7 @@ def test_a_shared_cpuid_requirement_shows_once(spec: Any, tmp_path: Path) -> Non
 def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
-    pages = text.index(r"\section{FPTRANSA Instruction Reference}")
+    pages = text.index(r"\subsection{FPTRANSA Instructions}")
     page = text[text.index("{bedrock:isa/extensions/FPTRANSA/instructions/FSINA}", pages) :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
     assert r"\BedrockInstructionField{Contract ID}{1}" in page
@@ -160,9 +180,13 @@ def test_the_register_chapters(spec: Any, tmp_path: Path) -> None:
     assert r"\subsubsection*{Segment Register Value}\BedrockAnchor{bedrock:isa/registers/formats/SEGMENT}" in text
     assert r"\BedrockLink{bedrock:isa/registers/formats/SEGMENT}{segment register value}" in text
     assert r"{STATUS}{\texttt{0x10}}" in text
-    # FP adds FFLAGS and FSTATUS to the base state registers: they show in the FP chapter, not the base one.
-    fp = text.index(r"\section{FP Registers}")
-    assert text.index(r"\BedrockAnchor{bedrock:isa/registers/STATE/FFLAGS}") > fp
+    # FP adds FFLAGS and FSTATUS to the base state registers: they show in the state table with their extension.
+    state = text.index(r"\begin{BedrockRegisterTableWithExtension}{State Registers}")
+    fflags = text.index(r"\BedrockAnchor{bedrock:isa/registers/STATE/FFLAGS}")
+    assert state < fflags < text.index(r"\end{BedrockRegisterTableWithExtension}", state)
+    assert r"{FFLAGS}{\texttt{0}}{FP}" in text
+    assert r"These registers are part of the FP extension." in text
+    assert r"\section{FP Registers}" not in text
     assert r"\BedrockValueRow{bedrock:isa/registers/STATE/FSTATUS/RM:NEAREST_EVEN}" in text
     assert r"\BedrockAnchor{bedrock:isa/registers/PERFORMANCE/CYCLE}" in text
 
@@ -178,7 +202,7 @@ def test_the_cpuid_chapters(spec: Any, tmp_path: Path) -> None:
     descriptors = "bedrock:isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS"
     assert r"\BedrockIndexRow{" + descriptors + r"}{0x0002--0xFFFF}" in text
     # An extension's discovery leaf comes from its availability bit: FP is bit 0 of directory index 1, leaf 1.
-    fp = text.index(r"\section{FP CPUID Discovery}")
+    fp = text.index(r"\subsection{FP Discovery}")
     assert text.index(r"\texttt{0x0000000100010000~\textbar{}~index}") > fp
     assert (
         r"\BedrockIndexRow{}{0x0001}{\BedrockLink{bedrock:isa/extensions/FPTRANSA/instructions/FSINA}{FSINA}}" in text
@@ -283,9 +307,9 @@ def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
     pre = text[text.index("{Extended Explicit-Segment Indexed / Predecrement Address Generation}") :]
     assert r"\draw[bedrockFlowArrow] (iu) -- (m);" in pre[:2000]
     # FEA lists the EA forms it does not use; VEA draws its autoupdate forms with its own amounts.
-    fea = text[text.index(r"\section{FP Effective Addresses}") :]
+    fea = text[text.index(r"\subsection{FEA Profile}") :]
     assert r"\item \BedrockLink{bedrock:isa/EA/SP}{Stack Pointer Indirect} (\texttt{1011000})" in fea
-    vea = text[text.index(r"\section{VECTOR Effective Addresses}") :]
+    vea = text[text.index(r"\subsection{VEA Profile}") :]
     assert "After use, Rn(b) increases by VLEN/8 bytes, the length of one vector register." in vea
     assert r"\BedrockAnchor{bedrock:isa/EA/BASEPOSTINC}" not in vea
 

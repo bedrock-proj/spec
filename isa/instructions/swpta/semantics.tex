@@ -1,3 +1,3 @@
 SWPTA validates the value of the first register and writes it to \BedrockRef{isa/control_registers/PTCR}. It writes the
-low 16 bits of the second register to bits 31:16 of \BedrockRef{isa/control_registers/ASCR} and sets
+low 16 bits of the second register to bits 31 through 16 of \BedrockRef{isa/control_registers/ASCR} and sets
 \BedrockRef{isa/control_registers/ASCR#AE}. A PTCR validation failure leaves both registers unchanged.

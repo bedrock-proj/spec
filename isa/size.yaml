@@ -1,9 +1,9 @@
 name: SIZE
 sizes:
-  B: {bytes: 1}
-  W: {bytes: 2}
-  L: {bytes: 4}
-  Q: {bytes: 8}
+  B: {title: Byte, bytes: 1}
+  W: {title: Word, bytes: 2}
+  L: {title: Long, bytes: 4}
+  Q: {title: Quad, bytes: 8}
 sets:
   SIZE_BWLQ:
     - {size: isa/SIZE#B, value: 0}

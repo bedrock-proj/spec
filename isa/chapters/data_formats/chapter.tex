@@ -1,0 +1,113 @@
+\section{Data Formats}
+
+\subsection{Bit Numbering}
+
+Bit 0 of a value is its least significant bit. Bit $n - 1$ of an $n$-bit value is its most significant bit. In a figure
+or a table, $m..n$ names bits $m$ through $n$ of a value, and $V[m..n]$ names those bits of the value $V$. A bit
+range always gives the more significant bit first.
+
+\subsection{Sizes}
+
+A size is the number of bytes of an operand value. Each size has a one-letter name and a name in words. A value of a
+size has $8B$ bits, where $B$ is the bytes of the size. A form selects the size of its operation with a size operand,
+or the form has one fixed size. In assembly syntax, the one-letter name follows the mnemonic after a period, as in
+\texttt{ADD.Q}. The table gives each size. An extension can declare sizes, and the Extension column names the extension
+that declares a size. A size with no extension is part of the base ISA.
+\BedrockFragment{isa/SIZE}{sizes}
+
+\subsection{Integers}
+
+An integer value of $n$ bits has two interpretations. The figure shows the bits of each interpretation for each
+integer size, and s is the sign bit.
+\begin{itemize}
+\item As an unsigned integer, the value is $\sum_{i=0}^{n-1} 2^{i} V[i]$.
+\item As a signed integer, the value is two's complement. Bit $n - 1$ is the sign bit, and the value is
+$-2^{n-1} V[n-1] + \sum_{i=0}^{n-2} 2^{i} V[i]$. A value with sign bit 1 is negative, and a value with sign bit 0 is
+zero or positive.
+\end{itemize}
+\BedrockFragment{isa/SIZE}{integer_formats}
+The table gives the values that each integer size holds in each interpretation.
+\BedrockFragment{isa/SIZE}{integer_ranges}
+
+An operation that gives the same result bits for both interpretations, such as addition, does not choose one. An
+operation whose result depends on the interpretation has a signed form and an unsigned form, or its description
+states which interpretation it uses. Integer arithmetic is modulo $2^{n}$ unless the description of the instruction
+states otherwise.
+
+\subsection{Sizes in a Register}
+
+An operation reads a value of its size from the low bits of a register in the \BedrockRef{isa/registers/GENERAL}. It
+ignores the bits above the value. In a write, the bits above the value are its extension. The figure shows the value
+and the extension of each integer size in a register.
+\BedrockFragment{isa/SIZE}{subfields}
+
+A write to one of these registers writes all of its bits. The instruction writes its result to the bits of the size
+and writes the extension bits with zeros. An instruction whose description states that it sign-extends its result
+writes each extension bit with the sign bit of the result instead. The extension does not change the flags: an
+instruction that writes \BedrockRef{isa/registers/STATE/FLAGS} computes them from the result at the size of the
+operation.
+
+Some operands have a width that their form declares, such as the destination of an instruction that extends a value
+to a wider size. Such an operand uses its declared width in place of the size of the operation. A write to a memory operand writes only the bytes
+of its width. It does not write the bytes after them.
+
+\subsection{Byte Order in Memory}
+
+Memory is an array of bytes, and an address selects one byte. A memory operand of a size is that number of bytes at
+consecutive addresses. Its effective address is the address of its lowest byte. A value in memory is little-endian.
+For a value of $N$ bytes at address $A$, byte $A + k$ holds bits $8k + 7..8k$ of the value, for each $k$ from $0$
+to $N - 1$. The figure shows the byte order of an 8-byte value $V$.
+
+\begin{BedrockListedByteOrderDiagram}{Little-Endian Byte Order for an 8-Byte Value}{byte}{address}{increasing addresses}{least significant byte first}{most significant byte last}
+\BedrockByteCell{$V[7..0]$}{A+0}
+\BedrockByteCell{$V[15..8]$}{A+1}
+\BedrockByteCell{$V[23..16]$}{A+2}
+\BedrockByteCell{$V[31..24]$}{A+3}
+\BedrockByteCell{$V[39..32]$}{A+4}
+\BedrockByteCell{$V[47..40]$}{A+5}
+\BedrockByteCell{$V[55..48]$}{A+6}
+\BedrockByteCell{$V[63..56]$}{A+7}
+\end{BedrockListedByteOrderDiagram}
+
+\subsection{Alignment}
+
+A memory operand of $N$ bytes is naturally aligned when its effective address is a multiple of $N$. A 1-byte operand
+is naturally aligned at every address.
+
+A memory operand does not have to be naturally aligned unless a rule below or the description of the instruction
+requires it. These accesses require natural alignment:
+\begin{itemize}
+\item The memory operand of an atomic read-modify-write instruction. A misaligned operand raises
+\BedrockRef{isa/event/classes/EXCEPTION/ATOMIC_ALIGNMENT_FAULT} before the instruction writes memory or commits a
+result.
+\item An access to MMIO. A misaligned MMIO access raises \BedrockRef{isa/event/classes/EXCEPTION/MMIO_ALIGNMENT_FAULT}.
+\end{itemize}
+An instruction that has another alignment requirement states the requirement and the event in its description.
+
+\subsection{Register Pairs}
+
+A register pair is two registers of one group: the register with encoding $2k$ and the register with encoding
+$2k + 1$, for a pair index $k$. A pair operand encodes the pair index. Its assembly notation is the pair notation of
+the group, such as PAIRn for the \BedrockRef{isa/registers/GENERAL}. An instruction that treats a pair of 64-bit
+registers as one 128-bit value reads bits $63..0$ from the even register and bits $127..64$ from the odd register. A
+16-byte memory operand of such an instruction has the byte order of any other value: the byte at its effective
+address holds bits $7..0$ of the 128-bit value.
+
+\begin{BedrockListedFormatDiagram}{128-Bit Value in a Register Pair}
+\BedrockFormatRowRange{register $2k + 1$}{127}{64}{\BedrockFormatField{V[127..64]}{64}}
+\BedrockFormatRowRange{register $2k$}{63}{0}{\BedrockFormatField{V[63..0]}{64}}
+\end{BedrockListedFormatDiagram}
+
+\subsection{Immediates}
+
+An immediate is a value that an instruction encodes in an operand field or in a payload. The Operands table of a form
+gives how the instruction reads each immediate:
+\begin{itemize}
+\item A signed immediate is a two's-complement integer of its encoded width. The instruction sign-extends it to the
+width of the operation.
+\item An unsigned immediate is an unsigned integer of its encoded width. The instruction zero-extends it to the width
+of the operation.
+\item An enumerated value selects one entry of a list that the instruction description gives. A value that the list
+does not give raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
+\item A bitmap gives one bit for each item that the instruction description names.
+\end{itemize}

@@ -1,8 +1,8 @@
 name: SIZE
 sizes:
-  H: {bytes: 2}
-  S: {bytes: 4}
-  D: {bytes: 8}
+  H: {title: Half, bytes: 2, format: binary16}
+  S: {title: Single, bytes: 4, format: binary32}
+  D: {title: Double, bytes: 8, format: binary64}
 sets:
   SIZE_SD:
     - {size: isa/extensions/FP/SIZE#S, value: 0}

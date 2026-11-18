@@ -11,7 +11,7 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES
-from bedrock.document import control_register, cpuid, ea, encoding, instruction, register, term
+from bedrock.document import control_register, cpuid, ea, encoding, instruction, register, size, term
 from bedrock.ea.profile import EaProfile
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
@@ -21,6 +21,7 @@ from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register.kind import REGISTERS
+from bedrock.size.table import SizeTable
 from bedrock.unit import Unit
 
 FRAGMENTS = (
@@ -32,6 +33,9 @@ FRAGMENTS = (
     Fragment(OpcodeSpaceTable, "headers", encoding.headers),
     Fragment(OpcodeSpaceTable, "lengths", encoding.lengths),
     Fragment(OpcodeSpaceTable, "spaces", encoding.spaces),
+    Fragment(SizeTable, "subfields", size.subfields),
+    Fragment(SizeTable, "integer_ranges", size.integer_ranges),
+    Fragment(SizeTable, "integer_formats", size.integer_formats),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -59,6 +63,7 @@ def fragments(spec: IsaSpec) -> list[Fragment]:
         Fragment(REGISTERS, "groups", partial(register.groups, spec=spec)),
         Fragment(CPUID_CLASSES, "leaves", partial(cpuid.leaves, spec=spec)),
         Fragment(Unit, "discovery", partial(cpuid.discovery, spec=spec)),
+        Fragment(SizeTable, "sizes", partial(size.sizes, spec=spec)),
         Fragment(OpcodeSpaceTable, "record", partial(encoding.record, spec=spec)),
         Fragment(OpcodeSpaceTable, "examples", partial(encoding.examples, spec=spec)),
         Fragment(OpcodeSpaceTable, "map", partial(encoding.opcode_map, spec=spec)),
@@ -96,17 +101,27 @@ def lookup(spec: IsaSpec) -> Lookup:
 
 
 def reference(spec: IsaSpec, root: Path) -> Document:
-    """The base's chapters, then each extension's, in each unit's chapters/chapter.yaml order (U-022). The first
-    chapter of each extension is where a link to the extension goes.
+    """The base's chapters in its chapters/chapter.yaml order (U-022). An extension's chapter of the same name as a base
+    chapter joins that chapter as a part, in unit order; each other chapter of an extension follows the base's
+    chapters. The first part or chapter of each extension is where a link to the extension goes.
     """
-    chapters = []
+    chapters: list[list[str]] = []
+    joined: dict[str, list[str]] = {}
     anchors = {}
     for unit in spec.units:
         listing = root / unit.root / "chapters/chapter.yaml"
-        if listing.is_file():
-            names = [line[2:].strip() for line in listing.read_text().splitlines() if line.startswith("- ")]
-            files = [f"{unit.root}/chapters/{name}/chapter.tex" for name in names]
-            if files and unit is not spec.base:
-                anchors[files[0]] = label(unit.path)
-            chapters += files
+        if not listing.is_file():
+            continue
+        names = [line[2:].strip() for line in listing.read_text().splitlines() if line.startswith("- ")]
+        for number, name in enumerate(names):
+            file = f"{unit.root}/chapters/{name}/chapter.tex"
+            if number == 0 and unit is not spec.base:
+                anchors[file] = label(unit.path)
+            if unit is spec.base:
+                joined[name] = [file]
+                chapters.append(joined[name])
+            elif name in joined:
+                joined[name].append(file)
+            else:
+                chapters.append([file])
     return Document("Bedrock Programmer's Reference Manual", "PROGRAMMER'S REFERENCE MANUAL", chapters, anchors)

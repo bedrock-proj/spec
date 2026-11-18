@@ -1,4 +1,4 @@
-- registers
+- data_formats
 - effective_address
-- discovery
+- cpuid
 - instruction_reference
