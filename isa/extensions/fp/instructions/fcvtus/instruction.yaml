@@ -1,7 +1,6 @@
 name: FCVTUS
 title: "Convert Unsigned and Single Precision"
 description: Converts between S and unsigned B/W/L/Q integers.
-prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

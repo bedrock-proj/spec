@@ -1,41 +1,43 @@
 \subsection{Vector Elements}
 
-Each of the \BedrockRef{isa/extensions/VECTOR/registers/VECTOR} holds VLEN bits. Byte $k$ of a vector register
-is bits $8k + 7..8k$. In memory, a vector register has the byte order of an integer value: byte $k$ of the register
-is at address $A + k$, where $A$ is the address of the operand.
+Each of the \BedrockRef{isa/extensions/VECTOR/registers/VECTOR} holds VLEN bits. Byte $k$ of a vector register is bits
+$8k + 7..8k$. In memory, a vector register has the byte order of an integer value: byte $k$ of the register is at
+address $A + k$, where $A$ is the address of the operand.
 
 The size of a vector instruction is its element size. For an element size of $B$ bytes, an operation treats a vector
 register as $\mathrm{VLEN} / 8B$ elements, numbered from 0. Element $i$ is bytes $iB$ through $iB + B - 1$ of the
-register. An element holds a value of the size, in the format that the size gives. For example, with VLEN 128 and the
-size L, a vector register holds 4 elements, and element 1 is bytes 4 through 7.
+register. An element holds a value of the size, and the instruction reads it by the rules for a value of that size.
+For example, with VLEN 128 and the size L, a vector register holds 4 elements, and element 1 is bytes 4 through 7.
 
 \subsubsection{Width-Changing Elements}
 
-The source elements and the destination elements of an instruction can have different sizes. The size operand of
-such an instruction selects the source size, and the mnemonic gives the destination size. Each element of the
-operation is a container of the larger of the two sizes, and the containers divide the register as elements of that
-size do. An active container reads the source value from its low bytes of the source size and writes the result to
-its low bytes of the destination size. It keeps its other bytes. For example,
-\BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} with the size B has 8-byte containers: it reads byte 0 of each
+The source elements and the destination elements of an instruction can have different sizes. The size operand of such
+an instruction selects the source size, and the mnemonic gives the destination size.
+
+Each element of such an operation is a container of the larger of the two sizes. The containers have the numbers and
+the places of elements of that size. An active container reads the source value from its low bytes of the source size.
+It writes the result to its low bytes of the destination size and keeps its other bytes. For example,
+\BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} with the size B has 8-byte containers. It reads byte 0 of each
 container and writes all 8 bytes.
 
 \subsubsection{Predicates}
 
-Each of the \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE} holds one bit for each byte of a vector
-register. Bit $k$ of a predicate register corresponds to byte $k$ of a vector register.
+Each of the \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE} holds one bit for each byte of a vector register.
+Bit $k$ of a predicate register corresponds to byte $k$ of a vector register.
 
 For an element size of $B$ bytes, bit $iB$ of a predicate is the governing bit of element $i$. The other bits of the
 predicate do not govern an element of that size. An element is active when its governing bit is 1, and inactive when
-its governing bit is 0. For a width-changing instruction, the element size here is the size of its containers.
+its governing bit is 0. For a width-changing instruction, the element size here is the size of its containers. For
+example, with the size W, bits 0, 2, 4 and so on govern elements 0, 1, 2 and so on.
 
-An instruction that has a governing predicate operand does nothing for an inactive element, unless its description
-states another effect. For an inactive element, the instruction:
+Unless its description states another effect, an instruction that has a governing predicate operand does the following
+for an inactive element:
 \begin{itemize}
-\item does not access memory.
-\item does not raise an event and does not generate a floating-point exception cause.
-\item keeps the destination element unchanged.
+\item It does not access memory.
+\item It does not raise an event and does not generate a floating-point exception cause.
+\item It keeps the destination element unchanged.
 \end{itemize}
 
-An instruction that writes a predicate result for elements of $B$ bytes writes all bits of its destination predicate
-register, unless its description states otherwise. It writes the result of element $i$ to bit $iB$ and writes every
-other bit with 0.
+Unless its description states otherwise, an instruction that writes a predicate result for elements of $B$ bytes
+writes all bits of its destination predicate register. It writes the result of element $i$ to bit $iB$. It writes
+every other bit with 0.
