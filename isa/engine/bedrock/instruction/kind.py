@@ -9,6 +9,7 @@ from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.cpuid.field import CpuidField, CpuidFieldKind
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
+from bedrock.instruction.flags import FlagEffect
 from bedrock.instruction.form import Form
 from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.table import TableOperand
@@ -36,6 +37,12 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
             if sorted(instruction.flags) != sorted(flags):
                 raise LoadError(
                     f"{instruction.path}: flags names {sorted(instruction.flags)}, not FLAGS fields {sorted(flags)}"
+                )
+            unchanged = [flag for flag, effect in instruction.flags.items() if effect == FlagEffect.UNCHANGED]
+            if unchanged and len(unchanged) < len(instruction.flags):
+                raise LoadError(
+                    f"{instruction.path}: writes some flags and leaves {unchanged} unchanged; an instruction writes "
+                    "all of FLAGS or none of it"
                 )
             _check_predicates(instruction.required_cpuid, availability, instruction.path)
             for index, form in enumerate(instruction.forms):

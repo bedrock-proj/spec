@@ -260,6 +260,13 @@ def test_flags_name_only_fields_of_the_flags_register(tree: Tree) -> None:
         tree.load()
 
 
+def test_an_instruction_writes_all_four_flags_or_none(tree: Tree) -> None:
+    # Flags and Condition Codes chapter: an instruction writes all four flags or none of them.
+    tree.instruction("add", HEADER.replace("V: unchanged", "V: zero") + register_form())
+    with pytest.raises(LoadError, match="writes some flags and leaves"):
+        tree.load()
+
+
 def test_computed_is_not_an_operand_name(tree: Tree) -> None:
     tree.instruction(
         "add", HEADER + register_form().replace("name: src", "name: computed").replace("[src, dst]", "[computed, dst]")
