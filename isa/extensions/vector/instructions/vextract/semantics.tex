@@ -1,4 +1,4 @@
-VEXTRACT treats the scalar index as unsigned and selects that lane of the source vector register. It zero-extends the
-selected lane to the complete Rn result. If the index is equal to or greater than the element count at the selected
-size, VEXTRACT raises \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LANE_INDEX_OUT_OF_RANGE}. The faulting instruction
+VEXTRACT treats the scalar index as unsigned and selects that element of the source vector register. It zero-extends the
+selected element to the complete Rn result. If the index is equal to or greater than the element count at the selected
+size, VEXTRACT raises \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}. The faulting instruction
 commits no scalar result.

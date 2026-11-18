@@ -1,5 +1,5 @@
-PZIPLO takes the lower half of the significant predicate lanes of each source, for the selected B, W, L or Q width. It
-interleaves the two halves in increasing lane order. Each even result lane receives a value from the left source. The
-odd result lane that follows it receives the corresponding value from the right source.
+PZIPLO takes the lower half of the significant predicate elements of each source, for the selected B, W, L or Q width. It
+interleaves the two halves in element order. Each even result element receives a value from the left source. The
+odd result element that follows it receives the corresponding value from the right source.
 
 PZIPLO writes the complete destination predicate value. It clears every bit outside the significant positions.

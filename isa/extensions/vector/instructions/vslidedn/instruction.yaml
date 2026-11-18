@@ -1,6 +1,6 @@
 name: VSLIDEDN
 title: "Vector Slide Down"
-description: Move old destination lanes toward lower indices and zero vacated lanes.
+description: Move old destination elements toward lower indices and zero vacated elements.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

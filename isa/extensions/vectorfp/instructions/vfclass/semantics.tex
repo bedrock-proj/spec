@@ -15,12 +15,12 @@ bits of the destination element are zero.
 
 Each form reads and writes the elements as follows:
 \begin{description}
-\item[Register form] VFCLASS classifies each old destination lane and writes the result back to that lane.
+\item[Register form] VFCLASS classifies each old destination element and writes the result back to that element.
 \item[Memory-source form] VFCLASS reads each active memory element and writes the result to the corresponding
-destination lane.
+destination element.
 \item[Memory-destination form] VFCLASS classifies each active element of the source register and writes the result to
 the corresponding memory element.
 \end{description}
-In the register form and the memory-source form, an inactive destination lane keeps its previous value. In the
+In the register form and the memory-source form, an inactive destination element keeps its previous value. In the
 memory-destination form, an inactive memory element keeps its previous value, so the destination transaction is a
-lane-wise read-modify-write.
+element-wise read-modify-write.

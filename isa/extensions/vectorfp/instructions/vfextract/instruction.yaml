@@ -1,6 +1,6 @@
 name: VFEXTRACT
-title: "Vector Floating-Point Lane Extract"
-description: Copies one indexed floating-point vector lane to a floating-point scalar register.
+title: "Vector Floating-Point Element Extract"
+description: Copies one indexed floating-point vector element to a floating-point scalar register.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

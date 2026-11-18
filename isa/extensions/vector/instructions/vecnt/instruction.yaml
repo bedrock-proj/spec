@@ -1,11 +1,11 @@
-name: VLCNT
-title: "Vector Lane Count"
-description: Write the number of lanes of the selected element width.
+name: VECNT
+title: "Vector Element Count"
+description: Write the number of elements of the selected element width.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
 forms:
-  # VLCNT.{B|W|L|Q}(z) Rn(r)
+  # VECNT.{B|W|L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010011000zz000001rrrr"}

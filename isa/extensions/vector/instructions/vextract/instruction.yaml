@@ -1,6 +1,6 @@
 name: VEXTRACT
-title: "Vector Lane Extract"
-description: Copies one indexed integer vector lane to an integer scalar register.
+title: "Vector Element Extract"
+description: Copies one indexed integer vector element to an integer scalar register.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

@@ -1,6 +1,6 @@
 name: PLOOP
 title: "Predicate Loop Chunk"
-description: Builds the next predicate chunk from a remaining count and lane offset.
+description: Builds the next predicate chunk from a remaining count and element offset.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

@@ -1,7 +1,7 @@
 VMUL multiplies each active destination element by the corresponding source element. For B, W, L and Q elements, the low
 selected-width part of the product replaces the destination element. The register form and the memory-source form write
-the result to the destination vector lane. An inactive destination lane keeps its previous value.
+the result to the destination vector element. An inactive destination element keeps its previous value.
 
 The memory-destination form reads each active destination element, multiplies it by the corresponding source-register
 element and writes the result back to that memory element. An inactive memory element keeps its previous value, so the
-destination transaction is a lane-wise read-modify-write.
+destination transaction is an element-wise read-modify-write.

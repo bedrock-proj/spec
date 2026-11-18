@@ -1,3 +1,3 @@
-VSLICE numbers the lanes of the old destination, followed by the lanes of Vn, as one sequence. For each active
-destination lane, VSLICE selects the sequence lane whose index is the destination-lane index plus the unsigned count. A
-sequence index beyond both vectors produces zero. In each inactive lane, the destination keeps its old value.
+VSLICE numbers the elements of the old destination, followed by the elements of Vn, as one sequence. For each active
+destination element, VSLICE selects the sequence element whose index is the index of the destination element plus the unsigned count. A
+sequence index beyond both vectors produces zero. In each inactive element, the destination keeps its old value.

@@ -1,11 +1,11 @@
 For each active H, S or D element, the result takes its magnitude bits from the old destination element and its sign
 bit from the corresponding source element.
 \begin{description}
-\item[Register form] The source and the old destination come from corresponding vector lanes.
+\item[Register form] The source and the old destination come from corresponding vector elements.
 \item[Memory-source form] The sign bit comes from the active memory element. The magnitude bits come from the old
-destination lane.
+destination element.
 \item[Memory-destination form] VFCOPYSIGN reads the magnitude bits from each active destination memory element and the
-sign bit from the corresponding source-register lane. It writes the combined result back to that memory element.
+sign bit from the corresponding source-register element. It writes the combined result back to that memory element.
 \end{description}
-In the register form and the memory-source form, an inactive destination lane keeps its previous value. In the
+In the register form and the memory-source form, an inactive destination element keeps its previous value. In the
 memory-destination form, an inactive memory element keeps its previous value.

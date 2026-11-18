@@ -1,11 +1,11 @@
 Each form reads and writes the elements as follows:
 \begin{description}
-\item[Register form] VFCEIL reads each active destination lane and overwrites it with the result.
+\item[Register form] VFCEIL reads each active destination element and overwrites it with the result.
 \item[Memory-source form] VFCEIL reads each active memory element and writes the result to the corresponding destination
-lane.
+element.
 \item[Memory-destination form] VFCEIL rounds each active element of the source register and writes the result to the
 corresponding memory element.
 \end{description}
-In the register form and the memory-source form, an inactive destination lane keeps its previous value. In the
+In the register form and the memory-source form, an inactive destination element keeps its previous value. In the
 memory-destination form, an inactive memory element keeps its previous value, so the destination transaction is a
-lane-wise read-modify-write.
+element-wise read-modify-write.

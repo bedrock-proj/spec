@@ -17,8 +17,8 @@
 - ppackhi
 - vclr
 - vindex
-- vlcnt
-- vlcadd
+- vecnt
+- vecadd
 - vgather
 - vscatter
 - ptrue

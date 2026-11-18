@@ -1,4 +1,4 @@
-Each lane uses a 64-bit container. VFCVTD reads the source from the low source-width field of the container and writes
+Each element uses a 64-bit container. VFCVTD reads the source from the low source-width field of the container and writes
 the D result to the whole container. Every inactive container keeps its previous value.
 
 A completed conversion accrues any generated NV, OF, UF and NX causes in \BedrockRef{isa/registers/STATE/FFLAGS} and

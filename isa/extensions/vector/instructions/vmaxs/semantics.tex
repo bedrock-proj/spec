@@ -3,8 +3,8 @@ the old destination and the corresponding source as two's-complement signed B, W
 greater value replaces the destination element. An unselected destination element keeps its previous bit pattern.
 
 \begin{description}
-\item[Register form] VMAXS reads both operands from corresponding vector lanes.
-\item[Memory-source form] VMAXS reads the source elements from memory and updates the destination register lanes.
+\item[Register form] VMAXS reads both operands from corresponding vector elements.
+\item[Memory-source form] VMAXS reads the source elements from memory and updates the destination register elements.
 \item[Memory-destination form] VMAXS reads each selected destination element, compares it with the corresponding
-source-register lane and writes the selected bit pattern back to that memory element.
+source-register element and writes the selected bit pattern back to that memory element.
 \end{description}

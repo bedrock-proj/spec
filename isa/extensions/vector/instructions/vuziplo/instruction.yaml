@@ -1,6 +1,6 @@
 name: VUZIPLO
-title: "Vector Even-Lane Deinterleave"
-description: Gather even lanes from the old destination and source into separate result halves.
+title: "Vector Even-Element Deinterleave"
+description: Gather even elements from the old destination and source into separate result halves.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

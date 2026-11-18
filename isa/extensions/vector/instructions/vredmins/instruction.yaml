@@ -1,6 +1,6 @@
 name: VREDMINS
 title: "Vector Signed Minimum Reduction"
-description: Finds the signed minimum of selected integer lanes and writes the scalar result to Rn.
+description: Finds the signed minimum of selected integer elements and writes the scalar result to Rn.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

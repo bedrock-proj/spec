@@ -1,7 +1,7 @@
-VINSERT treats the scalar index as unsigned. It replaces only the lane at that index of the destination vector register.
-The B, W, L and Q forms use the corresponding low field of the source register. Every lane at another index keeps its
+VINSERT treats the scalar index as unsigned. It replaces only the element at that index of the destination vector register.
+The B, W, L and Q forms use the corresponding low field of the source register. Every element at another index keeps its
 previous value.
 
 If the index is equal to or greater than the element count at the selected width, VINSERT raises
-\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LANE_INDEX_OUT_OF_RANGE}. The faulting instruction commits no destination
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}. The faulting instruction commits no destination
 change.

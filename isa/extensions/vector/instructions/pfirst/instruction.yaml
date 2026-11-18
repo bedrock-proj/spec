@@ -1,5 +1,5 @@
 name: PFIRST
-title: "First Set Predicate Lane"
+title: "First Set Predicate Element"
 description: Return the first selected element index at a significant position.
 prose: [semantics]
 privilege: unprivileged

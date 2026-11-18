@@ -1,8 +1,8 @@
-The register form computes the selected-width bitwise exclusive OR of each active source lane and the corresponding old
-destination lane. It writes the result to the destination. The memory-source form computes the XOR of each active memory
-element and the corresponding old destination lane. In both forms, an inactive destination lane keeps its previous
+The register form computes the selected-width bitwise exclusive OR of each active source element and the corresponding old
+destination element. It writes the result to the destination. The memory-source form computes the XOR of each active memory
+element and the corresponding old destination element. In both forms, an inactive destination element keeps its previous
 value.
 
 The memory-destination form reads each active destination element and computes its selected-width bitwise exclusive OR
-with the corresponding lane of the source register. It writes the result back to the same element. An inactive memory
+with the corresponding element of the source register. It writes the result back to the same element. An inactive memory
 element stays unchanged.

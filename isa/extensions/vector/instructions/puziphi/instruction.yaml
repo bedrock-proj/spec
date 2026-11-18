@@ -1,6 +1,6 @@
 name: PUZIPHI
-title: "Predicate Odd-Lane Extraction"
-description: Concatenate odd-position predicate lanes from two sources.
+title: "Predicate Odd-Element Extraction"
+description: Concatenate odd-position predicate elements from two sources.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

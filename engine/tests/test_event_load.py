@@ -32,7 +32,7 @@ def test_event_codes_follow_table_14_2(spec: Any) -> None:
     codes = {event.name: exception.code(event) for event in exception.events}
     assert codes["SINGLE_STEP"] == 0x00 and codes["SYSTEM_CALL"] == 0x03 and codes["DIVIDE_BY_ZERO"] == 0x04
     assert codes["INVALID_OPCODE"] == 0x10 and codes["MACHINE_CHECK"] == 0x7C
-    assert codes["FLOATING_POINT_EXCEPTION"] == 0x60 and codes["VECTOR_LANE_INDEX_OUT_OF_RANGE"] == 0x51
+    assert codes["FLOATING_POINT_EXCEPTION"] == 0x60 and codes["VECTOR_ELEMENT_INDEX_OUT_OF_RANGE"] == 0x51
     assert (codes["INDIRECT_LANDING_VIOLATION"], codes["RETURN_AUTHENTICATION_FAILURE"]) == (0x44, 0x45)
     assert spec.registry.get(f"{EXCEPTION}/FLOATING_POINT_EXCEPTION") is not None
     assert spec.registry.origin(f"{EXCEPTION}/FLOATING_POINT_EXCEPTION") == "isa/extensions/FP"

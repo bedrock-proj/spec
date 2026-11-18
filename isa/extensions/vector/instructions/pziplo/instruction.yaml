@@ -1,6 +1,6 @@
 name: PZIPLO
 title: "Predicate Lower-Half Interleave"
-description: Interleave the lower halves of two predicate-lane sequences.
+description: Interleave the lower halves of two predicate-element sequences.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

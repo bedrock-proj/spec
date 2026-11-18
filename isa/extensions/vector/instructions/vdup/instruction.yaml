@@ -1,6 +1,6 @@
 name: VDUP
 title: "Vector Duplicate"
-description: Broadcasts an integer scalar register or immediate value to every vector lane.
+description: Broadcasts an integer scalar register or immediate value to every vector element.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

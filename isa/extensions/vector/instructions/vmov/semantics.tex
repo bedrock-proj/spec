@@ -1,6 +1,6 @@
 The unsuffixed register form copies the whole source vector value to the destination register. The predicated register
-form replaces each active destination lane with the corresponding source lane. It keeps every inactive destination lane.
+form replaces each active destination element with the corresponding source element. It keeps every inactive destination element.
 
-For a memory source, the effective address supplies the contiguous anchor. Each active lane reads its corresponding
-element into the destination register. Inactive lanes issue no access and keep their old values. For a memory
-destination, each active lane stores its corresponding source element. Each inactive lane issues no access.
+For a memory source, the effective address supplies the contiguous anchor. Each active element reads its corresponding
+element into the destination register. Inactive elements issue no access and keep their old values. For a memory
+destination, each active element stores its corresponding source element. Each inactive element issues no access.

@@ -1,6 +1,6 @@
 name: VGATHER
 title: "Resumable Vector Gather"
-description: Gather governed vector lanes while journaling completed lanes in a predicate.
+description: Gather governed vector elements while journaling completed elements in a predicate.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

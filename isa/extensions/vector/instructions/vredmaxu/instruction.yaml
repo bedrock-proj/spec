@@ -1,6 +1,6 @@
 name: VREDMAXU
 title: "Vector Unsigned Maximum Reduction"
-description: Finds the unsigned maximum of selected integer lanes and writes the scalar result to Rn.
+description: Finds the unsigned maximum of selected integer elements and writes the scalar result to Rn.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

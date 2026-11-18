@@ -1,6 +1,5 @@
 The governing predicate selects the source elements from the source vector register or from the corresponding contiguous
-memory locations. The H, S and D forms start with positive zero. They add the active elements in increasing logical-lane
-order and do not reassociate them. An empty selection therefore produces positive zero.
+memory locations. The H, S and D forms start with positive zero. They add the active elements in element order and do not reassociate them. An empty selection therefore produces positive zero.
 
 A completed reduction accrues any generated NV, OF, UF and NX causes in \BedrockRef{isa/registers/STATE/FFLAGS} and
 leaves \BedrockRef{isa/registers/STATE/FFLAGS#DZ} unchanged. If a generated cause is enabled, VFREDADD raises

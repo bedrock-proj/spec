@@ -1,6 +1,6 @@
 name: VREDXOR
 title: "Vector Bitwise XOR Reduction"
-description: Reduces selected integer lanes with bitwise XOR and writes the scalar result to Rn.
+description: Reduces selected integer elements with bitwise XOR and writes the scalar result to Rn.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

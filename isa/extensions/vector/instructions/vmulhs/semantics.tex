@@ -4,8 +4,8 @@ twice that width. The upper half of the product, one element width wide, replace
 destination element keeps its previous bit pattern.
 
 \begin{description}
-\item[Register form] VMULHS reads both operands from corresponding vector lanes.
-\item[Memory-source form] VMULHS reads the source elements from memory and updates the destination register lanes.
+\item[Register form] VMULHS reads both operands from corresponding vector elements.
+\item[Memory-source form] VMULHS reads the source elements from memory and updates the destination register elements.
 \item[Memory-destination form] VMULHS treats each selected memory element as the old destination, multiplies it by the
-corresponding source-register lane and writes the upper half back to that memory element.
+corresponding source-register element and writes the upper half back to that memory element.
 \end{description}

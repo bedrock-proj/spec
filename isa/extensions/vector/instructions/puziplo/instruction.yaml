@@ -1,6 +1,6 @@
 name: PUZIPLO
-title: "Predicate Even-Lane Extraction"
-description: Concatenate even-position predicate lanes from two sources.
+title: "Predicate Even-Element Extraction"
+description: Concatenate even-position predicate elements from two sources.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}

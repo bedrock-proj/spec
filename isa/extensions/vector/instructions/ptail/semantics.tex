@@ -1,4 +1,4 @@
-The selected element size sets the logical lane count and the spacing of the significant predicate positions.
-PTAIL reduces the unsigned \texttt{count} value modulo the lane count, and the result is a boundary. PTAIL writes a new
+The selected element size sets the element count and the spacing of the significant predicate positions.
+PTAIL reduces the unsigned \texttt{count} value modulo the element count, and the result is a boundary. PTAIL writes a new
 destination value in which the significant positions below the boundary are set and all other positions are clear. A
 zero boundary therefore gives a value with every bit clear.

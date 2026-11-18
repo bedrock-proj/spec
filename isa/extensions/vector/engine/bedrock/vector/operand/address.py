@@ -14,7 +14,7 @@ from bedrock.vector.operand.displacement import DisplacementOperand
 
 
 class AddressOperand(WidthMixin, Operand):
-    """A per-lane address built from other operands of the form (VGATHER, VSCATTER; manual 23.5.1 address forms).
+    """A per-element address built from other operands of the form (VGATHER, VSCATTER; manual 23.5.1 address forms).
 
     base and stride or index name register operands; scaled multiplies the index by the element width; displacement
     names a displacement payload. The operands it names appear in syntax only inside the address.
@@ -56,4 +56,4 @@ class AddressOperand(WidthMixin, Operand):
             bind_name(self.displacement, lookup, (DisplacementOperand,), f"a displacement (part of {self.name})")
 
     def summary(self) -> str:
-        return f"Per-lane address, {self.access.words}"
+        return f"Per-element address, {self.access.words}"

@@ -6,7 +6,7 @@ values and descriptors have no form in VEA:
 \BedrockFragment{isa/extensions/VECTOR/VEA}{unused}
 
 The effective address of a VEA memory form is the anchor address of the operand. Let $E$ be the element size of the
-instruction in bytes. Lane $n$ accesses the address $\mathit{anchor} + nE$, modulo $2^{64}$.
+instruction in bytes. Element $n$ accesses the address $\mathit{anchor} + nE$, modulo $2^{64}$.
 \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}
 do not use VEA. They define their own addressing.
 

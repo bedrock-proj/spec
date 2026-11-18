@@ -1,6 +1,6 @@
 name: VMOVZ
 title: "Vector Zeroing Move"
-description: Loads active memory elements and clears inactive destination lanes.
+description: Loads active memory elements and clears inactive destination elements.
 prose: [semantics]
 privilege: unprivileged
 flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
