@@ -8,9 +8,9 @@ forms:
   # RDPMC <imm16>, Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
-      - {encoding: "11101101000101dddd", bits: {counter: 16}}
+      - {encoding: "11101101000101dddd", bits: {counter_id: 16}}
     fields:
       d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
     payload:
-      counter: {kind: cpuid_index, leaf: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS}
-    syntax_order: [counter, dst]
+      counter_id: {kind: cpuid_index, leaf: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS}
+    syntax_order: [counter_id, dst]
