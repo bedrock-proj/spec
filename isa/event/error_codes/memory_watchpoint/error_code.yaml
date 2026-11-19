@@ -1,5 +1,6 @@
 name: MEMORY_WATCHPOINT_ERROR_CODE
-description: "The watchpoint and access that matched (manual Table 14-8)."
+description: "The watchpoint and access that matched."
+prose: [semantics]
 layout: "_____________________LMUZZZZZZZZZZZZZZZZOOOOOOOOSSSSSSSSSSSSSSSS"
 fields:
   L: {name: LINEAR_VALID, description: "FAULT_LINEAR holds the segment-pretranslated address."}

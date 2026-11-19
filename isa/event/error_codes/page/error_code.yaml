@@ -1,5 +1,6 @@
 name: PAGE_ERROR_CODE
-description: "Access context of an address-translation or physical-access event (manual Table 14-7)."
+description: "Access context of an address-translation or physical-access event."
+prose: [semantics]
 value_tables: [access, access_size]
 layout: "__________________________________ZZZ_LEOOOOOOOO_VVVTUCC________"
 fields:

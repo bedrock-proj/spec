@@ -1,0 +1,9 @@
+\subsubsection{<< layout.name|tex >><< layout|tbd >>}\BedrockAnchor{<< layout.path|label >>}
+
+<< layout.description|tex >> Used by <% for event in users %>\BedrockLink{<< event.path|label >>}{\texttt{<< event.name|tex >>}}<% if loop.revindex == 2 %> and <% elif not loop.last %>, <% endif %><% endfor %>.
+
+<< diagram >>
+<% for text in render.prose(layout) %>
+
+<< text >>
+<% endfor %>

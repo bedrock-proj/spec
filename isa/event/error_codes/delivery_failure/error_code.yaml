@@ -1,5 +1,6 @@
 name: DELIVERY_FAILURE_ERROR_CODE
-description: "Validity of the auxiliary payload of a delivery-failure event (manual Figure 14-7)."
+description: "Validity of the auxiliary payload of a delivery-failure event."
+prose: [semantics]
 layout: "_____________________________________ELF________________________"
 fields:
   E: {name: EVENT_AUX_VALID, description: "EVENT_AUX[31..0] holds the code of the event whose delivery failed."}

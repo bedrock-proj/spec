@@ -1,5 +1,6 @@
 name: MACHINE_CHECK_ERROR_CODE
-description: "Machine-check source, severity and continuation (manual Table 14-9)."
+description: "Machine-check source, severity and continuation."
+prose: [semantics]
 value_tables: [source, severity]
 layout: "_____________________________________ELF____________RPVVSSSSSSSS"
 fields:

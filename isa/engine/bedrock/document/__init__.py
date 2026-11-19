@@ -11,8 +11,10 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES
-from bedrock.document import condition, control_register, cpuid, ea, encoding, instruction, register, size, term
+from bedrock.document import condition, control_register, cpuid, ea, encoding, event, instruction, register, size, term
 from bedrock.ea.profile import EaProfile
+from bedrock.event.frame import EventFrame
+from bedrock.event.kind import ERROR_CODES, EVENT_CLASSES, FRAME_TYPES
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import ANCHOR, Document, Render
@@ -39,6 +41,9 @@ FRAGMENTS = (
     Fragment(SizeTable, "integer_ranges", size.integer_ranges),
     Fragment(SizeTable, "integer_formats", size.integer_formats),
     Fragment(ConditionCodeTable, "conditions", condition.conditions),
+    Fragment(EVENT_CLASSES, "classes", event.classes),
+    Fragment(EVENT_CLASSES, "own_error_codes", event.own_error_codes),
+    Fragment(EventFrame, "frame", event.frame),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -65,6 +70,9 @@ def fragments(spec: IsaSpec) -> list[Fragment]:
         Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections)),
         Fragment(INSTRUCTIONS, "flag_writers", partial(condition.flag_writers, spec=spec)),
         Fragment(ConditionCodeTable, "consumers", partial(condition.consumers, spec=spec)),
+        Fragment(EVENT_CLASSES, "events", partial(event.events, spec=spec)),
+        Fragment(FRAME_TYPES, "frame_types", partial(event.frame_types, spec=spec)),
+        Fragment(ERROR_CODES, "error_codes", partial(event.error_codes, spec=spec)),
         Fragment(REGISTERS, "groups", partial(register.groups, spec=spec)),
         Fragment(CPUID_CLASSES, "leaves", partial(cpuid.leaves, spec=spec)),
         Fragment(Unit, "discovery", partial(cpuid.discovery, spec=spec)),

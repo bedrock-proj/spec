@@ -29,7 +29,7 @@ def test_escape_and_label() -> None:
 def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
-    assert [files[0] for files in document.chapters[:9]] == [
+    assert [files[0] for files in document.chapters[:10]] == [
         "isa/chapters/terminology/chapter.tex",
         "isa/chapters/registers/chapter.tex",
         "isa/chapters/data_formats/chapter.tex",
@@ -37,6 +37,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
         "isa/chapters/encoding/chapter.tex",
         "isa/chapters/effective_address/chapter.tex",
         "isa/chapters/flags/chapter.tex",
+        "isa/chapters/events/chapter.tex",
         "isa/chapters/cpuid/chapter.tex",
         "isa/chapters/instruction_reference/chapter.tex",
     ]
@@ -46,7 +47,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
         "isa/extensions/vector/chapters/data_formats/chapter.tex",
         "isa/extensions/vectorfp/chapters/data_formats/chapter.tex",
     ]
-    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[8]
+    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[9]
     assert ["isa/extensions/fptransa/chapters/common_model/chapter.tex"] in document.chapters
     text = write(document, renderer(spec, root), tmp_path).read_text()
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
@@ -347,6 +348,28 @@ def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
     takers = text[text.index("These instructions have a condition operand:") :][:3000]
     assert "{bedrock:isa/extensions/FP/instructions/FMOVcc}" in takers
     assert "{bedrock:isa/instructions/Jcc}" in takers and "{bedrock:isa/instructions/JMP}" not in takers
+
+
+def test_the_events_chapter(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    # Manual Table 14-2: the class value above the 24-bit selector; an extension's event names its extension.
+    assert r"\texttt{0x0000007C} & \BedrockBreakableName{MACHINE\_CHECK}" in text
+    assert r"\BedrockBreakableName{FLOATING\_POINT\_EXCEPTION} (FP)" in text
+    # Manual Table 14-6: FRAME_SIZE is the header and the 16-byte-rounded payload in 8-byte units.
+    assert r"\texttt{PAGE} & \texttt{ERROR\_CODE}, \texttt{FAULT\_EA}, \texttt{FAULT\_LINEAR} & 12\\" in text
+    # Every class, event, frame type, header slot and error-code layout is a link target.
+    for path in (
+        "isa/event/classes/NMI",
+        "isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE",
+        "isa/event/frame_types/AUXILIARY",
+        "isa/event/FRAME#FRAME_CONTROL.SAVED_DFA",
+        "isa/event/FRAME#EVENT_AUX",
+        "isa/event/error_codes/BUS_FAILURE_ERROR_CODE",
+        "isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE",
+    ):
+        anchors = re.findall(rf"\\Bedrock(?:Anchor|FieldRow){{{re.escape(label(path))}}}", text)
+        assert len(anchors) == 1, path
 
 
 def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> None:

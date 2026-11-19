@@ -5,6 +5,7 @@
 - encoding
 - effective_address
 - flags
+- events
 - cpuid
 - instruction_reference
 - opcode_map

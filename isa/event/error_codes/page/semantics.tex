@@ -1,0 +1,9 @@
+Saved \BedrockRef{isa/registers/STATE/STATUS#PM} records the privilege of the instruction that made the access.
+\BedrockRef{isa/event/error_codes/PAGE_ERROR_CODE#USER_DOMAIN} is 1 for an access through the user permission path. A
+supervisor instruction that accesses user memory, such as \BedrockRef{isa/instructions/MOVUC}, uses that path. An atomic
+read-modify-write reports \BedrockRef{isa/event/error_codes/PAGE_ERROR_CODE#ACCESS} as a write.
+
+An event that the processor finds during a page-table walk reports the level of the PTE in
+\BedrockRef{isa/event/error_codes/PAGE_ERROR_CODE#WALK_LEVEL}. An event that it finds before a walk reports 0, and so
+do \BedrockRef{isa/event/classes/EXCEPTION/PHYSICAL_ADDRESS_FAULT}, \BedrockRef{isa/event/classes/EXCEPTION/MMIO_ALIGNMENT_FAULT}
+and \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.

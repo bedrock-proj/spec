@@ -1,0 +1,77 @@
+\section{Events}
+
+An event is a condition that the processor delivers through event entry. An exception is a synchronous event: an
+instruction causes it. An interrupt and an NMI are asynchronous events: a source outside the instruction stream causes
+them. Every event enters software at one entry point, and software selects its handler by the event code.
+
+\subsection{Event Codes}
+
+An event code is 32 bits. Bits 31..24 are the class value of the event, and bits 23..0 are its selector in that class.
+\begin{BedrockListedFormatDiagram}{Event Code Format}
+\def\BedrockFormatRowLabelDrop{0}%
+\BedrockFormatRow{event code[31..0]}{%
+\BedrockFormatField{class}{8}
+\BedrockFormatField{selector}{24}
+}
+\end{BedrockListedFormatDiagram}
+
+The table gives each class. A class value that the table does not give is reserved.
+\BedrockFragment{isa/event/classes}{classes}
+
+Each class assigns its selectors in one of these ways:
+\begin{itemize}
+\item In \BedrockRef{isa/event/classes/EXCEPTION}, this specification assigns each selector to one event. A selector that
+the specification does not assign is reserved.
+\item In \BedrockRef{isa/event/classes/INTERRUPT}, the selector is the identity of the posted interrupt. The interrupt
+file of the logical processor records each posted identity. The platform maps interrupt sources to identities.
+\item In \BedrockRef{isa/event/classes/NMI}, the source of the NMI supplies the selector.
+\end{itemize}
+Interrupt identities and exception selectors are separate. For example, the interrupt identity 4 gives the event code
+\texttt{0x01000004}, and the exception selector 4 gives \texttt{0x00000004}.
+
+The table gives the event code of each event that this specification assigns, its frame type and the layout of its
+\BedrockRef{isa/event/FRAME#ERROR_CODE}. An event that an extension declares shows the name of the extension. For
+example, \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} has the class value \texttt{0x00} and the selector
+\texttt{0x20}, so its event code is \texttt{0x00000020}.
+\BedrockFragment{isa/event/classes}{events}
+
+\subsection{Event Frames}
+
+An event frame is the record of an event that the processor writes on the stack at event entry. The frame starts at
+the new SP. It has a fixed header of eight 8-byte slots, and the payload of its frame type follows the header at offset
+\texttt{+0x40}. The figure shows the frame with higher addresses at the top.
+\BedrockFragment{isa/event/FRAME}{frame}
+
+\BedrockRef{isa/event/FRAME#EVENT_INFO} holds the event code in bits 31..0. Its bits 63..32 are 0. Only
+\BedrockRef{isa/event/FRAME#EVENT_INFO} classifies the event. \BedrockRef{isa/event/FRAME#FRAME_CONTROL} holds the shape
+of the frame and the state that \BedrockRef{isa/instructions/ERET} restores, and
+\BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_TYPE} does not classify the event. The description of ERET gives how it
+checks a frame before it restores the state.
+
+\subsection{Frame Types and Payloads}
+
+The event selects the frame type of its frame. The Frame column of the event-code table gives the frame type of each
+event. The frame type gives the payload slots. They follow the header in the order of the table, 8 bytes each.
+
+The processor allocates the payload slots and rounds the payload up to a multiple of 16 bytes. It writes 0 to the bytes
+that the rounding adds. \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE} is the size of the whole frame in 8-byte
+units, and \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_TYPE} is the code of the frame type. The table gives
+both values for each frame type.
+\BedrockFragment{isa/event/frame_types}{frame_types}
+
+For example, a \BedrockRef{isa/event/frame_types/PAGE} frame has \BedrockRef{isa/event/FRAME#ERROR_CODE} at
+\texttt{+0x40}, \BedrockRef{isa/event/FRAME#FAULT_EA} at \texttt{+0x48} and \BedrockRef{isa/event/FRAME#FAULT_LINEAR}
+at \texttt{+0x50}. The 24 bytes of payload round up to 32 bytes, so the slot at \texttt{+0x58} is 0, and
+\BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE} is 12.
+
+\subsection{Error Codes}
+
+The event selects the layout of its \BedrockRef{isa/event/FRAME#ERROR_CODE}. Several events can use one layout, and an
+event can declare a layout of its own. In every layout, a bit that the layout does not assign is 0.
+
+A field whose name ends in \texttt{\_VALID} tells whether the event produced the value of a payload slot. When the
+event does not produce a value, the slot is 0 and its \texttt{\_VALID} field is 0.
+
+The first layouts below are used by more than one event. The layouts after them are used by one event each.
+\BedrockFragment{isa/event/error_codes}{error_codes}
+\BedrockFragment{isa/event/classes}{own_error_codes}

@@ -1,9 +1,9 @@
 name: FRAME
-description: "Architectural event frame header (manual Figure 14-2): eight 64-bit slots before the payload."
+description: "Architectural event frame header: eight 64-bit slots before the payload."
 align: 16
 slots:
   - name: FRAME_CONTROL
-    description: "Frame shape, saved nesting state, saved FLAGS and saved STATUS (manual Table 14-5)."
+    description: "Frame shape, saved nesting state, saved FLAGS and saved STATUS."
     layout: "____________SSSSSSSSSSSSSSSSFFFF___________________DTTTTZZZZZZZZ"
     fields:
       S: {name: STATUS, kind: value, state: isa/registers/STATE/STATUS, description: "Saved STATUS value, including EDEPTH and UO."}
