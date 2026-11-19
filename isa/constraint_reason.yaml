@@ -1,4 +1,5 @@
-name: CONSTRAINT_REASON
+identifier: CONSTRAINT_REASON
+name: "constraint reason"
 reasons:
   INVALID_DESTINATION: {description: "The operand cannot be written, so the encoding is not a destination (an immediate)."}
   INVALID_SOURCE: {description: "The operand cannot be read as a source in this encoding."}

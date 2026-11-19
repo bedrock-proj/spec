@@ -1,6 +1,6 @@
-\begin{BedrockListedFormatDiagram}{<< owner|tex >> Format}
+\begin{BedrockListedFormatDiagram}{<< owner.title|tex >> Format}
 \def\BedrockFormatRowLabelDrop{<< drop >>}%
-\BedrockFormatRow{<< owner|tex >>[<< width - 1 >>..0]}{%
+\BedrockFormatRow{<< owner.short|tex >>[<< width - 1 >>..0]}{%
 <% for text, span, callout in shown %>
 <% if span.field is none %>\BedrockFormatReserved{<< text|tex >>}{<< span.width >>}<% elif callout %>\BedrockFormatCallout{<< text|tex >>}{<< span.width >>}{<< callout.depth >>}{<< callout.side >>}<% else %>\BedrockFormatField{<< text|tex >>}{<< span.width >>}<% endif %>
 
@@ -8,7 +8,7 @@
 }
 \end{BedrockListedFormatDiagram}
 
-\begin{BedrockFieldTable}{<< owner|tex >> Fields}
+\begin{BedrockFieldTable}{<< owner.title|tex >> Fields}
 <% for span in spans %>
 <% if span.field is none %>
   \BedrockReservedRow{<< span.bits >>}
@@ -19,7 +19,7 @@
 \end{BedrockFieldTable}
 <% for table in tables %>
 
-\begin{BedrockValueTable}{<< owner|tex >>.<< table.name|tex >> Values}
+\begin{BedrockValueTable}{<< owner.short|tex >><< owner.join >><< table.name|tex >> Values}
 <% for row in table.rows %>
   \BedrockValueRow{<% if anchored %><< row.path|label >><% endif %>}{<< row.value >>}{<< row.name|tex >><< row|tbd >>}{<< row.description|tex >>}
 <% endfor %>

@@ -11,7 +11,20 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES
-from bedrock.document import condition, control_register, cpuid, ea, encoding, event, instruction, register, size, term
+from bedrock.document import (
+    condition,
+    control_register,
+    cpuid,
+    ea,
+    encoding,
+    event,
+    instruction,
+    memory,
+    page_table,
+    register,
+    size,
+    term,
+)
 from bedrock.ea.profile import EaProfile
 from bedrock.event.frame import EventFrame
 from bedrock.event.kind import ERROR_CODES, EVENT_CLASSES, FRAME_TYPES
@@ -23,6 +36,8 @@ from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table.condition_code import ConditionCodeTable
+from bedrock.operand_table.memory_order import MemoryOrderTable
+from bedrock.page_table import PageTable
 from bedrock.register.kind import REGISTERS
 from bedrock.size.table import SizeTable
 from bedrock.unit import Unit
@@ -44,6 +59,11 @@ FRAGMENTS = (
     Fragment(EVENT_CLASSES, "classes", event.classes),
     Fragment(EVENT_CLASSES, "own_error_codes", event.own_error_codes),
     Fragment(EventFrame, "frame", event.frame),
+    Fragment(MemoryOrderTable, "orders", memory.orders),
+    Fragment(PageTable, "formats", page_table.formats),
+    Fragment(PageTable, "levels", page_table.levels),
+    Fragment(PageTable, "walks", page_table.walks),
+    Fragment(PageTable, "descriptors", page_table.descriptors),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -70,6 +90,7 @@ def fragments(spec: IsaSpec) -> list[Fragment]:
         Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections)),
         Fragment(INSTRUCTIONS, "flag_writers", partial(condition.flag_writers, spec=spec)),
         Fragment(ConditionCodeTable, "consumers", partial(condition.consumers, spec=spec)),
+        Fragment(MemoryOrderTable, "atomics", partial(memory.atomics, spec=spec)),
         Fragment(EVENT_CLASSES, "events", partial(event.events, spec=spec)),
         Fragment(FRAME_TYPES, "frame_types", partial(event.frame_types, spec=spec)),
         Fragment(ERROR_CODES, "error_codes", partial(event.error_codes, spec=spec)),

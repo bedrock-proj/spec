@@ -7,5 +7,5 @@ that \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FOR
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} bits. A WRCR that breaks these
 requirements raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change PTCR.
 
-A successful WRCR to PTCR commits the full register value. In the same step, it commits the translation-cache change
+A successful WRCR to PTCR commits the full register value. In the same step, it commits the TLB change
 that the changed fields select.

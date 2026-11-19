@@ -8,6 +8,7 @@ from pathlib import Path
 
 from bedrock.document.cpuid import fixed_layout
 from bedrock.document.instruction import InstructionSection
+from bedrock.document.layout import Caption
 from bedrock.fptransa.accuracy import RESULT, AccuracyContract
 from bedrock.generator import Fragment
 from bedrock.generator.document import Render
@@ -37,7 +38,9 @@ def contracts(render: Render, unit: Unit) -> str:
         key=lambda row: row[0].contract_id,
     )
     return render.template(
-        "accuracy_contracts.tex.j2", rows=rows, result=fixed_layout(render, "Contract Result", RESULT)
+        "accuracy_contracts.tex.j2",
+        rows=rows,
+        result=fixed_layout(render, Caption("Contract Result", "Contract Result", " "), RESULT),
     )
 
 

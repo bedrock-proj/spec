@@ -1,4 +1,5 @@
-name: PAGE_TABLE
+identifier: PAGE_TABLE
+name: "page table"
 value_tables: [am, cp]
 description: "Page-table hierarchy: 16-KiB L4/L3/L2 and 4-KiB L1 table objects of 64-bit descriptors."
 layout: "ssssssssdddddddddddcccccccccccbbbbbbbbbbbaaaaaaaaaoooooooooooooo"
@@ -20,6 +21,7 @@ formats:
     selector: isa/control_registers/PTCR/TT#LA56
 descriptors:
   LEAF:
+    name: "leaf descriptor"
     description: "Leaf descriptor (PTE.P=1, PTE.T=0): ends the walk at a byte-addressed page."
     layout: "______WWFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF___CCDAGUMMMTP"
     fields:
@@ -34,6 +36,7 @@ descriptors:
       T: {name: T, description: "Layout selector; zero selects the leaf layout."}
       P: {name: P, description: "Present."}
   TABLE:
+    name: "table-pointer descriptor"
     description: "Table-pointer descriptor (PTE.P=1, PTE.T=1): continues the walk into the next table object."
     layout: "______SSNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN____A_UXWRTP"
     fields:

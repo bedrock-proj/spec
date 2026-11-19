@@ -1,0 +1,15 @@
+\BedrockAnchor{<< table.path|label >>}%
+\begin{BedrockReferenceTable}{Paging Formats}{L{0.70in}L{0.80in}L{0.60in}L{3.30in}}{\textbf{Format} & \textbf{PTCR.TT} & \textbf{Root} & \textbf{Canonical Linear Address}}
+<% for paging, sign, fields in rows %>
+  \BedrockAnchor{<< paging.path|label >>}\texttt{<< paging.name|tex >><< paging|tbd >>} & \BedrockLink{<< paging.selector.get().path|label >>}{\texttt{<< "{:03b}".format(paging.selector.get().value) >>}} & << paging.root.name|tex >> & Bits 63..<< sign + 1 >> equal bit << sign >>.\\
+<% endfor %>
+\end{BedrockReferenceTable}
+
+\begin{BedrockListedFormatDiagram}{Linear-Address Fields}
+\def\BedrockFormatRowLabelDrop{0}%
+<% for paging, sign, fields in rows %>
+\BedrockFormatRow{<< paging.name|tex >> linear address[63..0]}{%
+<% for field in fields %>\BedrockFormatField{<< field.name|tex >>}{<< field.width >>}
+<% endfor %>}
+<% endfor %>
+\end{BedrockListedFormatDiagram}

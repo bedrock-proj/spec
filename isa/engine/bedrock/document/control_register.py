@@ -6,8 +6,7 @@ from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.control_register import ControlRegister
-from bedrock.document.layout import render_layout
-from bedrock.document.register import title
+from bedrock.document.layout import named, render_layout, title
 from bedrock.generator.document import Render
 
 
@@ -36,7 +35,7 @@ def formats(render: Render, registers: Collection[Any, ControlRegister]) -> str:
         layout = None
         if shared.layout is not None:
             layout = render_layout(
-                render, title(shared.name), shared.layout, dict(shared.fields.labelled()), anchored=False
+                render, named(shared, "Value"), shared.layout, dict(shared.fields.labelled()), anchored=False
             )
         prose = [(member, render.prose(member)) for member in members]
         parts.append(
@@ -55,5 +54,7 @@ def formats(render: Render, registers: Collection[Any, ControlRegister]) -> str:
 def _register(render: Render, register: ControlRegister) -> str:
     layout = None
     if register.layout is not None:
-        layout = render_layout(render, register.name, register.layout, dict(register.fields.labelled()))
+        layout = render_layout(
+            render, named(register, "Control Register"), register.layout, dict(register.fields.labelled())
+        )
     return render.template("register.tex.j2", register=register, prose=render.prose(register), layout=layout)

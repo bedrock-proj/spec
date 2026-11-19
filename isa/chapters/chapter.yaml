@@ -4,6 +4,8 @@
 - control_registers
 - encoding
 - effective_address
+- address_translation
+- memory_model
 - flags
 - events
 - cpuid

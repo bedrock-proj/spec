@@ -1,4 +1,5 @@
-name: OPCODE_SPACE
+identifier: OPCODE_SPACE
+name: "opcode space"
 default_event: isa/event/classes/EXCEPTION/INVALID_OPCODE
 reserved_value_event: isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING
 unavailable_event: isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION

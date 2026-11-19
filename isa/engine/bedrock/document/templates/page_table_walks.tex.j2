@@ -1,0 +1,34 @@
+<# The walk of one format at its greatest depth: each level's table object on the left, the descriptor that the
+   level's index selects on the right, and the table pointer of each level above L1 leading to the next table object.
+   A row is a 0.20in node and a 0.22in gap; the root, the offset step and the caption add about 1.2in. #>
+<% for paging, levels in walks %>
+<% if not loop.first %>
+
+<% endif %>\begin{BedrockListedTikzDiagram}{<< "%.2f"|format(levels|length * 0.42 + 1.2) >>in}{1in}{1in}{<< paging.name|tex >> Page Walk}
+\tikzset{
+  bedrockWalkTable/.style={bedrockFlowNode,minimum width=1.55in,minimum height=0.20in,font=\scriptsize},
+  bedrockWalkEntry/.style={bedrockFlowNode,minimum width=1.55in,minimum height=0.20in,font=\scriptsize},
+  bedrockWalkStep/.style={font=\scriptsize,midway},
+}
+\node[bedrockFlowMemory,minimum width=1.55in,minimum height=0.20in,font=\scriptsize] (root) {PTCR.ROOT\_PAGE};
+<% for level, bits in levels %>
+<% set n = loop.index0 %>
+\node[bedrockWalkTable, below=<% if loop.first %>0.22in<% else %>0.42in<% endif %> of <% if loop.first %>root<% else %>t<< n - 1 >><% endif %>] (t<< n >>) {<< size(level.table_bytes) >> << level.name|tex >> table object};
+\node[bedrockWalkEntry, right=0.90in of t<< n >>] (e<< n >>) {<< level.name|tex >> descriptor};
+\draw[bedrockFlowArrow] (t<< n >>) -- node[bedrockWalkStep,above] {linear[<< bits >>]} (e<< n >>);
+<% if loop.first %>
+\draw[bedrockFlowArrow] (root) -- (t0);
+<% else %>
+\draw[bedrockFlowArrow] (e<< n - 1 >>.south) -- node[bedrockWalkStep,above,sloped] {T = 1: NEXT\_TABLE} (t<< n >>.north);
+<% endif %>
+<% endfor %>
+<% set last = levels|length - 1 %>
+<% set offset = levels[last][0].leaf_offset_bits %>
+\node[bedrockFlowOperation,circle,inner sep=0pt,minimum size=0.22in,font=\scriptsize, below=0.30in of e<< last >>] (add) {+};
+\node[bedrockWalkTable, left=0.90in of add] (offset) {linear[<< offset - 1 >>..0]};
+\node[bedrockFlowMemory,minimum width=1.55in,minimum height=0.20in,font=\scriptsize, below=0.30in of add] (pa) {physical address};
+\draw[bedrockFlowArrow] (e<< last >>) -- node[bedrockWalkStep,right] {T = 0: PFN $\times 2^{<< offset >>}$} (add);
+\draw[bedrockFlowArrow] (offset) -- (add);
+\draw[bedrockFlowArrow] (add) -- (pa);
+\end{BedrockListedTikzDiagram}
+<% endfor %>

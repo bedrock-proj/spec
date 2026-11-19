@@ -1,4 +1,5 @@
-name: CONDITION_CODE
+identifier: CONDITION_CODE
+name: "condition code"
 rows:
   - {value: 0b0000, name: T, description: "Always true."}
   - {value: 0b0001, name: F, description: "Always false."}

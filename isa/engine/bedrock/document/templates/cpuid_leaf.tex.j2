@@ -5,7 +5,7 @@
 << text >>
 <% endfor %>
 
-\begin{BedrockIndexTable}{<< leaf.name|tex >> Indexes}
+\begin{BedrockIndexTable}{<< leaf.name|tex >> Leaf Indexes}
   \BedrockIndexRow{}{0x0000}{HEADER}{Common discovery header.}
 <% for index, number, layout in indices %>
   \BedrockIndexRow{<< index.path|label >>}{<< number >>}{<< index.name|tex >><< index|tbd >>}{<< index.description|tex >>}

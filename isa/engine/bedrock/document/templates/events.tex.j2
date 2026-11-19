@@ -1,5 +1,5 @@
 \begin{BedrockReferenceTable}{Event Codes}{L{0.95in}L{2.25in}L{0.85in}L{1.35in}}{\textbf{Code} & \textbf{Event} & \textbf{Frame} & \textbf{Error code}}
 <% for value, event, layout, extension in rows %>
-  \BedrockAnchor{<< event.path|label >>}\texttt{<< "0x{:08X}".format(value) >>} & \BedrockBreakableName{<< event.name|tex >><< event|tbd >>}<% if extension %> (<< extension|tex >>)<% endif %> & \BedrockLink{<< event.frame_type.get().path|label >>}{\texttt{<< event.frame_type.get().name|tex >>}} & <% if layout is none %>--<% else %>\BedrockLink{<< layout.path|label >>}{\BedrockBreakableName{<< layout.name|tex >>}}<% endif %>\\
+  \BedrockAnchor{<< event.path|label >>}\texttt{<< "0x{:08X}".format(value) >>} & \BedrockBreakableName{<< event.name|tex >><< event|tbd >>}<% if extension %> (<< extension|tex >>)<% endif %> & \BedrockLink{<< event.frame_type.get().path|label >>}{\texttt{<< event.frame_type.get().name|tex >>}} & <% if layout is none %>--<% else %>\BedrockLink{<< layout.path|label >>}{<< layout.name|tex >>}<% endif %>\\
 <% endfor %>
 \end{BedrockReferenceTable}

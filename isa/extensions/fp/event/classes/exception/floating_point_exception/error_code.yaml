@@ -1,4 +1,5 @@
-name: FLOATING_POINT_EXCEPTION_ERROR_CODE
+identifier: FLOATING_POINT_EXCEPTION_ERROR_CODE
+name: "floating-point exception error code"
 description: "The enabled floating-point conditions the operation raised."
 layout: "___________________________________________________________IZOUX"
 fields:

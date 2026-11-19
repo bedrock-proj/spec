@@ -1,2 +1,3 @@
-WFENCE prevents retirement until every earlier memory write on the same \BedrockRef{isa/terms/LOGICAL_PROCESSOR} is
-ordered before every later memory write. WFENCE does not access memory and changes no register.
+WFENCE is a fence. The memory model gives the access pairs that WFENCE orders on the
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR} that executes it and the pending stores that WFENCE completes. WFENCE does not
+access memory and changes no register.

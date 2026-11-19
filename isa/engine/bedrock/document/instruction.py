@@ -18,6 +18,7 @@ from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.fixed_size import FixedSizeOperand
 from bedrock.instruction.operand.mixin.table_values import TableValuesMixin
 from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMixin
+from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
@@ -36,6 +37,20 @@ class InstructionSection:
 def every_instruction(spec: IsaSpec) -> list[Instruction]:
     """Every instruction of the base and the extensions, in unit and instruction order."""
     return [instruction for unit in spec.units for instruction in unit.content(INSTRUCTIONS) or ()]
+
+
+def table_users(spec: IsaSpec, table: object) -> list[Instruction]:
+    """Every instruction of every unit with an operand that selects a value of the table, by name."""
+    found = [
+        instruction
+        for instruction in every_instruction(spec)
+        if any(
+            isinstance(operand, TableOperand) and operand.table.get() is table
+            for form in instruction.forms
+            for operand in form.operands()
+        )
+    ]
+    return sorted(found, key=lambda found: found.name)
 
 
 def entries(

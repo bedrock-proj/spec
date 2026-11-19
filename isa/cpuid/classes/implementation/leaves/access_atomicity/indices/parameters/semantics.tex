@@ -1,0 +1,7 @@
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} is a power of two from 8
+through 4096. It has the same value on every logical processor of one normal-memory coherence domain. An
+access-atomicity granule is a range of physical addresses of this size that starts at a multiple of this size. The
+Access Atomicity and Alignment section of the Memory Model chapter gives the accesses in one granule that are tear-free.
+
+For example, with \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} 64,
+the granules are \texttt{0x0} through \texttt{0x3F}, \texttt{0x40} through \texttt{0x7F} and so on.

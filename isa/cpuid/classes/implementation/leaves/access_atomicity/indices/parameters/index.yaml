@@ -1,0 +1,7 @@
+name: PARAMETERS
+index: 1
+description: "Access-atomicity granule."
+prose: [semantics]
+layout: "________________________________________________AAAAAAAAAAAAAAAA"
+fields:
+  A: {name: ATOMICITY_GRANULE_BYTES, kind: number, description: 'Size of one access-atomicity granule, in bytes.'}

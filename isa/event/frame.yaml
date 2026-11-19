@@ -1,4 +1,5 @@
-name: FRAME
+identifier: FRAME
+name: "event frame"
 description: "Architectural event frame header: eight 64-bit slots before the payload."
 align: 16
 slots:

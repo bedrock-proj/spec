@@ -1,8 +1,8 @@
 With paging disabled, VTOP returns the supplied address when the address fits in
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}. With paging enabled, VTOP returns the
 current translation to a physical byte address. It does not access the translated target. The query does not modify
-\BedrockRef[TABLE.A]{isa/PAGE_TABLE#TABLE.A}, \BedrockRef[LEAF.A]{isa/PAGE_TABLE#LEAF.A} or
-\BedrockRef[LEAF.D]{isa/PAGE_TABLE#LEAF.D}.
+the \BedrockRef[A]{isa/PAGE_TABLE#TABLE.A} bit of a table-pointer descriptor or the
+\BedrockRef[A]{isa/PAGE_TABLE#LEAF.A} and \BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} bits of a leaf descriptor.
 
 VTOP checks that the source address is canonical before the page-table walk. The walk starts at the root in
 \BedrockRef{isa/control_registers/PTCR}. It follows the hierarchy of the paging format that
@@ -12,11 +12,10 @@ virtual page number.
 Each entry on which the walk continues must be a valid table pointer. The walk intersects
 \BedrockRef{isa/PAGE_TABLE#TABLE.R}, \BedrockRef{isa/PAGE_TABLE#TABLE.W}, \BedrockRef{isa/PAGE_TABLE#TABLE.X} and
 \BedrockRef{isa/PAGE_TABLE#TABLE.U} across the table pointers and the \BedrockRef{isa/PAGE_TABLE#LEAF.AM} of the
-terminating leaf. A valid leaf at L1, L2, L3 or L4 combines its naturally aligned physical base with the original low
-14, 23, 34 or 45 address bits, in that order, to form a byte address.
+terminating leaf. A valid leaf gives the byte address from its \BedrockRef{isa/PAGE_TABLE#LEAF.PFN} and the leaf
+offset bits of its \BedrockRef[level]{isa/PAGE_TABLE}, as for a memory access.
 
 On success, VTOP sets \BedrockRef{isa/registers/STATE/FLAGS#Z}. A canonicality failure, a
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} failure or a walk failure returns zero
-and clears \BedrockRef{isa/registers/STATE/FLAGS#Z}. Such a failure does not raise an access exception, does not set
-\BedrockRef[TABLE.A]{isa/PAGE_TABLE#TABLE.A}, \BedrockRef[LEAF.A]{isa/PAGE_TABLE#LEAF.A} or
-\BedrockRef[LEAF.D]{isa/PAGE_TABLE#LEAF.D}, and does not modify the TLB.
+and clears \BedrockRef{isa/registers/STATE/FLAGS#Z}. Such a failure does not raise an access exception and does not
+modify the TLB.

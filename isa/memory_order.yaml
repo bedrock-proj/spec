@@ -1,4 +1,5 @@
-name: MEMORY_ORDER
+identifier: MEMORY_ORDER
+name: "memory order"
 rows:
   - {value: 0, name: RELAXED, description: "Atomicity only. No ordering is imposed on unrelated memory operations."}
   - {value: 1, name: ACQUIRE, description: "Later memory operations by the same logical processor are ordered after the atomic operation."}

@@ -7,11 +7,10 @@ from __future__ import annotations
 from typing import Any
 
 from bedrock.collection import Collection
-from bedrock.document.instruction import every_instruction
+from bedrock.document.instruction import every_instruction, table_users
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
 from bedrock.instruction.flags import FlagEffect
-from bedrock.instruction.operand.table import TableOperand
 from bedrock.isa import IsaSpec
 from bedrock.operand_table.condition_code import ConditionCodeTable
 
@@ -33,13 +32,4 @@ def flag_writers(render: Render, instructions: Collection[Any, Instruction], spe
 
 def consumers(render: Render, table: ConditionCodeTable, spec: IsaSpec) -> str:
     """Every instruction of every unit with an operand that selects a condition of the table, by name."""
-    found = [
-        instruction
-        for instruction in every_instruction(spec)
-        if any(
-            isinstance(operand, TableOperand) and operand.table.get() is table
-            for form in instruction.forms
-            for operand in form.operands()
-        )
-    ]
-    return render.template("instruction_list.tex.j2", instructions=sorted(found, key=lambda found: found.name))
+    return render.template("instruction_list.tex.j2", instructions=table_users(spec, table))

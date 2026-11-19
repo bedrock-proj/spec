@@ -1,4 +1,5 @@
-name: PAGE_ERROR_CODE
+identifier: PAGE_ERROR_CODE
+name: "page error code"
 description: "Access context of an address-translation or physical-access event."
 prose: [semantics]
 value_tables: [access, access_size]

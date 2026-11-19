@@ -1,4 +1,5 @@
-name: BUS_FAILURE_ERROR_CODE
+identifier: BUS_FAILURE_ERROR_CODE
+name: "bus failure error code"
 description: "Access context of a bus-failure event."
 prose: [semantics]
 value_tables: [access, access_size]

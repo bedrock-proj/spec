@@ -1,4 +1,5 @@
-name: SIZE
+identifier: SIZE
+name: "size"
 sizes:
   B: {title: Byte, bytes: 1}
   W: {title: Word, bytes: 2}

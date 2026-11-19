@@ -1,0 +1,5 @@
+\begin{BedrockReferenceTable}{Page-Table Levels}{L{0.50in}L{1.00in}L{0.70in}L{1.20in}L{1.80in}}{\textbf{Level} & \textbf{Index Bits} & \textbf{Entries} & \textbf{Table Object} & \textbf{Leaf Offset Bits and Size}}
+<% for level, path, bits in rows %>
+  \BedrockAnchor{<< path|label >>}\texttt{<< level.name|tex >>} & << bits >> & << level.entries >> & << size(level.table_bytes) >> & << level.leaf_offset_bits - 1 >>..0, << size(level.leaf_bytes) >>\\
+<% endfor %>
+\end{BedrockReferenceTable}

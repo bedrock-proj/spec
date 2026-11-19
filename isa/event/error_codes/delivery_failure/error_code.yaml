@@ -1,4 +1,5 @@
-name: DELIVERY_FAILURE_ERROR_CODE
+identifier: DELIVERY_FAILURE_ERROR_CODE
+name: "delivery failure error code"
 description: "Validity of the auxiliary payload of a delivery-failure event."
 prose: [semantics]
 layout: "_____________________________________ELF________________________"

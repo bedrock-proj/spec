@@ -1,4 +1,5 @@
-name: EXECUTION_BREAKPOINT_ERROR_CODE
+identifier: EXECUTION_BREAKPOINT_ERROR_CODE
+name: "execution breakpoint error code"
 description: "The execution trigger that matched."
 layout: "________________________________________________SSSSSSSSSSSSSSSS"
 fields:

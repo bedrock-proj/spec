@@ -7,6 +7,7 @@ from typing import Any
 
 from bedrock.bit_field import BitField
 from bedrock.bits import BitPattern
+from bedrock.entity import Entity
 from bedrock.generator.document import Render
 
 # Format-diagram metrics (style/bedrock-reference/format-diagram.sty): a bit cell and a 7pt Courier character, in pt.
@@ -18,6 +19,32 @@ SEPARATION = 1 / CELL
 # Bit cells across the text width (5.91in, style/bedrock-reference/base.sty); a centered diagram's names may reach
 # past the row up to it.
 PAGE_BITS = 5.91 / 0.087
+
+
+def title(name: str) -> str:
+    """A name in words as a heading or caption shows it (general-purpose registers: General-Purpose Registers)."""
+    return " ".join("-".join(part[:1].upper() + part[1:] for part in word.split("-")) for word in name.split(" "))
+
+
+@dataclass(frozen=True)
+class Caption:
+    """How the captions of a layout name its owner: title heads the figure and the tables, and short labels the
+    diagram row and comes before join and the field name in a value table's caption.
+    """
+
+    title: str
+    short: str
+    join: str = "."
+
+
+def named(owner: Entity, kind: str) -> Caption:
+    """An owner with a name in words is captioned by that name. An architectural name is followed by its kind
+    (PTCR Control Register), and its value tables name the field after it (PTCR.TT).
+    """
+    if owner.identifier is not None:
+        words = title(owner.name)
+        return Caption(words, words, " ")
+    return Caption(f"{owner.name} {kind}", owner.name)
 
 
 @dataclass(frozen=True)
@@ -128,7 +155,7 @@ def _place(order: list[tuple[tuple[float, Span], str]], count: int, width: int) 
 
 def render_layout(
     render: Render,
-    owner: str,
+    owner: Caption,
     layout: BitPattern,
     fields: dict[str, BitField],
     anchored: bool = True,

@@ -1,4 +1,5 @@
-name: MEMORY_WATCHPOINT_ERROR_CODE
+identifier: MEMORY_WATCHPOINT_ERROR_CODE
+name: "memory watchpoint error code"
 description: "The watchpoint and access that matched."
 prose: [semantics]
 layout: "_____________________LMUZZZZZZZZZZZZZZZZOOOOOOOOSSSSSSSSSSSSSSSS"

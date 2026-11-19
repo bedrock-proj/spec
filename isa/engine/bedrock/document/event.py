@@ -5,8 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from bedrock.collection import Collection
-from bedrock.document.layout import render_layout
-from bedrock.document.register import title
+from bedrock.document.layout import named, render_layout, title
 from bedrock.event import OWN, Event
 from bedrock.event.error_code import ErrorCode
 from bedrock.event.event_class import EventClass
@@ -94,11 +93,17 @@ def _users(spec: IsaSpec) -> dict[str, list[Event]]:
 
 
 def _error_code(render: Render, layout: ErrorCode, users: list[Event]) -> str:
-    return render.template("event_error_code.tex.j2", layout=layout, users=users, diagram=_layout(render, layout))
+    return render.template(
+        "event_error_code.tex.j2",
+        heading=title(layout.name),
+        layout=layout,
+        users=users,
+        diagram=_layout(render, layout),
+    )
 
 
 def _layout(render: Render, owner: FramePackedSlot | ErrorCode) -> str:
     """The diagram and field table of a slot or an error code, which always declares its layout."""
     if owner.layout is None:
         raise ValueError(f"{owner.path} has no layout")
-    return render_layout(render, title(owner.name), owner.layout, dict(owner.fields.labelled()))
+    return render_layout(render, named(owner, "Slot"), owner.layout, dict(owner.fields.labelled()))

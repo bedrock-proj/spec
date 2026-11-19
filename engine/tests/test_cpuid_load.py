@@ -25,6 +25,7 @@ def test_classes_and_leaves_follow_table_16_3(spec: Any) -> None:
         ("CACHE_TOPOLOGY", 1),
         ("PERFORMANCE_COUNTERS", 2),
         ("ADDRESS_WIDTHS", 3),
+        ("ACCESS_ATOMICITY", 4),
         ("TIMEBASE", 5),
         ("DEBUG_TRIGGERS", 6),
     ]

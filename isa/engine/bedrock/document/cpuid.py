@@ -16,7 +16,7 @@ from bedrock.cpuid.fixed_field import SELECTOR, FixedField
 from bedrock.cpuid.index import CpuidIndex
 from bedrock.cpuid.kind import CPUID_CLASSES, CPUID_INDICES
 from bedrock.cpuid.leaf import InformationLeaf
-from bedrock.document.layout import render_layout
+from bedrock.document.layout import Caption, render_layout
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape, label
 from bedrock.instruction import Instruction
@@ -50,7 +50,7 @@ class Leaf:
 
 def selector(render: Render, classes: Collection[Any, CpuidClass]) -> str:
     """The query selector format (manual Figure 16-1)."""
-    return fixed_layout(render, "Selector", SELECTOR)
+    return fixed_layout(render, Caption("Selector", "Selector", " "), SELECTOR)
 
 
 def directory(render: Render, classes: Collection[Any, CpuidClass]) -> str:
@@ -101,7 +101,7 @@ def _leaf(
             index_text(index.index),
             render_layout(
                 render,
-                f"{leaf.name} {index.name}",
+                Caption(f"{leaf.name} Leaf, {index.name} Index", index.name),
                 index.layout,
                 dict(index.fields.labelled()),
                 meanings={
@@ -118,7 +118,7 @@ def _leaf(
         leaf=leaf,
         description=description,
         prose=prose,
-        header=fixed_layout(render, f"{leaf.name} HEADER", leaf.header),
+        header=fixed_layout(render, Caption(f"{leaf.name} Leaf, HEADER Index", "HEADER"), leaf.header),
         indices=indices,
         index_prose={index.path: render.prose(index) for index in leaf.indices},
     )
@@ -187,7 +187,7 @@ def words(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def fixed_layout(render: Render, owner: str, fields: tuple[FixedField, ...]) -> str:
+def fixed_layout(render: Render, owner: Caption, fields: tuple[FixedField, ...]) -> str:
     """A 64-bit layout the engine defines: its diagram and field table, with no link targets."""
     letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     bits = ["_"] * RESULT_BITS

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from bedrock.collection import Collection
-from bedrock.document.layout import render_layout
+from bedrock.document.layout import named, render_layout, title
 from bedrock.format import Format
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape, label
@@ -78,7 +78,7 @@ def _group(render: Render, group: RegisterGroup, owner: str | None, owners: dict
             described.add(shared.path)
             formats.append(_format(render, shared))
     layouts = [
-        (member, render_layout(render, member.name, member.layout, dict(member.fields.labelled())))
+        (member, render_layout(render, named(member, "Register"), member.layout, dict(member.fields.labelled())))
         for member in members
         if member.format is None and member.layout is not None
     ]
@@ -104,7 +104,7 @@ def _group(render: Render, group: RegisterGroup, owner: str | None, owners: dict
 def _format(render: Render, shared: Format) -> str:
     layout = None
     if shared.layout is not None:
-        layout = render_layout(render, title(shared.name), shared.layout, dict(shared.fields.labelled()))
+        layout = render_layout(render, named(shared, "Value"), shared.layout, dict(shared.fields.labelled()))
     return render.template(
         "register_format.tex.j2", format=shared, title=title(shared.name), layout=layout, prose=render.prose(shared)
     )
@@ -161,8 +161,3 @@ def _reset_value(value: ResetValue) -> str:
     if value == "platform":
         return "platform value"
     return f"\\texttt{{{value:#x}}}" if value > 9 else f"\\texttt{{{value}}}"
-
-
-def title(name: str) -> str:
-    """A name in words as a heading or caption shows it (general-purpose registers: General-Purpose Registers)."""
-    return " ".join("-".join(part[:1].upper() + part[1:] for part in word.split("-")) for word in name.split(" "))

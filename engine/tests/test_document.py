@@ -29,13 +29,15 @@ def test_escape_and_label() -> None:
 def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
-    assert [files[0] for files in document.chapters[:10]] == [
+    assert [files[0] for files in document.chapters[:12]] == [
         "isa/chapters/terminology/chapter.tex",
         "isa/chapters/registers/chapter.tex",
         "isa/chapters/data_formats/chapter.tex",
         "isa/chapters/control_registers/chapter.tex",
         "isa/chapters/encoding/chapter.tex",
         "isa/chapters/effective_address/chapter.tex",
+        "isa/chapters/address_translation/chapter.tex",
+        "isa/chapters/memory_model/chapter.tex",
         "isa/chapters/flags/chapter.tex",
         "isa/chapters/events/chapter.tex",
         "isa/chapters/cpuid/chapter.tex",
@@ -47,7 +49,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
         "isa/extensions/vector/chapters/data_formats/chapter.tex",
         "isa/extensions/vectorfp/chapters/data_formats/chapter.tex",
     ]
-    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[9]
+    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[11]
     assert ["isa/extensions/fptransa/chapters/common_model/chapter.tex"] in document.chapters
     text = write(document, renderer(spec, root), tmp_path).read_text()
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
@@ -122,6 +124,23 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
         "bic",
         "flshdcache",
         "fcvts",
+        "invpage",
+        "invasid",
+        "invtlb",
+        "swpt",
+        "swpta",
+        "afence",
+        "rfence",
+        "wfence",
+        "wrbkdcache",
+        "invdcache",
+        "invicache",
+        "synccache",
+        "cmpxchg",
+        "cmpxchgp",
+        "fetchadd",
+        "jcc",
+        "xor",
     ]
     tree: Tree = make_tree(["add", *linked])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
@@ -348,6 +367,65 @@ def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
     takers = text[text.index("These instructions have a condition operand:") :][:3000]
     assert "{bedrock:isa/extensions/FP/instructions/FMOVcc}" in takers
     assert "{bedrock:isa/instructions/Jcc}" in takers and "{bedrock:isa/instructions/JMP}" not in takers
+
+
+def test_the_address_translation_chapter(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    # Manual 7.3-7.4: LA45 starts at L3 and sign-extends bit 44; LA56 starts at L4 and sign-extends bit 55.
+    la45_row = r"\texttt{LA45} & \BedrockLink{bedrock:isa/control_registers/PTCR/TT:LA45}{\texttt{010}} & L3"
+    assert la45_row + " & Bits 63..45 equal bit 44." in text
+    assert r"\BedrockFormatRow{LA45 linear address[63..0]}" in text and r"\BedrockFormatField{SIGN}{19}" in text
+    # Manual 7.2-7.3: bits 22..14 select one of 512 entries of a 4-KiB L1 object, and an L1 leaf is 16 KiB.
+    assert r"\texttt{L1} & 22..14 & 512 & 4 KiB & 13..0, 16 KiB\\" in text
+    # The LA45 walk has no L4 table object; the LA56 walk has one.
+    la45 = text[text.index("{LA45 Page Walk}") : text.index("{LA56 Page Walk}")]
+    assert "L4 table object" not in la45 and "16 KiB L3 table object" in la45
+    assert "16 KiB L4 table object" in text[text.index("{LA56 Page Walk}") :]
+    for path in (
+        "isa/PAGE_TABLE",
+        "isa/PAGE_TABLE#LA56",
+        "isa/PAGE_TABLE#L2",
+        "isa/PAGE_TABLE#LEAF",
+        "isa/PAGE_TABLE#TABLE.NEXT_TABLE",
+    ):
+        anchors = re.findall(rf"\\Bedrock(?:Anchor|FieldRow){{{re.escape(label(path))}}}", text)
+        assert len(anchors) == 1, path
+
+
+def test_the_memory_model_chapter(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    # Manual Table 10-2: SEQCST is code 4.
+    seqcst = label("isa/MEMORY_ORDER#SEQCST")
+    assert rf"\BedrockAnchor{{{seqcst}}}\texttt{{4}} & \texttt{{SEQCST}}" in text
+    # Every instruction with a memory-order operand is listed, including those the manual's list leaves out.
+    atomics = text[
+        text.index("are atomic read-modify-write operations:") : text.index("{Atomic Memory-Order Selectors}")
+    ]
+    assert "{\\texttt{CMPXCHGP}}" in atomics and "{\\texttt{FETCHMAXU}}" in atomics
+    assert "{\\texttt{ADD}}" not in atomics
+
+
+def test_a_caption_names_its_owner_by_the_kind_of_name(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    # An architectural name comes before its kind, and a value table puts the field after it with a dot.
+    assert "{PTCR Control Register Format}" in text and "{PTCR.TT Values}" in text
+    assert r"{ADDRESS\_WIDTHS Leaf, TRANSLATION\_FORMATS Index Format}" in text
+    # A declaration named in words is captioned by those words, and its value tables put the field after a space.
+    assert "{Leaf Descriptor Format}" in text and "{Leaf Descriptor AM Values}" in text
+    assert "{Bus Failure Error Code Format}" in text and "{LEAF Format}" not in text
+
+
+def test_a_reference_shows_an_owner_only_when_its_name_is_architectural(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    pe, pfn = label("isa/control_registers/PTCR#PE"), label("isa/PAGE_TABLE#LEAF.PFN")
+    assert rf"\BedrockLink{{{pe}}}{{\texttt{{PTCR.PE}}}}" in text
+    assert rf"\BedrockLink{{{pfn}}}{{\texttt{{PFN}}}}" in text
+    release = label("isa/MEMORY_ORDER#RELEASE")
+    assert rf"\BedrockLink{{{release}}}{{\texttt{{RELEASE}}}}" in text
 
 
 def test_the_events_chapter(spec: Any, tmp_path: Path) -> None:

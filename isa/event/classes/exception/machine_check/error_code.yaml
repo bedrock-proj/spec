@@ -1,4 +1,5 @@
-name: MACHINE_CHECK_ERROR_CODE
+identifier: MACHINE_CHECK_ERROR_CODE
+name: "machine-check error code"
 description: "Machine-check source, severity and continuation."
 prose: [semantics]
 value_tables: [source, severity]

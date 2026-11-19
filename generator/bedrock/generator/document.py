@@ -45,7 +45,8 @@ class Render:
 
     def reference(self, path: str, shown: str | None, where: str) -> str:
         """A link to the declaration at path, shown as its name (an identifier in typewriter, a name in words as it
-        is) or as shown. An element inside a declaration's file shows as <owner>.<element>.
+        is) or as shown. An element inside a declaration's file shows as <owner>.<element> when the owner's name is
+        architectural, and as <element> when the owner's name is in words.
         """
         found = self.lookup(path)
         if found is None or not isinstance(found[0], Entity):
@@ -54,8 +55,9 @@ class Render:
         if shown is None:
             if "#" in path:
                 inside = path.split("#", 1)[1]
-                owner = self.lookup(path.rsplit(".", 1)[0] if "." in inside else path.split("#")[0])
-                prefix = owner[0].name if owner is not None and isinstance(owner[0], Entity) else ""
+                found_owner = self.lookup(path.rsplit(".", 1)[0] if "." in inside else path.split("#")[0])
+                owner = found_owner[0] if found_owner is not None else None
+                prefix = owner.name if isinstance(owner, Entity) and owner.identifier is None else ""
                 shown = escape(f"{prefix}.{entity.name}" if prefix else entity.name)
             else:
                 shown = escape(entity.name)
