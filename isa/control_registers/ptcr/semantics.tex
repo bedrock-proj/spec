@@ -2,9 +2,8 @@ The reset value of PTCR is zero.
 
 When \BedrockRef{isa/control_registers/PTCR#PE} is zero, ordinary memory accesses do not use
 \BedrockRef{isa/control_registers/PTCR#TT} or \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE}. When
-\BedrockRef{isa/control_registers/PTCR#PE} is one, \BedrockRef{isa/control_registers/PTCR#TT} must select \BedrockRef[\texttt{LA45}]{isa/control_registers/PTCR/TT#LA45} or
-\BedrockRef[\texttt{LA56}]{isa/control_registers/PTCR/TT#LA56},
-and \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} must fit in
+\BedrockRef{isa/control_registers/PTCR#PE} is one, \BedrockRef{isa/control_registers/PTCR#TT} must select a format
+that \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} reports, and \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} must fit in
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} bits. A WRCR that breaks these
 requirements raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change PTCR.
 

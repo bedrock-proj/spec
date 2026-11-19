@@ -2,10 +2,12 @@ PTQUERY reads the raw descriptor that a linear address and a requested page-tabl
 cannot read the requested entry, it returns zero. \BedrockRef{isa/registers/STATE/FLAGS#Z} reports whether the descriptor is structurally valid under the
 layout that its T bit selects.
 
-When \BedrockRef{isa/control_registers/PTCR#TT}
-is \texttt{010} (\BedrockRef{isa/control_registers/PTCR/TT#LA45}), PTQUERY reports an L4 query as unsuccessful before it
-reads a PTE. When \BedrockRef{isa/control_registers/PTCR#TT} holds an unassigned encoding, no geometry is selected.
-PTQUERY then reports each query as unsuccessful before it reads a PTE.
+PTQUERY reports a query of a level above the level where the walk of the format that
+\BedrockRef{isa/control_registers/PTCR#TT} selects starts as unsuccessful before it reads a PTE. For example, with
+\BedrockRef{isa/control_registers/PTCR/TT#LA45}, an L4 query is unsuccessful. When
+\BedrockRef{isa/control_registers/PTCR#TT} holds a format that
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} does not report, no geometry is
+selected. PTQUERY then reports each query as unsuccessful before it reads a PTE.
 
 PTQUERY executes in this order:
 \begin{enumerate}

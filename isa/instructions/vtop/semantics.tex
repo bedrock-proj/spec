@@ -5,8 +5,8 @@ current translation to a physical byte address. It does not access the translate
 \BedrockRef[LEAF.D]{isa/PAGE_TABLE#LEAF.D}.
 
 VTOP checks that the source address is canonical before the page-table walk. The walk starts at the root in
-\BedrockRef{isa/control_registers/PTCR}. It follows the \BedrockRef{isa/PAGE_TABLE#LA45} or
-\BedrockRef{isa/PAGE_TABLE#LA56} hierarchy that \BedrockRef{isa/control_registers/PTCR#TT} selects, and it uses the
+\BedrockRef{isa/control_registers/PTCR}. It follows the hierarchy of the paging format that
+\BedrockRef{isa/control_registers/PTCR#TT} selects, and it uses the
 virtual page number.
 
 Each entry on which the walk continues must be a valid table pointer. The walk intersects

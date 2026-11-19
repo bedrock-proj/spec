@@ -1,6 +1,7 @@
 name: PARAMETERS
 index: 1
 description: "Physical-address width."
+prose: [semantics]
 layout: "__________________________________________________________PPPPPP"
 fields:
   P: {name: PABITS, kind: number, description: 'Physical-address width in bits, from 32 through 56. A physical address is representable only when it is less than $2^{\mathrm{PABITS}}$.'}

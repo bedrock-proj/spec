@@ -1,0 +1,8 @@
+name: TRANSLATION_FORMATS
+index: 2
+description: "Page-table formats that PTCR.TT can select."
+prose: [semantics]
+layout: "____________________________________________________________CB__"
+fields:
+  B: {name: LA45, kind: predicate, description: "PTCR.TT accepts LA45."}
+  C: {name: LA56, kind: predicate, description: "PTCR.TT accepts LA56."}
