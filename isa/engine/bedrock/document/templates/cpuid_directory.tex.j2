@@ -1,5 +1,5 @@
 \begin{BedrockLeafTable}{CPUID Class and Leaf Directory}
 <% for item, leaf, span in rows %>
-  \BedrockLeafRow{<< "0x%08X"|format(item.value) >>}{<< "0x%04X"|format(leaf.leaf) >>}{\BedrockLink{<< leaf.path|label >>}{\texttt{<< leaf.name|tex >>}}}{<< span >>}{<< leaf.description|tex >>}
+  \BedrockLeafRow{<< "0x%08X"|format(item.value) >>}{<< "0x%04X"|format(leaf.leaf) >>}{\BedrockLink{<< leaf.path|label >>}{\texttt{<< leaf.name|tex >><< leaf|tbd >>}}}{<< span >>}{<< leaf.description|tex >>}
 <% endfor %>
 \end{BedrockLeafTable}

@@ -5,7 +5,7 @@
 <% if instruction is none %>
   \texttt{<< bits >>} & & unassigned & \\
 <% else %>
-  \texttt{<< bits >>} & <% for letter, values in limits %>\texttt{<< letter >>}: << values >><% if not loop.last %>; <% endif %><% endfor %> & \BedrockLink{<< instruction.path|label >>}{\texttt{<< instruction.name|tex >>}} & <% if unit is sameas base %>--<% else %>\BedrockLink{<< unit.path|label >>}{\texttt{<< unit.name|tex >>}}<% endif %>\\
+  \texttt{<< bits >>} & <% for letter, values in limits %>\texttt{<< letter >>}: << values >><% if not loop.last %>; <% endif %><% endfor %> & \BedrockLink{<< instruction.path|label >>}{\texttt{<< instruction.name|tex >><< instruction|tbd >>}} & <% if unit is sameas base %>--<% else %>\BedrockLink{<< unit.path|label >>}{\texttt{<< unit.name|tex >>}}<% endif %>\\
 <% endif %>
 <% endfor %>
 \end{BedrockReferenceTable}

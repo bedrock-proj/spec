@@ -38,6 +38,11 @@ def label(path: str) -> str:
     return "bedrock:" + _LABEL.sub("-", path.replace("#", ":"))
 
 
+def tbd(entity: object) -> str:
+    """The TBD mark after the name of something the specification keeps but has not adopted yet."""
+    return r"\BedrockTBD{}" if getattr(entity, "tbd", False) else ""
+
+
 def environment(directories: Iterable[Path]) -> Environment:
     """Templates use <% %>, << >> and <# #>, so LaTeX braces need no escaping."""
     env = Environment(
@@ -56,4 +61,5 @@ def environment(directories: Iterable[Path]) -> Environment:
     )
     env.filters["tex"] = escape
     env.filters["label"] = label
+    env.filters["tbd"] = tbd
     return env

@@ -1,0 +1,9 @@
+The name is a UTF-8 string of at most 64 bytes in indices 3 through 10. Index 3 holds bytes 0 through 7 of the name,
+index 4 holds bytes 8 through 15, and so on. In each result, the first of its bytes is in bits 7..0, and the next bytes
+fill successively higher bits. A name shorter than 64 bytes ends with a zero byte, and all bytes after it are zero. A
+64-byte name has no terminator. A producer does not split a multi-byte UTF-8 code point at the end of the 64 bytes. A
+consumer stops at the end of the 64 bytes and replaces any invalid sequence.
+
+For example, the name \texttt{Bedrock} is the bytes \texttt{0x42}, \texttt{0x65}, \texttt{0x64}, \texttt{0x72},
+\texttt{0x6F}, \texttt{0x63}, \texttt{0x6B} and a zero terminator. Index 3 returns \texttt{0x006B636F72646542}, and
+indices 4 through 10 return 0.

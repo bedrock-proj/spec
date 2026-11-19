@@ -8,7 +8,7 @@
 <% set table = ("BedrockEncodedRegisterTable" if group.encoded else "BedrockRegisterTable") ~ ("WithExtension" if mixed else "") %>
 \begin{<< table >>}{<< title|tex >>}
 <% for row, reset, extension in rows %>
-  \<< "BedrockEncodedRegisterRow" if group.encoded else "BedrockRegisterRow" >><% if mixed %>WithExtension<% endif %>{<% for register in row.registers %>\BedrockAnchor{<< register.path|label >>}<% endfor %>}{<< row.name|tex >>}<% if group.encoded %>{<< row.encoding >>}<% endif %>{<< reset >>}<% if mixed %>{<< extension|tex >>}<% endif %>{<< row.description|tex >>}
+  \<< "BedrockEncodedRegisterRow" if group.encoded else "BedrockRegisterRow" >><% if mixed %>WithExtension<% endif %>{<% for register in row.registers %>\BedrockAnchor{<< register.path|label >>}<% endfor %>}{<< row.name|tex >><< row|tbd >>}<% if group.encoded %>{<< row.encoding >>}<% endif %>{<< reset >>}<% if mixed %>{<< extension|tex >>}<% endif %>{<< row.description|tex >>}
 <% endfor %>
 \end{<< table >>}
 <% for text in formats %>
@@ -17,12 +17,12 @@
 <% endfor %>
 <% for register, layout in layouts %>
 
-\subsubsection*{<< register.name|tex >>}
+\subsubsection*{<< register.name|tex >><< register|tbd >>}
 << layout >>
 <% endfor %>
 <% for register, texts in prose %>
 <% for text in texts %>
 
-\paragraph{<< register.name|tex >>} << text >>
+\paragraph{<< register.name|tex >><< register|tbd >>} << text >>
 <% endfor %>
 <% endfor %>

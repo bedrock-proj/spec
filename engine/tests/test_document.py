@@ -108,7 +108,20 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
     linked = ["eret", "reset", "rdseg", "push", "rdflags", "wrflags", "rdstatus", "wrstatus", "fcall", "clrlink"]
     linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake", "illegal"]
     linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter", "fneg", "fmadd", "vextzq"]
-    linked += ["cmp", "test", "setcc", "cmpjcc", "testjcc", "fcmp", "ftest"]
+    linked += [
+        "cmp",
+        "test",
+        "setcc",
+        "cmpjcc",
+        "testjcc",
+        "fcmp",
+        "ftest",
+        "movuc",
+        "crc32",
+        "bic",
+        "flshdcache",
+        "fcvts",
+    ]
     tree: Tree = make_tree(["add", *linked])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
     spec = tree.load()
@@ -201,6 +214,8 @@ def test_the_cpuid_chapters(spec: Any, tmp_path: Path) -> None:
         r"\BedrockLink{bedrock:isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS}{\texttt{PERFORMANCE\_COUNTERS}}"
     )
     assert r"\BedrockLeafRow{0x00000002}{0x0002}{" + leaf + "}{0x0000--0x0003}" in text
+    # A TBD field keeps its row and shows the mark after its name; the fields beside it do not.
+    assert r"{SHARING\_ID\BedrockTBD{}}{63..32}" in text and r"{LINE\_LOG2}{11..6}" in text
     assert r"\texttt{0x0000000200020000~\textbar{}~index}" in text
     descriptors = "bedrock:isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS"
     assert r"\BedrockIndexRow{" + descriptors + r"}{0x0002--0xFFFF}" in text

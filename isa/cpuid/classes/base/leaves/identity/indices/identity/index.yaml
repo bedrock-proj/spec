@@ -1,8 +1,9 @@
 name: IDENTITY
 index: 1
 description: "Vendor, architecture and implementation identifiers."
+prose: [semantics]
 layout: "VVVVVVVVVVVVVVVVAAAAAAAAAAAAAAAAIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII"
 fields:
-  I: {name: IMPLEMENTATION_ID, kind: number, description: "Implementation identifier assigned within the VENDOR_ID namespace."}
-  A: {name: ARCHITECTURE_ID, kind: number, description: "Identifier of the base ISA definition implemented by the processor."}
-  V: {name: VENDOR_ID, kind: number, description: "Vendor namespace in which IMPLEMENTATION_ID is interpreted."}
+  I: {name: IMPLEMENTATION_ID, kind: number, description: "Microarchitecture number that the vendor of VENDOR_ID assigns."}
+  A: {name: ARCHITECTURE_ID, kind: number, description: "Base ISA definition that the processor implements; 0 for a definition before its release."}
+  V: {name: VENDOR_ID, kind: number, description: "JEDEC JEP106 manufacturer code of the vendor; 0 when the implementation does not report one."}

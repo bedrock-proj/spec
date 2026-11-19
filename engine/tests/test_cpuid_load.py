@@ -80,3 +80,12 @@ def test_index_ranges_do_not_overlap(tree: Tree) -> None:
     tree.write(path, PRESENT.format(name="MAINTENANCE", index=2, layout="_" * 63 + "P"))
     with pytest.raises(LoadError, match="key 0x2..0xffff .* conflicts with 0x2 at .*/MAINTENANCE"):
         tree.load()
+
+
+def test_what_a_tbd_declaration_holds_is_tbd(tree: Tree) -> None:
+    descriptors = "isa/cpuid/classes/implementation/leaves/cache_topology/indices/descriptors/index.yaml"
+    tree.replace(descriptors, "prose: [semantics]\n", "prose: [semantics]\ntbd: true\n")
+    spec = tree.load()
+    leaf = "isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY"
+    assert spec.registry.get(f"{leaf}/DESCRIPTORS#LEVEL").tbd
+    assert not spec.registry.get(f"{leaf}/MAINTENANCE#MAINTENANCE_GRANULE_BYTES").tbd

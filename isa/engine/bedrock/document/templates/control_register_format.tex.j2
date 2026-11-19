@@ -1,5 +1,5 @@
 \subsection*{<< title|tex >> Control Registers}
-<% for member in members %>\BedrockAnchor{<< member.path|label >>}\texttt{<< member.name|tex >>}<% if loop.revindex == 2 %>, and <% elif not loop.last %>, <% endif %><% endfor %> each hold a \BedrockLink{<< format.path|label >>}{<< format.name|tex >>}. << format.description|tex >>
+<% for member in members %>\BedrockAnchor{<< member.path|label >>}\texttt{<< member.name|tex >><< member|tbd >>}<% if loop.revindex == 2 %>, and <% elif not loop.last %>, <% endif %><% endfor %> each hold a \BedrockLink{<< format.path|label >>}{<< format.name|tex >>}. << format.description|tex >>
 <% if layout %>
 
 << layout >>
@@ -7,6 +7,6 @@
 <% for member, texts in prose %>
 <% for text in texts %>
 
-\paragraph{<< member.name|tex >>} << text >>
+\paragraph{<< member.name|tex >><< member|tbd >>} << text >>
 <% endfor %>
 <% endfor %>

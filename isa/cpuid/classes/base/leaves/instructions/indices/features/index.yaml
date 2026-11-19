@@ -1,6 +1,7 @@
 name: FEATURES
 index: 1
 description: "Optional base-instruction groups."
+prose: [semantics]
 layout: "______________________________________________________JIHGFEDCBA"
 fields:
   A: {name: BF, kind: predicate, description: "Bit-field extract and insert instructions."}

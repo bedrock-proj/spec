@@ -1,12 +1,2 @@
-\BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#VENDOR_ID} and \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#IMPLEMENTATION_ID} together identify the
-implementation. \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/REVISIONS#ARCHITECTURE_REVISION} does not imply the behavior of any other revision. Other
-leaves and feature bits report optional instruction groups, processor state and feature-specific parameters.
-
 An implementation that recognizes only the classes of this specification reports MAX\_CLASS as 2. An implementation
 that recognizes a higher implementation-defined class reports the highest class it recognizes.
-
-\BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/VENDOR_NAME} and \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/PROCESSOR_NAME} each hold a UTF-8 string of at most 64 bytes.
-The first byte of each result is in bits 7 through 0, and the next bytes fill successively higher bits. A shorter name
-ends with a zero byte, and all bytes after it are zero. A 64-byte name has no terminator. A producer must not split a
-multi-byte UTF-8 code point at the end of the field. A consumer stops at the end of the field and replaces any invalid
-sequence.

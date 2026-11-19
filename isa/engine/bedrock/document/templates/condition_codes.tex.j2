@@ -1,5 +1,5 @@
 \begin{BedrockReferenceTable}{Condition Codes}{L{0.70in}L{0.60in}L{0.70in}L{3.40in}}{\textbf{Value} & \textbf{Name} & \textbf{Aliases} & \textbf{Meaning}}
 <% for row in table.rows %>
-  \BedrockAnchor{<< row.path|label >>}\texttt{<< "{:0{}b}".format(row.value, width) >>} & \texttt{<< row.name|tex >>} & \texttt{<< row.aliases|join(", ")|tex >>} & << row.description|tex >>\\
+  \BedrockAnchor{<< row.path|label >>}\texttt{<< "{:0{}b}".format(row.value, width) >>} & \texttt{<< row.name|tex >><< row|tbd >>} & \texttt{<< row.aliases|join(", ")|tex >>} & << row.description|tex >>\\
 <% endfor %>
 \end{BedrockReferenceTable}

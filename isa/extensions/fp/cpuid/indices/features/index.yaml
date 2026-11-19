@@ -1,6 +1,7 @@
 name: FEATURES
 index: 1
 description: "Floating-point feature bits."
+prose: [semantics]
 layout: "_______________________________________________________________F"
 fields:
   F: {name: FP16_CONVERT, kind: predicate, description: "Binary16 conversion. It does not advertise binary16 arithmetic."}

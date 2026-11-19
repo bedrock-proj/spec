@@ -13,7 +13,7 @@
 <% if span.field is none %>
   \BedrockReservedRow{<< span.bits >>}
 <% else %>
-  \BedrockFieldRow{<% if anchored %><< span.field.path|label >><% endif %>}{<< span.field.name|tex >>}{<< span.bits >>}{<% if span.letter in meanings %><< meanings[span.letter] >><% else %><< span.field.description|tex >><% endif %>}
+  \BedrockFieldRow{<% if anchored %><< span.field.path|label >><% endif %>}{<< span.field.name|tex >><< span.field|tbd >>}{<< span.bits >>}{<% if span.letter in meanings %><< meanings[span.letter] >><% else %><< span.field.description|tex >><% endif %>}
 <% endif %>
 <% endfor %>
 \end{BedrockFieldTable}
@@ -21,7 +21,7 @@
 
 \begin{BedrockValueTable}{<< owner|tex >>.<< table.name|tex >> Values}
 <% for row in table.rows %>
-  \BedrockValueRow{<% if anchored %><< row.path|label >><% endif %>}{<< row.value >>}{<< row.name|tex >>}{<< row.description|tex >>}
+  \BedrockValueRow{<% if anchored %><< row.path|label >><% endif %>}{<< row.value >>}{<< row.name|tex >><< row|tbd >>}{<< row.description|tex >>}
 <% endfor %>
 \end{BedrockValueTable}
 <% endfor %>

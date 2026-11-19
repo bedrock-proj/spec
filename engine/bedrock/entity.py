@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from typing import Any, ClassVar, Self
 
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
@@ -17,7 +18,7 @@ class Entity(BaseModel):
     serves as both, so identifier is written only when the name is not one (a term, a format a document names in
     words). Its path is the path of the collection it is in, then /identity (or #identity inside a file). A
     declaration with a file of its own names its long prose in prose: each <name>.tex beside that file, in order
-    (U-020).
+    (U-020). tbd marks something kept in the declarations but not yet part of the specification.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -25,6 +26,7 @@ class Entity(BaseModel):
     name: str = Field(min_length=1)
     identifier: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]+$")
     prose: list[AttachedFile] = []
+    tbd: bool = False
 
     # In a collection written as a map, the map key is the name (sizes, size sets, opcode spaces).
     named_by_key: ClassVar[bool] = False
@@ -60,3 +62,12 @@ class Entity(BaseModel):
         if not self._path:
             raise RuntimeError(f"{type(self).__name__} has no path yet")
         return self._path
+
+
+def spread_tbd(entities: Iterable[Entity]) -> None:
+    """Marks every entity inside a tbd entity tbd as well: each one whose path continues the tbd path."""
+    found = list(entities)
+    marked = [entity.path for entity in found if entity.tbd]
+    for entity in found:
+        if not entity.tbd and any(entity.path.startswith((path + "/", path + "#", path + ".")) for path in marked):
+            entity.tbd = True

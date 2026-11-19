@@ -1,6 +1,7 @@
 name: FEATURES
 index: 1
 description: "Optional-extension availability bits."
+prose: [semantics]
 layout: "__________________________________________________________CWEVPF"
 fields:
   F: {name: FP, kind: predicate, description: "Floating-point extension."}

@@ -1,5 +1,5 @@
 \begin{BedrockTermList}
 <% for term in terms %>
-  \BedrockTerm{<< term.path|label >>}{<< term.name|tex >>}{<< term.definition|tex >><% for text in prose[term.path] %> << text >><% endfor %>}
+  \BedrockTerm{<< term.path|label >>}{<< term.name|tex >><< term|tbd >>}{<< term.definition|tex >><% for text in prose[term.path] %> << text >><% endfor %>}
 <% endfor %>
 \end{BedrockTermList}

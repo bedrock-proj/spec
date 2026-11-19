@@ -14,6 +14,7 @@ from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.cpuid.field import CpuidField
 from bedrock.ea.form import EaForm
 from bedrock.ea.update import UpdateAmount
+from bedrock.entity import spread_tbd
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
@@ -151,6 +152,7 @@ def load_isa(spec_root: Path) -> IsaSpec:
         apply_additions(context)
 
     resolve_all(context)
+    spread_tbd(context.registry)
     check_value_tables(context)
     check_prose(context)
     check_collection(context, extensions, ExtensionCollection, None, extensions.path)

@@ -1,5 +1,5 @@
 \begin{BedrockReferenceTable}{Opcode Spaces}{L{0.95in}L{0.85in}L{1.55in}L{0.95in}L{1.10in}}{\textbf{Opcode space} & \textbf{Byte 0 from bit 7} & \textbf{Class value (<< where >>)} & \textbf{Opcode-space bytes} & \textbf{Encoded length (bytes)}}
 <% for space, framing, classes, length in rows %>
-  \BedrockAnchor{<< space.path|label >>}\texttt{<< space.name|tex >>} & \texttt{<< framing >>} & << classes >><% if space.custom %> (custom extensions)<% endif %> & << space.bytes >> & << length >>\\
+  \BedrockAnchor{<< space.path|label >>}\texttt{<< space.name|tex >><< space|tbd >>} & \texttt{<< framing >>} & << classes >><% if space.custom %> (custom extensions)<% endif %> & << space.bytes >> & << length >>\\
 <% endfor %>
 \end{BedrockReferenceTable}
