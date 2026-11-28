@@ -1,5 +1,3 @@
 ISS and ISP have a reset value of zero. WRCR to \BedrockRef{isa/control_registers/ISS} accepts a complete valid segment
 value. WRCR to ISP accepts a complete 64-bit stack top that is aligned to 64 bytes. A successful write replaces the
 selected register in one step.
-
-The first user-origin \BedrockRef[maskable interrupt]{isa/event/classes/INTERRUPT} selects ISS and ISP. Event entry and return do not modify ISS or ISP.

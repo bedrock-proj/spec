@@ -62,14 +62,15 @@ def test_only_the_owner_selects_its_table(make_tree: Any) -> None:
         f"""\
         description: test
         privilege: unprivileged
-        flags: {{Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+        flags: {{write: {{Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}}}
+        fflags: {{write: {{NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}}}
         forms:
           - opcode_space: isa/OPCODE_SPACE#MEDIUM
             variants:
               - {{encoding: "11101100100z01dddd", bits: {{id: 8}}}}
             fields:
               z: {{name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}}
-              d: {{name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}}
+              d: {{name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}}
             payload:
               id: {{kind: table, table: {TABLE}}}
             syntax_order: [id, dst]

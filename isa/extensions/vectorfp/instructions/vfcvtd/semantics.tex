@@ -1,7 +1,2 @@
 Each element uses a 64-bit container. VFCVTD reads the source from the low source-width field of the container and writes
 the D result to the whole container. Every inactive container keeps its previous value.
-
-A completed conversion accrues any generated NV, OF, UF and NX causes in \BedrockRef{isa/registers/STATE/FFLAGS} and
-leaves \BedrockRef{isa/registers/STATE/FFLAGS#DZ} unchanged. If a generated cause is enabled, VFCVTD raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}. The faulting conversion commits no destination change
-and no newly accrued \BedrockRef{isa/registers/STATE/FFLAGS} causes.

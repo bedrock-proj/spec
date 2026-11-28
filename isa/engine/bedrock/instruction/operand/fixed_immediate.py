@@ -9,7 +9,7 @@ from bedrock.instruction.operand.place import Place
 class FixedImmediateOperand(Operand):
     """A value the form fixes (the 8 of ADD.Q 8, SP)."""
 
-    places: ClassVar = frozenset({Place.IMPLICIT})
+    places: ClassVar = frozenset({Place.FIXED})
 
     kind: Literal["value"]
     value: int

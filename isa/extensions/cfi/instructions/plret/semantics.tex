@@ -1,4 +1,6 @@
-PLRET requires a configured CFI key and no active resident \BedrockRef{isa/terms/continuation}. PLRET loads the 24-byte record that
-\BedrockRef{isa/extensions/CFI/instructions/PLCALL} writes. It authenticates the \BedrockRef{isa/terms/continuation} PC and CS in the long-return
-domain and validates the target. Then it advances SP by 24 bytes and commits CS:PC. A failure leaves the state from
-before the instruction unchanged.
+PLRET requires a configured CFI key and no active resident \BedrockRef{isa/terms/continuation}. PLRET reads the
+protected long return record that \BedrockRef{isa/extensions/CFI/instructions/PLCALL} writes. It authenticates the
+continuation PC and CS of the record in the long-return domain. Then it writes the CS value to CS and the continuation
+PC to PC.
+
+The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PLRET.

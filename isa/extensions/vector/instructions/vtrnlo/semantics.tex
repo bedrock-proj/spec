@@ -1,3 +1,6 @@
 For each adjacent pair of result elements, VTRNLO selects the even element of the corresponding pair in both inputs. The even
 result element receives the value from the old destination. The odd result element receives the value from Vn. In each
 inactive result element, the destination keeps its old value.
+
+If the element count of the size is less than 2, VTRNLO raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.

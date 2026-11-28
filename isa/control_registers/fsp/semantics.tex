@@ -1,5 +1,3 @@
 FSS and FSP have a reset value of zero. WRCR to \BedrockRef{isa/control_registers/FSS} accepts a complete valid segment
 value. WRCR to FSP accepts a complete 64-bit stack top that is aligned to 64 bytes. A successful write replaces the
 selected register in one step.
-
-The first user-origin \BedrockRef[exception]{isa/event/classes/EXCEPTION} or \BedrockRef{isa/event/classes/NMI} selects FSS and FSP. Event entry and return do not modify FSS or FSP.

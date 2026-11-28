@@ -9,8 +9,8 @@ FREM takes $q$ as $x/y$ rounded to the nearest integer with ties to even and com
 with exact intermediate arithmetic. A zero result has the sign of $x$.
 
 \begin{itemize}
-\item A signaling NaN generates NV. A NaN input produces the selected quiet NaN.
-\item An infinite $x$ or a zero $y$ generates NV and produces the architectural default quiet NaN.
+\item A NaN input produces the NaN that the rules of \nameref{bedrock-section:data_formats:nan-results} select.
+\item An infinite $x$ or a zero $y$ produces the default NaN.
 \item An infinite $y$ with a finite $x$ returns $x$.
 \end{itemize}
 An enabled \BedrockRef{isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION} raises

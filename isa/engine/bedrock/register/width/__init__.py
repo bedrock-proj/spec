@@ -12,3 +12,17 @@ class WidthRule(ABC):
     @abstractmethod
     def bits(self, value: int) -> int:
         """The width for the implementation value the rule reads."""
+
+    @property
+    @abstractmethod
+    def values(self) -> tuple[int, ...]:
+        """Every implementation value the rule reads."""
+
+    @property
+    @abstractmethod
+    def symbol(self) -> tuple[str, str]:
+        """The symbol a document writes sizes in, and what it stands for (B, MAX_VLEN in bytes)."""
+
+    @abstractmethod
+    def symbol_value(self, value: int) -> int:
+        """The value of the symbol for an implementation value."""

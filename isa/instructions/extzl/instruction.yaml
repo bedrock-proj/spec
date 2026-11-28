@@ -4,16 +4,16 @@ description: Zero-extends the selected source width to a longword EA destination
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # EXTZL.B Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100110100110sssseeeeeee"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#L, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#L, exclude: [isa/EA/IMM]}
+    fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # EXTZL.W Rn(s), <ea>(e)
@@ -21,9 +21,9 @@ forms:
     variants:
       - {encoding: "111100110101110sssseeeeeee"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#L, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#L, exclude: [isa/EA/IMM]}
+    fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
   # EXTZL.{B|W}(z) <ea>(s), <ea>(d)
@@ -32,6 +32,6 @@ forms:
       - {encoding: "11110000101zsssssssddddddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BW}
-      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#L, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#L, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]

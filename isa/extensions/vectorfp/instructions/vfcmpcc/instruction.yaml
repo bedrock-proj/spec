@@ -3,7 +3,11 @@ title: "Vector Floating-Point Conditional Compare"
 description: Compares active floating-point elements and writes a complete predicate value.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}
+  causes:
+    NV: 'An operand of an active element is a signaling NaN, or an operand is a quiet NaN and the condition is true for exactly one of less and greater.'
 forms:
   # VFCMPcc.{H|S|D}(x) Pn(p), Vn(v), Vn(w), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -12,10 +16,10 @@ forms:
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
       c: {name: cc, kind: table, table: isa/extensions/FP/FLOAT_CONDITION}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
-      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [govern, lhs, rhs, dst]
   # VFCMPcc.{H|S|D}(x) Pn(p), Vn(v), <ea>(e), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -24,8 +28,8 @@ forms:
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
       c: {name: cc, kind: table, table: isa/extensions/FP/FLOAT_CONDITION}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
-      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, lhs, rhs, dst]

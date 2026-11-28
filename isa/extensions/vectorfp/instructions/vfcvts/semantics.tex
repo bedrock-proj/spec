@@ -1,8 +1,3 @@
 The container of each element is the larger of the source width and the 32-bit destination width. The S result replaces the
 low 32-bit field of the container. The other bits of an active container and every inactive container keep their
 previous values.
-
-A completed conversion accrues any generated NV, OF, UF and NX causes in \BedrockRef{isa/registers/STATE/FFLAGS} and
-leaves \BedrockRef{isa/registers/STATE/FFLAGS#DZ} unchanged. If a generated cause is enabled, VFCVTS raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}. The faulting conversion commits no destination change
-and no newly accrued \BedrockRef{isa/registers/STATE/FFLAGS} causes.

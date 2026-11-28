@@ -1,0 +1,852 @@
+"""The Sail model and what the document shows of it: Operation bodies and the Sail Helpers areas (U-221, U-222)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from bedrock.document.sail import sail_reference
+from bedrock.errors import LoadError
+
+
+def _reference(tree: Any, tmp_path: Path) -> Any:
+    return sail_reference(tree.load(), tree.root, tmp_path / "sail")
+
+
+def _areas(reference: Any) -> Any:
+    return {area.title: area for area in reference.areas(reference.operations.values())}
+
+
+def test_an_operation_is_the_function_body_and_its_helper_calls(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["add"])
+    operation = _reference(tree, tmp_path).operations["isa/instructions/ADD"]
+    assert operation.body == "write(dst, read(dst) + read(src))"
+    assert [(use.name, use.start, use.end) for use in operation.uses] == [
+        ("write", 0, 5),
+        ("read", 11, 15),
+        ("read", 23, 27),
+    ]
+
+
+def test_an_indented_body_keeps_its_relative_indentation(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["vziplo"])
+    operation = _reference(tree, tmp_path).operations["isa/extensions/VECTOR/instructions/VZIPLO"]
+    lines = operation.body.split("\n")
+    assert lines[0] == "let count = element_count(size);"
+    assert lines[7] == "  if active[2 * i] then result[2 * i] = first[i];"
+    for use in operation.uses:
+        assert operation.body[use.start : use.end] == use.name
+
+
+def test_a_parameter_is_an_operand_of_the_instruction(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["add"])
+    tree.replace("isa/instructions/add/instruction.sail", "src", "source")
+    with pytest.raises(LoadError, match="names source, which is not an operand of the instruction"):
+        _reference(tree, tmp_path)
+
+
+def test_a_called_helper_has_an_entry(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["jcc"])
+    tree.replace("isa/condition_code.sail", '$[sail_helper "Conditions"]\n', "")
+    with pytest.raises(LoadError, match="call condition_holds, which have no"):
+        _reference(tree, tmp_path)
+
+
+def test_a_called_library_function_has_an_entry(make_tree: Any, tmp_path: Path) -> None:
+    # U-222: a function of the Sail library has no val in the model, so a body that calls it calls a function without
+    # a Sail Helpers entry.
+    tree = make_tree(["add"])
+    tree.replace("isa/instructions/add/instruction.sail", "  write(", "  let _ = ediv_int(size, 2);\n  write(")
+    with pytest.raises(LoadError, match="call ediv_int, which have no"):
+        _reference(tree, tmp_path)
+
+
+def test_a_marked_function_that_no_body_calls_is_not_shown(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["add"])
+    reference = _reference(tree, tmp_path)
+    shown = {entry.name for area in reference.areas(reference.operations.values()) for entry in area.entries}
+    assert "condition_holds" not in shown and "read" in shown
+
+
+def test_a_helper_type_precedes_the_helpers_of_its_area(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["jcc"])
+    entries = _areas(_reference(tree, tmp_path))["Conditions"].entries
+    assert [(entry.name, entry.is_type) for entry in entries] == [("CONDITION_CODE", True), ("condition_holds", False)]
+    assert entries[1].declaration == "val condition_holds : CONDITION_CODE -> bool"
+
+
+def test_a_helper_has_prose_when_its_file_exists(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["jcc"])
+    prose = "isa/chapters/instruction_reference/sail_helpers/zero_extend.tex"
+    tree.write(prose, "The high bits are zero.\n")
+    (tree.root / "isa/chapters/instruction_reference/sail_helpers/read.tex").unlink()
+    entries = [entry for area in _areas(_reference(tree, tmp_path)).values() for entry in area.entries]
+    found = {entry.name: entry.prose for entry in entries}
+    assert (found["zero_extend"], found["read"]) == (prose, None)
+
+
+def test_the_areas_of_some_operations_hold_only_the_helpers_they_call(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["jcc", "call"])
+    reference = _reference(tree, tmp_path)
+    areas = reference.areas([reference.operations["isa/instructions/Jcc"]])
+    assert [(area.title, [entry.name for entry in area.entries]) for area in areas] == [
+        ("Values", ["zero_extend"]),
+        ("Operands", ["operand_width", "operand", "read"]),
+        ("Instructions", ["indirect_transfer", "set_next_pc"]),
+        ("Conditions", ["CONDITION_CODE", "condition_holds"]),
+    ]
+
+
+def test_two_enumerations_do_not_share_a_constructor(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["add"])
+    # A row's constructor is qualified by its table, an event's is its name; the two can still meet.
+    tree.replace(
+        "isa/event/classes/exception/single_step/event.yaml", "name: SINGLE_STEP", "name: MEMORY_ORDER_RELAXED"
+    )
+    with pytest.raises(LoadError, match="Sail constructor MEMORY_ORDER_RELAXED is also in"):
+        _reference(tree, tmp_path)
+
+
+def test_a_write_to_a_read_only_control_register_names_no_control_register(make_tree: Any) -> None:
+    # U-193: WRCR has no control register at the selector of ICAP, and the register keeps its value.
+    tree = make_tree(["wrcr"])
+    scenario = """
+        val scenario : unit -> bool
+        function scenario() = {
+          ICAP = Mk_ICAP_value(0x0000000000000010);
+          try {
+            write_control_register(0x0300, 0x0000000000000020);
+            false
+          } catch {
+            Event(INVALID_CONTROL_SELECTOR) => ICAP.bits == 0x0000000000000010,
+            _ => false
+          }
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_write_to_idata_through_bank_zero_names_no_control_register(make_tree: Any) -> None:
+    # U-193: IDATA is read-only while ISEL.BANK is zero.
+    tree = make_tree(["wrcr"])
+    scenario = """
+        val scenario : unit -> event
+        function scenario() = {
+          ISEL = Mk_ISEL_value(0x0000000000000000);
+          try { write_control_register(0x0304, 0x0000000000000002); SINGLE_STEP } catch { Event(raised) => raised }
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "INVALID_CONTROL_SELECTOR"
+
+
+def test_a_write_to_idata_with_the_bit_of_identity_zero_raises_reserved_control_bits(make_tree: Any) -> None:
+    # U-215: the bit of identity zero is a reserved bit that the description of IDATA names.
+    tree = make_tree(["wrcr"])
+    scenario = """
+        val scenario : unit -> event
+        function scenario() = {
+          ICAP = Mk_ICAP_value(0x00000000000000FF);
+          ISEL = Mk_ISEL_value(0x0000000000040000);
+          try { write_control_register(0x0304, 0x0000000000000001); SINGLE_STEP } catch { Event(raised) => raised }
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "RESERVED_CONTROL_BITS"
+
+
+def test_the_flags_write_of_an_instruction_follows_its_flags_effects(make_tree: Any) -> None:
+    # U-119: CMPXCHG declares Z computed and N, C and V zero; the body gives only the value of Z.
+    tree = make_tree(["cmpxchg"])
+    scenario = """
+        val scenario : unit -> bits(16)
+        function scenario() = {
+          FLAGS = Mk_FLAGS_value(0x0007);
+          write_flags_CMPXCHG(0b1);
+          FLAGS.bits
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x0008"
+
+
+def test_a_relative_jcc_moves_to_its_address_plus_the_displacement(make_tree: Any) -> None:
+    # U-221: the target of a relative form is the address of the Jcc instruction plus the displacement.
+    tree = make_tree(["jcc"])
+    scenario = """
+        val scenario : unit -> bits(64)
+        function scenario() = {
+          PC = 0x0000000000001000;
+          FLAGS = Mk_FLAGS_value(0x0008);
+          Jcc(64, CONDITION_CODE_EQ, Relative(0x0000000000000010));
+          next_pc
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x0000000000001010"
+
+
+def test_vziplo_with_fewer_than_two_elements_raises_reserved_instruction_encoding(make_tree: Any) -> None:
+    # vector/interleave: with VLEN 64, Q elements are one, so VZIPLO.Q raises the event and keeps its destination.
+    tree = make_tree(["vziplo"])
+    scenario = """
+        val scenario : unit -> bool
+        function scenario() = {
+          max_vlen_log2_quadwords = 1;
+          VSTATUS = Mk_VSTATUS_value(sail_zeros(16));
+          let before = V1;
+          try {
+            VZIPLO(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1));
+            false
+          } catch {
+            Event(RESERVED_INSTRUCTION_ENCODING) => V1 == before,
+            _ => false
+          }
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_vziplo_interleaves_the_lower_elements_of_its_inputs(make_tree: Any) -> None:
+    # vector/interleave: with VLEN 128, VZIPLO.Q gives the lower element of the old destination, then that of Vn.
+    tree = make_tree(["vziplo"])
+    scenario = """
+        val scenario : unit -> bits(128)
+        function scenario() = {
+          max_vlen_log2_quadwords = 1;
+          VSTATUS = Mk_VSTATUS_value(0x0001);
+          V1 = sail_zero_extend(0x0000000000000002_0000000000000001, sizeof(VECTOR_width));
+          V2 = sail_zero_extend(0x0000000000000004_0000000000000003, sizeof(VECTOR_width));
+          P0 = sail_ones(sizeof(PREDICATE_width));
+          VZIPLO(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1));
+          V1[127 .. 0]
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x00000000000000030000000000000001"
+
+
+def test_a_translated_window_adds_the_base_and_checks_the_span(make_tree: Any) -> None:
+    # The Segment Pre-Translation example: base 0x10000 and span 0x4000.
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> (bits(64), event)
+        function scenario() = {
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(0x0000000000010000 | 0x0000000000000002);
+          let _ = emulator_write(64, 0x0000000000010100, 8, 0x1122334455667788);
+          let value : bits(64) = read_memory(struct {segment = ref DS, offset = 0x0000000000000100});
+          let raised : event = try {
+            let _ : bits(64) = read_memory(struct {segment = ref DS, offset = 0x0000000000003FFC});
+            SINGLE_STEP
+          } catch { Event(found) => found };
+          (value, raised)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x1122334455667788, SEGMENT_BOUNDS_VIOLATION)"
+
+
+def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> None:
+    # The Paging example: an L2 leaf with PFN 0x200 maps 0x812345 to 0x812345; the walk sets A in the leaf.
+    # The L3 root table is at 1048576 (0x100000); entry 1 of the L2 table at 0x104000 is at 1064968.
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> (bits(64), bits(1))
+        function scenario() = {
+          pabits = 40;
+          STATUS = Mk_STATUS_value(0x0010);
+          DS = Mk_SEGMENT_value(sail_zeros(64));
+          descriptor_write(1048576, 0x000000000010403F);
+          descriptor_write(1064968, 0x000000000080002D);
+          PTCR = Mk_PTCR_value(0x0000000000100005);
+          let _ = emulator_write(64, 0x0000000000812345, 8, 0x0102030405060708);
+          let value : bits(64) = read_memory(struct {segment = ref DS, offset = 0x0000000000812345});
+          (value, Mk_PAGE_TABLE_LEAF(descriptor_read(1064968))[A])
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x0102030405060708, 0b1)"
+
+
+def test_a_stack_record_that_leaves_the_segment_writes_no_byte(make_tree: Any) -> None:
+    # Access Ranges: a store writes no byte before every byte passes its checks.
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          SS = Mk_SEGMENT_value(0x0000000000010000 | 0x0000000000000002);
+          SP = 0x0000000000004004;
+          let _ = emulator_write(64, 0x0000000000013FF4, 8, 0x0000000000000000);
+          let raised : event = try {
+            write_stack([0x1111111111111111, 0x2222222222222222]);
+            SINGLE_STEP
+          } catch { Event(found) => found };
+          (raised, emulator_read(64, 0x0000000000013FF4, 8), SP)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == (
+        "(SEGMENT_BOUNDS_VIOLATION, 0x0000000000000000, 0x0000000000004004)"
+    )
+
+
+def test_cmpxchg_writes_z_and_clears_n_c_and_v(make_tree: Any) -> None:
+    # U-119: CMPXCHG declares Z computed and N, C and V zero; equal values store desired.
+    tree = make_tree(["cmpxchg"])
+    scenario = """
+        val scenario : unit -> (bits(16), bits(64), bits(64))
+        function scenario() = {
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(sail_zeros(64));
+          FLAGS = Mk_FLAGS_value(0x0007);
+          R1 = 0x0000000000000005;
+          R2 = 0x0000000000000009;
+          let _ = emulator_write(64, 0x0000000000002000, 8, 0x0000000000000005);
+          CMPXCHG(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), GENERAL(ref R2),
+                  struct {segment = ref DS, offset = 0x0000000000002000});
+          (FLAGS.bits, emulator_read(64, 0x0000000000002000, 8), R1)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x0008, 0x0000000000000009, 0x0000000000000005)"
+
+
+def _record(framing: str, opcode: str, payload: bytes = b"") -> str:
+    """The instruction record of an encoding: framing and opcode bits from bit 7 of byte 0, then the payload bytes,
+    byte i in bits 8i + 7 .. 8i of a 136-bit value.
+    """
+    bits = framing + opcode
+    data = int(bits, 2).to_bytes(len(bits) // 8, "big") + payload
+    return f"0x{sum(byte << 8 * index for index, byte in enumerate(data)):034X}"
+
+
+_GENERAL = "R1 = 0x0000000000000011; R2 = 0x0000000000000022; R3 = 0x0000000000000033;"
+_FLOAT = "F1 = 0x0000000000000011; F2 = 0x0000000000000022; F3 = 0x0000000000000033;"
+_DECODES = {
+    # ADD.Q R1, R2: the short form; z selects Q in SIZE_LQ.
+    "add": (
+        _GENERAL,
+        _record("10", "00001100010010"),
+        "ADD_FORM1(o) => o.size == 64 & *(o.src) == R1 & *(o.dst) == R2",
+    ),
+    # JEQ with the 8-bit displacement -2.
+    "jcc": (
+        "",
+        _record("10", "11001011111110"),
+        "Jcc_FORM0(o) => o.cc == CONDITION_CODE_EQ & o.target == 0xFFFFFFFFFFFFFFFE",
+    ),
+    # CALL with the 16-bit displacement 0x10: 3 + L bytes with L = 2.
+    "call": (
+        "",
+        _record("110010", "111011110000000010", bytes([0x10, 0x00])),
+        "CALL_FORM0(o) => o.target == 0x0000000000000010",
+    ),
+    # CMPXCHG.Q/ACQUIRE R1, R2, [R3]: the EA field selects the GPR form with base R3.
+    "cmpxchg": (
+        _GENERAL + " DS = Mk_SEGMENT_value(0x0000000000000005);",
+        _record("110010", "1111110001010011001000100100000011"),
+        "CMPXCHG_FORM0(o) => o.size == 64 & o.order == MEMORY_ORDER_ACQUIRE & *(o.expected) == R1"
+        " & *(o.desired) == R2 & o.memory.form == EA_GPR & (*(o.memory.segment)).bits == DS.bits"
+        " & (match o.memory.base { Some(r) => *r == R3, None() => false })",
+    ),
+    # WRCR R1, 0x0300.
+    "wrcr": (
+        _GENERAL,
+        _record("110010", "111011010100010001", bytes([0x00, 0x03])),
+        "WRCR_FORM0(o) => *(o.src) == R1 & o.dst == 0x0300",
+    ),
+    # FADD.D F1, F2.
+    "fadd": (
+        _FLOAT,
+        _record("110000", "101000101000010010"),
+        "FADD_FORM0(o) => o.size == 64 & *(o.src) == F1 & *(o.dst) == F2",
+    ),
+    # FMADD.S F1, F2, F3.
+    "fmadd": (
+        _FLOAT,
+        _record("110001", "11111001100101000100100011"),
+        "FMADD_FORM0(o) => o.size == 32 & *(o.lhs) == F1 & *(o.rhs) == F2 & *(o.dst) == F3",
+    ),
+    # VZIPLO.Q P1, V2, V3.
+    "vziplo": (
+        "P1 = sail_ones(sizeof(PREDICATE_width)); V2 = sail_ones(sizeof(VECTOR_width));",
+        _record("110010", "1111110111101011111000010001000011"),
+        "VZIPLO_FORM0(o) => o.size == 64 & *(o.govern) == P1 & *(o.src) == V2 & *(o.dst) == V3",
+    ),
+}
+
+
+@pytest.mark.parametrize("member", sorted(_DECODES))
+def test_decode_gives_the_form_and_the_operands_of_an_encoding(make_tree: Any, member: str) -> None:
+    # U-012: the decode of each representative encoding, generated from the encoding declarations.
+    setup, record, arm = _DECODES[member]
+    tree = make_tree([member])
+    scenario = f"""
+        val scenario : unit -> bool
+        function scenario() = {{
+          {setup}
+          match decode({record}) {{ {arm}, _ => false }}
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+_ENTRY_STATE = """
+    val ready : unit -> unit
+    function ready() = {
+      pabits = 40;
+      platform_device_base = sail_zeros(64);
+      platform_device_limit = sail_zeros(64);
+      PTCR = Mk_PTCR_value(sail_zeros(64));
+      ECR = [Mk_ECR_value(sail_zeros(64)) with V = 0b1];
+      EPC = 0x0000000000001000;
+      ECS = Mk_SEGMENT_value(sail_zeros(64));
+      EDS = Mk_SEGMENT_value(sail_zeros(64));
+      SS = Mk_SEGMENT_value(sail_zeros(64));
+      SSS = Mk_SEGMENT_value(sail_zeros(64));
+      FSS = Mk_SEGMENT_value(sail_zeros(64));
+      SSP = 0x0000000000080000;
+      FSP = 0x0000000000090000;
+      DFA = 0b0;
+      shutdown = false
+    }
+"""
+
+
+def test_a_system_call_from_user_mode_saves_the_user_context_bank(make_tree: Any) -> None:
+    # The System Calls example: the entry writes UPC and UINFO, loads SSP and starts at EPC; ERET continues the program.
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          STATUS = Mk_STATUS_value(0x0000);
+          PC = 0x0000000000400010;
+          SP = 0x0000000000007000;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000400010, following = 0x0000000000400011, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(SYSTEM_CALL, addresses, no_payload));
+          let entered = UPC == 0x0000000000400011 & UINFO.bits == 0x0000000000000003 & USP == 0x0000000000007000
+            & SP == 0x0000000000080000 & next_pc == 0x0000000000001000 & STATUS[EDEPTH] == 0x1 & STATUS[UO] == 0b1
+            & STATUS[PM] == 0b1 & UCTL[V] == 0b1;
+          let _ = event_return();
+          entered & next_pc == 0x0000000000400011 & SP == 0x0000000000007000 & STATUS.bits == 0x0000 & UCTL[V] == 0b0
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_nested_entry_stores_a_frame_below_sp(make_tree: Any) -> None:
+    # The nested example: a PAGE frame of 96 bytes below SP, EDEPTH 2 and UO kept; ERET restores the handler.
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1];
+          PC = 0x0000000000002000;
+          SP = 0x0000000000088000;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
+          let location : address = struct {segment = ref SS, offset = SP};
+          let control = Mk_FRAME_FRAME_CONTROL(read_memory(location));
+          let entered = SP == 0x0000000000087FA0 & STATUS[EDEPTH] == 0x2 & STATUS[UO] == 0b1
+            & control[FRAME_SIZE] == 0x0C & control[FRAME_TYPE] == 0x2;
+          let _ = event_return();
+          entered & next_pc == 0x0000000000002000 & SP == 0x0000000000088000 & STATUS[EDEPTH] == 0x1
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_an_entry_that_fails_its_checks_twice_shuts_down(make_tree: Any) -> None:
+    # Delivery Failure and Shutdown: a misaligned EPC fails the entry and the delivery-failure entry; no state changes.
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          EPC = 0x0000000000001004;
+          STATUS = Mk_STATUS_value(0x0000);
+          PC = 0x0000000000400010;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000400010, following = 0x0000000000400011, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(SYSTEM_CALL, addresses, no_payload));
+          shutdown & PC == 0x0000000000400010 & STATUS.bits == 0x0000 & UCTL[V] == 0b0
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_nested_entry_saves_landing_pending_in_its_frame(make_tree: Any) -> None:
+    # cfi/landing-check: the entry saves LANDING_PENDING in FRAME_CONTROL and clears it; ERET restores it, so the first
+    # fetch after the return makes the landing check.
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1];
+          PC = 0x0000000000002000;
+          SP = 0x0000000000088000;
+          LANDING_PENDING = 0b1;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
+          let location : address = struct {segment = ref SS, offset = SP};
+          let control = Mk_FRAME_FRAME_CONTROL(read_memory(location));
+          let entered = LANDING_PENDING == 0b0 & control[SAVED_LANDING_PENDING] == 0b1;
+          let _ = event_return();
+          entered & LANDING_PENDING == 0b1
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_user_origin_entry_saves_landing_pending_in_uinfo(make_tree: Any) -> None:
+    # cfi/landing-check: from user mode the entry saves LANDING_PENDING in UINFO; the U-bank return restores it.
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          STATUS = Mk_STATUS_value(0x0000);
+          PC = 0x0000000000400010;
+          SP = 0x0000000000007000;
+          LANDING_PENDING = 0b1;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000400010, following = 0x0000000000400011, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(SYSTEM_CALL, addresses, no_payload));
+          let entered = LANDING_PENDING == 0b0 & UINFO[SAVED_LANDING_PENDING] == 0b1;
+          let _ = event_return();
+          entered & LANDING_PENDING == 0b1
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_write_of_an_f_register_sets_fp_state_modified(make_tree: Any) -> None:
+    # sail-model/generated-declarations: the write that FADD makes to an F register sets FP_STATE_MODIFIED.
+    tree = make_tree(["fadd"])
+    scenario = """
+        val scenario : unit -> bits(1)
+        function scenario() = {
+          FP_STATE_MODIFIED = 0b0;
+          FSTATUS = Mk_FSTATUS_value(0x0000);
+          F1 = 0x000000003F800000;
+          F2 = 0x0000000040000000;
+          FADD(32, FLOAT(ref F1), FLOAT(ref F2));
+          FP_STATE_MODIFIED
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0b1"
+
+
+def test_a_register_jcc_sets_landing_pending_while_the_key_is_nonzero(make_tree: Any) -> None:
+    # cfi/landing-check: a taken register-form Jcc is an indirect control transfer.
+    tree = make_tree(["jcc", "cfiland"])
+    scenario = """
+        val scenario : unit -> (bits(64), bits(1))
+        function scenario() = {
+          LKH = sail_zeros(64);
+          LKL = 0x0000000000000001;
+          LANDING_PENDING = 0b0;
+          FLAGS = Mk_FLAGS_value(0x0008);
+          R1 = 0x0000000000004000;
+          Jcc(64, CONDITION_CODE_EQ, GENERAL(ref R1));
+          (next_pc, LANDING_PENDING)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x0000000000004000, 0b1)"
+
+
+@pytest.mark.parametrize(
+    ("key", "flags", "target"),
+    [
+        ("0x0000000000000001", "0x0008", "Relative(0x0000000000000010)"),
+        ("0x0000000000000001", "0x0000", "GENERAL(ref R1)"),
+        ("0x0000000000000000", "0x0008", "GENERAL(ref R1)"),
+    ],
+    ids=["direct", "condition false", "key zero"],
+)
+def test_other_control_transfers_keep_landing_pending(make_tree: Any, key: str, flags: str, target: str) -> None:
+    # cfi/landing-check: a direct transfer, a transfer whose condition is false and a transfer while the key is zero do
+    # not change LANDING_PENDING.
+    tree = make_tree(["jcc", "cfiland"])
+    scenario = f"""
+        val scenario : unit -> bits(1)
+        function scenario() = {{
+          LKH = sail_zeros(64);
+          LKL = {key};
+          LANDING_PENDING = 0b0;
+          FLAGS = Mk_FLAGS_value({flags});
+          PC = 0x0000000000001000;
+          R1 = 0x0000000000004000;
+          Jcc(64, CONDITION_CODE_EQ, {target});
+          LANDING_PENDING
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0b0"
+
+
+_FETCH_STATE = """
+    val fetch_ready : unit -> unit
+    function fetch_ready() = {
+      pabits = 40;
+      platform_device_base = sail_zeros(64);
+      platform_device_limit = sail_zeros(64);
+      PTCR = Mk_PTCR_value(sail_zeros(64));
+      CS = Mk_SEGMENT_value(sail_zeros(64));
+      STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1]
+    }
+"""
+
+
+def test_a_landing_on_an_instruction_other_than_cfiland_raises_indirect_landing_violation(make_tree: Any) -> None:
+    # cfi/landing-check: with LANDING_PENDING 1, the fetch of ADD.Q R1, R2 raises the violation and clears the bit.
+    tree = make_tree(["add", "cfiland"])
+    scenario = (
+        _FETCH_STATE
+        + """
+        val scenario : unit -> (event, bits(1))
+        function scenario() = {
+          fetch_ready();
+          let _ = emulator_write(64, 0x0000000000003000, 2, 0x1283);
+          PC = 0x0000000000003000;
+          LANDING_PENDING = 0b1;
+          let raised : event = try { let _ = fetch_instruction(); SINGLE_STEP } catch { Event(e) => e };
+          (raised, LANDING_PENDING)
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(INDIRECT_LANDING_VIOLATION, 0b0)"
+
+
+def test_a_landing_on_cfiland_clears_landing_pending(make_tree: Any) -> None:
+    # cfi/landing-check: the fetch of CFILAND passes the landing check.
+    tree = make_tree(["add", "cfiland"])
+    scenario = (
+        _FETCH_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          fetch_ready();
+          let _ = emulator_write(64, 0x0000000000003000, 1, 0x06);
+          PC = 0x0000000000003000;
+          LANDING_PENDING = 0b1;
+          match fetch_instruction() { CFILAND_FORM0() => LANDING_PENDING == 0b0, _ => false }
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_the_first_fetch_after_eret_makes_the_landing_check(make_tree: Any) -> None:
+    # cfi/landing-check: an event before the landing check saves LANDING_PENDING; after ERET the fetch at the
+    # returned PC makes the check.
+    tree = make_tree(["add", "cfiland", "syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> event
+        function scenario() = {
+          ready();
+          CS = Mk_SEGMENT_value(sail_zeros(64));
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1];
+          let _ = emulator_write(64, 0x0000000000002000, 2, 0x1283);
+          PC = 0x0000000000002000;
+          SP = 0x0000000000088000;
+          LANDING_PENDING = 0b1;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000002000, following = 0x0000000000002002, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
+          let _ = event_return();
+          try { let _ = fetch_instruction(); SINGLE_STEP } catch { Event(e) => e }
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "INDIRECT_LANDING_VIOLATION"
+
+
+def _bytes(framing: str, opcode: str, payload: bytes = b"") -> bytes:
+    """The bytes of an encoding in memory order: framing and opcode bits from bit 7 of byte 0, then the payload."""
+    bits = framing + opcode
+    return int(bits, 2).to_bytes(len(bits) // 8, "big") + payload
+
+
+def _store(address: int, data: bytes) -> str:
+    """Sail that writes data to physical memory at address."""
+    value = int.from_bytes(data, "little")
+    return f"let _ = emulator_write(64, 0x{address:016X}, {len(data)}, 0x{value:0{2 * len(data)}X});"
+
+
+def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fetch_after_eret(make_tree: Any) -> None:
+    # cfi/landing-check: an admitted interrupt at the boundary before the landing check saves LANDING_PENDING and clears
+    # the pending bit of its identity; after ERET the fetch at the returned PC makes the check.
+    tree = make_tree(["add", "cfiland"])
+    scenario = (
+        _ENTRY_STATE
+        + f"""
+        val scenario : unit -> (bits(1), bits(1), bits(1), bits(32), bits(32))
+        function scenario() = {{
+          ready();
+          CS = Mk_SEGMENT_value(sail_zeros(64));
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1, IE = 0b1];
+          ECR = [Mk_ECR_value(sail_zeros(64)) with V = 0b1, MAX_EDEPTH = 0xF];
+          ICAP = Mk_ICAP_value(0x00000000000000FF);
+          ITHRESH = Mk_ITHRESH_value(sail_zeros(64));
+          interrupt_pending = [|0x000003|];
+          interrupt_enabled = [|0x000003|];
+          nmi_posted = false;
+          {_store(0x2000, _bytes("10", "00001100010010"))}
+          PC = 0x0000000000002000;
+          SP = 0x0000000000088000;
+          LANDING_PENDING = 0b1;
+          step();
+          let interrupt_code = emulator_read(64, SP + 0x0000000000000008, 4);
+          let after_entry = LANDING_PENDING;
+          let _ = event_return();
+          PC = next_pc;
+          let after_return = LANDING_PENDING;
+          step();
+          let landing_code = emulator_read(64, SP + 0x0000000000000008, 4);
+          (if identity_in(0x000003, interrupt_pending) then 0b1 else 0b0, after_entry, after_return, interrupt_code,
+           landing_code)
+        }}
+    """
+    )
+    code = int(tree.evaluate(scenario, "event_code(INDIRECT_LANDING_VIOLATION)"), 16)
+    assert tree.evaluate(scenario, "scenario()") == f"(0b0, 0b0, 0b1, 0x01000003, 0x{code:08X})"
+
+
+def test_the_step_executes_the_representative_instructions_in_order(make_tree: Any) -> None:
+    # U-012: each step fetches, decodes and executes the instruction at PC and advances PC by its length, or moves to
+    # the target of a taken transfer.
+    program = [
+        _bytes("10", "00001100010010"),  # ADD.Q R1, R2
+        _bytes("110010", "1111110001010011001000100100000011"),  # CMPXCHG.Q/ACQUIRE R1, R2, [R3]
+        _bytes("110010", "111011010100010001", bytes([0x01, 0x03])),  # WRCR R1, ITHRESH
+        _bytes("110000", "101000101000010010"),  # FADD.D F1, F2
+        _bytes("110001", "11111001100101000100100011"),  # FMADD.S F1, F2, F3
+        _bytes("110010", "1111110111101011111000010001000011"),  # VZIPLO.Q P1, V2, V3
+        _bytes("110001", "11110110011000001" + "1" + "0010" + "0100"),  # JEQ.Q R4
+    ]
+    stores = []
+    address = 0x3000
+    for data in program:
+        stores.append(_store(address, data))
+        address += len(data)
+    stores.append(_store(0x4000, _bytes("110010", "111011110000000010", bytes([0x10, 0x00]))))  # CALL +0x10
+    tree = make_tree(["add", "cmpxchg", "wrcr", "fadd", "fmadd", "vziplo", "jcc", "call"])
+    newline = "\n          "
+    scenario = f"""
+        val scenario : unit -> bool
+        function scenario() = {{
+          pabits = 40;
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          CS = Mk_SEGMENT_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(sail_zeros(64));
+          SS = Mk_SEGMENT_value(sail_zeros(64));
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+          ECR = Mk_ECR_value(sail_zeros(64));
+          ICAP = Mk_ICAP_value(sail_zeros(64));
+          interrupt_pending = [||];
+          interrupt_enabled = [||];
+          nmi_posted = false;
+          shutdown = false;
+          FLAGS = Mk_FLAGS_value(0x0000);
+          FSTATUS = Mk_FSTATUS_value(0x0000);
+          LPA = Mk_LPA_value(sail_zeros(64));
+          LKH = sail_zeros(64);
+          LKL = sail_zeros(64);
+          LANDING_PENDING = 0b0;
+          max_vlen_log2_quadwords = 1;
+          VSTATUS = Mk_VSTATUS_value(0x0001);
+          R1 = 0x0000000000000011;
+          R2 = 0x0000000000000022;
+          R3 = 0x0000000000005000;
+          R4 = 0x0000000000004000;
+          F1 = 0x3FF0000000000000;
+          F2 = 0x4000000000000000;
+          F3 = 0x000000003F800000;
+          P1 = sail_ones(sizeof(PREDICATE_width));
+          V2 = sail_zero_extend(0x0000000000000004_0000000000000003, sizeof(VECTOR_width));
+          V3 = sail_zero_extend(0x0000000000000002_0000000000000001, sizeof(VECTOR_width));
+          SP = 0x0000000000008000;
+          {_store(0x5000, (0x11).to_bytes(8, "little"))}
+          {newline.join(stores)}
+          PC = 0x0000000000003000;
+          foreach (i from 1 to 8) step();
+          not(shutdown) & PC == 0x0000000000004010 & R1 == 0x0000000000000011 & R2 == 0x0000000000000033
+          & emulator_read(64, 0x0000000000005000, 8) == 0x0000000000000033 & ITHRESH.bits == 0x0000000000000011
+          & F2 == 0x4008000000000000 & F3 == 0x000000003F800000
+          & V3[127 .. 0] == 0x0000000000000003_0000000000000001
+          & SP == 0x0000000000007FF8 & emulator_read(64, 0x0000000000007FF8, 8) == 0x0000000000004005
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+@pytest.mark.parametrize(
+    ("flags", "displacement", "expected"),
+    [
+        (0x0008, 0x00, 0x3000),  # JEQ . taken: the next instruction is the Jcc itself.
+        (0x0008, 0x10, 0x3010),  # taken: the address of the Jcc plus the displacement.
+        (0x0000, 0x10, 0x3002),  # not taken: the following instruction.
+    ],
+)
+def test_a_step_of_a_relative_jcc_moves_pc_to_its_next_instruction(
+    make_tree: Any, flags: int, displacement: int, expected: int
+) -> None:
+    # U-221, U-012: a relative Jcc executes through the step; PC takes the address that the instruction gives, also when
+    # that address is its own.
+    tree = make_tree(["jcc"])
+    jcc = _bytes("10", "11" + "0010" + f"{displacement:08b}")
+    scenario = f"""
+        val scenario : unit -> bits(64)
+        function scenario() = {{
+          pabits = 40;
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          CS = Mk_SEGMENT_value(sail_zeros(64));
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+          ECR = Mk_ECR_value(sail_zeros(64));
+          ICAP = Mk_ICAP_value(sail_zeros(64));
+          interrupt_pending = [||];
+          interrupt_enabled = [||];
+          nmi_posted = false;
+          shutdown = false;
+          LKH = sail_zeros(64);
+          LKL = sail_zeros(64);
+          LANDING_PENDING = 0b0;
+          FLAGS = Mk_FLAGS_value(0x{flags:04X});
+          {_store(0x3000, jcc)}
+          PC = 0x0000000000003000;
+          step();
+          PC
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == f"0x{expected:016X}"

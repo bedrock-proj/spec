@@ -1,0 +1,326 @@
+// Event entry and the return from an event, as the Privileged Execution and Events chapters give.
+
+// Shutdown: the logical processor executes no instruction until a platform reset.
+register shutdown : bool
+
+// The stack pair that a user-origin entry loads.
+enum event_stack = {EVENT_STACK_SYSTEM_CALL, EVENT_STACK_INTERRUPT, EVENT_STACK_FAULT}
+
+// What an entry delivers. failure is true for a delivery-failure event, and exception for an event of the exception
+// class.
+struct delivery = {
+  code : bits(32),
+  frame : frame_type,
+  stack : event_stack,
+  nmi : bool,
+  exception : bool,
+  failure : bool,
+  saved_pc : bits(64),
+  payload : FRAME_payload,
+}
+
+// The addresses that give the saved PC of an exception: the instruction that caused it, the instruction that follows
+// it, and the saved PC that the source of the event gives in its error code.
+struct exception_addresses = {
+  instruction : bits(64),
+  following : bits(64),
+  source : bits(64),
+}
+
+val exception_delivery : (event, exception_addresses, FRAME_payload) -> delivery
+function exception_delivery(raised, addresses, payload) = {
+  let saved : bits(64) = match event_saved_pc(raised) {
+    SAVED_PC_INSTRUCTION => addresses.instruction,
+    SAVED_PC_FOLLOWING => addresses.following,
+    SAVED_PC_ERROR_CODE => addresses.source,
+    SAVED_PC_FAILED_DELIVERY => {
+      assert(false, "deliver gives a delivery-failure event the saved PC of the failed delivery");
+      addresses.instruction
+    },
+  };
+  struct {
+    code = event_code(raised),
+    frame = event_frame_type(raised),
+    stack = if raised == SYSTEM_CALL then EVENT_STACK_SYSTEM_CALL else EVENT_STACK_FAULT,
+    nmi = false,
+    exception = true,
+    failure = false,
+    saved_pc = saved,
+    payload = payload,
+  }
+}
+
+let no_payload : FRAME_payload = struct {
+  ERROR_CODE = sail_zeros(64),
+  FAULT_EA = sail_zeros(64),
+  FAULT_LINEAR = sail_zeros(64),
+  EVENT_AUX = sail_zeros(64),
+}
+
+// A maskable interrupt of the identity, or an NMI with the selector from its source. The saved PC is the address of
+// the next instruction that the interrupted context executes.
+val source_delivery : (event_class, bits(24), bits(64)) -> delivery
+function source_delivery(source, selector, next) = struct {
+  code = class_event_code(source, selector),
+  frame = class_frame_type(source),
+  stack = if source == EVENT_CLASS_INTERRUPT then EVENT_STACK_INTERRUPT else EVENT_STACK_FAULT,
+  nmi = source == EVENT_CLASS_NMI,
+  exception = false,
+  failure = false,
+  saved_pc = next,
+  payload = no_payload,
+}
+
+// A segment value is valid when it is disabled (M is 0) or when its limit is at most 2^64.
+val valid_segment : SEGMENT_value -> bool
+function valid_segment(segment) =
+  segment[M] == sail_zeros(6)
+  | unsigned(segment[BASE_PAGE]) * 4096 + unsigned(segment[M]) * pow2(unsigned(segment[E])) * 4096 <= pow2(64)
+
+// EPC is 16-byte aligned, canonical, and executable under ECS.
+val valid_entry_address : unit -> bool
+function valid_entry_address() = {
+  if EPC[3 .. 0] != 0x0 | (PTCR[PE] == 0b1 & not(canonical(EPC))) then false
+  else {
+    let location : address = struct {segment = ref ECS, offset = EPC};
+    try {
+      let _ = translate_access(location, 1, ACCESS_FETCH, false);
+      true
+    } catch {
+      Event(_) => false,
+    }
+  }
+}
+
+val slot_count : list(bits(64)) -> int
+function slot_count(slots) = match slots {
+  _ :: rest => 1 + slot_count(rest),
+  [||] => 0,
+}
+
+val slots_append : (list(bits(64)), list(bits(64))) -> list(bits(64))
+function slots_append(first, second) = match first {
+  slot :: rest => slot :: slots_append(rest, second),
+  [||] => second,
+}
+
+// The bytes of the slots, the first slot at the lowest address.
+val slots_bits : forall 'n, 'n >= 0. (int('n), list(bits(64))) -> bits(64 * 'n)
+function slots_bits(count, slots) = {
+  var value : bits(64 * 'n) = sail_zeros(64 * count);
+  var rest = slots;
+  var index : int = 0;
+  while not(is_empty(rest)) do {
+    match rest {
+      slot :: others => {
+        value = set_slice_bits(64 * count, 64, value, 64 * index, slot);
+        index = index + 1;
+        rest = others
+      },
+      [||] => (),
+    }
+  };
+  value
+}
+
+// One entry: the checks in the order of the Event Entry section, then the store and the changes as one transition.
+// The result is the delivery-failure event of a failed check, or None when the entry commits.
+val enter : delivery -> option(event)
+function enter(event_delivery) = {
+  let d = event_delivery;
+  let user_origin = STATUS[EA] == 0b0 & STATUS[PM] == 0b0;
+  if not(valid_entry_address() & valid_segment(ECS) & valid_segment(EDS)) then return Some(EVENT_ENTRY_STATE_FAILURE);
+  let (stack_segment, top) : (register(SEGMENT_value), bits(64)) =
+    if d.failure & DFA == 0b0 then (ref DSS, DSP)
+    else if user_origin then match d.stack {
+      EVENT_STACK_SYSTEM_CALL => (ref SSS, SSP),
+      EVENT_STACK_INTERRUPT => (ref ISS, ISP),
+      EVENT_STACK_FAULT => (ref FSS, FSP),
+    }
+    else (ref SS, SP);
+  if not(valid_segment(*stack_segment)) then return Some(EVENT_STACK_STATE_FAILURE);
+  let header : FRAME = struct {
+    FRAME_CONTROL = event_frame_control([
+      Mk_FRAME_FRAME_CONTROL(sail_zeros(64)) with
+        STATUS = STATUS.bits,
+        FLAGS = FLAGS.bits,
+        SAVED_DFA = DFA,
+        FRAME_TYPE = frame_type_code(d.frame),
+        FRAME_SIZE = frame_type_size(d.frame)
+    ].bits),
+    EVENT_INFO = sail_zero_extend(d.code, 64),
+    SAVED_PC = d.saved_pc,
+    SAVED_SP = SP,
+    SAVED_CS = CS.bits,
+    SAVED_DS = DS.bits,
+    SAVED_SS = SS.bits,
+    PADDING = sail_zeros(64),
+  };
+  let payload = frame_type_payload(d.frame, d.payload);
+  let slots = if user_origin then payload else slots_append(FRAME_slots(header), payload);
+  let 'count = slot_count(slots);
+  assert('count >= 0);
+  let bytes = get_slice_int(64, 8 * count, 0);
+  var translations : list(translation) = [||];
+  if count > 0 then {
+    let location : address = struct {segment = stack_segment, offset = top - bytes};
+    try {
+      translations = translate_access(location, 8 * count, ACCESS_STORE, false)
+    } catch {
+      Event(_) => return Some(EVENT_FRAME_ADDRESS_FAILURE),
+    };
+    var rest = translations;
+    while not(is_empty(rest)) do {
+      match rest {
+        one :: others => {
+          if one.mmio_class | device(one.physical) then return Some(EVENT_FRAME_ADDRESS_FAILURE);
+          rest = others
+        },
+        [||] => (),
+      }
+    };
+    physical_write(8 * count, translations, slots_bits(count, slots))
+  };
+  if user_origin then {
+    UPC = d.saved_pc;
+    USP = SP;
+    UCS = CS;
+    UDS = DS;
+    USS = SS;
+    UCTL = [UCTL with FLAGS = FLAGS.bits, STATUS = STATUS.bits, V = 0b1];
+    UINFO = Mk_UINFO_value(event_user_info([UINFO with EVENT_CODE = d.code].bits))
+  };
+  SS = *stack_segment;
+  SP = top - bytes;
+  CS = ECS;
+  DS = EDS;
+  set_next_pc(EPC);
+  let depth = if user_origin then 0x1 else STATUS[EDEPTH] + 1;
+  let outer = if user_origin then 0b1 else STATUS[UO];
+  STATUS = [
+    STATUS with
+      PM = 0b1,
+      EA = 0b1,
+      IE = 0b0,
+      TF = 0b0,
+      RF = 0b0,
+      NI = if d.nmi then 0b1 else STATUS[NI],
+      EDEPTH = depth,
+      UO = outer
+  ];
+  if d.failure then DFA = 0b1;
+  if d.nmi then ECR[NMI_P] = 0b0;
+  event_enter();
+  None()
+}
+
+val shuts_down : delivery -> bool
+function shuts_down(d) = (d.exception & ECR[V] == 0b0) | STATUS[EDEPTH] == 0xF
+
+// The delivery of an event. A failed entry makes no change, and the delivery-failure event of the failed stage
+// follows with the same context; its error code gives the event code of the failed delivery.
+// The result is true when the entry of the delivery itself commits.
+val deliver_entered : delivery -> bool
+function deliver_entered(d) = {
+  if shuts_down(d) then { shutdown = true; false }
+  else match enter(d) {
+    None() => true,
+    Some(stage) => {
+      if DFA == 0b1 | d.failure then shutdown = true
+      else {
+        let failure : delivery = struct {
+          code = event_code(stage),
+          frame = event_frame_type(stage),
+          stack = EVENT_STACK_FAULT,
+          nmi = false,
+          exception = true,
+          failure = true,
+          saved_pc = d.saved_pc,
+          payload = struct {
+            ERROR_CODE = [Mk_DELIVERY_FAILURE_ERROR_CODE(sail_zeros(64)) with EVENT_AUX_VALID = 0b1].bits,
+            FAULT_EA = sail_zeros(64),
+            FAULT_LINEAR = sail_zeros(64),
+            EVENT_AUX = sail_zero_extend(d.code, 64),
+          },
+        };
+        if shuts_down(failure) then shutdown = true
+        else match enter(failure) {
+          None() => (),
+          Some(_) => shutdown = true,
+        }
+      };
+      false
+    },
+  }
+}
+
+$[sail_helper "Events"]
+val deliver : delivery -> unit
+function deliver(d) = {
+  let _ = deliver_entered(d);
+  ()
+}
+
+// The U-bank return: restore the user context from the user context bank. The result is the saved FLAGS value.
+val bank_return : unit -> FLAGS_value
+function bank_return() = {
+  let saved = Mk_STATUS_value(UCTL[STATUS]);
+  if not(valid_segment(UCS) & valid_segment(UDS) & valid_segment(USS))
+     | saved[PM] != 0b0 | saved[EA] != 0b0 | saved[EDEPTH] != 0x0 | saved[UO] != 0b0
+  then raise_event(INVALID_CONTROL_TRANSITION);
+  let flags = Mk_FLAGS_value(UCTL[FLAGS]);
+  set_next_pc(UPC);
+  SP = USP;
+  CS = UCS;
+  DS = UDS;
+  SS = USS;
+  STATUS = saved;
+  UCTL[V] = 0b0;
+  DFA = 0b0;
+  event_bank_return(UINFO.bits);
+  flags
+}
+
+// The stacked return: restore the context from the event frame at SS:SP. The result is the saved FLAGS value.
+val stacked_return : unit -> FLAGS_value
+function stacked_return() = {
+  let location : address = struct {segment = ref SS, offset = SP};
+  let control = Mk_FRAME_FRAME_CONTROL(read_memory(location));
+  if (control.bits & FRAME_FRAME_CONTROL_reserved) != sail_zeros(64)
+     | is_none(frame_type_of(control[FRAME_TYPE], control[FRAME_SIZE]))
+  then raise_event(INVALID_CONTROL_TRANSITION);
+  let saved = Mk_STATUS_value(control[STATUS]);
+  if unsigned(saved[EDEPTH]) + 1 != unsigned(STATUS[EDEPTH]) | saved[UO] != STATUS[UO]
+  then raise_event(INVALID_CONTROL_TRANSITION);
+  let 'bytes = 8 * unsigned(control[FRAME_SIZE]);
+  assert('bytes >= 64);
+  let frame = physical_read(bytes, translate_access(location, bytes, ACCESS_LOAD, user_domain()));
+  let header = FRAME_of_bits(frame[511 .. 0]);
+  let cs = Mk_SEGMENT_value(header.SAVED_CS);
+  let ds = Mk_SEGMENT_value(header.SAVED_DS);
+  let ss = Mk_SEGMENT_value(header.SAVED_SS);
+  if not(valid_segment(cs) & valid_segment(ds) & valid_segment(ss)) then raise_event(INVALID_CONTROL_TRANSITION);
+  let flags = Mk_FLAGS_value(control[FLAGS]);
+  set_next_pc(header.SAVED_PC);
+  SP = header.SAVED_SP;
+  CS = cs;
+  DS = ds;
+  SS = ss;
+  STATUS = saved;
+  DFA = control[SAVED_DFA];
+  event_stacked_return(control.bits);
+  flags
+}
+
+// ERET: the return source, then the U-bank return or the stacked return. The result is the saved FLAGS value, which
+// the FLAGS write of ERET takes.
+$[sail_helper "Events"]
+val event_return : unit -> FLAGS_value
+function event_return() = {
+  let bank = UCTL[V] == 0b1;
+  let direct = STATUS[PM] == 0b1 & STATUS[EA] == 0b0 & STATUS[EDEPTH] == 0x0 & STATUS[UO] == 0b0 & bank;
+  let outer = STATUS[EA] == 0b1 & STATUS[EDEPTH] == 0x1 & STATUS[UO] == 0b1 & bank;
+  if direct | outer then bank_return()
+  else if STATUS[EA] == 0b1 then stacked_return()
+  else raise_event(INVALID_CONTROL_TRANSITION)
+}

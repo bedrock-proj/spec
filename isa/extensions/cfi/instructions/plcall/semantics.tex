@@ -1,3 +1,6 @@
-PLCALL requires a configured CFI key. It writes a 24-byte long-return record. The record holds the \BedrockRef{isa/terms/continuation} PC at
-offset 0, the \BedrockRef{isa/terms/continuation} CS at offset 8 and a nonzero PA at offset 16. The PA binds both \BedrockRef{isa/terms/continuation} values to SS:SP after the
-allocation. The domain of this PA is separate from the domain of protected near returns.
+PLCALL requires a configured CFI key. The \texttt{segment} operand supplies the new \BedrockRef{isa/registers/SEGMENT/CS} value. PLCALL reads the
+complete register. PLCALL writes a protected long return record. The PA in the record binds the
+\BedrockRef{isa/terms/continuation} \BedrockRef{isa/registers/SPECIAL/PC} and \BedrockRef{isa/registers/SEGMENT/CS} to \BedrockRef{isa/registers/SEGMENT/SS}:\BedrockRef{isa/registers/SPECIAL/SP} after PLCALL decrements \BedrockRef{isa/registers/SPECIAL/SP}. The domain of this PA is separate
+from the domain of protected near returns.
+
+The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PLCALL.

@@ -26,7 +26,8 @@ def test_contracts_follow_table_16_10(spec: Any) -> None:
 
 
 def test_only_fptransa_instructions_take_a_contract(tree: Tree) -> None:
-    block = (tree.root / FSINA).read_text().split("forms:")[0].split("flags:")[1].split("\n", 1)[1]
+    text = (tree.root / FSINA).read_text()
+    block = text[text.index("accuracy_contract:") : text.index("forms:")]
     tree.replace("isa/instructions/add/instruction.yaml", "forms:\n", block + "forms:\n", 1)
     with pytest.raises(LoadError, match="accuracy_contract\n  Extra inputs are not permitted"):
         tree.load()

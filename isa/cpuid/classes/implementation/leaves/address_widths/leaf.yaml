@@ -1,4 +1,4 @@
 name: ADDRESS_WIDTHS
 leaf: 3
-description: "Common header, the implementation physical-address width and the page-table formats."
+description: "The implementation physical-address width and the page-table formats."
 prose: [semantics]

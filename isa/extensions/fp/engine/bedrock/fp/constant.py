@@ -12,8 +12,8 @@ from bedrock.value_table.named import TableValue
 
 
 class FloatConstant(TableValue):
-    """value is the 8-bit constant ID. s and d are the bit patterns FMOVCR.S and FMOVCR.D write; a limit (MAX,
-    EPSILON) is the limit of each format, not one value rounded to both.
+    """value is the 8-bit constant ID. description is the constant's value as a formula, in the parameters of a format
+    where it depends on the format (MAX, EPSILON). s and d are the bit patterns FMOVCR.S and FMOVCR.D write.
     """
 
     value: int = Field(ge=0, le=0xFF)

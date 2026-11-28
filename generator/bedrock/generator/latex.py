@@ -25,12 +25,15 @@ _LABEL = re.compile(r"[^A-Za-z0-9/._:-]")
 _MATH = re.compile(r"(\$[^$]+\$)")
 
 
+def literal(text: str) -> str:
+    """Text as LaTeX shows it, character for character."""
+    return "".join(_SPECIAL.get(char, char) for char in text)
+
+
 def escape(text: object) -> str:
     """Text as LaTeX shows it literally, except inline math, which stays math."""
     parts = _MATH.split(str(text))
-    return "".join(
-        part if index % 2 else "".join(_SPECIAL.get(char, char) for char in part) for index, part in enumerate(parts)
-    )
+    return "".join(part if index % 2 else literal(part) for index, part in enumerate(parts))
 
 
 def label(path: str) -> str:

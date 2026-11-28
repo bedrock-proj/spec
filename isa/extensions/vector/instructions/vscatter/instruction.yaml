@@ -3,7 +3,10 @@ title: "Resumable Vector Scatter"
 description: Scatter governed vector elements while journaling completed elements in a predicate.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Rn(s)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -11,13 +14,13 @@ forms:
       - {encoding: "111111100000011000zz0bbbbppppccccssssvvvvv"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      s: {name: stride, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-    implicit:
-      address: {kind: address, base: base, stride: stride, access: write, width: size}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      s: {name: stride, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    fixed:
+      address: {kind: address, base: base, stride: stride, width: size}
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
@@ -26,13 +29,13 @@ forms:
     variants:
       - {encoding: "111111100000011001000000ppppccccvvvvvxxxxx"}
     fields:
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-    implicit:
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    fixed:
       size: {kind: size, size: isa/SIZE#L}
-      address: {kind: address, index: index, access: write, width: size}
+      address: {kind: address, index: index, width: size}
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
@@ -41,13 +44,13 @@ forms:
     variants:
       - {encoding: "111111100000011001000001ppppccccvvvvvxxxxx"}
     fields:
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-    implicit:
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    fixed:
       size: {kind: size, size: isa/SIZE#Q}
-      address: {kind: address, index: index, access: write, width: size}
+      address: {kind: address, index: index, width: size}
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
@@ -57,13 +60,13 @@ forms:
       - {encoding: "111111100000011010zzbbbbppppccccvvvvvxxxxx"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-    implicit:
-      address: {kind: address, base: base, index: index, access: write, width: size}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    fixed:
+      address: {kind: address, base: base, index: index, width: size}
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
@@ -73,13 +76,13 @@ forms:
       - {encoding: "111111100000011011zzbbbbppppccccvvvvvxxxxx"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-    implicit:
-      address: {kind: address, base: base, index: index, scaled: true, access: write, width: size}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    fixed:
+      address: {kind: address, base: base, index: index, scaled: true, width: size}
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
@@ -93,15 +96,15 @@ forms:
       - {encoding: "111111100000011110zzbbbbppppccccvvvvvxxxxx", bits: {disp: 32}}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     payload:
       disp: {kind: displacement, signed: true}
-    implicit:
-      address: {kind: address, base: base, index: index, scaled: true, displacement: disp, access: write, width: size}
+    fixed:
+      address: {kind: address, base: base, index: index, scaled: true, displacement: disp, width: size}
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
@@ -111,15 +114,15 @@ forms:
       - {encoding: "111111100000011111zzbbbbppppccccvvvvvxxxxx", bits: {disp: 64}}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      b: {name: base, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      c: {name: completion, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      x: {name: index, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     payload:
       disp: {kind: displacement, signed: false}
-    implicit:
-      address: {kind: address, base: base, index: index, scaled: true, displacement: disp, access: write, width: size}
+    fixed:
+      address: {kind: address, base: base, index: index, scaled: true, displacement: disp, width: size}
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}

@@ -20,7 +20,7 @@
 - malformed_page_table_entry
 - noncanonical_address
 - segment_bounds_violation
-- atomic_alignment_fault
+- alignment_fault
 - memory_type_fault
 - physical_address_fault
 - mmio_alignment_fault

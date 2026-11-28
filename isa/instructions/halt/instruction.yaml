@@ -3,7 +3,11 @@ title: "Halt"
 description: Halt the executing logical processor until an asynchronous architectural event is admitted.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  status: {kind: register, register: isa/registers/STATE/STATUS}
+  ecr: {kind: register, register: isa/control_registers/ECR}
+  itop: {kind: register, register: isa/control_registers/ITOP}
 forms:
   # HALT
   - opcode_space: isa/OPCODE_SPACE#SHORT

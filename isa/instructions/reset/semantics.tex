@@ -3,6 +3,6 @@ RESET serializes earlier memory effects. Then it applies the complete architectu
 affects only the executing logical processor.
 
 Before the reset-state transition commits, all earlier memory effects and pending write-combining stores of that logical
-processor complete. No effect of a younger instruction becomes visible. The event reset and context state rules define
-all register, hidden-state and cache effects of the transition. Instruction-fetch synchronization completes before the
+processor complete. No effect of a younger instruction becomes visible. The \nameref{bedrock-section:events:reset} section of the \nameref{bedrock-chapter:events} chapter
+gives the register, hidden-state and cache effects of the transition. Instruction-fetch synchronization completes before the
 processor fetches the first instruction at BOOTPC.

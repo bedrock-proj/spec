@@ -4,7 +4,13 @@ description: Computes a comparison result and updates condition codes without st
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
-flags: {Z: computed, N: computed, C: computed, V: computed}
+flags:
+  write: {Z: computed, N: computed, C: computed, V: computed}
+  rules:
+    Z: '1 when the low $n$ bits of $\mathtt{lhs} - \mathtt{rhs}$ are all 0, for an operation size of $n$ bits; otherwise 0.'
+    N: 'Bit $n - 1$ of $\mathtt{lhs} - \mathtt{rhs}$, for an operation size of $n$ bits.'
+    C: '1 when the unsigned value of $\mathtt{lhs} - \mathtt{rhs}$ is less than 0, for an operation size of $n$ bits; otherwise 0. A 1 is a borrow.'
+    V: '1 when the signed value of $\mathtt{lhs} - \mathtt{rhs}$ is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.'
 forms:
   # CMP.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
@@ -12,8 +18,8 @@ forms:
       - {encoding: "00011zssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
-      s: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      s: {name: rhs, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: lhs, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [rhs, lhs]
   # CMP.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -21,8 +27,8 @@ forms:
       - {encoding: "00011zzsssseeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: lhs, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      s: {name: rhs, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: lhs, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [rhs, lhs]
   # CMP.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -30,8 +36,8 @@ forms:
       - {encoding: "01011zzddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      e: {name: rhs, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: rhs, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: lhs, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [rhs, lhs]
   # CMP.{B|W|L|Q}(z) <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -39,6 +45,6 @@ forms:
       - {encoding: "1111000000zzsssssssddddddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: rhs, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: lhs, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      s: {name: rhs, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: lhs, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [rhs, lhs]

@@ -3,7 +3,30 @@ title: "Event Return"
 description: Return through a staged user context or from an architectural event.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: computed, N: computed, C: computed, V: computed}
+flags:
+  write: {Z: computed, N: computed, C: computed, V: computed}
+  rules:
+    Z: 'The Z field of the saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
+    N: 'The N field of the saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
+    C: 'The C field of the saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
+    V: 'The V field of the saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  sp: {kind: register, register: isa/registers/SPECIAL/SP}
+  cs: {kind: register, register: isa/registers/SEGMENT/CS}
+  ds: {kind: register, register: isa/registers/SEGMENT/DS}
+  ss: {kind: register, register: isa/registers/SEGMENT/SS}
+  status: {kind: register, register: isa/registers/STATE/STATUS}
+  dfa: {kind: register, register: isa/registers/HIDDEN/DFA}
+  uctl: {kind: register, register: isa/control_registers/UCTL}
+  uinfo: {kind: register, register: isa/control_registers/UINFO}
+  upc: {kind: register, register: isa/control_registers/UPC}
+  usp: {kind: register, register: isa/control_registers/USP}
+  ucs: {kind: register, register: isa/control_registers/UCS}
+  uds: {kind: register, register: isa/control_registers/UDS}
+  uss: {kind: register, register: isa/control_registers/USS}
+  ecr: {kind: register, register: isa/control_registers/ECR}
+  stack: {kind: stack, access: read, record: isa/event/FRAME}
 forms:
   # ERET
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT

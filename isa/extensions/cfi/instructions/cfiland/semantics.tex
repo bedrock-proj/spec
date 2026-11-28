@@ -1,4 +1,4 @@
-While \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL}
-is nonzero, CFILAND marks its own address as a valid destination for an indirect control transfer. Direct transfers,
-sequential execution and indirect transfers in an unconfigured CFI context do not require a landing marker.
-CFILAND itself has no architectural effect other than ordinary instruction completion.
+CFILAND marks its own address as a valid destination of an indirect control transfer. The
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the landing check. CFILAND itself has no architectural
+effect other than ordinary instruction completion.

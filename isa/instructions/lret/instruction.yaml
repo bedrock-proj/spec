@@ -3,7 +3,13 @@ title: "Long Return"
 description: Pops a long return frame and atomically restores CS:PC.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  cs: {kind: register, register: isa/registers/SEGMENT/CS}
+  sp: {kind: register, register: isa/registers/SPECIAL/SP}
+  lpa: {kind: register, register: isa/registers/LINK/LPA}
+  stack: {kind: stack, access: read, record: isa/stack_records/LONG_RETURN}
 forms:
   # LRET
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT

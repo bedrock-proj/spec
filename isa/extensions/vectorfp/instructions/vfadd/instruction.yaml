@@ -3,7 +3,14 @@ title: "Vector Floating-Point Add"
 description: Adds corresponding active floating-point vector elements.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'An operand of an active element is a signaling NaN, or the element adds infinities of opposite signs.'
+    OF: 'The rounded result of an active element overflows the format.'
+    UF: 'The rounded result of an active element is tiny and $\mathtt{FSTATUS.FTZ}$ is 1.'
+    NX: 'The numeric result of an active element is not equal to its exact result.'
 forms:
   # VFADD.{H|S|D}(x) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -11,9 +18,9 @@ forms:
       - {encoding: "1111110111100000xxx0ppppvvvvvwwwww"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [govern, src, dst]
   # VFADD.{H|S|D}(x) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -21,9 +28,9 @@ forms:
       - {encoding: "1111111000000010000xxx0011ppppvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]
   # VFADD.{H|S|D}(x) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -31,7 +38,7 @@ forms:
       - {encoding: "1111111000000010000xxx0100ppppvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]

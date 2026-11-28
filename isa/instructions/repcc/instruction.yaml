@@ -3,15 +3,20 @@ title: "Repeat Conditional"
 description: Repeats the next instruction while the counter and condition remain active.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+aliases: [{name: REP, value: T}]
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  repeat_pc: {kind: register, register: isa/registers/INTERNAL/REPEAT_PC}
+  repeat_control: {kind: register, register: isa/registers/INTERNAL/REPEAT_CONTROL}
 forms:
   # REPcc Rn(r), (<instruction>)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1110111110ccccrrrr"}
     fields:
-      c: {name: cc, kind: table, table: isa/CONDITION_CODE, excluded: [F], reason: isa/CONSTRAINT_REASON#CONDITION_FALSE_RECLAIMED}
-      r: {name: counter, kind: register, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}
-    implicit:
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, excluded: [F]}
+      r: {name: counter, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+    fixed:
       body: {kind: next_instruction}
     syntax_order: [counter, body]

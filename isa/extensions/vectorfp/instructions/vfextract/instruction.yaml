@@ -3,7 +3,11 @@ title: "Vector Floating-Point Element Extract"
 description: Copies one indexed floating-point vector element to a floating-point scalar register.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # VFEXTRACT.{H|S|D}(z) Vn(v), Rn(r), Fn(s)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -11,7 +15,7 @@ forms:
       - {encoding: "11111101111110000zz10rrrrssssvvvvv"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
-      r: {name: index, kind: register, group: isa/registers/GENERAL, access: read}
-      s: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      r: {name: index, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      s: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [src, index, dst]

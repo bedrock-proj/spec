@@ -1,6 +1,6 @@
-\section{Data Formats}
+\section{Data Formats}\label{bedrock-chapter:data_formats}
 
-\subsection{Bit Numbering and Notation}
+\subsection{Bit Numbering and Notation}\label{bedrock-section:data_formats:bit-numbering-and-notation}
 
 Bit 0 of a value is its least significant bit. Bit $n - 1$ of an $n$-bit value is its most significant bit. Bit $k$ of
 a value has the weight $2^{k}$.
@@ -11,7 +11,7 @@ most significant bit at the left.
 
 A number with the prefix \texttt{0x} is hexadecimal. A number with no prefix is decimal.
 
-\subsection{Sizes}
+\subsection{Sizes}\label{bedrock-section:data_formats:sizes}
 
 A byte is 8 bits. A size is the number of bytes of an operand value. A value of a size of $B$ bytes has $8B$ bits.
 Each size has a one-letter name and a name in words.
@@ -19,14 +19,14 @@ Each size has a one-letter name and a name in words.
 A form selects the size of its operation with a size operand, or the form has one fixed size. In assembly syntax, the
 one-letter name follows the mnemonic after a period, as in \texttt{ADD.Q}.
 
-The table gives each size. The Extension column names the extension that declares a size. A size with no extension is
-part of the base ISA.
+The table gives each size. The Extension column names the extension that declares a size. It is None for a size of
+the base ISA.
 \BedrockFragment{isa/SIZE}{sizes}
 
 A value of a size is a string of bits. The instruction that reads the value gives its interpretation: an integer, a
 bit, a bit field or a floating-point value.
 
-\subsection{Integers}
+\subsection{Integers}\label{bedrock-section:data_formats:integers}
 
 An integer value of $n$ bits has two interpretations:
 \begin{itemize}
@@ -51,7 +51,7 @@ description states the interpretation that it uses.
 Unless the description of an instruction states otherwise, integer arithmetic of $n$ bits is modulo $2^{n}$. The result
 is the low $n$ bits of the exact result. For example, an L addition of \texttt{0xFFFFFFFF} and 1 gives 0.
 
-\subsubsection{Extension and Truncation}
+\subsubsection{Extension and Truncation}\label{bedrock-section:data_formats:extension-and-truncation}
 
 In these operations, $V$ is a value of $n$ bits and $m > n$:
 \begin{itemize}
@@ -64,9 +64,9 @@ result has the signed value of $V$.
 For example, the B value \texttt{0x80} zero-extended to Q is \texttt{0x0000000000000080}, and sign-extended to Q is
 \texttt{0xFFFFFFFFFFFFFF80}. The Q value \texttt{0x0000000123456789} truncated to L is \texttt{0x23456789}.
 
-\subsection{Bits and Bit Fields}
+\subsection{Bits and Bit Fields}\label{bedrock-section:data_formats:bits-and-bit-fields}
 
-\subsubsection{Bits}
+\subsubsection{Bits}\label{bedrock-section:data_formats:bits}
 
 A bit operand is one bit of a Q operand. An instruction with a bit operand selects the bit with a bit index. The low six
 bits of the bit index give the number of the bit, and the instruction ignores the other bits of the index. The bit
@@ -76,7 +76,7 @@ The operand of a bit instruction in memory is the Q value at the effective addre
 bit $j$ of the operand is bit $j \bmod 8$ of the byte at address $A + \lfloor j / 8 \rfloor$. For example, the bit
 index 13 selects bit 5 of the byte at $A + 1$. The bit index 77 selects the same bit, because $77 \bmod 64 = 13$.
 
-\subsubsection{Bit Fields}
+\subsubsection{Bit Fields}\label{bedrock-section:data_formats:bit-fields}
 
 A bit field of an $n$-bit value $V$ is the $w$ consecutive bits $V[p+w-1..p]$. The number $p$ is the position of the
 bit field, and the number $w$ is its width. A bit field has at least one bit and lies inside the value: $w \geq 1$ and
@@ -107,7 +107,7 @@ instruction encodes this bit field with \texttt{lsb} 4 and \texttt{width} 7.
 }
 \end{BedrockListedFormatDiagram}
 
-\subsection{Data in Registers}
+\subsection{Data in Registers}\label{bedrock-section:data_formats:data-in-registers}
 
 An operation reads a value of its size from the low bits of a register in the \BedrockRef{isa/registers/GENERAL}. It
 ignores the bits above the value. In a write, the bits above the value are its extension. The figure shows the value
@@ -125,7 +125,7 @@ them from the result at the size of the operation.
 A form can declare the width of an operand, such as the destination of an instruction that extends a value to a wider
 size. Such an operand uses its declared width in place of the size of the operation.
 
-\subsubsection{Register Pairs}
+\subsubsection{Register Pairs}\label{bedrock-section:data_formats:register-pairs}
 
 A register pair is two registers of one group: the register with encoding $2k$ and the register with encoding
 $2k + 1$, for a pair index $k$. A pair operand encodes the pair index. Its assembly notation is the pair notation of
@@ -140,7 +140,7 @@ byte order of any other value: the byte at its effective address holds $V[7..0]$
 \BedrockFormatRowRange{register $2k$}{63}{0}{\BedrockFormatField{V[63..0]}{64}}
 \end{BedrockListedFormatDiagram}
 
-\subsection{Data in Memory}
+\subsection{Data in Memory}\label{bedrock-section:data_formats:data-in-memory}
 
 Memory is an array of bytes, and an address selects one byte. A memory operand of a size is that number of bytes at
 consecutive addresses. Its effective address is the address of its lowest byte. A read of the operand reads exactly
@@ -175,7 +175,7 @@ gives these values:
   Byte & \texttt{0x12} & \texttt{0x34} & \texttt{0x56} & \texttt{0x78} & \texttt{0x9A} & \texttt{0xBC} & \texttt{0xDE} & \texttt{0xF0}\\
 \end{BedrockReferenceTable}
 
-\subsubsection{Alignment}
+\subsubsection{Alignment}\label{bedrock-section:data_formats:alignment}
 
 A memory operand of $N$ bytes is naturally aligned when its effective address is a multiple of $N$. A B operand is
 naturally aligned at every address. In the example above, the W value at \texttt{0x1000} is naturally aligned, and the
@@ -184,13 +184,16 @@ W value at \texttt{0x1003} is not.
 A memory operand does not have to be naturally aligned, except in these accesses:
 \begin{itemize}
 \item The memory operand of an atomic read-modify-write instruction. A misaligned operand raises
-\BedrockRef{isa/event/classes/EXCEPTION/ATOMIC_ALIGNMENT_FAULT} before the instruction writes memory or commits a
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} before the instruction writes memory or commits a
 result.
+\item The record of a state-record instruction. The record address must be a multiple of the alignment of the record,
+which the \nameref{bedrock-chapter:state_records} chapter gives. A misaligned record raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} before the instruction reads or writes the record.
 \item An access to MMIO. A misaligned MMIO access raises \BedrockRef{isa/event/classes/EXCEPTION/MMIO_ALIGNMENT_FAULT}.
 \end{itemize}
 An instruction can also require alignment. Its description then states the requirement and the event.
 
-\subsection{Immediates}
+\subsection{Immediates}\label{bedrock-section:data_formats:immediates}
 
 An immediate is a value that an instruction encodes in an operand field or in a payload. The Operands table of a form
 gives how the instruction reads each immediate:

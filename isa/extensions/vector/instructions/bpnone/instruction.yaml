@@ -3,14 +3,17 @@ title: "Branch on No Predicate Bits"
 description: Branch if no bit is set.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
 forms:
   # BPNONE Pn(p), <imm32s>
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101001110000000100pppp", bits: {target: 32}}
     fields:
-      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
     payload:
       target: {kind: relative_target}
     syntax_order: [src, target]
@@ -19,6 +22,6 @@ forms:
     variants:
       - {encoding: "1111111000000011000000000000011ppppeeeeeee"}
     fields:
-      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q}
     syntax_order: [src, target]

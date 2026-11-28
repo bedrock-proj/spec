@@ -3,25 +3,37 @@ title: "Vector Floating-Point Convert to Half Precision"
 description: Converts active single-precision, double-precision, or signed integer elements to half precision.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'An active S or D source element is a signaling NaN.'
+    OF: 'The rounded H result of an active source element overflows H.'
+    UF: 'The rounded H result of an active S or D source element is tiny and inexact, or it is tiny and $\mathtt{FSTATUS.FTZ}$ is 1.'
+    NX: 'The rounded H result of an active source element is not equal to the source value.'
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # VFCVTH.{S|D}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111011010zz0ppppvvvvvwwwww"}
     fields:
-      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD, allowed: [S, D], reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: isa/extensions/FP/SIZE#H}
+      z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD, allowed: [S, D]}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: isa/extensions/FP/SIZE#H}
     syntax_order: [govern, src, dst]
   # VFCVTH.{L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111011011zz0ppppvvvvvwwwww"}
     fields:
-      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [L, Q], reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: isa/extensions/FP/SIZE#H}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [L, Q]}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: isa/extensions/FP/SIZE#H}
     syntax_order: [govern, src, dst]

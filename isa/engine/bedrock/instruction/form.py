@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Annotated, Any
 
-from pydantic import ConfigDict, Field, PlainValidator, PrivateAttr, ValidationInfo, model_validator
+from pydantic import ConfigDict, Field, PrivateAttr, ValidationInfo, model_validator
 
 from bedrock.bit_fields import BitFieldsMixin
 from bedrock.bits import BitPattern
@@ -13,7 +13,7 @@ from bedrock.collection import Collection
 from bedrock.collection.emits_keys import EmitsKeysMixin, EmittedKey
 from bedrock.cpuid.field import CpuidField
 from bedrock.errors import LoadError
-from bedrock.instruction.operand import Operand, bind_name, parse_operand
+from bedrock.instruction.operand import Operand, bind_name, named_operands, operand_at
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.operand_sum import OperandSum
@@ -42,20 +42,6 @@ class FormVariant(Variant):
     bits: PayloadBits = {}
 
 
-def _at(place: Place) -> PlainValidator:
-    def parse(value: Any, info: ValidationInfo) -> Operand:
-        return parse_operand(place, value, info.context)
-
-    return PlainValidator(parse)
-
-
-def _named(entries: Any) -> Any:
-    """payload and implicit are maps from operand name to operand; the name moves into the operand."""
-    if not isinstance(entries, dict):
-        return entries
-    return {name: {**body, "name": name} if isinstance(body, dict) else body for name, body in entries.items()}
-
-
 class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
     """Variants share the operands; they differ in encoding and payload widths (manual widths imm16s, imm32s)."""
 
@@ -63,13 +49,16 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
 
     opcode_space: Ref[OpcodeSpace]
     variants: list[FormVariant] = Field(min_length=1)
-    fields: Collection[Keys[Name[CollectionScope], BitRange[int]], Annotated[Operand, _at(Place.FIELD)]] = Field(
+    fields: Collection[Keys[Name[CollectionScope], BitRange[int]], Annotated[Operand, operand_at(Place.FIELD)]] = Field(
         default_factory=lambda: Collection((), ())
     )
-    payload: Collection[Keys[Name[CollectionScope], Slot], Annotated[Operand, _at(Place.PAYLOAD)]] = Field(
+    payload: Collection[Keys[Name[CollectionScope], Slot], Annotated[Operand, operand_at(Place.PAYLOAD)]] = Field(
         default_factory=lambda: Collection((), ())
     )
-    implicit: Collection[Name[CollectionScope], Annotated[Operand, _at(Place.IMPLICIT)]] = Field(
+    fixed: Collection[Name[CollectionScope], Annotated[Operand, operand_at(Place.FIXED)]] = Field(
+        default_factory=lambda: Collection((), ())
+    )
+    implicit: Collection[Name[CollectionScope], Annotated[Operand, operand_at(Place.IMPLICIT)]] = Field(
         default_factory=lambda: Collection((), ())
     )
     syntax_order: list[LocalName[Operand]]
@@ -82,9 +71,9 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
     def _names_from_maps(cls, data: Any) -> Any:
         if isinstance(data, dict):
             data = {**data}
-            for key in ("payload", "implicit"):
+            for key in ("payload", "fixed", "implicit"):
                 if key in data:
-                    data[key] = _named(data[key])
+                    data[key] = named_operands(data[key])
         return data
 
     def bit_patterns(self) -> list[BitPattern]:
@@ -93,7 +82,7 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
     def operands(self) -> Iterator[Operand]:
         yield from self.fields
         yield from self.payload
-        yield from self.implicit
+        yield from self.fixed
 
     def operand(self, name: str) -> Operand | None:
         return next((operand for operand in self.operands() if operand.name == name), None)
@@ -124,7 +113,7 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
 
     @model_validator(mode="after")
     def _check(self) -> Form:
-        names = [operand.name for operand in self.operands()]
+        names = [operand.name for operand in self.operands()] + [operand.name for operand in self.implicit]
         if repeated := sorted({name for name in names if names.count(name) > 1}):
             raise ValueError(f"operand names repeat: {repeated}")
         sizes = [operand.name for operand in self.operands() if operand.sets_size]
@@ -137,6 +126,8 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
                     f"variant {variant.encoding.text} gives bits for {sorted(variant.bits)}, not {payload}"
                 )
         for operand in self.operands():
+            operand.bind(self.operand)
+        for operand in self.implicit:
             operand.bind(self.operand)
         for overlap in self.overlaps:
             overlap.bind(self.operand)

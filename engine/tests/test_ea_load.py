@@ -115,14 +115,6 @@ def test_excluded_form_belongs_to_the_profile(tree: Tree) -> None:
         tree.load()
 
 
-def test_every_ea_operand_states_access(tree: Tree) -> None:
-    path = "isa/instructions/add/instruction.yaml"
-    body = (SPEC / path).read_text().replace("role: value, access: read_write", "role: address", 1)
-    tree.write(path, body)
-    with pytest.raises(LoadError, match="access\n  Field required"):
-        tree.load()
-
-
 def test_fea_and_vea_follow_sections_6_1_1_and_6_1_2(spec: Any) -> None:
     def encodings(path: str) -> set[str]:
         profile = spec.registry.get(path)

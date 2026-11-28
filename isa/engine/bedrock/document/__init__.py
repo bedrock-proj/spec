@@ -3,28 +3,35 @@
 from __future__ import annotations
 
 import importlib
-from functools import partial
+from dataclasses import replace
+from functools import cache, partial
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import ModuleType
 from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES
+from bedrock.debug import TriggerSlot
 from bedrock.document import (
     condition,
     control_register,
     cpuid,
+    debug,
     ea,
     encoding,
     event,
+    execution,
     instruction,
     memory,
     page_table,
     register,
     size,
+    state_record,
     term,
 )
+from bedrock.document.sail import SailReference, sail_reference
 from bedrock.ea.profile import EaProfile
 from bedrock.event.frame import EventFrame
 from bedrock.event.kind import ERROR_CODES, EVENT_CLASSES, FRAME_TYPES
@@ -40,6 +47,9 @@ from bedrock.operand_table.memory_order import MemoryOrderTable
 from bedrock.page_table import PageTable
 from bedrock.register.kind import REGISTERS
 from bedrock.size.table import SizeTable
+from bedrock.stack_record.kind import STACK_RECORDS
+from bedrock.state_record import StateRecord
+from bedrock.state_record.kind import STATE_RECORDS
 from bedrock.unit import Unit
 
 FRAGMENTS = (
@@ -48,6 +58,7 @@ FRAGMENTS = (
     Fragment(CONTROL_REGISTERS, "selectors", control_register.selectors),
     Fragment(CONTROL_REGISTERS, "formats", control_register.formats),
     Fragment(CPUID_CLASSES, "selector", cpuid.selector),
+    Fragment(CPUID_CLASSES, "classes", cpuid.classes),
     Fragment(CPUID_CLASSES, "directory", cpuid.directory),
     Fragment(OpcodeSpaceTable, "headers", encoding.headers),
     Fragment(OpcodeSpaceTable, "lengths", encoding.lengths),
@@ -64,9 +75,12 @@ FRAGMENTS = (
     Fragment(PageTable, "levels", page_table.levels),
     Fragment(PageTable, "walks", page_table.walks),
     Fragment(PageTable, "descriptors", page_table.descriptors),
+    Fragment(TriggerSlot, "words", debug.words),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"
+# The chapter directory of the instruction entries, in the base and in each extension that has instructions.
+INSTRUCTION_REFERENCE = "instruction_reference"
 # An extension's own part of the document, if its engine has one: bedrock.<directory>.document with any of
 # FRAGMENTS, INSTRUCTION_SECTIONS and TEMPLATES (the directory of its templates).
 EXTENSION_MODULE = "bedrock.{directory}.document"
@@ -82,13 +96,31 @@ def _extension_modules(spec: IsaSpec) -> list[ModuleType]:
     return modules
 
 
-def fragments(spec: IsaSpec) -> list[Fragment]:
+def fragments(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> list[Fragment]:
+    """Every fragment of the reference. With chosen, the instruction entries and the Sail Helpers section show only
+    the instructions it names and the helpers that they call. The instruction entries and the Sail Helpers section
+    type-check the Sail model once, at the first of them that renders.
+    """
     modules = _extension_modules(spec)
     sections = [section for module in modules for section in getattr(module, "INSTRUCTION_SECTIONS", ())]
+
+    @cache
+    def model() -> SailReference:
+        with TemporaryDirectory() as directory:
+            return sail_reference(spec, root, Path(directory))
+
     found = [
         *FRAGMENTS,
-        Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections)),
+        Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections, sail=model, chosen=chosen)),
+        Fragment(INSTRUCTIONS, "sail_helpers", partial(instruction.sail_helpers, sail=model, spec=spec, chosen=chosen)),
         Fragment(INSTRUCTIONS, "flag_writers", partial(condition.flag_writers, spec=spec)),
+        Fragment(INSTRUCTIONS, "flag_readers", partial(condition.flag_readers, spec=spec)),
+        Fragment(INSTRUCTIONS, "stack_accesses", partial(execution.stack_accesses, spec=spec)),
+        Fragment(INSTRUCTIONS, "memory_pairs", partial(execution.memory_pairs, spec=spec)),
+        Fragment(STACK_RECORDS, "stack_records", partial(execution.stack_records, spec=spec)),
+        Fragment(StateRecord, "record", partial(state_record.record, spec=spec)),
+        Fragment(STATE_RECORDS, "transfers", partial(state_record.transfers, spec=spec)),
+        Fragment(INSTRUCTIONS, "supervisor", partial(instruction.supervisor, spec=spec)),
         Fragment(ConditionCodeTable, "consumers", partial(condition.consumers, spec=spec)),
         Fragment(MemoryOrderTable, "atomics", partial(memory.atomics, spec=spec)),
         Fragment(EVENT_CLASSES, "events", partial(event.events, spec=spec)),
@@ -100,7 +132,6 @@ def fragments(spec: IsaSpec) -> list[Fragment]:
         Fragment(SizeTable, "sizes", partial(size.sizes, spec=spec)),
         Fragment(OpcodeSpaceTable, "record", partial(encoding.record, spec=spec)),
         Fragment(OpcodeSpaceTable, "examples", partial(encoding.examples, spec=spec)),
-        Fragment(OpcodeSpaceTable, "map", partial(encoding.opcode_map, spec=spec)),
         Fragment(EaProfile, "compact", ea.compact),
         Fragment(EaProfile, "descriptors", ea.descriptors),
         Fragment(EaProfile, "forms", ea.forms),
@@ -112,11 +143,25 @@ def fragments(spec: IsaSpec) -> list[Fragment]:
     return found
 
 
-def renderer(spec: IsaSpec, root: Path) -> Render:
-    """What the reference renders with: the base's templates, each extension's, then the common ones."""
+def renderer(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> Render:
+    """What the reference renders with: the base's templates, each extension's, then the common ones. With chosen,
+    the instruction entries show only the instructions it names, and the Sail Helpers section the helpers they call.
+    """
     extensions = [module.TEMPLATES for module in _extension_modules(spec) if hasattr(module, "TEMPLATES")]
     env = environment([TEMPLATES, *extensions, COMMON_TEMPLATES])
-    return Render(root, env, list(spec.registry), lookup(spec), fragments(spec))
+    return Render(root, env, list(spec.registry), lookup(spec), fragments(spec, root, chosen), added(spec))
+
+
+def added(spec: IsaSpec) -> dict[str, str]:
+    """Each declaration that an extension adds inside a declaration of another unit, with the extension's name."""
+    names = {unit.path: unit.name for unit in spec.units}
+    found = {}
+    for entity in spec.registry:
+        declaration = entity.path.split("#", 1)[0]
+        owner = spec.registry.origin(entity.path)
+        if declaration != entity.path and spec.registry.origin(declaration) != owner:
+            found[entity.path] = names[owner]
+    return found
 
 
 def lookup(spec: IsaSpec) -> Lookup:
@@ -159,3 +204,26 @@ def reference(spec: IsaSpec, root: Path) -> Document:
             else:
                 chapters.append([file])
     return Document("Bedrock Programmer's Reference Manual", "PROGRAMMER'S REFERENCE MANUAL", chapters, anchors)
+
+
+def select(document: Document, spec: IsaSpec, chapters: list[str], instructions: set[str] | None) -> Document:
+    """The document with the named chapters, and with the Instruction Reference chapter when instructions is not None.
+    That chapter then holds the base's part, which holds the chapter heading, and the part of each extension with an
+    instruction in instructions. With neither, the whole document.
+    """
+    if instructions is None:
+        return document.only(chapters) if chapters else document
+    roots = {
+        unit.root
+        for unit in spec.units
+        if unit is spec.base
+        or any(instruction.name in instructions for instruction in unit.content(INSTRUCTIONS) or ())
+    }
+    files = set(document.only([INSTRUCTION_REFERENCE]).chapters[0])
+    return replace(
+        document,
+        chapters=[
+            [file for file in chapter if file not in files or str(Path(file).parents[2]) in roots]
+            for chapter in document.only([*chapters, INSTRUCTION_REFERENCE]).chapters
+        ],
+    )

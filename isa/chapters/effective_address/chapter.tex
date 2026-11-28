@@ -1,6 +1,6 @@
-\section{Effective Addresses}\BedrockFragment{isa/EA}{anchor}%
+\section{Effective Addresses}\label{bedrock-chapter:effective_address}\BedrockFragment{isa/EA}{anchor}%
 
-\subsection{Profiles and Operands}
+\subsection{Profiles and Operands}\label{bedrock-section:effective_address:profiles-and-operands}
 
 An EA operand of an instruction is a 7-bit compact field in the opcode space. The operand names an effective-address
 profile, and the profile gives the meaning of each value of the compact field. A compact value selects an EA form. A
@@ -17,7 +17,7 @@ A compact value or an extended descriptor that no form of the profile takes rais
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM}. An instruction can exclude forms of the profile from
 an EA operand. The Restrictions of an instruction form name the forms that each EA operand excludes. A compact value or
 a descriptor of an excluded form raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}. The
-Decode Results section of the Instruction Encoding chapter gives the order of these checks.
+\nameref{bedrock-section:encoding:decode-results} section of the \nameref{bedrock-chapter:encoding} chapter gives the order of these checks.
 
 An immediate cannot be written. Each instruction excludes the immediate forms from an EA operand that it writes.
 
@@ -38,13 +38,12 @@ The scale of an index term is the interpretation width in bytes. The widths B, W
 address or control-target role uses Q. An instruction can also give an EA operand the width of one of its register
 operands, as \BedrockRef{isa/instructions/LDP} does with its register pair.
 
-The payloads of an EA operand follow the opcode space in the order that the Payload Order section of the Instruction
-Encoding chapter gives. The Bit and Byte Order section of that chapter gives the order of the bytes and bits in each
+The payloads of an EA operand follow the opcode space in the order that the \nameref{bedrock-section:encoding:payload-order} section of the \nameref{bedrock-chapter:encoding} chapter gives. The \nameref{bedrock-section:encoding:bit-and-byte-order} section of that chapter gives the order of the bytes and bits in each
 payload, an extended descriptor included. The number in a payload name is its width in bits. A payload name that ends
 in s is a signed value. The processor sign-extends a signed displacement or absolute address to 64 bits before it uses
 it. Any other payload is unsigned unless the instruction states otherwise.
 
-\subsection{Compact Encodings}
+\subsection{Compact Encodings}\label{bedrock-section:effective_address:compact-encodings}
 
 The table lists each compact encoding of the base profile. The Values column gives the compact values that the
 encoding covers, in hexadecimal. The Form column links to the section of the form. An EXT row gives the descriptor
@@ -56,7 +55,7 @@ field selects. The encoding of each of the \BedrockRef{isa/registers/SEGMENT} is
 The letter in parentheses is the field that selects the register. A payload name stands for the payload value.
 \BedrockFragment{isa/EA}{compact}
 
-\subsection{Extended Descriptors}
+\subsection{Extended Descriptors}\label{bedrock-section:effective_address:extended-descriptors}
 
 An EXT compact value selects an extended form. The EXT value gives the length of the descriptor, 1 or 2 bytes. It also
 gives the width of the displacement, or no displacement. The processor matches the descriptor only against the
@@ -71,7 +70,7 @@ predecrement. \texttt{displacement} is the displacement that the EXT value selec
 displacement.
 \BedrockFragment{isa/EA}{descriptors}
 
-\subsection{Address Calculation}
+\subsection{Address Calculation}\label{bedrock-section:effective_address:address-calculation}
 
 The effective address of a memory form is the sum of its base, its displacement and its index times the scale. A form
 without a base register has a base of 0. A form without a displacement or without an index has no such term. The
@@ -102,8 +101,7 @@ writes after the commit.
 
 A postincrement form uses the current temporary value of the register and then increments it. A predecrement form
 decrements the temporary value first and then uses the result. The scale applies to an index register after its
-update. The Update line in the section of each form gives the amount for its profile. Each iteration of an instruction
-that \BedrockRef{isa/instructions/REPcc} repeats applies and commits these rules separately. A cache range loop does
+update. The Update line in the section of each form gives the amount for its profile. A cache range loop does
 not use the update amount of an EA operand. It advances its explicit address by the granule that
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE} reports.
 
@@ -111,7 +109,7 @@ One register can supply both terms. In $[R1 + R1{+}{+} * \mathit{scale}]$, the b
 current temporary value of R1. Then the processor increments R1. In $[R1 + {-}{-}R1 * \mathit{scale}]$, the base term
 uses the current value. The index term then decrements the temporary R1 and uses the new value.
 
-\subsection{Forms}
+\subsection{Forms}\label{bedrock-section:effective_address:forms}
 
 Each section gives one form of the base profile: its notation, its encoding, its segment register, its payload, its
 autoupdate and its generation figure. A generation figure reads from top to bottom. A BASE UPDATE or INDEX UPDATE row

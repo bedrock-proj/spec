@@ -4,7 +4,7 @@ description: Writes the signed lesser of source and destination to the destinati
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # MINS.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -12,8 +12,8 @@ forms:
       - {encoding: "1111001001zz100ddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
   # MINS.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -21,9 +21,9 @@ forms:
       - {encoding: "1111001101zz100sssseeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read_write, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
   # MINS.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -31,6 +31,6 @@ forms:
       - {encoding: "10001zz100ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]

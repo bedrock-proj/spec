@@ -3,12 +3,22 @@ title: "Write Floating-Point Flags"
 description: Write the accrued floating-point exception flags from an Rn register.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: computed, DZ: computed, OF: computed, UF: computed, NX: computed}
+  rules:
+    NV: 'Bit 4 of $\mathtt{src}$.'
+    DZ: 'Bit 3 of $\mathtt{src}$.'
+    OF: 'Bit 2 of $\mathtt{src}$.'
+    UF: 'Bit 1 of $\mathtt{src}$.'
+    NX: 'Bit 0 of $\mathtt{src}$.'
+implicit:
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # WRFFLAGS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001011ssss"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#W}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#W}
     syntax_order: [src]

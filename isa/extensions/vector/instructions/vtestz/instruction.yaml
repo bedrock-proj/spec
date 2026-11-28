@@ -3,7 +3,10 @@ title: "Vector Bitwise Test Zero"
 description: Sets significant result bits where the governed element-wise AND is zero and clears all other bits.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # VTESTZ.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -11,10 +14,10 @@ forms:
       - {encoding: "111111011000zz00ppppqqqqvvvvvwwwww"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
-      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [govern, lhs, rhs, dst]
   # VTESTZ.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -22,8 +25,8 @@ forms:
       - {encoding: "11111110000000101000zzppppqqqqvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
-      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: rhs, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, lhs, rhs, dst]

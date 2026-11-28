@@ -164,7 +164,7 @@ def test_register_operands_point_at_their_group(spec: Any) -> None:
     assert fadd.fields.label("s").group.get() is spec.registry.get("isa/extensions/FP/registers/FLOAT")
     add = spec.registry.get("isa/instructions/ADD").forms
     assert add[1].fields.label("s").group.get().path == "isa/registers/GENERAL"
-    assert add[0].implicit.label("dst").target.get().name == "SP"
+    assert add[0].fixed.label("dst").target.get().name == "SP"
     assert spec.registry.get("isa/extensions/VECTOR/registers/VECTOR").width == "VLEN"
 
 

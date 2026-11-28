@@ -1,0 +1,5 @@
+\begin{BedrockReferenceTable}{State Records}{L{2.40in}L{1.50in}L{1.50in}}{\textbf{Record} & \textbf{Written by} & \textbf{Read by}}
+<% for entity, writers, readers in rows %>
+  \BedrockAnchor{<< entity.path|label >>}<< (entity.name[:1]|upper ~ entity.name[1:])|tex >> & <% for instruction in writers %>\BedrockLink{<< instruction.path|label >>}{\texttt{<< instruction.name|tex >>}}<% if not loop.last %>, <% endif %><% endfor %> & <% for instruction in readers %>\BedrockLink{<< instruction.path|label >>}{\texttt{<< instruction.name|tex >>}}<% if not loop.last %>, <% endif %><% endfor %>\\
+<% endfor %>
+\end{BedrockReferenceTable}

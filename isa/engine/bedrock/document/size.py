@@ -9,10 +9,12 @@ from bedrock.size.table import SizeTable
 
 
 def sizes(render: Render, table: SizeTable, spec: IsaSpec) -> str:
-    """Each size of every unit, in unit order. The Extension column names the extension that declares a size."""
+    """Each size of every unit, in unit order. The Extension column names the extension that declares a size, and
+    None for a size of the base.
+    """
     tables = [(unit, unit.content(SIZE)) for unit in spec.units]
     rows = [
-        (size, "" if unit is spec.base else unit.name)
+        (size, "None" if unit is spec.base else unit.name)
         for unit, declared in tables
         if declared is not None
         for size in declared.sizes

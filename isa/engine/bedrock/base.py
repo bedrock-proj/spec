@@ -1,6 +1,5 @@
 """Engine code of the base: the kinds every unit may have, in load order, and the base's form and operand types."""
 
-from bedrock.constraint_reason.kind import CONSTRAINT_REASON
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.cpuid.kind import CPUID_CLASSES, CPUID_INDICES
 from bedrock.debug.kind import TRIGGER_SLOT
@@ -21,21 +20,24 @@ from bedrock.instruction.operand.fixed_size import FixedSizeOperand
 from bedrock.instruction.operand.group.register import RegisterOperand
 from bedrock.instruction.operand.group.register_pair import RegisterPairOperand
 from bedrock.instruction.operand.immediate import ImmediateOperand
+from bedrock.instruction.operand.implicit_register import ImplicitRegisterOperand
+from bedrock.instruction.operand.memory import MemoryOperand
 from bedrock.instruction.operand.next_instruction import NextInstructionOperand
 from bedrock.instruction.operand.relative_target import RelativeTargetOperand
 from bedrock.instruction.operand.size import SizeOperand
+from bedrock.instruction.operand.stack import StackOperand
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.opcode_space.kind import OPCODE_SPACE
 from bedrock.operand_table.kind import CONDITION_CODE, MEMORY_ORDER
 from bedrock.page_table.kind import PAGE_TABLE
 from bedrock.register.kind import REGISTER_FORMATS, REGISTERS
 from bedrock.size.kind import SIZE
+from bedrock.stack_record.kind import STACK_RECORDS
 from bedrock.state_record.kind import STATE_RECORDS
 from bedrock.term.kind import TERMS
 
 CONTRIBUTIONS = (
     OPCODE_SPACE,
-    CONSTRAINT_REASON,
     SIZE,
     CONDITION_CODE,
     MEMORY_ORDER,
@@ -47,6 +49,7 @@ CONTRIBUTIONS = (
     PAGE_TABLE,
     TRIGGER_SLOT,
     STATE_RECORDS,
+    STACK_RECORDS,
     EVENT_FRAME,
     FRAME_TYPES,
     ERROR_CODES,
@@ -73,4 +76,7 @@ CONTRIBUTIONS = (
     FixedRegisterOperand,
     FixedSizeOperand,
     NextInstructionOperand,
+    ImplicitRegisterOperand,
+    StackOperand,
+    MemoryOperand,
 )

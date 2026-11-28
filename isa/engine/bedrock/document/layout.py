@@ -162,7 +162,8 @@ def render_layout(
     meanings: dict[str, str] | None = None,
 ) -> str:
     """The diagram of owner's layout, its field table and the value tables its fields name. A layout borrowed from a
-    format is anchored where the format is described, so its rows here define no link targets.
+    format is anchored where the format is described, so its rows here define no link targets. The meaning of a
+    field that an extension adds ends with the name of the extension in parentheses.
     """
     parts = spans(layout, fields)
     named = {callout.span.msb: callout for callout in callouts(parts, layout.width)}
@@ -173,6 +174,12 @@ def render_layout(
         else:
             shown.append((span.field.name, span, named.get(span.msb)))
     tables: list[Any] = [field.values.get() for field in fields.values() if field.values is not None]
+    # An extension adds fields only to a layout of its own declaration, and such a layout is drawn anchored.
+    added = {
+        letter: render.extensions[field.path]
+        for letter, field in fields.items()
+        if anchored and field.path in render.extensions
+    }
     return render.template(
         "layout.tex.j2",
         owner=owner,
@@ -183,4 +190,5 @@ def render_layout(
         spans=parts,
         tables=tables,
         anchored=anchored,
+        extensions=added,
     )

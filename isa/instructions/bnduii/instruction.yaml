@@ -4,7 +4,10 @@ description: Checks unsigned value membership in the inclusive-inclusive interva
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
-flags: {Z: zero, N: zero, C: zero, V: computed}
+flags:
+  write: {Z: zero, N: zero, C: zero, V: computed}
+  rules:
+    V: '1 when $\mathtt{value}$, as a unsigned integer, is outside the interval $[\mathtt{lo}, \mathtt{hi}]$; otherwise 0.'
 forms:
   # BNDUII.{B|W|L|Q}(z) Rn(l), <ea>(e), Rn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -12,9 +15,9 @@ forms:
       - {encoding: "11111100010000zz100llllhhhheeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      l: {name: lo, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      h: {name: hi, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: value, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      l: {name: lo, kind: register, group: isa/registers/GENERAL, width: size}
+      h: {name: hi, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: value, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [lo, value, hi]
   # BNDUII.{B|W|L|Q}(z) Rn(l), Rn(v), Rn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -22,7 +25,7 @@ forms:
       - {encoding: "11111100000000zz000100llllvvvvhhhh"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      l: {name: lo, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      v: {name: value, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      h: {name: hi, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      l: {name: lo, kind: register, group: isa/registers/GENERAL, width: size}
+      v: {name: value, kind: register, group: isa/registers/GENERAL, width: size}
+      h: {name: hi, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [lo, value, hi]

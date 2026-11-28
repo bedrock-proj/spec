@@ -5,26 +5,21 @@ from typing import Self
 
 from pydantic import BaseModel, model_validator
 
-from bedrock.constraint_reason import ConstraintReason
 from bedrock.errors import LoadError
-from bedrock.ref import Ref
 from bedrock.value_set import ValueRange, ValueSet
 
 
 class ValueConstraintMixin(BaseModel):
-    """The values an encoding takes for this operand: only allowed, or all but excluded; reason says why."""
+    """The values an encoding takes for this operand: only allowed, or all but excluded."""
 
     name: str
     allowed: ValueSet | None = None
     excluded: ValueSet | None = None
-    reason: Ref[ConstraintReason] | None = None
 
     @model_validator(mode="after")
     def _one_constraint(self) -> Self:
         if self.allowed is not None and self.excluded is not None:
             raise ValueError("an operand takes allowed or excluded, not both")
-        if self.reason is not None and self.allowed is None and self.excluded is None:
-            raise ValueError("reason explains allowed or excluded values")
         return self
 
     def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:

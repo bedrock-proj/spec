@@ -4,7 +4,7 @@ description: Copies from user-domain memory to a current-domain destination.
 prose: [semantics]
 privilege: supervisor
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # MOVUC.{B|W|L|Q}(z) <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -12,10 +12,10 @@ forms:
       - {encoding: "1111000110zzsssssssddddddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#USER_SOURCE_MEMORY_REQUIRED}
-      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
   # MOVUC.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -23,8 +23,8 @@ forms:
       - {encoding: "10010zz001ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
   # MOVUC.{B|W|L|Q}(z) Rn(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -32,9 +32,9 @@ forms:
       - {encoding: "1111001110zz001ssssddddddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
   # MOVUC.{B|W|L|Q}(z) <ea>(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -42,7 +42,7 @@ forms:
       - {encoding: "1111001010zz001ddddsssssss"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#USER_SOURCE_MEMORY_REQUIRED}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]

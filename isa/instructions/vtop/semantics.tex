@@ -15,7 +15,7 @@ Each entry on which the walk continues must be a valid table pointer. The walk i
 terminating leaf. A valid leaf gives the byte address from its \BedrockRef{isa/PAGE_TABLE#LEAF.PFN} and the leaf
 offset bits of its \BedrockRef[level]{isa/PAGE_TABLE}, as for a memory access.
 
-On success, VTOP sets \BedrockRef{isa/registers/STATE/FLAGS#Z}. A canonicality failure, a
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} failure or a walk failure returns zero
-and clears \BedrockRef{isa/registers/STATE/FLAGS#Z}. Such a failure does not raise an access exception and does not
+A canonicality failure, a
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} failure or a walk failure returns zero.
+Such a failure does not raise an access exception and does not
 modify the TLB.

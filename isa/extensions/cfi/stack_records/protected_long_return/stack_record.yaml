@@ -1,0 +1,8 @@
+identifier: PROTECTED_LONG_RETURN
+name: "protected long return record"
+description: "The authenticated return record of a protected long call."
+align: 8
+slots:
+  - {name: PC, description: "The continuation PC."}
+  - {name: CS, register: isa/registers/SEGMENT/CS}
+  - {name: PA, description: "The nonzero PA of the continuation PC and CS."}

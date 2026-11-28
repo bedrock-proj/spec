@@ -3,7 +3,10 @@ title: "Vector Floating-Point Copy Sign"
 description: Combines each active destination magnitude with the corresponding source sign bit.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
 forms:
   # VFCOPYSIGN.{H|S|D}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -11,9 +14,11 @@ forms:
       - {encoding: "11111101111001100zz0ppppvvvvvwwwww"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
   # VFCOPYSIGN.{H|S|D}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -21,9 +26,11 @@ forms:
       - {encoding: "11111110000000100011zz0011ppppvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
   # VFCOPYSIGN.{H|S|D}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -31,7 +38,7 @@ forms:
       - {encoding: "11111110000000100011zz0100ppppvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]

@@ -1,16 +1,12 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import ClassVar, Literal, Self
+from typing import ClassVar, Literal
 
-from pydantic import model_validator
-
-from bedrock.constraint_reason import ConstraintReason
 from bedrock.ea.form import EaForm
 from bedrock.ea.profile import EaProfile
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.access import Access
 from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.mixin.width import Width, WidthMixin
 from bedrock.instruction.operand.place import Place
@@ -38,16 +34,8 @@ class EaOperand(WidthMixin, Operand):
     kind: Literal["ea"]
     profile: Ref[EaProfile]
     role: EaRole
-    access: Access
     width: Width
     exclude: list[Ref[EaForm]] = []
-    reason: Ref[ConstraintReason] | None = None
-
-    @model_validator(mode="after")
-    def _reason(self) -> Self:
-        if self.reason is not None and not self.exclude:
-            raise ValueError(f"{self.name}: reason explains excluded forms")
-        return self
 
     def accepts_width(self, target: Operand | None) -> bool:
         return super().accepts_width(target) or isinstance(target, GroupOperand)
@@ -81,4 +69,4 @@ class EaOperand(WidthMixin, Operand):
             return f"<ea> ({profile}), its address"
         if self.role is EaRole.CONTROL_TARGET:
             return f"<ea> ({profile}), the control-transfer target"
-        return f"<ea> ({profile}), {self.access.words}"
+        return f"<ea> ({profile}), its value"

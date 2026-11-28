@@ -3,7 +3,9 @@ title: "Vector Element Count"
 description: Write the number of elements of the selected element width.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
 forms:
   # VECNT.{B|W|L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,5 +13,5 @@ forms:
       - {encoding: "11111010011000zz000001rrrr"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [dst]

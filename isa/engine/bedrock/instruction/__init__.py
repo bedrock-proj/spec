@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import ConfigDict, Field, PrivateAttr, model_validator
 
@@ -11,10 +11,15 @@ from bedrock.collection import Collection
 from bedrock.cpuid.field import CpuidField
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
+from bedrock.instruction.alias import MnemonicAlias
 from bedrock.instruction.flags import Flags
 from bedrock.instruction.form import Form
+from bedrock.instruction.operand import Operand, named_operands, operand_at
+from bedrock.instruction.operand.place import Place
 from bedrock.instruction.privilege import Privilege
 from bedrock.instruction.repeat import ComputedResult, Repeat
+from bedrock.key.name import Name
+from bedrock.key.scope import CollectionScope
 from bedrock.key.slot import Slot
 from bedrock.operand_table import OperandTable
 from bedrock.ref import Ref
@@ -31,8 +36,12 @@ class Instruction(Entity, AttachmentOwnerMixin):
     title: str = Field(min_length=1)
     description: str
     privilege: Privilege
+    aliases: list[MnemonicAlias] = []
     repeat: Repeat | None = None
     flags: Flags
+    implicit: Collection[Name[CollectionScope], Annotated[Operand, operand_at(Place.IMPLICIT)]] = Field(
+        default_factory=lambda: Collection((), ())
+    )
     forms: Collection[Slot, Form] = Field(default_factory=lambda: Collection((), ()))
     required_cpuid: list[Ref[CpuidField]] = []
     operand_tables: list[AttachedFile] = []
@@ -46,6 +55,17 @@ class Instruction(Entity, AttachmentOwnerMixin):
     def attachments(self) -> list[Attachment]:
         return [Attachment(file, OperandTable, self._tables.append) for file in self.operand_tables]
 
+    @model_validator(mode="before")
+    @classmethod
+    def _implicit_names(cls, data: Any) -> Any:
+        if isinstance(data, dict) and "implicit" in data:
+            data = {**data, "implicit": named_operands(data["implicit"])}
+        return data
+
+    def implicit_operands(self, form: Form) -> list[Operand]:
+        """The state the form uses without a place in syntax or encoding: the mnemonic's, then the form's own."""
+        return [*self.implicit, *form.implicit]
+
     def spellings(self, form: Form, where: str) -> list[str]:
         """The mnemonic as written for form: the name with its mnemonic operand's name replaced by each name of a
         value the operand allows (SETcc → SETEQ, SETZ, …). Needs resolved references.
@@ -53,7 +73,9 @@ class Instruction(Entity, AttachmentOwnerMixin):
         operand = form.mnemonic_operand(where)
         if operand is None:
             return [self.name]
-        return [self.name.replace(operand.name, name) for name in operand.allowed_names(where)]
+        return [self.name.replace(operand.name, name) for name in operand.allowed_names(where)] + [
+            alias.name for alias in self.aliases
+        ]
 
     def check_mnemonic(self, form: Form, where: str) -> None:
         """The lowercase part of the name is exactly the name of the form's mnemonic operand, written once."""
@@ -65,6 +87,14 @@ class Instruction(Entity, AttachmentOwnerMixin):
                 f"{where}: the lowercase part of {self.name} is the name of the operand written into the mnemonic"
                 f" ({placeholder or 'the form has none'})"
             )
+        for alias in self.aliases:
+            if operand is None:
+                raise LoadError(f"{where}: alias {alias.name} needs an operand written into the mnemonic")
+            names = operand.allowed_names(where)
+            if alias.value not in names:
+                raise LoadError(f"{where}: alias {alias.name} names {alias.value}, which {operand.name} does not allow")
+            if alias.name in [self.name.replace(placeholder, name) for name in names]:
+                raise LoadError(f"{where}: alias {alias.name} is already a spelling of {self.name}")
 
     @model_validator(mode="after")
     def _check(self) -> Instruction:
@@ -75,6 +105,12 @@ class Instruction(Entity, AttachmentOwnerMixin):
                 raise ValueError(
                     f"form {index}: {ComputedResult.WRITTEN} is not an operand name; repcc_observes uses it"
                 )
+        for index, form in enumerate(self.forms):
+            own = {operand.name for operand in form.operands()} | {operand.name for operand in form.implicit}
+            if clash := sorted(own & {operand.name for operand in self.implicit}):
+                raise ValueError(f"form {index} names operands {clash} the instruction declares as implicit")
+            for implicit in self.implicit:
+                implicit.bind(form.operand)
         observed = self.repeat.repcc_observes if self.repeat is not None else None
         if observed is not None and not isinstance(observed, ComputedResult):
             for index, form in enumerate(self.forms):

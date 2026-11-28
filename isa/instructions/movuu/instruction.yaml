@@ -3,7 +3,7 @@ title: "Move User To User"
 description: Copies from user-domain memory to user-domain memory.
 privilege: supervisor
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # MOVUU.{B|W|L|Q}(z) <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,8 +11,8 @@ forms:
       - {encoding: "1111000111zzsssssssddddddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#USER_SOURCE_MEMORY_REQUIRED}
-      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      s: {name: src, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]

@@ -3,7 +3,10 @@ title: "Vector Element Indices"
 description: Writes each element index to its destination element.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # VINDEX.{B|W|L|Q}(z) Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,5 +14,5 @@ forms:
       - {encoding: "11111010011010zz00001vvvvv"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [dst]

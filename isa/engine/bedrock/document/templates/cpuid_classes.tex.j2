@@ -1,0 +1,5 @@
+\begin{BedrockReferenceTable}{CPUID Classes}{L{1.00in}L{1.50in}L{2.90in}}{\textbf{Class} & \textbf{Name} & \textbf{Summary}}
+<% for item in classes %>
+  \texttt{<< "0x%08X"|format(item.value) >>} & \BedrockAnchor{<< item.path|label >>}\texttt{<< item.name|tex >>} & << item.description|tex >>\\
+<% endfor %>
+\end{BedrockReferenceTable}

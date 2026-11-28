@@ -1,0 +1,5 @@
+name: UINFO
+augments: isa/control_registers/UINFO
+layout: "_______________________________L________________________________"
+fields:
+  L: {name: SAVED_LANDING_PENDING, description: "LANDING_PENDING state of the outer user-origin context."}

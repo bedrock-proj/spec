@@ -3,7 +3,7 @@ title: "Relax"
 description: Permits a finite implementation-selected delay, including zero.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # RELAX
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT

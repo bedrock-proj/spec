@@ -4,12 +4,15 @@ description: Writes positive zero to the complete 64-bit floating-point destinat
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
+implicit:
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FCLR Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101100000dddd"}
     fields:
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: isa/SIZE#Q}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: isa/SIZE#Q}
     syntax_order: [dst]

@@ -1,0 +1,8 @@
+\subsection{Floating-Point User-State Record}\label{bedrock-section:state_records:floating-point-user-state-record}
+
+\BedrockRef{isa/extensions/FP/instructions/FSAVE} writes this record and
+\BedrockRef{isa/extensions/FP/instructions/FRESTORE} reads it. The initial value of each of F0 through F15 is positive
+zero. The initial value of \BedrockRef{isa/registers/STATE/FFLAGS} and of \BedrockRef{isa/registers/STATE/FSTATUS} is
+0. \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} records whether the floating-point state is modified.
+
+\BedrockFragment{isa/extensions/FP/state_records/USER}{record}

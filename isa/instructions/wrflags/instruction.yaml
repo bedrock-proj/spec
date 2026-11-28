@@ -3,12 +3,18 @@ title: "Write Flags"
 description: Write the integer condition-code flags from an Rn register.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: computed, N: computed, C: computed, V: computed}
+flags:
+  write: {Z: computed, N: computed, C: computed, V: computed}
+  rules:
+    Z: 'Bit 3 of $\mathtt{src}$.'
+    N: 'Bit 2 of $\mathtt{src}$.'
+    C: 'Bit 1 of $\mathtt{src}$.'
+    V: 'Bit 0 of $\mathtt{src}$.'
 forms:
   # WRFLAGS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001100ssss"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#W}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#W}
     syntax_order: [src]

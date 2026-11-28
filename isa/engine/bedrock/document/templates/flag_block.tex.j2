@@ -1,0 +1,5 @@
+<% if fields is none %>
+\BedrockInstructionField{<< register|tex >>}{Not affected.}
+<% else %>
+\BedrockFlagBlock{<< register|tex >>}{<< fields|length >>}{<% for name, symbol in fields %>\texttt{<< name|tex >>}<% if not loop.last %> & <% endif %><% endfor %>}{<% for name, symbol in fields %>\texttt{<< symbol|tex|replace("--", "-{}-") >>}<% if not loop.last %> & <% endif %><% endfor %>}{<% for mark in legend %>\BedrockFlagLegendItem{<< mark.symbol|tex|replace("--", "-{}-") >>}{<< mark.meaning|tex >>}<% endfor %>}{<% if lines %>\begin{BedrockFlagLines}<% for name, line in lines %>\BedrockFlagLine{<< name|tex >>}{<< line|tex >>}<% endfor %>\end{BedrockFlagLines}<% endif %>}
+<% endif %>

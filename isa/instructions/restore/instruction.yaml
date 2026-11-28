@@ -3,12 +3,20 @@ title: "Restore Base User State"
 description: Restores the base user-state record.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: computed, N: computed, C: computed, V: computed}
+flags:
+  write: {Z: computed, N: computed, C: computed, V: computed}
+  rules:
+    Z: 'The Z field of the FLAGS value in the record.'
+    N: 'The N field of the FLAGS value in the record.'
+    C: 'The C field of the FLAGS value in the record.'
+    V: 'The V field of the FLAGS value in the record.'
+implicit:
+  memory: {kind: memory, address: record, access: read, record: isa/state_records/USER}
 forms:
   # RESTORE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101011001rrrr"}
     fields:
-      r: {name: record, kind: register, group: isa/registers/GENERAL, role: address, access: read}
+      r: {name: record, kind: register, group: isa/registers/GENERAL, role: address}
     syntax_order: [record]

@@ -1,0 +1,704 @@
+"""The Sail that the declarations give (U-012): register declarations, the enumerations of value tables and events,
+stack record types, the page-table descriptors, levels and paging formats, the operand type of instruction bodies and
+its reads and writes, the control-register write by selector (U-070, U-071), the FLAGS write of each instruction
+(U-119) and the stack record writes.
+
+The Sail beside a control register's declaration (CONTROL_REGISTER_FILE) gives what its declaration does not, as
+functions with these names; the control-register write calls each one that the file declares:
+- writable_<NAME>() is false while WRCR has no control register at the selector of the register.
+- validate_<NAME>(value) raises the events of the value and transition conditions of the register.
+- commit_<NAME>(value) commits the value and its side effects. Without it, the register takes the value.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Iterator
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from bedrock.control_register import ControlRegister
+from bedrock.entity import Entity
+from bedrock.errors import LoadError
+from bedrock.event import Event
+from bedrock.event.error_code import ErrorCode
+from bedrock.event.event_class import EventClass
+from bedrock.event.frame import EventFrame, FramePackedSlot
+from bedrock.event.frame_type import FrameType
+from bedrock.event.saved_pc import SavedPc
+from bedrock.format.formatted import FormattedLayoutMixin
+from bedrock.instruction import Instruction
+from bedrock.instruction.flags import FlagEffect
+from bedrock.instruction.operand.fixed_register import FixedRegisterOperand
+from bedrock.instruction.operand.group import GroupOperand
+from bedrock.isa import IsaSpec
+from bedrock.page_table import LevelFieldKind, PageTable
+from bedrock.register import Register, RegisterRole
+from bedrock.register.group import RegisterGroup
+from bedrock.size import Size
+from bedrock.stack_record import StackRecord
+from bedrock.value_table import ValueTable
+
+INSTRUCTION_FILE = "instruction.sail"
+# The bits of the displacement of a relative target in an operand, sign-extended.
+RELATIVE_BITS = 64
+# The Sail beside a register group's group.yaml.
+GROUP_FILE = "group.sail"
+# The Sail beside a control register's control_register.yaml.
+CONTROL_REGISTER_FILE = "control_register.sail"
+# The Sail of a unit's events, relative to the unit's root.
+EVENT_FILE = "event/event.sail"
+# The hooks of event entry and return that the Sail of a unit's events can declare as <hook>_<UNIT>, by whether each
+# takes a value and whether it gives one.
+EVENT_HOOKS = {
+    "frame_control": (True, True),
+    "user_info": (True, True),
+    "enter": (False, False),
+    "stacked_return": (True, False),
+    "bank_return": (True, False),
+}
+# The Sail beside an instruction's instruction.yaml that acts on the execution of other instructions; the model reads
+# it after the decode.
+EXECUTION_FILE = "execution.sail"
+# The hooks of instruction execution that an instruction's EXECUTION_FILE can declare as <hook>_<INSTRUCTION>, by the
+# type of the value each takes. indirect_transfer follows a transfer of control to a target from a register or an EA
+# operand; fetched follows the decode of a fetched instruction.
+EXECUTION_HOOKS = {"indirect_transfer": None, "fetched": "instruction"}
+# The attribute that puts a helper in a subsection of the Sail Helpers section.
+HELPER = '$[sail_helper "{area}"]'
+
+_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def beside(declaration: Entity, name: str) -> str:
+    """The file name in the directory of a declaration's own file, relative to the spec root."""
+    return str(PurePosixPath(declaration.source_file).with_name(name))
+
+
+def sail_instructions(spec: IsaSpec, root: Path) -> list[Instruction]:
+    """The instructions with an instruction.sail beside their declaration, in unit and collection order."""
+    return [
+        entity
+        for entity in spec.registry
+        if isinstance(entity, Instruction) and (root / beside(entity, INSTRUCTION_FILE)).is_file()
+    ]
+
+
+def declarations(spec: IsaSpec) -> str:
+    """Types and state: registers, control registers, value-table and event enumerations, stack record structs, the
+    page table and the operand widths.
+    """
+    lines = ["// Generated from the declarations. Do not edit.", ""]
+    constructors = _Constructors()
+    lines += _registers(spec)
+    for name, table in _tables(spec):
+        lines += _enumeration(name, table, constructors)
+    events = [entity.identity for entity in spec.registry if isinstance(entity, Event)]
+    constructors.add("isa/event", events)
+    lines += [f"enum event = {{{', '.join(events)}}}", ""]
+    lines += _event_declarations(spec, constructors)
+    for record in _stack_records(spec):
+        slots = ", ".join(f"{slot.name} : bits(64)" for slot in record.slots)
+        lines += [f"struct {record.identity} = {{{slots}}}", ""]
+    for entity in spec.registry:
+        if isinstance(entity, PageTable):
+            lines += _page_table(spec, entity, constructors)
+    lines += _operand_width(spec)
+    return "\n".join(lines)
+
+
+def functions(spec: IsaSpec, root: Path) -> str:
+    """The operand type and its read and write, the control-register write, the FLAGS writes and the stack record
+    writes.
+    """
+    lines = ["// Generated from the declarations. Do not edit.", ""]
+    lines += _operands(spec, root)
+    lines += _control_register_write(spec, root)
+    lines += _flags_writes(spec)
+    lines += _event_hooks(spec, root)
+    for record in _stack_records(spec):
+        lines += _stack_record_write(record)
+    return "\n".join(lines)
+
+
+def execution(spec: IsaSpec, root: Path) -> str:
+    """The instruction execution functions <hook>(...) that call the function <hook>_<INSTRUCTION> of each instruction
+    whose EXECUTION_FILE declares one, in registry order.
+    """
+    lines = ["// Generated from the declarations. Do not edit.", ""]
+    for hook, takes in EXECUTION_HOOKS.items():
+        names = [
+            f"{hook}_{entity.identity}"
+            for entity in spec.registry
+            if isinstance(entity, Instruction)
+            and f"{hook}_{entity.identity}" in _declared(root / beside(entity, EXECUTION_FILE))
+        ]
+        argument = "value" if takes else ""
+        body = "{ " + "".join(f"{name}({argument}); " for name in names) + "() }"
+        if takes is None:
+            lines.append(HELPER.format(area="Instructions"))
+        lines += [f"val {hook} : {takes or 'unit'} -> unit", f"function {hook}({argument}) = {body}", ""]
+    return "\n".join(lines)
+
+
+def execution_files(spec: IsaSpec, root: Path) -> list[str]:
+    """Each instruction's own EXECUTION_FILE, relative to the spec root, in registry order."""
+    return [
+        beside(entity, EXECUTION_FILE)
+        for entity in spec.registry
+        if isinstance(entity, Instruction) and (root / beside(entity, EXECUTION_FILE)).is_file()
+    ]
+
+
+def group_files(spec: IsaSpec, root: Path) -> list[str]:
+    """Each register group's own group.sail, relative to the spec root, in registry order."""
+    return [
+        beside(entity, GROUP_FILE)
+        for entity in spec.registry
+        if isinstance(entity, RegisterGroup) and (root / beside(entity, GROUP_FILE)).is_file()
+    ]
+
+
+def control_register_files(spec: IsaSpec, root: Path) -> list[str]:
+    """Each control register's own control_register.sail, relative to the spec root, in registry order."""
+    return [
+        beside(entity, CONTROL_REGISTER_FILE)
+        for entity in spec.registry
+        if isinstance(entity, ControlRegister) and (root / beside(entity, CONTROL_REGISTER_FILE)).is_file()
+    ]
+
+
+class _Constructors:
+    """Enumeration constructors share one name space in Sail; two tables may not give the same name."""
+
+    def __init__(self) -> None:
+        self.owners: dict[str, str] = {}
+
+    def add(self, owner: str, names: Iterable[str]) -> None:
+        for name in names:
+            if not _IDENTIFIER.fullmatch(name):
+                raise LoadError(f"{owner}: {name!r} is not a Sail identifier")
+            if name in self.owners:
+                raise LoadError(f"{owner}: Sail constructor {name} is also in {self.owners[name]}")
+            self.owners[name] = owner
+
+
+def _group(spec: IsaSpec, register: Register) -> RegisterGroup:
+    group = spec.registry.get(register.path.rsplit("/", 1)[0])
+    if not isinstance(group, RegisterGroup):
+        raise LoadError(f"{register.path}: not in a register group")
+    return group
+
+
+def _group_bits(spec: IsaSpec, group: RegisterGroup) -> int:
+    """The bits of a group's registers. A width rule gives the storage of the widest value the rule allows."""
+    if isinstance(group.width, int):
+        return group.width
+    rule = spec.width_rules.get(group.width)
+    if rule is None:
+        raise LoadError(f"{group.path}: no engine gives the width rule {group.width}")
+    return max(rule.bits(value) for value in rule.values)
+
+
+def _width_type(spec: IsaSpec, group: RegisterGroup) -> tuple[list[str], str]:
+    """The declarations a group's width needs and the bits type of its registers. A width rule's storage is the type
+    <GROUP>_width.
+    """
+    if isinstance(group.width, int):
+        return [], f"bits({group.width})"
+    return [f"type {group.identity}_width : Int = {_group_bits(spec, group)}", ""], f"bits({group.identity}_width)"
+
+
+def _registers(spec: IsaSpec) -> list[str]:
+    lines: list[str] = []
+    done: set[str] = set()
+    for entity in spec.registry:
+        if isinstance(entity, RegisterGroup):
+            widths, storage = _width_type(spec, entity)
+            lines += widths
+            for register in entity.members:
+                lines += _register(register, storage, done)
+            lines.append("")
+    for entity in spec.registry:
+        if isinstance(entity, ControlRegister):
+            lines += _register(entity, f"bits({ControlRegister.layout_bits})", done)
+    return [*lines, ""]
+
+
+def _value_type(declaration: FormattedLayoutMixin) -> str:
+    """The bitfield type of a layout: <FORMAT>_value for a shared format, <REGISTER>_value for an own layout."""
+    if declaration.format is not None:
+        return f"{declaration.format.get().identity}_value"
+    return f"{declaration.identity}_value"  # type: ignore[attr-defined]
+
+
+def _register_type(declaration: Register | ControlRegister, storage: str) -> str:
+    """The Sail type of a register: its bitfield type when it has a layout, else storage."""
+    return storage if declaration.bit_layout.layout is None else _value_type(declaration)
+
+
+def _register(declaration: Register | ControlRegister, storage: str, done: set[str]) -> list[str]:
+    layout = declaration.bit_layout.layout
+    value_type = _register_type(declaration, storage)
+    lines = []
+    if layout is not None and value_type not in done:
+        done.add(value_type)
+        fields = ", ".join(
+            f"{field.name} : {run.msb}" if run.width == 1 else f"{field.name} : {run.msb} .. {run.lsb}"
+            for letter, field in declaration.bit_layout.fields.labelled()
+            for run in (layout.run(letter),)
+        )
+        lines.append(f"bitfield {value_type} : bits({layout.width}) = {{{fields}}}")
+    lines.append(f"register {declaration.name} : {value_type}")
+    return lines
+
+
+def _tables(spec: IsaSpec) -> Iterator[tuple[str, ValueTable[Any]]]:
+    """Every value table, named by its Sail type name."""
+    for entity in spec.registry:
+        if isinstance(entity, ValueTable):
+            yield _table_type(spec, entity), entity
+
+
+def _table_type(spec: IsaSpec, table: ValueTable[Any]) -> str:
+    """A table of a unit is named by its identity. A table of another declaration (a register field's values, a size
+    set, an instruction's constants) is named <that declaration's identity>_<the table's identity>.
+    """
+    parent = spec.registry.get(re.split(r"[/#](?=[^/#]*$)", table.path)[0])
+    if parent is None or any(parent is unit for unit in spec.units):
+        return table.identity
+    return f"{parent.identity}_{table.identity}"
+
+
+def _enumeration(name: str, table: ValueTable[Any], constructors: _Constructors) -> list[str]:
+    """enum <name> and mapping <name>_bits. A row's name is unique only in its table and Sail constructors share one
+    name space, so each constructor is <name>_<row name>.
+    """
+    members = [(f"{name}_{row.names()[0]}", row.value) for row in table.rows]
+    constructors.add(table.path, [member for member, _ in members])
+    pairs = ", ".join(f"{member} <-> 0b{value:0{table.width}b}" for member, value in members)
+    return [
+        f"enum {name} = {{{', '.join(member for member, _ in members)}}}",
+        f"mapping {name}_bits : {name} <-> bits({table.width}) = {{{pairs}}}",
+        "",
+    ]
+
+
+def _page_table(spec: IsaSpec, table: PageTable, constructors: _Constructors) -> list[str]:
+    """For each descriptor, bitfield <TABLE>_<DESCRIPTOR> and its reserved bits <TABLE>_<DESCRIPTOR>_reserved. enum
+    <TABLE>_LEVEL of the index fields, highest first, with the position and width of each index field and the level
+    below it. The root level and the sign bit of each paging format, by its PTCR.TT value.
+    """
+    name = table.identity
+    lines = []
+    for descriptor in table.descriptors:
+        lines += _layout_bitfield(f"{name}_{descriptor.identity}", descriptor)
+    assert table.layout is not None
+    runs = {field.name: table.layout.run(letter) for letter, field in table.fields.labelled()}
+    indices = sorted(
+        (field.name for field in table.fields if field.kind is LevelFieldKind.INDEX), key=lambda level: -runs[level].msb
+    )
+    level_type = f"{name}_LEVEL"
+    members = [f"{level_type}_{level}" for level in indices]
+    constructors.add(table.path, members)
+    below = [f"{member} => Some({lower})," for member, lower in zip(members, members[1:], strict=False)]
+    lines += [
+        f"enum {level_type} = {{{', '.join(members)}}}",
+        "",
+        f"val {name}_index_lsb : {level_type} -> int",
+        f"function {name}_index_lsb(level) = match level {{",
+        *(f"  {member} => {runs[level].lsb}," for member, level in zip(members, indices, strict=True)),
+        "}",
+        "",
+        f"val {name}_index_bits : {level_type} -> int",
+        f"function {name}_index_bits(level) = match level {{",
+        *(f"  {member} => {runs[level].width}," for member, level in zip(members, indices, strict=True)),
+        "}",
+        "",
+        f"val {name}_level_below : {level_type} -> option({level_type})",
+        f"function {name}_level_below(level) = match level {{",
+        *(f"  {line}" for line in below),
+        f"  {members[-1]} => None(),",
+        "}",
+        "",
+    ]
+    formats = []
+    for paging in table.formats:
+        row = paging.selector.get()
+        owner = spec.registry.get(row.path.split("#")[0])
+        assert isinstance(owner, ValueTable)
+        formats.append((f"{_table_type(spec, owner)}_{row.names()[0]}", paging, _table_type(spec, owner)))
+    selector_type = formats[0][2]
+    lines += [
+        f"val {name}_root : {selector_type} -> {level_type}",
+        f"function {name}_root(format) = match format {{",
+        *(f"  {member} => {level_type}_{paging.root.name}," for member, paging, _ in formats),
+        "}",
+        "",
+        f"val {name}_sign_bit : {selector_type} -> int",
+        f"function {name}_sign_bit(format) = match format {{",
+        *(f"  {member} => {table.sign_bit(paging)}," for member, paging, _ in formats),
+        "}",
+        "",
+    ]
+    return lines
+
+
+def _layout_bitfield(name: str, declaration: Any) -> list[str]:
+    """bitfield <name> of a 64-bit layout and its reserved bits <name>_reserved."""
+    layout = declaration.layout
+    assert layout is not None
+    fields = ", ".join(
+        f"{field.name} : {run.msb}" if run.width == 1 else f"{field.name} : {run.msb} .. {run.lsb}"
+        for letter, field in declaration.fields.labelled()
+        for run in (layout.run(letter),)
+    )
+    return [
+        f"bitfield {name} : bits({layout.width}) = {{{fields}}}",
+        f"let {name}_reserved : bits({layout.width}) = 0x{layout.reserved_mask:016X}",
+        "",
+    ]
+
+
+def _event_declarations(spec: IsaSpec, constructors: _Constructors) -> list[str]:
+    """The event frame and what selects its content (U-142 to U-145):
+    - bitfield <FRAME>_<SLOT> of each packed header slot, struct <FRAME> of the header slots, <FRAME>_slots (the slots
+      from the lowest address) and <FRAME>_of_bits (the header from its bytes);
+    - struct <FRAME>_payload of the payload slots, enum frame_type with each frame type's code, frame size and payload
+      slots from the lowest address, with the zero slots that round the payload, and the frame type of a code and a
+      frame size;
+    - enum saved_pc_kind, and the event code, frame type and saved PC of each event;
+    - enum event_class with the code and frame type of each class whose source supplies the selector;
+    - bitfield <ERROR_CODE> of each error-code layout.
+    """
+    (frame,) = [entity for entity in spec.registry if isinstance(entity, EventFrame)]
+    name = frame.identity
+    placed, header_bytes = frame.layout()
+    if any(place.size != 8 for place in placed):
+        raise LoadError(f"{frame.path}: a header slot is not 8 bytes")
+    units = [unit.name for unit in frame.units]
+    lines: list[str] = []
+    for slot in frame.slots:
+        if isinstance(slot, FramePackedSlot):
+            lines += _layout_bitfield(f"{name}_{slot.name}", slot)
+    width = 64 * len(units)
+    lines += [
+        f"struct {name} = {{{', '.join(f'{unit} : bits(64)' for unit in units)}}}",
+        "",
+        f"val {name}_slots : {name} -> list(bits(64))",
+        f"function {name}_slots(header) = [|{', '.join(f'header.{unit}' for unit in units)}|]",
+        "",
+        f"val {name}_of_bits : bits({width}) -> {name}",
+        f"function {name}_of_bits(value) = struct {{",
+        *(f"  {unit} = value[{64 * index + 63} .. {64 * index}]," for index, unit in enumerate(units)),
+        "}",
+        "",
+    ]
+    payload = [slot.name for slot in frame.payload_slots]
+    frame_types = [entity for entity in spec.registry if isinstance(entity, FrameType)]
+    members = [f"FRAME_TYPE_{frame_type.identity}" for frame_type in frame_types]
+    constructors.add("isa/event/frame_types", members)
+    code_bits = frame.meta_field_width("frame_type")
+    size_bits = frame.meta_field_width("frame_size")
+
+    def slots(frame_type: FrameType) -> str:
+        named = [f"payload.{slot.get().name}" for slot in frame_type.payload_slots]
+        zeros = ["sail_zeros(64)"] * ((frame_type.allocated_bytes - frame_type.payload_bytes) // 8)
+        return f"[|{', '.join([*named, *zeros])}|]"
+
+    lines += [
+        f"struct {name}_payload = {{{', '.join(f'{slot} : bits(64)' for slot in payload)}}}",
+        "",
+        f"enum frame_type = {{{', '.join(members)}}}",
+        "",
+        f"val frame_type_code : frame_type -> bits({code_bits})",
+        "function frame_type_code(frame) = match frame {",
+        *(f"  {member} => 0b{t.code:0{code_bits}b}," for member, t in zip(members, frame_types, strict=True)),
+        "}",
+        "",
+        f"val frame_type_size : frame_type -> bits({size_bits})",
+        "function frame_type_size(frame) = match frame {",
+        *(
+            f"  {member} => 0b{t.frame_size(header_bytes):0{size_bits}b},"
+            for member, t in zip(members, frame_types, strict=True)
+        ),
+        "}",
+        "",
+        f"val frame_type_of : (bits({code_bits}), bits({size_bits})) -> option(frame_type)",
+        "function frame_type_of(code, size) = match (code, size) {",
+        *(
+            f"  (0b{t.code:0{code_bits}b}, 0b{t.frame_size(header_bytes):0{size_bits}b}) => Some({member}),"
+            for member, t in zip(members, frame_types, strict=True)
+        ),
+        "  _ => None(),",
+        "}",
+        "",
+        f"val frame_type_payload : (frame_type, {name}_payload) -> list(bits(64))",
+        "function frame_type_payload(frame, payload) = match frame {",
+        *(f"  {member} => {slots(t)}," for member, t in zip(members, frame_types, strict=True)),
+        "}",
+        "",
+    ]
+    kinds = [f"SAVED_PC_{kind.name}" for kind in SavedPc]
+    constructors.add("isa/event saved_pc", kinds)
+    events = [
+        (event_class, event)
+        for event_class in spec.registry
+        if isinstance(event_class, EventClass)
+        for event in event_class.events
+    ]
+    frame_member = {frame_type.path: member for frame_type, member in zip(frame_types, members, strict=True)}
+    lines += [
+        f"enum saved_pc_kind = {{{', '.join(kinds)}}}",
+        "",
+        "val event_code : event -> bits(32)",
+        "function event_code(raised) = match raised {",
+        *(f"  {event.identity} => 0x{event_class.code(event):08X}," for event_class, event in events),
+        "}",
+        "",
+        "val event_frame_type : event -> frame_type",
+        "function event_frame_type(raised) = match raised {",
+        *(f"  {event.identity} => {frame_member[event.frame_type.path]}," for _, event in events),
+        "}",
+        "",
+        "val event_saved_pc : event -> saved_pc_kind",
+        "function event_saved_pc(raised) = match raised {",
+        *(f"  {event.identity} => SAVED_PC_{SavedPc(event.saved_pc).name}," for _, event in events),
+        "}",
+        "",
+    ]
+    sourced = [entity for entity in spec.registry if isinstance(entity, EventClass) and entity.frame_type is not None]
+    classes = [f"EVENT_CLASS_{event_class.identity}" for event_class in sourced]
+    constructors.add("isa/event/classes", classes)
+    lines += [
+        f"enum event_class = {{{', '.join(classes)}}}",
+        "",
+        "val class_event_code : (event_class, bits(24)) -> bits(32)",
+        "function class_event_code(source, selector) = match source {",
+        *(f"  {member} => 0x{c.value:02X} @ selector," for member, c in zip(classes, sourced, strict=True)),
+        "}",
+        "",
+        "val class_frame_type : event_class -> frame_type",
+        "function class_frame_type(source) = match source {",
+        *(
+            f"  {member} => {frame_member[c.frame_type.path]},"  # type: ignore[union-attr]
+            for member, c in zip(classes, sourced, strict=True)
+        ),
+        "}",
+        "",
+    ]
+    for entity in spec.registry:
+        if isinstance(entity, ErrorCode):
+            lines += _layout_bitfield(entity.identity, entity)
+    return lines
+
+
+def _stack_records(spec: IsaSpec) -> list[StackRecord]:
+    return [entity for entity in spec.registry if isinstance(entity, StackRecord)]
+
+
+def _operand_groups(spec: IsaSpec) -> list[RegisterGroup]:
+    """The register groups that the operands of the instructions select from: the groups of group operands and of the
+    registers that fixed operands name, in registry order.
+    """
+    used: set[str] = set()
+    for entity in spec.registry:
+        if isinstance(entity, Instruction):
+            for form in entity.forms:
+                for operand in form.operands():
+                    if isinstance(operand, GroupOperand):
+                        used.add(operand.group.get().path)
+                    elif isinstance(operand, FixedRegisterOperand):
+                        used.add(_group(spec, operand.target.get()).path)
+    return [entity for entity in spec.registry if isinstance(entity, RegisterGroup) and entity.path in used]
+
+
+def _group_type(spec: IsaSpec, group: RegisterGroup) -> str:
+    """The one Sail type of a group's registers, which an operand of the group holds a reference to."""
+    storage = _width_type(spec, group)[1]
+    found = {_register_type(register, storage) for register in group.members}
+    if len(found) != 1:
+        raise LoadError(f"{group.path}: an operand selects from it, but its registers have the types {sorted(found)}")
+    return found.pop()
+
+
+def _operand_width(spec: IsaSpec) -> list[str]:
+    """operand_width('n): the widths of an operand, in bits: every size and the bits of each group that an operand
+    selects from.
+    """
+    widths = {entity.bytes * 8 for entity in spec.registry if isinstance(entity, Size)}
+    widths |= {_group_bits(spec, group) for group in _operand_groups(spec)}
+    return [f"type operand_width('n : Int) -> Bool = 'n in {{{', '.join(map(str, sorted(widths)))}}}", ""]
+
+
+def _operands(spec: IsaSpec, root: Path) -> list[str]:
+    """union operand('n): a register of a group that an operand selects from, a memory location, an immediate value or
+    the displacement of a relative target, sign-extended to 64 bits. A read gives the low 'n bits of the register's
+    value and a write gives the register the value, zero-extended or truncated to the register's width. A write to a
+    group whose GROUP_FILE declares written_<GROUP> then calls it.
+    """
+    variants, reads, writes = [], [], []
+    for group in _operand_groups(spec):
+        held = _group_type(spec, group)
+        variants.append(f"  {group.identity} : register({held}),")
+        if held.startswith("bits("):
+            value, stored = "*selected", "sail_mask(length(*selected), value)"
+        else:
+            value, stored = "(*selected).bits", f"Mk_{held}(sail_mask(length((*selected).bits), value))"
+        reads.append(f"  {group.identity}(selected) => sail_mask(width, {value}),")
+        written = f"written_{group.identity}"
+        if written in _declared(root / beside(group, GROUP_FILE)):
+            writes.append(f"  {group.identity}(selected) => {{ (*selected) = {stored}; {written}() }},")
+        else:
+            writes.append(f"  {group.identity}(selected) => (*selected) = {stored},")
+    return [
+        "union operand('n : Int) = {",
+        *variants,
+        "  Memory : address,",
+        "  Immediate : bits('n),",
+        f"  Relative : bits({RELATIVE_BITS}),",
+        "}",
+        "",
+        HELPER.format(area="Operands"),
+        "val read : forall 'n, operand_width('n). (implicit('n), operand('n)) -> bits('n)",
+        "// A body adds the displacement of a relative target to PC; it never reads the operand.",
+        "function read(width, source) = $[complete] match source {",
+        *reads,
+        "  Memory(location) => read_memory(location),",
+        "  Immediate(value) => value,",
+        "}",
+        "",
+        HELPER.format(area="Operands"),
+        "val write : forall 'n, operand_width('n). (operand('n), bits('n)) -> unit",
+        "// A form never writes an immediate: every EA destination excludes the immediate forms.",
+        "function write(destination, value) = $[complete] match destination {",
+        *writes,
+        "  Memory(location) => write_memory(location, value),",
+        "}",
+        "",
+    ]
+
+
+def _control_register_write(spec: IsaSpec, root: Path) -> list[str]:
+    """write_control_register(selector, value), in the order of WRCR: an unassigned selector, or a register that
+    writable_<NAME> gives as not writable, raises INVALID_CONTROL_SELECTOR. Then a reserved bit that is not 0 raises
+    RESERVED_CONTROL_BITS, a field value outside the field's value table raises INVALID_CONTROL_VALUE and
+    validate_<NAME> raises the events of the other conditions. Then commit_<NAME>, or else the register, takes the
+    value.
+    """
+    arms = []
+    for entity in spec.registry:
+        if not isinstance(entity, ControlRegister):
+            continue
+        hooks = _control_register_hooks(root, entity)
+        body = []
+        if f"writable_{entity.name}" in hooks:
+            body.append(f"    if not(writable_{entity.name}()) then raise_event(INVALID_CONTROL_SELECTOR);")
+        layout = entity.bit_layout.layout
+        if layout is not None and layout.reserved_mask:
+            body.append(
+                f"    if (value & 0x{layout.reserved_mask:016X}) != sail_zeros(64) "
+                "then raise_event(RESERVED_CONTROL_BITS);"
+            )
+        tabled = [(letter, field) for letter, field in entity.bit_layout.fields.labelled() if field.values is not None]
+        for letter, field in tabled:
+            run = layout.run(letter)  # type: ignore[union-attr]
+            allowed = "".join(f"0b{row.value:0{run.width}b} => (), " for row in field.values.get().rows)
+            body.append(
+                f"    match value[{run.msb} .. {run.lsb}] {{ {allowed}_ => raise_event(INVALID_CONTROL_VALUE) }};"
+            )
+        if f"validate_{entity.name}" in hooks:
+            body.append(f"    validate_{entity.name}(value);")
+        if f"commit_{entity.name}" in hooks:
+            body.append(f"    commit_{entity.name}(value)")
+        elif layout is not None:
+            body.append(f"    {entity.name} = Mk_{_value_type(entity)}(value)")
+        else:
+            body.append(f"    {entity.name} = value")
+        arms += [f"  0x{entity.selector:04X} => {{", *body, "  },"]
+    return [
+        HELPER.format(area="Control Registers"),
+        "val write_control_register : (bits(16), bits(64)) -> unit",
+        "function write_control_register(selector, value) = match selector {",
+        *arms,
+        "  _ => raise_event(INVALID_CONTROL_SELECTOR),",
+        "}",
+        "",
+    ]
+
+
+def _control_register_hooks(root: Path, register: ControlRegister) -> set[str]:
+    """The functions of the control-register write that the Sail beside the register declares."""
+    names = {f"{hook}_{register.name}" for hook in ("writable", "validate", "commit")}
+    return _declared(root / beside(register, CONTROL_REGISTER_FILE)) & names
+
+
+def _declared(file: Path) -> set[str]:
+    """The names that the val lines of a Sail file declare; none when the file does not exist."""
+    if not file.is_file():
+        return set()
+    return set(re.findall(r"^val\s+([A-Za-z_][A-Za-z0-9_]*)\b", file.read_text(), re.M))
+
+
+def _event_hooks(spec: IsaSpec, root: Path) -> list[str]:
+    """The event entry and return functions that call the function <hook>_<UNIT> of each unit whose EVENT_FILE
+    declares one, in unit order. A value hook takes the value that the hook of the unit before it gives.
+    """
+    lines = []
+    for hook, (takes, gives) in EVENT_HOOKS.items():
+        names = [
+            f"{hook}_{unit.identity}"
+            for unit in spec.units
+            if f"{hook}_{unit.identity}" in _declared(root / unit.root / EVENT_FILE)
+        ]
+        argument = "value" if takes else ""
+        if gives:
+            body = "value"
+            for name in names:
+                body = f"{name}({body})"
+        else:
+            body = "{ " + "".join(f"{name}({argument}); " for name in names) + "() }"
+        signature = f"{'bits(64)' if takes else 'unit'} -> {'bits(64)' if gives else 'unit'}"
+        lines += [f"val event_{hook} : {signature}", f"function event_{hook}({argument}) = {body}", ""]
+    return lines
+
+
+def _flags_writes(spec: IsaSpec) -> list[str]:
+    """write_flags_<INSTRUCTION>(...) for each instruction that writes FLAGS: each zero or one field takes 0 or 1, and
+    each computed field takes its argument, in the order of the fields.
+    """
+    (flags,) = [
+        entity for entity in spec.registry if isinstance(entity, Register) and entity.role is RegisterRole.FLAGS
+    ]
+    fixed = {FlagEffect.ZERO: "0b0", FlagEffect.ONE: "0b1"}
+    lines = []
+    for entity in spec.registry:
+        if not isinstance(entity, Instruction) or not entity.flags.writes:
+            continue
+        computed = [field for field, effect in entity.flags.write.items() if effect is FlagEffect.COMPUTED]
+        parameters = [field.lower() for field in computed]
+        sets = [
+            f"  {flags.name}[{field}] = {field.lower() if effect is FlagEffect.COMPUTED else fixed[effect]};"
+            for field, effect in entity.flags.write.items()
+        ]
+        argument = ", ".join(["bits(1)"] * len(computed)) or "unit"
+        lines += [
+            HELPER.format(area="Flags"),
+            f"val write_flags_{entity.identity} : {f'({argument})' if len(computed) > 1 else argument} -> unit",
+            f"function write_flags_{entity.identity}({', '.join(parameters)}) = {{",
+            *sets,
+            "}",
+            "",
+        ]
+    return lines
+
+
+def _stack_record_write(record: StackRecord) -> list[str]:
+    """write_<RECORD>(record): the slots in record order, the first at the lowest address, through write_stack."""
+    slots = ", ".join(f"record.{slot.name}" for slot in record.slots)
+    return [
+        HELPER.format(area="Stack Memory"),
+        f"val write_{record.identity} : {record.identity} -> unit",
+        f"function write_{record.identity}(record) = write_stack([{slots}])",
+        "",
+    ]

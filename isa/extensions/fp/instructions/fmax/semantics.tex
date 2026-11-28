@@ -1,3 +1,4 @@
 FMAX selects the greater numeric operand. When exactly one operand is a NaN, FMAX selects the numeric operand. When both
-operands are NaNs, the common NaN-selection rule selects the result. For a pair of positive zero and negative zero,
-FMAX selects positive zero. A signaling NaN operand generates NV.
+operands are NaNs, the result is the NaN that the rules of
+\nameref{bedrock-section:data_formats:nan-results} select. For a pair of positive zero and negative zero,
+FMAX selects positive zero.

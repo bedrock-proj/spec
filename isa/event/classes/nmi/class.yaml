@@ -2,3 +2,4 @@ name: NMI
 value: 0x02
 description: Non-maskable interrupt; the event source supplies the selector.
 selector_policy: source
+frame_type: isa/event/frame_types/BASIC

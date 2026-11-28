@@ -49,11 +49,13 @@ def test_frame_header_follows_figure_14_2(spec: Any) -> None:
     ]
     control = spec.registry.get("isa/event/FRAME#FRAME_CONTROL")
     assert [(field.name, control.layout.run(letter).lsb) for letter, field in control.fields.labelled()] == [
-        ("STATUS", 36),
+        ("STATUS", 48),
         ("FLAGS", 32),
         ("SAVED_DFA", 12),
         ("FRAME_TYPE", 8),
         ("FRAME_SIZE", 0),
+        # CFI adds its field in reserved bit 13.
+        ("SAVED_LANDING_PENDING", 13),
     ]
 
 
@@ -78,6 +80,21 @@ def test_error_codes_follow_section_14_7(spec: Any) -> None:
     assert machine.path == f"{EXCEPTION}/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE"
     assert spec.registry.get(f"{machine.path}/SEVERITY").values["FATAL"] == 2
     assert spec.registry.get(f"{EXCEPTION}/SYSTEM_CALL").error_layout is None
+
+
+def test_saved_pc_follows_section_14_1(spec: Any) -> None:
+    # Manual 14.1: a fault saves the faulting instruction and a trap saves the following instruction.
+    saved = {
+        name: spec.registry.get(f"{EXCEPTION}/{name}").saved_pc.value
+        for name in ("PAGE_NOT_PRESENT", "SYSTEM_CALL", "SINGLE_STEP", "EVENT_FRAME_STORE_FAILURE", "MACHINE_CHECK")
+    }
+    assert saved == {
+        "PAGE_NOT_PRESENT": "instruction",
+        "SYSTEM_CALL": "following",
+        "SINGLE_STEP": "following",
+        "EVENT_FRAME_STORE_FAILURE": "failed_delivery",
+        "MACHINE_CHECK": "error_code",
+    }
 
 
 def test_decode_default_events(spec: Any) -> None:
@@ -113,9 +130,31 @@ def test_only_a_fixed_class_declares_events(tree: Tree) -> None:
     tree.write("isa/event/classes/interrupt/event.yaml", "- tick\n")
     tree.write(
         "isa/event/classes/interrupt/tick/event.yaml",
-        "name: TICK\ndescription: t\nselector: 1\nframe_type: isa/event/frame_types/BASIC\n",
+        "name: TICK\ndescription: t\nselector: 1\nframe_type: isa/event/frame_types/BASIC\nsaved_pc: instruction\n",
     )
     with pytest.raises(LoadError, match="INTERRUPT: only a fixed-selector class declares events"):
+        tree.load()
+
+
+def test_a_class_without_events_gives_a_frame_type(tree: Tree) -> None:
+    tree.replace("isa/event/classes/nmi/class.yaml", "frame_type: isa/event/frame_types/BASIC\n", "")
+    with pytest.raises(LoadError, match="NMI: a class without events gives a frame type without payload"):
+        tree.load()
+
+
+def test_a_class_frame_type_has_no_payload(tree: Tree) -> None:
+    tree.replace("isa/event/classes/nmi/class.yaml", "frame_types/BASIC", "frame_types/ERROR")
+    with pytest.raises(LoadError, match="NMI: a class without events gives a frame type without payload"):
+        tree.load()
+
+
+def test_a_fixed_class_gives_frame_types_in_its_events(tree: Tree) -> None:
+    tree.replace(
+        "isa/event/classes/exception/class.yaml",
+        "selector_policy: fixed\n",
+        "selector_policy: fixed\nframe_type: isa/event/frame_types/BASIC\n",
+    )
+    with pytest.raises(LoadError, match="EXCEPTION: a fixed-selector class gives frame types in its events"):
         tree.load()
 
 

@@ -1,10 +1,11 @@
 PRET requires a configured CFI key.
 
 When a resident link is active, PRET authenticates \BedrockRef{isa/registers/LINK/LPC}:\BedrockRef{isa/registers/LINK/LPA}
-against the current SS:SP. Then it restores 16 bytes of stack footprint, clears
+against the current SS:SP. Then it increments SP by 16, clears
 \BedrockRef{isa/registers/LINK/LPC}:\BedrockRef{isa/registers/LINK/LPA} and returns.
 
-When no resident link is active, PRET loads the 16-byte record that \BedrockRef{isa/extensions/CFI/instructions/PCALL}
-writes at SS:SP, and it authenticates that record.
+When no resident link is active, PRET reads the protected near return record from stack memory and authenticates it.
+Then it writes the \BedrockRef{isa/terms/continuation} PC of the record to PC. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PRET.
 
-In both cases, the authentication comes before the target validation and before any architectural change.
+In both cases, PRET authenticates before it changes any architectural state.

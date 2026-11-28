@@ -3,25 +3,25 @@ title: "Decrement And Jump Conditional"
 description: Decrements the counter and branches only when its new value is nonzero and the condition is true.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
 forms:
   # DJcc Rn(r), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110110100ccccrrrreeeeeee"}
     fields:
-      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x0, end: 0x0}, {start: 0x2, end: 0xf}],
-          reason: isa/CONSTRAINT_REASON#CONDITION_FALSE_RECLAIMED}
-      r: {name: counter, kind: register, group: isa/registers/GENERAL, access: read_write}
-      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x0, end: 0x0}, {start: 0x2, end: 0xf}]}
+      r: {name: counter, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q}
     syntax_order: [counter, target]
   # DJcc Rn(r), Rn(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110100010000ccccrrrreeee"}
     fields:
-      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x0, end: 0x0}, {start: 0x2, end: 0xf}],
-          reason: isa/CONSTRAINT_REASON#CONDITION_FALSE_RECLAIMED}
-      r: {name: counter, kind: register, group: isa/registers/GENERAL, access: read_write}
-      e: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x0, end: 0x0}, {start: 0x2, end: 0xf}]}
+      r: {name: counter, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      e: {name: target, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [counter, target]

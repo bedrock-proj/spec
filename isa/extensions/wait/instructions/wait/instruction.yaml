@@ -3,7 +3,7 @@ title: "Wait On Address"
 description: Waits while a memory value equals the expected register value.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # WAIT.{B|W|L|Q}(z) Rn(x), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -11,7 +11,7 @@ forms:
       - {encoding: "11111110010000000000000000000zzxxxxeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      x: {name: expected, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: memory, kind: ea, profile: isa/EA, role: value, access: read, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
+      x: {name: expected, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [expected, memory]

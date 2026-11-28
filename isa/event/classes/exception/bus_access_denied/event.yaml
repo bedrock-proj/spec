@@ -2,4 +2,5 @@ name: BUS_ACCESS_DENIED
 description: "The responder denied the access."
 selector: 0x71
 frame_type: isa/event/frame_types/AUXILIARY
+saved_pc: instruction
 error_code: isa/event/error_codes/BUS_FAILURE_ERROR_CODE

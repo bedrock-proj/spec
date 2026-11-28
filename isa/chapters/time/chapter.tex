@@ -1,0 +1,82 @@
+\section{Time}\label{bedrock-chapter:time}
+
+Each \BedrockRef{isa/terms/LOGICAL_PROCESSOR} has one timebase and one deadline timer. The timebase counts ticks. The
+deadline timer posts an interrupt identity to the interrupt file when the timebase reaches a deadline.
+
+\subsection{Timebase}\label{bedrock-section:time:timebase}
+
+The timebase is a 64-bit unsigned value. It advances by one at each tick.
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} gives the number of ticks in one
+second. After the value $2^{64} - 1$, the next value is 0.
+
+The rate of the timebase does not depend on the clock frequency of the processor. It does not depend on
+\BedrockRef{isa/control_registers/PMC#EN} or on \BedrockRef{isa/registers/PERFORMANCE/CYCLE}, and
+\BedrockRef{isa/registers/PERFORMANCE/CYCLE} does not give elapsed time. The timebase continues to advance while the
+logical processor is in the halted state after \BedrockRef{isa/instructions/HALT} or blocks in
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT}.
+
+\BedrockRef{isa/instructions/RDTIME} reads the timebase. No instruction writes it. The timebase gives elapsed ticks. It
+does not give the time of day or a calendar date.
+
+When less than $2^{64}$ ticks pass between two reads, the difference of the two values modulo $2^{64}$ is the number of
+ticks between them. For example, when one read gives \texttt{0xFFFFFFFFFFFFFFF0} and a later read gives
+\texttt{0x0000000000000010}, the difference modulo $2^{64}$ is \texttt{0x20}, so 32 ticks passed.
+
+\subsection{Deadline Timer}\label{bedrock-section:time:deadline-timer}
+
+The deadline timer holds three values:
+\begin{itemize}
+\item An armed bit. The timer is armed when this bit is 1.
+\item A deadline, which is a 64-bit timebase value.
+\item A 24-bit interrupt identity.
+\end{itemize}
+Only \BedrockRef{isa/instructions/TARM} and \BedrockRef{isa/instructions/TCANCEL} change the timer. No control register
+and no state record holds the timer, so \BedrockRef{isa/instructions/RDCR}, \BedrockRef{isa/instructions/WRCR} and the
+state-record instructions do not read or write it.
+
+When the timebase reaches the deadline of an armed timer, the timer expires. Expiry posts the identity of the timer to
+the interrupt file and clears the armed bit as one transition. After an expiry, the timer stays disarmed until the next
+\BedrockRef{isa/instructions/TARM}.
+
+For example, with \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} 25000000, an
+interrupt every millisecond is a period of 25000 ticks. When the timer expires at deadline $D$, the interrupt handler
+executes \BedrockRef{isa/instructions/TARM} with the deadline $D + 25000$.
+
+A post sets the pending bit of the identity. The enable bit of the identity,
+\BedrockRef{isa/control_registers/ITHRESH}, \BedrockRef{isa/registers/STATE/STATUS#IE},
+\BedrockRef{isa/control_registers/ECR#V} and \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} do not prevent the post.
+They decide only when the processor admits the interrupt.
+
+For example, when the timer expires while the enable bit of its identity is 0, the pending bit of the identity becomes 1.
+A logical processor in the halted state stays in it, because the interrupt is not admissible. The identity stays
+pending.
+
+\subsection{Order of Timer Operations}\label{bedrock-section:time:order-of-timer-operations}
+
+These operations of one logical processor occur one at a time, in a single order:
+\begin{itemize}
+\item An advance of the timebase.
+\item An expiry.
+\item \BedrockRef{isa/instructions/TARM} and \BedrockRef{isa/instructions/TCANCEL}.
+\item A write to the pending bits through \BedrockRef{isa/control_registers/IDATA}.
+\item The commit of an event entry.
+\end{itemize}
+Each operation sees the result of every operation before it in this order. No operation loses a post that an earlier
+expiry made. These operations do not order memory operations.
+
+For example:
+\begin{itemize}
+\item When \BedrockRef{isa/instructions/TCANCEL} comes before the expiry, the timer does not post. When it comes after
+the expiry, the identity stays pending.
+\item When \BedrockRef{isa/instructions/TARM} replaces an armed deadline before that deadline expires, the replaced
+deadline does not post. When the replaced deadline expires first, it posts its identity, and the
+\BedrockRef{isa/instructions/TARM} then arms the disarmed timer.
+\end{itemize}
+
+\subsection{Reset}\label{bedrock-section:time:reset}
+
+A warm reset keeps the value of the timebase. A cold reset sets the timebase to 0 and starts a new epoch. Timebase values
+from two different epochs have no defined order.
+
+Warm reset and cold reset disarm the deadline timer. The reset of the timer does not change the interrupt file. The
+description of \BedrockRef{isa/control_registers/IDATA} gives the reset of the pending bits.

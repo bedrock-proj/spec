@@ -1,7 +1,7 @@
 CMPXCHG compares memory with the original value of the expected register:
 \begin{itemize}
-\item If they are equal, CMPXCHG stores the desired register to memory and sets \BedrockRef{isa/registers/STATE/FLAGS#Z}.
-\item Otherwise memory does not change and CMPXCHG clears \BedrockRef{isa/registers/STATE/FLAGS#Z}.
+\item If they are equal, CMPXCHG stores the desired register to memory.
+\item Otherwise memory does not change.
 \end{itemize}
 In both cases the expected register receives the value that CMPXCHG read from memory. The memory read, the optional
 memory write, the update of the expected register and the flag update form one atomic read-modify-write operation.

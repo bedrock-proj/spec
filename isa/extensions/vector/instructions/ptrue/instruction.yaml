@@ -3,7 +3,10 @@ title: "Predicate Set All"
 description: Set every significant position for the selected size.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # PTRUE.{B|W|L|Q}(z) Pn(p)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,5 +14,5 @@ forms:
       - {encoding: "11111010011100zz000000pppp"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
     syntax_order: [dst]

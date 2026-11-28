@@ -4,7 +4,23 @@ description: Compares two floating-point operands and writes their relation to i
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: computed, N: computed, C: computed, V: computed}
+flags:
+  write: {Z: computed, N: computed, C: computed, V: computed}
+  rules:
+    Z: '1 when $\mathtt{lhs}$ is equal to $\mathtt{rhs}$; otherwise 0.'
+    N: '1 when $\mathtt{lhs}$ is less than $\mathtt{rhs}$; otherwise 0.'
+    C: '1 when $\mathtt{lhs}$ is less than $\mathtt{rhs}$; otherwise 0.'
+    V: '1 when $\mathtt{lhs}$ or $\mathtt{rhs}$ is a NaN; otherwise 0.'
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'An operand is a signaling NaN.'
+    OF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.'
+    UF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
+    NX: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.'
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FCMP.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -12,8 +28,8 @@ forms:
       - {encoding: "101000z111ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      s: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [rhs, lhs]
   # FCMP.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -21,6 +37,6 @@ forms:
       - {encoding: "1111100100z0111ddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      e: {name: rhs, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
-      d: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      e: {name: rhs, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
+      d: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [rhs, lhs]

@@ -1,4 +1,14 @@
-\section{Control Registers}
+\section{Control Registers}\label{bedrock-chapter:control_registers}
 \BedrockFragment{isa/control_registers}{selectors}
+
+\subsection{Reserved Bits}\label{bedrock-section:control_registers:reserved-bits}
+
+A reserved bit of a control register is a bit that the format of the register marks reserved, or a bit that the
+description of the register names reserved. Every reserved bit follows these rules:
+\begin{itemize}
+\item A read of the register gives zero in the bit.
+\item A \BedrockRef{isa/instructions/WRCR} that writes one to the bit raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS} and does not change the register.
+\end{itemize}
 
 \BedrockFragment{isa/control_registers}{formats}

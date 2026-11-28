@@ -14,7 +14,7 @@
 \RequirePackage{tabularx}
 \RequirePackage[table]{xcolor}
 \RequirePackage{tikz}
-\usetikzlibrary{arrows.meta,decorations.pathreplacing,decorations.pathmorphing}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,decorations.pathmorphing,shapes.geometric}
 \RequirePackage{multicol}
 \RequirePackage{fancyhdr}
 \RequirePackage{titlesec}
@@ -27,6 +27,9 @@
 \providecommand{\BedrockRunningTitle}{REFERENCE}
 \providecommand{\BedrockFooterTitle}{BEDROCK ARCHITECTURE}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,pdfauthor={Bedrock Architecture},pdftitle={\BedrockDocumentTitle}}
+% A line can break after the underscore of a name, such as INVALID_CONTROL_SELECTOR.
+\DeclareRobustCommand{\_}{\ifmmode\text{\textunderscore}\else\textunderscore\allowbreak\fi}
+\pdfstringdefDisableCommands{\def\_{\textunderscore}}
 \makeatletter
 \renewcommand{\@pnumwidth}{2.2em}
 \renewcommand{\@tocrmarg}{3.0em}
@@ -54,6 +57,8 @@
 }
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
+% Body text is ragged right.
+\AtBeginDocument{\raggedright}
 \setlength{\tabcolsep}{2pt}
 \sloppy
 \emergencystretch=2em

@@ -1,0 +1,7 @@
+identifier: LONG_RETURN
+name: "long return record"
+description: "The return record of a long call."
+align: 8
+slots:
+  - {name: PC, description: "The continuation PC."}
+  - {name: CS, register: isa/registers/SEGMENT/CS}

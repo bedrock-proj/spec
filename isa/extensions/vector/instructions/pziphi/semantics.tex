@@ -3,3 +3,6 @@ interleaves the two halves in element order. Each even result element receives a
 odd result element that follows it receives the corresponding value from the right source.
 
 PZIPHI writes the complete destination predicate value. It clears every bit outside the significant positions.
+
+If the element count of the size is less than 2, PZIPHI raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.

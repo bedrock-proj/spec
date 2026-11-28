@@ -3,14 +3,21 @@ title: "Approximate Floating-Point Natural Log Plus One"
 description: 'Approximates $\ln(1 + x)$, with $-1$ as the divide-by-zero boundary.'
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: accrued, OF: unchanged, UF: accrued, NX: accrued}
+  causes:
+    NV: 'The source is a signaling NaN, or the source is less than $-1$.'
+    DZ: 'The source is $-1$.'
+    UF: 'The result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
+    NX: 'The result is not equal to the exact value of the reference function, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
 accuracy_contract:
   contract_id: 17
   reference: '$\ln(1 + x)$, without an intermediate rounded addition'
   domain: 'finite $x \ge -1$ and positive infinity after DAZ; $-1$ is the DZ boundary'
   special_values:
-    - 'Source equal to $-1$: DZ is generated and the result is $-\infty$.'
-    - 'Source below $-1$: NV is generated and the result is the architectural default quiet NaN.'
+    - 'Source equal to $-1$: the result is $-\infty$.'
+    - 'Source below $-1$: the result is the default NaN.'
     - 'Positive infinity: the result is $+\infty$.'
     - "Zero source: the result is the source."
   anchors:
@@ -19,6 +26,9 @@ accuracy_contract:
     - '$\ln(1 + (-1)) = -\infty$'
   properties:
     - 'strictly increasing on $(-1, +\infty)$'
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FLOGNP1A.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -26,6 +36,6 @@ forms:
       - {encoding: "1111100111z0100111ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]

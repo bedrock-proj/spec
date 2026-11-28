@@ -15,7 +15,7 @@ FEATURES = "isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES"
 HEADER = """\
 description: test
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
 """
 
@@ -26,10 +26,9 @@ PROBE = (
     variants:
       - {encoding: "1111111010000001oooxxxrrrr0000000000000000"}
     fields:
-      o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [RELAXED, SEQCST],
-          reason: isa/CONSTRAINT_REASON#MEMORY_ORDER_RESERVED_RECLAIMED}
-      x: {name: pair, kind: register_pair, group: isa/registers/GENERAL, access: read}
-      r: {name: record, kind: register, group: isa/registers/GENERAL, role: address, access: read}
+      o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [RELAXED, SEQCST]}
+      x: {name: pair, kind: register_pair, group: isa/registers/GENERAL}
+      r: {name: record, kind: register, group: isa/registers/GENERAL, role: address}
     syntax_order: [pair, record]
     overlaps: [{operands: [pair, record], rule: illegal_instruction}]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -37,15 +36,14 @@ PROBE = (
       - {encoding: "111111101000001000000000000000000000000000", bits: {target: 16, selector: 16}}
     payload:
       target: {kind: relative_target}
-      selector: {kind: control_register, access: read}
+      selector: {kind: control_register}
     syntax_order: [target, selector]
     required_cpuid: [FEATURE]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "1111111010000100tttttttt000000000000000000"}
     fields:
-      t: {name: target, kind: relative_target, excluded: [{start: 0, end: 0}],
-          reason: isa/CONSTRAINT_REASON#CANONICAL_FORM_RECLAIM}
+      t: {name: target, kind: relative_target, excluded: [{start: 0, end: 0}]}
     syntax_order: [target]
 """
 )
@@ -57,13 +55,13 @@ GATHER = (
     variants:
       - {encoding: "1111111010000011bbbbxxxx000000000000000000", bits: {disp: 8}}
     fields:
-      b: {name: base, kind: register, group: isa/registers/GENERAL, access: read}
-      x: {name: index, kind: register, group: isa/registers/GENERAL, access: read}
+      b: {name: base, kind: register, group: isa/registers/GENERAL}
+      x: {name: index, kind: register, group: isa/registers/GENERAL}
     payload:
       disp: {kind: displacement, signed: true}
-    implicit:
+    fixed:
       size: {kind: size, size: isa/SIZE#Q}
-      address: {kind: address, base: base, index: index, scaled: true, displacement: disp, access: read, width: size}
+      address: {kind: address, base: base, index: index, scaled: true, displacement: disp, width: size}
       body: {kind: next_instruction}
     syntax_order: [address, body]
 """
@@ -108,14 +106,14 @@ def test_operand_kinds_load(tree: Tree) -> None:
     assert branch.required_cpuid[0].get().name == "BF"
     assert short.opcode_key(short.variants[0], "probe").allowed["t"] == frozenset(range(1, 256))
     (form,) = spec.registry.get("isa/extensions/VECTOR/instructions/GATHER").forms
-    address = form.implicit.label("address")
+    address = form.fixed.label("address")
     assert address.index.get() is form.fields.label("x") and address.displacement.get() is form.payload.label("disp")
 
 
 def test_unit_uses_operand_kinds_of_units_it_depends_on(tree: Tree) -> None:
     gather(tree, unit="isa")
     tree.append("isa/instructions/instruction.yaml", "gather")
-    with pytest.raises(LoadError, match="a implicit operand has kind .*, not 'address'"):
+    with pytest.raises(LoadError, match="a fixed operand has kind .*, not 'address'"):
         tree.load()
 
 
@@ -164,7 +162,7 @@ def test_overlap_names_operands_of_the_form(tree: Tree) -> None:
 
 
 def test_allowed_or_excluded(tree: Tree) -> None:
-    replace(tree, "allowed: [RELAXED, SEQCST],", "allowed: [RELAXED], excluded: [SEQCST],")
+    replace(tree, "allowed: [RELAXED, SEQCST]}", "allowed: [RELAXED], excluded: [SEQCST]}")
     with pytest.raises(LoadError, match="allowed or excluded, not both"):
         tree.load()
 

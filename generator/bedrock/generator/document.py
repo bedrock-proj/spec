@@ -30,7 +30,14 @@ class Render:
     entities: list[Entity]
     lookup: Lookup
     fragments: list[Fragment]
+    # The name of the extension that declares each declaration an extension adds to another unit's, by path.
+    extensions: dict[str, str] = field(default_factory=dict)
     calls: list[str] = field(default_factory=list)
+    # Each prose file and the declaration that names it in prose:.
+    owners: dict[str, Entity] = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.owners = {file: entity for entity in self.entities for file in entity.prose_files}
 
     def template(self, name: str, **context: Any) -> str:
         return self.env.get_template(name).render(render=self, **context)
@@ -46,7 +53,8 @@ class Render:
     def reference(self, path: str, shown: str | None, where: str) -> str:
         """A link to the declaration at path, shown as its name (an identifier in typewriter, a name in words as it
         is) or as shown. An element inside a declaration's file shows as <owner>.<element> when the owner's name is
-        architectural, and as <element> when the owner's name is in words.
+        architectural, and as <element> when the owner's name is in words or when the reference is in the owner's own
+        prose (the file where names in prose:).
         """
         found = self.lookup(path)
         if found is None or not isinstance(found[0], Entity):
@@ -57,7 +65,8 @@ class Render:
                 inside = path.split("#", 1)[1]
                 found_owner = self.lookup(path.rsplit(".", 1)[0] if "." in inside else path.split("#")[0])
                 owner = found_owner[0] if found_owner is not None else None
-                prefix = owner.name if isinstance(owner, Entity) and owner.identifier is None else ""
+                own = owner is self.owners.get(where)
+                prefix = owner.name if isinstance(owner, Entity) and owner.identifier is None and not own else ""
                 shown = escape(f"{prefix}.{entity.name}" if prefix else entity.name)
             else:
                 shown = escape(entity.name)

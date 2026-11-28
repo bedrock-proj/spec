@@ -19,7 +19,7 @@ class RegisterGroup(Entity):
     """registers/<group>/group.yaml; its registers are the member directories that register.yaml lists.
 
     width is bits, or the name of a width rule a unit defines. In an encoded group a register may have an encoding
-    that register fields select it by. A register without one (CS) is not selectable; an implicit operand names it
+    that register fields select it by. A register without one (CS) is not selectable; a fixed operand names it
     by path.
     """
 

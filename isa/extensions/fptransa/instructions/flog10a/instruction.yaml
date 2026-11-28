@@ -3,14 +3,20 @@ title: "Approximate Floating-Point Log Base 10"
 description: Approximates base-10 logarithm for positive values, with zero as the divide-by-zero boundary.
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: accrued, OF: unchanged, UF: unchanged, NX: accrued}
+  causes:
+    NV: 'The source is a signaling NaN, or the source is less than zero.'
+    DZ: 'The source is a zero.'
+    NX: 'The result is not equal to the exact value of the reference function.'
 accuracy_contract:
   contract_id: 19
   reference: '$\log_{10}(x)$'
   domain: "positive finite values and positive infinity after DAZ; signed zero is the DZ boundary"
   special_values:
-    - 'Zero source: DZ is generated and the result is $-\infty$.'
-    - "Negative source: NV is generated and the result is the architectural default quiet NaN."
+    - 'Zero source: the result is $-\infty$.'
+    - "Negative source: the result is the default NaN."
     - 'Positive infinity: the result is $+\infty$.'
     - "Unit source: the result is positive zero."
   anchors:
@@ -19,6 +25,9 @@ accuracy_contract:
     - '$\log_{10}(+\infty) = +\infty$'
   properties:
     - "strictly increasing on the positive domain"
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FLOG10A.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -26,6 +35,6 @@ forms:
       - {encoding: "1111100111z0100100ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]

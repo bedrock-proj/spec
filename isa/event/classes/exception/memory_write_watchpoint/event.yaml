@@ -2,4 +2,5 @@ name: MEMORY_WRITE_WATCHPOINT
 description: "A write watchpoint matched before the access took effect."
 selector: 0x08
 frame_type: isa/event/frame_types/PAGE
+saved_pc: instruction
 error_code: isa/event/error_codes/MEMORY_WATCHPOINT_ERROR_CODE

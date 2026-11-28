@@ -1,0 +1,6 @@
+identifier: NEAR_RETURN
+name: "near return record"
+description: "The return record of a near call."
+align: 8
+slots:
+  - {name: PC, description: "The continuation PC."}

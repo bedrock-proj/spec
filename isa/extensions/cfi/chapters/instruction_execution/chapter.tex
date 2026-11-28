@@ -1,0 +1,27 @@
+\subsection{CFI Landing Checks}\label{bedrock-section:instruction_execution:cfi-landing-checks}
+
+An indirect control transfer is a control transfer that takes its target from a register operand or from an EA operand.
+A direct control transfer takes its target as an offset from \BedrockRef{isa/registers/SPECIAL/PC}.
+
+While \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL}
+is nonzero, an indirect control transfer that transfers control sets
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} to one. These transfers do not change \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}:
+\begin{itemize}
+\item A direct control transfer.
+\item A conditional control transfer whose condition is false. Execution continues at the next instruction.
+\item An indirect control transfer while the key is zero.
+\end{itemize}
+
+While \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} is one, the next instruction fetch does the landing check, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section gives for the checks of the new \BedrockRef{isa/registers/SPECIAL/PC}. The
+landing check requires that the fetched instruction is \BedrockRef{isa/extensions/CFI/instructions/CFILAND}, and it
+clears \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}. When the fetched instruction is not \BedrockRef{isa/extensions/CFI/instructions/CFILAND}, the fetch raises
+\BedrockRef{isa/event/classes/EXCEPTION/INDIRECT_LANDING_VIOLATION}. This exception is an exception of the instruction
+at the new \BedrockRef{isa/registers/SPECIAL/PC}, and the control transfer keeps its writes. A fetch that faults before it reads the instruction does not
+do the landing check, and \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} stays one.
+
+Event entry saves \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} and then clears it. An entry that writes an event
+frame saves it in \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING}. A user-origin entry saves it in
+\BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}. The stacked return of \BedrockRef{isa/instructions/ERET}
+restores it from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING} of the frame, and the U-bank return
+restores it from \BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}.

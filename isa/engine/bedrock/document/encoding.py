@@ -4,8 +4,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
-
 from bedrock.document.bit_diagram import Segment, diagram_bytes
 from bedrock.document.instruction import every_instruction, form_view
 from bedrock.ea.form.compact import CompactForm
@@ -13,11 +11,8 @@ from bedrock.ea.form.compact.escape import EscapeForm
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
-from bedrock.key.pattern import Pattern, uncovered
 from bedrock.opcode_space import OpcodeSpace
 from bedrock.opcode_space.table import OpcodeSpaceTable
-from bedrock.unit import Unit
-from bedrock.unit.scope import OpcodePattern
 
 # The bits of byte 0 that select the framing and the encoded length (manual 5.2).
 HEADER_BITS = 6
@@ -157,65 +152,3 @@ def examples(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
 
 
 # An opcode-space map bit that the row does not fix.
-ANY = "."
-# A row of an opcode-space map: the bits after the framing, each limited field's allowed values as ranges, and the
-# instruction and the unit that declares the form, or None for bits no form encodes.
-MapRow = tuple[str, list[tuple[str, str]], Instruction | None, Unit | None]
-
-
-def opcode_map(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
-    """For each opcode space the standard ISA can use, every form variant's bits after the framing and the instruction
-    it encodes, with the bit strings of the space that no form encodes marked unassigned. A bit string whose fixed bits
-    a form matches is that form's, even with a field value the form leaves out: decoding it is a reserved value of the
-    form's operand, not an unassigned encoding.
-
-    A field whose operand leaves out some of its values shows as its letter, with the values it takes; any other bit
-    that the row does not fix shows as ANY. Field letters include x, so ANY is not a letter.
-    Rows are sorted with each ANY and letter read as 0.
-    """
-    sections = []
-    for space in table.spaces:
-        if space.custom:
-            continue
-        keys: list[Pattern[OpcodePattern]] = []
-        rows: list[MapRow] = []
-        for instruction in every_instruction(spec):
-            for index, form in enumerate(instruction.forms):
-                if form.opcode_space.path != space.path:
-                    continue
-                unit = spec.registry.get(form.origin)
-                assert isinstance(unit, Unit)
-                for variant in form.variants:
-                    key = form.opcode_key(variant, f"{instruction.path} form {index}")
-                    keys.append(Pattern(key.pattern))
-                    rows.append((_shown(key), _limits(key), instruction, unit))
-        rows += [(bits.replace("x", ANY), [], None, None) for bits in uncovered(keys, space.region())]
-        rows.sort(key=lambda row: "".join(bit if bit in "01" else "0" for bit in row[0]))
-        sections.append((space, rows))
-    return render.template("encoding_map.tex.j2", sections=sections, base=spec.base)
-
-
-def _shown(key: Pattern[OpcodePattern]) -> str:
-    """The key's bits: fixed bits, the letter of a field with a limit, ANY for any other bit."""
-    limited = {run.letter for run in key.pattern.runs if key.limit(run) is not None}
-    return "".join(bit if bit in "01" or bit in limited else ANY for bit in key.pattern.text)
-
-
-def _limits(key: Pattern[OpcodePattern]) -> list[tuple[str, str]]:
-    """Each field with a limit, in bit order, and the values it takes as ranges."""
-    return [
-        (run.letter, ", ".join(_range(start, end) for start, end in _runs(values)))
-        for run in key.pattern.runs
-        if (values := key.limit(run)) is not None
-    ]
-
-
-def _runs(values: Iterable[int]) -> list[tuple[int, int]]:
-    """Sorted values as ranges of consecutive values (start, end)."""
-    ranges: list[tuple[int, int]] = []
-    for value in sorted(values):
-        if ranges and ranges[-1][1] == value - 1:
-            ranges[-1] = (ranges[-1][0], value)
-        else:
-            ranges.append((value, value))
-    return ranges

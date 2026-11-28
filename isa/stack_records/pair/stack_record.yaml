@@ -1,0 +1,7 @@
+identifier: PAIR
+name: "register pair record"
+description: "The two registers of a canonical register pair."
+align: 8
+slots:
+  - {name: SECOND, description: "The second register of the pair."}
+  - {name: FIRST, description: "The first register of the pair."}

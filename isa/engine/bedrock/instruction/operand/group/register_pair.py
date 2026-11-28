@@ -18,4 +18,4 @@ class RegisterPairOperand(GroupOperand):
         return self._group_notation(self.group.get().pair_notation, "pair_notation")
 
     def summary(self) -> str:
-        return f"{self.notation(None)}, a canonical register pair, {self.access.words}"
+        return f"{self.notation(None)}, a canonical register pair"

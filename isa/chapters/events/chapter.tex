@@ -1,10 +1,10 @@
-\section{Events}
+\section{Events}\label{bedrock-chapter:events}
 
 An event is a condition that the processor delivers through event entry. An exception is a synchronous event: an
 instruction causes it. An interrupt and an NMI are asynchronous events: a source outside the instruction stream causes
 them. Every event enters software at one entry point, and software selects its handler by the event code.
 
-\subsection{Event Codes}
+\subsection{Event Codes}\label{bedrock-section:events:event-codes}
 
 An event code is 32 bits. Bits 31..24 are the class value of the event, and bits 23..0 are its selector in that class.
 \begin{BedrockListedFormatDiagram}{Event Code Format}
@@ -15,7 +15,8 @@ An event code is 32 bits. Bits 31..24 are the class value of the event, and bits
 }
 \end{BedrockListedFormatDiagram}
 
-The table gives each class. A class value that the table does not give is reserved.
+The table gives each class. A class value that the table does not give is reserved. The Frame column gives the frame
+type of the events of a class. In \BedrockRef{isa/event/classes/EXCEPTION}, each event gives its frame type.
 \BedrockFragment{isa/event/classes}{classes}
 
 Each class assigns its selectors in one of these ways:
@@ -35,7 +36,7 @@ example, \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} has the class
 \texttt{0x20}, so its event code is \texttt{0x00000020}.
 \BedrockFragment{isa/event/classes}{events}
 
-\subsection{Event Frames}
+\subsection{Event Frames}\label{bedrock-section:events:event-frames}
 
 An event frame is the record of an event that the processor writes on the stack at event entry. The frame starts at
 the new SP. It has a fixed header of eight 8-byte slots, and the payload of its frame type follows the header at offset
@@ -48,10 +49,15 @@ of the frame and the state that \BedrockRef{isa/instructions/ERET} restores, and
 \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_TYPE} does not classify the event. The description of ERET gives how it
 checks a frame before it restores the state.
 
-\subsection{Frame Types and Payloads}
+An extension can add fields in reserved bits of \BedrockRef{isa/event/FRAME#FRAME_CONTROL} and of
+\BedrockRef{isa/control_registers/UINFO}. In a field table, the meaning of a field that an extension adds ends with
+the name of the extension in parentheses. The description of the extension gives the state that event entry saves in
+the field and that \BedrockRef{isa/instructions/ERET} restores from it.
+
+\subsection{Frame Types and Payloads}\label{bedrock-section:events:frame-types-and-payloads}
 
 The event selects the frame type of its frame. The Frame column of the event-code table gives the frame type of each
-event. The frame type gives the payload slots. They follow the header in the order of the table, 8 bytes each.
+exception, and the class table gives the frame type of interrupts and NMIs. The frame type gives the payload slots. They follow the header in the order of the table, 8 bytes each.
 
 The processor allocates the payload slots and rounds the payload up to a multiple of 16 bytes. It writes 0 to the bytes
 that the rounding adds. \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE} is the size of the whole frame in 8-byte
@@ -64,7 +70,7 @@ For example, a \BedrockRef{isa/event/frame_types/PAGE} frame has \BedrockRef{isa
 at \texttt{+0x50}. The 24 bytes of payload round up to 32 bytes, so the slot at \texttt{+0x58} is 0, and
 \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE} is 12.
 
-\subsection{Error Codes}
+\subsection{Error Codes}\label{bedrock-section:events:error-codes}
 
 The event selects the layout of its \BedrockRef{isa/event/FRAME#ERROR_CODE}. Several events can use one layout, and an
 event can declare a layout of its own. In every layout, a bit that the layout does not assign is 0.
@@ -75,3 +81,80 @@ event does not produce a value, the slot is 0 and its \texttt{\_VALID} field is 
 The first layouts below are used by more than one event. The layouts after them are used by one event each.
 \BedrockFragment{isa/event/error_codes}{error_codes}
 \BedrockFragment{isa/event/classes}{own_error_codes}
+
+\subsection{Event Priority}\label{bedrock-section:events:event-priority}
+
+More than one event can be ready at one instruction boundary. The processor delivers the first ready event in this
+order:
+\begin{enumerate}
+\item The delivery-failure event of a delivery that failed.
+\item \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK}.
+\item \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT} of the instruction that completed.
+\item \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} of the trace unit that completed.
+\item An \BedrockRef{isa/event/classes/NMI}.
+\item A maskable interrupt.
+\item An exception of the next instruction.
+\end{enumerate}
+An interrupt or an NMI that the processor does not deliver stays pending.
+
+The \nameref{bedrock-section:instruction_execution:exception-order} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the order of the exceptions of one
+instruction.
+
+For example, an NMI is pending when the processor completes an instruction while
+\BedrockRef{isa/registers/STATE/STATUS#TF} is 1. The processor delivers
+\BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} first. The entry clears \BedrockRef{isa/registers/STATE/STATUS#TF},
+and the processor delivers the NMI at the boundary before the first instruction of the handler. When \BedrockRef{isa/registers/STATE/STATUS#TF} is 0 and the next
+instruction would raise \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}, the NMI comes first. The next
+instruction executes after the NMI handler returns.
+
+\subsection{Interrupt and NMI Admission}\label{bedrock-section:events:interrupt-and-nmi-admission}
+
+The processor admits an interrupt or an NMI only at an instruction boundary. The boundary between two iterations of a
+repeat and the boundary before an element of a gather or a scatter are also instruction boundaries for this rule.
+
+The processor admits a maskable interrupt when all these conditions are true:
+\begin{itemize}
+\item \BedrockRef{isa/control_registers/ECR#V} is 1.
+\item \BedrockRef{isa/registers/STATE/STATUS#IE} is 1.
+\item \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} is less than \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH}.
+\item \BedrockRef{isa/control_registers/ITOP} gives an identity.
+\end{itemize}
+The processor delivers the identity that \BedrockRef{isa/control_registers/ITOP} gives. The entry clears the pending bit of
+that identity in the same transition as the rest of the entry. When the delivery fails, the pending bit stays 1.
+
+The processor admits an NMI when \BedrockRef{isa/control_registers/ECR#V} is 1 and
+\BedrockRef{isa/registers/STATE/STATUS#NI} is 0. The description of \BedrockRef{isa/control_registers/ECR} gives how an
+NMI stays pending until then.
+
+When a pending interrupt or NMI becomes admissible, the processor admits it at the next instruction boundary. An
+interrupt becomes admissible when a post, \BedrockRef{isa/instructions/WRSTATUS}, \BedrockRef{isa/instructions/WRCR} or
+\BedrockRef{isa/instructions/ERET} makes the conditions true.
+
+For example, identities 3 and 9 are pending and enabled, and \BedrockRef{isa/control_registers/ITHRESH} is 5. Only
+identity 3 passes the threshold, so \BedrockRef{isa/control_registers/ITOP} gives 3. While
+\BedrockRef{isa/registers/STATE/STATUS#IE} is 0, the processor admits neither interrupt. When
+\BedrockRef{isa/instructions/WRSTATUS} sets \BedrockRef{isa/registers/STATE/STATUS#IE}, the processor delivers the event
+code \texttt{0x01000003} before the instruction after \BedrockRef{isa/instructions/WRSTATUS}, and the saved PC is the
+address of that instruction. Identity 9 stays pending.
+
+\subsection{Reset}\label{bedrock-section:events:reset}
+
+A warm reset is the transition that \BedrockRef{isa/instructions/RESET} makes on the executing logical processor. A cold
+reset is a reset that the platform starts. It applies to each logical processor that the platform selects.
+
+Each register and each control register has a warm reset value and a cold reset value. The Reset column of the register
+tables and of the control-register selector table gives them. At a cold reset, the platform supplies each value that the column gives as a platform value.
+
+A warm reset and a cold reset also make these changes:
+\begin{itemize}
+\item They end the repeat state.
+\item They invalidate the TLBs, the page-walk caches, decoded instructions and prefetched data of the logical processor.
+\item They keep the contents of the coherent data and instruction caches coherent.
+\end{itemize}
+The descriptions of \BedrockRef{isa/control_registers/IDATA} and \BedrockRef{isa/control_registers/DTRDATA} give the
+reset of the interrupt file and of the trigger slots. The \nameref{bedrock-section:time:reset} section of the \nameref{bedrock-chapter:time} chapter gives the reset of the
+timebase and the deadline timer.
+
+Each logical processor has its own registers, control registers, interrupt file, trigger slots and user context bank.
+An event entry stores only to normal memory. It checks the memory class with the other checks of the memory that it
+stores.

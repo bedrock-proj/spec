@@ -1,4 +1,4 @@
 name: ACCESS_ATOMICITY
 leaf: 4
-description: "Common header and the access-atomicity granule."
+description: "The access-atomicity granule."
 prose: [semantics]

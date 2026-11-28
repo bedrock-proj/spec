@@ -3,12 +3,18 @@ title: "Set Flags"
 description: Replaces integer FLAGS from an immediate bitmap.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: computed, N: computed, C: computed, V: computed}
+flags:
+  write: {Z: computed, N: computed, C: computed, V: computed}
+  rules:
+    Z: 'Bit 3 of $\mathtt{flags_bitmap}$.'
+    N: 'Bit 2 of $\mathtt{flags_bitmap}$.'
+    C: 'Bit 1 of $\mathtt{flags_bitmap}$.'
+    V: 'Bit 0 of $\mathtt{flags_bitmap}$.'
 forms:
   # SETF flags_bitmap(m)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101110010001mmmm"}
     fields:
-      m: {name: flags_bitmap, kind: immediate, signed: false, access: read, value: bitmap}
+      m: {name: flags_bitmap, kind: immediate, signed: false, value: bitmap}
     syntax_order: [flags_bitmap]

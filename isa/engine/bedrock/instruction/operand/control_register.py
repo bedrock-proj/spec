@@ -5,7 +5,6 @@ from typing import ClassVar, Literal
 from bedrock.control_register import ControlRegister
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.access import Access
 from bedrock.instruction.operand.place import Place
 
 
@@ -15,7 +14,6 @@ class ControlRegisterOperand(Operand):
     places: ClassVar = frozenset({Place.PAYLOAD})
 
     kind: Literal["control_register"]
-    access: Access
 
     def check_bits(self, bits: int, where: str) -> None:
         if bits != ControlRegister.selector_bits:

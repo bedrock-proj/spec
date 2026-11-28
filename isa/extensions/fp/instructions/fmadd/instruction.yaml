@@ -3,7 +3,17 @@ title: "Floating-Point Fused Multiply Add"
 description: Computes the source product plus the old destination as one fused operation and rounds once.
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'An operand is a signaling NaN, one of $\mathtt{lhs}$ and $\mathtt{rhs}$ is a zero and the other is an infinity, or $\mathtt{lhs} \times \mathtt{rhs}$ and $\mathtt{dst}$ are infinities of opposite signs.'
+    OF: 'The rounded result overflows, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.'
+    UF: 'The rounded result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
+    NX: 'The rounded result is inexact or overflows, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.'
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FMADD.{S|D}(z) Fn(l), Fn(r), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,9 +21,9 @@ forms:
       - {encoding: "1111100110z101llllrrrrdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      l: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      r: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: size}
+      l: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      r: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [lhs, rhs, dst]
   # FMADD.{S|D}(z) <ea>(l), Fn(r), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -21,9 +31,9 @@ forms:
       - {encoding: "111111001000000z000rrrrddddlllllll"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      r: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: size}
-      l: {name: lhs, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
+      r: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      l: {name: lhs, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
     syntax_order: [lhs, rhs, dst]
   # FMADD.{S|D}(z) Fn(l), <ea>(r), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -31,7 +41,7 @@ forms:
       - {encoding: "111111001000000z100llllddddrrrrrrr"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      l: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: size}
-      r: {name: rhs, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
+      l: {name: lhs, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      r: {name: rhs, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
     syntax_order: [lhs, rhs, dst]

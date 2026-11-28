@@ -3,7 +3,9 @@ title: "Jump"
 description: Transfers control to the target address.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
 forms:
   # JMP imm8s(i)
   - opcode_space: isa/OPCODE_SPACE#SHORT
@@ -27,8 +29,8 @@ forms:
       - {encoding: "111001z1010eeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
-      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#CANONICAL_FORM_RECLAIM}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [target]
   # JMP.{L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -36,5 +38,5 @@ forms:
       - {encoding: "11101100001z10rrrr"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
-      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      r: {name: target, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [target]

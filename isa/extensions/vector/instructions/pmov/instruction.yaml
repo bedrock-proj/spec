@@ -3,22 +3,26 @@ title: "Predicate Memory Move"
 description: Transfers a complete packed predicate value between a predicate register and memory.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
 forms:
   # PMOV <ea>(e), Pn(p)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "1111111000000011000000000000000ppppeeeeeee"}
     fields:
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: dst}
-      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: write}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: dst}
+      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [src, dst]
   # PMOV Pn(p), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "1111111000000011000000000000001ppppeeeeeee"}
     fields:
-      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: src,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: src,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]

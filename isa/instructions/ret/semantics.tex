@@ -1,12 +1,7 @@
-When \BedrockRef{isa/registers/LINK/LPA#A} is one, RET validates \BedrockRef{isa/registers/LINK/LPC} as a near return
-target. It does not authenticate \BedrockRef{isa/registers/LINK/LPA#PA}. RET restores 8 bytes of stack footprint when PA
-is zero and 16 bytes when PA is not zero. It clears LPC and LPA and transfers control within the current CS. This path
-does not access any return-record memory location.
+When \BedrockRef{isa/registers/LINK/LPA#A} is one, RET writes \BedrockRef{isa/registers/LINK/LPC} to PC. It does not
+authenticate \BedrockRef{isa/registers/LINK/LPA#PA}. RET increments SP by 8 when PA is zero and by 16 when PA is not
+zero. It clears LPC and LPA.
 
-When LPA.A is zero, RET executes in this order:
-\begin{enumerate}
-\item RET reads the 8-byte return address through the old SS:SP. SP does not change in this step.
-\item RET validates the address as an executable target under the current CS.
-\item RET advances SP by 8 bytes and loads the new PC. These two changes commit together as one control transfer.
-\end{enumerate}
-A stack-read fault or a target-validation fault leaves SP, PC, LPC and LPA unchanged.
+When LPA.A is zero, RET reads the near return record from stack memory and writes the continuation PC of the record to
+PC. RET does not change LPC and LPA on this path. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives
+the stack access of RET.

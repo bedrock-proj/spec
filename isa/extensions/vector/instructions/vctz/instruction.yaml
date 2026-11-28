@@ -3,7 +3,9 @@ title: "Vector Count Trailing Zeros"
 description: Counts consecutive zero bits from the low end of each active element.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
 forms:
   # VCTZ.{B|W|L|Q}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,8 +13,10 @@ forms:
       - {encoding: "11111010000011zz0ppppvvvvv"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, dst]
   # VCTZ.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -20,9 +24,11 @@ forms:
       - {encoding: "11111110000000100011zz1001ppppvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
   # VCTZ.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -30,7 +36,7 @@ forms:
       - {encoding: "11111110000000100011zz1010ppppvvvvveeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]

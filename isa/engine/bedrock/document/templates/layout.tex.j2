@@ -12,8 +12,10 @@
 <% for span in spans %>
 <% if span.field is none %>
   \BedrockReservedRow{<< span.bits >>}
+
 <% else %>
-  \BedrockFieldRow{<% if anchored %><< span.field.path|label >><% endif %>}{<< span.field.name|tex >><< span.field|tbd >>}{<< span.bits >>}{<% if span.letter in meanings %><< meanings[span.letter] >><% else %><< span.field.description|tex >><% endif %>}
+  \BedrockFieldRow{<% if anchored %><< span.field.path|label >><% endif %>}{<< span.field.name|tex >><< span.field|tbd >>}{<< span.bits >>}{<% if span.letter in meanings %><< meanings[span.letter] >><% else %><< span.field.description|tex >><% endif %><% if span.letter in extensions %> (<< extensions[span.letter]|tex >>)<% endif %>}
+
 <% endif %>
 <% endfor %>
 \end{BedrockFieldTable}

@@ -1,11 +1,7 @@
-LCALL is a long call, which is a control transfer that changes the segment. LCALL first builds the long-return
-frame on SS:SP. Then it commits the new CS and the new PC together.
+LCALL is a long call, which is a control transfer that changes the segment.
 
-The \texttt{segment} operand supplies the new CS value. LCALL interprets the target EA at Q width. A memory operand
+The \texttt{segment} operand supplies the new CS value. LCALL reads the complete register. LCALL interprets the target EA at Q width. A memory operand
 supplies the address of a 64-bit offset. A register operand or an immediate operand supplies the offset directly.
-
-The long-return frame is 16 bytes in the old SS context. The \BedrockRef{isa/terms/continuation} PC is at offset 0, and the return CS value is at
-offset 8.
 
 LCALL executes in this order:
 \begin{enumerate}
@@ -13,11 +9,6 @@ LCALL executes in this order:
 stack.
 \item LCALL evaluates the target operand completely in the old architectural context.
 \item LCALL validates the complete new CS value. An invalid value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
-\item LCALL validates the target offset against the new CS. It probes the executable translation at the resulting
-linear address.
-\item LCALL probes both 8-byte stores of the long-return frame through the old SS context.
-\item LCALL writes both frame words, decrements SP and loads the new CS and the new PC. These changes commit together
-as one control transfer.
+\item LCALL writes the long return record to stack memory, the new CS value to CS and the target offset to PC.
 \end{enumerate}
-A fault in an earlier step makes no change to a frame word, SP, CS or PC. A translation failure of the target or of
-either frame store raises the applicable \texttt{ADDRESS\_TRANSLATION} family event.
+The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of LCALL.

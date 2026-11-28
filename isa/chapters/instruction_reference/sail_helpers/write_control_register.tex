@@ -1,0 +1,16 @@
+\texttt{write\_control\_register(selector, value)} writes the value to the control register that the selector selects.
+It tests these cases in this order. In the first case that applies, it raises the event of the case and changes no
+state:
+\begin{enumerate}
+\item WRCR has no control register at the selector. This is the case when no control register has the selector, when
+the register is read-only, and when the description of the register gives that WRCR has no register at the selector
+in the current state. The event is \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
+\item A reserved bit of the value is 1. The event is \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS},
+as the \nameref{bedrock-section:control_registers:reserved-bits} section of the
+\nameref{bedrock-chapter:control_registers} chapter gives.
+\item A field of the value holds a value that the value table of the field does not give. The event is
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+\item The value does not meet another condition that the description of the register gives. The event is the event
+that the description gives for the condition.
+\end{enumerate}
+Otherwise it commits the value and the side effects that the description of the register gives, as one operation.

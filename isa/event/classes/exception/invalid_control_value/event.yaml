@@ -2,3 +2,4 @@ name: INVALID_CONTROL_VALUE
 description: "A written control value is invalid."
 selector: 0x42
 frame_type: isa/event/frame_types/BASIC
+saved_pc: instruction

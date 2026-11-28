@@ -3,7 +3,7 @@ title: "Move Non-Temporal"
 description: Stores an Rn register value to memory with a non-temporal access hint.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: src}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # MOVNT.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,7 +11,7 @@ forms:
       - {encoding: "1111001110zz100sssseeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]

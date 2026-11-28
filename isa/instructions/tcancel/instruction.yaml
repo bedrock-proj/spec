@@ -3,7 +3,9 @@ title: "Cancel Deadline Timer"
 description: Atomically disarm the current deadline timer.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  deadline_control: {kind: register, register: isa/registers/INTERNAL/DEADLINE_CONTROL}
 forms:
   # TCANCEL
   - opcode_space: isa/OPCODE_SPACE#SHORT

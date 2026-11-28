@@ -4,14 +4,14 @@ description: Loads one 128-bit memory value into a canonical register pair.
 prose: [semantics]
 privilege: unprivileged
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#LDSTP]
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # LDP <ea>(e), PAIRn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101010111000000dddeeeeeee"}
     fields:
-      e: {name: memory, kind: ea, profile: isa/EA, role: value, access: read, width: dst,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
-      d: {name: dst, kind: register_pair, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, width: dst,
+          exclude: [isa/EA/IMM]}
+      d: {name: dst, kind: register_pair, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [memory, dst]

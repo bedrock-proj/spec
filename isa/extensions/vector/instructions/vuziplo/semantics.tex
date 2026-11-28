@@ -1,3 +1,6 @@
 VUZIPLO gathers the even-numbered elements of the old destination into the lower half of the result, in increasing element
 order. It gathers the even-numbered elements of Vn into the upper half, in the same order. In each inactive result element,
 the destination keeps its old value.
+
+If the element count of the size is less than 2, VUZIPLO raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.

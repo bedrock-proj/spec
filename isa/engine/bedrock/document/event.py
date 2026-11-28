@@ -11,6 +11,7 @@ from bedrock.event.error_code import ErrorCode
 from bedrock.event.event_class import EventClass
 from bedrock.event.frame import EventFrame, FramePackedSlot
 from bedrock.event.frame_type import FrameType
+from bedrock.event.saved_pc import SavedPc
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape
 from bedrock.isa import IsaSpec
@@ -19,6 +20,13 @@ from bedrock.slot_record.slot import RegisterSlot
 
 CLASS_SHIFT = 24
 
+SAVED_PC_WORDS = {
+    SavedPc.INSTRUCTION: "Instruction",
+    SavedPc.FOLLOWING: "Next instruction",
+    SavedPc.FAILED_DELIVERY: "Failed event",
+    SavedPc.ERROR_CODE: "Error code",
+}
+
 
 def code(event_class: EventClass, event: Event) -> int:
     """The 32-bit event code: the class value above the 24-bit selector."""
@@ -26,7 +34,7 @@ def code(event_class: EventClass, event: Event) -> int:
 
 
 def classes(render: Render, declared: Collection[Any, EventClass]) -> str:
-    """Each class: its value, its name and how its selectors are assigned."""
+    """Each class: its value, its name, how its selectors are assigned and the frame type of its events."""
     return render.template("event_classes.tex.j2", classes=list(declared))
 
 
@@ -38,7 +46,7 @@ def events(render: Render, declared: Collection[Any, EventClass], spec: IsaSpec)
         for event_class in declared
         for event in event_class.events
     ]
-    return render.template("events.tex.j2", rows=sorted(rows, key=lambda row: row[0]))
+    return render.template("events.tex.j2", rows=sorted(rows, key=lambda row: row[0]), saved_pc=SAVED_PC_WORDS)
 
 
 def frame(render: Render, header: EventFrame) -> str:

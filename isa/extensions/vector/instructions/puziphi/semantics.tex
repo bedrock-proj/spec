@@ -3,3 +3,6 @@ PUZIPHI selects from the left source form the lower half of the result. The elem
 half. Each half keeps the source order.
 
 PUZIPHI writes the complete destination predicate value. It clears every bit outside the significant positions.
+
+If the element count of the size is less than 2, PUZIPHI raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.

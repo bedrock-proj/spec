@@ -33,11 +33,19 @@ class Entity(BaseModel):
 
     _path: str = PrivateAttr(default="")
     _prose_files: tuple[str, ...] = PrivateAttr(default=())
+    _file: str = PrivateAttr(default="")
 
     @property
     def prose_files(self) -> tuple[str, ...]:
         """The prose files prose names, relative to the spec root. The loader sets them."""
         return self._prose_files
+
+    @property
+    def source_file(self) -> str:
+        """The declaration's own file, relative to the spec root; empty for an element inside a file. The loader sets
+        it. Files beside the declaration, such as its Sail (U-018, U-019), are in the same directory.
+        """
+        return self._file
 
     @model_validator(mode="after")
     def _identity(self) -> Self:

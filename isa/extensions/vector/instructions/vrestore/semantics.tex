@@ -1,3 +1,2 @@
-VRESTORE validates the complete source range, whose size depends on MAX\_VLEN, and the bitmap of the source. Then it
-replaces the vector user state atomically. A clear bit installs the corresponding initial value, and VRESTORE does not
-read that payload value. An all-clear bitmap makes the vector state clean. Any set bit makes it modified.
+VRESTORE reads the \BedrockRef{isa/extensions/VECTOR/state_records/USER} at the address that Rn holds. It checks the
+presence bitmap and each saved value. Then it replaces the vector user state. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.

@@ -9,7 +9,7 @@ from bedrock.instruction.operand.place import Place
 class NextInstructionOperand(Operand):
     """The instruction that follows, written as an operand: REPcc Rn(r), (<instruction>)."""
 
-    places: ClassVar = frozenset({Place.IMPLICIT})
+    places: ClassVar = frozenset({Place.FIXED})
 
     kind: Literal["next_instruction"]
 

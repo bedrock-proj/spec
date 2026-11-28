@@ -1,4 +1,5 @@
-name: USER
+identifier: USER
+name: "floating-point user-state record"
 description: "Floating-point user-state record: FSAVE writes it and FRESTORE replaces F0-F15, FFLAGS and FSTATUS from it."
 align: 64
 slots:

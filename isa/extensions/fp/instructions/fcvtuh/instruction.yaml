@@ -3,8 +3,17 @@ title: "Convert Unsigned and Half Precision"
 description: Converts between H and unsigned B/W/L/Q integers.
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: unchanged, NX: accrued}
+  causes:
+    NV: 'A conversion to an integer is invalid.'
+    OF: 'The rounded result of a conversion from an integer overflows.'
+    NX: 'The rounded result of a conversion from an integer is inexact or overflows, or a valid conversion to an integer changes the value.'
 required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FCVTUH.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -12,9 +21,9 @@ forms:
       - {encoding: "1111101110110000zzssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#H}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -22,8 +31,8 @@ forms:
       - {encoding: "1111101110110001zzssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) <ea>(e), Fn(d)
@@ -32,9 +41,9 @@ forms:
       - {encoding: "1111101101000zzddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#H}
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -42,8 +51,7 @@ forms:
       - {encoding: "1111101101001zzsssseeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#H}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size, exclude: [isa/EA/IMM],
-          reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]

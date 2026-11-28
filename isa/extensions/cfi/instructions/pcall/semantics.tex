@@ -1,5 +1,6 @@
-PCALL requires a configured CFI key. It reserves 16 bytes at SS:SP. It writes the \BedrockRef{isa/terms/continuation} PC at offset 0 and the
-nonzero 63-bit PA of the \BedrockRef{isa/terms/continuation} at offset 8. The PA binds the \BedrockRef{isa/terms/continuation} to SS:SP after the allocation and to the
-near-return domain.
+PCALL requires a configured CFI key. PCALL writes a protected near return record. The PA in the record binds the
+\BedrockRef{isa/terms/continuation} to SS:SP after PCALL decrements SP and to the near-return domain.
 
 When a resident \BedrockRef{isa/terms/continuation} is live, PCALL faults before any access to the target or the stack.
+
+The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PCALL.

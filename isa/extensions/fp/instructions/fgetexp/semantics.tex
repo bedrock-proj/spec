@@ -1,7 +1,11 @@
-FGETEXP derives a signed integer exponent from the exponent field of the source. It converts that integer to the
-selected floating-point format and writes it to the destination.
+FGETEXP writes the exponent of the source, as a value of the selected format, to the destination. The exponent of a
+finite source $x$ that is not zero is $\lfloor \log_2 |x| \rfloor$. For a normal source, it is $E - \mathrm{bias}$. For
+a subnormal source, it is the exponent of the source normalized to a significand from 1 up to 2. For example, the S
+subnormal source $2^{-130}$ gives $-130$.
 
-For S format, FGETEXP treats an exponent field of zero as a biased exponent of one, then subtracts the bias 127. For
-D format, it also treats an exponent field of zero as one, then subtracts the bias 1023. As a result, a zero or
-subnormal source gives the minimum normal exponent. An infinity or NaN source gives the exponent that its all-ones
-exponent field produces.
+A zero source gives $-\infty$, and an infinity source gives $+\infty$. A NaN source gives the NaN that the rules of
+\nameref{bedrock-section:data_formats:nan-results} select.
+
+FGETEXP is a floating-point operation. It applies the steps in the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter.
+Its exact result is the value that this description gives for the source after the DAZ step.
+Those steps use the DAZ, DN and enable bits of \BedrockRef{isa/registers/STATE/FSTATUS}.

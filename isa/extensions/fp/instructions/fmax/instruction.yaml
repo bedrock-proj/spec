@@ -4,7 +4,17 @@ description: Selects the greater numeric source or destination value using IEEE 
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'An operand is a signaling NaN.'
+    OF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.'
+    UF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
+    NX: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.'
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FMAX.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -12,8 +22,8 @@ forms:
       - {encoding: "101110z000ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: size}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]
   # FMAX.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -21,6 +31,6 @@ forms:
       - {encoding: "1111100101z1000ddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]

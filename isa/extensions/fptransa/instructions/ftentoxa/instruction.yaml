@@ -3,7 +3,14 @@ title: "Approximate Floating-Point 10 To x"
 description: 'Approximates $10^x$ for finite values and signed infinity.'
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'The source is a signaling NaN.'
+    OF: 'The result overflows.'
+    UF: 'The result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
+    NX: 'The result is not equal to the exact value of the reference function or overflows, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
 accuracy_contract:
   contract_id: 15
   reference: '$10^x$'
@@ -19,6 +26,9 @@ accuracy_contract:
   properties:
     - "strictly increasing for finite inputs"
     - "result is nonnegative"
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FTENTOXA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -26,6 +36,6 @@ forms:
       - {encoding: "1111100111z0101111ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]

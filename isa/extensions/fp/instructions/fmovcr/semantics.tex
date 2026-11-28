@@ -1,4 +1,9 @@
-FMOVCR writes the fixed bit pattern of the selected constant to the destination. The rounding, DAZ, FTZ and
-default-NaN modes in \BedrockRef{isa/registers/STATE/FSTATUS} do not affect it. A signaling NaN constant loads as a
-bitwise move and does not itself raise NV. A later floating-point operation that consumes the value applies its normal
-NaN rules.
+FMOVCR writes the encoding of the constant that \texttt{fconst\_id} selects to the destination. The rounding, DAZ, FTZ
+and default-NaN modes in \BedrockRef{isa/registers/STATE/FSTATUS} do not affect it.
+
+The table gives the ID, the name and the value of each constant, and the encodings that FMOVCR.S and FMOVCR.D write.
+A value that depends on the format uses the parameters $p$, $e_{\min}$, $e_{\max}$ and $\varepsilon$ of that format.
+The \nameref{bedrock-section:data_formats:floating-point-formats} section of the \nameref{bedrock-chapter:data_formats}
+chapter defines them. For a value that the format cannot represent exactly, the
+encoding is the representable value nearest to it.
+\BedrockFragment{isa/extensions/FP/instructions/FMOVCR/CONSTANT}{constants}

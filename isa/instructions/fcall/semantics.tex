@@ -1,12 +1,9 @@
-FCALL reserves the ordinary eight-byte near-call stack footprint, but it does not access a return-record memory
-location.
-
 FCALL executes in this order:
 \begin{enumerate}
 \item A live resident continuation raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before
-any access to the target or the stack.
-\item FCALL validates the target.
-\item FCALL commits SP minus eight. It installs the address of the following instruction in
+any access to the target.
+\item FCALL reads the target operand.
+\item FCALL decrements SP by 8. It installs the address of the following instruction in
 \BedrockRef{isa/registers/LINK/LPC}, with \BedrockRef{isa/registers/LINK/LPA#A} one and
-\BedrockRef{isa/registers/LINK/LPA#PA} zero. It transfers control within the current CS.
+\BedrockRef{isa/registers/LINK/LPA#PA} zero. It writes the target to PC.
 \end{enumerate}

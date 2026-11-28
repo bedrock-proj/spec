@@ -3,13 +3,13 @@ title: "Write Segment Register"
 description: Write an SREG segment value from an Rn register.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # WRSEG Rn(d), SREG(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101111110sssdddd"}
     fields:
-      d: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      s: {name: dst, kind: register, group: isa/registers/SEGMENT, access: write, width: isa/SIZE#Q}
+      d: {name: src, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      s: {name: dst, kind: register, group: isa/registers/SEGMENT, width: isa/SIZE#Q}
     syntax_order: [src, dst]

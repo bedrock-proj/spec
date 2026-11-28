@@ -3,13 +3,16 @@ title: "Floating-Point Exchange"
 description: Exchanges the complete 64-bit values of two floating-point registers.
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
+implicit:
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FXCHG Fn(l), Fn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1010100000llllrrrr"}
     fields:
-      l: {name: first, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: isa/SIZE#Q}
-      r: {name: second, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: isa/SIZE#Q}
+      l: {name: first, kind: register, group: isa/extensions/FP/registers/FLOAT, width: isa/SIZE#Q}
+      r: {name: second, kind: register, group: isa/extensions/FP/registers/FLOAT, width: isa/SIZE#Q}
     syntax_order: [first, second]

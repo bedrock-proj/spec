@@ -3,14 +3,14 @@ title: "Read Performance Counter"
 description: Read the 64-bit performance counter selected by a constant counter ID.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # RDPMC <imm16>, Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000101dddd", bits: {counter_id: 16}}
     fields:
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     payload:
       counter_id: {kind: cpuid_index, leaf: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS}
     syntax_order: [counter_id, dst]

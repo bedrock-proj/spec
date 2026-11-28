@@ -4,7 +4,13 @@ description: Increments the destination operand and updates integer FLAGS.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: computed, N: computed, C: computed, V: computed}
+flags:
+  write: {Z: computed, N: computed, C: computed, V: computed}
+  rules:
+    Z: '1 when the low $n$ bits of $\mathtt{dst} + 1$ are all 0, for an operation size of $n$ bits; otherwise 0.'
+    N: 'Bit $n - 1$ of $\mathtt{dst} + 1$, for an operation size of $n$ bits.'
+    C: '1 when the unsigned value of $\mathtt{dst} + 1$ is $2^{n}$ or more, for an operation size of $n$ bits; otherwise 0.'
+    V: '1 when the signed value of $\mathtt{dst} + 1$ is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.'
 forms:
   # INCF.{B|W|L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -12,5 +18,5 @@ forms:
       - {encoding: "1110110000zz01rrrr"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [dst]

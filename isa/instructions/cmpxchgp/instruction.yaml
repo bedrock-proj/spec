@@ -4,17 +4,19 @@ description: Atomically compares and conditionally exchanges a 128-bit memory va
 prose: [semantics]
 privilege: unprivileged
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#CMPXCHGP]
-flags: {Z: computed, N: zero, C: zero, V: zero}
+flags:
+  write: {Z: computed, N: zero, C: zero, V: zero}
+  rules:
+    Z: '1 when the 16-byte memory value equals the original $\mathtt{expected}$ pair and the instruction stores the $\mathtt{desired}$ pair; otherwise 0.'
 forms:
   # CMPXCHGP/order(o) PAIRn(x), PAIRn(d), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101100000oooxxxdddeeeeeee"}
     fields:
-      o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [{start: 0x0, end: 0x4}],
-          reason: isa/CONSTRAINT_REASON#MEMORY_ORDER_RESERVED_RECLAIMED}
-      x: {name: expected, kind: register_pair, group: isa/registers/GENERAL, access: read_write, width: isa/SIZE#Q}
-      d: {name: desired, kind: register_pair, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      e: {name: memory, kind: ea, profile: isa/EA, role: value, access: read_write, width: expected,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
+      o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [{start: 0x0, end: 0x4}]}
+      x: {name: expected, kind: register_pair, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      d: {name: desired, kind: register_pair, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, width: expected,
+          exclude: [isa/EA/IMM]}
     syntax_order: [expected, desired, memory]

@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from bedrock.register.width import WidthRule
 
+# MAX_VLEN is 64 * 2^n bits for n from 0 through 5 (CPUID MAX_VLEN_LOG2_QUADWORDS).
+MAX_VLEN_VALUES = tuple(64 << n for n in range(6))
+
 
 class VlenWidth(WidthRule):
     """A width that follows the implementation's VLEN: VLEN / divisor bits."""
@@ -12,3 +15,14 @@ class VlenWidth(WidthRule):
 
     def bits(self, value: int) -> int:
         return value // self.divisor
+
+    @property
+    def values(self) -> tuple[int, ...]:
+        return MAX_VLEN_VALUES
+
+    @property
+    def symbol(self) -> tuple[str, str]:
+        return "B", "MAX_VLEN in bytes"
+
+    def symbol_value(self, value: int) -> int:
+        return value // 8

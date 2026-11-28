@@ -4,7 +4,20 @@ description: Checks floating-point value membership in the exclusive-exclusive i
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: zero, N: zero, C: zero, V: computed}
+flags:
+  write: {Z: zero, N: zero, C: zero, V: computed}
+  rules:
+    V: '1 when $\mathtt{value}$, $\mathtt{lo}$ or $\mathtt{hi}$ is a NaN, or $\mathtt{value}$ is outside the interval $(\mathtt{lo}, \mathtt{hi})$; otherwise 0.'
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'An operand is a signaling NaN.'
+    OF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.'
+    UF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
+    NX: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.'
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FBNDXX.{S|D}(z) Fn(l), Fn(v), Fn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -12,9 +25,9 @@ forms:
       - {encoding: "111111001100101000011zllllvvvvhhhh"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      l: {name: lo, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
+      l: {name: lo, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [lo, value, hi]
   # FBNDXX.{S|D}(z) Fn(l), <ea>(v), Fn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -22,9 +35,9 @@ forms:
       - {encoding: "111111001100100011zllllhhhhvvvvvvv"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      l: {name: lo, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      v: {name: value, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
+      l: {name: lo, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      v: {name: value, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
     syntax_order: [lo, value, hi]
   # FBNDXX.{S|D}(z) <ea>(l), Fn(v), <ea>(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -32,7 +45,7 @@ forms:
       - {encoding: "111111001100011zvvvvlllllllhhhhhhh"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      l: {name: lo, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
-      h: {name: hi, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size}
+      v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      l: {name: lo, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
+      h: {name: hi, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
     syntax_order: [lo, value, hi]

@@ -1,24 +1,22 @@
-\section{Flags and Condition Codes}
+\section{Flags and Condition Codes}\label{bedrock-chapter:flags}
 
-\subsection{Integer Flags}
+\subsection{Integer Flags}\label{bedrock-section:flags:integer-flags}
 
 The register \BedrockRef{isa/registers/STATE/FLAGS} holds four integer flags: \BedrockRef{isa/registers/STATE/FLAGS#Z},
 \BedrockRef{isa/registers/STATE/FLAGS#N}, \BedrockRef{isa/registers/STATE/FLAGS#C} and
 \BedrockRef{isa/registers/STATE/FLAGS#V}. A condition reads these four flags.
 
-An instruction writes all four flags or none of them. An instruction that writes no flag leaves FLAGS unchanged. The
-page of an instruction that writes FLAGS has a FLAGS Effects table. The table gives one effect for each flag:
-\begin{itemize}
-\item \texttt{zero}: the instruction writes 0 to the flag.
-\item \texttt{one}: the instruction writes 1 to the flag.
-\item \texttt{computed}: the instruction writes a value that its description defines.
-\end{itemize}
-The page of an instruction that writes no flag gives FLAGS as Unchanged.
+An instruction writes all four flags or none of them. An instruction that writes no flag leaves FLAGS unchanged.
 
 These instructions write FLAGS:
 \BedrockFragment{isa/instructions}{flag_writers}
 
-\subsubsection{Flags of an Integer Result}
+The page of an instruction that reads FLAGS has a FLAGS Read field. The field names the flags that the instruction
+reads. When the instruction tests a condition on FLAGS, the field names the condition operand. The instruction then
+reads the flags that the selected condition tests. These instructions read FLAGS:
+\BedrockFragment{isa/instructions}{flag_readers}
+
+\subsubsection{Flags of an Integer Result}\label{bedrock-section:flags:flags-of-an-integer-result}
 
 An integer addition or subtraction of $n$ bits computes its flags from the exact result. The exact result is the sum or
 the difference of the operands, and of the carry or the borrow that comes in, with no limit on its bits. The result
@@ -43,7 +41,7 @@ A B comparison with \texttt{lhs} = \texttt{0x80} and \texttt{rhs} = \texttt{0x01
 Z is 0 and N is 0. C is 0 because $128 - 1$ is not less than 0. V is 1 because the signed result $-128 - 1 = -129$ is
 less than $-128$.
 
-\subsection{Conditions}
+\subsection{Conditions}\label{bedrock-section:flags:conditions}
 
 A condition is a test of the four flags. A condition operand of an instruction encodes a condition in 4 bits. The table
 gives each condition. The Value column is its encoding. The Aliases column gives other names that the assembler accepts
@@ -66,16 +64,16 @@ The second comparison writes Z = 0, N = 0, C = 0 and V = 1. As signed values, \t
 1. LT is true because N differs from V, although N is 0. As unsigned values, \texttt{lhs} is 128 and \texttt{rhs} is
 1. UGT is true because C and Z are 0.
 
-\subsection{Instructions with a Condition}
+\subsection{Instructions with a Condition}\label{bedrock-section:flags:instructions-with-a-condition}
 
 These instructions have a condition operand:
 \BedrockFragment{isa/CONDITION_CODE}{consumers}
 
 A form can leave out conditions. The Restrictions of the form give the conditions that its condition operand takes.
 
-An instruction with a condition operand tests the condition on the four flags of FLAGS, unless its description gives
-other values. FLAGS then holds the values that the last instruction before it in program order wrote to FLAGS. These
-instructions test the condition on other values and do not read FLAGS:
+When the FLAGS Read field of an instruction names its condition operand, the instruction tests the condition on the
+four flags of FLAGS. FLAGS then holds the values that the last instruction before it in program order wrote to FLAGS.
+These instructions test the condition on other values:
 \begin{itemize}
 \item \BedrockRef{isa/instructions/CMPJcc} tests the flags that \BedrockRef{isa/instructions/CMP} computes for its two
 operands.

@@ -3,7 +3,7 @@ title: "Population Count"
 description: Counts set bits in the selected-width source and writes the count.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # POPCNT.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,8 +11,8 @@ forms:
       - {encoding: "1111001011zz111ddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
   # POPCNT.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -20,6 +20,6 @@ forms:
       - {encoding: "10011zz111ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]

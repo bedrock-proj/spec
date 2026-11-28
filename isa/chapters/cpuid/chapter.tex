@@ -1,9 +1,9 @@
-\section{CPUID Feature Discovery}
+\section{CPUID Feature Discovery}\label{bedrock-chapter:cpuid}
 
 \BedrockRef{isa/instructions/CPUID} reads a query selector from one Rn register and writes the selected 64-bit result
 to the same register.
 
-\subsection{Query Model}
+\subsection{Query Model}\label{bedrock-section:cpuid:query-model}
 
 A query selector names a discovery class, a leaf in that class and a result index in that leaf.
 \BedrockFragment{isa/cpuid/classes}{selector}
@@ -22,7 +22,7 @@ The other bits of a header are reserved. A class can leave leaves unused below i
 indices unused below its MAX\_INDEX. CPUID returns zero for a class, leaf or index that the implementation does not
 recognize. Software ignores reserved result bits.
 
-\subsection{Feature Predicates}
+\subsection{Feature Predicates}\label{bedrock-section:cpuid:feature-predicates}
 
 A result field is a feature predicate or a number. A feature predicate is one bit. The field table of a predicate gives
 what 1 and 0 mean. A predicate that is 1 permits the behavior that its description names. The other rules of that
@@ -40,13 +40,15 @@ extension,
 \end{itemize}
 The Required CPUID entry of an instruction lists these predicates for all its forms, or for each form when they differ.
 
-\subsection{Classes and Leaves}
+\subsection{Classes and Leaves}\label{bedrock-section:cpuid:classes-and-leaves}
 
-Class \texttt{0x00000000} holds the base ISA and the implementation identity. Class \texttt{0x00000001} holds the
-availability bits and the discovery leaves of the optional extensions. Class \texttt{0x00000002} holds the
-implementation properties. Classes \texttt{0x80000000} through \texttt{0xFFFFFFFF} are implementation-defined, and this
-specification does not define their contents. An implementation reports features, counters and instructions that this
-specification does not define only in these classes.
+This specification defines these classes:
+\BedrockFragment{isa/cpuid/classes}{classes}
+
+Classes \texttt{0x80000000} through \texttt{0xFFFFFFFF} are implementation-defined, and this specification does not
+define their contents. An implementation reports features, counters and instructions that this specification does not
+define only in these classes.
+
 \BedrockFragment{isa/cpuid/classes}{directory}
 
 The Indexes column gives the indices that this specification defines in each leaf. For a leaf with a range of indices,

@@ -3,7 +3,10 @@ title: "Reset"
 description: Perform warm reset; preserve BOOTPC and BOOTCFG.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: zero, N: zero, C: zero, V: zero}
+flags: {write: {Z: zero, N: zero, C: zero, V: zero}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  bootpc: {kind: register, register: isa/control_registers/BOOTPC}
 forms:
   # RESET
   - opcode_space: isa/OPCODE_SPACE#SHORT

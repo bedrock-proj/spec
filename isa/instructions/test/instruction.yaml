@@ -4,7 +4,11 @@ description: Computes a bitwise conjunction and updates condition codes without 
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
-flags: {Z: computed, N: computed, C: zero, V: zero}
+flags:
+  write: {Z: computed, N: computed, C: zero, V: zero}
+  rules:
+    Z: '1 when the low $n$ bits of the bitwise AND of $\mathtt{lhs}$ and $\mathtt{rhs}$ are all 0, for an operation size of $n$ bits; otherwise 0.'
+    N: 'Bit $n - 1$ of the bitwise AND of $\mathtt{lhs}$ and $\mathtt{rhs}$, for an operation size of $n$ bits.'
 forms:
   # TEST.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
@@ -12,8 +16,8 @@ forms:
       - {encoding: "00111zssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
-      s: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      s: {name: rhs, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: lhs, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [rhs, lhs]
   # TEST.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -21,8 +25,8 @@ forms:
       - {encoding: "1111001111zz010sssseeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: rhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: lhs, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      s: {name: rhs, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: lhs, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [rhs, lhs]
   # TEST.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -30,6 +34,6 @@ forms:
       - {encoding: "01111zzddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      e: {name: rhs, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: lhs, kind: register, group: isa/registers/GENERAL, access: read, width: size}
+      e: {name: rhs, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: lhs, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [rhs, lhs]

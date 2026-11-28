@@ -3,37 +3,40 @@ title: "Vector Byte-Order Reverse"
 description: Reverses the byte order within each active element.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
 forms:
   # VREVBYTE.{W|L|Q}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010000101zz0ppppvvvvv"}
     fields:
-      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x1, end: 0x3}],
-          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x1, end: 0x3}]}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, dst]
   # VREVBYTE.{W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100100zz0101ppppvvvvveeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x1, end: 0x3}],
-          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x1, end: 0x3}]}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
   # VREVBYTE.{W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100100zz0110ppppvvvvveeeeeee"}
     fields:
-      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x1, end: 0x3}],
-          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read_write, width: size}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x1, end: 0x3}]}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]

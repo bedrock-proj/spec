@@ -2,4 +2,5 @@ name: EVENT_STACK_STATE_FAILURE
 description: "Delivery failed establishing the selected stack."
 selector: 0x79
 frame_type: isa/event/frame_types/AUXILIARY
+saved_pc: failed_delivery
 error_code: isa/event/error_codes/DELIVERY_FAILURE_ERROR_CODE

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 import shutil
+import subprocess
 import textwrap
 from collections.abc import Iterable
 from pathlib import Path
@@ -11,6 +13,7 @@ from typing import Any
 import pytest
 
 from bedrock.isa import IsaSpec, load_isa
+from bedrock.sail.model import write_model
 
 SPEC = Path(__file__).resolve().parents[2]
 
@@ -29,8 +32,8 @@ def _kept(listing: Path, keep: Iterable[str]) -> None:
 class Tree:
     """A copy of the spec in root.
 
-    instructions names the instruction member directories kept in every unit; extensions names the extension
-    directories kept (None keeps all of them).
+    instructions names the instruction member directories kept in every unit, beside the files of each instructions
+    directory; extensions names the extension directories kept (None keeps all of them).
     """
 
     def __init__(self, root: Path, instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> None:
@@ -45,7 +48,7 @@ class Tree:
             if here.name == "instructions" and (
                 here.parent == SPEC / "isa" or here.parent.parent == SPEC / "isa/extensions"
             ):
-                return [name for name in names if name != "instruction.yaml" and name not in keep]
+                return [name for name in names if (here / name).is_dir() and name not in keep]
             if here == SPEC / "isa/extensions" and kept_extensions is not None:
                 return [name for name in names if name != "extension.yaml" and name not in kept_extensions]
             return [name for name in names if name == "__pycache__"]
@@ -84,6 +87,25 @@ class Tree:
 
     def load(self) -> Any:
         return load_isa(self.root)
+
+    def evaluate(self, scenario: str, expression: str) -> str:
+        """The value of expression, as the Sail interpreter prints it, in the Sail model of the tree with the Sail
+        scenario read after it.
+        """
+        directory = self.root.parent / "sail"
+        files = write_model(self.load(), self.root, directory)
+        (directory / "scenario.sail").write_text(textwrap.dedent(scenario))
+        result = subprocess.run(
+            ["sail", "-i", *files, str(directory / "scenario.sail")],
+            cwd=self.root,
+            input=f"{expression}\n:run\n",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        found = re.findall(r"Result = (.*)", re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", result.stdout))
+        assert found, result.stdout + result.stderr
+        return found[-1].strip()
 
 
 @pytest.fixture

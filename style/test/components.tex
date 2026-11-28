@@ -22,8 +22,8 @@ A field table whose named rows start with a link target; every cell must sit on 
 \end{BedrockValueTable}
 
 \begin{BedrockSelectorTable}{Control-Register Selector Assignments}{Register}
-  \BedrockSelectorRow{cr:PTCR}{0x0000}{PTCR}{Page-table root and translation control.}
-  \BedrockSelectorRow{cr:DTRSEL}{0x0400}{DTRSEL}{Runtime debug-trigger slot and bank selector.}
+  \BedrockSelectorRow{cr:PTCR}{0x0000}{PTCR}{\texttt{0}}{Page-table root and translation control.}
+  \BedrockSelectorRow{cr:DTRSEL}{0x0400}{DTRSEL}{\texttt{0}}{Runtime debug-trigger slot and bank selector.}
 \end{BedrockSelectorTable}
 
 \begin{BedrockEncodedRegisterTable}{General-Purpose Registers}
@@ -187,17 +187,15 @@ A link to \hyperref[cr:UINFO:EVENT_CODE]{UINFO.EVENT\_CODE} and one to \hyperref
 
 \section{Instruction Entry}
 \begin{BedrockInstruction}{FMOVCR}{Floating-Point Move Constant}{insn:FMOVCR}
-\BedrockOperationField{Operation}{Loads a named architectural constant in the selected format.}
+\BedrockInstructionField{Summary}{Loads a named architectural constant in the selected format.}
 \begin{BedrockSyntax}
 \BedrockCodeLine{FMOVCR.\{S|D\}(z) <fconst\_id>, Fn(d)}
 \end{BedrockSyntax}
 \BedrockInstructionField{Privilege}{Unprivileged}
-\begin{BedrockFlagEffects}{FLAGS}
-\BedrockFlagEffect{Z}{unchanged}
-\BedrockFlagEffect{N}{unchanged}
-\end{BedrockFlagEffects}
+\BedrockFlagBlock{FLAGS}{4}{\texttt{Z} & \texttt{N} & \texttt{C} & \texttt{V}}{\texttt{0} & \texttt{0} & \texttt{0} & \texttt{*}}{\BedrockFlagLegendItem{0}{writes 0}\BedrockFlagLegendItem{*}{writes the value its line below gives}}{\begin{BedrockFlagLines}\BedrockFlagLine{V}{1 when the bounds check fails. Otherwise 0.}\end{BedrockFlagLines}}
+\BedrockInstructionField{FFLAGS}{Not affected.}
 \BedrockInstructionRestrictionsHeading
-\BedrockInstructionConstraint{dst}{excludes}{IMM}{The operand cannot be written, so the encoding is not a destination.}
+\BedrockInstructionConstraint{dst}{excludes}{IMM}
 \BedrockInstructionOverlap{quotient}{remainder}{INVALID\_OPERAND\_RELATION}
 \end{BedrockInstruction}
 \end{document}

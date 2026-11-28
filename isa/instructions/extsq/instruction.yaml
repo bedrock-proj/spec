@@ -4,16 +4,16 @@ description: Sign-extends the selected source width to a quadword destination.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # EXTSQ.B Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1000100110ssssdddd"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+    fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # EXTSQ.W Rn(s), Rn(d)
@@ -21,9 +21,9 @@ forms:
     variants:
       - {encoding: "1000101110ssssdddd"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+    fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
   # EXTSQ.L Rn(s), Rn(d)
@@ -31,9 +31,9 @@ forms:
     variants:
       - {encoding: "100010ssssdddd"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+    fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
   # EXTSQ.B Rn(s), <ea>(e)
@@ -41,9 +41,9 @@ forms:
     variants:
       - {encoding: "111100110000110sssseeeeeee"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#Q, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#Q, exclude: [isa/EA/IMM]}
+    fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # EXTSQ.B <ea>(e), Rn(d)
@@ -51,9 +51,9 @@ forms:
     variants:
       - {encoding: "1101100ddddeeeeeee"}
     fields:
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-    implicit:
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+    fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # EXTSQ.W Rn(s), <ea>(e)
@@ -61,9 +61,9 @@ forms:
     variants:
       - {encoding: "111100110001110sssseeeeeee"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#Q, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#Q, exclude: [isa/EA/IMM]}
+    fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
   # EXTSQ.W <ea>(e), Rn(d)
@@ -71,9 +71,9 @@ forms:
     variants:
       - {encoding: "1101101ddddeeeeeee"}
     fields:
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-    implicit:
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+    fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
   # EXTSQ.L Rn(s), <ea>(e)
@@ -81,9 +81,9 @@ forms:
     variants:
       - {encoding: "111100110010110sssseeeeeee"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#Q, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#Q, exclude: [isa/EA/IMM]}
+    fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
   # EXTSQ.L <ea>(e), Rn(d)
@@ -91,9 +91,9 @@ forms:
     variants:
       - {encoding: "1101110ddddeeeeeee"}
     fields:
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-    implicit:
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+    fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
   # EXTSQ.B <ea>(s), <ea>(d)
@@ -101,9 +101,9 @@ forms:
     variants:
       - {encoding: "111100000110sssssssddddddd"}
     fields:
-      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#Q, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      s: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#Q, exclude: [isa/EA/IMM]}
+    fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # EXTSQ.W <ea>(s), <ea>(d)
@@ -111,9 +111,9 @@ forms:
     variants:
       - {encoding: "111100000111sssssssddddddd"}
     fields:
-      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#Q, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      s: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#Q, exclude: [isa/EA/IMM]}
+    fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
   # EXTSQ.L <ea>(s), <ea>(d)
@@ -121,8 +121,8 @@ forms:
     variants:
       - {encoding: "111100001000sssssssddddddd"}
     fields:
-      s: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
-      d: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: isa/SIZE#Q, exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      s: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
+      d: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#Q, exclude: [isa/EA/IMM]}
+    fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]

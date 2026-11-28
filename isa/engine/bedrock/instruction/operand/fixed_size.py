@@ -12,7 +12,7 @@ from bedrock.size import Size
 class FixedSizeOperand(Operand):
     """The operation size of a form that has no size selector field (the .Q of ADD.Q 8, SP)."""
 
-    places: ClassVar = frozenset({Place.IMPLICIT})
+    places: ClassVar = frozenset({Place.FIXED})
     sets_size: ClassVar[bool] = True
 
     kind: Literal["size"]

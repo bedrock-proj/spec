@@ -1,6 +1,5 @@
-VFEXTRACT treats the scalar index as unsigned and selects the element at that index of the source vector register. It
-copies the H, S or D value of that element to the destination F register and leaves \BedrockRef{isa/registers/STATE/FFLAGS}
-unchanged.
+VFEXTRACT reads the scalar index as an unsigned Q value and selects the element at that index of the source vector register. It
+copies the H, S or D value of that element to the destination F register.
 
 If the index is equal to or greater than the element count at the selected width, VFEXTRACT raises
 \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}. The faulting instruction commits no scalar

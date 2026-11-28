@@ -1,5 +1,5 @@
 identifier: HIDDEN
 name: "hidden state"
-description: Single-bit architectural state that no instruction names and that state records hold.
+description: Single-bit architectural state that no instruction names.
 width: 1
 encoded: false

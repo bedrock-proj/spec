@@ -1,7 +1,5 @@
-The pair index selects one canonical floating-point register pair. All eight pair indices are valid, and each selects
-one pair: pair 0 (F0, F1), pair 1 (F2, F3), pair 2 (F4, F5), pair 3 (F6, F7), pair 4 (F8, F9), pair 5 (F10, F11),
-pair 6 (F12, F13) and pair 7 (F14, F15).
+The pair index $k$ selects F$2k$ as the first register and F$(2k+1)$ as the second register. The eight pairs are
+(F0, F1), (F2, F3), (F4, F5), (F6, F7), (F8, F9), (F10, F11), (F12, F13) and (F14, F15). All eight pair indices are
+valid.
 
-FPOPP processes the two registers of the pair in the reverse of that order. It validates and reads the whole two-slot
-stack range before it changes either floating-point register or SP. Each register pop loads the 64-bit stack slot at
-SP, then increments SP by 8.
+The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of FPOPP.

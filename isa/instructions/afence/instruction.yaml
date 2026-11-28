@@ -3,7 +3,7 @@ title: "Address Fence"
 description: Order prior memory operations before later memory operations.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # AFENCE
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT

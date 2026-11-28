@@ -1,3 +1,6 @@
 PTRNHI takes the significant predicate elements at odd positions, at the selected size, from each source. For each
 selected source position in increasing order, the matching even result element receives the value from \texttt{left}.
 The next odd result element receives the value from \texttt{right}. PTRNHI writes the complete destination predicate value and clears every bit outside its significant positions.
+
+If the element count of the size is less than 2, PTRNHI raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.

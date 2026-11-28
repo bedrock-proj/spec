@@ -9,12 +9,14 @@ from typing import Any
 import pytest
 from conftest import Tree
 
-from bedrock.document import ea, reference, renderer
+from bedrock.document import INSTRUCTION_REFERENCE, ea, reference, renderer, select
+from bedrock.document.instruction import chosen_instructions
 from bedrock.document.layout import callouts, spans
 from bedrock.errors import LoadError
 from bedrock.generator.document import write
 from bedrock.generator.latex import escape, label
 from bedrock.instruction.kind import INSTRUCTIONS
+from bedrock.stack_record.kind import STACK_RECORDS
 
 ADD = "isa/instructions/add/instruction.yaml"
 
@@ -29,7 +31,7 @@ def test_escape_and_label() -> None:
 def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
-    assert [files[0] for files in document.chapters[:12]] == [
+    assert [files[0] for files in document.chapters[:18]] == [
         "isa/chapters/terminology/chapter.tex",
         "isa/chapters/registers/chapter.tex",
         "isa/chapters/data_formats/chapter.tex",
@@ -38,9 +40,15 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
         "isa/chapters/effective_address/chapter.tex",
         "isa/chapters/address_translation/chapter.tex",
         "isa/chapters/memory_model/chapter.tex",
+        "isa/chapters/instruction_execution/chapter.tex",
         "isa/chapters/flags/chapter.tex",
+        "isa/chapters/repeated_scalar_execution/chapter.tex",
+        "isa/chapters/privileged_execution/chapter.tex",
+        "isa/chapters/time/chapter.tex",
         "isa/chapters/events/chapter.tex",
+        "isa/chapters/debug/chapter.tex",
         "isa/chapters/cpuid/chapter.tex",
+        "isa/chapters/state_records/chapter.tex",
         "isa/chapters/instruction_reference/chapter.tex",
     ]
     assert document.chapters[2] == [
@@ -49,19 +57,20 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
         "isa/extensions/vector/chapters/data_formats/chapter.tex",
         "isa/extensions/vectorfp/chapters/data_formats/chapter.tex",
     ]
-    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[11]
+    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[17]
     assert ["isa/extensions/fptransa/chapters/common_model/chapter.tex"] in document.chapters
     text = write(document, renderer(spec, root), tmp_path).read_text()
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
-    assert r"\BedrockAnchor{bedrock:isa/SIZE:B}\texttt{B} & Byte & 1 & \\" in text
+    assert r"\BedrockAnchor{bedrock:isa/SIZE:B}\texttt{B} & Byte & 1 & None\\" in text
     assert r"\BedrockFormatField{extension}{56}" in text
     assert r"\BedrockAnchor{bedrock:isa/extensions/FP/SIZE:H}\texttt{H} & Half & 2 & FP\\" in text
-    assert r"\texttt{H} & binary16 & 5 & 10 & 15\\" in text
+    # IEEE 754-2019 Table 3.5: binary16 has w = 5 and t = 10.
+    assert r"\texttt{H} & binary16 & 5 & 10\\" in text
     assert r"Default NaN & \texttt{0x7E00} & \texttt{0x7FC00000} & \texttt{0x7FF8000000000000}\\" in text
     assert r"Largest positive finite & \texttt{0x7BFF} & \texttt{0x7F7FFFFF} & \texttt{0x7FEFFFFFFFFFFFFF}\\" in text
     assert r"\texttt{B} & $0$ through $255$ & $-128$ through $127$\\" in text
     assert r"\BedrockFormatRow{Q signed}{%" in text
-    assert r"\BedrockFormatCallout{exponent}{5}{1}{l}" in text
+    assert r"\BedrockFormatField{$S$}{1}" in text and r"\BedrockFormatField{$T$}{10}" in text
     assert text.count(r"\subsection{Floating-Point Registers}") == 1
     assert r"\BedrockSelectorRow{}{0x0400}{\hyperref[bedrock:isa/control_registers/DTRSEL]{DTRSEL}}" in text
     assert r"\BedrockFieldRow{bedrock:isa/control_registers/DTRSEL:BANK}{BANK}{17..16}" in text
@@ -79,7 +88,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     forms = sum(len(instruction.forms) for unit in units for instruction in unit.content(INSTRUCTIONS))
     assert text.count(r"\begin{BedrockInstructionForm}") == forms
     assert r"\texttt{z} & \texttt{size} & Operation size: B, W, L or Q\\" in text
-    assert r"\texttt{e} & \texttt{dst} & <ea> (EA), read and written\\" in text
+    assert r"\texttt{e} & \texttt{dst} & <ea> (EA), its value\\" in text
     assert r"\texttt{i} & \texttt{pt\_level} & Enumerated value\\" in text
     assert "isa/registers/GENERAL}" not in text.replace("bedrock:isa/registers/GENERAL}", "")
     imm16 = text.index(r"\begin{BedrockBitDiagram}{Format: ADD.Q <imm16s>, SP}")
@@ -141,6 +150,34 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
         "fetchadd",
         "jcc",
         "xor",
+        "syscall",
+        "halt",
+        "tarm",
+        "tcancel",
+        "rdcr",
+        "wrcr",
+        "bkpt",
+        "call",
+        "callcc",
+        "ret",
+        "pushp",
+        "fpcall",
+        "pcall",
+        "pret",
+        "save",
+        "restore",
+        "ssave",
+        "srestore",
+        "fsave",
+        "frestore",
+        "vsave",
+        "vrestore",
+        "fround",
+        "ftrunc",
+        "ffloor",
+        "fceil",
+        "fintrz",
+        "fint",
     ]
     tree: Tree = make_tree(["add", *linked])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
@@ -193,6 +230,29 @@ def test_a_shared_cpuid_requirement_shows_once(spec: Any, tmp_path: Path) -> Non
     assert page.count("Required CPUID") == len(spec.registry.get("isa/extensions/FP/instructions/FCVTD").forms)
 
 
+def test_the_repeat_field_names_what_repcc_observes(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+
+    def field(name: str) -> str:
+        page = text[text.index(r"\begin{BedrockInstruction}{" + name + "}") :]
+        page = page[: page.index(r"\end{BedrockInstruction}")]
+        return page[page.index(r"\BedrockInstructionField{Repeat}") :].split("\n", 1)[0]
+
+    assert r"REPcc observes \texttt{dst}" in field("INCF")
+    assert "REPcc observes a computed value" in field("CMP")
+    assert field("FADD") == r"\BedrockInstructionField{Repeat}{REP eligible}"
+
+
+def test_an_alias_has_its_own_syntax_line(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    page = text[text.index(r"\begin{BedrockInstruction}{REPcc}") :]
+    syntax = page[: page.index(r"\end{BedrockSyntax}")]
+    assert r"\BedrockCodeLine{REPcc Rn, <instruction>}" in syntax
+    assert r"\BedrockCodeLine{REP Rn, <instruction>}" in syntax
+
+
 def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
@@ -216,11 +276,12 @@ def test_the_register_chapters(spec: Any, tmp_path: Path) -> None:
     assert r"\subsubsection*{Segment Register Value}\BedrockAnchor{bedrock:isa/registers/formats/SEGMENT}" in text
     assert r"\BedrockLink{bedrock:isa/registers/formats/SEGMENT}{segment register value}" in text
     assert r"{STATUS}{\texttt{0x10}}" in text
-    # FP adds FFLAGS and FSTATUS to the base state registers: they show in the state table with their extension.
-    state = text.index(r"\begin{BedrockRegisterTableWithExtension}{State Registers}")
+    # FP adds FFLAGS and FSTATUS to the base state registers: they show in the state table, the description ending
+    # with their extension in parentheses.
+    state = text.index(r"\begin{BedrockRegisterTable}{State Registers}")
     fflags = text.index(r"\BedrockAnchor{bedrock:isa/registers/STATE/FFLAGS}")
-    assert state < fflags < text.index(r"\end{BedrockRegisterTableWithExtension}", state)
-    assert r"{FFLAGS}{\texttt{0}}{FP}" in text
+    assert state < fflags < text.index(r"\end{BedrockRegisterTable}", state)
+    assert r"{FFLAGS}{\texttt{0}}{Accrued IEEE 754 floating-point exception flags. (FP)}" in text
     assert r"These registers are part of the FP extension." in text
     assert r"\section{FP Registers}" not in text
     assert r"\BedrockValueRow{bedrock:isa/registers/STATE/FSTATUS/RM:NEAREST_EVEN}" in text
@@ -303,25 +364,6 @@ def test_the_encoding_chapter(spec: Any, tmp_path: Path) -> None:
     assert r"\BedrockBitFixed{11}{2}\BedrockBitVariable{L}{4}\BedrockBitVariable{C}{2}\BedrockBitGap{1}" in text
     assert r"\BedrockBitVariable{C}{6}\BedrockBitVariable{E}{2}}" in text
     assert r"Opcode space & 1 through 6\\" in text and r"Padding & 0 through 14\\" in text
-    # The opcode map: ILLEGAL is byte 0x00, and MEDIUM has no unassigned row in another space's class values.
-    assert r"\texttt{0000000} &  & \BedrockLink{bedrock:isa/instructions/ILLEGAL}{\texttt{ILLEGAL}} & --\\" in text
-    medium = text[text.index("{MEDIUM Opcode Space Map}") : text.index("{LONG Opcode Space Map}")]
-    assert r"\texttt{1111" not in medium
-    assert "{CUSTOM Opcode Space Map}" not in text
-
-
-def test_the_opcode_map_tells_forms_apart_by_field_values(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
-    link = r"\\BedrockLink\{[^}]*\}\{\\texttt\{([^}]*)\}\}"
-    rows = re.findall(r"^  \\texttt\{([^}]*)\} & (.*?) & (?:" + link + r"|unassigned) &", text, re.M)
-    shown: dict[tuple[str, str], str] = {}
-    for bits, values, name in rows:
-        if name:
-            assert (bits, values) not in shown, f"{name} and {shown[bits, values]} show the same row {bits} {values}"
-            shown[bits, values] = name
-    # SET is condition 0 in the bits where SETcc takes the conditions 2 through 15.
-    assert shown["1000000000....", ""] == "SET" and shown["100000cccc....", r"\texttt{c}: 2--15"] == "SETcc"
 
 
 def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
@@ -364,6 +406,11 @@ def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
     writers = text[text.index("These instructions write FLAGS:") : text.index(r"\subsubsection{Flags of an Integer")]
     assert r"{bedrock:isa/extensions/FP/instructions/FCMP}" in writers and "{bedrock:isa/instructions/CMP}" in writers
     assert "{bedrock:isa/instructions/ADD}" not in writers
+    # ADC reads C and Jcc reads the flags of its condition; CMPJcc tests flags it computes and does not read FLAGS.
+    readers = text[text.index("These instructions read FLAGS:") : text.index(r"\subsubsection{Flags of an Integer")]
+    assert "{bedrock:isa/instructions/ADC}" in readers and "{bedrock:isa/instructions/Jcc}" in readers
+    assert "{bedrock:isa/instructions/CMPJcc}" not in readers
+    assert r"\BedrockInstructionField{FLAGS Read}{\texttt{C}}" in text
     takers = text[text.index("These instructions have a condition operand:") :][:3000]
     assert "{bedrock:isa/extensions/FP/instructions/FMOVcc}" in takers
     assert "{bedrock:isa/instructions/Jcc}" in takers and "{bedrock:isa/instructions/JMP}" not in takers
@@ -407,6 +454,15 @@ def test_the_memory_model_chapter(spec: Any, tmp_path: Path) -> None:
     assert "{\\texttt{ADD}}" not in atomics
 
 
+def test_the_privileged_execution_chapter(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    # The list gives every instruction that runs only in supervisor mode.
+    listed = text[text.index("each instruction in this list raises") : text.index("The Privilege field of each")]
+    assert "{\\texttt{ERET}}" in listed and "{\\texttt{WRCR}}" in listed
+    assert "{\\texttt{ADD}}" not in listed
+
+
 def test_a_caption_names_its_owner_by_the_kind_of_name(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
@@ -428,12 +484,23 @@ def test_a_reference_shows_an_owner_only_when_its_name_is_architectural(spec: An
     assert rf"\BedrockLink{{{release}}}{{\texttt{{RELEASE}}}}" in text
 
 
+def test_a_reference_in_the_owners_own_prose_shows_no_owner(spec: Any) -> None:
+    render = renderer(spec, Path(__file__).resolve().parents[2])
+    ptcr = spec.registry.get("isa/control_registers/PTCR")
+    text, pe = r"\BedrockRef{isa/control_registers/PTCR#PE}", label("isa/control_registers/PTCR#PE")
+    assert render.expand(text, ptcr.prose_files[0]) == rf"\BedrockLink{{{pe}}}{{\texttt{{PE}}}}"
+    other = "isa/chapters/address_translation/chapter.tex"
+    assert render.expand(text, other) == rf"\BedrockLink{{{pe}}}{{\texttt{{PTCR.PE}}}}"
+
+
 def test_the_events_chapter(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
     text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
     # Manual Table 14-2: the class value above the 24-bit selector; an extension's event names its extension.
     assert r"\texttt{0x0000007C} & \BedrockBreakableName{MACHINE\_CHECK}" in text
     assert r"\BedrockBreakableName{FLOATING\_POINT\_EXCEPTION} (FP)" in text
+    # A trap saves the following instruction.
+    assert re.search(r"\{SYSTEM\\_CALL\}[^\n]*& Next instruction\\\\", text)
     # Manual Table 14-6: FRAME_SIZE is the header and the 16-byte-rounded payload in 8-byte units.
     assert r"\texttt{PAGE} & \texttt{ERROR\_CODE}, \texttt{FAULT\_EA}, \texttt{FAULT\_LINEAR} & 12\\" in text
     # Every class, event, frame type, header slot and error-code layout is a link target.
@@ -470,3 +537,245 @@ def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> Non
     heading = r"\subsubsection{Compact Stack-Pointer Short Displaced Memory}"
     assert heading + r"\BedrockAnchor{bedrock:isa/extensions/FP/FEA/FSP}" in text
     assert r"\BedrockLink{bedrock:isa/registers/SEGMENT/SS}{\texttt{SS}}." in text
+
+
+def test_instruction_pages_show_no_implicit_operands_or_access_words(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    pages = re.findall(r"\\begin\{BedrockInstruction\}.*?\\end\{BedrockInstruction\}", text, re.DOTALL)
+    assert len(pages) > 300
+    pushp = next(page for page in pages if page.startswith(r"\begin{BedrockInstruction}{PUSHP"))
+    assert r"\texttt{sp}" not in pushp
+    for page in pages:
+        assert "Implicit operands" not in page
+        assert "read and written" not in page.lower() and " & Read" not in page and " & Written" not in page
+        assert not re.search(r"\\BedrockInstructionConstraint\{[^}]*\}\{[^}]*\}\{[^}]*\}\{", page)
+
+
+def test_gather_and_scatter_syntax_shows_the_address_form(spec: Any, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    assert r"\BedrockCodeLine{VGATHER.\{B|W|L|Q\} Pn, Pn, [Rn + Rn], Vn}" in text
+    assert r"\BedrockCodeLine{VGATHER.L Pn, Pn, [Vn], Vn}" in text
+    assert r"\BedrockCodeLine{VGATHER.\{B|W|L|Q\} Pn, Pn, [Rn + Vn * scale + <disp8s>], Vn}" in text
+    assert r"\BedrockCodeLine{VSCATTER.\{B|W|L|Q\} Pn, Pn, Vn, [Rn + Vn * scale + <disp64>]}" in text
+    lines = [
+        line
+        for line in text.splitlines()
+        if line.startswith((r"\BedrockCodeLine{VGATHER", r"\BedrockCodeLine{VSCATTER"))
+    ]
+    assert lines and not [line for line in lines if "address" in line]
+
+
+def test_stack_accesses_follow_table_8_1(spec: Any) -> None:
+    from bedrock.document.execution import stack_accesses
+
+    root = Path(__file__).resolve().parents[2]
+    text = stack_accesses(renderer(spec, root), spec.base.content(INSTRUCTIONS), spec)
+    # Manual Table 8-1: PUSHP writes [SP - 16, SP) with the second register at SP - 16 and the first at SP - 8.
+    pushp = text[text.index("{\\texttt{PUSHP}}") :].split("\\\\")[0]
+    assert r"$[\mathrm{SP} - 16, \mathrm{SP})$" in pushp
+    assert r"\texttt{SECOND} at $\mathrm{SP} - 16$, \texttt{FIRST} at $\mathrm{SP} - 8$" in pushp
+    # LRET reads [SP, SP + 16) with the continuation PC at SP and the return CS at SP + 8.
+    lret = text[text.index("{\\texttt{LRET}}") :].split("\\\\")[0]
+    assert r"$[\mathrm{SP}, \mathrm{SP} + 16)$" in lret and r"\texttt{CS} at $\mathrm{SP} + 8$" in lret
+    # The event frame of ERET is not a stack record; the Events chapter lays it out.
+    assert "{\\texttt{ERET}}" not in text
+
+
+def test_stack_records_list_slots_from_the_lowest_address(spec: Any) -> None:
+    from bedrock.document.execution import memory_pairs, stack_records
+
+    root = Path(__file__).resolve().parents[2]
+    text = stack_records(renderer(spec, root), spec.base.content(STACK_RECORDS), spec)
+    # Manual Table 8-1: the second register of a pair is at the lower address; LCALL's CS is above the PC.
+    assert r"Register pair record & \texttt{SECOND}: The second register of the pair.\newline \texttt{FIRST}" in text
+    assert r"\texttt{CS}: The value of \BedrockLink{bedrock:isa/registers/SEGMENT/CS}{\texttt{CS}}." in text
+    # Manual 8.4: the memory-memory forms are those of CMP, EXTS*, EXTZ*, MOV, MOVCU, MOVUC, MOVUU and FBND*.
+    pairs = memory_pairs(renderer(spec, root), spec.base.content(INSTRUCTIONS), spec)
+    assert "{\\texttt{MOVUU}}" in pairs and "{\\texttt{ADD}}" not in pairs
+
+
+def test_state_records_lay_out_slots_as_manual_17(spec: Any) -> None:
+    from bedrock.document.state_record import record, transfers
+    from bedrock.state_record.kind import STATE_RECORDS
+
+    root = Path(__file__).resolve().parents[2]
+    render = renderer(spec, root)
+    # Manual 17.1: the base user-state record is 200 bytes; GS0-GS5 start at 0x80 and FLAGS is at 0xb0.
+    user = record(render, spec.registry.get("isa/state_records/USER"), spec)
+    assert "The record is 200 bytes. Its alignment is 8 bytes." in user
+    assert r"\texttt{0x80} & \texttt{GS0–GS5} & 6 $\times$ 8" in user and r"\texttt{0xB0} & \texttt{FLAGS}" in user
+    # Manual 17.4: V0 at 0x40, P0 at 0x40 + 32B, the payload ends at 0x40 + 34B and pads to 64 bytes.
+    vector = record(render, spec.registry.get("isa/extensions/VECTOR/state_records/USER"), spec)
+    assert r"\texttt{0x40} & \texttt{V0–V31} & 32 $\times$ $B$" in vector
+    assert r"\texttt{0x40} + $32B$ & \texttt{P0–P15} & 16 $\times$ $B/8$" in vector
+    assert r"\texttt{0x40} + $34B$ &  & to a multiple of 64 & Padding" in vector
+    # Manual 17: SAVE and RESTORE own the base user record; FSAVE and FRESTORE the floating-point record.
+    table = transfers(render, spec.base.content(STATE_RECORDS), spec)
+    assert "{\\texttt{FSAVE}} & \\BedrockLink{bedrock:isa/extensions/FP/instructions/FRESTORE}" in table
+
+
+def _entry(text: str, name: str) -> str:
+    start = text.index(rf"\begin{{BedrockInstruction}}{{{name}}}")
+    return text[start : text.index(r"\end{BedrockInstruction}", start)]
+
+
+def test_an_entry_shows_summary_syntax_flags_semantics_then_encodings(make_tree: Any, tmp_path: Path) -> None:
+    # U-219: Summary, Operation, Assembler Syntax and the attributes, Detailed Semantics, Encodings.
+    tree: Tree = make_tree(["cmp"])
+    spec = tree.load()
+    entry = _entry(
+        write(
+            reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+        ).read_text(),
+        "CMP",
+    )
+    parts = [
+        r"\BedrockInstructionField{Summary}",
+        r"\begin{BedrockSyntax}",
+        r"\BedrockFlagBlock{FLAGS}",
+        r"\BedrockInstructionDescriptionHeading{Detailed Semantics}",
+        r"\BedrockInstructionFormsHeading",
+    ]
+    assert [entry.index(part) for part in parts] == sorted(entry.index(part) for part in parts)
+
+
+def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tree: Any, tmp_path: Path) -> None:
+    # U-203, U-221, U-222: the Operation block of an instruction with an instruction.sail is its function body, after
+    # the Summary, and each helper name in it links to the helper's entry. An instruction without one has no block.
+    tree: Tree = make_tree(["add", "cmp"])
+    spec = tree.load()
+    text = write(
+        reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+    ).read_text()
+    add, cmp = _entry(text, "ADD"), _entry(text, "CMP")
+    line = (
+        r"\BedrockCodeLine{\BedrockLink{bedrock:sail/write}{write}(dst, \BedrockLink{bedrock:sail/read}{read}(dst) + "
+        r"\BedrockLink{bedrock:sail/read}{read}(src))}"
+    )
+    assert add.index(r"\BedrockInstructionField{Summary}") < add.index(line) < add.index(r"\begin{BedrockSyntax}")
+    assert r"\BedrockSailEntry{bedrock:sail/write}{write}" in text
+    assert "BedrockOperation" not in cmp
+
+
+def test_the_sail_helpers_of_a_preview_are_the_ones_its_instructions_call(make_tree: Any, tmp_path: Path) -> None:
+    # U-222, U-223: with --instruction, the Sail Helpers section shows the helpers that the named instructions call.
+    tree: Tree = make_tree(["add", "jcc"])
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, [], {"ADD"})
+    text = write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out").read_text()
+    assert re.findall(r"\\BedrockSailEntry\{[^}]*\}\{([^}]*)\}", text) == [
+        r"operand\_width",
+        "operand",
+        "read",
+        "write",
+    ]
+
+
+def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, tmp_path: Path) -> None:
+    # U-205: the legend line under the table names the marks the table shows, and each * flag has its rule line.
+    tree: Tree = make_tree(["add", "cmp", "btest"])
+    spec = tree.load()
+    text = write(
+        reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+    ).read_text()
+    cmp, btest, add = _entry(text, "CMP"), _entry(text, "BTEST"), _entry(text, "ADD")
+    assert re.findall(r"\\BedrockFlagLegendItem\{([^}]*)\}", cmp) == ["*"]
+    assert re.findall(r"\\BedrockFlagLegendItem\{([^}]*)\}", btest) == ["0", "*"]
+    assert re.findall(r"\\BedrockFlagLine\{([^}]*)\}", cmp) == ["Z", "N", "C", "V"]
+    assert re.findall(r"\\BedrockFlagLine\{([^}]*)\}", btest) == ["Z"]
+    assert (
+        r"{\texttt{Z} & \texttt{N} & \texttt{C} & \texttt{V}}{\texttt{*} & \texttt{0} & \texttt{0} & \texttt{0}}"
+        in btest
+    )
+    # ADD leaves FLAGS unchanged: one line instead of the table.
+    assert r"\BedrockInstructionField{FLAGS}{Not affected.}" in add and "BedrockFlagBlock" not in add
+
+
+def test_the_fflags_block_follows_the_flags_block(make_tree: Any, tmp_path: Path) -> None:
+    # U-205: an instruction that declares fflags has an FFLAGS block of the same form under its FLAGS block.
+    tree: Tree = make_tree(["fadd"])
+    fadd_file = "isa/extensions/fp/instructions/fadd/instruction.yaml"
+    tree.write(
+        fadd_file,
+        re.sub(
+            r"^fflags:.*\n(?:  .*\n)*",
+            "fflags: {write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued},"
+            " causes: {NV: invalid operation, OF: overflow, UF: underflow, NX: inexact}}\n",
+            (tree.root / fadd_file).read_text(),
+            count=1,
+            flags=re.M,
+        ),
+    )
+    spec = tree.load()
+    fadd = _entry(
+        write(
+            reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+        ).read_text(),
+        "FADD",
+    )
+    assert fadd.index(r"\BedrockInstructionField{FLAGS}{Not affected.}") < fadd.index(r"\BedrockFlagBlock{FFLAGS}")
+    assert re.findall(r"\\BedrockFlagLegendItem\{((?:[^{}]|\{\})*)\}", fadd) == ["-{}-", "+"]
+    assert re.findall(r"\\BedrockFlagLine\{([^}]*)\}\{([^}]*)\}", fadd) == [
+        ("NV", "invalid operation"),
+        ("OF", "overflow"),
+        ("UF", "underflow"),
+        ("NX", "inexact"),
+    ]
+
+
+def test_named_instructions_alone_make_the_instruction_reference(make_tree: Any, tmp_path: Path) -> None:
+    # U-223: --instruction builds the Instruction Reference chapter with only the named instructions, and the parts
+    # of the extensions that have one of them.
+    tree: Tree = make_tree(["add", "cmp", "fadd"])
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, [], chosen_instructions(spec, ["CMP"]))
+    assert document.chapters == [["isa/chapters/instruction_reference/chapter.tex"]]
+    text = write(document, renderer(spec, tree.root, {"CMP"}), tmp_path / "out").read_text()
+    assert r"\begin{BedrockInstruction}{CMP}" in text and r"\begin{BedrockInstruction}{ADD}" not in text
+    document = select(reference(spec, tree.root), spec, [], {"FADD"})
+    assert document.chapters == [
+        [
+            "isa/chapters/instruction_reference/chapter.tex",
+            "isa/extensions/fp/chapters/instruction_reference/chapter.tex",
+        ]
+    ]
+    with pytest.raises(LoadError, match="no instruction NOPE, nada"):
+        chosen_instructions(spec, ["CMP", "NOPE", "nada"])
+
+
+def test_named_chapters_and_instructions_make_one_document(make_tree: Any) -> None:
+    # U-223: --chapter and --instruction together give the named chapters and the Instruction Reference chapter with
+    # only the named instructions.
+    tree: Tree = make_tree(["add", "cmp", "fadd"])
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, ["registers"], {"CMP"})
+    assert document.chapters == [
+        ["isa/chapters/registers/chapter.tex"],
+        ["isa/chapters/instruction_reference/chapter.tex"],
+    ]
+
+
+def test_the_fmovcr_page_shows_its_constants_where_its_prose_places_them(make_tree: Any, tmp_path: Path) -> None:
+    # U-209: the FMOVCR page has the constant table, its value is a formula in the U-210 symbols and the Name column
+    # stays; the prose of FMOVCR places the table.
+    tree: Tree = make_tree(["fmovcr"])
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, [], {"FMOVCR"})
+    fmovcr = _entry(write(document, renderer(spec, tree.root, {"FMOVCR"}), tmp_path / "out").read_text(), "FMOVCR")
+    row = r"\texttt{0x10} & \texttt{PI} & $\pi$ & \texttt{0x40490FDB} & \texttt{0x400921FB54442D18}\\"
+    assert row in fmovcr
+    assert r"\texttt{EPSILON} & $\varepsilon$ &" in fmovcr
+    assert fmovcr.index("encoding is the representable value nearest to it") < fmovcr.index(row)
+
+
+def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_tree: Any, tmp_path: Path) -> None:
+    # User answer of 2026-11-28: no Extension column; the meaning of an added field ends with the extension name.
+    tree: Tree = make_tree(["eret", "movuc", "reset", "wrcr", "wrstatus"])
+    spec = tree.load()
+    document = reference(spec, tree.root).only(["events"])
+    text = write(document, renderer(spec, tree.root), tmp_path / "out").read_text()
+    assert r"{SAVED\_LANDING\_PENDING}{13}{Prior LANDING\_PENDING state. (CFI)}" in text
+    assert r"{FRAME\_TYPE}{11..8}{Payload layout code; it does not classify the event.}" in text
+    assert "Extension}" not in text.split(r"\section{Events}")[1]

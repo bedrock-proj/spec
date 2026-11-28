@@ -3,15 +3,15 @@ title: "Signed By Unsigned Multiply High"
 description: Writes the high half of the signed-destination by unsigned-source 64-bit product.
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # MULHSU.Q Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1100011100ssssdddd"}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
-    implicit:
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
+    fixed:
       size: {kind: size, size: isa/SIZE#Q}
     syntax_order: [src, dst]

@@ -1,0 +1,5 @@
+name: FRAME_CONTROL
+augments: isa/event/FRAME#FRAME_CONTROL
+layout: "__________________________________________________L_____________"
+fields:
+  L: {name: SAVED_LANDING_PENDING, kind: value, state: isa/registers/HIDDEN/LANDING_PENDING, description: "Prior LANDING_PENDING state."}

@@ -3,7 +3,13 @@ title: "Approximate Floating-Point Hyperbolic Cosine"
 description: Approximates hyperbolic cosine for finite values and signed infinity.
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: unchanged, NX: accrued}
+  causes:
+    NV: 'The source is a signaling NaN.'
+    OF: 'The result overflows.'
+    NX: 'The result is not equal to the exact value of the reference function or overflows.'
 accuracy_contract:
   contract_id: 9
   reference: '$\cosh(x)$'
@@ -19,6 +25,9 @@ accuracy_contract:
     - "even"
     - "nonincreasing below zero and nondecreasing above zero"
     - 'result is at least $1$'
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FCOSHA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -26,6 +35,6 @@ forms:
       - {encoding: "1111100111z0100001ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]

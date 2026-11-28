@@ -1,7 +1,5 @@
 The governing predicate selects the source elements from the source vector register or from the corresponding contiguous
-memory locations. The H, S and D forms start with positive zero. They add the active elements in element order and do not reassociate them. An empty selection therefore produces positive zero.
-
-A completed reduction accrues any generated NV, OF, UF and NX causes in \BedrockRef{isa/registers/STATE/FFLAGS} and
-leaves \BedrockRef{isa/registers/STATE/FFLAGS#DZ} unchanged. If a generated cause is enabled, VFREDADD raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}. The faulting reduction commits no scalar result and
-no newly accrued \BedrockRef{isa/registers/STATE/FFLAGS} causes.
+memory locations. VFREDADD keeps a sum in the selected format, and the sum starts as negative zero. For each active
+element in element order, VFREDADD adds the element to the sum. The sum is the first operand of the addition and the
+element is the second operand. Each addition rounds its result. VFREDADD does not reassociate the additions. It writes
+the final sum to the destination F register. If no element is selected, the result is negative zero.

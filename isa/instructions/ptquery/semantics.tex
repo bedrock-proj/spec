@@ -1,6 +1,5 @@
 PTQUERY reads the raw descriptor that a linear address and a requested page-table level select. When PTQUERY
-cannot read the requested entry, it returns zero. \BedrockRef{isa/registers/STATE/FLAGS#Z} reports whether the descriptor is structurally valid under the
-layout that its T bit selects.
+cannot read the requested entry, it returns zero.
 
 PTQUERY reports a query of a level above the level where the walk of the format that
 \BedrockRef{isa/control_registers/PTCR#TT} selects starts as unsuccessful before it reads a PTE. For example, with
@@ -18,12 +17,10 @@ entry before the requested level must be a valid table pointer. A valid leaf at 
 to a lower requested level.
 \item PTQUERY stops after it reads the requested level. A structurally malformed entry or a valid leaf ends the query
 at that level.
-\item PTQUERY returns the raw PTE of the requested level. It sets \BedrockRef{isa/registers/STATE/FLAGS#Z} only when that entry is structurally valid under
-the \BedrockRef[table-pointer]{isa/PAGE_TABLE#TABLE} layout or the \BedrockRef[leaf]{isa/PAGE_TABLE#LEAF} layout
-that its T bit selects at that level. The table-pointer validity check uses the current source level. The traversal
+\item PTQUERY returns the raw PTE of the requested level. The table-pointer validity check uses the current source level. The traversal
 keeps the complete \BedrockRef{isa/PAGE_TABLE#TABLE.NEXT_TABLE} value.
 \end{enumerate}
-A failure before PTQUERY reads the requested entry returns zero and clears all four flags.
+A failure before PTQUERY reads the requested entry returns zero.
 
 The walk ignores \BedrockRef{isa/control_registers/PTCR#PE}. It does not set the
 \BedrockRef[A]{isa/PAGE_TABLE#LEAF.A} bit or the \BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} bit, and it does not modify

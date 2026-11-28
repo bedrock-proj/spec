@@ -4,17 +4,27 @@ description: Converts between S and signed B/W/L/Q integer or H/D floating-point
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'The source is a signaling NaN, or a conversion to an integer is invalid.'
+    OF: 'The rounded result overflows.'
+    UF: 'The rounded result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
+    NX: 'The rounded result is inexact or overflows, $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or a valid conversion to an integer changes the value.'
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FCVTS.H Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110111001001000ssssdddd"}
     fields:
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-    implicit:
+    fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
@@ -23,10 +33,10 @@ forms:
     variants:
       - {encoding: "111110111001001001ssssdddd"}
     fields:
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-    implicit:
+    fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#D}
     syntax_order: [src, dst]
   # FCVTS.{B|W|L|Q}(z) Fn(s), Rn(d)
@@ -35,9 +45,9 @@ forms:
       - {encoding: "1111101110010000zzssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
   # FCVTS.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -45,8 +55,8 @@ forms:
       - {encoding: "1111101110010001zzssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
     syntax_order: [src, dst]
   # FCVTS.{B|W|L|Q}(z) <ea>(e), Fn(d)
@@ -55,9 +65,9 @@ forms:
       - {encoding: "1111101100000zzddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-      e: {name: src, kind: ea, profile: isa/EA, role: value, access: read, width: size}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [src, dst]
   # FCVTS.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -65,21 +75,20 @@ forms:
       - {encoding: "1111101100001zzsssseeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: write, width: size, exclude: [isa/EA/IMM],
-          reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
   # FCVTS.H <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110110110000ddddeeeeeee"}
     fields:
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size,
-          exclude: [isa/extensions/FP/FEA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_SOURCE}
-    implicit:
+      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size,
+          exclude: [isa/extensions/FP/FEA/IMM]}
+    fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
@@ -88,11 +97,11 @@ forms:
     variants:
       - {encoding: "111110110110001ddddeeeeeee"}
     fields:
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write,
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: read, width: size,
-          exclude: [isa/extensions/FP/FEA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_SOURCE}
-    implicit:
+      e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size,
+          exclude: [isa/extensions/FP/FEA/IMM]}
+    fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#D}
     syntax_order: [src, dst]
   # FCVTS.H Fn(s), <ea>(e)
@@ -100,11 +109,11 @@ forms:
     variants:
       - {encoding: "111110110110100sssseeeeeee"}
     fields:
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-      e: {name: dst, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: write, width: size,
-          exclude: [isa/extensions/FP/FEA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      e: {name: dst, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size,
+          exclude: [isa/extensions/FP/FEA/IMM]}
+    fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
@@ -113,10 +122,10 @@ forms:
     variants:
       - {encoding: "111110110110101sssseeeeeee"}
     fields:
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read,
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
-      e: {name: dst, kind: ea, profile: isa/extensions/FP/FEA, role: value, access: write, width: size,
-          exclude: [isa/extensions/FP/FEA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
-    implicit:
+      e: {name: dst, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size,
+          exclude: [isa/extensions/FP/FEA/IMM]}
+    fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#D}
     syntax_order: [src, dst]

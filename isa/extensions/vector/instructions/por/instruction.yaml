@@ -3,13 +3,16 @@ title: "Predicate Bitwise OR"
 description: OR corresponding bits of Ps and the old Pd into the complete Pd value.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # POR Pn(p), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110100101100001ppppqqqq"}
     fields:
-      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
     syntax_order: [src, dst]

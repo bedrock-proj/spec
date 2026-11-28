@@ -1,0 +1,6 @@
+name: ALIGNMENT_FAULT
+description: "A memory access that must be aligned is misaligned."
+selector: 0x25
+frame_type: isa/event/frame_types/PAGE
+saved_pc: instruction
+error_code: isa/event/error_codes/PAGE_ERROR_CODE

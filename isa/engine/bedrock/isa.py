@@ -44,6 +44,8 @@ class IsaSpec(Spec):
     base: Unit
     extensions: Collection[Any, Unit]
     registry: Registry
+    # Each width rule an engine contributes, by its name (the width a register group states).
+    width_rules: dict[str, WidthRule]
 
     @property
     def units(self) -> tuple[Unit, ...]:
@@ -165,4 +167,5 @@ def load_isa(spec_root: Path) -> IsaSpec:
     for unit in units:
         for kind, content in unit.contents():
             kind.check(context, unit, content)
-    return IsaSpec(base, extensions, context.registry)
+    rules = {str(name): rule for _, name, rule in context.family(WidthRule).items()}
+    return IsaSpec(base, extensions, context.registry, rules)

@@ -1,4 +1,5 @@
-name: SUPERVISOR
+identifier: SUPERVISOR
+name: "CFI supervisor-state record"
 description: "CFI supervisor-state record: CFISSAVE writes it and CFISRESTORE replaces LKL and LKH together from it."
 align: 8
 slots:

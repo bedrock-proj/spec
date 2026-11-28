@@ -4,7 +4,7 @@ description: Replaces the destination with its selected-width two's-complement a
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # ABS.{L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#SHORT
@@ -12,7 +12,7 @@ forms:
       - {encoding: "10100z0100rrrr"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
-      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [dst]
   # ABS.{B|W|L|Q}(z) <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -20,6 +20,6 @@ forms:
       - {encoding: "11100zz0000eeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      e: {name: dst, kind: ea, profile: isa/EA, role: value, access: read_write, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#INVALID_DESTINATION}
+      e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [dst]

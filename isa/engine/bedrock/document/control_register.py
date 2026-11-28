@@ -7,12 +7,14 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.control_register import ControlRegister
 from bedrock.document.layout import named, render_layout, title
+from bedrock.document.register import reset_text
 from bedrock.generator.document import Render
 
 
 def selectors(render: Render, registers: Collection[Any, ControlRegister]) -> str:
-    rows = sorted(registers, key=lambda register: register.selector)
-    return render.template("selectors.tex.j2", registers=rows)
+    """Each register in selector order with its reset values."""
+    ordered = sorted(registers, key=lambda register: register.selector)
+    return render.template("selectors.tex.j2", rows=[(register, reset_text(register.reset)) for register in ordered])
 
 
 def formats(render: Render, registers: Collection[Any, ControlRegister]) -> str:

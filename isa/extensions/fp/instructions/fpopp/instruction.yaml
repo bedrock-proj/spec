@@ -4,12 +4,17 @@ description: Pops one canonical floating-point register pair selected by an inli
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
+implicit:
+  sp: {kind: register, register: isa/registers/SPECIAL/SP}
+  stack: {kind: stack, access: read, record: isa/stack_records/PAIR}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FPOPP FPAIRn(i)
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0101iii"}
     fields:
-      i: {name: dst, kind: register_pair, group: isa/extensions/FP/registers/FLOAT, access: write, width: isa/SIZE#Q}
+      i: {name: dst, kind: register_pair, group: isa/extensions/FP/registers/FLOAT, width: isa/SIZE#Q}
     syntax_order: [dst]

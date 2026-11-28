@@ -1,4 +1,4 @@
-\subsection{Floating-Point Comparisons}
+\subsection{Floating-Point Comparisons}\label{bedrock-section:flags:floating-point-comparisons}
 
 \BedrockRef{isa/extensions/FP/instructions/FCMP} and \BedrockRef{isa/extensions/FP/instructions/FTEST} compare two
 floating-point values and write their relation to FLAGS. FCMP gives the relation of its operand \texttt{lhs} to its
@@ -31,7 +31,7 @@ unordered. After FCMP or FTEST, these conditions give the IEEE 754 relations of 
 \end{BedrockReferenceTable}
 LT is true for less and for unordered, and LE is true for less, equal and unordered.
 
-\subsubsection{Floating-Point Conditions}
+\subsubsection{Floating-Point Conditions}\label{bedrock-section:flags:floating-point-conditions}
 
 A floating-point condition is a test of the relation of two floating-point values. It does not read FLAGS. A
 floating-point condition operand encodes the condition in 4 bits, and each bit stands for one relation:

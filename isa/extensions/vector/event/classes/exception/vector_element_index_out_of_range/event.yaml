@@ -2,3 +2,4 @@ name: VECTOR_ELEMENT_INDEX_OUT_OF_RANGE
 description: "A vector element index is out of range."
 selector: 0x51
 frame_type: isa/event/frame_types/BASIC
+saved_pc: instruction

@@ -11,6 +11,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from bedrock.attachment import AttachmentOwnerMixin
 from bedrock.bit_field import BitField
+from bedrock.bits import BitPattern
 from bedrock.collection import Collection
 from bedrock.collection.array import expand_member
 from bedrock.collection.layout import IN_FILE
@@ -48,7 +49,8 @@ class Kind[O: Owner, C](ABC):
 
 class DeclarationKind[O: Owner, E: Entity](Kind[O, E]):
     """One named declaration an owner has at most once, in file. Its path is <owner path>/<declared name>, or
-    <owner path>/<concept>/<declared name> when it belongs to a concept of the owner (event/frame.yaml).
+    <owner path>/<concept>/<declared name> when it belongs to a concept of the owner (event/frame.yaml). The file can
+    add to another owner's declaration instead (augments: <path>); the owner then has none of its own.
     """
 
     def __init__(self, name: str, file: str, element: type[E], concept: str | None = None) -> None:
@@ -64,8 +66,9 @@ class DeclarationKind[O: Owner, E: Entity](Kind[O, E]):
         directory = str(PurePosixPath(relative).parent)
         parent = f"{owner.path}/{self.concept}" if self.concept else owner.path
         element = load_element(context, self.element, context.read(relative), relative, directory, parent, owner)
-        if not isinstance(element, self.element):
-            raise LoadError(f"{relative}: only a collection member adds to another declaration")
+        if isinstance(element, Addition):
+            context.additions.append(element)
+            return None
         return element
 
 
@@ -90,7 +93,9 @@ class CollectionKind[O: Owner, E: Entity](Kind[O, Collection[Any, E]]):
 
 @dataclass
 class Addition:
-    """A member file that adds to the declaration at target instead of declaring one (augments: <path>)."""
+    """A file that adds to the declaration at target instead of declaring one (augments: <path>). The target is a
+    declaration of the file's element type or an element inside one (<declaration path>#<element>).
+    """
 
     target: str
     data: dict[str, Any]
@@ -152,6 +157,7 @@ def load_element(
     entity = context.validate(chosen, data, relative, origin)
     register(context, entity, f"{collection}/{entity.identity}", origin)
     bind_prose(context, entity, directory, relative)
+    entity._file = relative
     _load_attachments(context, entity, directory)
     for name, layout in children.items():
         annotation = type(entity).model_fields[name].annotation
@@ -228,8 +234,9 @@ def apply_additions(context: LoadContext) -> None:
     pending, context.additions = context.additions, []
     for addition in pending:
         target = context.registry.get(addition.target)
-        if not isinstance(target, addition.element):
-            found = type(target).__name__ if target is not None else "nothing"
+        declaration = context.registry.get(addition.target.split("#", 1)[0])
+        if target is None or not isinstance(declaration, addition.element):
+            found = type(declaration).__name__ if target is not None else "nothing"
             raise LoadError(
                 f"{addition.relative}: augments {addition.target}, {found}, not {addition.element.__name__}"
             )
@@ -246,10 +253,12 @@ def apply_additions(context: LoadContext) -> None:
 def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
     children: dict[str, DirectoryLayout] = getattr(type(target), "children", {})
     fields = type(target).model_fields
-    written = {key for key in addition.data if key not in ("name", "augments")}
+    written = {key for key in addition.data if key not in ("name", "augments", "layout")}
     collections = {name for name in fields if _is_collection(fields[name].annotation)} - set(children)
     if "name" not in addition.data or written - collections:
-        raise LoadError(f"{addition.relative}: an addition has name, augments and member collections only")
+        raise LoadError(f"{addition.relative}: an addition has name, augments, a layout and member collections only")
+    if "layout" in addition.data:
+        _add_layout(addition, target)
     for name, layout in children.items():
         if not context.exists(layout.listing_file(addition.directory)):
             continue
@@ -272,6 +281,28 @@ def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
                 register(context, member, collection.member_path(member.identity), addition.origin)
             else:
                 context.added[id(member)] = addition.origin
+
+
+def _add_layout(addition: Addition, target: Entity) -> None:
+    """The letters of the addition's layout take reserved bits of the target's own layout. Its other bits are _."""
+    if not isinstance(target, LayoutMixin) or target.layout is None:
+        raise LoadError(f"{addition.relative}: {target.path} has no layout of its own to add fields to")
+    try:
+        added = BitPattern.parse(addition.data["layout"])
+    except ValueError as error:
+        raise LoadError(f"{addition.relative}: {error}") from None
+    layout = target.layout
+    if added.width != layout.width or added.fixed_mask:
+        raise LoadError(f"{addition.relative}: the layout is {layout.width} bits of field letters and _")
+    bits = list(layout.text)
+    for run in added.runs:
+        if run.letter in layout.letters:
+            raise LoadError(f"{addition.relative}: {target.path} already has the field letter {run.letter}")
+        if layout.reserved_mask & run.mask != run.mask:
+            raise LoadError(f"{addition.relative}: bits {run.msb}..{run.lsb} of {target.path} are not reserved")
+        for position in range(run.lsb, run.msb + 1):
+            bits[layout.width - 1 - position] = run.letter
+    target.layout = BitPattern.parse("".join(bits))
 
 
 @dataclass

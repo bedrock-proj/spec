@@ -3,3 +3,6 @@ PUZIPLO selects from the left source form the lower half of the result. The elem
 half. Each half keeps the source order.
 
 PUZIPLO writes the complete destination predicate value. It clears every bit outside the significant positions.
+
+If the element count of the size is less than 2, PUZIPLO raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.

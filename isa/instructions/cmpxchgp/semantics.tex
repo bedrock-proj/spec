@@ -3,7 +3,7 @@ and the following odd register supplies bits 127 through 64.
 
 CMPXCHGP atomically reads a naturally aligned 16-byte memory value and compares it with the original expected pair.
 It stores the original desired pair only when both halves are equal. In both cases the expected pair receives the old
-memory value. CMPXCHGP sets \BedrockRef{isa/registers/STATE/FLAGS#Z} exactly when the store occurs.
+memory value.
 
 The encoded memory order governs the complete operation on both outcomes, with the same success and failure rules as
 \BedrockRef{isa/instructions/CMPXCHG}. An alignment fault or a memory-access fault exposes no register, flag or memory

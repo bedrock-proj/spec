@@ -3,12 +3,15 @@ title: "Vector Clear"
 description: Writes zero to every byte of the complete destination vector value.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # VCLR Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110100110100000000vvvvv"}
     fields:
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR}
     syntax_order: [dst]

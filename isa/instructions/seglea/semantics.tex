@@ -10,8 +10,6 @@ The segment register value selects how SEGLEA computes the result:
 \item[Bounds-only mode] $a$ must satisfy $\mathit{base} \le a < \mathit{limit}$. The result is $a$.
 \end{description}
 
-On success, SEGLEA writes the result to the destination and clears \BedrockRef{isa/registers/STATE/FLAGS#Z},
-\BedrockRef{isa/registers/STATE/FLAGS#N}, \BedrockRef{isa/registers/STATE/FLAGS#C} and
-\BedrockRef{isa/registers/STATE/FLAGS#V}. When the bounds check fails, SEGLEA sets V to one and clears Z, N and C. It
-does not write the destination. It still commits the auto-update effects of the effective address and completes without
+On success, SEGLEA writes the result to the destination. When the bounds check fails, SEGLEA does not write the destination. It
+still commits the auto-update effects of the effective address and completes without
 an exception. The REPcc observed value is the B-sized failure result, 0 or 1.

@@ -6,8 +6,13 @@
 - effective_address
 - address_translation
 - memory_model
+- instruction_execution
 - flags
+- repeated_scalar_execution
+- privileged_execution
+- time
 - events
+- debug
 - cpuid
+- state_records
 - instruction_reference
-- opcode_map

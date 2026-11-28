@@ -1,6 +1,4 @@
-CALLcc evaluates the condition first. When the condition is true, CALLcc does the same operation as
-\BedrockRef{isa/instructions/CALL}. When the condition is false, execution continues at the following instruction.
-
-A false condition suppresses the check of \BedrockRef{isa/registers/LINK/LPA#A}, the target memory access and the stack
-access. The processor still checks the encoding, the extension, the privilege and the control state, and a failure of
-these checks still raises its exception.
+When the condition is true, CALLcc does the same operation as \BedrockRef{isa/instructions/CALL}. When the
+condition is false, execution continues at the following instruction, and CALLcc does not check
+\BedrockRef{isa/registers/LINK/LPA#A}. The \nameref{bedrock-section:instruction_execution:exception-order} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the
+checks that come before the condition.

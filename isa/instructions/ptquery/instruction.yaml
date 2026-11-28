@@ -3,25 +3,30 @@ title: "Page Table Query"
 description: Reads the selected raw page-table descriptor without changing translation state.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: computed, N: zero, C: zero, V: zero}
+flags:
+  write: {Z: computed, N: zero, C: zero, V: zero}
+  rules:
+    Z: '1 when the requested entry is structurally valid under the table-pointer or leaf layout that its T bit selects at that level; otherwise 0, also when the query fails before it reads the requested entry.'
+implicit:
+  ptcr: {kind: register, register: isa/control_registers/PTCR}
 forms:
   # PTQUERY pt_level(i), <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101101100iiiddddeeeeeee"}
     fields:
-      i: {name: pt_level, kind: immediate, signed: false, access: read, value: enumeration,
+      i: {name: pt_level, kind: immediate, signed: false, value: enumeration,
           allowed: [{start: 1, end: 4}]}
-      e: {name: src, kind: ea, profile: isa/EA, role: address, access: read, width: isa/SIZE#B}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+      e: {name: src, kind: ea, profile: isa/EA, role: address, width: isa/SIZE#B}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [pt_level, src, dst]
   # PTQUERY pt_level(i), Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101100111000iiissssdddd"}
     fields:
-      i: {name: pt_level, kind: immediate, signed: false, access: read, value: enumeration,
+      i: {name: pt_level, kind: immediate, signed: false, value: enumeration,
           allowed: [{start: 1, end: 4}]}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [pt_level, src, dst]

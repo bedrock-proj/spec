@@ -3,7 +3,10 @@ title: "Predicate Slide Up"
 description: Move predicate elements toward higher indices and insert zero at the low end.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # PSLIDEUP.{B|W|L|Q}(z) imm6(i), Pn(p)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,6 +14,6 @@ forms:
       - {encoding: "11111010011110zzppppiiiiii"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      i: {name: count, kind: immediate, signed: false, access: read}
+      p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      i: {name: count, kind: immediate, signed: false}
     syntax_order: [count, dst]

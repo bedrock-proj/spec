@@ -1,7 +1,5 @@
 The SREG form accepts DS, SS and GS0 through GS5.
 
-PUSH captures the source value and the current SS:SP before it changes \BedrockRef{isa/terms/ARCHITECTURAL_STATE}. After it validates the destination stack
-slot, PUSH commits the 64-bit store and the decremented SP together. A fault before the commit leaves memory and SP
-unchanged.
+PUSH SS writes the value that SS holds before the instruction.
 
-PUSH SS captures the old SS value. It also uses the old SS as the stack context for the store.
+The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PUSH.

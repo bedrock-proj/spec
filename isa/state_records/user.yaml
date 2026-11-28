@@ -1,4 +1,5 @@
-name: USER
+identifier: USER
+name: "base user-state record"
 description: "Base user-state record: SAVE writes it and RESTORE replaces R0-R15, GS0-GS5, FLAGS, LPC and LPA from it."
 align: 8
 slots:

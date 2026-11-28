@@ -1,6 +1,5 @@
-VFINSERT treats the scalar index as unsigned. It replaces only the element at that index of the destination vector register
-with the H, S or D value from the source F register. Every element at another index keeps its previous value. VFINSERT
-leaves \BedrockRef{isa/registers/STATE/FFLAGS} unchanged.
+VFINSERT reads the scalar index as an unsigned Q value. It replaces only the element at that index of the destination vector register
+with the H, S or D value from the source F register. Every element at another index keeps its previous value.
 
 If the index is equal to or greater than the element count at the selected width, VFINSERT raises
 \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}. The faulting instruction commits no destination

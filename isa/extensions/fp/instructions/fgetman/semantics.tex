@@ -1,6 +1,11 @@
-FGETMAN extracts the normalized significand of the source in the selected format.
+FGETMAN writes the normalized significand of the source to the destination in the selected format. For a finite source
+$x$ that is not zero, the result is $x \times 2^{-\lfloor \log_2 |x| \rfloor}$. Its magnitude is from 1 up to 2, and it
+has the sign of $x$. FGETMAN normalizes a subnormal source in the same way as a normal source. For example, the S
+subnormal source $3 \times 2^{-130}$ gives $1.5$.
 
-For a normal finite source, the result keeps the sign and the fraction of the source and replaces the exponent with
-the bias. The magnitude of the result is then in $[1,2)$. A zero, subnormal, infinity or NaN source keeps its source
-encoding, subject to the architectural signaling-NaN and default-NaN rules. The S and D encodings use their own
-exponent and fraction widths.
+A zero or infinity source gives its own encoding. A NaN source gives the NaN that
+the rules of \nameref{bedrock-section:data_formats:nan-results} select.
+
+FGETMAN is a floating-point operation. It applies the steps in the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter.
+Its exact result is the value that this description gives for the source after the DAZ step.
+Those steps use the DAZ, DN and enable bits of \BedrockRef{isa/registers/STATE/FSTATUS}.

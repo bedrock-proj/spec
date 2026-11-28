@@ -3,7 +3,7 @@ title: "Move Release"
 description: Stores to memory with release ordering.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#MOVACQREL]
 forms:
   # MOVREL.{B|W|L|Q}(z) Rn(s), <ea>(e)
@@ -12,7 +12,7 @@ forms:
       - {encoding: "111111000101010001zz000sssseeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      e: {name: memory, kind: ea, profile: isa/EA, role: value, access: write, width: size,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#MEMORY_OPERAND_REQUIRED}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, memory]

@@ -1,6 +1,5 @@
-FCLASS examines the S or D source encoding and does not generate a
-\BedrockRef[floating-point exception condition]{isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION}. The sign,
-exponent, fraction and NaN quiet bit of the encoding directly select one class bit. FCLASS sets that bit in the
+FCLASS examines the S or D source encoding. The fields
+$S$, $E$ and $T$ of the encoding directly select one class bit. FCLASS sets that bit in the
 destination and clears every other bit, so bits 63 through 10 are always zero.
 
 \begin{description}

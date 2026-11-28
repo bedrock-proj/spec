@@ -3,7 +3,15 @@ title: "Vector Floating-Point Maximum Reduction"
 description: Reduces active floating-point elements to one maximum value.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}
+  causes:
+    NV: 'An active source element is a signaling NaN.'
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # VFREDMAX.{H|S|D}(z) Pn(p), Vn(v), Fn(r)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -11,9 +19,9 @@ forms:
       - {encoding: "11111101111110110zz10pppprrrrvvvvv"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      r: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      r: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [govern, src, dst]
   # VFREDMAX.{H|S|D}(z) Pn(p), <ea>(e), Fn(r)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -21,7 +29,7 @@ forms:
       - {encoding: "11111110000000101110zz01010pppprrrreeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      r: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      r: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]

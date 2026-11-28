@@ -28,4 +28,4 @@ class RegisterOperand(GroupOperand):
     def summary(self) -> str:
         if self.role is OperandRegisterRole.ADDRESS:
             return f"{self.notation(None)} holding an address"
-        return f"{self.notation(None)}, {self.access.words}"
+        return f"{self.notation(None)} register"

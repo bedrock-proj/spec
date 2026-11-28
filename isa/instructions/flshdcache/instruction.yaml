@@ -3,12 +3,12 @@ title: "Flush Data Cache"
 description: Write back and invalidate one cache-maintenance block.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # FLSHDCACHE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101000011eeeeeee"}
     fields:
-      e: {name: address, kind: ea, profile: isa/EA, role: address, access: read, width: isa/SIZE#Q}
+      e: {name: address, kind: ea, profile: isa/EA, role: address, width: isa/SIZE#Q}
     syntax_order: [address]

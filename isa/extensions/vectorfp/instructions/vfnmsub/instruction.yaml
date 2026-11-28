@@ -3,7 +3,19 @@ title: "Vector Floating-Point Fused Negative Multiply-Subtract"
 description: Performs fused negative multiply-subtract on corresponding active floating-point elements.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
+  causes:
+    NV: 'An operand of an active element is a signaling NaN, the element multiplies $0$ by $\infty$, or its exact expression has the form $\infty - \infty$.'
+    OF: 'The rounded result of an active element overflows the format.'
+    UF: 'The rounded result of an active element is tiny and inexact, or it is tiny and $\mathtt{FSTATUS.FTZ}$ is 1.'
+    NX: 'The numeric result of an active element is not equal to its exact result.'
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # VFNMSUB.{H|S|D}(z) Pn(p), Vn(v), Vn(w), Vn(y)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -11,8 +23,8 @@ forms:
       - {encoding: "111111011101zz1ppppvvvvvwwwwwyyyyy"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      y: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      y: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [govern, lhs, rhs, dst]

@@ -3,7 +3,10 @@ title: "Branch on All Significant Predicate Positions"
 description: Branch if every significant position for the selected size is set.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
 forms:
   # BPALL.{B|W|L|Q}(z) Pn(p), <imm32s>
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,7 +14,7 @@ forms:
       - {encoding: "11111010011100zz000101pppp", bits: {target: 32}}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
     payload:
       target: {kind: relative_target}
     syntax_order: [src, target]
@@ -21,6 +24,6 @@ forms:
       - {encoding: "11111110000000110000zz000000100ppppeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q}
     syntax_order: [src, target]

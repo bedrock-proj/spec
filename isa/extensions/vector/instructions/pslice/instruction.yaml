@@ -3,7 +3,10 @@ title: "Predicate Slice"
 description: Extract a predicate-element window from the old destination followed by a source predicate.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # PSLICE.{B|W|L|Q}(z) Pn(p), imm6(i), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -11,7 +14,7 @@ forms:
       - {encoding: "111111011111111000zzppppqqqqiiiiii"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read_write}
-      i: {name: count, kind: immediate, signed: false, access: read}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      q: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      i: {name: count, kind: immediate, signed: false}
     syntax_order: [src, count, dst]

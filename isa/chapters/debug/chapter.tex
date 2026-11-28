@@ -1,0 +1,170 @@
+\section{Debug Events and Triggers}\label{bedrock-chapter:debug}
+
+A \BedrockRef{isa/terms/LOGICAL_PROCESSOR} stops execution for a debugger through debug events. Trigger slots and
+\BedrockRef{isa/registers/STATE/STATUS#TF} select the debug events that the processor raises automatically. These are not
+part of the architecture: an external debugger and its transport and authentication, a forced halt and resume,
+coordination between processors, and platform policy.
+
+\subsection{Debug Events}\label{bedrock-section:debug:debug-events}
+
+Each debug event names the reason for the stop. There is no general debug event with a separate cause field.
+
+These debug events occur after their instruction completes:
+\begin{itemize}
+\item \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}, which \BedrockRef{isa/registers/STATE/STATUS#TF} selects.
+\item \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}, which \BedrockRef{isa/instructions/BKPT} raises.
+\end{itemize}
+
+These debug events occur before their instruction takes effect, so a return executes the instruction again:
+\begin{itemize}
+\item \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT}.
+\item \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_READ_WATCHPOINT}.
+\item \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_WRITE_WATCHPOINT}.
+\item \BedrockRef{isa/event/classes/EXCEPTION/ATOMIC_MEMORY_WATCHPOINT}.
+\end{itemize}
+
+\subsection{Trigger Slots}\label{bedrock-section:debug:trigger-slots}
+
+Each logical processor has an array of trigger slots.
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/DEBUG_TRIGGERS/PARAMETERS#SLOT_COUNT} gives the number of slots. The slots
+are numbered from 0. Each slot has three 64-bit words:
+\BedrockFragment{isa/debug/TRIGGER_SLOT}{words}
+
+Supervisor software reads and writes the words through two control registers.
+\BedrockRef{isa/control_registers/DTRSEL} selects a slot and a word, and \BedrockRef{isa/control_registers/DTRDATA}
+reads or writes the selected word. The description of \BedrockRef{isa/control_registers/DTRDATA} gives how software
+stages, activates and replaces a slot.
+
+For example, software makes slot 2 a watchpoint for user-domain writes to the 8 bytes at \texttt{0x1000}:
+\begin{enumerate}
+\item WRCR \texttt{0x10002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 1 of slot 2. WRCR
+\texttt{0x1000} to \BedrockRef{isa/control_registers/DTRDATA} writes \BedrockRef{isa/debug/TRIGGER_SLOT#LOW}.
+\item WRCR \texttt{0x20002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 2. WRCR \texttt{0x1008} to
+\BedrockRef{isa/control_registers/DTRDATA} writes \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}.
+\item WRCR \texttt{0x00002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 0. WRCR \texttt{0x19} to
+\BedrockRef{isa/control_registers/DTRDATA} sets \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_WRITE},
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_USER} and \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID}. This
+write activates the slot.
+\end{enumerate}
+
+\subsection{Matching}\label{bedrock-section:debug:matching}
+
+A slot is active while \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID} is 1. An active slot covers the addresses from
+\BedrockRef{isa/debug/TRIGGER_SLOT#LOW} up to, but not including, \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}. The range
+does not wrap, because activation requires LOW to be less than HIGH. A range of one byte at address $A$ has LOW $A$ and
+HIGH $A + 1$.
+
+An execution matches a slot when all these conditions are true:
+\begin{itemize}
+\item \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_EXECUTE} is 1.
+\item The address of the instruction, before segment pre-translation, is in the range of the slot.
+\item The domain bit of the current privilege mode is 1:
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_USER} in user mode and
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_SUPERVISOR} in supervisor mode.
+\end{itemize}
+
+A data access matches a slot when all these conditions are true:
+\begin{itemize}
+\item \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_READ} is 1 for a read, or
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_WRITE} is 1 for a write. An atomic read-modify-write is both a read
+and a write.
+\item At least one byte of the access is in the range of the slot. The bytes of the access start at its effective
+address before segment pre-translation.
+\item The domain bit of the access is 1. An access is in the user domain or the supervisor domain of the permission
+check that it uses. \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_USER} is the bit of the user domain, and
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_SUPERVISOR} is the bit of the supervisor domain.
+\end{itemize}
+
+A match on an execution raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT}. A match on a data
+access raises \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_READ_WATCHPOINT} for a read,
+\BedrockRef{isa/event/classes/EXCEPTION/MEMORY_WRITE_WATCHPOINT} for a write and
+\BedrockRef{isa/event/classes/EXCEPTION/ATOMIC_MEMORY_WATCHPOINT} for an atomic read-modify-write. When more than one
+slot matches, the slot with the lowest number raises the event, and the error code of the event gives that slot. The
+value that an access reads or writes has no effect on a match.
+
+For example, slot 0 is the write watchpoint of the previous example. A 4-byte user-mode store to \texttt{0x1006}
+writes the bytes \texttt{0x1006} through \texttt{0x1009}. The bytes \texttt{0x1006} and \texttt{0x1007} are in the
+range, so the store raises \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_WRITE_WATCHPOINT} with
+\BedrockRef{isa/event/error_codes/MEMORY_WATCHPOINT_ERROR_CODE#ACCESS_SIZE} 4. A 4-byte store to \texttt{0x1008} and a
+4-byte load from \texttt{0x1004} do not match.
+
+\subsection{Evaluation Before the Effect}\label{bedrock-section:debug:evaluation-before-the-effect}
+
+For each instruction, the processor first does these steps:
+\begin{enumerate}
+\item It validates the instruction and its operands.
+\item It resolves the condition or the predicate of the instruction.
+\item It calculates each effective address.
+\item It completes segment pre-translation, translation, the permission checks and the alignment checks of each
+access.
+\end{enumerate}
+Then it evaluates the trigger slots. An event from these steps comes before a trigger event.
+
+A trigger event occurs before any memory access or device access of the instruction and before any result of the
+instruction commits. So these accesses have no effect when they match:
+\begin{itemize}
+\item A load reads nothing.
+\item A store writes nothing.
+\item An atomic read-modify-write reads and writes nothing.
+\item An MMIO access does not reach the device.
+\end{itemize} When the instruction executes
+again after the return, the access can raise a bus or data event.
+
+The explicit and implicit data accesses of an instruction take part in matching. These accesses do not take part:
+\begin{itemize}
+\item Instruction fetch.
+\item The page-table walk.
+\item The frame accesses of an event entry.
+\item Prefetch hints.
+\item Cache-maintenance accesses.
+\item An access of an operation whose condition is false.
+\item An access of an inactive vector lane.
+\end{itemize}
+
+For \texttt{REP} and \BedrockRef{isa/instructions/REPcc}, the processor compares the address of the \texttt{REP} or
+\BedrockRef{isa/instructions/REPcc} once, when the repeat starts. Before the effect of each iteration, it compares the
+address of the body and evaluates the data accesses of that iteration. A trigger event in an iteration keeps the
+iterations before it committed. After a return, the \texttt{REP} or \BedrockRef{isa/instructions/REPcc} starts again
+as a new repeat, so its address matches again.
+
+For example, slot 1 is an execution breakpoint for the address of a \texttt{REP} at \texttt{0x2000}. The repeat starts,
+and the processor raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} before the first iteration. The
+entry sets \BedrockRef{isa/registers/STATE/STATUS#RF} in the saved STATUS, so after the return the repeat starts again
+without the event. An interrupt arrives after the second iteration. The saved RF of the interrupt is 0, so after the
+interrupt handler returns, the \texttt{REP} starts again, and slot 1 raises
+\BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} again. An interrupt handler that sets RF in the saved
+STATUS prevents this event.
+
+A gather or a scatter evaluates the access of each active element before that access. The elements that completed
+before the trigger event stay completed, and so does their completion state.
+
+\subsection{Single Step and the Resume Flag}\label{bedrock-section:debug:single-step-and-the-resume-flag}
+
+A trace unit is one instruction that commits. The \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the trace units of a repeat.
+
+The processor samples \BedrockRef{isa/registers/STATE/STATUS#TF} and \BedrockRef{isa/registers/STATE/STATUS#RF} at
+the start of each trace unit. When the sampled TF is 1 and the sampled RF is 0, the processor commits the trace unit
+and then raises \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}. The saved PC is the start of the next trace unit.
+
+For example, \BedrockRef{isa/instructions/WRSTATUS} sets TF. The sampled TF of the
+\BedrockRef{isa/instructions/WRSTATUS} is 0, so it raises no \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}. The
+next instruction raises \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} after it commits.
+
+When the sampled RF is 1, the trace unit raises no \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} and no trigger
+event. RF does not suppress \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}. When the sampled RF is 1 and the
+trace unit commits, the processor clears RF. When an event occurs before the trace unit commits, RF stays 1.
+
+The entry of a trigger event sets RF in the saved STATUS. After the return, RF is 1 for the trace unit of the
+instruction, so the instruction raises no trigger event. A handler that clears RF in the saved STATUS makes the instruction match again.
+
+For example, slot 3 is an execution breakpoint for the instruction at \texttt{0x3000}. The processor raises
+\BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} with the saved PC \texttt{0x3000} and saved RF 1. After the
+return, the instruction at \texttt{0x3000} executes, and RF becomes 0 when it commits. The next execution of the
+instruction at \texttt{0x3000} raises the event again.
+
+\subsection{Trigger State}\label{bedrock-section:debug:trigger-state}
+
+The trigger slots belong to the logical processor and not to a program context. Event entry and
+\BedrockRef{isa/instructions/ERET} do not change them. No state record holds them, so the state-record instructions do
+not save or restore them. TF and RF are part of \BedrockRef{isa/registers/STATE/STATUS}, so they belong to the program
+context.

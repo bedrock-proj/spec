@@ -3,14 +3,20 @@ title: "Approximate Floating-Point Arc Sine"
 description: 'Approximates arcsine in radians for finite sources with $|x| \le 1$.'
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: unchanged, UF: accrued, NX: accrued}
+  causes:
+    NV: 'The source is a signaling NaN, an infinity, or a finite value whose magnitude is greater than 1.'
+    UF: 'The result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
+    NX: 'The result is not equal to the exact value of the reference function, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
 accuracy_contract:
   contract_id: 5
   reference: '$\arcsin(x)$ in radians'
   domain: 'finite $x$ with $|x| \le 1$ after DAZ'
   special_values:
     - "Zero source: the result is the source."
-    - "A finite source with magnitude greater than one, or either infinity, generates NV and produces the architectural default quiet NaN."
+    - "Finite source with magnitude greater than one, or either infinity: the result is the default NaN."
   anchors:
     - '$\arcsin(+0) = +0$'
     - '$\arcsin(-0) = -0$'
@@ -18,6 +24,9 @@ accuracy_contract:
     - "odd"
     - 'monotonically increasing on $[-1, 1]$'
     - 'result is in $[-\pi/2, \pi/2]$'
+implicit:
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:
   # FASINA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -25,6 +34,6 @@ forms:
       - {encoding: "1111100111z0101011ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: write, width: size}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]

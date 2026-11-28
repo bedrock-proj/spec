@@ -1,4 +1,5 @@
-name: TRIGGER_SLOT
+identifier: TRIGGER_SLOT
+name: "trigger slot"
 description: "One debug-trigger slot: a half-open range [LOW, HIGH) and the access kinds and permission domains it matches."
 words:
   CONFIG:

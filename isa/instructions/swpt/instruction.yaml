@@ -3,12 +3,15 @@ title: "Switch Page Table"
 description: Atomically installs PTCR and clears ASCR as a page-table switch.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  ptcr: {kind: register, register: isa/control_registers/PTCR}
+  ascr: {kind: register, register: isa/control_registers/ASCR}
 forms:
   # SWPT Rn(p)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001001pppp"}
     fields:
-      p: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      p: {name: src, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [src]

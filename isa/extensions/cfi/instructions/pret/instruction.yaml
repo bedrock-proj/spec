@@ -3,7 +3,15 @@ title: "Protected Return"
 description: Authenticates and consumes a near continuation.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  sp: {kind: register, register: isa/registers/SPECIAL/SP}
+  stack: {kind: stack, access: read, record: isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN}
+  lpc: {kind: register, register: isa/registers/LINK/LPC}
+  lpa: {kind: register, register: isa/registers/LINK/LPA}
+  lkl: {kind: register, register: isa/extensions/CFI/registers/LINK_KEY/LKL}
+  lkh: {kind: register, register: isa/extensions/CFI/registers/LINK_KEY/LKH}
 forms:
   # PRET
   - opcode_space: isa/OPCODE_SPACE#SHORT

@@ -30,10 +30,10 @@ def test_add_loads_with_manual_encodings(spec: Any) -> None:
     assert short.fields.label("s").width.get() is size
 
     extrashort = add.forms[0]
-    fixed_size = extrashort.implicit.label("size")
+    fixed_size = extrashort.fixed.label("size")
     assert fixed_size.size.get().bytes == 8
-    assert extrashort.implicit.label("dst").width.get() is fixed_size
-    assert extrashort.implicit.label("src").value == 8
+    assert extrashort.fixed.label("dst").width.get() is fixed_size
+    assert extrashort.fixed.label("src").value == 8
 
     sp_immediate = add.forms[3]
     assert [(v.encoding.text, v.bits) for v in sp_immediate.variants] == [
@@ -45,7 +45,7 @@ def test_add_loads_with_manual_encodings(spec: Any) -> None:
 HEADER = """\
 description: test
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
 """
 
@@ -55,8 +55,8 @@ REGISTER_FORM = """\
       - {{encoding: "{encoding}"}}
     fields:
       z: {{name: size, kind: size, table: isa/SIZE#SIZE_LQ{allowed}}}
-      s: {{name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}}
-      d: {{name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}}
+      s: {{name: src, kind: register, group: isa/registers/GENERAL, width: size}}
+      d: {{name: dst, kind: register, group: isa/registers/GENERAL, width: size}}
     syntax_order: [src, dst]
 """
 
@@ -99,7 +99,7 @@ def test_medium_class_values(tree: Tree) -> None:
             """\
             - opcode_space: isa/OPCODE_SPACE#MEDIUM
               variants: [{encoding: "111100000000000000"}]
-              implicit:
+              fixed:
                 size: {kind: size, size: isa/SIZE#Q}
               syntax_order: []
             """
@@ -117,7 +117,7 @@ def test_no_standard_form_in_the_custom_space(tree: Tree) -> None:
             """\
             - opcode_space: isa/OPCODE_SPACE#CUSTOM
               variants: [{encoding: "1111111100000000000000000000000000"}]
-              implicit:
+              fixed:
                 size: {kind: size, size: isa/SIZE#Q}
               syntax_order: []
             """
@@ -174,10 +174,15 @@ def test_reference_to_wrong_kind(tree: Tree) -> None:
 
 
 def test_width_must_name_a_size_operand(tree: Tree) -> None:
-    tree.instruction(
-        "add", HEADER + register_form().replace("access: read_write, width: size", "access: read_write, width: src")
-    )
+    dst = "name: dst, kind: register, group: isa/registers/GENERAL, width: size"
+    tree.instruction("add", HEADER + register_form().replace(dst, dst.replace("width: size", "width: src")))
     with pytest.raises(LoadError, match="not a size operand"):
+        tree.load()
+
+
+def test_operands_other_than_stack_and_memory_state_no_access(tree: Tree) -> None:
+    tree.instruction("add", HEADER + register_form().replace("width: size}", "width: size, access: read}", 1))
+    with pytest.raises(LoadError, match="access\n  Extra inputs are not permitted"):
         tree.load()
 
 
@@ -205,7 +210,7 @@ IMMEDIATE_FORM = """\
     variants:
       - {encoding: "100011iiiiiiii"}
     fields:
-      i: {name: src, kind: immediate, signed: false, access: read}
+      i: {name: src, kind: immediate, signed: false}
     syntax_order: [src]
 """
 
@@ -215,7 +220,7 @@ PAYLOAD_FORM = """\
       - {{encoding: "111011110000000000"{bits}}}
       - {{encoding: "111011110000000001", bits: {{src: 32}}}}
     payload:
-      src: {{kind: immediate, signed: true, access: read}}
+      src: {{kind: immediate, signed: true}}
     syntax_order: [src]
 """
 
@@ -250,7 +255,7 @@ def test_each_variant_takes_its_own_opcode_key(tree: Tree) -> None:
 
 def test_flags_name_every_field_of_the_flags_register(tree: Tree) -> None:
     tree.instruction("add", HEADER.replace(", V: unchanged", "") + register_form())
-    with pytest.raises(LoadError, match="flags names \\['C', 'N', 'Z'\\], not FLAGS fields"):
+    with pytest.raises(LoadError, match="flags write names \\['C', 'N', 'Z'\\], not FLAGS fields"):
         tree.load()
 
 
@@ -264,6 +269,60 @@ def test_an_instruction_writes_all_four_flags_or_none(tree: Tree) -> None:
     # Flags and Condition Codes chapter: an instruction writes all four flags or none of them.
     tree.instruction("add", HEADER.replace("V: unchanged", "V: zero") + register_form())
     with pytest.raises(LoadError, match="writes some flags and leaves"):
+        tree.load()
+
+
+COMPUTED_Z = "flags: {write: {Z: computed, N: zero, C: zero, V: zero}"
+
+
+def test_each_computed_flag_has_one_rule(tree: Tree) -> None:
+    tree.instruction(
+        "add",
+        HEADER.replace("flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}", COMPUTED_Z)
+        + register_form(),
+    )
+    with pytest.raises(LoadError, match="flags rules names \\[\\]; each computed flag \\['Z'\\]"):
+        tree.load()
+
+
+def test_only_a_computed_flag_has_a_rule(tree: Tree) -> None:
+    flags = COMPUTED_Z + ", rules: {Z: zero result, N: never}"
+    tree.instruction(
+        "add",
+        HEADER.replace("flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}", flags)
+        + register_form(),
+    )
+    with pytest.raises(LoadError, match="flags rules names \\['N', 'Z'\\]; each computed flag \\['Z'\\]"):
+        tree.load()
+
+
+def test_a_rule_for_each_computed_flag_loads(tree: Tree) -> None:
+    flags = COMPUTED_Z + ", rules: {Z: 1 when the result is 0}"
+    tree.instruction(
+        "add",
+        HEADER.replace("flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}", flags)
+        + register_form(),
+    )
+    add = tree.load().registry.get("isa/instructions/ADD")
+    assert add.flags.rules == {"Z": "1 when the result is 0"}
+
+
+def test_flags_read_names_only_fields_of_the_flags_register(tree: Tree) -> None:
+    tree.instruction("add", HEADER.replace("flags: {", "flags: {read: [C, X], ") + register_form())
+    with pytest.raises(LoadError, match="flags read names \\['C', 'X'\\]"):
+        tree.load()
+
+
+def test_flags_read_through_a_condition_needs_the_operand_in_every_form(tree: Tree) -> None:
+    tree.instruction("add", HEADER.replace("flags: {", "flags: {read: {condition: cc}, ") + register_form())
+    with pytest.raises(LoadError, match="form 0: cc is no operand that selects a condition"):
+        tree.load()
+
+
+def test_flags_read_through_a_condition_needs_a_condition_operand(tree: Tree) -> None:
+    # Flags and Condition Codes chapter: the bits a condition tests come from the condition code table.
+    tree.instruction("add", HEADER.replace("flags: {", "flags: {read: {condition: src}, ") + register_form())
+    with pytest.raises(LoadError, match="form 0: src is no operand that selects a condition"):
         tree.load()
 
 
@@ -287,9 +346,9 @@ FP_FORM = """\
     variants:
       - {encoding: "1111111011111111111111111111111111ssssdddd"}
     fields:
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: size}
-    implicit:
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
+    fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#D}
     syntax_order: [src, dst]
 """

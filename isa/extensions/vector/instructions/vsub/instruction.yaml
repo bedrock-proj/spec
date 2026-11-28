@@ -3,38 +3,35 @@ title: "Vector Subtract"
 description: Subtracts corresponding active integer vector elements.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # VSUB.{B|W|L|Q}(x) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "1111110111100000xxx1ppppvvvvvwwwww"}
     fields:
-      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
-          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}]}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [govern, src, dst]
   # VSUB.{B|W|L|Q}(x) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "1111111000000010000xxx0101ppppvvvvveeeeeee"}
     fields:
-      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
-          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}]}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]
   # VSUB.{B|W|L|Q}(x) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "1111111000000010000xxx0110ppppvvvvveeeeeee"}
     fields:
-      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}],
-          reason: isa/extensions/VECTOR/CONSTRAINT_REASON#RESERVED_VECTOR_ELEMENT_TYPE}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read_write, width: size}
+      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}]}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]

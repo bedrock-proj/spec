@@ -1,0 +1,122 @@
+"""The files of the Sail model in the order Sail reads them, and the Sail documentation bundle of the model.
+
+Sail needs a definition before its use. The model is read in seven steps: the base settings, the generated types and
+state, the Sail beside the declarations of state and memory (with each register group's group.sail and each control
+register's control_register.sail), the generated functions and decode, the Sail of each instruction that acts on the
+execution of other instructions with the generated functions that call it, the Sail beside the declarations of
+operations and each instruction's instruction.sail, then the generated execution of a decoded instruction and the step
+from one instruction to the next. A unit's file is read when it exists at its known path (U-019); no directory is
+listed.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from bedrock.isa import IsaSpec
+from bedrock.sail.decode import decode, execute
+from bedrock.sail.generate import (
+    INSTRUCTION_FILE,
+    beside,
+    control_register_files,
+    declarations,
+    execution,
+    execution_files,
+    functions,
+    group_files,
+    sail_instructions,
+)
+
+SAIL = "sail"
+# Beside base.yaml: the settings of the model and the functions every part uses.
+SETTINGS = "base.sail"
+# Beside the declarations of state and memory, relative to a unit's root.
+STATE = ("event/event.sail", "page_table/page_table.sail", "stack_records/stack_record.sail")
+# Beside the declarations of operations, relative to a unit's root.
+OPERATIONS = (
+    "condition_code.sail",
+    "memory_order.sail",
+    "instructions/instruction.sail",
+    "event/entry.sail",
+    "size.sail",
+    "ea/ea.sail",
+)
+# After the Sail of every instruction: the execution of an instruction and the step from one instruction to the next.
+EXECUTION_LOOP = ("instructions/step.sail",)
+BUNDLE = "doc.json"
+
+
+def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
+    """Writes the generated Sail into directory. Returns every file of the model in reading order, each relative to
+    root (directory may be outside root; its files are then absolute).
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    generated = (
+        directory / "declarations.sail",
+        directory / "functions.sail",
+        directory / "decode.sail",
+        directory / "execution.sail",
+        directory / "execute.sail",
+    )
+    generated[0].write_text(declarations(spec))
+    generated[1].write_text(functions(spec, root))
+    generated[2].write_text(decode(spec))
+    generated[3].write_text(execution(spec, root))
+    generated[4].write_text(execute(spec, root))
+    own = [_relative(file, root) for file in generated]
+
+    def present(names: tuple[str, ...]) -> list[str]:
+        return [f"{unit.root}/{name}" for unit in spec.units for name in names if (root / unit.root / name).is_file()]
+
+    return [
+        *present((SETTINGS,)),
+        own[0],
+        *present(STATE),
+        *group_files(spec, root),
+        *control_register_files(spec, root),
+        own[1],
+        own[2],
+        *execution_files(spec, root),
+        own[3],
+        *present(OPERATIONS),
+        *(beside(instruction, INSTRUCTION_FILE) for instruction in sail_instructions(spec, root)),
+        own[4],
+        *present(EXECUTION_LOOP),
+    ]
+
+
+@dataclass(frozen=True)
+class Bundle:
+    """The files of the model in reading order and its Sail documentation bundle (the JSON of sail --doc)."""
+
+    files: tuple[str, ...]
+    data: dict[str, Any]
+
+
+def bundle(spec: IsaSpec, root: Path, directory: Path) -> Bundle:
+    """Type-checks the model with Sail and returns its documentation bundle, with each definition's source text and
+    location (sail --doc --doc-embed plain --doc-embed-with-location). Every file of the model is documented.
+    """
+    executable = shutil.which(SAIL)
+    if executable is None:
+        raise RuntimeError(f"{SAIL} is not on PATH; the model needs Sail 0.20.2")
+    files = write_model(spec, root, directory)
+    output = directory / "doc"
+    command = [executable, "--doc", "--doc-embed", "plain", "--doc-embed-with-location", "-o", str(output)]
+    for file in files:
+        command += ["--doc-file", file]
+    result = subprocess.run([*command, *files], cwd=root, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise RuntimeError(f"sail failed on the model:\n{result.stdout}{result.stderr}")
+    return Bundle(tuple(files), json.loads((output / BUNDLE).read_text()))
+
+
+def _relative(file: Path, root: Path) -> str:
+    resolved, base = file.resolve(), root.resolve()
+    return os.path.relpath(resolved, base) if resolved.is_relative_to(base) else str(resolved)

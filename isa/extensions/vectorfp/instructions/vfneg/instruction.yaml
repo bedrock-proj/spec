@@ -3,7 +3,8 @@ title: "Vector Floating-Point Negate"
 description: Toggles the sign of active floating-point elements.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
 forms:
   # VFNEG.{H|S|D}(x) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,8 +12,8 @@ forms:
       - {encoding: "1111101000000xxx0ppppvvvvv"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [govern, dst]
   # VFNEG.{H|S|D}(x) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -20,9 +21,9 @@ forms:
       - {encoding: "1111111000000010010xxx0000ppppvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]
   # VFNEG.{H|S|D}(x) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
@@ -30,7 +31,7 @@ forms:
       - {encoding: "1111111000000010010xxx0001ppppvvvvveeeeeee"}
     fields:
       x: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_TZZ_HSD}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read, width: size}
-      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, access: read_write, width: size}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, src, dst]

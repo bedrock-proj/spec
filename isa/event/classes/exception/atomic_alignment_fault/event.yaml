@@ -1,5 +1,0 @@
-name: ATOMIC_ALIGNMENT_FAULT
-description: "An atomic memory operand is misaligned."
-selector: 0x25
-frame_type: isa/event/frame_types/PAGE
-error_code: isa/event/error_codes/PAGE_ERROR_CODE

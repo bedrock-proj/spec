@@ -9,8 +9,6 @@ while bank zero is selected. A WRCR to IDATA in this state raises
 \item Bank three reads the enable bits. A write replaces the selected enable word.
 \end{itemize}
 
-Bits for identity zero and for identities above \BedrockRef{isa/control_registers/ICAP#MAX_ID} are reserved. A
-nonzero reserved bit in a write to a writable bank raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. WRCR validates the write before it changes any state,
-so a rejected write changes neither the interrupt file nor \BedrockRef{isa/control_registers/ISEL}. A successful WRCR
-applies the operation of the selected bank in one step.
+Bits for identity zero and for identities above \BedrockRef{isa/control_registers/ICAP#MAX_ID} are reserved. WRCR
+validates the write before it changes any state, so a rejected write changes neither the interrupt file nor
+\BedrockRef{isa/control_registers/ISEL}. A successful WRCR applies the operation of the selected bank in one step.

@@ -2,3 +2,4 @@ name: VECTOR_LOOP_OFFSET_OUT_OF_RANGE
 description: "A vector loop offset is out of range."
 selector: 0x50
 frame_type: isa/event/frame_types/BASIC
+saved_pc: instruction

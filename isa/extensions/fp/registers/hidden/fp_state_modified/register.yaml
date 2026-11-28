@@ -1,2 +1,2 @@
 name: FP_STATE_MODIFIED
-description: "Floating-point state is modified. An FRESTORE with any presence bit set sets it. An FRESTORE with an all-clear bitmap clears it."
+description: "Floating-point state is modified. A committed write of an F register, FFLAGS or FSTATUS sets it. An FRESTORE with an all-clear bitmap clears it."

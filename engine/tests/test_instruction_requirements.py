@@ -48,6 +48,35 @@ def test_condition_mnemonics_spell_each_allowed_condition(spec: Any) -> None:
     assert add.spellings(next(iter(add.forms)), add.path) == ["ADD"]
 
 
+def test_an_alias_spells_the_mnemonic_with_one_condition(spec: Any) -> None:
+    repcc = spec.base.content(INSTRUCTIONS).label("REPcc")
+    spellings = repcc.spellings(next(iter(repcc.forms)), repcc.path)
+    assert "REPT" in spellings and "REPNE" in spellings and spellings[-1] == "REP"
+
+
+def test_an_alias_names_a_condition_its_operand_allows(make_tree: Any) -> None:
+    tree: Tree = make_tree(["repcc"])
+    tree.replace("isa/instructions/repcc/instruction.yaml", "{name: REP, value: T}", "{name: REP, value: F}")
+    with pytest.raises(LoadError, match="alias REP names F, which cc does not allow"):
+        tree.load()
+
+
+def test_an_alias_is_not_a_generated_spelling(make_tree: Any) -> None:
+    tree: Tree = make_tree(["repcc"])
+    tree.replace("isa/instructions/repcc/instruction.yaml", "{name: REP, value: T}", "{name: REPEQ, value: T}")
+    with pytest.raises(LoadError, match="alias REPEQ is already a spelling of REPcc"):
+        tree.load()
+
+
+def test_an_alias_needs_a_mnemonic_operand(make_tree: Any) -> None:
+    tree: Tree = make_tree(["add"])
+    tree.replace(
+        "isa/instructions/add/instruction.yaml", "name: ADD\n", "name: ADD\naliases: [{name: PLUS, value: T}]\n"
+    )
+    with pytest.raises(LoadError, match="alias PLUS needs an operand written into the mnemonic"):
+        tree.load()
+
+
 def test_the_lowercase_part_of_a_mnemonic_is_its_condition_operand(make_tree: Any) -> None:
     tree: Tree = make_tree(["setcc"])
     tree.replace("isa/instructions/setcc/instruction.yaml", "name: SETcc", "name: SETCOND")

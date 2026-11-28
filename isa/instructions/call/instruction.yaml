@@ -1,9 +1,14 @@
 name: CALL
 title: "Call"
-description: Pushes the continuation PC and atomically transfers control to the validated target.
+description: Pushes the continuation PC and transfers control to the target.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  sp: {kind: register, register: isa/registers/SPECIAL/SP}
+  lpa: {kind: register, register: isa/registers/LINK/LPA}
+  stack: {kind: stack, access: write, record: isa/stack_records/NEAR_RETURN}
 forms:
   # CALL <imm16s>
   # CALL <imm32s>
@@ -19,13 +24,13 @@ forms:
     variants:
       - {encoding: "11101000010eeeeeee"}
     fields:
-      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#CANONICAL_FORM_RECLAIM}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q,
+          exclude: [isa/EA/IMM]}
     syntax_order: [target]
   # CALL Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000010rrrr"}
     fields:
-      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      r: {name: target, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [target]

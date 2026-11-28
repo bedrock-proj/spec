@@ -10,6 +10,7 @@ from bedrock.attachment import Attachment, AttachmentOwnerMixin
 from bedrock.entity import Entity
 from bedrock.event.error_code import ErrorCode
 from bedrock.event.frame_type import FrameType
+from bedrock.event.saved_pc import SavedPc
 from bedrock.ref import Ref
 
 OWN = "own"
@@ -23,6 +24,7 @@ class Event(Entity, AttachmentOwnerMixin):
     description: str
     selector: int = Field(ge=0)
     frame_type: Ref[FrameType]
+    saved_pc: SavedPc
     error_code: Ref[ErrorCode] | Literal["own"] | None = Field(default=None, union_mode="left_to_right")
 
     _own_error_code: ErrorCode | None = PrivateAttr(default=None)

@@ -1,6 +1,6 @@
-\section{Instruction Encoding}
+\section{Instruction Encoding}\label{bedrock-chapter:encoding}
 
-\subsection{Length and Opcode Space}
+\subsection{Length and Opcode Space}\label{bedrock-section:encoding:length-and-opcode-space}
 
 Byte 0 of the current instruction is the byte that \BedrockRef{isa/registers/SPECIAL/PC} addresses. Bits 7 through 2
 of byte 0 give the encoded length of the instruction. Byte 0 and bits 7 through 2 of byte 1 give its opcode space and
@@ -31,7 +31,7 @@ field is a run of opcode-space bits that holds the value of one operand. A form 
 bit patterns of a form have the same operands. They can differ in their fixed bits and in the widths of their fields and
 payloads.
 
-\subsection{Instruction Record}
+\subsection{Instruction Record}\label{bedrock-section:encoding:instruction-record}
 
 An instruction is a record as long as its encoded length. The record has three parts, in increasing address order:
 \begin{itemize}
@@ -58,7 +58,7 @@ ignores it. Padding never extends an operand, a payload, a descriptor or the opc
 The processor fetches every byte of the record, padding included. It checks the fetch permission of each byte before
 it validates the encoding or evaluates an operand.
 
-\subsection{Payload Order}
+\subsection{Payload Order}\label{bedrock-section:encoding:payload-order}
 
 The payloads occupy increasing addresses in three groups:
 \begin{enumerate}
@@ -68,7 +68,7 @@ The payloads occupy increasing addresses in three groups:
 \end{enumerate}
 In each group, the payloads are in the order in which the instruction declares their operands.
 
-\subsection{Bit and Byte Order}
+\subsection{Bit and Byte Order}\label{bedrock-section:encoding:bit-and-byte-order}
 
 The opcode space is a bit string in instruction-stream order. It starts at bit 7 of byte 0 and runs to bit 0 of byte
 0. It continues at bit 7 of byte 1, and so on to bit 0 of its last byte. A field can cross a byte boundary. Its more
@@ -79,7 +79,7 @@ Each other multi-byte payload is little-endian. The byte at the lowest address o
 the value, the next byte holds bits 15 through 8, and so on. A signed displacement or immediate is a two's-complement
 value of its declared width. The instruction or the EA form that reads it then sign-extends it.
 
-\subsection{Decode Results}
+\subsection{Decode Results}\label{bedrock-section:encoding:decode-results}
 
 An unassigned or reserved encoding has no behavior other than the event that this list gives. Decode checks these
 conditions in order. It raises the event of the first condition that is true and no event of a later condition.
@@ -105,7 +105,7 @@ same state.
 An instruction that raises \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION} changes no architectural
 state.
 
-\subsection{Assembly Length}
+\subsection{Assembly Length}\label{bedrock-section:encoding:assembly-length}
 
 An assembler accepts the prefix \texttt{LEN n,} before an instruction, where $n$ is an encoded length that $L$ can
 give. The prefix requests an encoded length of $n$ bytes. With the prefix, the assembler selects an extended form that
@@ -118,7 +118,7 @@ The assembler fills the padding with zero bytes. Without the prefix, the assembl
 
 A disassembler writes \texttt{LEN n,} before an instruction whose encoded length $n$ is more than its required length.
 
-\subsection{Representative Encodings}
+\subsection{Representative Encodings}\label{bedrock-section:encoding:representative-encodings}
 
 Each diagram shows the opcode space of one form in each opcode space that the standard ISA uses. The diagram starts at
 byte 0, and each byte reads from bit 7 to bit 0. The diagrams do not show payloads. The page of the instruction gives

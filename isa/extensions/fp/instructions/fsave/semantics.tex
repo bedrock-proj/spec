@@ -1,4 +1,1 @@
-FSAVE writes one \BedrockRef[floating-point user-state record]{isa/extensions/FP/state_records/USER} of 192 bytes,
-aligned to 64 bytes. For a clean initial floating-point state, FSAVE may write an all-clear presence bitmap. Otherwise
-FSAVE may conservatively mark and write every floating-point slot. FSAVE does not change whether the floating-point
-state is clean or modified.
+FSAVE writes the \BedrockRef{isa/extensions/FP/state_records/USER} at the address that Rn holds. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.

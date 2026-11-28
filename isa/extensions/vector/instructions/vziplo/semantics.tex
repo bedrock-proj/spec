@@ -2,3 +2,6 @@ VZIPLO forms each adjacent pair of result elements from one element in the lower
 increasing order through those input halves. The even result element receives the value from the old destination, and the
 odd result element receives the corresponding value from Vn. In each inactive result element, the destination keeps its old
 value.
+
+If the element count of the size is less than 2, VZIPLO raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.

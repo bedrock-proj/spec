@@ -3,7 +3,12 @@ title: "Call Conditional"
 description: Performs a call when the condition is true.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  pc: {kind: register, register: isa/registers/SPECIAL/PC}
+  sp: {kind: register, register: isa/registers/SPECIAL/SP}
+  lpa: {kind: register, register: isa/registers/LINK/LPA}
+  stack: {kind: stack, access: write, record: isa/stack_records/NEAR_RETURN}
 forms:
   # CALLcc <imm16s>
   # CALLcc <imm32s>
@@ -12,8 +17,7 @@ forms:
       - {encoding: "11101110000000cccc", bits: {target: 16}}
       - {encoding: "11101110000001cccc", bits: {target: 32}}
     fields:
-      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}],
-          reason: isa/CONSTRAINT_REASON#CONDITION_TRUE_FALSE_RECLAIMED}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}]}
     payload:
       target: {kind: relative_target}
     syntax_order: [target]
@@ -22,17 +26,15 @@ forms:
     variants:
       - {encoding: "111101100010000cccceeeeeee"}
     fields:
-      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}],
-          reason: isa/CONSTRAINT_REASON#CONDITION_TRUE_FALSE_RECLAIMED}
-      e: {name: target, kind: ea, profile: isa/EA, role: control_target, access: read, width: isa/SIZE#Q,
-          exclude: [isa/EA/IMM], reason: isa/CONSTRAINT_REASON#CANONICAL_FORM_RECLAIM}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}]}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q,
+          exclude: [isa/EA/IMM]}
     syntax_order: [target]
   # CALLcc Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101100110000000ccccrrrr"}
     fields:
-      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}],
-          reason: isa/CONSTRAINT_REASON#CONDITION_TRUE_FALSE_RECLAIMED}
-      r: {name: target, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}]}
+      r: {name: target, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [target]

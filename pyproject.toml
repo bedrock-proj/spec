@@ -34,9 +34,9 @@ source_modules = [
     "bedrock.local_name", "bedrock.ref", "bedrock.spec", "bedrock.value_set", "bedrock.value_table",
 ]
 forbidden_modules = [
-    "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
-    "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
+    "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
     "bedrock.document", "bedrock.generator",
 ]
 
@@ -44,9 +44,9 @@ forbidden_modules = [
 name = "The ISA engine does not know an extension's engine"
 type = "forbidden"
 source_modules = [
-    "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
-    "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
+    "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
 ]
 forbidden_modules = ["bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
 
@@ -54,9 +54,9 @@ forbidden_modules = ["bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
 name = "The ISA engine does not know the document generator"
 type = "forbidden"
 source_modules = [
-    "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
-    "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
+    "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
 ]
 forbidden_modules = ["bedrock.document", "bedrock.generator"]
 
@@ -65,8 +65,8 @@ name = "The common generator does not know the ISA"
 type = "forbidden"
 source_modules = ["bedrock.generator"]
 forbidden_modules = [
-    "bedrock.base", "bedrock.constraint_reason", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
-    "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
+    "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
     "bedrock.document", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
 ]

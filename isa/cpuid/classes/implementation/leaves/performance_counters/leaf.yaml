@@ -1,4 +1,4 @@
 name: PERFORMANCE_COUNTERS
 leaf: 2
-description: "Common header and standard RDPMC-counter presence."
+description: "The presence of each standard RDPMC counter."
 prose: [semantics]

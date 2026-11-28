@@ -1,0 +1,233 @@
+// Floating-point operations on the formats of the FP sizes. An operation decodes each operand to its class and its
+// exact real value, selects a NaN result or a special result, computes the exact result, rounds it once and then
+// signals its causes, in the steps of the Floating-Point Operations section of the Data Formats chapter.
+
+$include <real.sail>
+
+enum fp_class = {FP_ZERO, FP_FINITE, FP_INFINITY, FP_QUIET_NAN, FP_SIGNALING_NAN}
+
+// An operand: its class, its sign and, for a finite value, its magnitude.
+struct fp_operand = {
+  class_of : fp_class,
+  negative : bool,
+  magnitude : real,
+}
+
+struct fp_causes = {
+  NV : bool,
+  DZ : bool,
+  OF : bool,
+  UF : bool,
+  NX : bool,
+}
+
+let no_causes : fp_causes = struct {NV = false, DZ = false, OF = false, UF = false, NX = false}
+
+// The width t of the trailing significand field of each IEEE 754 binary interchange format of an FP size.
+val trailing_significand_bits : forall 'n, 'n in {16, 32, 64}. int('n) -> int
+function trailing_significand_bits(width) = if width == 16 then 10 else if width == 32 then 23 else 52
+
+val bias : forall 'n, 'n in {16, 32, 64}. int('n) -> int
+function bias(width) = pow2(width - trailing_significand_bits(width) - 2) - 1
+
+val power_of_two : int -> real
+function power_of_two(exponent) =
+  if exponent >= 0 then to_real(pow2(exponent)) else to_real(1) / to_real(pow2(0 - exponent))
+
+val fp_decode : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_operand
+function fp_decode(value) = {
+  let width = length(value);
+  let t = trailing_significand_bits(width);
+  let special_exponent = 2 * bias(width) + 1;
+  let trailing = unsigned(value) % pow2(t);
+  let biased_exponent = (unsigned(value) / pow2(t)) % (special_exponent + 1);
+  let negative = value[width - 1] == bitone;
+  if biased_exponent == special_exponent then {
+    let class_of : fp_class =
+      if trailing == 0 then FP_INFINITY
+      else if trailing / pow2(t - 1) == 1 then FP_QUIET_NAN
+      else FP_SIGNALING_NAN;
+    struct {class_of = class_of, negative = negative, magnitude = to_real(0)}
+  } else if biased_exponent == 0 & (trailing == 0 | FSTATUS[DAZ] == 0b1) then
+    struct {class_of = FP_ZERO, negative = negative, magnitude = to_real(0)}
+  else if biased_exponent == 0 then
+    struct {class_of = FP_FINITE, negative = negative, magnitude = to_real(trailing) * power_of_two(1 - bias(width) - t)}
+  else
+    struct {
+      class_of = FP_FINITE,
+      negative = negative,
+      magnitude = to_real(pow2(t) + trailing) * power_of_two(biased_exponent - bias(width) - t),
+    }
+}
+
+val fp_encode : forall 'n, 'n in {16, 32, 64}. (int('n), bool, int, int) -> bits('n)
+function fp_encode(width, negative, biased_exponent, trailing) = {
+  let sign = if negative then 1 else 0;
+  get_slice_int(width, (sign * pow2(width - 1)) + (biased_exponent * pow2(trailing_significand_bits(width))) + trailing, 0)
+}
+
+val is_nan : fp_operand -> bool
+function is_nan(operand) = operand.class_of == FP_QUIET_NAN | operand.class_of == FP_SIGNALING_NAN
+
+// The NaN result of the NaN Results rules: the first NaN operand quieted, else the default NaN; with FSTATUS.DN 1,
+// the default NaN. The sources are [first, ..., last] in operand order; in the decreasing order of the model, the
+// first source has the highest index.
+val fp_nan_result : forall 'k 'n, 'k >= 1 & 'n in {16, 32, 64}. vector('k, bits('n)) -> bits('n)
+function fp_nan_result(sources) = {
+  let width = length(sources[0]);
+  let quiet_bit = trailing_significand_bits(width) - 1;
+  var result : bits('n) = fp_encode(width, false, 2 * bias(width) + 1, pow2(quiet_bit));
+  if FSTATUS[DN] == 0b0 then {
+    var found : bool = false;
+    foreach (index from length(sources) - 1 downto 0) {
+      if not(found) & is_nan(fp_decode(sources[index])) then {
+        result = sources[index] | get_slice_int(width, pow2(quiet_bit), 0);
+        found = true
+      }
+    };
+  };
+  result
+}
+
+val signaling_nan : fp_operand -> bool
+function signaling_nan(operand) = operand.class_of == FP_SIGNALING_NAN
+
+// An integer significand rounded from a real one in the direction of FSTATUS.RM.
+val round_significand : (bool, real) -> int
+function round_significand(negative, significand) = {
+  let whole = floor(significand);
+  let rest = significand - to_real(whole);
+  let half = to_real(1) / to_real(2);
+  match FSTATUS_RM_bits(FSTATUS[RM]) {
+    FSTATUS_RM_NEAREST_EVEN => if rest > half | (rest == half & whole % 2 == 1) then whole + 1 else whole,
+    FSTATUS_RM_TOWARD_ZERO => whole,
+    FSTATUS_RM_TOWARD_NEGATIVE => if negative & rest != to_real(0) then whole + 1 else whole,
+    FSTATUS_RM_TOWARD_POSITIVE => if not(negative) & rest != to_real(0) then whole + 1 else whole,
+  }
+}
+
+struct fp_rounded('n : Int) = {
+  value : bits('n),
+  causes : fp_causes,
+}
+
+// A nonzero exact result rounded once to the format: overflow from the rounding with an unbounded exponent range,
+// tininess after rounding, and FSTATUS.FTZ, which gives a zero of the same sign for every tiny result (U-207).
+val fp_round : forall 'n, 'n in {16, 32, 64}. (int('n), bool, real) -> fp_rounded('n)
+function fp_round(width, negative, magnitude) = {
+  let t = trailing_significand_bits(width);
+  let e_min = 1 - bias(width);
+  let e_max = bias(width);
+  var exponent : int = 0;
+  while magnitude >= power_of_two(exponent + 1) do exponent = exponent + 1;
+  while magnitude < power_of_two(exponent) do exponent = exponent - 1;
+  let unbounded = to_real(round_significand(negative, magnitude / power_of_two(exponent - t)))
+    * power_of_two(exponent - t);
+  let largest = to_real(pow2(t + 1) - 1) * power_of_two(e_max - t);
+  if unbounded > largest then {
+    let to_infinity : bool = match FSTATUS_RM_bits(FSTATUS[RM]) {
+      FSTATUS_RM_NEAREST_EVEN => true,
+      FSTATUS_RM_TOWARD_ZERO => false,
+      FSTATUS_RM_TOWARD_NEGATIVE => negative,
+      FSTATUS_RM_TOWARD_POSITIVE => not(negative),
+    };
+    let value : bits('n) =
+      if to_infinity then fp_encode(width, negative, 2 * e_max + 1, 0)
+      else fp_encode(width, negative, 2 * e_max, pow2(t) - 1);
+    struct {value = value, causes = {no_causes with OF = true, NX = true}}
+  } else {
+    let scale = if exponent < e_min then e_min else exponent;
+    let quantum = power_of_two(scale - t);
+    var significand = round_significand(negative, magnitude / quantum);
+    let inexact = to_real(significand) * quantum != magnitude;
+    let tiny = unbounded < power_of_two(e_min);
+    var biased = scale + bias(width);
+    if significand == pow2(t + 1) then {
+      significand = pow2(t);
+      biased = biased + 1
+    };
+    if significand < pow2(t) then biased = 0;
+    let trailing = significand % pow2(t);
+    if tiny & FSTATUS[FTZ] == 0b1 then
+      struct {value = fp_encode(width, negative, 0, 0), causes = {no_causes with UF = true, NX = true}}
+    else
+      struct {value = fp_encode(width, negative, biased, trailing), causes = {no_causes with UF = tiny & inexact, NX = inexact}}
+  }
+}
+
+// The exception rules: an enabled generated cause raises FLOATING_POINT_EXCEPTION, and otherwise the causes accrue
+// in FFLAGS.
+val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
+function fp_signal(rounded) = {
+  let causes = rounded.causes;
+  if (causes.NV & FSTATUS[NV_EN] == 0b1) | (causes.DZ & FSTATUS[DZ_EN] == 0b1) | (causes.OF & FSTATUS[OF_EN] == 0b1)
+     | (causes.UF & FSTATUS[UF_EN] == 0b1) | (causes.NX & FSTATUS[NX_EN] == 0b1)
+  then raise_event(FLOATING_POINT_EXCEPTION);
+  if causes.NV then FFLAGS[NV] = 0b1;
+  if causes.DZ then FFLAGS[DZ] = 0b1;
+  if causes.OF then FFLAGS[OF] = 0b1;
+  if causes.UF then FFLAGS[UF] = 0b1;
+  if causes.NX then FFLAGS[NX] = 0b1;
+  if causes.NV | causes.DZ | causes.OF | causes.UF | causes.NX then FP_STATE_MODIFIED = 0b1;
+  rounded.value
+}
+
+// The signed real value of a finite operand.
+val signed_value : fp_operand -> real
+function signed_value(operand) = if operand.negative then to_real(0) - operand.magnitude else operand.magnitude
+
+// The result of an exact numeric result: a zero with the sign that the operation gives, or the rounded value.
+val fp_exact : forall 'n, 'n in {16, 32, 64}. (int('n), real, bool) -> fp_rounded('n)
+function fp_exact(width, exact, zero_negative) =
+  if exact == to_real(0) then struct {value = fp_encode(width, zero_negative, 0, 0), causes = no_causes}
+  else fp_round(width, exact < to_real(0), abs_real(exact))
+
+// The sign of an exact zero sum of two values of these signs: their sign when they agree, and otherwise negative only
+// in the direction TOWARD_NEGATIVE.
+val zero_sum_negative : (bool, bool) -> bool
+function zero_sum_negative(first, second) =
+  if first == second then first else FSTATUS_RM_bits(FSTATUS[RM]) == FSTATUS_RM_TOWARD_NEGATIVE
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
+function fp_add(first, second) = {
+  let width = length(first);
+  let x = fp_decode(first);
+  let y = fp_decode(second);
+  let invalid = x.class_of == FP_INFINITY & y.class_of == FP_INFINITY & x.negative != y.negative;
+  let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y) | invalid};
+  let rounded : fp_rounded('n) =
+    if is_nan(x) | is_nan(y) | invalid then struct {value = fp_nan_result([first, second]), causes = causes}
+    else if x.class_of == FP_INFINITY then struct {value = first, causes = causes}
+    else if y.class_of == FP_INFINITY then struct {value = second, causes = causes}
+    else fp_exact(width, signed_value(x) + signed_value(y), zero_sum_negative(x.negative, y.negative));
+  fp_signal(rounded)
+}
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_multiply_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> bits('n)
+function fp_multiply_add(addend, first, second) = {
+  let width = length(first);
+  let x = fp_decode(first);
+  let y = fp_decode(second);
+  let z = fp_decode(addend);
+  let product_negative = x.negative != y.negative;
+  let product_invalid = (x.class_of == FP_ZERO & y.class_of == FP_INFINITY)
+    | (x.class_of == FP_INFINITY & y.class_of == FP_ZERO);
+  let product_infinite = x.class_of == FP_INFINITY | y.class_of == FP_INFINITY;
+  let invalid = product_invalid
+    | (product_infinite & z.class_of == FP_INFINITY & z.negative != product_negative & not(is_nan(x) | is_nan(y)));
+  let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y) | signaling_nan(z) | invalid};
+  let rounded : fp_rounded('n) =
+    if is_nan(x) | is_nan(y) | is_nan(z) | invalid then
+      struct {value = fp_nan_result([addend, first, second]), causes = causes}
+    else if product_infinite then struct {value = fp_encode(width, product_negative, 2 * bias(width) + 1, 0), causes = causes}
+    else if z.class_of == FP_INFINITY then struct {value = addend, causes = causes}
+    else
+      fp_exact(
+        width,
+        signed_value(x) * signed_value(y) + signed_value(z),
+        zero_sum_negative(product_negative, z.negative),
+      );
+  fp_signal(rounded)
+}

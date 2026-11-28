@@ -2,4 +2,5 @@ name: EXECUTION_BREAKPOINT
 description: "An execution trigger matched before the instruction took effect."
 selector: 0x06
 frame_type: isa/event/frame_types/ERROR
+saved_pc: instruction
 error_code: own

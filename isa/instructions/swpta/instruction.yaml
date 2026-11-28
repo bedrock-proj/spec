@@ -3,13 +3,16 @@ title: "Switch Page Table With Context"
 description: Switches the page table and enables address-space context matching.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  ptcr: {kind: register, register: isa/control_registers/PTCR}
+  ascr: {kind: register, register: isa/control_registers/ASCR}
 forms:
   # SWPTA Rn(p), Rn(a)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1100000110ppppaaaa"}
     fields:
-      p: {name: page_table, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      a: {name: context, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#W}
+      p: {name: page_table, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      a: {name: context, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#W}
     syntax_order: [page_table, context]

@@ -1,10 +1,11 @@
 name: FCLASS
 title: "Floating-Point Classify"
-description: Classifies an S- or D-format source into a one-hot integer bitmap without changing FFLAGS.
+description: Classifies an S- or D-format source into a one-hot integer bitmap.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
 forms:
   # FCLASS.{S|D}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -12,6 +13,6 @@ forms:
       - {encoding: "11111000111z000000ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
-      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+      s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [src, dst]

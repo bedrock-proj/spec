@@ -4,7 +4,10 @@ description: Computes segment pre-translation of the effective-address point and
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
-flags: {Z: zero, N: zero, C: zero, V: computed}
+flags:
+  write: {Z: zero, N: zero, C: zero, V: computed}
+  rules:
+    V: '1 when the bounds check fails; otherwise 0.'
 forms:
   # SEGLEA.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -12,8 +15,8 @@ forms:
       - {encoding: "1111001000zz000ddddeeeeeee"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      e: {name: src, kind: ea, profile: isa/EA, role: address, access: read, width: size}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+      e: {name: src, kind: ea, profile: isa/EA, role: address, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [src, dst]
   # SEGLEA.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
@@ -21,6 +24,6 @@ forms:
       - {encoding: "11000zz000ssssdddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [src, dst]

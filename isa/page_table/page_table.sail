@@ -1,0 +1,317 @@
+// Memory accesses through a segment and address translation, as the Memory Address Translation chapter gives. An
+// access checks its bytes in the order of the Access Ranges and the Physical Memory Classes and MMIO sections: segment
+// range, canonical linear address, the translation of each byte in increasing linear-address order, physical class,
+// MMIO access type, then alignment. It reads or writes memory only after every check.
+
+struct address = {
+  segment : register(SEGMENT_value),
+  offset : bits(64),
+}
+
+enum access_kind = {ACCESS_LOAD, ACCESS_STORE, ACCESS_ATOMIC, ACCESS_FETCH}
+
+// The PABITS of the implementation, as the PARAMETERS index of the ADDRESS_WIDTHS leaf of CPUID reports it.
+register pabits : range(32, 56)
+
+// The device addresses of the platform: the physical addresses from platform_device_base up to platform_device_limit
+// are of the device class, and every other physical address is of the normal class.
+register platform_device_base : bits(64)
+register platform_device_limit : bits(64)
+
+// Physical memory: the memory of the Sail emulator, one byte at an address.
+val emulator_read = impure "emulator_read_mem" : forall 'n, 'n > 0. (int(64), bits(64), int('n)) -> bits(8 * 'n)
+val emulator_write = impure "emulator_write_mem" : forall 'n, 'n > 0. (int(64), bits(64), int('n), bits(8 * 'n)) -> bool
+
+val physical_read_byte : bits(64) -> bits(8)
+function physical_read_byte(physical) = emulator_read(64, physical, 1)
+
+val physical_write_byte : (bits(64), bits(8)) -> unit
+function physical_write_byte(physical, value) = {
+  let _ = emulator_write(64, physical, 1, value);
+  ()
+}
+
+val descriptor_read : int -> bits(64)
+function descriptor_read(physical) = {
+  var value : bits(64) = sail_zeros(64);
+  foreach (byte from 0 to 7)
+    value[8 * byte + 7 .. 8 * byte] = physical_read_byte(get_slice_int(64, physical + byte, 0));
+  value
+}
+
+val descriptor_write : (int, bits(64)) -> unit
+function descriptor_write(physical, value) =
+  foreach (byte from 0 to 7)
+    physical_write_byte(get_slice_int(64, physical + byte, 0), value[8 * byte + 7 .. 8 * byte])
+
+// Segment pre-translation of the bytes offset through offset + bytes - 1 of an access: the linear address of its first
+// byte. The covered bytes use exact arithmetic.
+val segment_linear_address : forall 'k, 'k > 0. (address, int('k)) -> bits(64)
+function segment_linear_address(location, bytes) = {
+  let segment = *(location.segment);
+  let a = unsigned(location.offset);
+  let base = unsigned(segment[BASE_PAGE]) * 4096;
+  let span = unsigned(segment[M]) * pow2(unsigned(segment[E])) * 4096;
+  if segment[M] == sail_zeros(6) then location.offset
+  else if segment[B] == 0b0 then {
+    if a + bytes > span then raise_event(SEGMENT_BOUNDS_VIOLATION);
+    get_slice_int(64, base + a, 0)
+  } else {
+    if a < base | a + bytes > base + span then raise_event(SEGMENT_BOUNDS_VIOLATION);
+    location.offset
+  }
+}
+
+val is_empty : forall ('a : Type). list('a) -> bool
+function is_empty(items) = match items {
+  [||] => true,
+  _ => false,
+}
+
+val linear_byte : (bits(64), int) -> bits(64)
+function linear_byte(linear, byte) = get_slice_int(64, unsigned(linear) + byte, 0)
+
+val paging_format : unit -> PTCR_TT
+function paging_format() = {
+  let selector = PTCR[TT];
+  let format = PTCR_TT_bits_backwards(truncate(selector, 2));
+  assert(sail_zero_extend(PTCR_TT_bits(format), length(selector)) == selector);
+  format
+}
+
+val canonical : bits(64) -> bool
+function canonical(linear) = {
+  let sign = PAGE_TABLE_sign_bit(paging_format());
+  let above = unsigned(linear) / pow2(sign);
+  above == 0 | above == pow2(64 - sign) - 1
+}
+
+struct permissions = {
+  read : bool,
+  write : bool,
+  execute : bool,
+  user : bool,
+}
+
+// An access in the user domain needs the user-domain permission. An access of an instruction in user mode is in the
+// user domain.
+val user_domain : unit -> bool
+function user_domain() = STATUS[PM] == 0b0
+
+val permits : (permissions, access_kind, bool) -> bool
+function permits(granted, kind, user) = {
+  let needed : bool = match kind {
+    ACCESS_LOAD => granted.read,
+    ACCESS_STORE => granted.write,
+    ACCESS_ATOMIC => granted.read & granted.write,
+    ACCESS_FETCH => granted.execute,
+  };
+  needed & (not(user) | granted.user)
+}
+
+struct translation = {
+  physical : bits(64),
+  paged : bool,
+  mmio_class : bool,
+  leaf : int,
+}
+
+val leaf_permissions : PAGE_TABLE_LEAF -> permissions
+function leaf_permissions(leaf) = {
+  let (read, write, execute) : (bool, bool, bool) = match PAGE_TABLE_AM_bits_backwards(leaf[AM]) {
+    PAGE_TABLE_AM_R => (true, false, false),
+    PAGE_TABLE_AM_W => (false, true, false),
+    PAGE_TABLE_AM_X => (false, false, true),
+    PAGE_TABLE_AM_RW => (true, true, false),
+    PAGE_TABLE_AM_RX => (true, false, true),
+    PAGE_TABLE_AM_MMIO_R => (true, false, false),
+    PAGE_TABLE_AM_MMIO_W => (false, true, false),
+    PAGE_TABLE_AM_MMIO_RW => (true, true, false),
+  };
+  struct {read = read, write = write, execute = execute, user = leaf[U] == 0b1}
+}
+
+val mmio_class : PAGE_TABLE_LEAF -> bool
+function mmio_class(leaf) = match PAGE_TABLE_AM_bits_backwards(leaf[AM]) {
+  PAGE_TABLE_AM_MMIO_R => true,
+  PAGE_TABLE_AM_MMIO_W => true,
+  PAGE_TABLE_AM_MMIO_RW => true,
+  _ => false,
+}
+
+val representable : int -> bool
+function representable(physical) = physical < pow2(pabits)
+
+val table_bytes : PAGE_TABLE_LEVEL -> int
+function table_bytes(level) = 8 * pow2(PAGE_TABLE_index_bits(level))
+
+// The walk of one linear address, from the root level of the paging format that PTCR.TT selects. At each level it
+// checks the descriptor for presence, structure and the accumulated permissions, then sets A.
+val walk : (bits(64), access_kind, bool) -> translation
+function walk(linear, kind, user) = {
+  var level = PAGE_TABLE_root(paging_format());
+  var table = unsigned(PTCR[ROOT_PAGE]) * pow2(14);
+  var granted : permissions = struct {read = true, write = true, execute = true, user = true};
+  var result : option(translation) = None();
+  while is_none(result) do {
+    let lsb = PAGE_TABLE_index_lsb(level);
+    let index = (unsigned(linear) / pow2(lsb)) % pow2(PAGE_TABLE_index_bits(level));
+    let entry = table + 8 * index;
+    let value = descriptor_read(entry);
+    if value[0] == bitzero then raise_event(PAGE_NOT_PRESENT);
+    if value[1] == bitone then {
+      let pointer = Mk_PAGE_TABLE_TABLE(value);
+      let next = unsigned(pointer[NEXT_TABLE]) * pow2(12);
+      let below = PAGE_TABLE_level_below(level);
+      let aligned : bool = match below {
+        Some(lower) => next % table_bytes(lower) == 0,
+        None() => false,
+      };
+      if (value & PAGE_TABLE_TABLE_reserved) != sail_zeros(64) | not(representable(next)) | not(aligned)
+         | (pointer[R] == 0b0 & pointer[W] == 0b0 & pointer[X] == 0b0)
+      then raise_event(MALFORMED_PAGE_TABLE_ENTRY);
+      granted = struct {
+        read = granted.read & pointer[R] == 0b1,
+        write = granted.write & pointer[W] == 0b1,
+        execute = granted.execute & pointer[X] == 0b1,
+        user = granted.user & pointer[U] == 0b1,
+      };
+      if not(permits(granted, kind, user)) then raise_event(PAGE_PERMISSION_VIOLATION);
+      descriptor_write(entry, [pointer with A = 0b1].bits);
+      table = next;
+      match below {
+        Some(lower) => level = lower,
+        None() => (),
+      }
+    } else {
+      let leaf = Mk_PAGE_TABLE_LEAF(value);
+      let frame = unsigned(leaf[PFN]) * pow2(14);
+      if (value & PAGE_TABLE_LEAF_reserved) != sail_zeros(64) | not(representable(frame)) | frame % pow2(lsb) != 0
+      then raise_event(MALFORMED_PAGE_TABLE_ENTRY);
+      let own = leaf_permissions(leaf);
+      granted = struct {
+        read = granted.read & own.read,
+        write = granted.write & own.write,
+        execute = granted.execute & own.execute,
+        user = granted.user & own.user,
+      };
+      if not(permits(granted, kind, user)) then raise_event(PAGE_PERMISSION_VIOLATION);
+      descriptor_write(entry, [leaf with A = 0b1].bits);
+      result = Some(struct {
+        physical = get_slice_int(64, frame + unsigned(linear) % pow2(lsb), 0),
+        paged = true,
+        mmio_class = mmio_class(leaf),
+        leaf = entry,
+      })
+    }
+  };
+  match result {
+    Some(found) => found,
+    None() => raise_event(PAGE_NOT_PRESENT),
+  }
+}
+
+val translate_byte : (bits(64), access_kind, bool) -> translation
+function translate_byte(linear, kind, user) = {
+  if PTCR[PE] == 0b1 then walk(linear, kind, user)
+  else {
+    if not(representable(unsigned(linear))) then raise_event(PHYSICAL_ADDRESS_FAULT);
+    struct {physical = linear, paged = false, mmio_class = false, leaf = 0}
+  }
+}
+
+val device : bits(64) -> bool
+function device(physical) =
+  unsigned(platform_device_base) <= unsigned(physical) & unsigned(physical) < unsigned(platform_device_limit)
+
+// The translation of each byte of an access of the given kind, after every check of the access. The list holds the
+// last byte first.
+val translate_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
+function translate_access(location, bytes, kind, user) = {
+  let linear = segment_linear_address(location, bytes);
+  if PTCR[PE] == 0b1 then
+    foreach (byte from 0 to bytes - 1)
+      if not(canonical(linear_byte(linear, byte))) then raise_event(NONCANONICAL_ADDRESS);
+  var found : list(translation) = [||];
+  foreach (byte from 0 to bytes - 1) found = translate_byte(linear_byte(linear, byte), kind, user) :: found;
+  var mmio : bool = false;
+  var normal_to_device : bool = false;
+  var rest = found;
+  while not(is_empty(rest)) do {
+    match rest {
+      one :: others => {
+        if one.mmio_class | (not(one.paged) & device(one.physical)) then mmio = true;
+        if one.paged & not(one.mmio_class) & device(one.physical) then normal_to_device = true;
+        rest = others
+      },
+      [||] => (),
+    }
+  };
+  if normal_to_device then raise_event(MEMORY_TYPE_FAULT);
+  if mmio & ((kind != ACCESS_LOAD & kind != ACCESS_STORE) | not(bytes == 1 | bytes == 2 | bytes == 4 | bytes == 8))
+  then raise_event(UNSUPPORTED_MMIO_OPERATION);
+  let aligned = unsigned(location.offset) % bytes == 0;
+  if mmio & not(aligned) then raise_event(MMIO_ALIGNMENT_FAULT);
+  if kind == ACCESS_ATOMIC & not(aligned) then raise_event(ALIGNMENT_FAULT);
+  found
+}
+
+// The bytes of an access whose translations are the list, the last byte first.
+val physical_read : forall 'n, 'n >= 0. (int('n), list(translation)) -> bits(8 * 'n)
+function physical_read(bytes, translations) = {
+  var value : bits(8 * 'n) = sail_zeros(8 * bytes);
+  var rest = translations;
+  var byte : int = bytes - 1;
+  while not(is_empty(rest)) do {
+    match rest {
+      one :: others => {
+        value = set_slice_bits(8 * bytes, 8, value, 8 * byte, physical_read_byte(one.physical));
+        byte = byte - 1;
+        rest = others
+      },
+      [||] => (),
+    }
+  };
+  value
+}
+
+// A store through the translations: D in each leaf first, then the bytes.
+val physical_write : forall 'n, 'n >= 0. (int('n), list(translation), bits(8 * 'n)) -> unit
+function physical_write(bytes, translations, value) = {
+  var rest = translations;
+  while not(is_empty(rest)) do {
+    match rest {
+      one :: others => {
+        if one.paged then descriptor_write(one.leaf, [Mk_PAGE_TABLE_LEAF(descriptor_read(one.leaf)) with D = 0b1].bits);
+        rest = others
+      },
+      [||] => (),
+    }
+  };
+  rest = translations;
+  var byte : int = bytes - 1;
+  while not(is_empty(rest)) do {
+    match rest {
+      one :: others => {
+        physical_write_byte(one.physical, slice(value, 8 * byte, 8));
+        byte = byte - 1;
+        rest = others
+      },
+      [||] => (),
+    }
+  }
+}
+
+val read_memory : forall 'n, operand_width('n). (implicit('n), address) -> bits('n)
+function read_memory(width, location) = {
+  let bytes = width / 8;
+  assert(8 * bytes == width);
+  physical_read(bytes, translate_access(location, bytes, ACCESS_LOAD, user_domain()))
+}
+
+val write_memory : forall 'n, operand_width('n). (address, bits('n)) -> unit
+function write_memory(location, value) = {
+  let bytes = length(value) / 8;
+  assert(8 * bytes == length(value));
+  physical_write(bytes, translate_access(location, bytes, ACCESS_STORE, user_domain()), value)
+}

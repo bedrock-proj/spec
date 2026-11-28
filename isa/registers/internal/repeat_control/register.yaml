@@ -1,0 +1,7 @@
+name: REPEAT_CONTROL
+description: "Whether a repeat is in progress, and its counter register and condition."
+layout: "_______________________________________________________CCCCRRRRA"
+fields:
+  A: {name: ACTIVE, description: "A repeat is in progress."}
+  R: {name: COUNTER, description: "The encoding number of the counter register."}
+  C: {name: CONDITION, description: "The condition, as the value of its condition code."}

@@ -1,5 +1,5 @@
-"""Flags and conditions: the condition-code table, the instructions that write FLAGS and the instructions that select a
-condition of a table.
+"""Flags and conditions: the condition-code table, the instructions that write or read FLAGS and the instructions that
+select a condition of a table.
 """
 
 from __future__ import annotations
@@ -10,7 +10,6 @@ from bedrock.collection import Collection
 from bedrock.document.instruction import every_instruction, table_users
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
-from bedrock.instruction.flags import FlagEffect
 from bedrock.isa import IsaSpec
 from bedrock.operand_table.condition_code import ConditionCodeTable
 
@@ -22,11 +21,13 @@ def conditions(render: Render, table: ConditionCodeTable) -> str:
 
 def flag_writers(render: Render, instructions: Collection[Any, Instruction], spec: IsaSpec) -> str:
     """Every instruction of every unit that writes FLAGS, by name."""
-    found = [
-        instruction
-        for instruction in every_instruction(spec)
-        if any(effect != FlagEffect.UNCHANGED for effect in instruction.flags.values())
-    ]
+    found = [instruction for instruction in every_instruction(spec) if instruction.flags.writes]
+    return render.template("instruction_list.tex.j2", instructions=sorted(found, key=lambda found: found.name))
+
+
+def flag_readers(render: Render, instructions: Collection[Any, Instruction], spec: IsaSpec) -> str:
+    """Every instruction of every unit that reads FLAGS, by name."""
+    found = [instruction for instruction in every_instruction(spec) if instruction.flags.read is not None]
     return render.template("instruction_list.tex.j2", instructions=sorted(found, key=lambda found: found.name))
 
 

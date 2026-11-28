@@ -1,0 +1,5 @@
+\begin{BedrockReferenceTable}{Stack Accesses}{L{0.80in}L{0.70in}L{1.30in}L{2.60in}}{\textbf{Instruction} & \textbf{Access} & \textbf{Range} & \textbf{Slots}}
+<% for row in rows %>
+  \BedrockLink{<< row.instruction.path|label >>}{\texttt{<< row.instruction.name|tex >>}} & << row.access|capitalize >> & $<< row.range >>$ & <% for name, offset in row.slots %>\texttt{<< name|tex >>} at $<< offset >>$<% if not loop.last %>, <% endif %><% endfor %>\\
+<% endfor %>
+\end{BedrockReferenceTable}

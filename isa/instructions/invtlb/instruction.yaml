@@ -3,7 +3,7 @@ title: "Invalidate TLB"
 description: Invalidate all TLB entries.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # INVTLB
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

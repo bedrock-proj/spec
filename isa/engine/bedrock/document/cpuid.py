@@ -53,6 +53,11 @@ def selector(render: Render, classes: Collection[Any, CpuidClass]) -> str:
     return fixed_layout(render, Caption("Selector", "Selector", " "), SELECTOR)
 
 
+def classes(render: Render, declared: Collection[Any, CpuidClass]) -> str:
+    """Every declared class: its value, its name and what it holds."""
+    return render.template("cpuid_classes.tex.j2", classes=list(declared))
+
+
 def directory(render: Render, classes: Collection[Any, CpuidClass]) -> str:
     """Every declared leaf of every class (manual Table 16-3)."""
     rows = [(item, leaf, index_span(leaf.indices)) for item in classes for leaf in item.leaves]

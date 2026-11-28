@@ -1,11 +1,11 @@
 from __future__ import annotations
 
+from collections.abc import Collection, Mapping
 from typing import ClassVar, Literal, Self
 
 from pydantic import model_validator
 
 from bedrock.instruction.operand import Lookup, Operand, bind_name
-from bedrock.instruction.operand.access import Access
 from bedrock.instruction.operand.group.register import RegisterOperand
 from bedrock.instruction.operand.mixin.width import Width, WidthMixin
 from bedrock.instruction.operand.place import Place
@@ -20,7 +20,7 @@ class AddressOperand(WidthMixin, Operand):
     names a displacement payload. The operands it names appear in syntax only inside the address.
     """
 
-    places: ClassVar = frozenset({Place.IMPLICIT})
+    places: ClassVar = frozenset({Place.FIXED})
 
     kind: Literal["address"]
     base: LocalName[Operand] | None = None
@@ -28,7 +28,6 @@ class AddressOperand(WidthMixin, Operand):
     index: LocalName[Operand] | None = None
     scaled: bool = False
     displacement: LocalName[Operand] | None = None
-    access: Access
     width: Width
 
     @model_validator(mode="after")
@@ -55,5 +54,17 @@ class AddressOperand(WidthMixin, Operand):
         if self.displacement is not None:
             bind_name(self.displacement, lookup, (DisplacementOperand,), f"a displacement (part of {self.name})")
 
+    def written(self, widths: Mapping[str, int], payload: Collection[str]) -> str:
+        """The address as [base + stride], [base + index * scale + displacement] or [index], each part written as its
+        operand writes it.
+        """
+        terms = [part.get().written(widths, payload) for part in (self.base, self.stride) if part is not None]
+        if self.index is not None:
+            index = self.index.get().written(widths, payload)
+            terms.append(f"{index} * scale" if self.scaled else index)
+        if self.displacement is not None:
+            terms.append(self.displacement.get().written(widths, payload))
+        return f"[{' + '.join(terms)}]"
+
     def summary(self) -> str:
-        return f"Per-element address, {self.access.words}"
+        return "Per-element address"

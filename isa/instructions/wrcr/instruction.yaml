@@ -3,14 +3,14 @@ title: "Write Control Register"
 description: Write a privileged control register from an Rn register.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # WRCR Rn(s), <imm16>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101010001ssss", bits: {dst: 16}}
     fields:
-      s: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: isa/SIZE#Q}
+      s: {name: src, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     payload:
-      dst: {kind: control_register, access: write}
+      dst: {kind: control_register}
     syntax_order: [src, dst]

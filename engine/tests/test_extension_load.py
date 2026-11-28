@@ -105,19 +105,21 @@ sets:
 """
 
 
-def instruction(table: str, encoding: str = "101000z010ssssdddd") -> str:
+def instruction(table: str, encoding: str = "101000z010ssssdddd", fflags: bool = True) -> str:
+    """An instruction of a unit; fflags is for a unit that depends on FP."""
+    fflags_line = "fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}\n"
     return f"""\
 description: test
 privilege: unprivileged
-flags: {{Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
-forms:
+flags: {{write: {{Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}}}
+{fflags_line if fflags else ""}forms:
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {{encoding: "{encoding}"}}
     fields:
       z: {{name: size, kind: size, table: {table}}}
-      s: {{name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read, width: size}}
-      d: {{name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, access: read_write, width: size}}
+      s: {{name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}}
+      d: {{name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}}
     syntax_order: [src, dst]
 """
 
@@ -160,7 +162,7 @@ def test_extension_cannot_use_a_unit_it_does_not_depend_on(tree: Tree) -> None:
 
 def test_extension_cannot_use_a_register_group_of_a_unit_it_does_not_depend_on(tree: Tree) -> None:
     extension(tree, "fp", size=FP_SIZES)
-    extension(tree, "vector", instruction=instruction("isa/SIZE#SIZE_LQ"))
+    extension(tree, "vector", instruction=instruction("isa/SIZE#SIZE_LQ", fflags=False))
     with pytest.raises(LoadError, match="belongs to FP, which VECTOR does not depend on"):
         tree.load()
 
@@ -256,4 +258,34 @@ def test_size_set_rows_name_each_size_once(tree: Tree) -> None:
     sizes = FP_SIZES.replace("FP/SIZE#D, value: 1", "FP/SIZE#S, value: 1")
     extension(tree, "fp", size=sizes)
     with pytest.raises(LoadError, match="key S in isa/extensions/FP/SIZE#SIZE_SD names"):
+        tree.load()
+
+
+def test_an_extension_field_takes_only_reserved_bits(make_tree: Any) -> None:
+    # Open Question 3: an extension adds a field only in reserved bits of a base layout; bit 12 of FRAME_CONTROL is
+    # SAVED_DFA.
+    tree: Tree = make_tree()
+    tree.replace("isa/extensions/cfi/event/frame.yaml", "L_____________", "_L____________")
+    with pytest.raises(LoadError, match=r"bits 12\.\.12 of isa/event/FRAME#FRAME_CONTROL are not reserved"):
+        tree.load()
+
+
+def test_two_extensions_cannot_add_fields_in_the_same_bits(make_tree: Any) -> None:
+    # Open Question 3: once one extension adds a field in a reserved bit, the bit is no longer reserved.
+    tree: Tree = make_tree()
+    tree.write(
+        "isa/extensions/fp/event/frame.yaml",
+        """\
+        name: FRAME_CONTROL
+        augments: isa/event/FRAME#FRAME_CONTROL
+        layout: "__________________________________________________M_____________"
+        fields:
+          M:
+            name: SAVED_FP_STATE_MODIFIED
+            kind: value
+            state: isa/registers/HIDDEN/FP_STATE_MODIFIED
+            description: "Prior FP_STATE_MODIFIED state."
+        """,
+    )
+    with pytest.raises(LoadError, match=r"bits 13\.\.13 of isa/event/FRAME#FRAME_CONTROL are not reserved"):
         tree.load()

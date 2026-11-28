@@ -3,7 +3,10 @@ title: "Vector Duplicate"
 description: Broadcasts an integer scalar register or immediate value to every vector element.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # VDUP.{B|W|L|Q}(z) Rn(r), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,18 +14,18 @@ forms:
       - {encoding: "11111010010010zz0rrrrvvvvv"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      r: {name: src, kind: register, group: isa/registers/GENERAL, access: read, width: size}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
+      r: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [src, dst]
   # VDUP.B <imm8>, Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110100110100000010vvvvv", bits: {src: 8}}
     fields:
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     payload:
-      src: {kind: immediate, signed: false, access: read, width: size}
-    implicit:
+      src: {kind: immediate, signed: false, width: size}
+    fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
   # VDUP.W <imm16>, Vn(v)
@@ -30,10 +33,10 @@ forms:
     variants:
       - {encoding: "111110100110100100010vvvvv", bits: {src: 16}}
     fields:
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     payload:
-      src: {kind: immediate, signed: false, access: read, width: size}
-    implicit:
+      src: {kind: immediate, signed: false, width: size}
+    fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
   # VDUP.L <imm32>, Vn(v)
@@ -41,10 +44,10 @@ forms:
     variants:
       - {encoding: "111110100110101000010vvvvv", bits: {src: 32}}
     fields:
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     payload:
-      src: {kind: immediate, signed: false, access: read, width: size}
-    implicit:
+      src: {kind: immediate, signed: false, width: size}
+    fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
   # VDUP.Q <imm64>, Vn(v)
@@ -52,9 +55,9 @@ forms:
     variants:
       - {encoding: "111110100110101100010vvvvv", bits: {src: 64}}
     fields:
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: write, width: size}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     payload:
-      src: {kind: immediate, signed: false, access: read, width: size}
-    implicit:
+      src: {kind: immediate, signed: false, width: size}
+    fixed:
       size: {kind: size, size: isa/SIZE#Q}
     syntax_order: [src, dst]

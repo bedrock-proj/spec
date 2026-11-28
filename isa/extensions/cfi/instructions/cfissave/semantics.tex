@@ -1,2 +1,1 @@
-CFISSAVE writes the complete 16-byte CFI supervisor-state record. The record holds \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} followed by \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}.
-CFISSAVE is a pure snapshot and changes no architectural state.
+CFISSAVE writes the \BedrockRef{isa/extensions/CFI/state_records/SUPERVISOR} at the address that Rn holds. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.

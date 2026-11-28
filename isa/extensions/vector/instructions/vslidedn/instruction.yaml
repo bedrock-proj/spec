@@ -3,7 +3,10 @@ title: "Vector Slide Down"
 description: Move old destination elements toward lower indices and zero vacated elements.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
 forms:
   # VSLIDEDN.{B|W|L|Q}(z) Pn(p), imm6(i), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -11,7 +14,7 @@ forms:
       - {encoding: "11111101111100110zzppppvvvvviiiiii"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
-      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, access: read_write, width: size}
-      i: {name: count, kind: immediate, signed: false, access: read}
+      p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
+      v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+      i: {name: count, kind: immediate, signed: false}
     syntax_order: [govern, count, dst]

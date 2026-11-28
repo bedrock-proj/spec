@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Mapping
 from typing import Any, ClassVar, get_args
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationInfo
 
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
@@ -37,10 +37,17 @@ class Operand(BaseModel):
         return SyntaxPlace.LIST
 
     def notation(self, bits: int | None) -> str:
-        """How assembler syntax writes the operand; bits is its field or payload width, None when implicit. A payload
+        """How assembler syntax writes the operand; bits is its field or payload width, None when fixed. A payload
         operand is written in angle brackets by the form; an operand that may bring a payload brackets itself (<ea>).
         """
         return self.name
+
+    def written(self, widths: Mapping[str, int], payload: Collection[str]) -> str:
+        """How assembler syntax writes the operand in a variant: widths maps each field and payload operand of the
+        form to its bits; an operand in payload is written in angle brackets (<imm16s>).
+        """
+        text = self.notation(widths.get(self.name))
+        return f"<{text}>" if self.name in payload else text
 
     @property
     def parts(self) -> tuple[LocalName[Operand], ...]:
@@ -73,6 +80,22 @@ def parse_operand(place: Place, value: Any, context: Any) -> Operand:
         raise ValueError(f"a {place} operand has kind {', '.join(sorted(kinds))}, not {kind!r}")
     operand: Operand = kinds[kind].model_validate(value, context=context)
     return operand
+
+
+def operand_at(place: Place) -> PlainValidator:
+    """Validates an operand at place."""
+
+    def parse(value: Any, info: ValidationInfo) -> Operand:
+        return parse_operand(place, value, info.context)
+
+    return PlainValidator(parse)
+
+
+def named_operands(entries: Any) -> Any:
+    """A map from operand name to operand; the name moves into the operand."""
+    if not isinstance(entries, dict):
+        return entries
+    return {name: {**body, "name": name} if isinstance(body, dict) else body for name, body in entries.items()}
 
 
 def bind_name(name: LocalName[Operand], lookup: Lookup, kinds: tuple[type[Operand], ...], what: str) -> Operand:

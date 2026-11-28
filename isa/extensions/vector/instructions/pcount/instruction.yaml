@@ -3,7 +3,9 @@ title: "Predicate Population Count"
 description: Count set significant positions for the selected element size.
 prose: [semantics]
 privilege: unprivileged
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
 forms:
   # PCOUNT.{B|W|L|Q}(z) Pn(p), Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG
@@ -11,6 +13,6 @@ forms:
       - {encoding: "11111010010101zz00rrrrpppp"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      r: {name: dst, kind: register, group: isa/registers/GENERAL, access: write, width: isa/SIZE#Q}
-      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE, access: read}
+      r: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
+      p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
     syntax_order: [src, dst]

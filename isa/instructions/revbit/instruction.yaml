@@ -4,7 +4,7 @@ description: Reverses bit order within the selected operand width.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#REVBIT]
 forms:
   # REVBIT.{B|W|L|Q}(z) Rn(d)
@@ -13,5 +13,5 @@ forms:
       - {encoding: "111111000101010110zz0000000000dddd"}
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-      d: {name: dst, kind: register, group: isa/registers/GENERAL, access: read_write, width: size}
+      d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [dst]

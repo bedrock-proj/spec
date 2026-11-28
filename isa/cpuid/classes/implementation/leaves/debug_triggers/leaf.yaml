@@ -1,4 +1,4 @@
 name: DEBUG_TRIGGERS
 leaf: 6
-description: "Common header and implemented debug-trigger slot count."
+description: "The number of implemented debug-trigger slots."
 prose: [semantics]

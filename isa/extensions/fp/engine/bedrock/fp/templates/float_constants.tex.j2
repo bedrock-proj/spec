@@ -1,0 +1,5 @@
+\begin{BedrockReferenceTable}{FMOVCR Constants}{L{0.45in}L{1.35in}L{1.40in}L{0.85in}L{1.35in}}{\textbf{ID} & \textbf{Name} & \textbf{Value} & \textbf{S} & \textbf{D}}
+<% for row in table.rows %>
+  \BedrockAnchor{<< row.path|label >>}\texttt{0x<< "{:02X}".format(row.value) >>} & \texttt{<< row.name|tex >><< row|tbd >>} & << row.description|tex >> & \texttt{0x<< "{:08X}".format(row.s) >>} & \texttt{0x<< "{:016X}".format(row.d) >>}\\
+<% endfor %>
+\end{BedrockReferenceTable}

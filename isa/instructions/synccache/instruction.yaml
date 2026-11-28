@@ -3,12 +3,12 @@ title: "Synchronize Caches"
 description: Synchronize one cache-maintenance block for local instruction fetch.
 prose: [semantics]
 privilege: supervisor
-flags: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # SYNCCACHE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101010000eeeeeee"}
     fields:
-      e: {name: address, kind: ea, profile: isa/EA, role: address, access: read, width: isa/SIZE#Q}
+      e: {name: address, kind: ea, profile: isa/EA, role: address, width: isa/SIZE#Q}
     syntax_order: [address]

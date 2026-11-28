@@ -1,4 +1,5 @@
-name: USER
+identifier: USER
+name: "vector user-state record"
 description: "Vector user-state record: VSAVE writes it and VRESTORE replaces V0-V31, P0-P15 and VSTATUS from it."
 align: 64
 slots:

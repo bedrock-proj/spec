@@ -3,10 +3,3 @@ incoming borrow in \BedrockRef{isa/registers/STATE/FLAGS#C}. SBB writes this res
 \[
  r = (d - s - b) \bmod 2^n .
 \]
-SBB sets the flags from the result:
-\begin{description}
-\item[\BedrockRef{isa/registers/STATE/FLAGS#Z}] is one when $r = 0$.
-\item[\BedrockRef{isa/registers/STATE/FLAGS#N}] receives the most significant bit of $r$.
-\item[\BedrockRef{isa/registers/STATE/FLAGS#C}] reports an unsigned borrow from either subtraction.
-\item[\BedrockRef{isa/registers/STATE/FLAGS#V}] reports signed overflow for the complete $d - s - b$ operation.
-\end{description}
