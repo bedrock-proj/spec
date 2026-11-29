@@ -9,22 +9,29 @@ The value gives the quantities $\mathit{base}$ and $\mathit{span}$. The processo
 (\mathrm{M} + 1) \times 2^{\mathrm{E} - 6} & \text{if } \mathrm{E} \ge 6.
 \end{cases}
 \]
-An E value from 0 through 5 selects a downward span, and an E value from 6 through 63 selects an upward span. The E,
-M and B fields select one of these modes:
+An \BedrockRef{isa/registers/formats/SEGMENT#E} value from 0 through 5 selects a downward span, and an
+\BedrockRef{isa/registers/formats/SEGMENT#E} value from 6 through 63 selects an upward span. The
+\BedrockRef{isa/registers/formats/SEGMENT#E}, \BedrockRef{isa/registers/formats/SEGMENT#M} and
+\BedrockRef{isa/registers/formats/SEGMENT#B} fields select one of these modes:
 \begin{description}
-\item[Disabled] E is 0 and M is 0. B can have any value. The value 0 is a disabled segment.
-\item[Downward bounds-only] E is from 0 through 5, M is not 0, and B is 1. The segment covers the bytes from
-$\mathit{base} - \mathit{span}$ up to, but not including, $\mathit{base}$.
-\item[Downward bounds-only to zero] E is 5, M is 0, and B is 1. The segment covers the bytes from 0 up to, but not
-including, $\mathit{base}$.
-\item[Translated window] E is from 6 through 63, and B is 0. The segment covers the offsets from 0 up to, but not
-including, $\mathit{span}$.
-\item[Upward bounds-only] E is from 6 through 63, and B is 1. The segment covers the bytes from $\mathit{base}$ up to,
-but not including, $\mathit{base} + \mathit{span}$.
+\item[Disabled] \BedrockRef{isa/registers/formats/SEGMENT#E} is 0 and \BedrockRef{isa/registers/formats/SEGMENT#M} is 0.
+\BedrockRef{isa/registers/formats/SEGMENT#B} can have any value. The value 0 is a disabled segment.
+\item[Downward bounds-only] \BedrockRef{isa/registers/formats/SEGMENT#E} is from 0 through 5,
+\BedrockRef{isa/registers/formats/SEGMENT#M} is not 0, and \BedrockRef{isa/registers/formats/SEGMENT#B} is 1. The
+segment covers the bytes from $\mathit{base} - \mathit{span}$ up to, but not including, $\mathit{base}$.
+\item[Downward bounds-only to zero] \BedrockRef{isa/registers/formats/SEGMENT#E} is 5,
+\BedrockRef{isa/registers/formats/SEGMENT#M} is 0, and \BedrockRef{isa/registers/formats/SEGMENT#B} is 1. The segment
+covers the bytes from 0 up to, but not including, $\mathit{base}$.
+\item[Translated window] \BedrockRef{isa/registers/formats/SEGMENT#E} is from 6 through 63, and
+\BedrockRef{isa/registers/formats/SEGMENT#B} is 0. The segment covers the offsets from 0 up to, but not including,
+$\mathit{span}$.
+\item[Upward bounds-only] \BedrockRef{isa/registers/formats/SEGMENT#E} is from 6 through 63, and
+\BedrockRef{isa/registers/formats/SEGMENT#B} is 1. The segment covers the bytes from $\mathit{base}$ up to, but not
+including, $\mathit{base} + \mathit{span}$.
 \end{description}
 The ranges of the bounds-only modes are taken modulo $2^{64}$. A range that passes $2^{64} - 1$ continues at 0.
 
-A value with an E value from 0 through 5 that selects none of these modes is reserved. A reserved value is not a valid
-segment value. Every other value is valid. The
+A value with an \BedrockRef{isa/registers/formats/SEGMENT#E} value from 0 through 5 that selects none of these modes is
+reserved. A reserved value is not a valid segment value. Every other value is valid. The
 \nameref{bedrock-section:address_translation:segment-pre-translation} section gives the address checks, the linear
 address and the faults of each mode.

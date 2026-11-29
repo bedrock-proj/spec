@@ -42,7 +42,7 @@ For example, a translated window with the value \texttt{0x0000000000011400} has 
 $\mathit{span} = \texttt{0x4000}$. It gives the linear address \texttt{0x10100} to an 8-byte access at the effective
 address \texttt{0x100}. An 8-byte access at \texttt{0x3FFC} covers the offsets \texttt{0x3FFC} through
 \texttt{0x4003}. The offset \texttt{0x4000} is not less than $\mathit{span}$, so the access raises
-SEGMENT\_BOUNDS\_VIOLATION.
+\BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION}.
 
 When \BedrockRef{isa/control_registers/PTCR#PE} is 0, the linear address must be less than
 $2^{\mathrm{PABITS}}$, where PABITS is the value in
