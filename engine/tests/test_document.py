@@ -96,7 +96,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     assert text.count(r"\begin{BedrockListedFormatDiagram}{Segment Register Value Format}") == 2
     assert r"\BedrockAnchor{bedrock:isa/control_registers/UCS}\texttt{UCS}, " in text
     assert text.count(r"\BedrockSelectorRow{}{0x010A}") == 1
-    assert text.count(r"\BedrockFieldRow{bedrock:isa/registers/formats/SEGMENT:BASE_PAGE}{BASE\_PAGE}{63..12}") == 1
+    assert text.count(r"\BedrockFieldRow{bedrock:isa/registers/formats/SEGMENT:BASE_PAGE}{BASE\_PAGE}{63..14}") == 1
     assert r"\subsection*{UCS}" not in text
 
 

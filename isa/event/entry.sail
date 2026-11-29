@@ -71,12 +71,6 @@ function source_delivery(source, selector, next) = struct {
   payload = no_payload,
 }
 
-// A segment value is valid when it is disabled (M is 0) or when its limit is at most 2^64.
-val valid_segment : SEGMENT_value -> bool
-function valid_segment(segment) =
-  segment[M] == sail_zeros(6)
-  | unsigned(segment[BASE_PAGE]) * 4096 + unsigned(segment[M]) * pow2(unsigned(segment[E])) * 4096 <= pow2(64)
-
 // EPC is 16-byte aligned, canonical, and executable under ECS.
 val valid_entry_address : unit -> bool
 function valid_entry_address() = {

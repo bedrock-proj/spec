@@ -23,24 +23,26 @@ pre-translation changes the effective address into a linear address. When \Bedro
 \subsection{Segment Pre-Translation}\label{bedrock-section:address_translation:segment-pre-translation}
 
 Segment pre-translation uses the value of the segment register that the access selects. A
-\BedrockRef{isa/registers/formats/SEGMENT} gives the quantities $\mathit{base}$, $\mathit{span}$ and
-$\mathit{limit}$. Its \BedrockRef[M]{isa/registers/formats/SEGMENT#M} and \BedrockRef[B]{isa/registers/formats/SEGMENT#B}
-fields select one of three modes. An access of $n$ bytes at the effective address $a$ covers the bytes $a$ through
-$a + n - 1$. The modes check these bytes and give the linear address as follows:
+\BedrockRef{isa/registers/formats/SEGMENT} gives the quantities $\mathit{base}$ and $\mathit{span}$ and selects the
+mode. An access of $n$ bytes at the effective address $a$ covers the offsets $o_k = (a + k) \bmod 2^{64}$ for $k$ from
+0 through $n - 1$. Each mode checks each covered offset and gives the linear address of the offset as follows:
 \begin{description}
-\item[Disabled] M is 0. The mode does not check the bytes. The linear address is $a$.
-\item[Translated window] M is not 0, and B is 0. Each covered byte address $x$ must satisfy $0 \le x <
-\mathit{span}$. The linear address is $\mathit{base} + a$.
-\item[Bounds-only window] M is not 0, and B is 1. Each covered byte address $x$ must satisfy $\mathit{base} \le x <
-\mathit{limit}$. The linear address is $a$.
+\item[Disabled] The mode does not check the offset. The linear address is $o_k$.
+\item[Downward bounds-only] The offset must satisfy $(\mathit{base} - 1 - o_k) \bmod 2^{64} < \mathit{span}$. The
+linear address is $o_k$. Both downward bounds-only modes use this check.
+\item[Translated window] The offset must satisfy $o_k < \mathit{span}$. The linear address is
+$(\mathit{base} + o_k) \bmod 2^{64}$.
+\item[Upward bounds-only] The offset must satisfy $(o_k - \mathit{base}) \bmod 2^{64} < \mathit{span}$. The linear
+address is $o_k$.
 \end{description}
-The checks use exact arithmetic. An address computation that wraps around $2^{64}$ does not make an out-of-range byte
-valid. When a check fails, the access raises \BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION} before
-it reads or writes memory.
+When a check fails for any covered offset, the access raises
+\BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION} before it reads or writes memory.
 
-For example, a translated window with $\mathit{base} = \texttt{0x10000}$ and $\mathit{span} = \texttt{0x4000}$ gives
-the linear address \texttt{0x10100} to an 8-byte access at the effective address \texttt{0x100}. An 8-byte access at
-\texttt{0x3FFC} covers \texttt{0x4000} through \texttt{0x4003}, so it raises SEGMENT\_BOUNDS\_VIOLATION.
+For example, a translated window with the value \texttt{0x0000000000011400} has $\mathit{base} = \texttt{0x10000}$ and
+$\mathit{span} = \texttt{0x4000}$. It gives the linear address \texttt{0x10100} to an 8-byte access at the effective
+address \texttt{0x100}. An 8-byte access at \texttt{0x3FFC} covers the offsets \texttt{0x3FFC} through
+\texttt{0x4003}. The offset \texttt{0x4000} is not less than $\mathit{span}$, so the access raises
+SEGMENT\_BOUNDS\_VIOLATION.
 
 When \BedrockRef{isa/control_registers/PTCR#PE} is 0, the linear address must be less than
 $2^{\mathrm{PABITS}}$, where PABITS is the value in

@@ -1,10 +1,10 @@
 identifier: SEGMENT
 name: "segment register value"
-description: "Base page, span exponent and mantissa, and the bounds-only enable bit of a segment."
+description: "Base page, span exponent and mantissa, and the mode bit of a segment."
 prose: [semantics]
-layout: "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEEEEEMMMMMMB"
+layout: "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEEEEEEMMMMMMMB"
 fields:
-  P: {name: BASE_PAGE, description: "Unsigned 4-KiB page number from which base is derived."}
-  E: {name: E, description: "Unsigned exponent used to derive span."}
-  M: {name: M, description: "Unsigned mantissa used to derive span; zero selects a disabled segment."}
-  B: {name: B, description: "For an enabled segment, zero selects translated-window mode and one selects bounds-only mode."}
+  P: {name: BASE_PAGE, description: "Unsigned 16-KiB page number from which base is derived."}
+  E: {name: E, description: "Unsigned exponent; 0 through 5 select a downward span and 6 through 63 an upward span."}
+  M: {name: M, description: "Unsigned mantissa used to derive span."}
+  B: {name: B, description: "Mode bit: 0 selects translated-window mode and 1 selects bounds-only mode."}

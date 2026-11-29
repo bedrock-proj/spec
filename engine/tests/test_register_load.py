@@ -192,9 +192,9 @@ def test_segment_registers_share_the_segment_format(spec: Any) -> None:
         (field.name, segment.layout.run(letter).msb, segment.layout.run(letter).lsb)
         for letter, field in segment.fields.labelled()
     ] == [
-        ("BASE_PAGE", 63, 12),
-        ("E", 11, 7),
-        ("M", 6, 1),
+        ("BASE_PAGE", 63, 14),
+        ("E", 13, 8),
+        ("M", 7, 1),
         ("B", 0, 0),
     ]
     assert spec.registry.get("isa/registers/SEGMENT/DS").bit_layout is segment

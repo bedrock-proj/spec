@@ -231,7 +231,7 @@ def test_a_translated_window_adds_the_base_and_checks_the_span(make_tree: Any) -
         function scenario() = {
           pabits = 40;
           PTCR = Mk_PTCR_value(sail_zeros(64));
-          DS = Mk_SEGMENT_value(0x0000000000010000 | 0x0000000000000002);
+          DS = Mk_SEGMENT_value(0x0000000000011400);
           let _ = emulator_write(64, 0x0000000000010100, 8, 0x1122334455667788);
           let value : bits(64) = read_memory(struct {segment = ref DS, offset = 0x0000000000000100});
           let raised : event = try {
@@ -242,6 +242,81 @@ def test_a_translated_window_adds_the_base_and_checks_the_span(make_tree: Any) -
         }
     """
     assert tree.evaluate(scenario, "scenario()") == "(0x1122334455667788, SEGMENT_BOUNDS_VIOLATION)"
+
+
+def _segment_access(segment: str, offset: str, bytes_: int = 8) -> str:
+    """A scenario whose result is the linear address of an access of bytes_ bytes at offset through DS, or the event
+    that the access raises.
+    """
+    return f"""
+        val scenario : unit -> option(bits(64))
+        function scenario() = {{
+          DS = Mk_SEGMENT_value({segment});
+          try {{ Some(segment_linear_address(struct {{segment = ref DS, offset = {offset}}}, {bytes_})) }}
+          catch {{ Event(SEGMENT_BOUNDS_VIOLATION) => None() }}
+        }}
+    """
+
+
+@pytest.mark.parametrize(
+    ("segment", "offset", "bytes_", "linear"),
+    [
+        # A window: base 0x10000, span 0x4000. An access whose offsets wrap past 2^64 - 1 leaves the span.
+        ("0x0000000000011400", "0x0000000000000100", 8, "Some(0x0000000000010100)"),
+        ("0x0000000000011400", "0xFFFFFFFFFFFFFFFC", 8, "None(())"),
+        # A window with span 2^64: offset 2^64 - 4 reaches base - 4.
+        ("0x0000000000013FFE", "0xFFFFFFFFFFFFFFFC", 4, "Some(0x000000000000FFFC)"),
+        # Upward bounds-only from 2^64 - 16 KiB with span 32 KiB covers the bytes on both sides of the wrap.
+        ("0xFFFFFFFFFFFFD501", "0xFFFFFFFFFFFFFFFC", 8, "Some(0xFFFFFFFFFFFFFFFC)"),
+        # Downward bounds-only below base 0x20000 with span 16 KiB.
+        ("0x0000000000020003", "0x000000000001FFF8", 8, "Some(0x000000000001FFF8)"),
+        ("0x0000000000020003", "0x000000000001C000", 8, "Some(0x000000000001C000)"),
+        ("0x0000000000020003", "0x000000000001FFFC", 8, "None(())"),
+        ("0x0000000000020003", "0x000000000001BFFC", 8, "None(())"),
+        # Downward bounds-only to zero below base 0x20000.
+        ("0x0000000000020501", "0x0000000000000000", 8, "Some(0x0000000000000000)"),
+        ("0x0000000000020501", "0x000000000001FFF8", 8, "Some(0x000000000001FFF8)"),
+        ("0x0000000000020501", "0x000000000001FFFC", 8, "None(())"),
+    ],
+)
+def test_segment_pre_translation_checks_each_byte_modulo_2_64(
+    make_tree: Any, segment: str, offset: str, bytes_: int, linear: str
+) -> None:
+    tree = make_tree(["add"])
+    assert tree.evaluate(_segment_access(segment, offset, bytes_), "scenario()") == linear
+
+
+@pytest.mark.parametrize(
+    ("value", "valid"),
+    [
+        ("0x0000000000000000", "true"),
+        ("0x0000000000000001", "true"),
+        ("0x0000000000020002", "false"),  # E = 0, M = 1, B = 0
+        ("0x0000000000020101", "false"),  # E = 1, M = 0, B = 1
+        ("0x0000000000020500", "false"),  # E = 5, M = 0, B = 0
+        ("0x0000000000020501", "true"),  # E = 5, M = 0, B = 1
+        ("0xFFFFFFFFFFFFD501", "true"),  # an upward range past 2^64 - 1
+    ],
+)
+def test_a_segment_value_is_valid_unless_it_is_reserved(make_tree: Any, value: str, valid: str) -> None:
+    tree = make_tree(["add"])
+    assert tree.evaluate("", f"valid_segment(Mk_SEGMENT_value({value}))") == valid
+
+
+def test_wrcr_to_ecs_rejects_a_reserved_segment_value(make_tree: Any) -> None:
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {
+          ECS = Mk_SEGMENT_value(0x0000000000000001);
+          let raised : event = try {
+            write_control_register(0x0111, 0x0000000000020002);
+            SINGLE_STEP
+          } catch { Event(found) => found };
+          (raised, ECS.bits)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000000001)"
 
 
 def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> None:
@@ -273,7 +348,7 @@ def test_a_stack_record_that_leaves_the_segment_writes_no_byte(make_tree: Any) -
         function scenario() = {
           pabits = 40;
           PTCR = Mk_PTCR_value(sail_zeros(64));
-          SS = Mk_SEGMENT_value(0x0000000000010000 | 0x0000000000000002);
+          SS = Mk_SEGMENT_value(0x0000000000011400);
           SP = 0x0000000000004004;
           let _ = emulator_write(64, 0x0000000000013FF4, 8, 0x0000000000000000);
           let raised : event = try {

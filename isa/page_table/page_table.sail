@@ -44,21 +44,62 @@ function descriptor_write(physical, value) =
   foreach (byte from 0 to 7)
     physical_write_byte(get_slice_int(64, physical + byte, 0), value[8 * byte + 7 .. 8 * byte])
 
-// Segment pre-translation of the bytes offset through offset + bytes - 1 of an access: the linear address of its first
-// byte. The covered bytes use exact arithmetic.
+// The modes of a segment value, as its format gives. The downward bounds-only modes share one mode: they differ only
+// in span.
+enum segment_mode = {SEGMENT_DISABLED, SEGMENT_DOWNWARD, SEGMENT_WINDOW, SEGMENT_UPWARD, SEGMENT_RESERVED}
+
+val segment_mode_of : SEGMENT_value -> segment_mode
+function segment_mode_of(segment) = {
+  let e = unsigned(segment[E]);
+  let m = unsigned(segment[M]);
+  if e >= 6 then (if segment[B] == 0b0 then SEGMENT_WINDOW else SEGMENT_UPWARD)
+  else if e == 0 & m == 0 then SEGMENT_DISABLED
+  else if segment[B] == 0b1 & (m != 0 | e == 5) then SEGMENT_DOWNWARD
+  else SEGMENT_RESERVED
+}
+
+val segment_base : SEGMENT_value -> int
+function segment_base(segment) = unsigned(segment[BASE_PAGE]) * 16384
+
+// The span of a downward bounds-only, translated-window or upward bounds-only segment value.
+val segment_span : SEGMENT_value -> int
+function segment_span(segment) = {
+  let e = unsigned(segment[E]);
+  let m = unsigned(segment[M]);
+  if e >= 6 then (m + 1) * pow2(e - 6)
+  else if m == 0 then segment_base(segment)
+  else m * pow2(e) * 16384
+}
+
+// A segment value is valid when it is not reserved.
+val valid_segment : SEGMENT_value -> bool
+function valid_segment(segment) = segment_mode_of(segment) != SEGMENT_RESERVED
+
+// Whether a segment covers the offset o of a byte, from 0 through 2^64 - 1. The distances are modulo 2^64.
+val segment_covers : (SEGMENT_value, int) -> bool
+function segment_covers(segment, o) = {
+  let base = segment_base(segment);
+  let span = segment_span(segment);
+  match segment_mode_of(segment) {
+    SEGMENT_DISABLED => true,
+    SEGMENT_DOWNWARD => emod_int(base - 1 - o, pow2(64)) < span,
+    SEGMENT_WINDOW => o < span,
+    SEGMENT_UPWARD => emod_int(o - base, pow2(64)) < span,
+    SEGMENT_RESERVED => false,
+  }
+}
+
+// Segment pre-translation of the bytes of an access at offset: each byte k from 0 through bytes - 1 has the offset
+// (offset + k) mod 2^64, and the segment must cover it. The result is the linear address of the first byte.
 val segment_linear_address : forall 'k, 'k > 0. (address, int('k)) -> bits(64)
 function segment_linear_address(location, bytes) = {
   let segment = *(location.segment);
   let a = unsigned(location.offset);
-  let base = unsigned(segment[BASE_PAGE]) * 4096;
-  let span = unsigned(segment[M]) * pow2(unsigned(segment[E])) * 4096;
-  if segment[M] == sail_zeros(6) then location.offset
-  else if segment[B] == 0b0 then {
-    if a + bytes > span then raise_event(SEGMENT_BOUNDS_VIOLATION);
-    get_slice_int(64, base + a, 0)
-  } else {
-    if a < base | a + bytes > base + span then raise_event(SEGMENT_BOUNDS_VIOLATION);
-    location.offset
+  foreach (k from 0 to (bytes - 1))
+    if not(segment_covers(segment, emod_int(a + k, pow2(64)))) then raise_event(SEGMENT_BOUNDS_VIOLATION);
+  match segment_mode_of(segment) {
+    SEGMENT_WINDOW => get_slice_int(64, segment_base(segment) + a, 0),
+    _ => location.offset,
   }
 }
 

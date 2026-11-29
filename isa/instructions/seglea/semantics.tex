@@ -1,14 +1,8 @@
 Let $a$ be the source effective address before any memory read. SEGLEA applies the segment pre-translation of the
-selected segment to $a$. The effective-address form selects the segment register value. This value supplies the
-quantities $\mathit{base}$, $\mathit{span}$ and $\mathit{limit}$. The size suffix selects the index scale that the
-effective-address calculation uses.
-
-The segment register value selects how SEGLEA computes the result:
-\begin{description}
-\item[Zero mantissa] Bounds are disabled. The result is $a$.
-\item[Translated mode] $a$ must satisfy $0 \le a < \mathit{span}$. The result is $\mathit{base} + a$.
-\item[Bounds-only mode] $a$ must satisfy $\mathit{base} \le a < \mathit{limit}$. The result is $a$.
-\end{description}
+selected segment to the one offset $a$. The effective-address form selects the segment register value, and the size
+suffix selects the index scale that the effective-address calculation uses. The check and the result of each mode are
+those of the \nameref{bedrock-section:address_translation:segment-pre-translation} section, with $a$ as the only
+covered offset.
 
 On success, SEGLEA writes the result to the destination. When the bounds check fails, SEGLEA does not write the destination. It
 still commits the auto-update effects of the effective address and completes without
