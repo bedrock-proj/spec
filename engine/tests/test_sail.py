@@ -408,6 +408,81 @@ def test_wrcr_to_epc_takes_a_noncanonical_offset_whose_linear_address_is_canonic
     assert tree.evaluate(scenario, "scenario()") == "0x8000000000812340"
 
 
+_RESERVED_SEGMENT = "Mk_SEGMENT_value(0x0000000000020002)"  # E = 0, M = 1, B = 0
+
+
+def _wrcr(setup: str, selector: str, value: str, read: str) -> str:
+    """A scenario that makes setup, then a WRCR of value to selector; it gives the event or SINGLE_STEP, and read."""
+    return f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          {setup}
+          let raised : event = try {{
+            write_control_register({selector}, {value});
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, {read})
+        }}
+    """
+
+
+@pytest.mark.parametrize(
+    ("setup", "value"),
+    [
+        (f"UDS = {_RESERVED_SEGMENT};", "0x0000000100000000"),  # a reserved user segment value
+        ("", "0x0000000100100000"),  # saved STATUS with PM set
+    ],
+)
+def test_wrcr_that_sets_uctl_v_rejects_an_invalid_candidate_bank(make_tree: Any, setup: str, value: str) -> None:
+    tree = make_tree(["add"])
+    scenario = _wrcr(f"UCTL = Mk_UCTL_value(sail_zeros(64)); {setup}", "0x010E", value, "UCTL.bits")
+    assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000000000)"
+
+
+def test_wrcr_that_sets_uctl_v_takes_a_valid_candidate_bank(make_tree: Any) -> None:
+    tree = make_tree(["add"])
+    scenario = _wrcr("UCTL = Mk_UCTL_value(sail_zeros(64));", "0x010E", "0x0000000100000000", "UCTL.bits")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000100000000)"
+
+
+@pytest.mark.parametrize(("v", "expected"), [("0x0000000100000000", "INVALID_CONTROL_VALUE"), ("0x0", "SINGLE_STEP")])
+def test_wrcr_to_a_user_segment_checks_the_value_only_while_uctl_v_is_one(
+    make_tree: Any, v: str, expected: str
+) -> None:
+    tree = make_tree(["add"])
+    scenario = _wrcr(
+        f"UCTL = Mk_UCTL_value(sail_zero_extend({v}, 64)); UXS = Mk_SEGMENT_value(sail_zeros(64));",
+        "0x010D",
+        "0x0000000000020002",
+        "UXS.bits",
+    )
+    kept = "0x0000000000000000" if expected == "INVALID_CONTROL_VALUE" else "0x0000000000020002"
+    assert tree.evaluate(scenario, "scenario()") == f"({expected}, {kept})"
+
+
+@pytest.mark.parametrize(
+    "setup",
+    [f"FSS = {_RESERVED_SEGMENT};", "EPC = 0x0000000000000008;"],  # a reserved event-stack segment; a misaligned EPC
+)
+def test_wrcr_that_sets_ecr_v_rejects_invalid_event_entry_state(make_tree: Any, setup: str) -> None:
+    tree = make_tree(["add"])
+    scenario = _wrcr(f"ECR = Mk_ECR_value(sail_zeros(64)); {setup}", "0x0002", "0x0000000000000001", "ECR.bits")
+    assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000000000)"
+
+
+def test_wrcr_that_sets_ecr_v_takes_valid_event_entry_state(make_tree: Any) -> None:
+    tree = make_tree(["add"])
+    scenario = _wrcr(
+        "ECR = Mk_ECR_value(sail_zeros(64)); EPC = 0x0000000000001000; ECS = Mk_SEGMENT_value(sail_zeros(64));",
+        "0x0002",
+        "0x0000000000000001",
+        "ECR.bits",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001)"
+
+
 def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> None:
     # The Paging example: an L2 leaf with PFN 0x200 maps 0x812345 to 0x812345; the walk sets A in the leaf.
     # The L3 root table is at 1048576 (0x100000); entry 1 of the L2 table at 0x104000 is at 1064968.

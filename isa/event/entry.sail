@@ -246,8 +246,7 @@ function deliver(d) = {
 val bank_return : unit -> FLAGS_value
 function bank_return() = {
   let saved = Mk_STATUS_value(UCTL[STATUS]);
-  if not(valid_segment(UCS) & valid_segment(UDS) & valid_segment(USS) & valid_segment(UXS))
-     | saved[PM] != 0b0 | saved[EA] != 0b0 | saved[EDEPTH] != 0x0 | saved[UO] != 0b0
+  if not(valid_segment(UCS) & valid_segment(UDS) & valid_segment(USS) & valid_segment(UXS) & valid_user_status(saved))
   then raise_event(INVALID_CONTROL_TRANSITION);
   let flags = Mk_FLAGS_value(UCTL[FLAGS]);
   set_next_pc(UPC);

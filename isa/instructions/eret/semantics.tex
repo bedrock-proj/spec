@@ -13,8 +13,8 @@ ERET executes in this order:
     \BedrockRef{isa/control_registers/UCTL#V} set.
   \item Other active supervisor returns use the memory frame.
   \end{itemize}
-\item For a U-bank return, ERET validates \BedrockRef{isa/control_registers/UCTL},
-  \BedrockRef{isa/control_registers/UINFO} and the user segments and pointers. It then atomically restores the user state and clears
+\item For a U-bank return, ERET validates the saved STATUS value in \BedrockRef{isa/control_registers/UCTL} and the
+  user segment values. It then atomically restores the user state and clears
   \BedrockRef{isa/control_registers/UCTL#V}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
   \BedrockRef{isa/registers/STATE/STATUS#UO}, \BedrockRef{isa/registers/STATE/STATUS#EA} and the current
   \BedrockRef{isa/registers/HIDDEN/DFA}. A U-bank return performs no stack access.
@@ -25,7 +25,7 @@ ERET executes in this order:
 \item ERET checks that the saved \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} plus one equals the current depth. It
   also checks that the saved and current \BedrockRef{isa/registers/STATE/STATUS#UO} preserve the outer-origin chain.
 \item ERET reads the complete selected frame. It validates \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FLAGS},
-  \BedrockRef{isa/event/FRAME#FRAME_CONTROL.STATUS}, CS, DS, SS, XS and SP. This step does not
+  \BedrockRef{isa/event/FRAME#FRAME_CONTROL.STATUS}, CS, DS, SS and XS. This step does not
   change the \BedrockRef[architectural state]{isa/terms/ARCHITECTURAL_STATE}.
 \item ERET atomically restores the validated \BedrockRef[architectural state]{isa/terms/ARCHITECTURAL_STATE}, and
   restores the current \BedrockRef{isa/registers/HIDDEN/DFA} from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_DFA}.
