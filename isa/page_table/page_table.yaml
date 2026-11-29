@@ -23,7 +23,7 @@ descriptors:
   LEAF:
     name: "leaf descriptor"
     description: "Leaf descriptor (PTE.P=1, PTE.T=0): ends the walk at a byte-addressed page."
-    layout: "______WWFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF___CCDAGUMMMTP"
+    layout: "________FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFCCWW_DAGUMMMTP"
     fields:
       W: {name: SW, description: "Software-defined; ignored by hardware."}
       F: {name: PFN, description: "Mapped physical frame number; the leaf base is PFN shifted left by 14."}
@@ -38,7 +38,7 @@ descriptors:
   TABLE:
     name: "table-pointer descriptor"
     description: "Table-pointer descriptor (PTE.P=1, PTE.T=1): continues the walk into the next table object."
-    layout: "______SSNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN____A_UXWRTP"
+    layout: "________NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNSS__A_UXWRTP"
     fields:
       S: {name: SW, description: "Software-defined; ignored by hardware."}
       N: {name: NEXT_TABLE, description: "Physical base address of the next table object."}

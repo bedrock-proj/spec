@@ -43,6 +43,14 @@ def test_descriptors_follow_tables_7_2_and_7_4(spec: Any) -> None:
     assert (leaf.layout.run("F").msb, leaf.layout.run("F").lsb, leaf.layout.run("M").lsb) == (55, 14, 2)
     pointer = spec.registry.get("isa/PAGE_TABLE#TABLE")
     assert (pointer.layout.run("N").msb, pointer.layout.run("N").lsb, pointer.layout.run("R").lsb) == (55, 12, 2)
+    # U-238: SW is in bits 11..10 of both layouts, and CP is in bits 13..12 of a leaf.
+    runs = {
+        field.path: (descriptor.layout.run(letter).msb, descriptor.layout.run(letter).lsb)
+        for descriptor in (leaf, pointer)
+        for letter, field in descriptor.fields.labelled()
+    }
+    assert runs["isa/PAGE_TABLE#LEAF.SW"] == runs["isa/PAGE_TABLE#TABLE.SW"] == (11, 10)
+    assert runs["isa/PAGE_TABLE#LEAF.CP"] == (13, 12)
     am = spec.registry.get("isa/PAGE_TABLE#LEAF.AM").values.get()
     assert am.path == "isa/PAGE_TABLE/AM" and am.values["RX"] == 0b100 and am.values["MMIO_RW"] == 0b111
     assert spec.registry.get("isa/PAGE_TABLE/CP").values["WRITE_COMBINING"] == 3
@@ -67,7 +75,7 @@ def test_linear_address_ends_with_the_offset(tree: Tree) -> None:
 
 
 def test_descriptor_is_64_bits(tree: Tree) -> None:
-    tree.replace(FILE, 'layout: "______WW', 'layout: "_____WW')
+    tree.replace(FILE, 'layout: "________F', 'layout: "_______F')
     with pytest.raises(LoadError, match="isa/PAGE_TABLE#LEAF: a descriptor has a 64-bit layout"):
         tree.load()
 

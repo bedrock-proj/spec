@@ -524,6 +524,39 @@ def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> N
     assert tree.evaluate(scenario, "scenario()") == "(0x0102030405060708, 0b1)"
 
 
+@pytest.mark.parametrize(
+    ("pointer", "leaf", "result"),
+    [
+        # U-238: SW in bits 11..10 of both layouts is ignored, and CP is in bits 13..12 of a leaf.
+        ("0x0000000000104C3F", "0x0000000000800C2D", "Some(0x0102030405060708)"),
+        ("0x000000000010403F", "0x000000000080302D", "Some(0x0102030405060708)"),
+        # Bit 9 of a leaf and bit 56 of a table pointer are reserved.
+        ("0x000000000010403F", "0x000000000080022D", "None(())"),
+        ("0x010000000010403F", "0x000000000080002D", "None(())"),
+    ],
+)
+def test_a_walk_ignores_sw_and_rejects_a_reserved_descriptor_bit(
+    make_tree: Any, pointer: str, leaf: str, result: str
+) -> None:
+    # The LA45 walk of the Paging example, with the L3 table pointer and the L2 leaf changed.
+    tree = make_tree(["add"])
+    scenario = f"""
+        val scenario : unit -> option(bits(64))
+        function scenario() = {{
+          pabits = 40;
+          STATUS = Mk_STATUS_value(0x0010);
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          descriptor_write(1048576, {pointer});
+          descriptor_write(1064968, {leaf});
+          PTCR = Mk_PTCR_value(0x0000000000100005);
+          let _ = emulator_write(64, 0x0000000000812345, 8, 0x0102030405060708);
+          try {{ Some(read_memory(struct {{segment = ref DS, offset = 0x0000000000812345}}) : bits(64)) }}
+          catch {{ Event(MALFORMED_PAGE_TABLE_ENTRY) => None() }}
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == result
+
+
 def test_a_store_through_a_disabled_segment_writes_no_byte(make_tree: Any) -> None:
     # U-236: every access through a disabled segment raises SEGMENT_BOUNDS_VIOLATION before it writes memory.
     tree = make_tree(["add"])
