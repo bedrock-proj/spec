@@ -483,6 +483,16 @@ def test_wrcr_that_sets_ecr_v_takes_valid_event_entry_state(make_tree: Any) -> N
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001)"
 
 
+@pytest.mark.parametrize(
+    ("kept", "written"),
+    [("0x0000000000000080", "0x0000000000000000"), ("0x0000000000000000", "0x0000000000000080")],
+)
+def test_wrcr_to_ecr_keeps_nmi_p(make_tree: Any, kept: str, written: str) -> None:
+    tree = make_tree(["add"])
+    scenario = _wrcr(f"ECR = Mk_ECR_value({kept});", "0x0002", written, "ECR.bits")
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {kept})"
+
+
 def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> None:
     # The Paging example: an L2 leaf with PFN 0x200 maps 0x812345 to 0x812345; the walk sets A in the leaf.
     # The L3 root table is at 1048576 (0x100000); entry 1 of the L2 table at 0x104000 is at 1064968.
