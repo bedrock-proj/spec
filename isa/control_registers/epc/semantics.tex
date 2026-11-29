@@ -1,7 +1,7 @@
 EPC, \BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS} and
 \BedrockRef{isa/control_registers/EXS} have a reset value of zero.
 
-WRCR to EPC accepts a complete 64-bit entry address. The address must be 16-byte aligned, canonical and executable
-under ECS. WRCR to ECS, EDS or EXS accepts a complete valid segment value. A write that breaks these requirements raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. A successful write replaces the selected
-register in one step.
+WRCR to EPC accepts a complete 64-bit entry address. The address must be 16-byte aligned, and an instruction fetch of
+its byte through ECS must pass every check of the access. WRCR to ECS, EDS or EXS accepts a complete valid segment
+value. A write that breaks these requirements raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and
+does not change the register. A successful write replaces the selected register in one step.

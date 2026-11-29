@@ -388,6 +388,26 @@ def test_wrcr_to_epc_rejects_an_address_that_is_not_an_entry_address(make_tree: 
     assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000001000)"
 
 
+def test_wrcr_to_epc_takes_a_noncanonical_offset_whose_linear_address_is_canonical(make_tree: Any) -> None:
+    # A window ECS at base 2^63 with an unlimited span: offset 0x8000000000812340 is noncanonical, and its linear
+    # address 0x812340 is canonical and maps through an L2 leaf with PFN 0x200 and AM RX.
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> bits(64)
+        function scenario() = {
+          pabits = 40;
+          STATUS = Mk_STATUS_value(0x0010);
+          descriptor_write(1048576, 0x000000000010403F);
+          descriptor_write(1064968, 0x0000000000800011);
+          PTCR = Mk_PTCR_value(0x0000000000100005);
+          ECS = Mk_SEGMENT_value(0x8000000000003FFE);
+          write_control_register(0x0110, 0x8000000000812340);
+          EPC
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x8000000000812340"
+
+
 def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> None:
     # The Paging example: an L2 leaf with PFN 0x200 maps 0x812345 to 0x812345; the walk sets A in the leaf.
     # The L3 root table is at 1048576 (0x100000); entry 1 of the L2 table at 0x104000 is at 1064968.

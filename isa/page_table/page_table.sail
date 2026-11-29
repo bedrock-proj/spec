@@ -356,3 +356,19 @@ function write_memory(location, value) = {
   assert(8 * bytes == length(value));
   physical_write(bytes, translate_access(location, bytes, ACCESS_STORE, user_domain()), value)
 }
+
+// An entry address is 16-byte aligned, and an instruction fetch of its byte through ECS passes every check of the
+// access, so the linear address is canonical while PTCR.PE is 1.
+val valid_entry_address : bits(64) -> bool
+function valid_entry_address(entry) = {
+  if entry[3 .. 0] != 0x0 then false
+  else {
+    let location : address = struct {segment = ref ECS, offset = entry};
+    try {
+      let _ = translate_access(location, 1, ACCESS_FETCH, false);
+      true
+    } catch {
+      Event(_) => false,
+    }
+  }
+}
