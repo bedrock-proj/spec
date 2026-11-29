@@ -186,6 +186,13 @@ def test_segment_group_has_an_unselectable_cs(spec: Any) -> None:
     assert [(r.name, r.encoding) for r in segment.members][:4] == [("CS", None), ("DS", 0), ("SS", 1), ("XS", 2)]
 
 
+def test_cs_resets_to_a_window_over_every_offset(spec: Any) -> None:
+    # U-237: CS resets to base 0 with E = 63, M = 127 and B = 0; the other segment registers reset to 0 (disabled).
+    cs, ds = spec.registry.get("isa/registers/SEGMENT/CS"), spec.registry.get("isa/registers/SEGMENT/DS")
+    assert (cs.reset.warm, cs.reset.cold) == (0x0000000000003FFE, 0x0000000000003FFE)
+    assert (ds.reset.warm, ds.reset.cold) == (0, 0)
+
+
 def test_segment_registers_share_the_segment_format(spec: Any) -> None:
     segment = spec.registry.get("isa/registers/formats/SEGMENT")
     assert [

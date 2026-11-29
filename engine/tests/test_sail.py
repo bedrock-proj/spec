@@ -266,6 +266,11 @@ def _segment_access(segment: str, offset: str, bytes_: int = 8) -> str:
         ("0x0000000000011400", "0xFFFFFFFFFFFFFFFC", 8, "None(())"),
         # A window with span 2^64: offset 2^64 - 4 reaches base - 4.
         ("0x0000000000013FFE", "0xFFFFFFFFFFFFFFFC", 4, "Some(0x000000000000FFFC)"),
+        # The same window at base 0 takes every offset unchanged.
+        ("0x0000000000003FFE", "0xFFFFFFFFFFFFFFFC", 8, "Some(0xFFFFFFFFFFFFFFFC)"),
+        # A disabled segment takes no offset, whatever B is.
+        ("0x0000000000000000", "0x0000000000000000", 1, "None(())"),
+        ("0x0000000000000001", "0x0000000000000100", 8, "None(())"),
         # Upward bounds-only from 2^64 - 16 KiB with span 32 KiB covers the bytes on both sides of the wrap.
         ("0xFFFFFFFFFFFFD501", "0xFFFFFFFFFFFFFFFC", 8, "Some(0xFFFFFFFFFFFFFFFC)"),
         # Downward bounds-only below base 0x20000 with span 16 KiB.
@@ -376,7 +381,7 @@ def test_wrcr_to_epc_rejects_an_address_that_is_not_an_entry_address(make_tree: 
         function scenario() = {{
           pabits = 40;
           PTCR = Mk_PTCR_value(sail_zeros(64));
-          ECS = Mk_SEGMENT_value(sail_zeros(64));
+          ECS = Mk_SEGMENT_value(0x0000000000003FFE);
           EPC = 0x0000000000001000;
           let raised : event = try {{
             write_control_register(0x0110, {value});
@@ -462,24 +467,29 @@ def test_wrcr_to_a_user_segment_checks_the_value_only_while_uctl_v_is_one(
     assert tree.evaluate(scenario, "scenario()") == f"({expected}, {kept})"
 
 
+# Event entry state that WRCR to ECR accepts: EPC can be fetched through ECS, a window over every offset.
+_VALID_ENTRY = (
+    "ECR = Mk_ECR_value(sail_zeros(64)); EPC = 0x0000000000001000; ECS = Mk_SEGMENT_value(0x0000000000003FFE);"
+)
+
+
 @pytest.mark.parametrize(
     "setup",
-    [f"FSS = {_RESERVED_SEGMENT};", "EPC = 0x0000000000000008;"],  # a reserved event-stack segment; a misaligned EPC
+    [
+        f"FSS = {_RESERVED_SEGMENT};",  # a reserved event-stack segment
+        "EPC = 0x0000000000000008;",  # a misaligned EPC
+        "ECS = Mk_SEGMENT_value(sail_zeros(64));",  # a disabled ECS, through which EPC cannot be fetched
+    ],
 )
 def test_wrcr_that_sets_ecr_v_rejects_invalid_event_entry_state(make_tree: Any, setup: str) -> None:
     tree = make_tree(["add"])
-    scenario = _wrcr(f"ECR = Mk_ECR_value(sail_zeros(64)); {setup}", "0x0002", "0x0000000000000001", "ECR.bits")
+    scenario = _wrcr(f"{_VALID_ENTRY} {setup}", "0x0002", "0x0000000000000001", "ECR.bits")
     assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000000000)"
 
 
 def test_wrcr_that_sets_ecr_v_takes_valid_event_entry_state(make_tree: Any) -> None:
     tree = make_tree(["add"])
-    scenario = _wrcr(
-        "ECR = Mk_ECR_value(sail_zeros(64)); EPC = 0x0000000000001000; ECS = Mk_SEGMENT_value(sail_zeros(64));",
-        "0x0002",
-        "0x0000000000000001",
-        "ECR.bits",
-    )
+    scenario = _wrcr(_VALID_ENTRY, "0x0002", "0x0000000000000001", "ECR.bits")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001)"
 
 
@@ -502,7 +512,7 @@ def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> N
         function scenario() = {
           pabits = 40;
           STATUS = Mk_STATUS_value(0x0010);
-          DS = Mk_SEGMENT_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
           descriptor_write(1048576, 0x000000000010403F);
           descriptor_write(1064968, 0x000000000080002D);
           PTCR = Mk_PTCR_value(0x0000000000100005);
@@ -512,6 +522,26 @@ def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> N
         }
     """
     assert tree.evaluate(scenario, "scenario()") == "(0x0102030405060708, 0b1)"
+
+
+def test_a_store_through_a_disabled_segment_writes_no_byte(make_tree: Any) -> None:
+    # U-236: every access through a disabled segment raises SEGMENT_BOUNDS_VIOLATION before it writes memory.
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(0x0000000000000001);
+          let _ = emulator_write(64, 0x0000000000000100, 8, 0x0000000000000000);
+          let raised : event = try {
+            write_memory(struct {segment = ref DS, offset = 0x0000000000000100}, 0x1122334455667788);
+            SINGLE_STEP
+          } catch { Event(found) => found };
+          (raised, emulator_read(64, 0x0000000000000100, 8))
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(SEGMENT_BOUNDS_VIOLATION, 0x0000000000000000)"
 
 
 def test_a_stack_record_that_leaves_the_segment_writes_no_byte(make_tree: Any) -> None:
@@ -545,7 +575,7 @@ def test_cmpxchg_writes_z_and_clears_n_c_and_v(make_tree: Any) -> None:
         function scenario() = {
           pabits = 40;
           PTCR = Mk_PTCR_value(sail_zeros(64));
-          DS = Mk_SEGMENT_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
           FLAGS = Mk_FLAGS_value(0x0007);
           R1 = 0x0000000000000005;
           R2 = 0x0000000000000009;
@@ -647,13 +677,13 @@ _ENTRY_STATE = """
       PTCR = Mk_PTCR_value(sail_zeros(64));
       ECR = [Mk_ECR_value(sail_zeros(64)) with V = 0b1];
       EPC = 0x0000000000001000;
-      ECS = Mk_SEGMENT_value(sail_zeros(64));
-      EDS = Mk_SEGMENT_value(sail_zeros(64));
-      EXS = Mk_SEGMENT_value(sail_zeros(64));
-      XS = Mk_SEGMENT_value(sail_zeros(64));
-      SS = Mk_SEGMENT_value(sail_zeros(64));
-      SSS = Mk_SEGMENT_value(sail_zeros(64));
-      FSS = Mk_SEGMENT_value(sail_zeros(64));
+      ECS = Mk_SEGMENT_value(0x0000000000003FFE);
+      EDS = Mk_SEGMENT_value(0x0000000000003FFE);
+      EXS = Mk_SEGMENT_value(0x0000000000003FFE);
+      XS = Mk_SEGMENT_value(0x0000000000003FFE);
+      SS = Mk_SEGMENT_value(0x0000000000003FFE);
+      SSS = Mk_SEGMENT_value(0x0000000000003FFE);
+      FSS = Mk_SEGMENT_value(0x0000000000003FFE);
       SSP = 0x0000000000080000;
       FSP = 0x0000000000090000;
       DFA = 0b0;
@@ -968,7 +998,7 @@ _FETCH_STATE = """
       platform_device_base = sail_zeros(64);
       platform_device_limit = sail_zeros(64);
       PTCR = Mk_PTCR_value(sail_zeros(64));
-      CS = Mk_SEGMENT_value(sail_zeros(64));
+      CS = Mk_SEGMENT_value(0x0000000000003FFE);
       STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1]
     }
 """
@@ -1023,7 +1053,7 @@ def test_the_first_fetch_after_eret_makes_the_landing_check(make_tree: Any) -> N
         val scenario : unit -> event
         function scenario() = {
           ready();
-          CS = Mk_SEGMENT_value(sail_zeros(64));
+          CS = Mk_SEGMENT_value(0x0000000000003FFE);
           STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1];
           let _ = emulator_write(64, 0x0000000000002000, 2, 0x1283);
           PC = 0x0000000000002000;
@@ -1063,7 +1093,7 @@ def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fet
         val scenario : unit -> (bits(1), bits(1), bits(1), bits(32), bits(32))
         function scenario() = {{
           ready();
-          CS = Mk_SEGMENT_value(sail_zeros(64));
+          CS = Mk_SEGMENT_value(0x0000000000003FFE);
           STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1, IE = 0b1];
           ECR = [Mk_ECR_value(sail_zeros(64)) with V = 0b1, MAX_EDEPTH = 0xF];
           ICAP = Mk_ICAP_value(0x00000000000000FF);
@@ -1119,9 +1149,9 @@ def test_the_step_executes_the_representative_instructions_in_order(make_tree: A
           platform_device_base = sail_zeros(64);
           platform_device_limit = sail_zeros(64);
           PTCR = Mk_PTCR_value(sail_zeros(64));
-          CS = Mk_SEGMENT_value(sail_zeros(64));
-          DS = Mk_SEGMENT_value(sail_zeros(64));
-          SS = Mk_SEGMENT_value(sail_zeros(64));
+          CS = Mk_SEGMENT_value(0x0000000000003FFE);
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          SS = Mk_SEGMENT_value(0x0000000000003FFE);
           STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
           ECR = Mk_ECR_value(sail_zeros(64));
           ICAP = Mk_ICAP_value(sail_zeros(64));
@@ -1184,7 +1214,7 @@ def test_a_step_of_a_relative_jcc_moves_pc_to_its_next_instruction(
           platform_device_base = sail_zeros(64);
           platform_device_limit = sail_zeros(64);
           PTCR = Mk_PTCR_value(sail_zeros(64));
-          CS = Mk_SEGMENT_value(sail_zeros(64));
+          CS = Mk_SEGMENT_value(0x0000000000003FFE);
           STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
           ECR = Mk_ECR_value(sail_zeros(64));
           ICAP = Mk_ICAP_value(sail_zeros(64));

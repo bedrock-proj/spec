@@ -27,7 +27,7 @@ Segment pre-translation uses the value of the segment register that the access s
 mode. An access of $n$ bytes at the effective address $a$ covers the offsets $o_k = (a + k) \bmod 2^{64}$ for $k$ from
 0 through $n - 1$. Each mode checks each covered offset and gives the linear address of the offset as follows:
 \begin{description}
-\item[Disabled] The mode does not check the offset. The linear address is $o_k$.
+\item[Disabled] No offset satisfies the check.
 \item[Downward bounds-only] The offset must satisfy $(\mathit{base} - 1 - o_k) \bmod 2^{64} < \mathit{span}$. The
 linear address is $o_k$. Both downward bounds-only modes use this check.
 \item[Translated window] The offset must satisfy $o_k < \mathit{span}$. The linear address is

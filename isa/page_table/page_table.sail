@@ -81,7 +81,7 @@ function segment_covers(segment, o) = {
   let base = segment_base(segment);
   let span = segment_span(segment);
   match segment_mode_of(segment) {
-    SEGMENT_DISABLED => true,
+    SEGMENT_DISABLED => false,
     SEGMENT_DOWNWARD => emod_int(base - 1 - o, pow2(64)) < span,
     SEGMENT_WINDOW => o < span,
     SEGMENT_UPWARD => emod_int(o - base, pow2(64)) < span,
