@@ -22,7 +22,7 @@ slots:
   - {name: SAVED_CS, register: isa/registers/SEGMENT/CS}
   - {name: SAVED_DS, register: isa/registers/SEGMENT/DS}
   - {name: SAVED_SS, register: isa/registers/SEGMENT/SS}
-  - {name: PADDING, description: "Ignored by ERET; software may write any value."}
+  - {name: SAVED_XS, register: isa/registers/SEGMENT/XS}
 payload_slots:
   ERROR_CODE: {description: "Event-specific error code; unassigned bits are zero."}
   FAULT_EA: {description: "Numeric effective address before segment pre-translation."}

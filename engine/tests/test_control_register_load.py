@@ -13,9 +13,9 @@ from bedrock.errors import LoadError
 
 def test_control_registers_load_with_manual_selectors(spec: Any) -> None:
     registers = spec.base.content(CONTROL_REGISTERS)
-    assert len(registers) == 31
+    assert len(registers) == 33
     selectors = {register.name: register.selector for register in registers}
-    assert selectors["PTCR"] == 0x0000 and selectors["UINFO"] == 0x010E and selectors["PMC"] == 0x1100
+    assert selectors["PTCR"] == 0x0000 and selectors["UINFO"] == 0x010F and selectors["PMC"] == 0x1100
 
     ptcr = spec.registry.get("isa/control_registers/PTCR")
     assert [

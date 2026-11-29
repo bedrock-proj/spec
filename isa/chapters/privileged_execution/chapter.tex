@@ -41,7 +41,8 @@ Event entry starts the handler of an event. Every event enters at one entry poin
 \begin{itemize}
 \item It saves the interrupted context. The origin of the event selects where.
 \item It loads \BedrockRef{isa/registers/SEGMENT/CS} from \BedrockRef{isa/control_registers/ECS},
-\BedrockRef{isa/registers/SEGMENT/DS} from \BedrockRef{isa/control_registers/EDS} and
+\BedrockRef{isa/registers/SEGMENT/DS} from \BedrockRef{isa/control_registers/EDS},
+\BedrockRef{isa/registers/SEGMENT/XS} from \BedrockRef{isa/control_registers/EXS} and
 \BedrockRef{isa/registers/SPECIAL/PC} from \BedrockRef{isa/control_registers/EPC}.
 \item It loads \BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP} for the stack of the
 handler.
@@ -68,7 +69,8 @@ For an interrupt or an NMI, the saved PC is the address of the next instruction 
 The \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the saved PC of an event during a repeat.
 
 Before an entry changes any state, the processor checks \BedrockRef{isa/control_registers/EPC},
-\BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS}, the stack and the complete range of
+\BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS},
+\BedrockRef{isa/control_registers/EXS}, the stack and the complete range of
 memory that the entry stores. Then it stores the data of the entry and makes all the changes of the entry as one
 transition. When a check or a store fails, the entry makes no change, and the processor delivers a delivery-failure
 event.
@@ -80,9 +82,10 @@ A user-origin entry saves the interrupted context in the user context bank. The 
 \begin{itemize}
 \item \BedrockRef{isa/control_registers/UPC} receives the saved PC.
 \item \BedrockRef{isa/control_registers/USP} receives \BedrockRef{isa/registers/SPECIAL/SP}.
-\item \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS} and
-\BedrockRef{isa/control_registers/USS} receive \BedrockRef{isa/registers/SEGMENT/CS},
-\BedrockRef{isa/registers/SEGMENT/DS} and \BedrockRef{isa/registers/SEGMENT/SS}.
+\item \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS},
+\BedrockRef{isa/control_registers/USS} and \BedrockRef{isa/control_registers/UXS} receive
+\BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SEGMENT/DS}, \BedrockRef{isa/registers/SEGMENT/SS}
+and \BedrockRef{isa/registers/SEGMENT/XS}.
 \item \BedrockRef{isa/control_registers/UCTL#FLAGS} receives \BedrockRef{isa/registers/STATE/FLAGS},
 \BedrockRef{isa/control_registers/UCTL#STATUS} receives \BedrockRef{isa/registers/STATE/STATUS}, and
 \BedrockRef{isa/control_registers/UCTL#V} becomes 1.
@@ -139,7 +142,8 @@ Event entry and \BedrockRef{isa/instructions/ERET} do not change the configured 
 The stage at which a delivery fails selects the delivery-failure event:
 \begin{description}
 \item[\BedrockRef{isa/event/classes/EXCEPTION/EVENT_ENTRY_STATE_FAILURE}] \BedrockRef{isa/control_registers/EPC},
-\BedrockRef{isa/control_registers/ECS} or \BedrockRef{isa/control_registers/EDS} fails its check.
+\BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS} or
+\BedrockRef{isa/control_registers/EXS} fails its check.
 \item[\BedrockRef{isa/event/classes/EXCEPTION/EVENT_STACK_STATE_FAILURE}] The selected stack fails its check.
 \item[\BedrockRef{isa/event/classes/EXCEPTION/EVENT_FRAME_ADDRESS_FAILURE}] The range of memory that the entry stores
 fails its check.

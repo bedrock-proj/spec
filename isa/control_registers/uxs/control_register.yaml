@@ -1,0 +1,4 @@
+name: UXS
+description: "User-return context-segment value."
+selector: 0x010D
+format: isa/registers/formats/SEGMENT

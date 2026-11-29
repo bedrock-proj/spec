@@ -24,12 +24,12 @@ def offsets(record: Any, value: int = 0) -> tuple[dict[str, int], int]:
 
 def test_base_records_follow_sections_17_1_and_17_2(spec: Any) -> None:
     user, size = offsets(spec.registry.get("isa/state_records/USER"))
-    assert size == 200 and (user["R15"], user["GS0"], user["FLAGS"], user["LPC"], user["LPA"]) == (
+    assert size == 192 and (user["R15"], user["GS0"], user["FLAGS"], user["LPC"], user["LPA"]) == (
         0x78,
         0x80,
+        0xA8,
         0xB0,
         0xB8,
-        0xC0,
     )
     supervisor = spec.registry.get("isa/state_records/SUPERVISOR")
     packed = spec.registry.get("isa/state_records/SUPERVISOR#SUPERVISOR_STATE")

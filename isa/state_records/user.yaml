@@ -1,10 +1,10 @@
 identifier: USER
 name: "base user-state record"
-description: "Base user-state record: SAVE writes it and RESTORE replaces R0-R15, GS0-GS5, FLAGS, LPC and LPA from it."
+description: "Base user-state record: SAVE writes it and RESTORE replaces R0-R15, GS0-GS4, FLAGS, LPC and LPA from it."
 align: 8
 slots:
   - {registers: {start: isa/registers/GENERAL/R0, end: isa/registers/GENERAL/R15}}
-  - {registers: {start: isa/registers/SEGMENT/GS0, end: isa/registers/SEGMENT/GS5}}
+  - {registers: {start: isa/registers/SEGMENT/GS0, end: isa/registers/SEGMENT/GS4}}
   - {register: isa/registers/STATE/FLAGS}
   - {register: isa/registers/LINK/LPC}
   - {register: isa/registers/LINK/LPA}

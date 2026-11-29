@@ -159,8 +159,13 @@ def test_a_fixed_class_gives_frame_types_in_its_events(tree: Tree) -> None:
 
 
 def test_payload_slot_is_one_of_the_frame(tree: Tree) -> None:
-    tree.replace("isa/event/frame_types/error/frame_type.yaml", "FRAME#ERROR_CODE", "FRAME#PADDING")
-    with pytest.raises(LoadError, match="isa/event/FRAME#PADDING is not a payload slot"):
+    tree.replace(
+        "isa/event/frame.yaml",
+        "  - {name: SAVED_XS, register: isa/registers/SEGMENT/XS}",
+        '  - {name: HEADER_SLOT, description: "A header slot."}',
+    )
+    tree.replace("isa/event/frame_types/error/frame_type.yaml", "FRAME#ERROR_CODE", "FRAME#HEADER_SLOT")
+    with pytest.raises(LoadError, match="isa/event/FRAME#HEADER_SLOT is not a payload slot"):
         tree.load()
 
 

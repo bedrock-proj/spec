@@ -3,7 +3,7 @@ the source value. It keeps the current value of \BedrockRef{isa/control_register
 manages that bit.
 
 When a WRCR changes \BedrockRef{isa/control_registers/ECR#V} from zero to one, the processor first validates EPC, ECS,
-EDS and each configured event-stack segment and stack top. If this validation fails, the WRCR raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change ECR.
+EDS, EXS and each configured event-stack segment and stack top. If this validation fails, the WRCR raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change ECR.
 Otherwise it replaces the writable fields of ECR in one step.
 
 \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} limits the admission of maskable interrupts. The processor admits a

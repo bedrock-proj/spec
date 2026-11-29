@@ -1,6 +1,6 @@
 identifier: SEGMENT
 name: "segment registers"
-description: Segment registers; SREG encodings select DS, SS and GS0 through GS5.
+description: Segment registers; SREG encodings select DS, SS, XS and GS0 through GS4.
 prose: [semantics]
 width: 64
 encoded: true

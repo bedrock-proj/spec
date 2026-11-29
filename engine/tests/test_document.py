@@ -602,10 +602,10 @@ def test_state_records_lay_out_slots_as_manual_17(spec: Any) -> None:
 
     root = Path(__file__).resolve().parents[2]
     render = renderer(spec, root)
-    # Manual 17.1: the base user-state record is 200 bytes; GS0-GS5 start at 0x80 and FLAGS is at 0xb0.
+    # The base user-state record is 192 bytes; GS0-GS4 start at 0x80 and FLAGS is at 0xa8.
     user = record(render, spec.registry.get("isa/state_records/USER"), spec)
-    assert "The record is 200 bytes. Its alignment is 8 bytes." in user
-    assert r"\texttt{0x80} & \texttt{GS0–GS5} & 6 $\times$ 8" in user and r"\texttt{0xB0} & \texttt{FLAGS}" in user
+    assert "The record is 192 bytes. Its alignment is 8 bytes." in user
+    assert r"\texttt{0x80} & \texttt{GS0–GS4} & 5 $\times$ 8" in user and r"\texttt{0xA8} & \texttt{FLAGS}" in user
     # Manual 17.4: V0 at 0x40, P0 at 0x40 + 32B, the payload ends at 0x40 + 34B and pads to 64 bytes.
     vector = record(render, spec.registry.get("isa/extensions/VECTOR/state_records/USER"), spec)
     assert r"\texttt{0x40} & \texttt{V0–V31} & 32 $\times$ $B$" in vector

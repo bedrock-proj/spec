@@ -475,6 +475,8 @@ _ENTRY_STATE = """
       EPC = 0x0000000000001000;
       ECS = Mk_SEGMENT_value(sail_zeros(64));
       EDS = Mk_SEGMENT_value(sail_zeros(64));
+      EXS = Mk_SEGMENT_value(sail_zeros(64));
+      XS = Mk_SEGMENT_value(sail_zeros(64));
       SS = Mk_SEGMENT_value(sail_zeros(64));
       SSS = Mk_SEGMENT_value(sail_zeros(64));
       FSS = Mk_SEGMENT_value(sail_zeros(64));
@@ -558,6 +560,108 @@ def test_an_entry_that_fails_its_checks_twice_shuts_down(make_tree: Any) -> None
           };
           deliver(exception_delivery(SYSTEM_CALL, addresses, no_payload));
           shutdown & PC == 0x0000000000400010 & STATUS.bits == 0x0000 & UCTL[V] == 0b0
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_user_origin_entry_exchanges_xs_through_uxs(make_tree: Any) -> None:
+    # context-segment: a user-origin entry saves XS in UXS and loads EXS; the U-bank return restores XS from UXS.
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          EXS = Mk_SEGMENT_value(0x0000000000013FFE);
+          XS = Mk_SEGMENT_value(0x0000000000011400);
+          STATUS = Mk_STATUS_value(0x0000);
+          PC = 0x0000000000400010;
+          SP = 0x0000000000007000;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000400010, following = 0x0000000000400011, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(SYSTEM_CALL, addresses, no_payload));
+          let entered = UXS.bits == 0x0000000000011400 & XS.bits == 0x0000000000013FFE;
+          let _ = event_return();
+          entered & XS.bits == 0x0000000000011400
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_nested_entry_saves_xs_in_its_frame(make_tree: Any) -> None:
+    # context-segment: a supervisor-origin entry stores XS in SAVED_XS at +0x38 and loads EXS; ERET restores XS.
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          EXS = Mk_SEGMENT_value(0x0000000000013FFE);
+          XS = Mk_SEGMENT_value(0x0000000000011400);
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1];
+          PC = 0x0000000000002000;
+          SP = 0x0000000000088000;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
+          let saved : bits(64) = read_memory(struct {segment = ref SS, offset = SP + 0x0000000000000038});
+          let entered = saved == 0x0000000000011400 & XS.bits == 0x0000000000013FFE;
+          let _ = event_return();
+          entered & XS.bits == 0x0000000000011400
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_stacked_return_rejects_a_reserved_saved_xs(make_tree: Any) -> None:
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> event
+        function scenario() = {
+          ready();
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1];
+          PC = 0x0000000000002000;
+          SP = 0x0000000000088000;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
+          write_memory(struct {segment = ref SS, offset = SP + 0x0000000000000038}, 0x0000000000020002);
+          try { let _ = event_return(); SINGLE_STEP } catch { Event(raised) => raised }
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "INVALID_CONTROL_TRANSITION"
+
+
+def test_an_entry_with_a_reserved_exs_fails_and_changes_nothing(make_tree: Any) -> None:
+    # The entry check covers EXS; its delivery-failure entry fails the same check, so the processor shuts down.
+    tree = make_tree(["syscall"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          EXS = Mk_SEGMENT_value(0x0000000000020002);
+          XS = Mk_SEGMENT_value(0x0000000000011400);
+          STATUS = Mk_STATUS_value(0x0000);
+          PC = 0x0000000000400010;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000400010, following = 0x0000000000400011, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(SYSTEM_CALL, addresses, no_payload));
+          shutdown & XS.bits == 0x0000000000011400 & UCTL[V] == 0b0
         }
     """
     )

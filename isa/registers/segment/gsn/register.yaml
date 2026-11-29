@@ -1,5 +1,5 @@
 name: "GS{n}"
-array: {n: {start: 0, end: 5}}
+array: {n: {start: 0, end: 4}}
 description: "General segment register {n}."
-encoding: "{n+2}"
+encoding: "{n+3}"
 format: isa/registers/formats/SEGMENT

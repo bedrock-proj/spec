@@ -1,6 +1,6 @@
 name: UINFO
 description: "User-origin outer-event code."
-selector: 0x010E
+selector: 0x010F
 layout: "________________________________EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
 fields:
   E: {name: EVENT_CODE, description: "Code for the outer user-origin event and its optional payload shape."}

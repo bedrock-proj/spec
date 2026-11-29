@@ -183,7 +183,7 @@ def test_array_member_cannot_take_the_path_of_another_member(tree: Tree) -> None
 
 def test_segment_group_has_an_unselectable_cs(spec: Any) -> None:
     segment = spec.registry.get("isa/registers/SEGMENT")
-    assert [(r.name, r.encoding) for r in segment.members][:4] == [("CS", None), ("DS", 0), ("SS", 1), ("GS0", 2)]
+    assert [(r.name, r.encoding) for r in segment.members][:4] == [("CS", None), ("DS", 0), ("SS", 1), ("XS", 2)]
 
 
 def test_segment_registers_share_the_segment_format(spec: Any) -> None:
@@ -226,14 +226,14 @@ def test_general_segment_registers_are_one_array(spec: Any) -> None:
         ("CS", None),
         ("DS", 0),
         ("SS", 1),
-        ("GS0", 2),
-        ("GS1", 3),
-        ("GS2", 4),
-        ("GS3", 5),
-        ("GS4", 6),
-        ("GS5", 7),
+        ("XS", 2),
+        ("GS0", 3),
+        ("GS1", 4),
+        ("GS2", 5),
+        ("GS3", 6),
+        ("GS4", 7),
     ]
-    assert spec.registry.get("isa/registers/SEGMENT/GS5").description == "General segment register 5."
+    assert spec.registry.get("isa/registers/SEGMENT/GS4").description == "General segment register 4."
 
 
 def test_link_state_follows_sections_3_8_and_3_9(spec: Any) -> None:

@@ -123,7 +123,7 @@ val enter : delivery -> option(event)
 function enter(event_delivery) = {
   let d = event_delivery;
   let user_origin = STATUS[EA] == 0b0 & STATUS[PM] == 0b0;
-  if not(valid_entry_address() & valid_segment(ECS) & valid_segment(EDS)) then return Some(EVENT_ENTRY_STATE_FAILURE);
+  if not(valid_entry_address() & valid_segment(ECS) & valid_segment(EDS) & valid_segment(EXS)) then return Some(EVENT_ENTRY_STATE_FAILURE);
   let (stack_segment, top) : (register(SEGMENT_value), bits(64)) =
     if d.failure & DFA == 0b0 then (ref DSS, DSP)
     else if user_origin then match d.stack {
@@ -148,7 +148,7 @@ function enter(event_delivery) = {
     SAVED_CS = CS.bits,
     SAVED_DS = DS.bits,
     SAVED_SS = SS.bits,
-    PADDING = sail_zeros(64),
+    SAVED_XS = XS.bits,
   };
   let payload = frame_type_payload(d.frame, d.payload);
   let slots = if user_origin then payload else slots_append(FRAME_slots(header), payload);
@@ -181,6 +181,7 @@ function enter(event_delivery) = {
     UCS = CS;
     UDS = DS;
     USS = SS;
+    UXS = XS;
     UCTL = [UCTL with FLAGS = FLAGS.bits, STATUS = STATUS.bits, V = 0b1];
     UINFO = Mk_UINFO_value(event_user_info([UINFO with EVENT_CODE = d.code].bits))
   };
@@ -188,6 +189,7 @@ function enter(event_delivery) = {
   SP = top - bytes;
   CS = ECS;
   DS = EDS;
+  XS = EXS;
   set_next_pc(EPC);
   let depth = if user_origin then 0x1 else STATUS[EDEPTH] + 1;
   let outer = if user_origin then 0b1 else STATUS[UO];
@@ -259,7 +261,7 @@ function deliver(d) = {
 val bank_return : unit -> FLAGS_value
 function bank_return() = {
   let saved = Mk_STATUS_value(UCTL[STATUS]);
-  if not(valid_segment(UCS) & valid_segment(UDS) & valid_segment(USS))
+  if not(valid_segment(UCS) & valid_segment(UDS) & valid_segment(USS) & valid_segment(UXS))
      | saved[PM] != 0b0 | saved[EA] != 0b0 | saved[EDEPTH] != 0x0 | saved[UO] != 0b0
   then raise_event(INVALID_CONTROL_TRANSITION);
   let flags = Mk_FLAGS_value(UCTL[FLAGS]);
@@ -268,6 +270,7 @@ function bank_return() = {
   CS = UCS;
   DS = UDS;
   SS = USS;
+  XS = UXS;
   STATUS = saved;
   UCTL[V] = 0b0;
   DFA = 0b0;
@@ -293,13 +296,16 @@ function stacked_return() = {
   let cs = Mk_SEGMENT_value(header.SAVED_CS);
   let ds = Mk_SEGMENT_value(header.SAVED_DS);
   let ss = Mk_SEGMENT_value(header.SAVED_SS);
-  if not(valid_segment(cs) & valid_segment(ds) & valid_segment(ss)) then raise_event(INVALID_CONTROL_TRANSITION);
+  let xs = Mk_SEGMENT_value(header.SAVED_XS);
+  if not(valid_segment(cs) & valid_segment(ds) & valid_segment(ss) & valid_segment(xs))
+  then raise_event(INVALID_CONTROL_TRANSITION);
   let flags = Mk_FLAGS_value(control[FLAGS]);
   set_next_pc(header.SAVED_PC);
   SP = header.SAVED_SP;
   CS = cs;
   DS = ds;
   SS = ss;
+  XS = xs;
   STATUS = saved;
   DFA = control[SAVED_DFA];
   event_stacked_return(control.bits);

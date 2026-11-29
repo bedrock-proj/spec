@@ -1,11 +1,12 @@
 The user context bank consists of \BedrockRef{isa/control_registers/UPC}, \BedrockRef{isa/control_registers/USP},
 \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS},
-\BedrockRef{isa/control_registers/USS}, UCTL and \BedrockRef{isa/control_registers/UINFO}. Each register of the bank
+\BedrockRef{isa/control_registers/USS}, \BedrockRef{isa/control_registers/UXS}, UCTL and
+\BedrockRef{isa/control_registers/UINFO}. Each register of the bank
 has a reset value of zero. A saved user STATUS value has \BedrockRef{isa/registers/STATE/STATUS#PM},
 \BedrockRef{isa/registers/STATE/STATUS#EA}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and
 \BedrockRef{isa/registers/STATE/STATUS#UO} clear.
 
-While \BedrockRef{isa/control_registers/UCTL#V} is zero, WRCR to UPC, USP, UCS, UDS, USS or UINFO stages the 64-bit
+While \BedrockRef{isa/control_registers/UCTL#V} is zero, WRCR to UPC, USP, UCS, UDS, USS, UXS or UINFO stages the 64-bit
 value in one step. It does not validate the complete bank. A write to UINFO still requires bits 63 through 32 to be
 zero.
 
@@ -17,7 +18,7 @@ the same when it writes another bank register and V stays one. Complete-bank val
 \item the required zero fields of the saved STATUS value
 \end{itemize}
 
-Software stages a context by writing UPC, USP, UCS, UDS, USS and UINFO before it sets V to one. The bank belongs to
+Software stages a context by writing UPC, USP, UCS, UDS, USS, UXS and UINFO before it sets V to one. The bank belongs to
 the interrupted user \BedrockRef{isa/terms/thread}. Software must save it with its supervisor context across
 preemption or migration.
 
