@@ -79,7 +79,10 @@ gives the physical address $\mathrm{PFN} \times 2^{14} + (\mathit{linear} \bmod 
 \BedrockRef{isa/PAGE_TABLE#LEAF.PFN} and $\mathit{linear}$ is the linear address.
 \end{itemize}
 A leaf can end the walk at any level. The figures show the walk of each format at its greatest depth, with a leaf at
-L1.
+L1. Each figure shows the linear address at the top and the physical address at the bottom. A dashed line starts at a
+field of the linear address. The line from an index field ends at the descriptor that the field selects. The line from
+\texttt{SIGN} ends at the canonical check, and the line from \texttt{OFFSET} ends at the same bits of the physical
+address. A solid arrow is a step of the walk.
 \BedrockFragment{isa/PAGE_TABLE}{walks}
 
 For example, a walk in \BedrockRef[LA45]{isa/PAGE_TABLE#LA45} that ends at an L2 leaf with PFN \texttt{0x200} translates the

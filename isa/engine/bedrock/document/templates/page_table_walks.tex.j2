@@ -1,34 +1,46 @@
-<# The walk of one format at its greatest depth: each level's table object on the left, the descriptor that the
-   level's index selects on the right, and the table pointer of each level above L1 leading to the next table object.
-   A row is a 0.20in node and a 0.22in gap; the root, the offset step and the caption add about 1.2in. #>
-<% for paging, levels in walks %>
+<# The walk of one format at its greatest depth, laid out by page_table.walk(): the linear address on top, a row per
+   level with its table object and descriptor, and the physical address of an L1 leaf at the bottom. g is the geometry,
+   in inches. #>
+<% macro num(value) %><< "%.4f"|format(value) >><% endmacro %>
+<% macro bar(cells, y, label) %>
+<% for cell in cells %>
+\path[bedrockLayoutSlot] (<< num(cell.left) >>,<< num(y) >>) rectangle (<< num(cell.right) >>,<< num(y + g.bar_height) >>);
+\node[font=\BedrockFormatFieldFont,inner sep=0pt] at (<< num(cell.center) >>,<< num(y + g.bar_height / 2) >>) {<< cell.name|tex >>};
+\node[font=\BedrockFormatBitPositionFont,anchor=south,inner sep=0pt] at (<< num(cell.left + g.bit / 2) >>,<< num(y + g.bar_height + 0.04) >>) {<< cell.msb >>};
+<% endfor %>
+\node[font=\BedrockFormatBitPositionFont,anchor=south,inner sep=0pt] at (<< num(cells[-1].right - g.bit / 2) >>,<< num(y + g.bar_height + 0.04) >>) {0};
+\node[anchor=east,font=\scriptsize] at (<< num(cells[0].left - 0.06) >>,<< num(y + g.bar_height / 2) >>) {<< label >>};
+<% endmacro %>
+<% for walk in walks %>
 <% if not loop.first %>
 
-<% endif %>\begin{BedrockListedTikzDiagram}{<< "%.2f"|format(levels|length * 0.42 + 1.2) >>in}{1in}{1in}{<< paging.name|tex >> Page Walk}
+<% endif %>\begin{BedrockListedTikzDiagram}{<< "%.2f"|format(walk.height) >>in}{1in}{1in}{<< walk.paging.name|tex >> Page Walk}
 \tikzset{
-  bedrockWalkTable/.style={bedrockFlowNode,minimum width=1.55in,minimum height=0.20in,font=\scriptsize},
-  bedrockWalkEntry/.style={bedrockFlowNode,minimum width=1.55in,minimum height=0.20in,font=\scriptsize},
-  bedrockWalkStep/.style={font=\scriptsize,midway},
+  bedrockWalkBox/.style={bedrockFlowNode,minimum height=0.20in,font=\scriptsize},
+  bedrockWalkField/.style={draw=RuleGray,densely dashed,line width=0.45pt,-{Stealth[length=3pt]}},
 }
-\node[bedrockFlowMemory,minimum width=1.55in,minimum height=0.20in,font=\scriptsize] (root) {PTCR.ROOT\_PAGE};
-<% for level, bits in levels %>
+<< bar(walk.linear, 0, "linear address") >>
+\node[bedrockFlowOperation,minimum height=0.20in,font=\scriptsize] (canonical) at (<< num(walk.sign.center) >>,<< num(g.canonical_y) >>) {canonical check};
+\draw[bedrockWalkField] (<< num(walk.sign.center) >>,0) -- (canonical.north);
+\node[bedrockFlowMemory,minimum width=<< g.table_width >>in,minimum height=0.20in,font=\scriptsize] (root) at (<< num(g.table_x) >>,<< num(g.root_y) >>) {PTCR.ROOT\_PAGE};
+<% for step in walk.steps %>
 <% set n = loop.index0 %>
-\node[bedrockWalkTable, below=<% if loop.first %>0.22in<% else %>0.42in<% endif %> of <% if loop.first %>root<% else %>t<< n - 1 >><% endif %>] (t<< n >>) {<< size(level.table_bytes) >> << level.name|tex >> table object};
-\node[bedrockWalkEntry, right=0.90in of t<< n >>] (e<< n >>) {<< level.name|tex >> descriptor};
-\draw[bedrockFlowArrow] (t<< n >>) -- node[bedrockWalkStep,above] {linear[<< bits >>]} (e<< n >>);
+\node[bedrockWalkBox,minimum width=<< g.table_width >>in] (t<< n >>) at (<< num(g.table_x) >>,<< num(step.y) >>) {<< size(step.level.table_bytes) >> << step.level.name|tex >> table object};
+\node[bedrockWalkBox,minimum width=<< g.entry_width >>in] (e<< n >>) at (<< num(g.entry_x) >>,<< num(step.y) >>) {<< step.level.name|tex >> descriptor};
+\draw[bedrockFlowArrow] (t<< n >>) -- (e<< n >>);
 <% if loop.first %>
 \draw[bedrockFlowArrow] (root) -- (t0);
 <% else %>
-\draw[bedrockFlowArrow] (e<< n - 1 >>.south) -- node[bedrockWalkStep,above,sloped] {T = 1: NEXT\_TABLE} (t<< n >>.north);
+\draw[bedrockFlowArrow] (e<< n - 1 >>.south) -- ++(0,-0.16) -| node[font=\scriptsize,pos=0.25,above] {T = 1: << walk.pointer|tex >>} (t<< n >>.north);
+<% endif %>
+<% if step.bend is none %>
+\draw[bedrockWalkField] (<< num(step.lane) >>,0) -- (<< num(step.lane) >>,<< num(step.y) >>) -- (e<< n >>.east);
+<% else %>
+\draw[bedrockWalkField] (<< num(step.source) >>,0) -- (<< num(step.source) >>,<< num(step.bend) >>) -- (<< num(step.lane) >>,<< num(step.bend) >>) -- (<< num(step.lane) >>,<< num(step.y) >>) -- (e<< n >>.east);
 <% endif %>
 <% endfor %>
-<% set last = levels|length - 1 %>
-<% set offset = levels[last][0].leaf_offset_bits %>
-\node[bedrockFlowOperation,circle,inner sep=0pt,minimum size=0.22in,font=\scriptsize, below=0.30in of e<< last >>] (add) {+};
-\node[bedrockWalkTable, left=0.90in of add] (offset) {linear[<< offset - 1 >>..0]};
-\node[bedrockFlowMemory,minimum width=1.55in,minimum height=0.20in,font=\scriptsize, below=0.30in of add] (pa) {physical address};
-\draw[bedrockFlowArrow] (e<< last >>) -- node[bedrockWalkStep,right] {T = 0: PFN $\times 2^{<< offset >>}$} (add);
-\draw[bedrockFlowArrow] (offset) -- (add);
-\draw[bedrockFlowArrow] (add) -- (pa);
+<< bar(walk.physical, walk.physical_y, "physical address") >>
+\draw[bedrockFlowArrow] (e<< walk.steps|length - 1 >>) -- node[font=\scriptsize,left] {T = 0: << walk.frame|tex >>} (<< num(g.entry_x) >>,<< num(walk.physical_y + g.bar_height) >>);
+\draw[bedrockWalkField] (<< num(walk.offset.center) >>,0) -- (<< num(walk.offset.center) >>,<< num(walk.physical_y + g.bar_height) >>);
 \end{BedrockListedTikzDiagram}
 <% endfor %>

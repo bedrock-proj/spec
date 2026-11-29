@@ -422,13 +422,26 @@ def test_the_address_translation_chapter(spec: Any, tmp_path: Path) -> None:
     # Manual 7.3-7.4: LA45 starts at L3 and sign-extends bit 44; LA56 starts at L4 and sign-extends bit 55.
     la45_row = r"\texttt{LA45} & \BedrockLink{bedrock:isa/control_registers/PTCR/TT:LA45}{\texttt{010}} & L3"
     assert la45_row + " & Bits 63..45 equal bit 44." in text
-    assert r"\BedrockFormatRow{LA45 linear address[63..0]}" in text and r"\BedrockFormatField{SIGN}{19}" in text
     # Manual 7.2-7.3: bits 22..14 select one of 512 entries of a 4-KiB L1 object, and an L1 leaf is 16 KiB.
     assert r"\texttt{L1} & 22..14 & 512 & 4 KiB & 13..0, 16 KiB\\" in text
-    # The LA45 walk has no L4 table object; the LA56 walk has one.
+    # U-239: each walk figure has the linear address bar on top and the physical address bar of an L1 leaf, PFN and
+    # OFFSET, at the bottom; the linear-address fields have no figure of their own.
+    assert "Linear-Address Fields" not in text
     la45 = text[text.index("{LA45 Page Walk}") : text.index("{LA56 Page Walk}")]
-    assert "L4 table object" not in la45 and "16 KiB L3 table object" in la45
-    assert "16 KiB L4 table object" in text[text.index("{LA56 Page Walk}") :]
+    la56 = text[text.index("{LA56 Page Walk}") :][:6000]
+
+    def bars(figure: str) -> tuple[list[str], list[str]]:
+        names = re.findall(r"\\BedrockFormatFieldFont,inner sep=0pt\] at \([^)]*\) \{(\w+)\}", figure)
+        bits = re.findall(r"\\BedrockFormatBitPositionFont,anchor=south,inner sep=0pt\] at \([^)]*\) \{(\d+)\}", figure)
+        return names, bits
+
+    assert bars(la45) == (
+        ["SIGN", "L3", "L2", "L1", "OFFSET", "PFN", "OFFSET"],
+        ["63", "44", "33", "22", "13", "0", "55", "13", "0"],
+    )
+    assert bars(la56)[0][:2] == ["SIGN", "L4"] and bars(la56)[1][:2] == ["63", "55"]
+    assert "L4 table object" not in la45 and "16 KiB L3 table object" in la45 and "T = 0: PFN" in la45
+    assert "16 KiB L4 table object" in la56
     for path in (
         "isa/PAGE_TABLE",
         "isa/PAGE_TABLE#LA56",
