@@ -319,6 +319,75 @@ def test_wrcr_to_ecs_rejects_a_reserved_segment_value(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000000001)"
 
 
+@pytest.mark.parametrize(
+    ("register", "selector", "value"),
+    [
+        ("SSS", "0x0200", "0x0000000000020002"),
+        ("ISS", "0x0210", "0x0000000000020101"),
+        ("FSS", "0x0220", "0x0000000000020500"),
+        ("DSS", "0x0230", "0x0000000000020002"),
+        ("SSP", "0x0201", "0x0000000000010020"),
+        ("ISP", "0x0211", "0x0000000000010001"),
+        ("FSP", "0x0221", "0x0000000000010008"),
+        ("DSP", "0x0231", "0x000000000001003F"),
+    ],
+)
+def test_wrcr_to_an_event_stack_register_rejects_a_value_it_does_not_accept(
+    make_tree: Any, register: str, selector: str, value: str
+) -> None:
+    tree = make_tree(["add"])
+    kept = "Mk_SEGMENT_value(0x0000000000000001)" if register.endswith("SS") else "0x0000000000010000"
+    read = f"{register}.bits" if register.endswith("SS") else register
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          {register} = {kept};
+          let raised : event = try {{
+            write_control_register({selector}, {value});
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, {read})
+        }}
+    """
+    kept_bits = "0x0000000000000001" if register.endswith("SS") else "0x0000000000010000"
+    assert tree.evaluate(scenario, "scenario()") == f"(INVALID_CONTROL_VALUE, {kept_bits})"
+
+
+def test_wrcr_to_an_event_stack_top_takes_a_64_byte_aligned_value(make_tree: Any) -> None:
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> bits(64)
+        function scenario() = {
+          write_control_register(0x0201, 0x0000000000010040);
+          SSP
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x0000000000010040"
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["0x0000000000001008", "0x0000010000000000"],  # not 16-byte aligned; at 2^40 past PABITS 40, not executable
+)
+def test_wrcr_to_epc_rejects_an_address_that_is_not_an_entry_address(make_tree: Any, value: str) -> None:
+    tree = make_tree(["add"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          ECS = Mk_SEGMENT_value(sail_zeros(64));
+          EPC = 0x0000000000001000;
+          let raised : event = try {{
+            write_control_register(0x0110, {value});
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, EPC)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000001000)"
+
+
 def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> None:
     # The Paging example: an L2 leaf with PFN 0x200 maps 0x812345 to 0x812345; the walk sets A in the leaf.
     # The L3 root table is at 1048576 (0x100000); entry 1 of the L2 table at 0x104000 is at 1064968.

@@ -71,21 +71,6 @@ function source_delivery(source, selector, next) = struct {
   payload = no_payload,
 }
 
-// EPC is 16-byte aligned, canonical, and executable under ECS.
-val valid_entry_address : unit -> bool
-function valid_entry_address() = {
-  if EPC[3 .. 0] != 0x0 | (PTCR[PE] == 0b1 & not(canonical(EPC))) then false
-  else {
-    let location : address = struct {segment = ref ECS, offset = EPC};
-    try {
-      let _ = translate_access(location, 1, ACCESS_FETCH, false);
-      true
-    } catch {
-      Event(_) => false,
-    }
-  }
-}
-
 val slot_count : list(bits(64)) -> int
 function slot_count(slots) = match slots {
   _ :: rest => 1 + slot_count(rest),
@@ -123,7 +108,7 @@ val enter : delivery -> option(event)
 function enter(event_delivery) = {
   let d = event_delivery;
   let user_origin = STATUS[EA] == 0b0 & STATUS[PM] == 0b0;
-  if not(valid_entry_address() & valid_segment(ECS) & valid_segment(EDS) & valid_segment(EXS)) then return Some(EVENT_ENTRY_STATE_FAILURE);
+  if not(valid_entry_address(EPC) & valid_segment(ECS) & valid_segment(EDS) & valid_segment(EXS)) then return Some(EVENT_ENTRY_STATE_FAILURE);
   let (stack_segment, top) : (register(SEGMENT_value), bits(64)) =
     if d.failure & DFA == 0b0 then (ref DSS, DSP)
     else if user_origin then match d.stack {
