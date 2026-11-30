@@ -1,3 +1,20 @@
-CMPJcc computes the same temporary compare result as \BedrockRef{isa/instructions/CMP} for the selected operand size.
-It evaluates the encoded condition from that result and branches to the relative target when the condition is true.
-Only the branch decision uses the computed condition. CMPJcc does not read or write the architectural FLAGS.
+\BedrockSemanticsItem{Effect}
+CMPJcc subtracts \texttt{rhs} from \texttt{lhs} at the selected size. It finds the values of Z, N, C and V that
+\BedrockRef{isa/instructions/CMP} writes for the same operands, and it tests the condition that \texttt{cc} selects on
+these values, as the \nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter
+gives. CMPJcc writes neither the difference nor \BedrockRef{isa/registers/STATE/FLAGS}, and it does not read
+\BedrockRef{isa/registers/STATE/FLAGS}.
+
+When the condition is true, CMPJcc writes to \BedrockRef{isa/registers/SPECIAL/PC} the address of the CMPJcc instruction
+plus the displacement of \texttt{target}, modulo $2^{64}$, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When the condition is false, execution continues at the
+next instruction. CMPJcc is a direct control transfer and does not change
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+\BedrockSemanticsItem{Events}
+CMPJcc raises no event of its own. The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}.
+The fetch at the new \BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the
+instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

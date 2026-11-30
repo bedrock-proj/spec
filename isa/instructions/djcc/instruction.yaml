@@ -6,6 +6,10 @@ privilege: unprivileged
 flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   pc: {kind: register, register: isa/registers/SPECIAL/PC}
+operands:
+  cc: 'The condition that DJcc tests in addition to the counter.'
+  counter: 'The counter that DJcc decrements.'
+  target: 'The address that DJcc transfers control to.'
 forms:
   # DJcc Rn(r), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG

@@ -9,6 +9,9 @@ implicit:
   sp: {kind: register, register: isa/registers/SPECIAL/SP}
   lpa: {kind: register, register: isa/registers/LINK/LPA}
   stack: {kind: stack, access: write, record: isa/stack_records/NEAR_RETURN}
+operands:
+  cc: 'The condition that selects whether CALLcc calls.'
+  target: 'The address that CALLcc calls when the condition is true.'
 forms:
   # CALLcc <imm16s>
   # CALLcc <imm32s>

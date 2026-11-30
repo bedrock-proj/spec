@@ -1,4 +1,20 @@
-TESTJcc computes the same temporary result as \BedrockRef{isa/instructions/TEST} at the selected operand size. It
-evaluates the encoded condition from that temporary result. When the condition is true, TESTJcc branches to the relative
-target. Only the branch decision uses the computed condition. TESTJcc does not read or write the architectural
-\BedrockRef{isa/registers/STATE/FLAGS}.
+\BedrockSemanticsItem{Effect}
+TESTJcc computes the bitwise AND of \texttt{lhs} and \texttt{rhs} at the selected size. It finds the values of Z, N, C
+and V that \BedrockRef{isa/instructions/TEST} writes for the same operands, and it tests the condition that \texttt{cc}
+selects on these values, as the \nameref{bedrock-section:flags:conditions} section of the
+\nameref{bedrock-chapter:flags} chapter gives. TESTJcc writes neither the result of the AND nor
+\BedrockRef{isa/registers/STATE/FLAGS}, and it does not read \BedrockRef{isa/registers/STATE/FLAGS}.
+
+When the condition is true, TESTJcc writes to \BedrockRef{isa/registers/SPECIAL/PC} the address of the TESTJcc
+instruction plus the displacement of \texttt{target}, modulo $2^{64}$, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When the condition is false, execution continues at the
+next instruction. TESTJcc is a direct control transfer and does not change
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+\BedrockSemanticsItem{Events}
+TESTJcc raises no event of its own. The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}.
+The fetch at the new \BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the
+instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

@@ -1,2 +1,38 @@
-IJcc reads the index and the bound as Q values. IJcc compares the incremented index with the bound. A memory EA operand reads a 64-bit target from memory. A register
-or immediate operand supplies the target value directly.
+\BedrockSemanticsItem{Effect}
+IJcc reads \texttt{index} and \texttt{bound} as Q values and adds 1 to \texttt{index}, modulo $2^{64}$. IJcc writes the
+new value to \texttt{index}.
+
+When the new value is not equal to \texttt{bound} and the condition that \texttt{cc} selects is true on
+\BedrockRef{isa/registers/STATE/FLAGS}, as the \nameref{bedrock-section:flags:conditions} section of the
+\nameref{bedrock-chapter:flags} chapter gives, IJcc reads \texttt{target} as a Q value and writes it to
+\BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers} section
+of the \nameref{bedrock-chapter:instruction_execution} chapter gives. An immediate \texttt{target} gives the address
+directly. Otherwise execution continues at the next instruction, and IJcc does not read \texttt{target}.
+
+A taken IJcc is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+\BedrockSemanticsItem{Memory Accesses}
+When IJcc transfers control, a memory \texttt{target} is one load of 8 bytes. Otherwise IJcc makes no memory access. The
+access does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of
+the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+IJcc raises no event of its own. A memory \texttt{target} raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, IJcc changes neither
+\BedrockRef{isa/registers/SPECIAL/PC} nor \texttt{index}. The \nameref{bedrock-chapter:effective_address} chapter gives
+this rule for a fault before the commit.
+
+The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
+new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
