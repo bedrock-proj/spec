@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
@@ -27,7 +28,9 @@ def test_contracts_follow_table_16_10(spec: Any) -> None:
 
 def test_only_fptransa_instructions_take_a_contract(tree: Tree) -> None:
     text = (tree.root / FSINA).read_text()
-    block = text[text.index("accuracy_contract:") : text.index("forms:")]
+    start = text.index("accuracy_contract:")
+    after = text.index("\n", start) + 1
+    block = text[start : after + re.search(r"^\S", text[after:], re.M).start()]
     tree.replace("isa/instructions/add/instruction.yaml", "forms:\n", block + "forms:\n", 1)
     with pytest.raises(LoadError, match="accuracy_contract\n  Extra inputs are not permitted"):
         tree.load()

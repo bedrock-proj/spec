@@ -83,10 +83,7 @@ class Tree:
         """A new base (or unit) instruction member named name, listed last. A body without operands gives each operand
         that does not set the size a placeholder role, since only the tests of roles care about them.
         """
-        body = textwrap.dedent(body)
-        if "\noperands:" not in "\n" + body:
-            body = body.replace("forms:\n", _placeholder_roles(body) + "forms:\n", 1)
-        body = f"name: {name.upper()}\ntitle: test\n" + body
+        body = f"name: {name.upper()}\ntitle: test\n" + with_placeholder_roles(textwrap.dedent(body))
         self.write(f"{unit}/instructions/{name}/instruction.yaml", body)
         self.append(f"{unit}/instructions/instruction.yaml", name)
 
@@ -119,6 +116,15 @@ def make_tree(tmp_path: Path) -> Any:
         return Tree(tmp_path, instructions, extensions)
 
     return make
+
+
+def with_placeholder_roles(body: str) -> str:
+    """An instruction body that gives each operand of its forms that does not set the size the role 'Operand.', unless
+    the body gives roles itself.
+    """
+    if "\noperands:" in "\n" + body:
+        return body
+    return body.replace("forms:\n", _placeholder_roles(body) + "forms:\n", 1)
 
 
 def _placeholder_roles(body: str) -> str:

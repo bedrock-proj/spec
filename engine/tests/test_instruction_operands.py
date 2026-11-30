@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from conftest import Tree
+from conftest import Tree, with_placeholder_roles
 
 from bedrock.errors import LoadError
 from bedrock.size.kind import SIZE
@@ -71,12 +71,14 @@ GATHER = (
 def probe(tree: Tree, body: str = PROBE) -> None:
     tree.write(
         "isa/instructions/probe/instruction.yaml",
-        "name: PROBE\ntitle: test\n" + body.replace("FEATURE", f"{FEATURES}#BF"),
+        "name: PROBE\ntitle: test\n" + with_placeholder_roles(body.replace("FEATURE", f"{FEATURES}#BF")),
     )
 
 
 def gather(tree: Tree, body: str = GATHER, unit: str = "isa/extensions/vector") -> None:
-    tree.write(f"{unit}/instructions/gather/instruction.yaml", "name: GATHER\ntitle: test\n" + body)
+    tree.write(
+        f"{unit}/instructions/gather/instruction.yaml", "name: GATHER\ntitle: test\n" + with_placeholder_roles(body)
+    )
 
 
 @pytest.fixture
