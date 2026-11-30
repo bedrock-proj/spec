@@ -353,3 +353,34 @@ def test_vfredadd_adds_the_active_elements_in_element_order(
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("expected", "result"),
+    [
+        # A value that differs from expected: WAIT returns without arming the monitor.
+        ("0x0000000000000007", "(SINGLE_STEP, None(()))"),
+        # An equal value: WAIT arms the monitor at the resolved physical start address and returns, a spurious
+        # return. The page maps the linear address 0x812340 to the physical address 0x812340.
+        ("0x0000000005060708", "(SINGLE_STEP, Some(0x0000000000812340))"),
+    ],
+)
+def test_wait_arms_the_monitor_only_while_the_value_equals_expected(make_tree: Any, expected: str, result: str) -> None:
+    tree = make_tree(["wait"])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, option(bits(64)))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          wait_monitor = None();
+          R1 = {expected};
+          let raised : event = try {{
+            WAIT(32, GENERAL(ref R1), struct {{segment = ref DS, offset = 0x0000000000812340}});
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, wait_monitor)
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == result

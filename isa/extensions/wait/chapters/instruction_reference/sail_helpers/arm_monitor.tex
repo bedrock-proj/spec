@@ -1,0 +1,3 @@
+\texttt{arm\_monitor(physical)} arms the monitor of the logical processor at the resolved physical address
+\texttt{physical}. The logical processor can then block until a matching \BedrockRef{isa/extensions/WAIT/instructions/WAKE}
+or a spurious return. The model returns at once, which is a spurious return.
