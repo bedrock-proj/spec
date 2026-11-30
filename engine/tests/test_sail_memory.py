@@ -1,5 +1,5 @@
-"""The Sail of the base memory instructions: fences, atomics, exchanges, ordered moves, pair stores and user-domain
-moves, against what their descriptions and the Memory Model chapter give.
+"""The Sail of the base memory instructions: fences, atomics, ordered moves, pair stores, user-domain moves and cache
+maintenance, against what their descriptions and the Memory Model chapter give.
 """
 
 from __future__ import annotations
@@ -29,10 +29,16 @@ _FLAT = """
         ("afence", "isa/instructions/AFENCE", "fence(FENCE_ALL)"),
         ("wfence", "isa/instructions/WFENCE", "fence(FENCE_WRITE)"),
         ("specfence", "isa/instructions/SPECFENCE", "fence(FENCE_SPECULATION)"),
+        ("flshdcache", "isa/instructions/FLSHDCACHE", "maintain_cache(CACHE_FLUSH_DATA, address)"),
+        ("wrbkdcache", "isa/instructions/WRBKDCACHE", "maintain_cache(CACHE_WRITE_BACK_DATA, address)"),
+        ("invicache", "isa/instructions/INVICACHE", "maintain_cache(CACHE_INVALIDATE_INSTRUCTION, address)"),
+        ("synccache", "isa/instructions/SYNCCACHE", "maintain_cache(CACHE_SYNCHRONIZE, address)"),
     ],
 )
-def test_a_fence_is_one_named_event(make_tree: Any, tmp_path: Path, member: str, path: str, body: str) -> None:
-    # memory-system-effects (U-244): the body of a fence is one event.
+def test_a_fence_or_a_cache_maintenance_is_one_named_event(
+    make_tree: Any, tmp_path: Path, member: str, path: str, body: str
+) -> None:
+    # memory-system-effects (U-244): the body of a fence and of a cache maintenance is one event.
     tree = make_tree([member])
     assert reference_of(tree, tmp_path).operations[path].body == body
 
@@ -52,6 +58,48 @@ def test_a_fence_changes_no_register_flag_or_memory_value(make_tree: Any, call: 
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+@pytest.mark.parametrize(
+    ("leaf", "expected"),
+    [
+        # U-242: the other cache maintenances check a one-byte load; a read-only leaf passes, a write-only one fails.
+        (_R_USER, "(SINGLE_STEP, 0x0000000000812340)"),
+        (_W_USER, "(PAGE_PERMISSION_VIOLATION, 0x0000000000000000)"),
+        ("0x0000000000000000", "(PAGE_NOT_PRESENT, 0x0000000000000000)"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("member", "call", "operation"),
+    [
+        ("flshdcache", "FLSHDCACHE", "CACHE_FLUSH_DATA"),
+        ("wrbkdcache", "WRBKDCACHE", "CACHE_WRITE_BACK_DATA"),
+        ("invicache", "INVICACHE", "CACHE_INVALIDATE_INSTRUCTION"),
+        ("synccache", "SYNCCACHE", "CACHE_SYNCHRONIZE"),
+    ],
+)
+def test_a_cache_maintenance_other_than_invdcache_checks_a_load_of_one_byte(
+    make_tree: Any, member: str, call: str, operation: str, leaf: str, expected: str
+) -> None:
+    # Cache-Maintenance Blocks: the block of 0x812345 with a 64-byte granule is 0x812340; the bytes do not change.
+    tree = make_tree([member])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          paged({leaf});
+          let location : address = struct {{segment = ref DS, offset = 0x0000000000812345}};
+          let raised : event = try {{ {call}(location); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let block : bits(64) = try {{ cache_block({operation}, location).block }} catch {{
+            Event(_) => sail_zeros(64)
+          }};
+          assert(emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708);
+          (raised, block)
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected
 
 
 @pytest.mark.parametrize(
