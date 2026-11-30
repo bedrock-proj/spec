@@ -56,7 +56,7 @@ The \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section o
 \nameref{bedrock-chapter:instruction_execution} chapter gives the landing state that each way restores. After each way,
 the hidden repeat state is clear. When the restored \BedrockRef{isa/registers/SPECIAL/PC} is the address of a repeat
 prefix, the processor decodes and executes that prefix normally. The restored \BedrockRef{isa/registers/STATE/STATUS}
-takes part in the admission of a pending interrupt or NMI before the next instruction, as the
+takes part in the admission of a pending interrupt or \BedrockRef{isa/event/classes/NMI} before the next instruction, as the
 \nameref{bedrock-section:events:interrupt-and-nmi-admission} section of the \nameref{bedrock-chapter:events} chapter
 gives.
 
