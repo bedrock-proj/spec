@@ -384,3 +384,102 @@ def test_wait_arms_the_monitor_only_while_the_value_equals_expected(make_tree: A
     """
     )
     assert tree.evaluate(scenario, "scenario()") == result
+
+
+_CFI_STATE = """
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          SS = Mk_SEGMENT_value(0x0000000000003FFE);
+          LANDING_PENDING = 0b0;
+          LPC = sail_zeros(64);
+          LPA = Mk_LPA_value(sail_zeros(64));
+          SP = 0x0000000000008000;
+          PC = 0x0000000000003000;
+          instruction_bytes = 3;
+"""
+
+
+def _protected(key: str, between: str) -> str:
+    """A scenario that executes PCALL to 0x5000 at 0x3000, then between, then PRET, and gives the event or
+    SINGLE_STEP, next_pc and SP.
+    """
+    return f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          {_CFI_STATE}
+          LKH = 0x0123456789ABCDEF;
+          LKL = {key};
+          let raised : event = try {{
+            PCALL(Relative(0x0000000000002000));
+            {between}
+            PRET();
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, next_pc, SP)
+        }}
+    """
+
+
+@pytest.mark.parametrize(
+    ("key", "between", "expected"),
+    [
+        # PCALL writes the record and PRET authenticates it: PC returns to 0x3003 and SP to its value before PCALL.
+        ("0x0FEDCBA987654321", "", "(SINGLE_STEP, 0x0000000000003003, 0x0000000000008000)"),
+        # A changed PA in the record fails the authentication: PRET changes neither PC nor SP.
+        (
+            "0x0FEDCBA987654321",
+            "let _ = emulator_write(64, 0x0000000000007FF8, 8, 0x0000000000000001);",
+            "(RETURN_AUTHENTICATION_FAILURE, 0x0000000000005000, 0x0000000000007FF0)",
+        ),
+    ],
+)
+def test_pret_authenticates_the_record_that_pcall_writes(make_tree: Any, key: str, between: str, expected: str) -> None:
+    tree = make_tree(["pcall", "pret"])
+    assert tree.evaluate(_protected(key, between), "scenario()") == expected
+
+
+def test_pcall_with_a_zero_key_raises_invalid_control_transition(make_tree: Any) -> None:
+    # LINK_KEY: a zero key raises the event before any access to the stack; SP keeps its value.
+    tree = make_tree(["pcall", "pret"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          {_CFI_STATE}
+          LKH = sail_zeros(64);
+          LKL = sail_zeros(64);
+          let raised : event = try {{ PCALL(Relative(0x0000000000002000)); SINGLE_STEP }} catch {{
+            Event(found) => found
+          }};
+          (raised, SP)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_TRANSITION, 0x0000000000008000)"
+
+
+@pytest.mark.parametrize(
+    ("sp", "expected"),
+    [
+        # A resident continuation whose PA binds it to the current SS:SP authenticates: SP rises by 16.
+        ("0x0000000000007FF0", "(SINGLE_STEP, 0x0000000000004000, 0x0000000000008000)"),
+        # SP moved after the PA was made: the authentication fails and nothing changes.
+        ("0x0000000000007FE0", "(RETURN_AUTHENTICATION_FAILURE, 0x0000000000000000, 0x0000000000007FE0)"),
+    ],
+)
+def test_pret_authenticates_a_resident_continuation_against_ss_sp(make_tree: Any, sp: str, expected: str) -> None:
+    tree = make_tree(["pret"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          {_CFI_STATE}
+          LKH = 0x0123456789ABCDEF;
+          LKL = 0x0FEDCBA987654321;
+          next_pc = sail_zeros(64);
+          LPC = 0x0000000000004000;
+          let pa = pointer_authentication(PA_NEAR, LPC, sail_zeros(64), 0x0000000000007FF0);
+          LPA = [Mk_LPA_value(sail_zeros(64)) with A = 0b1, PA = pa];
+          SP = {sp};
+          let raised : event = try {{ PRET(); SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, next_pc, SP)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected

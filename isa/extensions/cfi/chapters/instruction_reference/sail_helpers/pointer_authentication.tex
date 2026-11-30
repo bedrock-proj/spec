@@ -1,0 +1,5 @@
+\texttt{pointer\_authentication(domain, pc, cs, sp)} returns the PA that the implementation computes for the
+continuation \texttt{pc} and \texttt{cs} in \texttt{domain}, with the current key and
+\BedrockRef{isa/registers/SEGMENT/SS} and the stack pointer value \texttt{sp}, as the
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. A near continuation passes 0 as \texttt{cs}. The
+model computes a stand-in value from these inputs, which is not a construction that meets the forgery bound.
