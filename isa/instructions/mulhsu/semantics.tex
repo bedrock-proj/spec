@@ -1,3 +1,4 @@
+\BedrockSemanticsItem{Effect}
 MULHSU reads \texttt{dst} as a signed Q integer and \texttt{src} as an unsigned Q integer and multiplies them. The
 product is a signed 128-bit integer in two's complement. MULHSU writes bits 127..64 of the product to \texttt{dst}. Bits
 63..0 of the product are the value that \BedrockRef{isa/instructions/MUL}.Q writes for the same operands.
@@ -5,3 +6,6 @@ product is a signed 128-bit integer in two's complement. MULHSU writes bits 127.
 For example, with \texttt{0xFFFFFFFFFFFFFFFF} in both \texttt{dst} and \texttt{src}, MULHSU multiplies $-1$ by $2^{64} -
 1$. The product is $-2^{64} + 1$, which is \texttt{0xFFFFFFFFFFFFFFFF0000000000000001}. MULHSU writes
 \texttt{0xFFFFFFFFFFFFFFFF}.
+
+\BedrockSemanticsItem{Events}
+MULHSU raises no event of its own for any value of its operands.

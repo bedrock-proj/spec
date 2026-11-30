@@ -1,9 +1,26 @@
-CLR writes 0 to the destination at the selected size of $n$ bits. It does not read the destination.
+\BedrockSemanticsItem{Effect}
+CLR writes 0 to \texttt{dst} at the selected size of $n$ bits. It does not read \texttt{dst}.
 
-A register destination receives the result zero-extended to 64 bits, as the
+A register \texttt{dst} receives the result zero-extended to 64 bits, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. CLR therefore writes 0 to all 64 bits of the register at each size. For a memory destination, CLR writes the $n$
-bits with a store.
+gives. CLR therefore writes 0 to all 64 bits of the register at each size.
 
 For example, CLR.B of a register that holds \texttt{0x123456789ABCDEF0} writes \texttt{0x0000000000000000} to the
-register. CLR.B of a memory destination writes 0 to one byte and leaves the other bytes of memory unchanged.
+register. CLR.B of a memory \texttt{dst} writes 0 to one byte and leaves the other bytes of memory unchanged.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{dst} is one store of the result. CLR does not read it.
+
+A memory operand of CLR does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+CLR raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, CLR writes no operand: the load
+of a memory \texttt{src} comes before the store, and a faulting store writes no byte.

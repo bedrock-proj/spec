@@ -1,14 +1,18 @@
-BFINS reads the source and the destination at the selected size of $n$ bits. The bit field of the destination has the
+\BedrockSemanticsItem{Effect}
+BFINS reads \texttt{src} and \texttt{dst} at the selected size of $n$ bits. The bit field of \texttt{dst} has the
 position $p = \mathtt{lsb}$ and the width $w = \mathtt{width} + 1$, as the
 \nameref{bedrock-section:data_formats:bit-fields} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
-BFINS does an insertion into the bit field. Bits $p+w-1..p$ of the result are the low $w$ bits of the source. The other
-$n - w$ bits of the result are the bits of the destination at the same positions. BFINS ignores the bits of the source
-above bit $w - 1$.
+BFINS does an insertion into the bit field. Bits $p+w-1..p$ of the result are the low $w$ bits of \texttt{src}. The
+other $n - w$ bits of the result are the bits of \texttt{dst} at the same positions. BFINS ignores the bits of
+\texttt{src} above bit $w - 1$.
 
-BFINS writes the result to the destination and zero-extends it to 64 bits, as the
+BFINS writes the result to \texttt{dst} and zero-extends it to 64 bits, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
-For example, BFINS.W with \texttt{lsb} 4 and \texttt{width} 7 replaces bits 11..4 of the destination. With the source
-\texttt{0x0012} and the destination \texttt{0xABCD}, BFINS writes \texttt{0xA12D}. The source \texttt{0xFF12} gives the
-same result.
+For example, BFINS.W with \texttt{lsb} 4 and \texttt{width} 7 replaces bits 11..4 of \texttt{dst}. With the \texttt{src}
+value \texttt{0x0012} and the \texttt{dst} value \texttt{0xABCD}, BFINS writes \texttt{0xA12D}. \texttt{src}
+\texttt{0xFF12} gives the same result.
+
+\BedrockSemanticsItem{Events}
+BFINS raises no event of its own for any value of its operands.

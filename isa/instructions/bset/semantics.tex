@@ -1,14 +1,34 @@
-BSET reads the Q value of the destination and the bit index. The low six bits of the bit index select one bit of the
-destination, as the \nameref{bedrock-section:data_formats:bits} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. BSET writes the destination with the selected bit set to 1 and the other bits unchanged. It writes the
-destination also when the selected bit is already 1.
+\BedrockSemanticsItem{Effect}
+BSET reads the Q value of \texttt{dst} and \texttt{bit}. The low six bits of \texttt{bit} select one bit of
+\texttt{dst}, as the \nameref{bedrock-section:data_formats:bits} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. BSET writes \texttt{dst} with the selected bit set to 1 and the other bits unchanged. It writes
+\texttt{dst} also when the selected bit is already 1.
 
 The old value of the selected bit is its value before the write. The REPcc observed value is this old value as a B
 value, 0 or 1.
 
-For a memory destination, BSET reads the Q value with a load and writes it with a store. The load and the store are
-two accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
+For example, the \texttt{bit} value 77 selects bit 13. With the \texttt{dst} value 0, BSET writes
+\texttt{0x0000000000002000} and writes 1 to \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 0.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{dst} is one load and then one store of the result to the same bytes. The load and the store are two
+accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
 section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
 
-For example, the bit index 77 selects bit 13. With the destination value 0, BSET writes \texttt{0x0000000000002000} and
-writes 1 to \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 0.
+A memory operand of BSET does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+BSET raises no event of its own for any value of its operands.
+
+A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before BSET
+reads it, because BSET reads and writes it, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, BSET writes no operand and does
+not change FLAGS: a faulting load comes before the store, and a faulting store writes no byte.

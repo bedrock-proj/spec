@@ -1,3 +1,4 @@
+\BedrockSemanticsItem{Effect}
 TEST reads \texttt{lhs} and \texttt{rhs} at the selected size of $n$ bits and computes their bitwise AND. Bit $i$ of the
 AND, for each $i < n$, is 1 when bit $i$ of \texttt{lhs} and bit $i$ of \texttt{rhs} are both 1. Otherwise, bit $i$ of
 the AND is 0. TEST writes the AND to neither operand.
@@ -11,3 +12,20 @@ The AND is the REPcc observed value. Its width is the selected size.
 For example, TEST.B with \texttt{lhs} = \texttt{0x0F} and \texttt{rhs} = \texttt{0xF0} computes the AND \texttt{0x00},
 and \texttt{EQ} is true. TEST.B with \texttt{lhs} = \texttt{0x81} and \texttt{rhs} = \texttt{0x80} computes the AND
 \texttt{0x80}, and \texttt{NE} and \texttt{MI} are true.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{lhs} and a memory \texttt{rhs} are one load each. TEST does not write them.
+
+A memory operand of TEST does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+TEST raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, TEST writes no operand and does
+not change FLAGS.

@@ -1,3 +1,4 @@
+\BedrockSemanticsItem{Effect}
 EXTRACT reads \texttt{high} and \texttt{dst} at the selected size of $n$ bits. The value $T$ has $2n$ bits: $T[2n-1..n]$
 is the value of \texttt{high}, and $T[n-1..0]$ is the value of \texttt{dst}. The shift count $c$ is the unsigned value
 of \texttt{count}, from 0 through 127. EXTRACT does not reduce $c$ modulo $n$ or $2n$. Bit $i$ of the result is bit
@@ -12,8 +13,11 @@ $i + c$ of $T$ when $i + c < 2n$, and 0 otherwise. These values of $c$ give thes
 EXTRACT writes the result to \texttt{dst} and zero-extends it to 64 bits, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. It does not write \texttt{high}. When \texttt{high} and \texttt{dst} name the same register and $c$ is less than
-$n$, the result is the value of that register rotated right by $c$ bits. \BedrockRef{isa/instructions/ROR} by the
-count $c$ gives the same result.
+$n$, the result is the value of that register rotated right by $c$ bits. \BedrockRef{isa/instructions/ROR} by the count
+$c$ gives the same result.
 
 For example, EXTRACT.B with \texttt{high} = \texttt{0xAB} and \texttt{dst} = \texttt{0xCD} has $T$ = \texttt{0xABCD}.
 The count 4 writes \texttt{0xBC}, the count 12 writes \texttt{0x0A}, and the count 16 writes \texttt{0x00}.
+
+\BedrockSemanticsItem{Events}
+EXTRACT raises no event of its own for any value of its operands.

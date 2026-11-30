@@ -1,11 +1,33 @@
-MAXS reads the destination and the source at the selected size of $n$ bits as signed integers. The result is the greater
+\BedrockSemanticsItem{Effect}
+MAXS reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits as signed integers. The result is the greater
 of the two values. When the two values are equal, the result is that value.
 
-MAXS writes the result to the destination, also when the result is the destination value. A register destination
-receives the result sign-extended to 64 bits. For a memory destination, MAXS reads the destination with a load and
-writes the result with a store. The load and the store are two accesses, not an atomic read-modify-write operation as
-the \nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model}
-chapter defines it.
+MAXS writes the result to \texttt{dst}, also when the result is the \texttt{dst} value. A register \texttt{dst} receives
+the result sign-extended to 64 bits.
 
-For example, MAXS.B of the source \texttt{0xFE} ($-2$) and a register destination that holds \texttt{0x0000000000000080}
-($-128$ at B) writes \texttt{0xFFFFFFFFFFFFFFFE} to the register.
+For example, MAXS.B of the \texttt{src} value \texttt{0xFE} ($-2$) and a register \texttt{dst} that holds
+\texttt{0x0000000000000080} ($-128$ at B) writes \texttt{0xFFFFFFFFFFFFFFFE} to the register.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. MAXS does not write it. A memory \texttt{dst} is one load and then one store of the
+result to the same bytes. The load and the store are two accesses, not an atomic read-modify-write operation as the
+\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
+defines it.
+
+A memory operand of MAXS does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+MAXS raises no event of its own for any value of its operands.
+
+A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before MAXS
+reads it, because MAXS reads and writes it, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, MAXS writes no operand: a
+faulting load comes before the store, and a faulting store writes no byte.

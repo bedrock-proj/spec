@@ -1,17 +1,34 @@
-CRC32 reads the low 32 bits of the destination as the accumulator and the source at the selected size of $n$ bits. It
-updates the accumulator once for each bit $i$ of the source, from bit 0 to bit $n - 1$:
+\BedrockSemanticsItem{Effect}
+CRC32 reads the low 32 bits of \texttt{dst} as the accumulator and \texttt{src} at the selected size of $n$ bits. It
+updates the accumulator once for each bit $i$ of \texttt{src}, from bit 0 to bit $n - 1$:
 \begin{enumerate}
-\item Let $b$ be bit 0 of the accumulator XOR bit $i$ of the source.
+\item Let $b$ be bit 0 of the accumulator XOR bit $i$ of \texttt{src}.
 \item Shift the accumulator right by one bit, with a 0 into bit 31.
 \item If $b$ is 1, XOR the accumulator with \texttt{0xEDB88320}.
 \end{enumerate}
-CRC32 writes the final accumulator to the destination and zero-extends it to 64 bits. It applies no initial or final
+CRC32 writes the final accumulator to \texttt{dst} and zero-extends it to 64 bits. It applies no initial or final
 XOR. The value \texttt{0xEDB88320} is the CRC-32 generator polynomial \texttt{0x04C11DB7}, without its $x^{32}$ term,
 with its 32 bits in reverse order.
 
-Because the bits of the source go from bit 0, CRC32 consumes the source bytes from the least significant byte to the most
-significant byte.
+Because the bits of \texttt{src} go from bit 0, CRC32 consumes the bytes of \texttt{src} from the least significant byte
+to the most significant byte.
 
 For example, the CRC-32 of the ASCII string \texttt{123456789} is \texttt{0xCBF43926}. The accumulator starts at
 \texttt{0xFFFFFFFF}, CRC32.Q consumes the bytes of \texttt{12345678}, CRC32.B consumes the byte of \texttt{9}, and the
-complement of the low 32 bits of the destination is the CRC.
+complement of the low 32 bits of \texttt{dst} is the CRC.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. CRC32 does not write it.
+
+A memory operand of CRC32 does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+CRC32 raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, CRC32 writes no operand.
