@@ -2389,3 +2389,47 @@ def test_vtop_gives_the_current_translation_without_changing_a_descriptor(
     """
     )
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+# The slots of the base user-state record from the lowest address: the Sail that sets each register, and its slot value.
+_USER_RECORD = [
+    *((f"R{index} = 0x{0x1100 + index:016X};", f"0x{0x1100 + index:016X}") for index in range(16)),
+    *(
+        (f"GS{index} = Mk_SEGMENT_value(0x{0x3FFE + 0x10000 * index:016X});", f"0x{0x3FFE + 0x10000 * index:016X}")
+        for index in range(5)
+    ),
+    ("FLAGS = Mk_FLAGS_value(0x0005);", "0x0000000000000005"),
+    ("LPC = 0x0000000000004005;", "0x0000000000004005"),
+    ("LPA = Mk_LPA_value(0x8000000000000000);", "0x8000000000000000"),
+]
+
+
+@pytest.mark.parametrize(("address", "expected"), [(0x2000, "SINGLE_STEP"), (0x2004, "ALIGNMENT_FAULT")])
+def test_save_writes_the_base_user_state_record(make_tree: Any, address: int, expected: str) -> None:
+    # State Records chapter: R0 through R15, GS0 through GS4, FLAGS, LPC and LPA from the lowest address, 192 bytes,
+    # aligned to 8. SAVE R1 saves the address in the slot of R1; a misaligned record raises the event before any byte
+    # is written.
+    tree = make_tree(["save"])
+    saved = [int(value, 16) for _, value in _USER_RECORD]
+    saved[1] = address
+    if expected != "SINGLE_STEP":
+        saved = [0] * len(saved)
+    record = sum(value << 64 * index for index, value in enumerate(saved))
+    check = f"emulator_read(64, 0x0000000000002000, 192) == 0x{record:0384X}"
+    newline = "\n          "
+    scenario = f"""
+        val scenario : unit -> (event, bool)
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          STATUS = Mk_STATUS_value(0x0000);
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          {newline.join(setup for setup, _ in _USER_RECORD)}
+          R1 = 0x{address:016X};
+          let raised : event = try {{ SAVE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, {check})
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == f"({expected}, true)"

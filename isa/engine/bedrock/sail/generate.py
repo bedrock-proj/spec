@@ -39,7 +39,10 @@ from bedrock.register import Register, RegisterRole
 from bedrock.register.group import RegisterGroup
 from bedrock.sail import cpuid
 from bedrock.size import Size
+from bedrock.slot_record.field import PresenceField
+from bedrock.slot_record.slot import RegisterSlot
 from bedrock.stack_record import StackRecord
+from bedrock.state_record import StateRecord
 from bedrock.value_table import ValueTable
 
 INSTRUCTION_FILE = "instruction.sail"
@@ -69,6 +72,8 @@ EXECUTION_FILE = "execution.sail"
 # type of the value each takes. indirect_transfer follows a transfer of control to a target from a register or an EA
 # operand; fetched follows the decode of a fetched instruction.
 EXECUTION_HOOKS = {"indirect_transfer": None, "fetched": "instruction"}
+# The segment of a state record, as the Record Access section of the State Records chapter gives.
+STATE_RECORD_SEGMENT = "DS"
 # The attribute that puts a helper in a subsection of the Sail Helpers section.
 HELPER = '$[sail_helper "{area}"]'
 
@@ -117,8 +122,8 @@ def declarations(spec: IsaSpec) -> str:
 
 
 def functions(spec: IsaSpec, root: Path) -> str:
-    """The operand type and its read and write, the control-register write and read, the FLAGS writes and the stack
-    record writes, reads and releases.
+    """The operand type and its read and write, the control-register write and read, the FLAGS writes, the stack
+    record writes, reads and releases and the state record saves.
     """
     lines = ["// Generated from the declarations. Do not edit.", ""]
     lines += _operands(spec, root)
@@ -129,6 +134,9 @@ def functions(spec: IsaSpec, root: Path) -> str:
     for record in _stack_records(spec):
         lines += _stack_record_write(record)
         lines += _stack_record_read(record)
+    for entity in spec.registry:
+        if isinstance(entity, StateRecord):
+            lines += _state_record_save(spec, entity)
     return "\n".join(lines)
 
 
@@ -815,5 +823,64 @@ def _stack_record_read(record: StackRecord) -> list[str]:
         HELPER.format(area="Stack Memory"),
         f"val release_{record.identity} : unit -> unit",
         f"function release_{record.identity}() = release_stack({8 * count})",
+        "",
+    ]
+
+
+def _state_record_save(spec: IsaSpec, record: StateRecord) -> list[str]:
+    """save_<UNIT>_<RECORD>(offset): the record at offset in the segment of state records, as the Record Access section
+    of the State Records chapter gives: the checks of every byte, aligned to the record, then the write of each slot
+    from the lowest address. A register slot holds its register zero-extended, a packed slot the value of the register
+    of each value field, and padding and reserved bits are 0. The model has no save of a record with a presence field
+    or a register of a width rule; its function stops the model.
+    """
+    owner = spec.registry.get(spec.registry.origin(record.path))
+    assert owner is not None
+    name = f"save_{owner.identity}_{record.identity}"
+    placed, size = record.layout()
+    places = iter(placed)
+    writes, missing = [], []
+    for slot in record.slots:
+        if isinstance(slot, RegisterSlot):
+            for register in slot.expand(spec.registry):
+                place = next(places)
+                group = _group(spec, register)
+                if not isinstance(group.width, int):
+                    missing.append(f"{register.name} has the width rule {group.width}")
+                    continue
+                value = (
+                    register.name
+                    if _register_type(register, f"bits({group.width})").startswith("bits(")
+                    else (f"{register.name}.bits")
+                )
+                low = 8 * place.offset
+                writes.append(
+                    f"  value[{low + 8 * place.size - 1} .. {low}] = sail_zero_extend({value}, {8 * place.size});"
+                )
+            continue
+        place = next(places)
+        pattern = slot.bit_patterns()[0]
+        for letter, field in slot.fields.labelled():
+            if isinstance(field, PresenceField):
+                missing.append(f"{slot.name} has the presence field {field.name}")
+                continue
+            state = field.state.get()
+            run = pattern.run(letter)
+            storage = _width_type(spec, _group(spec, state))[1]
+            value = state.name if _register_type(state, storage).startswith("bits(") else f"{state.name}.bits"
+            low = 8 * place.offset
+            writes.append(f"  value[{low + run.msb} .. {low + run.lsb}] = sail_zero_extend({value}, {run.width});")
+    head = [HELPER.format(area="State Records"), f"val {name} : bits(64) -> unit"]
+    if missing:
+        return [*head, f'function {name}(_) = assert(false, "{record.path}: no save, because {missing[0]}")', ""]
+    return [
+        *head,
+        f"function {name}(offset) = {{",
+        f"  let location : address = struct {{segment = ref {STATE_RECORD_SEGMENT}, offset = offset}};",
+        f"  let translations = translate_aligned(location, {size}, {record.align}, ACCESS_STORE, user_domain());",
+        f"  var value : bits({8 * size}) = sail_zeros({8 * size});",
+        *writes,
+        f"  physical_write({size}, translations, value)",
+        "}",
         "",
     ]
