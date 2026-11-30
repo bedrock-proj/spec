@@ -30,7 +30,10 @@ approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOG10A} applies
 \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
 selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
+chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result. The result can be equal to the
+reference value only for a \texttt{src} that is a power of ten with a nonnegative integer exponent, whose reference
+value is that exponent. A result equal to the reference value is exact and generates no
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 For example, \texttt{FLOG10A.S} reads \texttt{0x00400000}, the subnormal value $2^{-127}$. When
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOG10A} uses $+0$
@@ -38,6 +41,12 @@ and generates \BedrockRef{isa/registers/STATE/FFLAGS#DZ}. When \BedrockRef{isa/r
 writes $-\infty$, which is \texttt{0xFF800000}. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference
 value $\log_{10}(2^{-127})$ is approximately $-38.2308094493$. With a bound of 1 ULP, the approximation is
 \texttt{0xC218EC59} or \texttt{0xC218EC5A}.
+
+For example, \texttt{FLOG10A.S} reads \texttt{0x42C80000}, which is 100. The reference value $\log_{10}(100) = 2$ is the
+\texttt{S} value \texttt{0x40000000}. When the approximation is \texttt{0x40000000},
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FLOG10A} generates no cause. With a bound of 1 ULP, the approximation
+can also be \texttt{0x3FFFFFFF} or \texttt{0x40000001}, and then
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FLOG10A} generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOG10A} is 0,
