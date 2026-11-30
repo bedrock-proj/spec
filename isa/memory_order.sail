@@ -1,6 +1,7 @@
-// Atomic memory operations, the writes of two destinations that commit together, and the memory-system effects that
-// change no register or memory value. The memory order does not change the result for one logical processor; the
-// Memory Model chapter gives what it orders.
+// Atomic memory operations, the memory accesses with an ordering, an alignment or a domain of their instruction, the
+// writes of two destinations that commit together, and the memory-system effects that change no register or memory
+// value. The memory order does not change the result for one logical processor; the Memory Model chapter gives what it
+// orders.
 
 $[sail_helper "Memory"]
 val atomic_compare_swap : forall 'n, 'n in {8, 16, 32, 64, 128}. (address, bits('n), bits('n), MEMORY_ORDER) -> bits('n)
@@ -28,6 +29,47 @@ function atomic_write(location, value) = {
   let bytes = length(value) / 8;
   assert(8 * bytes == length(value));
   physical_write(bytes, translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, user_domain()), value)
+}
+
+$[sail_helper "Memory"]
+val read_acquire : forall 'n, operand_width('n). (implicit('n), address) -> bits('n)
+function read_acquire(width, location) = read_memory(width, location)
+
+$[sail_helper "Memory"]
+val write_release : forall 'n, operand_width('n). (address, bits('n)) -> unit
+function write_release(location, value) = write_memory(location, value)
+
+// A write of a memory operand that its instruction requires to be naturally aligned.
+$[sail_helper "Memory"]
+val write_aligned_memory : forall 'n, operand_width('n). (address, bits('n)) -> unit
+function write_aligned_memory(location, value) = {
+  let bytes = length(value) / 8;
+  assert(8 * bytes == length(value));
+  physical_write(bytes, translate_aligned(location, bytes, bytes, ACCESS_STORE, user_domain()), value)
+}
+
+// The operand accesses of a supervisor instruction that accesses user memory: a memory location is accessed in the
+// user domain, and a register or an immediate is read or written as read and write do.
+$[sail_helper "Memory"]
+val read_user : forall 'n, operand_width('n). (implicit('n), operand('n)) -> bits('n)
+function read_user(width, source) = match source {
+  Memory(location) => {
+    let bytes = width / 8;
+    assert(8 * bytes == width);
+    physical_read(bytes, translate_access(location, bytes, ACCESS_LOAD, true))
+  },
+  _ => read(source),
+}
+
+$[sail_helper "Memory"]
+val write_user : forall 'n, operand_width('n). (operand('n), bits('n)) -> unit
+function write_user(destination, value) = match destination {
+  Memory(location) => {
+    let bytes = length(value) / 8;
+    assert(8 * bytes == length(value));
+    physical_write(bytes, translate_access(location, bytes, ACCESS_STORE, true), value)
+  },
+  _ => write(destination, value),
 }
 
 // The writes of two destinations that commit together: the write of a memory operand, which can raise an event, comes

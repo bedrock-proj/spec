@@ -1,5 +1,5 @@
-"""The Sail of the base memory instructions: fences, atomics and exchanges, against what their descriptions and
-the Memory Model chapter give.
+"""The Sail of the base memory instructions: fences, atomics, exchanges, ordered moves, pair stores and user-domain
+moves, against what their descriptions and the Memory Model chapter give.
 """
 
 from __future__ import annotations
@@ -174,6 +174,53 @@ def test_cmpxchgp_compares_and_exchanges_one_16_byte_value(
     assert tree.evaluate(_cmpxchgp(expected_high, offset), "scenario()") == result
 
 
+@pytest.mark.parametrize(
+    ("offset", "expected"),
+    [
+        # The even register goes to bits 63..0, at the lower address.
+        ("0x0000000000002000", "(SINGLE_STEP, 0x1111111111111111, 0x2222222222222222)"),
+        # A misaligned pair store raises ALIGNMENT_FAULT and writes no byte.
+        ("0x0000000000002008", "(ALIGNMENT_FAULT, 0x0000000000000000, 0x0000000000000000)"),
+    ],
+)
+def test_stp_stores_the_pair_as_one_aligned_16_byte_value(make_tree: Any, offset: str, expected: str) -> None:
+    tree = make_tree(["stp"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          {_FLAT}
+          let _ = emulator_write(64, 0x0000000000002000, 8, 0x0000000000000000);
+          let _ = emulator_write(64, 0x0000000000002008, 8, 0x0000000000000000);
+          let _ = emulator_write(64, 0x0000000000002010, 8, 0x0000000000000000);
+          R2 = 0x1111111111111111;
+          R3 = 0x2222222222222222;
+          let raised : event = try {{
+            STP(GENERAL_PAIR((ref R2, ref R3)), struct {{segment = ref DS, offset = {offset}}});
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, emulator_read(64, {offset}, 8), emulator_read(64, {offset} + 0x0000000000000008, 8))
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_movacq_zero_extends_the_loaded_value_and_movrel_stores_at_the_size(make_tree: Any) -> None:
+    tree = make_tree(["movacq", "movrel"])
+    scenario = f"""
+        val scenario : unit -> (bits(64), bits(64))
+        function scenario() = {{
+          {_FLAT}
+          let _ = emulator_write(64, 0x0000000000002000, 8, 0x1122334455668899);
+          R1 = 0xFFFFFFFFFFFFFFFF;
+          MOVACQ(16, struct {{segment = ref DS, offset = 0x0000000000002000}}, GENERAL(ref R1));
+          R2 = 0xAAAAAAAAAAAAABCD;
+          MOVREL(16, GENERAL(ref R2), struct {{segment = ref DS, offset = 0x0000000000002002}});
+          (R1, emulator_read(64, 0x0000000000002000, 8))
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x0000000000008899, 0x11223344ABCD8899)"
+
+
 _XCHG = (
     PAGED
     + """
@@ -212,3 +259,68 @@ def test_xchg_exchanges_its_operands_and_commits_both_destinations_together(
 ) -> None:
     tree = make_tree(["xchg"])
     assert tree.evaluate(_XCHG, f"exchange({leaf}, {form})") == expected
+
+
+_USER_MOVE = (
+    PAGED
+    + """
+    val move : (bits(64), int) -> (event, bits(64), bits(64))
+    function move(leaf, instruction) = {
+      paged(leaf);
+      let user : address = struct {segment = ref DS, offset = 0x0000000000812340};
+      let current : address = struct {segment = ref DS, offset = 0x0000000000812348};
+      let _ = emulator_write(64, 0x0000000000812348, 8, 0x1111111111111111);
+      R1 = 0x2222222222222222;
+      let raised : event = try {
+        if instruction == 0 then MOVCU(64, GENERAL(ref R1), Memory(user))
+        else if instruction == 1 then MOVUC(64, Memory(user), GENERAL(ref R1))
+        else if instruction == 2 then MOVUU(64, Memory(current), Memory(user))
+        else MOVUC(64, Memory(current), Memory(user));
+        SINGLE_STEP
+      } catch { Event(found) => found };
+      (raised, R1, emulator_read(64, 0x0000000000812340, 8))
+    }
+"""
+)
+
+
+@pytest.mark.parametrize(
+    ("leaf", "instruction", "expected"),
+    [
+        (_RW_USER, 0, "(SINGLE_STEP, 0x2222222222222222, 0x2222222222222222)"),
+        (_RW_USER, 1, "(SINGLE_STEP, 0x0102030405060708, 0x0102030405060708)"),
+        (_RW_USER, 2, "(SINGLE_STEP, 0x2222222222222222, 0x1111111111111111)"),
+        # A supervisor-only leaf denies each access in the user domain, also from supervisor mode.
+        (_RW_SUPERVISOR, 0, "(PAGE_PERMISSION_VIOLATION, 0x2222222222222222, 0x0102030405060708)"),
+        (_RW_SUPERVISOR, 1, "(PAGE_PERMISSION_VIOLATION, 0x2222222222222222, 0x0102030405060708)"),
+        (_RW_SUPERVISOR, 2, "(PAGE_PERMISSION_VIOLATION, 0x2222222222222222, 0x0102030405060708)"),
+    ],
+)
+def test_a_user_access_move_accesses_its_user_operand_in_the_user_domain(
+    make_tree: Any, leaf: str, instruction: int, expected: str
+) -> None:
+    # The PAGED state is in supervisor mode; both locations are in the mapped page.
+    tree = make_tree(["movcu", "movuc", "movuu"])
+    assert tree.evaluate(_USER_MOVE, f"move({leaf}, {instruction})") == expected
+
+
+def test_movuc_writes_its_destination_in_the_current_domain(make_tree: Any) -> None:
+    # MOVUC reads its source in the user domain; its memory destination is in the current domain, which a
+    # supervisor-only leaf permits in supervisor mode.
+    tree = make_tree(["movcu", "movuc", "movuu"])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          paged({_RW_SUPERVISOR});
+          let location : address = struct {{segment = ref DS, offset = 0x0000000000812340}};
+          R1 = 0x3333333333333333;
+          let raised : event = try {{ MOVUC(64, GENERAL(ref R1), Memory(location)); SINGLE_STEP }} catch {{
+            Event(found) => found
+          }};
+          (raised, emulator_read(64, 0x0000000000812340, 8))
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x3333333333333333)"
