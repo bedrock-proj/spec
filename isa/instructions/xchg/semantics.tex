@@ -1,3 +1,3 @@
 XCHG exchanges the two operand values at the selected width as one instruction. A memory form performs an ordinary load
-at the selected width, followed by an ordinary store at the selected width. The instruction commits both architectural
-destinations.
+at the selected width, followed by an ordinary store at the selected width. The two destinations commit together: when
+the store raises an event, neither destination changes.

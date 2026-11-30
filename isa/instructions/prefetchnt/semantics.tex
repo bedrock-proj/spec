@@ -1,3 +1,2 @@
 PREFETCHNT computes the byte address of the source without an architectural read. It issues an optional
-non-temporal read-prefetch hint. Ignoring the hint has no architectural effect, except under an explicitly configured
-prefetch-fault policy.
+non-temporal read-prefetch hint. The hint makes no access, and PREFETCHNT raises no event of the address.

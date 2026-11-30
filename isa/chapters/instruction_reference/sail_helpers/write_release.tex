@@ -1,0 +1,3 @@
+\texttt{write\_release(location, value)} writes the value to \texttt{location} as a memory write of the operand does.
+The write has the ordering of \BedrockRef{isa/MEMORY_ORDER#RELEASE}: earlier memory operations of the same
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR} are ordered before it.
