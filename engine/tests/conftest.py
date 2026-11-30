@@ -8,10 +8,13 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import textwrap
 from collections.abc import Callable, Iterable
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TextIO
 
 import pytest
 
@@ -20,6 +23,35 @@ from bedrock.isa import IsaSpec, load_isa
 from bedrock.sail.model import write_model
 
 SPEC = Path(__file__).resolve().parents[2]
+
+
+_SUITE_LOCK = pytest.StashKey[TextIO]()
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """A run of the whole suite (pytest without paths) waits until no other run of the whole suite in this repository
+    or its worktrees is running.
+    """
+    if hasattr(config, "workerinput") or config.args_source is not pytest.Config.ArgsSource.TESTPATHS:
+        return
+    common = subprocess.run(
+        ["git", "rev-parse", "--git-common-dir"], cwd=SPEC, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    lock = (SPEC / common / "bedrock-spec-tests.lock").open("w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print(
+            f"Another run of the whole suite holds {lock.name}; waiting for it to finish.", file=sys.stderr, flush=True
+        )
+        fcntl.flock(lock, fcntl.LOCK_EX)
+    config.stash[_SUITE_LOCK] = lock
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    lock = config.stash.get(_SUITE_LOCK, None)
+    if lock is not None:
+        lock.close()
 
 
 @pytest.fixture(scope="session")
@@ -52,18 +84,25 @@ def _kept(listing: Path, keep: Iterable[str]) -> None:
 _INSTRUCTION_REF = re.compile(r"\\BedrockRef(?:\[[^\]]*\])?\{isa/(?:extensions/[^/{}]+/)?instructions/([A-Za-z0-9]+)\}")
 
 
+@cache
+def _referenced_by(name: str) -> frozenset[str]:
+    """The instruction members that the prose of the instruction member name names."""
+    return frozenset(
+        found.lower()
+        for prose in (SPEC / "isa").glob(f"**/instructions/{name}/*.tex")
+        for found in _INSTRUCTION_REF.findall(prose.read_text())
+    )
+
+
 def _with_referenced(keep: set[str]) -> set[str]:
     """keep and every instruction member that the prose of a kept member names, so the prose of a kept instruction
     resolves.
     """
     pending = list(keep)
     while pending:
-        name = pending.pop()
-        for prose in (SPEC / "isa").glob(f"**/instructions/{name}/*.tex"):
-            for found in _INSTRUCTION_REF.findall(prose.read_text()):
-                if found.lower() not in keep:
-                    keep.add(found.lower())
-                    pending.append(found.lower())
+        for found in _referenced_by(pending.pop()) - keep:
+            keep.add(found)
+            pending.append(found)
     return keep
 
 
