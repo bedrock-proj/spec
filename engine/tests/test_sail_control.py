@@ -486,3 +486,120 @@ def test_setf_replaces_flags_with_its_bitmap(make_tree: Any) -> None:
     setf = encoded("110000", "11101110010001" + "1010")
     scenario = execute_in_mode(setf, "0b0", "FLAGS = Mk_FLAGS_value(0x0005);", "sail_zero_extend(FLAGS.bits, 64)")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x000000000000000A)"
+
+
+# Moves.
+
+
+def test_nop_changes_no_register_or_flag(make_tree: Any) -> None:
+    tree = make_tree(["nop"])
+    setup = "R1 = 0x0000000000000011; FLAGS = Mk_FLAGS_value(0x0003); SP = 0x0000000000008000;"
+    kept = "R1 == 0x0000000000000011 & SP == 0x0000000000008000 & FLAGS.bits == 0x0003"
+    read = f"if {kept} then 0x0000000000000001 else 0x0000000000000000"
+    scenario = execute_in_mode(encoded("0", "0000001"), "0b0", setup, read)
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001)"
+
+
+@pytest.mark.parametrize(
+    ("size", "expected"),
+    [(64, "0xFFFFFFFF80001234"), (8, "0x0000000000000034"), (16, "0x0000000000001234")],
+)
+def test_lea_writes_the_address_of_its_memory_operand_without_reading_it(
+    make_tree: Any, size: int, expected: str
+) -> None:
+    # DS is disabled, so a read of the operand would raise SEGMENT_BOUNDS_VIOLATION.
+    tree = make_tree(["lea"])
+    body = f"""
+          DS = {_DISABLED};
+          R2 = 0x1111111111111111;
+          LEA({size}, Memory(struct {{segment = ref DS, offset = 0xFFFFFFFF80001234}} : address), GENERAL(ref R2));
+          R2
+    """
+    assert _run(tree, "bits(64)", body) == expected
+
+
+def test_lea_of_a_register_writes_its_value_at_the_size(make_tree: Any) -> None:
+    tree = make_tree(["lea"])
+    body = """
+          R1 = 0xFFFFFFFF80001234; R2 = 0x1111111111111111;
+          LEA(32, GENERAL(ref R1), GENERAL(ref R2));
+          R2
+    """
+    assert _run(tree, "bits(64)", body) == "0x0000000080001234"
+
+
+def test_mov_q_rn_sp_writes_the_register_to_sp(make_tree: Any) -> None:
+    # MOV.Q R1, SP.
+    tree = make_tree(["mov"])
+    scenario = execute_in_mode(encoded("0", "1010001"), "0b0", "R1 = 0x0000000000006000;", "SP")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000006000)"
+
+
+@pytest.mark.parametrize(("size", "expected"), [(8, "0x0000000000000034"), (64, "0x0000000000001234")])
+def test_mov_to_a_register_zero_extends_the_source_bits(make_tree: Any, size: int, expected: str) -> None:
+    tree = make_tree(["mov"])
+    body = f"""
+          R1 = 0x0000000000001234; R2 = 0xFFFFFFFFFFFFFFFF;
+          MOV({size}, GENERAL(ref R1), GENERAL(ref R2));
+          R2
+    """
+    assert _run(tree, "bits(64)", body) == expected
+
+
+def test_mov_copies_a_memory_source_to_a_memory_destination(make_tree: Any) -> None:
+    # The destination overlaps the source: MOV reads the whole source before it writes.
+    tree = make_tree(["mov"])
+    body = """
+          let _ = emulator_write(64, 0x0000000000002000, 8, 0x0102030405060708);
+          let source : operand(64) = Memory(struct {segment = ref DS, offset = 0x0000000000002000} : address);
+          let destination : operand(64) = Memory(struct {segment = ref DS, offset = 0x0000000000002004} : address);
+          MOV(64, source, destination);
+          emulator_read(64, 0x0000000000002004, 8)
+    """
+    assert _run(tree, "bits(64)", body) == "0x0102030405060708"
+
+
+_SOURCE = "Memory(struct {segment = ref DS, offset = 0x0000000000002000} : address)"
+
+
+@pytest.mark.parametrize(
+    ("flags", "expected"),
+    [("0x0008", "(SINGLE_STEP, 0x0000000000000034)"), ("0x0000", "(SINGLE_STEP, 0xFFFFFFFFFFFFFFFF)")],
+    ids=["true", "false"],
+)
+def test_movcc_moves_only_while_its_condition_is_true(make_tree: Any, flags: str, expected: str) -> None:
+    tree = make_tree(["movcc"])
+    body = f"""
+          FLAGS = Mk_FLAGS_value({flags});
+          let _ = emulator_write(64, 0x0000000000002000, 1, 0x34);
+          R2 = 0xFFFFFFFFFFFFFFFF;
+          {_raised(f"MOVcc(8, CONDITION_CODE_EQ, {_SOURCE}, GENERAL(ref R2))")}
+          (raised, R2)
+    """
+    assert _run(tree, "(event, bits(64))", body) == expected
+
+
+def test_a_false_movcc_does_not_read_its_memory_source(make_tree: Any) -> None:
+    tree = make_tree(["movcc"])
+    body = f"""
+          FLAGS = Mk_FLAGS_value(0x0000);
+          DS = {_DISABLED};
+          {_raised(f"MOVcc(64, CONDITION_CODE_EQ, {_SOURCE}, GENERAL(ref R2))")}
+          raised
+    """
+    assert _run(tree, "event", body) == "SINGLE_STEP"
+
+
+def test_set_writes_one(make_tree: Any) -> None:
+    tree = make_tree(["set"])
+    body = "R1 = 0xFFFFFFFFFFFFFFFF; SET(GENERAL(ref R1)); R1"
+    assert _run(tree, "bits(64)", body) == "0x0000000000000001"
+
+
+@pytest.mark.parametrize(
+    ("flags", "expected"), [("0x0008", "0x0000000000000001"), ("0x0000", "0x0000000000000000")], ids=["true", "false"]
+)
+def test_setcc_writes_one_or_zero_by_its_condition(make_tree: Any, flags: str, expected: str) -> None:
+    tree = make_tree(["setcc"])
+    body = f"R1 = 0xFFFFFFFFFFFFFFFF; FLAGS = Mk_FLAGS_value({flags}); SETcc(CONDITION_CODE_EQ, GENERAL(ref R1)); R1"
+    assert _run(tree, "bits(64)", body) == expected
