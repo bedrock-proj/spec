@@ -398,20 +398,22 @@ def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
 
 def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    render = renderer(spec, root)
+    text = write(reference(spec, root), render, tmp_path).read_text()
+    chapter = "isa/chapters/flags/chapter.tex"
     # Manual Table 9-1: the 4-bit encoding, the name and the aliases of each condition.
     assert r"\texttt{0100} & \texttt{ULT} & \texttt{C} & " in text
     # Writers and condition takers come from every unit; ADD leaves FLAGS unchanged (manual 9.2).
-    writers = text[text.index("These instructions write FLAGS:") : text.index(r"\subsubsection{Flags of an Integer")]
+    writers = render.fragment("isa/instructions", "flag_writers", chapter)
     assert r"{bedrock:isa/extensions/FP/instructions/FCMP}" in writers and "{bedrock:isa/instructions/CMP}" in writers
     assert "{bedrock:isa/instructions/ADD}" not in writers
     # ADC reads C and Jcc reads the flags of its condition; CMPJcc tests flags it computes and does not read FLAGS.
-    readers = text[text.index("These instructions read FLAGS:") : text.index(r"\subsubsection{Flags of an Integer")]
+    readers = render.fragment("isa/instructions", "flag_readers", chapter)
     assert "{bedrock:isa/instructions/ADC}" in readers and "{bedrock:isa/instructions/Jcc}" in readers
     assert "{bedrock:isa/instructions/CMPJcc}" not in readers
     # U-240: the Operation shows what an instruction reads of FLAGS and FFLAGS; the page has no read field.
     assert "FLAGS Read" not in text and "FFLAGS Read" not in text
-    takers = text[text.index("These instructions have a condition operand:") :][:3000]
+    takers = render.fragment("isa/CONDITION_CODE", "consumers", chapter)
     assert "{bedrock:isa/extensions/FP/instructions/FMOVcc}" in takers
     assert "{bedrock:isa/instructions/Jcc}" in takers and "{bedrock:isa/instructions/JMP}" not in takers
 
