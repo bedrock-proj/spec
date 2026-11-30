@@ -548,3 +548,172 @@ def test_pret_authenticates_a_resident_continuation_against_ss_sp(make_tree: Any
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def _predicate_scenario(setup: str, call: str, result: str) -> str:
+    """A scenario at VLEN 128 that makes setup, executes call at PC 0x3000 with next_pc 0x3008 and gives the event or
+    SINGLE_STEP and result, of 64 bits.
+    """
+    return f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          {VLEN_128}
+          PC = 0x0000000000003000;
+          next_pc = 0x0000000000003008;
+          {setup}
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, {result})
+        }}
+    """
+
+
+_TARGET = "Relative(0x0000000000000100)"
+_NEXT = "(SINGLE_STEP, 0x0000000000003008)"
+_TAKEN = "(SINGLE_STEP, 0x0000000000003100)"
+
+
+@pytest.mark.parametrize(
+    ("name", "call", "predicate", "expected"),
+    [
+        # For the size L, bits 0, 4, 8 and 12 are the significant positions: all set takes the branch.
+        ("bpall", "BPALL(32, PREDICATE(ref P0), {target})", "0x1111", _TAKEN),
+        # Bits between the significant positions do not make up for a clear one.
+        ("bpall", "BPALL(32, PREDICATE(ref P0), {target})", "0xFFEF", _NEXT),
+        ("bpany", "BPANY(PREDICATE(ref P0), {target})", "0x0100", _TAKEN),
+        ("bpany", "BPANY(PREDICATE(ref P0), {target})", "0x0000", _NEXT),
+        # A bit at VLEN/8 or above takes no part in the decision.
+        ("bpany", "BPANY(PREDICATE(ref P0), {target})", "0x10000", _NEXT),
+        ("bpnone", "BPNONE(PREDICATE(ref P0), {target})", "0x10000", _TAKEN),
+        ("bpnone", "BPNONE(PREDICATE(ref P0), {target})", "0x0002", _NEXT),
+    ],
+)
+def test_the_predicate_branches_test_the_positions_their_prose_gives(
+    make_tree: Any, name: str, call: str, predicate: str, expected: str
+) -> None:
+    tree = make_tree([name])
+    scenario = _predicate_scenario(f"P0 = {_predicate(predicate)};", call.format(target=_TARGET), "next_pc")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("name", "call", "predicate", "expected"),
+    [
+        # For the size W, the significant positions are the even bits; bits 1, 3, 5 and 7 are not counted.
+        ("pcount", "PCOUNT(16, PREDICATE(ref P0), GENERAL(ref R1))", "0x03FF", "0x0000000000000005"),
+        # For the size L, elements 2 and 3 are set: the first is 2 and the last is 3.
+        ("pfirst", "PFIRST(32, PREDICATE(ref P0), GENERAL(ref R1))", "0x1100", "0x0000000000000002"),
+        ("plast", "PLAST(32, PREDICATE(ref P0), GENERAL(ref R1))", "0x1100", "0x0000000000000003"),
+        # No significant position set: UINT64_MAX.
+        ("pfirst", "PFIRST(32, PREDICATE(ref P0), GENERAL(ref R1))", "0x0EEE", "0xFFFFFFFFFFFFFFFF"),
+        ("plast", "PLAST(32, PREDICATE(ref P0), GENERAL(ref R1))", "0x0EEE", "0xFFFFFFFFFFFFFFFF"),
+    ],
+)
+def test_the_predicate_scans_write_a_general_register(
+    make_tree: Any, name: str, call: str, predicate: str, expected: str
+) -> None:
+    tree = make_tree([name])
+    scenario = _predicate_scenario(f"R1 = 0x7777777777777777; P0 = {_predicate(predicate)};", call, "R1")
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected})"
+
+
+_P0, _P1, _P3 = _predicate("0x00FF"), _predicate("0x5555"), _predicate("0x1F0F0")
+
+
+@pytest.mark.parametrize(
+    ("name", "call", "setup", "expected"),
+    [
+        # The old destination has bits at VLEN/8 and above: every write of a predicate result clears them.
+        ("pfalse", "PFALSE(PREDICATE(ref P3))", "", "0x0000"),
+        ("ptrue", "PTRUE(16, PREDICATE(ref P3))", "", "0x5555"),
+        # The start is 6 modulo the 4 elements of L: elements 2 and 3 are set.
+        ("phead", "PHEAD(32, GENERAL(ref R1), PREDICATE(ref P3))", "R1 = 0x0000000000000006;", "0x1100"),
+        # The boundary is 7 modulo 4: elements 0 through 2 are set.
+        ("ptail", "PTAIL(32, GENERAL(ref R1), PREDICATE(ref P3))", "R1 = 0x0000000000000007;", "0x0111"),
+        # A zero boundary clears every bit.
+        ("ptail", "PTAIL(32, GENERAL(ref R1), PREDICATE(ref P3))", "R1 = 0x0000000000000004;", "0x0000"),
+        # The packed operations take every bit below VLEN/8, the bits between significant positions too.
+        ("pnot", "PNOT(PREDICATE(ref P3))", f"P3 = {_P3};", "0x0F0F"),
+        ("por", "POR(PREDICATE(ref P1), PREDICATE(ref P3))", f"P1 = {_P1}; P3 = {_P3};", "0xF5F5"),
+        ("pxor", "PXOR(PREDICATE(ref P1), PREDICATE(ref P3))", f"P1 = {_P1}; P3 = {_P3};", "0xA5A5"),
+        # A set control bit takes the source bit; a clear one keeps the old destination bit.
+        (
+            "psel",
+            "PSEL(PREDICATE(ref P0), PREDICATE(ref P1), PREDICATE(ref P3))",
+            f"P0 = {_P0}; P1 = {_P1}; P3 = {_P3};",
+            "0xF055",
+        ),
+    ],
+)
+def test_the_predicate_writes_give_the_packed_value_their_prose_gives(
+    make_tree: Any, name: str, call: str, setup: str, expected: str
+) -> None:
+    tree = make_tree([name])
+    scenario = _predicate_scenario(f"P3 = {_predicate('0xFFFFFF')}; {setup}", call, "sail_zero_extend(P3[31 .. 0], 64)")
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, 0x000000000000{expected[2:]})"
+
+
+# For the size L at VLEN 128: elements 0 through 3 at bits 0, 4, 8 and 12.
+_A, _B = _predicate("0x1101"), _predicate("0x0010")
+
+
+@pytest.mark.parametrize(
+    ("name", "call", "setup", "expected"),
+    [
+        # The W destination of PPACK*.L has 8 elements; the 4 source elements 1, 0, 1, 1 go to its lower or upper half.
+        ("ppacklo", "PPACKLO(32, PREDICATE(ref P1), PREDICATE(ref P3))", f"P1 = {_A};", "0x0051"),
+        ("ppackhi", "PPACKHI(32, PREDICATE(ref P1), PREDICATE(ref P3))", f"P1 = {_A};", "0x5100"),
+        # The W source elements 1, 1, 0, 1, 0, 0, 1, 1: the L destination takes the lower or upper four.
+        ("punpklo", "PUNPKLO(16, PREDICATE(ref P1), PREDICATE(ref P3))", f"P1 = {_predicate('0x5045')};", "0x1011"),
+        ("punpkhi", "PUNPKHI(16, PREDICATE(ref P1), PREDICATE(ref P3))", f"P1 = {_predicate('0x5045')};", "0x1100"),
+        # Indices 2, 0, 7, 3 of the old elements 1, 0, 1, 0; index 7 is outside the element range and gives 0.
+        (
+            "pperm",
+            "PPERM(32, VECTOR(ref V2), PREDICATE(ref P3))",
+            f"P3 = {_predicate('0x0101')}; V2 = {_vector('0x00000003_00000007_00000000_00000002')};",
+            "0x0011",
+        ),
+        # The sequence 1, 0, 0, 1 (old destination), 0, 1, 1, 0 (source) from position 3, then from position 6.
+        (
+            "pslice",
+            "PSLICE(32, PREDICATE(ref P1), Immediate(0x0000000000000003), PREDICATE(ref P3))",
+            f"P3 = {_predicate('0x1001')}; P1 = {_predicate('0x0110')};",
+            "0x1101",
+        ),
+        (
+            "pslice",
+            "PSLICE(32, PREDICATE(ref P1), Immediate(0x0000000000000006), PREDICATE(ref P3))",
+            f"P3 = {_predicate('0x1001')}; P1 = {_predicate('0x0110')};",
+            "0x0001",
+        ),
+        # The old elements 1, 0, 1, 1 move down or up by one; a count of 4 clears every element.
+        ("pslidedn", "PSLIDEDN(32, Immediate(0x0000000000000001), PREDICATE(ref P3))", f"P3 = {_A};", "0x0110"),
+        ("pslidedn", "PSLIDEDN(32, Immediate(0x0000000000000004), PREDICATE(ref P3))", f"P3 = {_A};", "0x0000"),
+        ("pslideup", "PSLIDEUP(32, Immediate(0x0000000000000001), PREDICATE(ref P3))", f"P3 = {_A};", "0x1010"),
+        # lhs 1, 0, 1, 1 and rhs 0, 1, 0, 0.
+        ("pziplo", "PZIPLO(32, PREDICATE(ref P1), PREDICATE(ref P2), PREDICATE(ref P3))", "", "0x1001"),
+        ("pziphi", "PZIPHI(32, PREDICATE(ref P1), PREDICATE(ref P2), PREDICATE(ref P3))", "", "0x0101"),
+        ("puziplo", "PUZIPLO(32, PREDICATE(ref P1), PREDICATE(ref P2), PREDICATE(ref P3))", "", "0x0011"),
+        ("puziphi", "PUZIPHI(32, PREDICATE(ref P1), PREDICATE(ref P2), PREDICATE(ref P3))", "", "0x0110"),
+        ("ptrnlo", "PTRNLO(32, PREDICATE(ref P1), PREDICATE(ref P2), PREDICATE(ref P3))", "", "0x0101"),
+        ("ptrnhi", "PTRNHI(32, PREDICATE(ref P1), PREDICATE(ref P2), PREDICATE(ref P3))", "", "0x0110"),
+    ],
+)
+def test_the_predicate_permutations_move_the_elements_their_prose_gives(
+    make_tree: Any, name: str, call: str, setup: str, expected: str
+) -> None:
+    tree = make_tree([name])
+    scenario = _predicate_scenario(
+        f"P3 = {_predicate('0xFFFFFF')}; P1 = {_A}; P2 = {_B}; {setup}", call, "sail_zero_extend(P3[31 .. 0], 64)"
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, 0x000000000000{expected[2:]})"
+
+
+def test_a_predicate_zip_with_one_element_raises_and_writes_nothing(make_tree: Any) -> None:
+    # VLEN 64 with the size Q has one element.
+    tree = make_tree(["pziplo"])
+    scenario = _predicate_scenario(
+        f"VSTATUS = Mk_VSTATUS_value(0x0000); P3 = {_predicate('0xFF')};",
+        "PZIPLO(64, PREDICATE(ref P1), PREDICATE(ref P2), PREDICATE(ref P3))",
+        "sail_zero_extend(P3[31 .. 0], 64)",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(RESERVED_INSTRUCTION_ENCODING, 0x00000000000000FF)"
