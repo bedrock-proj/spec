@@ -5,13 +5,8 @@ prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 fflags:
-  write: {NV: computed, DZ: computed, OF: computed, UF: computed, NX: computed}
-  rules:
-    NV: 'Bit 4 of $\mathtt{src}$.'
-    DZ: 'Bit 3 of $\mathtt{src}$.'
-    OF: 'Bit 2 of $\mathtt{src}$.'
-    UF: 'Bit 1 of $\mathtt{src}$.'
-    NX: 'Bit 0 of $\mathtt{src}$.'
+  write: {NV: copied, DZ: copied, OF: copied, UF: copied, NX: copied}
+  source: 'The value of $\mathtt{src}$ in the layout of FFLAGS.'
 implicit:
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 forms:

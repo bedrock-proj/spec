@@ -95,6 +95,7 @@ MARKS = {
     FFlagEffect.UNCHANGED: Mark("--", "unchanged"),
     FFlagEffect.ACCRUED: Mark("+", "set to 1 when the cause its line below gives occurs; otherwise unchanged"),
     FFlagEffect.COMPUTED: Mark("*", "writes the value its line below gives"),
+    FFlagEffect.COPIED: Mark("=", "writes the field of the same name of the value its line below gives"),
 }
 
 
@@ -104,7 +105,13 @@ def fflags(render: Render, instruction: Instruction) -> str | None:
     if declared is None:
         return None
     return flag_block(
-        render, "FFLAGS", declared.write, MARKS, FFlagEffect.UNCHANGED, {**declared.causes, **declared.rules}
+        render,
+        "FFLAGS",
+        declared.write,
+        MARKS,
+        FFlagEffect.UNCHANGED,
+        {**declared.causes, **declared.rules},
+        (FFlagEffect.COPIED, declared.source),
     )
 
 

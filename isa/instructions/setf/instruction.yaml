@@ -4,12 +4,8 @@ description: Replaces integer FLAGS from an immediate bitmap.
 prose: [semantics]
 privilege: unprivileged
 flags:
-  write: {Z: computed, N: computed, C: computed, V: computed}
-  rules:
-    Z: 'Bit 3 of $\mathtt{flags_bitmap}$.'
-    N: 'Bit 2 of $\mathtt{flags_bitmap}$.'
-    C: 'Bit 1 of $\mathtt{flags_bitmap}$.'
-    V: 'Bit 0 of $\mathtt{flags_bitmap}$.'
+  write: {Z: copied, N: copied, C: copied, V: copied}
+  source: 'The value of $\mathtt{flags_bitmap}$ in the layout of FLAGS.'
 forms:
   # SETF flags_bitmap(m)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
