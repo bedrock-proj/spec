@@ -658,19 +658,19 @@ def test_an_entry_shows_summary_syntax_flags_semantics_then_encodings(make_tree:
 def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tree: Any, tmp_path: Path) -> None:
     # U-203, U-221, U-222: the Operation block of an instruction with an instruction.sail is its function body, after
     # the Summary, and each helper name in it links to the helper's entry. An instruction without one has no block.
-    tree: Tree = make_tree(["add", "cmp"])
+    tree: Tree = make_tree(["add", "fsub"])
     spec = tree.load()
     text = write(
         reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
     ).read_text()
-    add, cmp = _entry(text, "ADD"), _entry(text, "CMP")
+    add, fsub = _entry(text, "ADD"), _entry(text, "FSUB")
     line = (
         r"\BedrockCodeLine{\BedrockLink{bedrock:sail/write}{write}(dst, \BedrockLink{bedrock:sail/read}{read}(dst) + "
         r"\BedrockLink{bedrock:sail/read}{read}(src))}"
     )
     assert add.index(r"\BedrockInstructionField{Summary}") < add.index(line) < add.index(r"\begin{BedrockSyntax}")
     assert r"\BedrockSailEntry{bedrock:sail/write}{write}" in text
-    assert "BedrockOperation" not in cmp
+    assert "BedrockOperation" not in fsub
 
 
 def test_the_sail_helpers_of_a_preview_are_the_ones_its_instructions_call(make_tree: Any, tmp_path: Path) -> None:

@@ -119,6 +119,30 @@ def test_incf_and_decf_write_the_flags_of_the_result(make_tree: Any, instruction
 
 
 @pytest.mark.parametrize(
+    ("lhs", "rhs", "expected"),
+    [
+        # Flags of an Integer Result: the two CMP examples, B lhs - rhs.
+        ("0x0000000000000001", "0x0000000000000002", "0x0006, 0x00000000000000FF"),
+        ("0x0000000000000080", "0x0000000000000001", "0x0001, 0x000000000000007F"),
+    ],
+)
+def test_cmp_writes_the_flags_of_the_difference_and_observes_it(
+    make_tree: Any, lhs: str, rhs: str, expected: str
+) -> None:
+    # The difference is the REPcc observed value; neither operand changes.
+    setup = "FLAGS = Mk_FLAGS_value(0x0000); " + _registers(R1=rhs, R2=lhs)
+    result = _run(
+        make_tree,
+        "cmp",
+        setup,
+        "CMP(8, GENERAL(ref R1), GENERAL(ref R2))",
+        "(FLAGS.bits, repeat_observed, R1, R2)",
+        "(bits(16), bits(64), bits(64), bits(64))",
+    )
+    assert result == f"(SINGLE_STEP, ({expected}, {rhs}, {lhs}))"
+
+
+@pytest.mark.parametrize(
     ("size", "dst", "src", "expected"),
     [
         # B 0x10 * 0x10 = 0x100: the low half is 0.
@@ -278,6 +302,28 @@ def test_a_shift_or_rotate_moves_the_bits_by_the_count_modulo_the_width(
     assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
 
 
+@pytest.mark.parametrize(
+    ("dst", "expected"),
+    [
+        # Bits: the bit index 77 selects bit 13. The clear bit gives Z and the observed value 0, its old value.
+        ("0x0000000000000000", "0x0000000000002000, 0x0008, 0x0000000000000000"),
+        # A set bit stays set and gives Z 0 and the observed value 1.
+        ("0x0000000000002000", "0x0000000000002000, 0x0000, 0x0000000000000001"),
+    ],
+)
+def test_bset_sets_the_selected_bit_and_writes_z_from_its_old_value(make_tree: Any, dst: str, expected: str) -> None:
+    setup = "FLAGS = Mk_FLAGS_value(0x0007); " + _registers(R1="0x000000000000004D", R2=dst)
+    result = _run(
+        make_tree,
+        "bset",
+        setup,
+        "BSET(GENERAL(ref R1), GENERAL(ref R2))",
+        "(R2, FLAGS.bits, repeat_observed)",
+        "(bits(64), bits(16), bits(64))",
+    )
+    assert result == f"(SINGLE_STEP, ({expected}))"
+
+
 def test_clr_writes_zero(make_tree: Any) -> None:
     result = _run(make_tree, "clr", _registers(R1="0xFFFFFFFFFFFFFFFF"), "CLR(32, GENERAL(ref R1))", "R1", "bits(64)")
     assert result == "(SINGLE_STEP, 0x0000000000000000)"
@@ -313,6 +359,7 @@ def test_a_bit_field_instruction_gives_the_value_of_the_bit_fields_section(
         ("cts", "0x000000000000000F", "0x0000000000000004"),
         ("cts", "0x0000000000000000", "0x0000000000000000"),
         ("cts", "0x00000000000000FF", "0x0000000000000008"),
+        ("popcnt", "0xFFFFFFFFFFFFF0F1", "0x0000000000000005"),
     ],
 )
 def test_a_bit_count_counts_within_the_operand_size(make_tree: Any, instruction: str, src: str, expected: str) -> None:
@@ -363,6 +410,33 @@ def test_an_extension_writes_the_extended_source_to_the_destination_width(
     call = f"{instruction.upper()}({size}, GENERAL(ref R1), {_DATA})"
     result = _run(make_tree, instruction, setup, call, "emulator_read(64, 0x0000000000002000, 8)", "bits(64)")
     assert result == f"(SINGLE_STEP, {expected})"
+
+
+def test_crc32_updates_the_accumulator_with_the_source_bytes(make_tree: Any) -> None:
+    # The CRC-32 of the ASCII string 123456789 is 0xCBF43926: the accumulator starts at 0xFFFFFFFF, CRC32.Q consumes
+    # 12345678 and CRC32.B consumes 9, and the CRC is the complement of the accumulator.
+    setup = _registers(R1="0x3837363534333231", R2="0x00000000FFFFFFFF", R3="0x0000000000000039")
+    call = "CRC32(64, GENERAL(ref R1), GENERAL(ref R2)); CRC32(8, GENERAL(ref R3), GENERAL(ref R2))"
+    result = _run(make_tree, "crc32", setup, call, "(R2[63 .. 32], not(R2[31 .. 0]))", "(bits(32), bits(32))")
+    assert result == "(SINGLE_STEP, (0x00000000, 0xCBF43926))"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        # B -2 lies in [-2, 5]: V 0 and the observed value 0.
+        ("0x00000000000000FE", "0x0000, 0x0000000000000000"),
+        # B 6 lies above the bound 5: V 1 and the observed value 1.
+        ("0x0000000000000006", "0x0001, 0x0000000000000001"),
+    ],
+)
+def test_bndsii_writes_v_when_the_value_is_outside_the_inclusive_bounds(
+    make_tree: Any, value: str, expected: str
+) -> None:
+    setup = "FLAGS = Mk_FLAGS_value(0x000E); " + _registers(R1="0x00000000000000FE", R2=value, R3="0x0000000000000005")
+    call = "BNDSII(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3))"
+    result = _run(make_tree, "bndsii", setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
+    assert result == f"(SINGLE_STEP, ({expected}))"
 
 
 @pytest.mark.parametrize(

@@ -1,3 +1,7 @@
 CRC32 updates the low 32 bits of the destination as a reflected CRC-32 accumulator with the polynomial
 \texttt{0xEDB88320}. It consumes the source bytes from the least significant byte to the most significant byte.
 CRC32 applies no implicit initial or final XOR. It zero-extends the result to 64 bits.
+
+For example, the CRC-32 of the ASCII string \texttt{123456789} is \texttt{0xCBF43926}. The accumulator starts at
+\texttt{0xFFFFFFFF}, CRC32.Q consumes the bytes of \texttt{12345678}, CRC32.B consumes the byte of \texttt{9}, and the
+complement of the low 32 bits of the destination is the CRC.
