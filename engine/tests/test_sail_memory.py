@@ -108,7 +108,9 @@ def test_a_cache_maintenance_other_than_invdcache_checks_a_load_of_one_byte(
         ("FETCHSUB", "0x05", "0x03", "0x02"),
         ("FETCHSUB", "0x00", "0x01", "0xFF"),
         ("FETCHAND", "0x0F", "0x3C", "0x0C"),
+        ("FETCHANDN", "0x0F", "0x3C", "0x03"),
         ("FETCHOR", "0x0F", "0x30", "0x3F"),
+        ("FETCHXOR", "0x0F", "0x3C", "0x33"),
         ("FETCHXCHG", "0x0F", "0x30", "0x30"),
         # The B value 0x80 is -128 signed and 128 unsigned.
         ("FETCHMAXS", "0x80", "0x01", "0x01"),
