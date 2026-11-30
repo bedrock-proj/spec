@@ -130,7 +130,8 @@ the exact result.
 \item \texttt{TOWARD\_NEGATIVE} selects the nearest representable value that is not greater than the exact result.
 \item \texttt{TOWARD\_POSITIVE} selects the nearest representable value that is not less than the exact result.
 \end{itemize}
-A rounded result that is not equal to the exact result is inexact.
+A rounded result that is not equal to the exact result is inexact. When an exact result that is not zero rounds to zero, the zero has
+the sign of the exact result.
 
 For example, the exact results $1 + 2^{-24}$ and $-(1 + 2^{-24})$ lie halfway between two S values. The table gives the
 S result of each in each direction. Each result is inexact.
