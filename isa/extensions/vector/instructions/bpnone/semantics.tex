@@ -1,8 +1,11 @@
 \BedrockSemanticsItem{Effect}
 BPNONE transfers control when every bit of the packed predicate value of \texttt{src} is 0. Otherwise the PC moves to
-the next instruction. Only the VLEN/8 bits of the packed predicate value take part; the bits of \texttt{src} at VLEN/8
-and above do not. A relative \texttt{target} gives the new PC as the address of this instruction plus its signed
-displacement. An EA \texttt{target} gives the new PC as its value, and that transfer is an indirect transfer, which the
+the next instruction, and BPNONE does not read \texttt{target}. Only the VLEN/8 bits of the packed predicate value take
+part; the bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new PC as the address of
+this instruction plus its signed displacement. An EA \texttt{target} gives the new PC as its control-target value, as
+the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, the value of a register, or the Q value that a
+memory form reads. A transfer to an EA target is an indirect transfer, which the
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks. The
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
@@ -13,7 +16,18 @@ BPNONE has no element size and no governing predicate. \BedrockRef{isa/registers
 the \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
+\BedrockSemanticsItem{Memory Accesses}
+When BPNONE transfers control and \texttt{target} is a memory form, BPNONE reads the 8-byte target with one load. The
+access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
+the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
 \BedrockSemanticsItem{Events}
-BPNONE raises no event of its own. The fetch at the new PC checks it, and a fault of that fetch is an exception of the
-instruction at the new PC, as the \nameref{bedrock-section:instruction_execution:control-transfers} section of the
+BPNONE raises no event of its own. The load of a memory \texttt{target} raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives, and when it raises an event, the PC does not change. The
+fetch at the new PC checks it, and a fault of that fetch is an exception of the instruction at the new PC, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.

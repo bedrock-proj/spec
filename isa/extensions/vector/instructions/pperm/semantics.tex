@@ -1,3 +1,16 @@
-PPERM reads an unsigned index from each element of the index vector at the selected size. Each index selects the
-significant predicate position of the old destination whose element index equals that index. An index outside the
-element range produces zero. PPERM writes the complete destination predicate value and clears every bit outside its significant positions.
+\BedrockSemanticsItem{Effect}
+PPERM reads the predicate elements of \texttt{dst} and the elements of \texttt{index} at the element size \texttt{size}.
+For each element $i$, it reads element $i$ of \texttt{index} as an unsigned integer $j$. Predicate element $i$ of the
+result is predicate element $j$ of the old \texttt{dst} when $j$ is less than the element count, and 0 otherwise. PPERM
+writes the result to \texttt{dst}, and 0 to every bit that is not a governing bit for the element size. A write of a
+vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. PPERM reads every element of \texttt{index} and every predicate element of \texttt{dst} before it writes
+\texttt{dst}.
+
+\BedrockSemanticsItem{Events}
+PPERM raises no event of its own.

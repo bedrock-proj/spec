@@ -6,6 +6,10 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The second operand of each element.'
+  dst: 'The first operand of each element, and the location that receives the results.'
 forms:
   # VXOR.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
