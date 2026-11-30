@@ -12,12 +12,20 @@ SRESTORE then gives STATUS and DFA the values of the record, in one commit.
 
 \BedrockSemanticsItem{Memory Accesses}
 SRESTORE reads the record as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record,
-the checks of its bytes before any change of state, and the check of its reserved bits. The reads have no memory order
-of their own.
+the checks of its bytes before any change of state, and the check of its reserved bits. The load has no memory order of its own.
+
+SRESTORE reads the whole record with one load, and the \nameref{bedrock-chapter:state_records} chapter gives the size of
+the record. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses. In MMIO, a record of a size other than 1, 2,
+4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 \BedrockSemanticsItem{Events}
 A record address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. A bit of the record that holds no register value and is not 0 raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} comes after the other checks of the access,
+in the order that the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS} comes before
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. A bit of the record that holds no register value and is not 0 raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. A saved value that breaks a rule above raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. The reads
 also raise the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. When SRESTORE raises an event, it
 changes no state.
