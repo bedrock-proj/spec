@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, NonNegativeInt
 
 from bedrock.bit_field import BitField
 from bedrock.ref import Ref
@@ -28,11 +28,12 @@ class SlotSpan(BaseModel):
 
 class PresenceField(BitField):
     """One bit per slot unit, from the least significant bit: set means the unit holds saved state, clear means the
-    state is initial and the unit is not read.
+    state is initial and the unit is not read. initial is the initial value of the register of each unit.
     """
 
     kind: Literal["presence"]
     slots: SlotSpan
+    initial: NonNegativeInt
 
 
 PackedField = ValueField | PresenceField

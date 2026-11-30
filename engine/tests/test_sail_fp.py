@@ -5,7 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from sail_scenarios import PAGED, store
+from sail_scenarios import PAGED, instruction_record, store
+
+from bedrock.errors import LoadError
 
 FP_STATE = """
           FSTATUS = Mk_FSTATUS_value(0x0000);
@@ -831,6 +833,34 @@ def test_fmovcr_writes_the_encoding_that_the_constant_table_gives(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
+@pytest.mark.parametrize(
+    ("constant_id", "expected"),
+    [
+        (0x01, '"NEG_ZERO"'),
+        # Decode Results item 9: the whole payload is the ID, so 0x41 is not NEG_ZERO and 0x0A is not in the table.
+        (0x41, '"RESERVED_INSTRUCTION_ENCODING"'),
+        (0x0A, '"RESERVED_INSTRUCTION_ENCODING"'),
+    ],
+)
+def test_fmovcr_decodes_only_a_constant_id_of_its_table(make_tree: Any, constant_id: int, expected: str) -> None:
+    tree = make_tree(["fmovcr"])
+    record = instruction_record("110001", "11101100100" + "0" + "00" + "0010", bytes([constant_id]))  # FMOVCR.S id, F2
+    scenario = f"""
+        val scenario : unit -> string
+        function scenario() = {{
+          CPUID_EXTENSION_DIRECTORY_FEATURES = [Mk_CPUID_EXTENSION_DIRECTORY_FEATURES_value(sail_zeros(64))
+            with FP = 0b1];
+          try {{
+            match decode({record}) {{
+              FMOVCR_FORM0(fields) => match fields.fconst_id {{ FMOVCR_CONSTANT_NEG_ZERO => "NEG_ZERO", _ => "other" }},
+              _ => "other",
+            }}
+          }} catch {{ Event(RESERVED_INSTRUCTION_ENCODING) => "RESERVED_INSTRUCTION_ENCODING", _ => "event" }}
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
 _RECORD_MEMORY = """
           pabits = 40;
           PTCR = Mk_PTCR_value(sail_zeros(64));
@@ -876,6 +906,26 @@ def test_frestore_of_a_clean_save_installs_the_initial_state(shared_tree: Any) -
     tree = shared_tree(["fsave", "frestore"])
     between = "F5 = 0x4000000000000000; FFLAGS = Mk_FFLAGS_value(0x0001); FP_STATE_MODIFIED = 0b1;"
     assert tree.evaluate(_fp_record("", between), "scenario()") == "(0x0000000000000000, 0x0000, 0x0000, 0b0)"
+
+
+def test_frestore_of_a_clean_save_installs_the_initial_values_of_the_presence_fields(make_tree: Any) -> None:
+    # Presence Bitmap section: a clear bit gives the initial value that the field row gives.
+    tree = make_tree(["fsave", "frestore"])
+    record = "isa/extensions/fp/state_records/user.yaml"
+    tree.replace(record, "end: F15}, initial: 0,", "end: F15}, initial: 0x3FF0000000000000,")
+    tree.replace(record, "end: FFLAGS}, initial: 0,", "end: FFLAGS}, initial: 5,")
+    tree.replace(record, "end: FSTATUS}, initial: 0,", "end: FSTATUS}, initial: 0x200,")
+    between = "F5 = 0x4000000000000000; FP_STATE_MODIFIED = 0b1;"
+    assert tree.evaluate(_fp_record("", between), "scenario()") == "(0x3FF0000000000000, 0x0005, 0x0200, 0b0)"
+
+
+def test_an_initial_value_wider_than_its_register_is_refused(make_tree: Any) -> None:
+    tree = make_tree(["fsave", "frestore"])
+    tree.replace(
+        "isa/extensions/fp/state_records/user.yaml", "end: FFLAGS}, initial: 0,", "end: FFLAGS}, initial: 0x10000,"
+    )
+    with pytest.raises(LoadError, match="initial value of FFLAGS is wider than"):
+        tree.evaluate(_fp_record("", ""), "scenario()")
 
 
 @pytest.mark.parametrize(

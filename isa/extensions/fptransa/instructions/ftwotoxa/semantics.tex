@@ -34,7 +34,10 @@ chapter gives. An approximation whose magnitude is greater than the largest fini
 the \nameref{bedrock-section:data_formats:overflow-and-tininess} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives for the direction of \BedrockRef{isa/registers/STATE/FSTATUS#RM}. Otherwise
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the
-result.
+result. The result can be equal to the reference value only for an integer \texttt{src}, whose reference value $2^x$ is
+a power of two. A result equal to the reference value is exact and generates no
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. An exact result that is tiny generates
+\BedrockRef{isa/registers/STATE/FFLAGS#UF} only when \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces it with zero.
 
 For example, \texttt{FTWOTOXA.S} reads \texttt{0x00400000}, the subnormal value $2^{-127}$. When
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTWOTOXA} uses $+0$
@@ -52,6 +55,17 @@ An approximation of that magnitude gives the overflow result, and
 \texttt{0x7F800000} when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} and \texttt{0x7F7FFFFF} when
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO}.
+
+For example, \texttt{FTWOTOXA.S} reads \texttt{0xC3020000}, which is $-130$. The reference value $2^{-130}$ is the
+subnormal \texttt{S} value \texttt{0x00080000}. When the approximation is \texttt{0x00080000} and
+\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTWOTOXA} writes it
+and generates no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1,
+\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces it with $+0$, and
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FTWOTOXA} generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. With a bound of 1 ULP, the approximation can also be \texttt{0x0007FFFF}
+or \texttt{0x00080001}. Each of them is tiny and not equal to the reference value, so
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FTWOTOXA} generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FTWOTOXA} is 0,

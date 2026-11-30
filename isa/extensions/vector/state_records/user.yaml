@@ -6,8 +6,8 @@ slots:
   - name: PRESENCE
     layout: "________________PPPPPPPPPPPPPPPPVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"
     fields:
-      V: {name: V, kind: presence, slots: {start: V0, end: V31}, description: "V0 through V31 are saved."}
-      P: {name: P, kind: presence, slots: {start: P0, end: P15}, description: "P0 through P15 are saved."}
+      V: {name: V, kind: presence, slots: {start: V0, end: V31}, initial: 0, description: "V0 through V31 are saved."}
+      P: {name: P, kind: presence, slots: {start: P0, end: P15}, initial: 0, description: "P0 through P15 are saved."}
   - name: STATUS
     layout: "________________________________SSSSSSSSSSSSSSSS________________"
     fields:

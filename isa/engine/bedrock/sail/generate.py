@@ -889,8 +889,10 @@ def _record_rule(spec: IsaSpec, record: StateRecord) -> WidthRule | None:
     return rules[0] if rules else None
 
 
-def _record_presence(record: StateRecord) -> dict[str, tuple[str, int]]:
-    """For each slot unit that a presence field names: the struct member of that field and the unit's bit in it."""
+def _record_presence(record: StateRecord) -> dict[str, tuple[str, int, int]]:
+    """For each slot unit that a presence field names: the struct member of that field, the unit's bit in it and the
+    initial value of the unit's register.
+    """
     names = [unit.name for unit in record.units]
     found = {}
     for slot in record.slots:
@@ -899,7 +901,9 @@ def _record_presence(record: StateRecord) -> dict[str, tuple[str, int]]:
         for _, field in slot.fields.labelled():
             if isinstance(field, PresenceField):
                 spanned = names[names.index(field.slots.start) : names.index(field.slots.end) + 1]
-                found.update({name: (f"{slot.name}_{field.name}", bit) for bit, name in enumerate(spanned)})
+                found.update(
+                    {name: (f"{slot.name}_{field.name}", bit, field.initial) for bit, name in enumerate(spanned)}
+                )
     return found
 
 
@@ -997,7 +1001,7 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
     the State Records chapter gives: the checks of every byte, aligned to the record, then the read; padding, a
     reserved bit of a slot or a reserved bit of a register that a slot holds that is not 0 raises
     RESERVED_CONTROL_BITS. A unit whose presence bit is clear is not read, and its
-    register takes the initial value 0 (Presence Bitmap section).
+    register takes the initial value that the presence field gives (Presence Bitmap section).
     restore_<UNIT>_<RECORD>(state): each register takes its member. The FLAGS write of the instruction writes the FLAGS
     register (write_flags_<INSTRUCTION>), and the body writes the hidden state that records a modified owner, so the
     restore writes neither.
@@ -1069,18 +1073,20 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
                     layout = register.bit_layout.layout
                     held = (1 << width) - 1 & ~(layout.reserved_mask if layout is not None else 0)
                     saved = f"value[{low + width - 1} .. {low}]"
-                    zeros = f"sail_zeros({width})"
+                    sized = str(width)
                 else:
                     width = spec.width_rules[group.width].bits(value)
                     held = (1 << width) - 1
                     saved = f"sail_zero_extend(value[{low + width - 1} .. {low}], sizeof({group.identity}_width))"
-                    zeros = f"sail_zeros(sizeof({group.identity}_width))"
+                    sized = f"sizeof({group.identity}_width)"
                 typed = _typed(register, storage, saved)
                 if register.name not in presence:
                     used |= held << low
                     reads.append(f"{register.name} = {typed}")
                     continue
-                member, bit = presence[register.name]
+                member, bit, initial = presence[register.name]
+                if initial >> width:
+                    raise LoadError(f"{record.path}: the initial value of {register.name} is wider than {width} bits")
                 unit_bits = 8 * place.size
                 used |= ((1 << unit_bits) - 1) << low
                 present = f"value[{starts[member] + bit}] == bitone"
@@ -1088,7 +1094,8 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
                     unit = f"value[{low + unit_bits - 1} .. {low}]"
                     test = f"({unit} & 0x{reserved:0{unit_bits // 4}X}) != sail_zeros({unit_bits})"
                     checks.append(f"  if {present} & {test} then raise_event(RESERVED_CONTROL_BITS);")
-                reads.append(f"{register.name} = if {present} then {typed} else {_typed(register, storage, zeros)}")
+                initialized = _typed(register, storage, f"get_slice_int({sized}, {initial}, 0)")
+                reads.append(f"{register.name} = if {present} then {typed} else {initialized}")
         if reserved := (1 << 8 * size) - 1 & ~used:
             test = f"(value & 0x{reserved:0{2 * size}X}) != sail_zeros({8 * size})"
             checks.insert(0, f"  if {test} then raise_event(RESERVED_CONTROL_BITS);")
