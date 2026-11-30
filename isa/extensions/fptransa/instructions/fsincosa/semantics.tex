@@ -2,15 +2,20 @@
 FSINCOSA reads \texttt{src} in the format that \texttt{size} selects and computes approximations of the sine and the
 cosine of that value, as its paired accuracy contract gives. It writes the sine to \texttt{sin} and the cosine to
 \texttt{cos}. The accuracy contract on this page gives the reference functions, their domain, their special values,
-their anchors and their properties. For a nonzero \texttt{src} in the domain outside the special values, the measured
+their anchors and their properties. For a \texttt{src} in the domain outside the special values, the measured
 error of each result is not greater than the bound that the \nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the
 error. Each destination receives its result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above
 them, and the writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-FSINCOSA applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A NaN \texttt{src} gives that NaN to both destinations. FSINCOSA tests the causes of the
-two results together, against their enable bits.
+FSINCOSA does not compute an exact result and round it. It replaces steps 3 and 6 of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the
+approximation. FSINCOSA applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A NaN \texttt{src} gives to both destinations the NaN that the
+\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. FSINCOSA tests the causes of the
+two results together, against their enable bits. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
 
 \BedrockSemanticsItem{Events}
-FSINCOSA raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of either result has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
+When \texttt{PRESENT} of the accuracy contract of FSINCOSA is 0, FSINCOSA raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION} before it accesses an operand or floating-point state, as the
+\nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives. FSINCOSA raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of either result has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
 \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{sin}, \texttt{cos} nor \BedrockRef{isa/registers/STATE/FFLAGS}.

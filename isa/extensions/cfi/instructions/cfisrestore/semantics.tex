@@ -4,16 +4,22 @@ and replaces \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} with it in one commit. A key of 0 is valid, and it disables CFI.
 
 \BedrockSemanticsItem{Memory Accesses}
-CFISRESTORE reads the record in the segment DS at the address that \texttt{record} holds before the first access, as the
+CFISRESTORE reads the record in the segment \texttt{DS} at the address that \texttt{record} holds before the first access, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
 gives. The address must be a multiple of the alignment of the record. CFISRESTORE makes all of its checks before it
-changes state.
+changes state. The record is one load of 16 bytes.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
+\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free. The \nameref{bedrock-section:state_records:record-access} section gives that
+the load has no memory order beyond the rules of the \nameref{bedrock-chapter:memory_model} chapter.
 
 \BedrockSemanticsItem{Events}
 An address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The accesses raise the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives. A bit of the record that holds no register value and is not
-0 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. When any check raises an event, CFISRESTORE
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, after the other checks of the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, because an
+MMIO access is allowed only as one load or one store of 1, 2, 4 or 8 bytes, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. The access raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. Every bit of the record holds a bit of \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} or
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}, so CFISRESTORE makes no check of the value of the record. When any check raises an event, CFISRESTORE
 changes no state.

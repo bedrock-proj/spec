@@ -7,28 +7,33 @@ PCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}
 operand or stack memory. A relative \texttt{target} gives the address of this instruction plus its signed displacement.
 A register \texttt{target} gives the value of the register. An EA \texttt{target} gives its control-target value, as the
 \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
-\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the Q value that a memory form reads. PCALL then writes a \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record to
-stack memory. The record holds the address of the next instruction as the continuation PC and the PA of that
-continuation in the near-return domain, bound to SS and to SP after PCALL decrements it, as the
-\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. Writing the record decrements SP by 16. PCALL
-writes the new PC. A transfer to a register or EA \texttt{target} is an indirect transfer, which the
+\nameref{bedrock-chapter:effective_address} chapter gives: the Q value that its memory form reads. PCALL then writes a \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record to
+stack memory. The record holds the address of the next instruction as the continuation \texttt{PC} and the PA of that
+continuation in the near-return domain, bound to \texttt{SS} and to \texttt{SP} after PCALL decrements it, as the
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. The PA fills bits 62 through 0 of its slot, and bit 63 is
+0. Writing the record decrements \texttt{SP} by 16. PCALL
+writes the new \texttt{PC}. A transfer to a register or EA \texttt{target} is an indirect transfer, which the
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks.
 
 \BedrockSemanticsItem{Memory Accesses}
 PCALL writes the record to stack memory, as the \nameref{bedrock-section:instruction_execution:stack-memory} section of
-the \nameref{bedrock-chapter:instruction_execution} chapter gives. A memory form of \texttt{target} is one load of 8
+the \nameref{bedrock-chapter:instruction_execution} chapter gives, with one store of 16 bytes. A memory form of \texttt{target} is one load of 8
 bytes, before the write of the record. The access uses the segment that the
 \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. The access does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them
+with other accesses.
 
 \BedrockSemanticsItem{Events}
 PCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item. The
 load of a memory \texttt{target} and the write of the record raise the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. The 16-byte store of the record in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, because an
+MMIO access is allowed only as one load or one store of 1, 2, 4 or 8 bytes, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an event is raised, PCALL writes no byte of the record
-and changes no register. The fetch at the new PC checks it, as the
+and changes no register. The fetch at the new \texttt{PC} checks it, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
