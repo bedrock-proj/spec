@@ -1,6 +1,18 @@
-For each adjacent pair of result elements, VTRNLO selects the even element of the corresponding pair in both inputs. The even
-result element receives the value from the old destination. The odd result element receives the value from Vn. In each
-inactive result element, the destination keeps its old value.
+\BedrockSemanticsItem{Effect}
+VTRNLO forms its result from the old \texttt{dst} and \texttt{src}: element $2k$ of the result is element $2k$ of the
+old \texttt{dst}, and element $2k + 1$ is element $2k$ of \texttt{src}. VTRNLO writes each active result element to
+\texttt{dst}. It reads both registers before it writes \texttt{dst}. A write of a vector or predicate register writes 1
+to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-If the element count of the size is less than 2, VTRNLO raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. An
+element is active by its index in the result.
+
+\BedrockSemanticsItem{Events}
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and VTRNLO
+then changes no state.

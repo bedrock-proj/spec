@@ -1,3 +1,17 @@
-VEXTZL zero-extends the selected B or W source element into its L destination container. The governing predicate
-position associated with each L container controls that container. An inactive container keeps its complete previous
-destination value.
+\BedrockSemanticsItem{Effect}
+VEXTZL treats \texttt{src} and \texttt{dst} as containers of the size L, as the
+\nameref{bedrock-section:data_formats:width-changing-elements} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. For each active container, VEXTZL reads the source value from the low bytes of the size \texttt{size} of
+the container of \texttt{src}, zero-extends it as an unsigned integer to L and writes it to the container of
+\texttt{dst} with the same index. VEXTZL reads \texttt{src} before it writes \texttt{dst}. A write of a vector or
+predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The containers have the size L, and their count is VLEN divided by that size.
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} for the size L select the active containers, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive container of \texttt{dst} keeps its value.
+
+\BedrockSemanticsItem{Events}
+VEXTZL raises no event of its own.

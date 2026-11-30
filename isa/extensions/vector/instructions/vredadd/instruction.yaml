@@ -6,6 +6,10 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VREDADD combines.'
+  dst: 'The general register that receives the result.'
 forms:
   # VREDADD.{B|W|L|Q}(z) Pn(p), Vn(v), Rn(r)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

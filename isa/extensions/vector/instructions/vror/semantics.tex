@@ -1,9 +1,40 @@
-The governing predicate selects the active destination elements. An immediate count applies to every active destination
-element. A vector or memory count source supplies the count from the element that corresponds to the element. VROR takes
-the low six bits of each supplied count and reduces the value modulo the selected B, W, L or Q element width in bits.
-The resulting count rotates the old destination element to the right. Bits that leave the low end enter the high end of
-the same element. An effective count of zero writes the original selected-width value of that active element.
+\BedrockSemanticsItem{Effect}
+For each active element, VROR takes the amount as the low 6 bits of the count, as an unsigned integer, modulo the
+element size in bits. An immediate \texttt{count} gives the count of every element. A vector or memory \texttt{count}
+gives the count of each element in its element with the same index. VROR then rotates the element of \texttt{dst} right
+by the amount: the bits that leave the low end enter the high end of the same element. An amount of 0 leaves the element
+unchanged. VROR reads \texttt{dst} and \texttt{count} before it writes \texttt{dst}. A write of a vector or predicate
+register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-With a vector-register destination, VROR updates the active elements, and the inactive elements keep their previous values. A
-memory destination is an encoded element-wise read-modify-write. VROR reads each active element, rotates it and writes it
-back. The inactive elements keep their previous values.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
+result of each element depends only on the elements with its index.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{count} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and
+then one store of the results to the same elements. Element $i$ is at the address of the operand plus $i$ times the
+element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each access
+checks every element that it accesses before it reads or writes any element. The load and the store of \texttt{dst} are
+two accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
+section of the \nameref{bedrock-chapter:memory_model} chapter defines it. The accesses use the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+VROR raises no event of its own. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. A memory
+\texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VROR reads it,
+because VROR reads and writes it, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio}
+section of the \nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event, VROR changes no
+state. When the store of \texttt{dst} raises an event, no element of the memory changes.

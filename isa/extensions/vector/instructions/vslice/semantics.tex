@@ -1,3 +1,17 @@
-VSLICE numbers the elements of the old destination, followed by the elements of Vn, as one sequence. For each active
-destination element, VSLICE selects the sequence element whose index is the index of the destination element plus the unsigned count. A
-sequence index beyond both vectors produces zero. In each inactive element, the destination keeps its old value.
+\BedrockSemanticsItem{Effect}
+VSLICE reads the elements of the old \texttt{dst} followed by the elements of \texttt{src} as one sequence, with indices
+from 0. For each active element $i$, VSLICE writes the element of that sequence with the index $i + k$ to element $i$ of
+\texttt{dst}, where $k$ is \texttt{count} as an unsigned integer. An index past the end of the sequence gives 0. VSLICE
+reads both registers before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged.
+
+\BedrockSemanticsItem{Events}
+VSLICE raises no event of its own.
