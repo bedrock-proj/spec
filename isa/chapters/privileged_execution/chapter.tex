@@ -56,17 +56,20 @@ origin of the event gives.
 \end{itemize}
 Event entry does not change the \BedrockRef[general-purpose registers]{isa/registers/GENERAL}.
 
-The saved PC is the address at which the interrupted context continues after a return. For an exception, the Saved PC
-column of the event-code table in the \nameref{bedrock-chapter:events} chapter gives the saved PC:
+The saved \BedrockRef{isa/registers/SPECIAL/PC} is the address at which the interrupted context continues after a
+return. For an exception, the Saved PC column of the event-code table in the \nameref{bedrock-chapter:events} chapter
+gives the saved \BedrockRef{isa/registers/SPECIAL/PC}:
 \begin{description}
 \item[Instruction] The address of the instruction that caused the exception. The instruction makes no change, except a
 change that its description gives.
 \item[Next instruction] The address of the instruction that follows the instruction that caused the exception.
-\item[Failed event] The saved PC of the event whose delivery failed.
-\item[Error code] The error code of the event gives the saved PC.
+\item[Failed event] The saved \BedrockRef{isa/registers/SPECIAL/PC} of the event whose delivery failed.
+\item[Error code] The error code of the event gives the saved \BedrockRef{isa/registers/SPECIAL/PC}.
 \end{description}
-For an interrupt or an NMI, the saved PC is the address of the next instruction that the interrupted context executes.
-The \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the saved PC of an event during a repeat.
+For an interrupt or an \BedrockRef{isa/event/classes/NMI}, the saved \BedrockRef{isa/registers/SPECIAL/PC} is the
+address of the next instruction that the interrupted context executes. The
+\nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the saved \BedrockRef{isa/registers/SPECIAL/PC} of an
+event during a repeat.
 
 Before an entry changes any state, the processor checks \BedrockRef{isa/control_registers/EPC},
 \BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS},
@@ -80,7 +83,7 @@ event.
 A user-origin entry saves the interrupted context in the user context bank. The description of
 \BedrockRef{isa/control_registers/UCTL} gives the registers of the bank. The entry writes them as follows:
 \begin{itemize}
-\item \BedrockRef{isa/control_registers/UPC} receives the saved PC.
+\item \BedrockRef{isa/control_registers/UPC} receives the saved \BedrockRef{isa/registers/SPECIAL/PC}.
 \item \BedrockRef{isa/control_registers/USP} receives \BedrockRef{isa/registers/SPECIAL/SP}.
 \item \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS},
 \BedrockRef{isa/control_registers/USS} and \BedrockRef{isa/control_registers/UXS} receive
@@ -126,7 +129,7 @@ configured stack pair. The event selects the pair:
 \item \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} selects \BedrockRef{isa/control_registers/SSS} and
 \BedrockRef{isa/control_registers/SSP}.
 \item A maskable interrupt selects \BedrockRef{isa/control_registers/ISS} and \BedrockRef{isa/control_registers/ISP}.
-\item Any other exception and an NMI select \BedrockRef{isa/control_registers/FSS} and
+\item Any other exception and an \BedrockRef{isa/event/classes/NMI} select \BedrockRef{isa/control_registers/FSS} and
 \BedrockRef{isa/control_registers/FSP}.
 \end{itemize}
 \item A supervisor-origin or nested entry keeps \BedrockRef{isa/registers/SEGMENT/SS} and uses the current
