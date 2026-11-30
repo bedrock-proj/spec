@@ -5,8 +5,10 @@ access of a later step and writes no operand, as the \nameref{bedrock-section:in
 without a size copies all 64 bits of an F register. A form with a size copies a value of the format that
 \texttt{size} selects, in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for it, and an F register \texttt{dst} receives 0 in the
 bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point immediate of
-the \nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address} chapter. Operand evaluation converts it to the format that \texttt{size}
-selects, and the causes of that conversion join the causes of FMOVcc.
+the \nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the format that
+\texttt{size} selects, operand evaluation converts it to that format, and the causes of that conversion join the causes
+of FMOVcc. When the condition is false, those causes take no effect: FMOVcc writes no flag and raises no event for
+them.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 FMOVcc copies bits and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and

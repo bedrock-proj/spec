@@ -59,7 +59,8 @@ enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
 \BedrockRef{isa/registers/STATE/FFLAGS}.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
-for the access. A load of a memory \texttt{src} comes before the conversion, and when it raises an event, FCVTS changes
+for the access, in the order that the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio}
+section of that chapter gives. A load of a memory \texttt{src} comes before the conversion, and when it raises an event, FCVTS changes
 no state. When the store of a memory \texttt{dst} raises an event, FCVTS changes neither the memory nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.
