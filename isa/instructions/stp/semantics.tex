@@ -9,6 +9,9 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 \nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free. The store has no memory order of its
 own.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 An effective address of \texttt{memory} that is not a multiple of 16 raises
 \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in

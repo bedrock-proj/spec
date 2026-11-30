@@ -15,6 +15,9 @@ section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 When $s$ is 0, MODU raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} and does not write \texttt{dst}. MODU
 tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before

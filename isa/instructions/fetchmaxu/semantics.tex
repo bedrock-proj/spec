@@ -11,6 +11,9 @@ read-modify-write operation, as the \nameref{bedrock-section:memory_model:atomic
 the value that it read. The effective address of \texttt{memory} must be a multiple of the selected size in bytes. The
 memory order that \texttt{order} selects applies to the whole operation, as the same section gives.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 A \texttt{memory} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. An effective
 address of \texttt{memory} that is not a multiple of the selected size in bytes raises

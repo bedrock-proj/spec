@@ -11,6 +11,9 @@ section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when an access is tear-free.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 MOVACQ raises no event of its own. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
 the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the load raises an event, \texttt{dst} does not change.

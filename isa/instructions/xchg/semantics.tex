@@ -14,6 +14,9 @@ section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-chapter:memory_model} chapter gives when an access is tear-free. The accesses have no memory order
 of their own.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 XCHG raises no event of its own. A memory operand in MMIO raises
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before XCHG reads it, because XCHG reads and writes

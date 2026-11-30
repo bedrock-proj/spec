@@ -14,6 +14,9 @@ gives. The effective address of \texttt{memory} must be a multiple of 16. The me
 applies to the whole operation for both outcomes of the comparison, with the rules that
 \BedrockRef{isa/instructions/CMPXCHG} gives for a successful and a failed comparison.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 A \texttt{memory} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. An effective
 address of \texttt{memory} that is not a multiple of 16 raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}.

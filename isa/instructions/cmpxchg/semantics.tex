@@ -24,6 +24,9 @@ operation. With \BedrockRef{isa/MEMORY_ORDER#ACQUIRE}, later memory operations a
 \BedrockRef{isa/MEMORY_ORDER#ACQREL} applies both of these orders. \BedrockRef{isa/MEMORY_ORDER#SEQCST} applies both
 of them and places that read in the global sequentially consistent order.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 A \texttt{memory} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. An effective
 address of \texttt{memory} that is not a multiple of the selected size in bytes raises

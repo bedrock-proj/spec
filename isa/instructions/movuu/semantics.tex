@@ -12,6 +12,9 @@ A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. When 
 domain needs. A user-domain access needs that permission also in supervisor mode. A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. The accesses have no memory order of their own.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 MOVUU raises no event of its own. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
 the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When an access raises an event, MOVUU changes neither \texttt{dst} nor any
