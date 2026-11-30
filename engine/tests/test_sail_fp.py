@@ -272,3 +272,59 @@ def test_fabs_commits_the_causes_of_the_conversion_of_an_fea_immediate(make_tree
     setup = f"F2 = sail_zeros(64); let src = FEA_decode({IMMSF}, sail_zeros(16), 0x000000007F800001);"
     scenario = _execute("FABS_FORM1", "size = 64, src = src, dst = ref F2", setup, "F2")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x7FF8000020000000, 0x0010)"
+
+
+@pytest.mark.parametrize(
+    ("src", "fstatus", "expected"),
+    [
+        # implementation-defined-values: an infinity or a magnitude above pi/4 gives the default NaN and NV without
+        # the implementation's result (the scenario gives none, so a use of it would stop the model).
+        ("0x7F800000", "0x0000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        ("0x3F4CCCCD", "0x0000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        # A zero source gives itself.
+        ("0x80000000", "0x0000", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+        # A signaling NaN gives itself quieted and NV.
+        ("0x7F800001", "0x0000", "(SINGLE_STEP, 0x000000007FC00001, 0x0010)"),
+    ],
+)
+def test_fsina_gives_the_special_values_of_its_contract(make_tree: Any, src: str, fstatus: str, expected: str) -> None:
+    tree = make_tree(["fsina"])
+    assert tree.evaluate(_fsina(src, fstatus, "[||]"), "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("src", "result", "fstatus", "expected"),
+    [
+        # Inside the domain, the result is the implementation's: 0x3EF57745 is 1 ULP from sin(0.5) = 0x3EF57744.
+        # It is not the exact value of sin(0.5), so NX.
+        ("0x3F000000", "0x3EF57745", "0x0000", "(SINGLE_STEP, 0x000000003EF57745, 0x0001)"),
+        # With FSTATUS.FTZ 1, a tiny result becomes a zero of its sign and generates UF and NX.
+        ("0x00080000", "0x00080000", "0x0080", "(SINGLE_STEP, 0x0000000000000000, 0x0003)"),
+    ],
+)
+def test_fsina_writes_the_result_of_the_implementation_inside_the_domain(
+    make_tree: Any, src: str, result: str, fstatus: str, expected: str
+) -> None:
+    tree = make_tree(["fsina"])
+    results = f"[|(1, 0x00000000{result[2:]})|]"
+    assert tree.evaluate(_fsina(src, fstatus, results), "scenario()") == expected
+
+
+def _fsina(src: str, fstatus: str, results: str) -> str:
+    """A scenario that executes FSINA.S F1, F2 with the implementation's results and gives the event or SINGLE_STEP,
+    F2 and FFLAGS.
+    """
+    return f"""
+        val scenario : unit -> (event, bits(64), bits(16))
+        function scenario() = {{
+          {FP_STATE}
+          FSTATUS = Mk_FSTATUS_value({fstatus});
+          fptransa_results = {results};
+          F1 = 0x00000000{src[2:]};
+          F2 = sail_zeros(64);
+          let raised : event = try {{ FSINA(32, FLOAT(ref F1), FLOAT(ref F2)); SINGLE_STEP }} catch {{
+            Event(found) => found
+          }};
+          (raised, F2, FFLAGS.bits)
+        }}
+    """

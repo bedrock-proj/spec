@@ -80,6 +80,11 @@ function fp_encode(width, negative, biased_exponent, trailing) = {
   get_slice_int(width, (sign * pow2(width - 1)) + (biased_exponent * pow2(trailing_significand_bits(width))) + trailing, 0)
 }
 
+// The default NaN of the format of width.
+val fp_default_nan : forall 'n, 'n in {16, 32, 64}. int('n) -> bits('n)
+function fp_default_nan(width) =
+  fp_encode(width, false, 2 * bias(width) + 1, pow2(trailing_significand_bits(width) - 1))
+
 val is_nan : fp_operand -> bool
 function is_nan(operand) = operand.class_of == FP_QUIET_NAN | operand.class_of == FP_SIGNALING_NAN
 
@@ -90,7 +95,7 @@ val fp_nan_result : forall 'k 'n, 'k >= 1 & 'n in {16, 32, 64}. vector('k, bits(
 function fp_nan_result(sources) = {
   let width = length(sources[0]);
   let quiet_bit = trailing_significand_bits(width) - 1;
-  var result : bits('n) = fp_encode(width, false, 2 * bias(width) + 1, pow2(quiet_bit));
+  var result : bits('n) = fp_default_nan(width);
   if FSTATUS[DN] == 0b0 then {
     var found : bool = false;
     foreach (index from length(sources) - 1 downto 0) {
@@ -186,7 +191,7 @@ function fp_signal_causes(generated) = {
   if causes.NV | causes.DZ | causes.OF | causes.UF | causes.NX then FP_STATE_MODIFIED = 0b1
 }
 
-// The result of an operation after the exception rules.
+$[sail_helper "Floating-Point Results"]
 val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
 function fp_signal(rounded) = {
   fp_signal_causes(rounded.causes);
@@ -213,7 +218,7 @@ function fp_converted_nan(width, source) = {
   let aligned =
     if source_bits <= trailing_significand_bits(width) then payload * pow2(trailing_significand_bits(width) - source_bits)
     else payload / pow2(source_bits - trailing_significand_bits(width));
-  if FSTATUS[DN] == 0b1 then fp_encode(width, false, 2 * bias(width) + 1, pow2(quiet_bit))
+  if FSTATUS[DN] == 0b1 then fp_default_nan(width)
   else {
     let quiet = if (aligned / pow2(quiet_bit)) % 2 == 1 then aligned else aligned + pow2(quiet_bit);
     fp_encode(width, fp_decode(source).negative, 2 * bias(width) + 1, quiet)
@@ -375,4 +380,43 @@ function fp_to_signed(width, source) = {
     else (truncated, {no_causes with NX = to_real(truncated) != signed_value(x)});
   fp_signal_causes(causes);
   get_slice_int(width, value, 0)
+}
+
+$[sail_helper "Floating-Point Results"]
+val fp_is_nan : forall 'n, 'n in {16, 32, 64}. bits('n) -> bool
+function fp_is_nan(value) = is_nan(fp_decode(value))
+
+$[sail_helper "Floating-Point Results"]
+val fp_is_infinite : forall 'n, 'n in {16, 32, 64}. bits('n) -> bool
+function fp_is_infinite(value) = fp_decode(value).class_of == FP_INFINITY
+
+$[sail_helper "Floating-Point Results"]
+val fp_is_zero : forall 'n, 'n in {16, 32, 64}. bits('n) -> bool
+function fp_is_zero(value) = fp_decode(value).class_of == FP_ZERO
+
+$[sail_helper "Floating-Point Results"]
+val fp_magnitude : forall 'n, 'n in {16, 32, 64}. bits('n) -> real
+function fp_magnitude(value) = fp_decode(value).magnitude
+
+$[sail_helper "Floating-Point Results"]
+val fp_propagated_nan : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
+function fp_propagated_nan(value) =
+  struct {value = fp_nan_result([value]), causes = {no_causes with NV = signaling_nan(fp_decode(value))}}
+
+$[sail_helper "Floating-Point Results"]
+val fp_invalid : forall 'n, 'n in {16, 32, 64}. int('n) -> fp_rounded('n)
+function fp_invalid(width) = struct {value = fp_default_nan(width), causes = {no_causes with NV = true}}
+
+$[sail_helper "Floating-Point Results"]
+val fp_unchanged : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
+function fp_unchanged(value) = struct {value = fp_operand_value(value, fp_decode(value)), causes = no_causes}
+
+$[sail_helper "Floating-Point Results"]
+val fp_inexact_result : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
+function fp_inexact_result(value) = {
+  let result = fp_decode(value);
+  let tiny = result.class_of == FP_FINITE & result.magnitude < power_of_two(1 - bias(length(value)));
+  if tiny & FSTATUS[FTZ] == 0b1 then
+    struct {value = fp_encode(length(value), result.negative, 0, 0), causes = {no_causes with UF = true, NX = true}}
+  else struct {value = value, causes = {no_causes with UF = tiny, NX = true}}
 }
