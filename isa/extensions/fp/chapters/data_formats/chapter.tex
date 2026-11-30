@@ -19,7 +19,7 @@ A normal value is $(-1)^{S} \times 2^{E - \mathrm{bias}} \times 1.T$. The number
 encode a nonzero number as a normal value is to write it as $1.T \times 2^{x}$, with $1 \leq 1.T < 2$, and then to store
 $E = x + \mathrm{bias}$. For example, the table encodes 178.125 in the \texttt{S} format, with $\mathrm{bias} = 127$.
 
-\begin{BedrockReferenceTable}{Encoding of 178.125 in \texttt{S}}{L{2.00in}L{3.40in}}{\textbf{Step} & \textbf{Value}}
+\begin{BedrockReferenceTable}{Encoding of 178.125 in S}{L{2.00in}L{3.40in}}{\textbf{Step} & \textbf{Value}}
   Binary number & $10110010.001$\\
   Significand and exponent & $1.0110010001 \times 2^{7}$\\
   Biased exponent & $7 + 127 = 134$, binary \texttt{10000110}\\
