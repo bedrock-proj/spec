@@ -1,36 +1,40 @@
-ERET classifies the return source before any stack access. It then returns atomically through a valid staged or
-outer-event U bank, or it restores a valid active supervisor event frame.
+\BedrockSemanticsItem{Effect}
+ERET returns in one of three ways, as the \nameref{bedrock-section:privileged_execution:return-from-an-event} section of the \nameref{bedrock-chapter:privileged_execution} chapter gives. It
+chooses the way before any stack access:
+\begin{itemize}
+\item A direct user entry, when the processor is in supervisor mode, \BedrockRef{isa/registers/STATE/STATUS#EA} is 0,
+\BedrockRef{isa/registers/STATE/STATUS#EDEPTH} is 0, \BedrockRef{isa/registers/STATE/STATUS#UO} is 0 and
+\BedrockRef{isa/control_registers/UCTL#V} is 1.
+\item An outer user-event return, when \BedrockRef{isa/registers/STATE/STATUS#EA} is 1,
+\BedrockRef{isa/registers/STATE/STATUS#EDEPTH} is 1, \BedrockRef{isa/registers/STATE/STATUS#UO} is 1 and
+\BedrockRef{isa/control_registers/UCTL#V} is 1.
+\item A stacked return through the event frame in memory, in the other cases.
+\end{itemize}
 
-ERET executes in this order:
-\begin{enumerate}
-\item ERET classifies the return source before any stack access.
-  \begin{itemize}
-  \item A staged direct user entry requires supervisor mode, \BedrockRef{isa/registers/STATE/STATUS#EA} clear,
-    \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} zero, \BedrockRef{isa/registers/STATE/STATUS#UO} clear and
-    \BedrockRef{isa/control_registers/UCTL#V} set.
-  \item An outer user-event return requires \BedrockRef{isa/registers/STATE/STATUS#EA} set,
-    \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} one, \BedrockRef{isa/registers/STATE/STATUS#UO} set and
-    \BedrockRef{isa/control_registers/UCTL#V} set.
-  \item Other active supervisor returns use the memory frame.
-  \end{itemize}
-\item For a U-bank return, ERET validates the saved STATUS value in \BedrockRef{isa/control_registers/UCTL} and the
-  user segment values. It then atomically restores the user state and clears
-  \BedrockRef{isa/control_registers/UCTL#V}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
-  \BedrockRef{isa/registers/STATE/STATUS#UO}, \BedrockRef{isa/registers/STATE/STATUS#EA} and the current
-  \BedrockRef{isa/registers/HIDDEN/DFA}. A U-bank return performs no stack access.
-\item For a stacked return, ERET reads and decodes \BedrockRef{isa/event/FRAME#FRAME_CONTROL} at SS:SP without
-  changing SP. It accepts only the defined \BedrockRef{isa/event/frame_types/BASIC},
-  \BedrockRef{isa/event/frame_types/ERROR}, \BedrockRef{isa/event/frame_types/PAGE} and
-  \BedrockRef{isa/event/frame_types/AUXILIARY} sizes, and all reserved bits must be zero.
-\item ERET checks that the saved \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} plus one equals the current depth. It
-  also checks that the saved and current \BedrockRef{isa/registers/STATE/STATUS#UO} preserve the outer-origin chain.
-\item ERET reads the complete selected frame. It validates \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FLAGS},
-  \BedrockRef{isa/event/FRAME#FRAME_CONTROL.STATUS}, CS, DS, SS and XS. This step does not
-  change the \BedrockRef[architectural state]{isa/terms/ARCHITECTURAL_STATE}.
-\item ERET atomically restores the validated \BedrockRef[architectural state]{isa/terms/ARCHITECTURAL_STATE}, and
-  restores the current \BedrockRef{isa/registers/HIDDEN/DFA} from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_DFA}.
-  The hidden repeat state stays clear. If the saved PC identifies a repeat prefix, the processor decodes and executes
-  that prefix normally after the return.
-\item After the restoration, ERET admits a pending NMI before the next instruction boundary when
-  \BedrockRef{isa/registers/STATE/STATUS#NI} is clear and \BedrockRef{isa/control_registers/ECR#NMI_P} is set.
-\end{enumerate}
+For a return through the U bank, ERET checks the saved STATUS value in \BedrockRef{isa/control_registers/UCTL} and the user
+segment values. It then restores the user state in one commit and clears \BedrockRef{isa/control_registers/UCTL#V},
+\BedrockRef{isa/registers/STATE/STATUS#EDEPTH}, \BedrockRef{isa/registers/STATE/STATUS#UO},
+\BedrockRef{isa/registers/STATE/STATUS#EA} and the current \BedrockRef{isa/registers/HIDDEN/DFA}.
+
+For a stacked return, ERET reads \BedrockRef{isa/event/FRAME#FRAME_CONTROL} and accepts only the sizes of
+\BedrockRef{isa/event/frame_types/BASIC}, \BedrockRef{isa/event/frame_types/ERROR}, \BedrockRef{isa/event/frame_types/PAGE} and
+\BedrockRef{isa/event/frame_types/AUXILIARY} with every reserved bit 0. It checks that the saved
+\BedrockRef{isa/registers/STATE/STATUS#EDEPTH} plus 1 equals the current depth, and that the saved and the current
+\BedrockRef{isa/registers/STATE/STATUS#UO} keep the outer-origin chain. It reads the complete frame and checks
+\BedrockRef{isa/event/FRAME#FRAME_CONTROL.FLAGS}, \BedrockRef{isa/event/FRAME#FRAME_CONTROL.STATUS}, CS, DS, SS and XS without a
+change of the \BedrockRef{isa/terms/ARCHITECTURAL_STATE}. It then restores the checked state in one commit, and restores the
+current \BedrockRef{isa/registers/HIDDEN/DFA} from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_DFA}.
+
+After either return, the hidden repeat state is clear. When the restored PC is the address of a repeat prefix, the
+processor decodes and executes that prefix normally. After the restoration, ERET admits a pending NMI before the next
+instruction boundary when \BedrockRef{isa/registers/STATE/STATUS#NI} is 0 and \BedrockRef{isa/control_registers/ECR#NMI_P} is 1.
+
+\BedrockSemanticsItem{Memory Accesses}
+A U-bank return makes no stack access. A stacked return reads the event frame at SS:SP: first
+\BedrockRef{isa/event/FRAME#FRAME_CONTROL}, without a change of SP, and then the complete frame of the type that
+FRAME\_CONTROL gives. The \nameref{bedrock-chapter:events} chapter gives the layout of the frame. The reads have no memory order of their own.
+
+\BedrockSemanticsItem{Events}
+A failed check of the return raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}, as the
+\nameref{bedrock-section:privileged_execution:return-from-an-event} section of the \nameref{bedrock-chapter:privileged_execution} chapter gives. A read of the event frame raises the events of the checks
+that the \nameref{bedrock-chapter:address_translation} chapter gives. When ERET raises an event, it changes no state.

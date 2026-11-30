@@ -1,1 +1,13 @@
-SSAVE writes the \BedrockRef{isa/state_records/SUPERVISOR} at the address that Rn holds. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.
+\BedrockSemanticsItem{Effect}
+SSAVE writes the \BedrockRef{isa/state_records/SUPERVISOR} at the offset that \texttt{record} holds. Each
+slot of the record receives the value that the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives for it. SSAVE does not change the registers that it
+saves.
+
+\BedrockSemanticsItem{Memory Accesses}
+SSAVE writes the record as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record,
+and the check of every byte of the record before SSAVE writes a byte. The writes have no memory order of their own.
+
+\BedrockSemanticsItem{Events}
+A record address that is not a multiple of the alignment of the record raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}.
+The writes also raise the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. When SSAVE raises an event,
+it writes no byte of the record.

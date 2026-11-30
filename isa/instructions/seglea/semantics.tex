@@ -1,10 +1,14 @@
-Let $a$ be the source effective address before any memory read. In the form with a source register, $a$ is the value
-of that register and \BedrockRef{isa/registers/SEGMENT/DS} selects the segment. SEGLEA applies the segment
-pre-translation of the selected segment to the one offset $a$. The effective-address form selects the segment register
-value, and the size suffix selects the index scale that the effective-address calculation uses. The check and the result of each mode are
-those of the \nameref{bedrock-section:address_translation:segment-pre-translation} section, with $a$ as the only
-covered offset.
+\BedrockSemanticsItem{Effect}
+Let $a$ be the offset of \texttt{src}. For a memory \texttt{src}, $a$ is its effective address,
+calculated as the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter gives, and the segment is the segment that the
+calculation selects. The size suffix selects the index scale of that calculation. For a register \texttt{src}, $a$ is
+the value of the register and \BedrockRef{isa/registers/SEGMENT/DS} selects the segment. SEGLEA does not read memory.
 
-On success, SEGLEA writes the result to the destination. When the bounds check fails, SEGLEA does not write the destination. It
-still commits the auto-update effects of the effective address and completes without
-an exception. The REPcc observed value is the B-sized failure result, 0 or 1.
+SEGLEA applies the segment pre-translation of the segment to the one offset $a$, as the
+\nameref{bedrock-section:address_translation:segment-pre-translation} section of the \nameref{bedrock-chapter:address_translation} chapter gives. When the segment covers $a$, SEGLEA writes the linear
+address to \texttt{dst}. When the segment does not cover $a$, SEGLEA does not write \texttt{dst}, still commits the
+autoupdate effects of the effective address, and completes. The REPcc observed value is 0 when the segment covers $a$
+and 1 when it does not, as a B value.
+
+\BedrockSemanticsItem{Events}
+SEGLEA raises no event of its own. A segment that does not cover the offset raises no event.

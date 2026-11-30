@@ -1,11 +1,12 @@
-WRSTATUS validates the low 16 bits of the source register. Then it updates \BedrockRef{isa/registers/STATE/STATUS#IE},
-\BedrockRef{isa/registers/STATE/STATUS#NI}, \BedrockRef{isa/registers/STATE/STATUS#TF} and
-\BedrockRef{isa/registers/STATE/STATUS#RF} atomically.
-
-Reserved bits \BedrockRef{isa/terms/MUST_BE_ZERO}. The supplied values of \BedrockRef{isa/registers/STATE/STATUS#PM},
+\BedrockSemanticsItem{Effect}
+WRSTATUS reads the low 16 bits of \texttt{src} as a value of \BedrockRef{isa/registers/STATE/STATUS}. It
+writes \BedrockRef{isa/registers/STATE/STATUS#IE}, \BedrockRef{isa/registers/STATE/STATUS#NI},
+\BedrockRef{isa/registers/STATE/STATUS#TF} and \BedrockRef{isa/registers/STATE/STATUS#RF} from that value in one step. Each
+reserved bit of the value must be 0, and the values of \BedrockRef{isa/registers/STATE/STATUS#PM},
 \BedrockRef{isa/registers/STATE/STATUS#EA}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and
-\BedrockRef{isa/registers/STATE/STATUS#UO} must equal the current values. A source that breaks either rule raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS} and does not change STATUS.
+\BedrockRef{isa/registers/STATE/STATUS#UO} in it must equal the current values. When WRSTATUS clears
+\BedrockRef{isa/registers/STATE/STATUS#NI} while an \BedrockRef{isa/event/classes/NMI} is pending, the processor admits that NMI
+at the next instruction boundary.
 
-If WRSTATUS clears \BedrockRef{isa/registers/STATE/STATUS#NI} while an \BedrockRef{isa/event/classes/NMI} is pending,
-the processor admits that NMI at the next instruction boundary.
+\BedrockSemanticsItem{Events}
+A value that breaks a rule of the reserved bits or of the four fields that must keep their values raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, and STATUS does not change.

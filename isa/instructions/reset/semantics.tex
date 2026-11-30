@@ -1,8 +1,10 @@
-RESET serializes earlier memory effects. Then it applies the complete architectural warm-reset state to the executing
-\BedrockRef{isa/terms/LOGICAL_PROCESSOR} and resumes execution at \BedrockRef{isa/control_registers/BOOTPC}. RESET
-affects only the executing logical processor.
+\BedrockSemanticsItem{Effect}
+RESET orders every earlier memory effect of the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR} as \BedrockRef{isa/instructions/AFENCE}
+does. Before the warm-reset transition commits, every earlier memory effect and every pending write-combining store of
+the logical processor completes, and no effect of a younger instruction becomes visible. RESET then applies the warm
+reset to the executing logical processor, as the \nameref{bedrock-section:events:reset} section of the \nameref{bedrock-chapter:events} chapter gives, and execution continues at
+\BedrockRef{isa/control_registers/BOOTPC}. Instruction-fetch synchronization completes before the processor fetches the
+first instruction at BOOTPC. RESET affects only the executing logical processor.
 
-Before the reset-state transition commits, all earlier memory effects and pending write-combining stores of that logical
-processor complete. No effect of a younger instruction becomes visible. The \nameref{bedrock-section:events:reset} section of the \nameref{bedrock-chapter:events} chapter
-gives the register, hidden-state and cache effects of the transition. Instruction-fetch synchronization completes before the
-processor fetches the first instruction at BOOTPC.
+\BedrockSemanticsItem{Events}
+RESET raises no event of its own.

@@ -8,6 +8,9 @@ flags:
   write: {Z: zero, N: zero, C: zero, V: computed}
   rules:
     V: '1 when the bounds check fails; otherwise 0.'
+operands:
+  src: 'The offset whose segment pre-translation SEGLEA calculates: the effective address of a memory operand, or the value of a register in the segment that $\mathtt{DS}$ selects. SEGLEA uses only the offset.'
+  dst: 'Receives the linear address when the segment covers the offset.'
 forms:
   # SEGLEA.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

@@ -1,2 +1,7 @@
-INVTLB invalidates all cached instruction translations and data translations on the current \BedrockRef{isa/terms/LOGICAL_PROCESSOR}. It also
-discards translation results that are in progress. Later accesses proceed only after this invalidation.
+\BedrockSemanticsItem{Effect}
+INVTLB invalidates every TLB entry of the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR}, for instruction and data translations, and
+discards every translation result that is in progress, as the \nameref{bedrock-section:address_translation:tlbs} section of the \nameref{bedrock-chapter:address_translation} chapter gives. Later
+accesses use no invalidated entry.
+
+\BedrockSemanticsItem{Events}
+INVTLB raises no event of its own.
