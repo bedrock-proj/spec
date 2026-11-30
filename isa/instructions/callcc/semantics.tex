@@ -5,6 +5,13 @@ condition is true, CALLcc does what \BedrockRef{isa/instructions/CALL} does with
 condition is false, execution continues at the next instruction. CALLcc then does not check
 \BedrockRef{isa/registers/LINK/LPA#A}, does not read \texttt{target} and does not access stack memory.
 
+For example, CALLcc with the condition \texttt{EQ} and the register \texttt{target} \texttt{R3} is 4 bytes long and is
+at the address \texttt{0x401000}. \texttt{R3} holds \texttt{0x0000000000402000}, and
+\BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x7FF0}. When \BedrockRef{isa/registers/STATE/FLAGS#Z} is 1, CALLcc
+writes \texttt{0x401004} to the PC slot at \texttt{0x7FE8}, SP holds \texttt{0x7FE8}, and
+\BedrockRef{isa/registers/SPECIAL/PC} holds \texttt{0x402000}. When Z is 0, PC holds \texttt{0x401004}, and SP and stack
+memory do not change. With Z 0, CALLcc raises no event even when \BedrockRef{isa/registers/LINK/LPA#A} is 1.
+
 \BedrockSemanticsItem{Memory Accesses}
 When the condition is true, CALLcc makes the memory accesses of \BedrockRef{isa/instructions/CALL}. When the condition
 is false, CALLcc makes no memory access.

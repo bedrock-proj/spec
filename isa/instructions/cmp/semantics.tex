@@ -6,6 +6,11 @@ difference to neither operand. A condition on the flags that CMP writes gives th
 
 The difference is the REPcc observed value.
 
+For example, CMP.W reads the \texttt{lhs} value \texttt{0x0001} and the \texttt{rhs} value \texttt{0xFFFF}. As unsigned
+integers, \texttt{lhs} is 1 and \texttt{rhs} is 65535, and the condition \texttt{ULT} is true on the flags that CMP
+writes. As signed integers, \texttt{lhs} is 1 and \texttt{rhs} is $-1$, and the condition \texttt{GT} is true. The
+difference \texttt{0x0002} is the REPcc observed value.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{lhs} and a memory \texttt{rhs} are one load each. CMP does not write them. In a form where \texttt{rhs}
 and \texttt{lhs} are both memory operands, CMP reads \texttt{rhs} before it accesses \texttt{lhs}, as the

@@ -9,6 +9,11 @@ follows CALL. CALL then writes the target address to \BedrockRef{isa/registers/S
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
+For example, CALL with the register \texttt{target} \texttt{R3} is 3 bytes long and is at the address \texttt{0x401000}.
+\texttt{R3} holds \texttt{0x0000000000402000}, and \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x7FF0}. CALL
+writes \texttt{0x401003} to the PC slot at \texttt{0x7FE8}. SP then holds \texttt{0x7FE8}, and
+\BedrockRef{isa/registers/SPECIAL/PC} holds \texttt{0x402000}.
+
 A register or EA \texttt{target} makes CALL an indirect control transfer. The
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets

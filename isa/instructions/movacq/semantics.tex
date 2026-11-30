@@ -3,6 +3,9 @@ MOVACQ reads the value at \texttt{memory} at the selected size and writes it to 
 width of the register as the \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives.
 
+For example, the bytes at \texttt{memory} are \texttt{0xF0} and then \texttt{0xDE}, and \texttt{dst} is \texttt{R1}.
+MOVACQ.W reads the W value \texttt{0xDEF0} and writes \texttt{0x000000000000DEF0} to \texttt{R1}.
+
 \BedrockSemanticsItem{Memory Accesses}
 MOVACQ reads \texttt{memory} with one load that has the ordering of \BedrockRef{isa/MEMORY_ORDER#ACQUIRE}: later
 memory operations of the same \BedrockRef{isa/terms/LOGICAL_PROCESSOR} are ordered after the load. The load has no

@@ -11,6 +11,14 @@ directly. Otherwise execution continues at the next instruction, and IJcc does n
 \texttt{index}, \texttt{bound}, and \texttt{target} when it transfers control, before it writes \texttt{index}. When
 \texttt{bound} or \texttt{target} names the same register as \texttt{index}, IJcc uses the value before the addition.
 
+For example, IJcc with the condition \texttt{T} has the \texttt{index} \texttt{R1}, the \texttt{bound} \texttt{R2},
+which holds 10, and the \texttt{target} \texttt{R3}, which holds \texttt{0x0000000000402000}. When \texttt{R1} holds 4,
+IJcc writes 5 to \texttt{R1} and \texttt{0x402000} to \BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 9,
+IJcc writes 10 to \texttt{R1}, and execution continues at the next instruction. When \texttt{R1} holds
+\texttt{0xFFFFFFFFFFFFFFFF}, the new value is 0, and IJcc transfers control. When \texttt{bound} is also \texttt{R1},
+IJcc compares the new value with the value before the addition. The values are never equal, so IJcc transfers
+control.
+
 A taken IJcc is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
 \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.

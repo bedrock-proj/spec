@@ -9,6 +9,12 @@ slot of the record raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTRO
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
+For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x7FE0}. The PC slot at \texttt{0x7FE0} holds
+\texttt{0x401003}, and the CS slot at \texttt{0x7FE8} holds the valid \BedrockRef{isa/registers/formats/SEGMENT}
+\texttt{0x1FFE}. LRET writes \texttt{0x1FFE} to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x401003} to
+\BedrockRef{isa/registers/SPECIAL/PC}, and SP then holds \texttt{0x7FF0}. When the CS slot holds the reserved value
+\texttt{0x81}, LRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and SP keeps \texttt{0x7FE0}.
+
 \BedrockSemanticsItem{Memory Accesses}
 The long return record is a 16-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives the addresses of its slots, the checks before the
