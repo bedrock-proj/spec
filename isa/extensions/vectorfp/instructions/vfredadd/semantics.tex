@@ -9,10 +9,12 @@ negative zero. VFREDADD writes the result to \texttt{dst} as a value of the elem
 For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
 element 3 is inactive. The elements of \texttt{src} are $2^{24}$ (\texttt{0x4B800000}), 1, 1 and a NaN. When
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, $-0 + 2^{24}$ is $2^{24}$. Each of the two
-additions of 1 gives $2^{24} + 1$, which rounds to $2^{24}$ and generates NX. VFREDADD writes $2^{24}$
-(\texttt{0x4B800000}), not the exact sum $2^{24} + 2$, and generates NX. The NaN of element 3 takes no part in the
-result. When \texttt{govern} has no governing bit set, VFREDADD writes $-0$ (\texttt{0x80000000}). When only element 0
-is active and holds $+0$, the sum $-0 + (+0)$ is $+0$ (\texttt{0x00000000}) in the direction \texttt{NEAREST\_EVEN}.
+additions of 1 gives $2^{24} + 1$, which rounds to $2^{24}$ and generates NX. The result is $2^{24}$
+(\texttt{0x4B800000}), not the exact sum $2^{24} + 2$, and VFREDADD generates NX. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, VFREDADD writes \texttt{0x4B800000} to \texttt{dst}. The NaN of
+element 3 takes no part in the result. When \texttt{govern} has no governing bit set, VFREDADD writes $-0$
+(\texttt{0x80000000}). When only element 0 is active and holds $+0$, the sum $-0 + (+0)$ is $+0$ (\texttt{0x00000000})
+in the direction \texttt{NEAREST\_EVEN}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and

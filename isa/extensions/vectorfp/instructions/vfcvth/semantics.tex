@@ -12,10 +12,11 @@ For example, with VLEN 128, VFCVTH.D has two 64-bit containers, and \texttt{gove
 \texttt{src} holds the D value $-65520$ (\texttt{0xC0EFFE0000000000}), and container 0 of \texttt{dst} holds
 \texttt{0x1111111111111111}. $-65520$ is halfway between $-65504$ and $-2^{16}$. When
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, it rounds to $-2^{16}$, whose magnitude is
-greater than the largest finite H value. VFCVTH then writes $-\infty$ (\texttt{0xFC00}) to the low 16 bits of the
-container and generates OF and NX, and the container holds \texttt{0x111111111111FC00}. When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_ZERO}, it rounds to $-65504$, and VFCVTH writes
-\texttt{0xFBFF} and generates NX.
+greater than the largest finite H value. The result is then $-\infty$ (\texttt{0xFC00}), and VFCVTH generates OF and NX.
+When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, VFCVTH
+writes \texttt{0xFC00} to the low 16 bits of the container, and the container holds \texttt{0x111111111111FC00}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_ZERO}, the value rounds to $-65504$ (\texttt{0xFBFF}),
+and VFCVTH generates NX.
 
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.

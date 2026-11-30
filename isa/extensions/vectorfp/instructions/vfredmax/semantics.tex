@@ -9,8 +9,9 @@ When no element is active, the result is negative infinity. VFREDMAX writes the 
 For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4, 8 and 12 set. All four elements are active.
 The elements of \texttt{src} are $-3$ (\texttt{0xC0400000}), the signaling NaN \texttt{0x7F800001}, $-0$
 (\texttt{0x80000000}) and $+0$ (\texttt{0x00000000}). The result starts as $-3$. Element 1 leaves it at $-3$ and
-generates NV. Element 2 makes it $-0$, and element 3 makes it $+0$. VFREDMAX writes $+0$ (\texttt{0x00000000}) and
-generates NV. When \texttt{govern} has no governing bit set, VFREDMAX writes $-\infty$ (\texttt{0xFF800000}).
+generates NV. Element 2 makes it $-0$, and element 3 makes it $+0$. The result is $+0$ (\texttt{0x00000000}), and
+VFREDMAX generates NV. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, VFREDMAX writes \texttt{0x00000000} to
+\texttt{dst}. When \texttt{govern} has no governing bit set, VFREDMAX writes $-\infty$ (\texttt{0xFF800000}).
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
