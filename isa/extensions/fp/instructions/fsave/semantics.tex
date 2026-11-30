@@ -2,9 +2,14 @@
 \BedrockRef{isa/extensions/FP/instructions/FSAVE} writes the \BedrockRef{isa/extensions/FP/state_records/USER} at the address that \texttt{record} holds. The \nameref{bedrock-section:state_records:floating-point-user-state-record} section of the \nameref{bedrock-chapter:state_records} chapter gives the slots of the record and the presence bitmap that \BedrockRef{isa/extensions/FP/instructions/FSAVE} writes. \BedrockRef{isa/extensions/FP/instructions/FSAVE} does not change the floating-point state. \BedrockRef{isa/extensions/FP/instructions/FSAVE} sets every presence bit of the record to the value of
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}: all bits are 1 when it is 1, and all bits are 0 when it is 0.
 
-For example, \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 1, and F0 through F15, FFLAGS and FSTATUS hold their
-initial values. \BedrockRef{isa/extensions/FP/instructions/FSAVE} sets all 18 presence bits of the record: the 16 bits of F0 through F15, the bit of FFLAGS and the
-bit of FSTATUS. When \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 0, \BedrockRef{isa/extensions/FP/instructions/FSAVE} writes 0 to all 18 bits.
+For example, \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 1, and
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F0} through \BedrockRef{isa/extensions/FP/registers/FLOAT/F15},
+\BedrockRef{isa/registers/STATE/FFLAGS} and \BedrockRef{isa/registers/STATE/FSTATUS} hold their
+initial values. \BedrockRef{isa/extensions/FP/instructions/FSAVE} sets all 18 presence bits of the record: the 16 bits
+of \BedrockRef{isa/extensions/FP/registers/FLOAT/F0} through \BedrockRef{isa/extensions/FP/registers/FLOAT/F15}, the bit
+of \BedrockRef{isa/registers/STATE/FFLAGS} and the
+bit of \BedrockRef{isa/registers/STATE/FSTATUS}. When \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 0,
+\BedrockRef{isa/extensions/FP/instructions/FSAVE} writes 0 to all 18 bits.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FSAVE} copies the bits of the floating-point state into the record. It does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter and generates no cause.

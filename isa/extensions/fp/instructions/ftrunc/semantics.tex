@@ -3,11 +3,22 @@
 converts it to that format, and the causes of that conversion join the causes of \BedrockRef{isa/extensions/FP/instructions/FTRUNC}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FTRUNC} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter, with \texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny result and \BedrockRef{isa/registers/STATE/FSTATUS#DN} to a NaN result, as that section gives. A NaN operand gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. A zero or an infinity gives itself. A finite \texttt{src} that rounds to zero gives a zero with the sign of \texttt{src}. A result that is not equal to \texttt{src} generates no NX, as the \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives for a rounding in a fixed direction. When \BedrockRef{isa/extensions/FP/instructions/FTRUNC} generates a cause and raises no event, it writes 1 to
+\BedrockRef{isa/extensions/FP/instructions/FTRUNC} applies the steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter, with \texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal
+operand, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny result and \BedrockRef{isa/registers/STATE/FSTATUS#DN}
+to a NaN result, as that section gives. A NaN operand gives the NaN that the
+\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
+selects. A zero or an infinity gives itself. A finite \texttt{src} that rounds to zero gives a zero with the sign of
+\texttt{src}. A result that is not equal to \texttt{src} generates no \BedrockRef{isa/registers/STATE/FFLAGS#NX}, as the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives for a rounding in a fixed direction. When \BedrockRef{isa/extensions/FP/instructions/FTRUNC} generates a cause and
+raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FTRUNC.S} with the \texttt{src} value $-2.75$ (\texttt{0xC0300000}) writes $-2$ (\texttt{0xC0000000}). With
-the \texttt{src} value 0.75 (\texttt{0x3F400000}), it writes $+0$ (\texttt{0x00000000}). Neither result generates NX.
+the \texttt{src} value 0.75 (\texttt{0x3F400000}), it writes $+0$ (\texttt{0x00000000}). Neither result generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FTRUNC} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.

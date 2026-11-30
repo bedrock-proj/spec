@@ -10,7 +10,8 @@ quiet NaN and a signaling NaN each have one bit for both signs. In the bitmap of
 sign is 1 and every other bit is 0. The figure and the table give the position of each bit.
 \BedrockFragment{isa/extensions/FP/registers/formats/CLASS_BITMAP}{layout}
 
-For example, \texttt{FCLASS.S} reads the S value \texttt{0x80000000}. Its $E$ and $T$ are 0, so the value is a zero, and its
+For example, \texttt{FCLASS.S} reads the \texttt{S} value \texttt{0x80000000}. Its $E$ and $T$ are 0, so the value is a
+zero, and its
 $S$ is 1. \BedrockRef{isa/extensions/FP/instructions/FCLASS} writes \texttt{0x0000000000000008}, in which only \texttt{NZERO} is 1.
 
 \BedrockSemanticsItem{Floating-Point Behavior}

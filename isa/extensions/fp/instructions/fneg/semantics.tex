@@ -6,7 +6,8 @@ converts it to that format, and the causes of that conversion join the causes of
 \BedrockRef{isa/extensions/FP/instructions/FNEG} defines its result bit by bit from \texttt{src}, so it does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind, a subnormal value stays subnormal when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, and \BedrockRef{isa/extensions/FP/instructions/FNEG} generates no cause of its own. Only the conversion of an immediate \texttt{src} can generate a cause.
 
 For example, \texttt{FNEG.S} with the \texttt{src} value $+0$ (\texttt{0x00000000}) writes $-0$ (\texttt{0x80000000}). \texttt{FNEG.S}
-with the quiet NaN \texttt{0x7FC00000} writes the quiet NaN \texttt{0xFFC00000} and generates no NV. \texttt{FNEG.D} with the
+with the quiet NaN \texttt{0x7FC00000} writes the quiet NaN \texttt{0xFFC00000} and generates no
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. \texttt{FNEG.D} with the
 \texttt{src} value 1 (\texttt{0x3FF0000000000000}) writes $-1$ (\texttt{0xBFF0000000000000}).
 
 \BedrockSemanticsItem{Memory Accesses}

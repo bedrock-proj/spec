@@ -9,8 +9,10 @@ as the \nameref{bedrock-section:data_formats:floating-point-formats} section of 
 is the representable value nearest to it.
 \BedrockFragment{isa/extensions/FP/instructions/FMOVCR/CONSTANT}{constants}
 
-For example, \texttt{EPSILON} is $\varepsilon$ of the format, which is $2^{-23}$ in S and $2^{-52}$ in D. The value
-$\pi$ of \texttt{PI} is not representable in S, so \texttt{FMOVCR.S} writes the S value nearest to $\pi$, which is $13176795
+For example, \texttt{EPSILON} is $\varepsilon$ of the format, which is $2^{-23}$ in \texttt{S} and $2^{-52}$ in
+\texttt{D}. The value
+$\pi$ of \texttt{PI} is not representable in \texttt{S}, so \texttt{FMOVCR.S} writes the \texttt{S} value nearest to
+$\pi$, which is $13176795
 \times 2^{-22}$.
 
 \BedrockSemanticsItem{Floating-Point Behavior}

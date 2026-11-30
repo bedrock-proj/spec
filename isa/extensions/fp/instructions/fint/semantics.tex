@@ -8,9 +8,11 @@ converts it to that format, and the causes of that conversion join the causes of
 
 For example, \texttt{FINT.S} with the \texttt{src} value 2.5 (\texttt{0x40200000}) writes 2 (\texttt{0x40000000}) when
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and 3 (\texttt{0x40400000}) when it is
-\texttt{TOWARD\_POSITIVE}. Both results generate NX. With the \texttt{src} value $-0.25$ (\texttt{0xBE800000}) and
-\texttt{TOWARD\_POSITIVE}, \texttt{FINT.S} writes $-0$ (\texttt{0x80000000}) and generates NX. With the \texttt{src} value 4
-(\texttt{0x40800000}), it writes 4 and generates no NX.
+\texttt{TOWARD\_POSITIVE}. Both results generate \BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the \texttt{src} value
+$-0.25$ (\texttt{0xBE800000}) and
+\texttt{TOWARD\_POSITIVE}, \texttt{FINT.S} writes $-0$ (\texttt{0x80000000}) and generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the \texttt{src} value 4
+(\texttt{0x40800000}), it writes 4 and generates no \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FINT} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.

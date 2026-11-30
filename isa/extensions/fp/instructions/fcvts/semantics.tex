@@ -1,45 +1,55 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/FP/instructions/FCVTS} converts \texttt{src} from one representation to another and writes the converted value to \texttt{dst}. One
-representation is the S format. The other is the representation that \texttt{size} selects: a signed integer of the
-size for B, W, L and Q, and the floating-point format of the size for H and D. The Operation field of each form names
+representation is the \texttt{S} format. The other is the representation that \texttt{size} selects: a signed integer of
+the
+size for \texttt{B}, \texttt{W}, \texttt{L} and \texttt{Q}, and the floating-point format of the size for \texttt{H} and
+\texttt{D}. The Operation field of each form names
 the function that the form calls, and each function converts in one direction:
 \begin{itemize}
-\item \texttt{FCVTS\_FROM\_FLOAT} converts an H or D \texttt{src} to an S \texttt{dst}.
-\item \texttt{FCVTS\_TO\_FLOAT} converts an S \texttt{src} to an H or D \texttt{dst}.
-\item \texttt{FCVTS\_FROM\_INTEGER} converts a signed integer \texttt{src} to an S \texttt{dst}.
-\item \texttt{FCVTS\_TO\_INTEGER} converts an S \texttt{src} to a signed integer \texttt{dst}.
+\item \texttt{FCVTS\_FROM\_FLOAT} converts an \texttt{H} or \texttt{D} \texttt{src} to an \texttt{S} \texttt{dst}.
+\item \texttt{FCVTS\_TO\_FLOAT} converts an \texttt{S} \texttt{src} to an \texttt{H} or \texttt{D} \texttt{dst}.
+\item \texttt{FCVTS\_FROM\_INTEGER} converts a signed integer \texttt{src} to an \texttt{S} \texttt{dst}.
+\item \texttt{FCVTS\_TO\_INTEGER} converts an \texttt{S} \texttt{src} to a signed integer \texttt{dst}.
 \end{itemize}
 The \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives the converted value of every source, and the bits that \BedrockRef{isa/extensions/FP/instructions/FCVTS}
 reads from and writes to a general register.
 
-An F register operand holds its value as the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives. A write of an S,
-H or D value to an F register \texttt{dst} writes 0 to the bits above the value, and it writes 1 to
+An F register operand holds its value as the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives. A write of an
+\texttt{S},
+\texttt{H} or \texttt{D} value to an F register \texttt{dst} writes 0 to the bits above the value, and it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. An immediate \texttt{src} is a signed integer of the size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, \texttt{FCVTS.Q} reads the signed integer $2^{53} + 1$ from \texttt{R1}. The S format has 24 bits of precision,
+For example, \texttt{FCVTS.Q} reads the signed integer $2^{53} + 1$ from \texttt{R1}. The \texttt{S} format has 24 bits
+of precision,
 so the value is not representable. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, \BedrockRef{isa/extensions/FP/instructions/FCVTS} writes $2^{53}$, which is \texttt{0x5A000000}, and generates NX.
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, \BedrockRef{isa/extensions/FP/instructions/FCVTS} writes
+$2^{53}$, which is \texttt{0x5A000000}, and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FCVTS} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section with the
-changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section. A conversion to an S, H or D
+changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section. A conversion to an \texttt{S},
+\texttt{H} or \texttt{D}
 \texttt{dst} rounds by \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the
 \nameref{bedrock-section:data_formats:rounding} section gives. A conversion to an integer truncates toward zero and
 does not read \BedrockRef{isa/registers/STATE/FSTATUS#RM}.
 
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal floating-point \texttt{src}.
 \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny floating-point result, and
-\BedrockRef{isa/registers/STATE/FSTATUS#DN} applies to a NaN result. A conversion from H to S and a conversion from
-a B or W integer to S are exact. They never generate OF, UF or NX, and FTZ does not apply to them.
+\BedrockRef{isa/registers/STATE/FSTATUS#DN} applies to a NaN result. A conversion from \texttt{H} to \texttt{S} and a
+conversion from
+a \texttt{B} or \texttt{W} integer to \texttt{S} are exact. They never generate
+\BedrockRef{isa/registers/STATE/FFLAGS#OF}, \BedrockRef{isa/registers/STATE/FFLAGS#UF} or
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}, and \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} does not apply to them.
 
 When \BedrockRef{isa/extensions/FP/instructions/FCVTS} generates a cause and raises no event, it also writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the
-representation of the operand: the bytes of the size for an integer, 2 bytes for H and 8 bytes for D. The
+representation of the operand: the bytes of the size for an integer, 2 bytes for \texttt{H} and 8 bytes for \texttt{D}.
+The
 \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives the byte order of a floating-point value in memory.
 

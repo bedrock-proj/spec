@@ -3,12 +3,22 @@
 converts it to that format, and the causes of that conversion join the causes of \BedrockRef{isa/extensions/FP/instructions/FNMSUB}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FNMSUB} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter, with \texttt{dst}, \texttt{lhs} and \texttt{rhs} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny result and \BedrockRef{isa/registers/STATE/FSTATUS#DN} to a NaN result, as that section gives. A NaN operand gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. It rounds the exact result once, in the direction of \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the \nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The product of a zero and an infinity generates NV, also when \texttt{dst} is a quiet NaN. The result is then the NaN
+\BedrockRef{isa/extensions/FP/instructions/FNMSUB} applies the steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter, with \texttt{dst}, \texttt{lhs} and \texttt{rhs} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ}
+applies to a subnormal operand, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny result and
+\BedrockRef{isa/registers/STATE/FSTATUS#DN} to a NaN result, as that section gives. A NaN operand gives the NaN that the
+\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
+selects. It rounds the exact result once, in the direction of \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the
+\nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+product of a zero and an infinity generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}, also when \texttt{dst} is a
+quiet NaN. The result is then the NaN
 that the \nameref{bedrock-section:data_formats:nan-results} section selects: the quieted first NaN operand in operand
 order, or the default NaN when no operand is a NaN. An infinite product and an infinite added term whose signs make their sum undefined give the default NaN. An infinite product or an infinite added term otherwise gives that infinity. An exact result of zero has the sign of the product term and the added term when their signs agree. When their signs differ, it is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE} and $+0$ in the other directions.
 
 For example, the \texttt{lhs} value $1 + 2^{-23}$ (\texttt{0x3F800001}) and the \texttt{rhs} value $1 - 2^{-23}$
-(\texttt{0x3F7FFFFE}) have the exact product $1 - 2^{-46}$, which S cannot represent. \texttt{FNMSUB.S} with these values and the
+(\texttt{0x3F7FFFFE}) have the exact product $1 - 2^{-46}$, which \texttt{S} cannot represent. \texttt{FNMSUB.S} with
+these values and the
 \texttt{dst} value 1 (\texttt{0x3F800000}) writes the exact result $2^{-46}$ (\texttt{0x28800000}) and generates no
 cause.
 

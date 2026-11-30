@@ -1,5 +1,9 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FP/instructions/WRFFLAGS} writes each flag of \BedrockRef{isa/registers/STATE/FFLAGS} from the bit of \texttt{src} at the position of that flag. It ignores the bits of \texttt{src} at reserved positions and above the width of FFLAGS. Software must write 0 to the reserved bits, as \BedrockRef{isa/terms/MUST_BE_ZERO} defines. \BedrockRef{isa/extensions/FP/instructions/WRFFLAGS} sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+\BedrockRef{isa/extensions/FP/instructions/WRFFLAGS} writes each flag of \BedrockRef{isa/registers/STATE/FFLAGS} from
+the bit of \texttt{src} at the position of that flag. It ignores the bits of \texttt{src} at reserved positions and
+above the width of \BedrockRef{isa/registers/STATE/FFLAGS}. Software must write 0 to the reserved bits, as
+\BedrockRef{isa/terms/MUST_BE_ZERO} defines. \BedrockRef{isa/extensions/FP/instructions/WRFFLAGS} sets
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
 For example, \texttt{src} holds \texttt{0xFFFFFFFFFFFF0011}. \BedrockRef{isa/extensions/FP/instructions/WRFFLAGS} writes 1 to
 \BedrockRef{isa/registers/STATE/FFLAGS#NV} and \BedrockRef{isa/registers/STATE/FFLAGS#NX} and 0 to

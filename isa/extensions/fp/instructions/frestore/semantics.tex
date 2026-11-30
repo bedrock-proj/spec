@@ -3,8 +3,12 @@
 and 1 otherwise, as the \nameref{bedrock-section:state_records:presence-bitmap} section of the
 \nameref{bedrock-chapter:state_records} chapter gives for the presence bitmap.
 
-For example, the presence bit of F0 is the only set bit of the record. \BedrockRef{isa/extensions/FP/instructions/FRESTORE} reads the slot of F0 and writes its
-value to F0. F1 through F15 receive positive zero, and FFLAGS and FSTATUS receive 0. After the commit,
+For example, the presence bit of \BedrockRef{isa/extensions/FP/registers/FLOAT/F0} is the only set bit of the record.
+\BedrockRef{isa/extensions/FP/instructions/FRESTORE} reads the slot of \BedrockRef{isa/extensions/FP/registers/FLOAT/F0}
+and writes its
+value to \BedrockRef{isa/extensions/FP/registers/FLOAT/F0}. \BedrockRef{isa/extensions/FP/registers/FLOAT/F1} through
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F15} receive positive zero, and \BedrockRef{isa/registers/STATE/FFLAGS}
+and \BedrockRef{isa/registers/STATE/FSTATUS} receive 0. After the commit,
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 1.
 
 \BedrockSemanticsItem{Floating-Point Behavior}

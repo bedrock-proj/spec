@@ -7,7 +7,8 @@ converts it to that format, and the causes of that conversion join the causes of
 the \nameref{bedrock-section:data_formats:floating-point-operations} section gives for a result that is an operand.
 
 For example, \texttt{FMAX.S} with the \texttt{dst} value \texttt{0x7F800001}, a signaling NaN, and the \texttt{src} value 2
-(\texttt{0x40000000}) writes 2 and generates NV. With the \texttt{dst} value $-0$ and the \texttt{src} value $+0$,
+(\texttt{0x40000000}) writes 2 and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. With the \texttt{dst} value
+$-0$ and the \texttt{src} value $+0$,
 \texttt{FMAX.S} writes $+0$ (\texttt{0x00000000}).
 
 \BedrockSemanticsItem{Memory Accesses}

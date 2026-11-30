@@ -1,5 +1,16 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FP/instructions/FBNDXX} reads \texttt{lo} and \texttt{value} and \texttt{hi} in the format that \texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value of the format. \BedrockRef{isa/extensions/FP/instructions/FBNDXX} compares \texttt{value} with \texttt{lo} and with \texttt{hi} by the rules of the \nameref{bedrock-section:flags:floating-point-comparisons} section of the \nameref{bedrock-chapter:flags} chapter. The low bound is exclusive and the high bound is exclusive. \BedrockRef{isa/extensions/FP/instructions/FBNDXX} writes the result of the check to FLAGS and writes no other operand. When \texttt{lo} is greater than or equal to \texttt{hi}, no value is inside the interval. An immediate \texttt{lo} or \texttt{value} or \texttt{hi} is a floating-point immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the format that \texttt{size} selects, operand evaluation
+\BedrockRef{isa/extensions/FP/instructions/FBNDXX} reads \texttt{lo} and \texttt{value} and \texttt{hi} in the format
+that \texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory
+that hold a value of the format. \BedrockRef{isa/extensions/FP/instructions/FBNDXX} compares \texttt{value} with
+\texttt{lo} and with \texttt{hi} by the rules of the \nameref{bedrock-section:flags:floating-point-comparisons} section
+of the \nameref{bedrock-chapter:flags} chapter. The low bound is exclusive and the high bound is exclusive.
+\BedrockRef{isa/extensions/FP/instructions/FBNDXX} writes the result of the check to
+\BedrockRef{isa/registers/STATE/FLAGS} and writes no other operand. When \texttt{lo} is greater than or equal to
+\texttt{hi}, no value is inside the interval. An immediate \texttt{lo} or \texttt{value} or \texttt{hi} is a
+floating-point immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the
+\nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the format that
+\texttt{size} selects, operand evaluation
 converts it to that format, and the causes of that conversion join the causes of \BedrockRef{isa/extensions/FP/instructions/FBNDXX}.
 
 For example, \texttt{lo} holds 1 (\texttt{0x3F800000}) and \texttt{hi} holds 2 (\texttt{0x40000000}). \texttt{FBNDXX.S} finds a
@@ -7,9 +18,11 @@ For example, \texttt{lo} holds 1 (\texttt{0x3F800000}) and \texttt{hi} holds 2 (
 both hold 1, no value is inside the interval.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FBNDXX} gives a relation and no floating-point value, so it does not apply the rounding, FTZ and NaN-result steps of
+\BedrockRef{isa/extensions/FP/instructions/FBNDXX} gives a relation and no floating-point value, so it does not apply
+the rounding, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and NaN-result steps of
 the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
-\nameref{bedrock-chapter:data_formats} chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} other than DAZ
+\nameref{bedrock-chapter:data_formats} chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} other than
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ}
 changes its result. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand. Positive zero and negative zero are equal. A NaN operand is outside every interval. A quiet NaN operand generates no cause. When \BedrockRef{isa/extensions/FP/instructions/FBNDXX} generates a cause and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
@@ -17,4 +30,15 @@ changes its result. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a su
 A memory \texttt{lo} or \texttt{value} or \texttt{hi} is one load. \BedrockRef{isa/extensions/FP/instructions/FBNDXX} reads each operand once, also when it compares \texttt{value} twice. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FBNDXX} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/FP/instructions/FBNDXX} tests the causes of both comparisons and of the immediate conversions together, once. \BedrockRef{isa/extensions/FP/instructions/FBNDXX} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither FLAGS nor \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, \BedrockRef{isa/extensions/FP/instructions/FBNDXX} changes neither FLAGS nor \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault before the commit.
+\BedrockRef{isa/extensions/FP/instructions/FBNDXX} tests the causes of both comparisons and of the immediate conversions
+together, once. \BedrockRef{isa/extensions/FP/instructions/FBNDXX} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
+to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither
+\BedrockRef{isa/registers/STATE/FLAGS} nor \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events
+of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/FP/instructions/FBNDXX} changes neither \BedrockRef{isa/registers/STATE/FLAGS} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.
