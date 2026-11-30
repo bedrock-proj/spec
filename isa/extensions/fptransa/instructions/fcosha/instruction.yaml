@@ -1,6 +1,7 @@
 name: FCOSHA
 title: "Approximate Floating-Point Hyperbolic Cosine"
 description: Approximates hyperbolic cosine for finite values and signed infinity.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -28,6 +29,9 @@ accuracy_contract:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
 forms:
   # FCOSHA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

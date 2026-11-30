@@ -8,6 +8,8 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
 implicit:
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  dst: 'The register that receives positive zero.'
 forms:
   # FCLR Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

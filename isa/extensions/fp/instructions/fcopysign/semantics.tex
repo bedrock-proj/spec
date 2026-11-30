@@ -1,0 +1,8 @@
+\BedrockSemanticsItem{Effect}
+FCOPYSIGN reads \texttt{sign} and \texttt{magnitude} in the format that \texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value of the format. FCOPYSIGN writes \texttt{magnitude} with its sign bit replaced by the sign bit of \texttt{sign} to \texttt{dst}. An F register \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+FCOPYSIGN defines its result bit by bit from its operands, so it does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind, a subnormal value stays subnormal when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, and FCOPYSIGN generates no cause.
+
+\BedrockSemanticsItem{Events}
+FCOPYSIGN raises no event of its own.

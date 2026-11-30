@@ -9,6 +9,8 @@ fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX:
 implicit:
   sp: {kind: register, register: isa/registers/SPECIAL/SP}
   stack: {kind: stack, access: write, record: isa/stack_records/PAIR}
+operands:
+  src: 'The pair of F registers that FPUSHP pushes.'
 forms:
   # FPUSHP FPAIRn(i)
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT

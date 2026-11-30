@@ -1,3 +1,8 @@
-WRFSTATUS writes the low 16 bits of the source register into the architectural 16-bit
-\BedrockRef{isa/registers/STATE/FSTATUS} register. It writes no other register. Reserved FSTATUS bits
-\BedrockRef{isa/terms/MUST_BE_ZERO}.
+\BedrockSemanticsItem{Effect}
+WRFSTATUS writes each field of \BedrockRef{isa/registers/STATE/FSTATUS} from the bit of \texttt{src} at the position of that field. It ignores the bits of \texttt{src} at reserved positions and above the width of FSTATUS. Software must write 0 to the reserved bits, as \BedrockRef{isa/terms/MUST_BE_ZERO} defines. WRFSTATUS sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+WRFSTATUS does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter and generates no cause. The value that it writes takes effect for the instructions after it.
+
+\BedrockSemanticsItem{Events}
+WRFSTATUS raises no event of its own.

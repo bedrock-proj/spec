@@ -1,0 +1,27 @@
+\BedrockSemanticsItem{Effect}
+FMOVcc tests the condition that \texttt{cc} selects on FLAGS, as the \nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter gives. When the
+condition is true, FMOVcc writes \texttt{src} unchanged to \texttt{dst}. When it is false, FMOVcc stops: it makes no
+access of a later step and writes no operand, as the \nameref{bedrock-section:instruction_execution:exception-order} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. The form
+without a size copies all 64 bits of an F register. A form with a size copies a value of the format that
+\texttt{size} selects, in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for it, and an F register \texttt{dst} receives 0 in the
+bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point immediate of
+the \nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address} chapter. Operand evaluation converts it to the format that \texttt{size}
+selects, and the causes of that conversion join the causes of FMOVcc.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+FMOVcc copies bits and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and
+its kind, and a subnormal value stays subnormal when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1. Only the
+conversion of an immediate \texttt{src} can generate a cause.
+
+\BedrockSemanticsItem{Memory Accesses}
+When the condition is true, a memory \texttt{src} is one load and a memory \texttt{dst} is one store. The access
+covers the bytes of the format that \texttt{size} selects, in the byte order that the
+\nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of FMOVcc does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.
+
+\BedrockSemanticsItem{Events}
+FMOVcc raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events
+of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that
+the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, FMOVcc
+changes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a
+fault before the commit.

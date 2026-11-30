@@ -1,2 +1,8 @@
-RDFFLAGS zero-extends the architectural \BedrockRef{isa/registers/STATE/FFLAGS} register to the destination register. It
-writes only the destination register.
+\BedrockSemanticsItem{Effect}
+RDFFLAGS reads \BedrockRef{isa/registers/STATE/FFLAGS} and writes its value to \texttt{dst}, zero-extended to 64 bits. It changes no other state.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+RDFFLAGS does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter and generates no cause.
+
+\BedrockSemanticsItem{Events}
+RDFFLAGS raises no event of its own.

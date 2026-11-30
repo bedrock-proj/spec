@@ -1,5 +1,11 @@
-The pair index $k$ selects F$2k$ as the first register and F$(2k+1)$ as the second register. The eight pairs are
-(F0, F1), (F2, F3), (F4, F5), (F6, F7), (F8, F9), (F10, F11), (F12, F13) and (F14, F15). All eight pair indices are
-valid.
+\BedrockSemanticsItem{Effect}
+FPUSHP reads the pair of F registers \texttt{src}, as the \nameref{bedrock-section:data_formats:register-pairs} section of the \nameref{bedrock-chapter:data_formats} chapter gives for a pair index, and writes the pair record with its first and second registers to the stack. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the record, the slot of each register and the update of SP.
 
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of FPUSHP.
+\BedrockSemanticsItem{Floating-Point Behavior}
+FPUSHP copies the 64 bits of each register and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. It generates no cause.
+
+\BedrockSemanticsItem{Memory Accesses}
+FPUSHP makes the stack accesses that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives for a pair record. The accesses use the stack segment, have no memory order of their own, and have the alignment and checks that the same section gives.
+
+\BedrockSemanticsItem{Events}
+FPUSHP raises no event of its own. A stack access raises the events of the checks that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter and the \nameref{bedrock-chapter:address_translation} chapter give. When an access raises an event, FPUSHP changes neither SP, the stack nor a register.
