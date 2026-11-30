@@ -9,7 +9,7 @@ bitmap is clear, and 1 when any bit is set.
 The slot of \BedrockRef{isa/registers/STATE/VSTATUS} has no bit in the presence bitmap, and VRESTORE always writes the
 value of that slot to \texttt{VSTATUS}.
 
-For example, the presence bit of \texttt{V3} is the only set bit of the record. VRESTORE writes the value of the slot of
+For example, the presence bit of \texttt{V3} is the only set bit of the presence bitmap. VRESTORE writes the value of the slot of
 \texttt{V3} to \texttt{V3} and the value of the slot of \texttt{VSTATUS} to \texttt{VSTATUS}. \texttt{V0} through
 \texttt{V2}, \texttt{V4} through \texttt{V31} and \texttt{P0} through \texttt{P15} receive 0, and
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 1 after the commit. When every bit of the presence bitmap is
