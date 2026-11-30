@@ -1118,3 +1118,90 @@ def test_vmovz_zeroes_the_inactive_elements(make_tree: Any) -> None:
         "VMOVZ(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))",
     )
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x8000000000000000FFFFFFFE00000005)"
+
+
+def _pmov(clause: str, setup: str, result: str) -> str:
+    """A scenario that executes PMOV form clause with the postincrement EA [R3]+ at 0xFFFFF0 and P1, at VLEN 128, and
+    gives the event or SINGLE_STEP, result and R3.
+    """
+    return (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {VLEN_128}
+          R3 = 0x0000000000FFFFF0;
+          let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xAAAAAAAAAAAA1234);
+          {setup}
+          let ea = EA_decode(0b1110100, 0x009C, sail_zeros(64));
+          let raised : event = try {{
+            execute({clause}(struct {{src = {"ea" if clause.endswith("0") else "ref P1"},
+              dst = {"ref P1" if clause.endswith("0") else "ea"}}}));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, {result}, R3)
+        }}
+    """
+    )
+
+
+def test_pmov_loads_vlen_over_64_bytes_and_advances_the_base_by_them(make_tree: Any) -> None:
+    # PMOV: at VLEN 128 the predicate is 16 bits, 2 bytes of memory. The bits at VLEN/8 and above become 0, and the
+    # postincrement adds the transfer size, 2, to R3.
+    tree = make_tree(["pmov"])
+    scenario = _pmov("PMOV_FORM0", f"P1 = {_predicate('0xFFFFFFFF')};", "P1[63 .. 0]")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000001234, 0x0000000000FFFFF2)"
+
+
+def test_pmov_stores_the_low_vlen_over_8_bits_of_the_predicate(make_tree: Any) -> None:
+    tree = make_tree(["pmov"])
+    scenario = _pmov("PMOV_FORM1", f"P1 = {_predicate('0xFFFF5678')};", "emulator_read(64, 0x0000000000FFFFF0, 8)")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0xAAAAAAAAAAAA5678, 0x0000000000FFFFF2)"
+
+
+def _vector_record(setup: str, between: str) -> str:
+    """A scenario at VLEN 128 that makes setup, executes VSAVE [R1] with R1 0x2000, makes between and executes
+    VRESTORE [R1]. It gives the low 128 bits of V3, the low 16 bits of P2, VSTATUS and VECTOR_STATE_MODIFIED.
+    """
+    return f"""
+        val scenario : unit -> (bits(128), bits(16), bits(16), bits(1))
+        function scenario() = {{
+          {VLEN_128}
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          R1 = 0x0000000000002000;
+          {setup}
+          VSAVE(GENERAL(ref R1));
+          {between}
+          VRESTORE(GENERAL(ref R1));
+          (V3[127 .. 0], P2[15 .. 0], VSTATUS.bits, VECTOR_STATE_MODIFIED)
+        }}
+    """
+
+
+def test_vrestore_of_a_modified_save_gives_back_the_vector_state(make_tree: Any) -> None:
+    # Vector User-State Record: VSAVE of modified state saves V3 and P2 in slots of the MAX_VLEN 128 layout, and
+    # VRESTORE reads them back and leaves the vector state modified.
+    tree = make_tree(["vsave", "vrestore"])
+    setup = (
+        f"V3 = {_vector('0x0123456789ABCDEF_FEDCBA9876543210')}; P2 = {_predicate('0xA55A')};"
+        " VECTOR_STATE_MODIFIED = 0b1;"
+    )
+    between = f"V3 = {_vector('0x0')}; P2 = {_predicate('0x0')}; VECTOR_STATE_MODIFIED = 0b0;"
+    assert tree.evaluate(_vector_record(setup, between), "scenario()") == (
+        "(0x0123456789ABCDEFFEDCBA9876543210, 0xA55A, 0x0001, 0b1)"
+    )
+
+
+def test_vrestore_of_a_clean_save_installs_the_initial_vector_state(make_tree: Any) -> None:
+    # Presence Bitmap: VSAVE of initial state writes clear V and P bits; VRESTORE installs 0 in V0-V31 and P0-P15 and
+    # restores VSTATUS from its slot, and the vector state is not modified after it.
+    tree = make_tree(["vsave", "vrestore"])
+    between = f"V3 = {_vector('0x1')}; P2 = {_predicate('0x1')}; VECTOR_STATE_MODIFIED = 0b1;"
+    assert tree.evaluate(_vector_record("", between), "scenario()") == (
+        "(0x00000000000000000000000000000000, 0x0000, 0x0001, 0b0)"
+    )

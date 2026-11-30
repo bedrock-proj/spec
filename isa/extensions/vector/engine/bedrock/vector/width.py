@@ -26,3 +26,9 @@ class VlenWidth(WidthRule):
 
     def symbol_value(self, value: int) -> int:
         return value // 8
+
+    def sail_bits(self) -> str:
+        return "vlen()" if self.divisor == 1 else f"vlen() / {self.divisor}"
+
+    def sail_value(self) -> str:
+        return "max_vlen()"

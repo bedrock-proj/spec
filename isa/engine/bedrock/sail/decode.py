@@ -449,8 +449,11 @@ class _Decode:
             return f"{raw}[{ControlRegister.selector_bits - 1} .. 0]"
         signed = isinstance(operand, RelativeTargetOperand) or (isinstance(operand, NumberMixin) and operand.signed)
         if isinstance(operand, TableOperand):
+            # A payload holds more bits than the table: a value outside the table is reserved (Decode Results).
             source = operand.table.get()
-            return f"{_table_type(self.spec, source)}_bits_backwards({raw}[{source.width - 1} .. 0])"
+            name = _table_type(self.spec, source)
+            arms = ", ".join(f"{_bits(row.value, bits)} => {name}_{row.names()[0]}" for row in source.rows)
+            return f"(match {raw}[{bits - 1} .. 0] {{{arms}, _ => raise_event({self.events['reserved']})}})"
         if bits == 64:
             return raw
         return f"sail_{'sign' if signed else 'zero'}_extend({raw}[{bits - 1} .. 0], 64)"
@@ -928,23 +931,28 @@ class _Execute:
             "      ()",
         ]
 
-    def scale(self, instruction: Instruction, operand: EaOperand, size: int | None) -> int:
-        """The interpretation width of an EA operand in bytes."""
+    def scale(self, instruction: Instruction, operand: EaOperand, size: int | None) -> str:
+        """The interpretation width of an EA operand in bytes, as a Sail expression. A register of a group whose width
+        rule follows the implementation gives the width that the rule gives when the instruction executes.
+        """
         width = operand.width
         if isinstance(width, LocalName):
             target = width.get()
             if isinstance(target, SizeOperand) and size is not None:
-                return size // 8
+                return str(size // 8)
             if isinstance(target, FixedSizeOperand):
-                return target.size.get().bytes
+                return str(target.size.get().bytes)
             if (
                 isinstance(target, RegisterPairOperand)
                 and target.width is not None
                 and not isinstance(target.width, LocalName)
             ):
-                return 2 * target.width.get().bytes
+                return str(2 * target.width.get().bytes)
+            if isinstance(target, RegisterOperand) and isinstance(target.group.get().width, str):
+                rule = self.spec.width_rules[target.group.get().width]
+                return f"({rule.sail_bits()}) / 8"
             raise LoadError(f"{instruction.path}: no scale for the width {width.name} of {operand.name}")
-        return width.get().bytes
+        return str(width.get().bytes)
 
     def argument(self, operand: Operand, kind: str, size: int | None, addresses: dict[str, str]) -> str:
         value = f"ops.{operand.name}"
