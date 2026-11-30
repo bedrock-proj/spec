@@ -20,4 +20,7 @@ bit of \BedrockRef{isa/registers/STATE/FSTATUS}. When \BedrockRef{isa/registers/
 \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/FP/instructions/FSAVE} raises only the events of its access to the record. An address that is not a multiple of the alignment of the record raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, and each access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. Because \BedrockRef{isa/extensions/FP/instructions/FSAVE} checks every byte first, a fault leaves the memory unchanged.
+\BedrockRef{isa/extensions/FP/instructions/FSAVE} raises only the events of its access to the record. An address that is
+not a multiple of the alignment of the record raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, and each
+access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. A fault
+leaves the memory unchanged.

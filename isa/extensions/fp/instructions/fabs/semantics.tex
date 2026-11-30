@@ -6,7 +6,11 @@ For example, \texttt{FABS.S} with the \texttt{src} value $-2.5$ (\texttt{0xC0200
 register \texttt{dst} then holds \texttt{0x0000000040200000}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FABS} defines its result bit by bit from \texttt{src}, so it does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind, a subnormal value stays subnormal when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, and \BedrockRef{isa/extensions/FP/instructions/FABS} generates no cause of its own. Only the conversion of an immediate \texttt{src} can generate a cause.
+\BedrockRef{isa/extensions/FP/instructions/FABS} defines its result bit by bit from \texttt{src} and does not apply the
+steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind, a subnormal value stays subnormal
+when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, and \BedrockRef{isa/extensions/FP/instructions/FABS} generates
+no cause of its own. Only the conversion of an immediate \texttt{src} can generate a cause.
 
 For example, \texttt{src} holds the \texttt{S} signaling NaN \texttt{0xFF800001}. \texttt{FABS.S} writes the signaling
 NaN

@@ -11,12 +11,15 @@ and writes the flags of the relation to \BedrockRef{isa/registers/STATE/FLAGS}. 
 converts it to that format, and the causes of that conversion join the causes of \BedrockRef{isa/extensions/FP/instructions/FCMP}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FCMP} gives a relation and no floating-point value, so it does not apply the
+\BedrockRef{isa/extensions/FP/instructions/FCMP} gives a relation and no floating-point value. It does not apply the
 rounding, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and NaN-result steps of
 the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
 \nameref{bedrock-chapter:data_formats} chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} other than
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ}
-changes its result. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand, so a subnormal value compares as a zero of its sign when it is 1. Positive zero and negative zero are equal. A quiet NaN operand gives the unordered relation and generates no cause. A signaling NaN operand also gives the unordered relation. When \BedrockRef{isa/extensions/FP/instructions/FCMP} generates a cause and raises no event, it writes 1 to
+changes its result. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, a subnormal operand compares as a zero of
+its sign. Positive zero and negative zero are equal. A quiet NaN operand gives the unordered relation and generates no
+cause. A signaling NaN operand also gives the unordered relation. When \BedrockRef{isa/extensions/FP/instructions/FCMP}
+generates a cause and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FCMP.S} with the \texttt{lhs} value $-0$ (\texttt{0x80000000}) and the \texttt{rhs} value $+0$

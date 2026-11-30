@@ -3,8 +3,15 @@
 converts it to that format, and the causes of that conversion join the causes of \BedrockRef{isa/extensions/FP/instructions/FMAX}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FMAX} compares \texttt{dst} with \texttt{src}, with \texttt{dst} before \texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand. When exactly one operand is a NaN, \BedrockRef{isa/extensions/FP/instructions/FMAX} selects the other operand, also when the NaN is signaling. When both operands are NaNs, the result is the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. Of positive zero and negative zero, \BedrockRef{isa/extensions/FP/instructions/FMAX} selects positive zero. The result is an operand, so it is not rounded and \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} does not replace it, as
-the \nameref{bedrock-section:data_formats:floating-point-operations} section gives for a result that is an operand.
+\BedrockRef{isa/extensions/FP/instructions/FMAX} compares \texttt{dst} with \texttt{src}, with \texttt{dst} before
+\texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand. When exactly
+one operand is a NaN, \BedrockRef{isa/extensions/FP/instructions/FMAX} selects the other operand, also when the NaN is
+signaling. When both operands are NaNs, the result is the NaN that the
+\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
+selects. Of positive zero and negative zero, \BedrockRef{isa/extensions/FP/instructions/FMAX} selects positive zero.
+\BedrockRef{isa/extensions/FP/instructions/FMAX} does not round the result, and
+\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} does not replace it, as the
+\nameref{bedrock-section:data_formats:floating-point-operations} section gives for a result that is an operand.
 
 For example, \texttt{FMAX.S} with the \texttt{dst} value \texttt{0x7F800001}, a signaling NaN, and the \texttt{src} value 2
 (\texttt{0x40000000}) writes 2 and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. With the \texttt{dst} value

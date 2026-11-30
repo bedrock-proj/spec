@@ -17,8 +17,8 @@ For example, \texttt{lo} holds 1 (\texttt{0x3F800000}) and \texttt{hi} holds 2 (
 \texttt{hi} holds 1, it finds a \texttt{value} of 1.5 outside the interval.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FBNDII} gives a relation and no floating-point value, so it does not apply
-the rounding, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and NaN-result steps of
+\BedrockRef{isa/extensions/FP/instructions/FBNDII} gives a relation and no floating-point value. It does not apply the
+rounding, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and NaN-result steps of
 the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
 \nameref{bedrock-chapter:data_formats} chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} other than
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ}

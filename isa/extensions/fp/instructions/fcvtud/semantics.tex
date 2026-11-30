@@ -18,9 +18,10 @@ register \texttt{dst} then holds \texttt{0x00000000000000FF}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FCVTUD} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the \nameref{bedrock-chapter:data_formats} chapter. A conversion to a floating-point format rounds by \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the \nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A conversion to an integer truncates toward zero and does not read \BedrockRef{isa/registers/STATE/FSTATUS#RM}. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal floating-point \texttt{src}.
-\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and \BedrockRef{isa/registers/STATE/FSTATUS#DN} do not change the result:
-a conversion from an unsigned integer gives a zero or a value of magnitude 1 or more, and a conversion to an unsigned
-integer gives no floating-point value. When \BedrockRef{isa/extensions/FP/instructions/FCVTUD} generates a cause and raises no event, it writes 1 to
+\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and \BedrockRef{isa/registers/STATE/FSTATUS#DN} do not change the result. A
+conversion from an unsigned integer gives a zero or a value of magnitude 1 or more. A conversion to an unsigned integer
+gives no floating-point value. When \BedrockRef{isa/extensions/FP/instructions/FCVTUD} generates a cause and raises no
+event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FCVTUD.Q} converts the unsigned integer $2^{64} - 1$ (\texttt{0xFFFFFFFFFFFFFFFF}) to \texttt{D}.
