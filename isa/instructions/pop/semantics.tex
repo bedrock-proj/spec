@@ -1,3 +1,4 @@
-For an SREG destination, POP validates the segment value that it reads before it writes the destination.
+For an SREG destination, POP validates the segment value that it reads before it writes the destination. An invalid
+value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and SP and the destination do not change.
 
 The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of POP.

@@ -1,6 +1,7 @@
-// The test of each condition code on the four integer flags: the flags of FLAGS, or the flags that REPcc makes from the
-// observed value of an iteration.
+// The test of each condition code on the four integer flags: the flags of FLAGS, the flags that REPcc makes from the
+// observed value of an iteration, or the flags that CMPJcc and TESTJcc compute.
 
+$[sail_helper "Conditions"]
 val condition_test : (CONDITION_CODE, bits(1), bits(1), bits(1), bits(1)) -> bool
 function condition_test(condition, z, n, c, v) = match condition {
   CONDITION_CODE_T => true,
