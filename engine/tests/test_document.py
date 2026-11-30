@@ -119,7 +119,7 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
     # The chapter prose links to these instructions, so the whole document needs them.
     linked = ["eret", "reset", "rdseg", "push", "rdflags", "wrflags", "rdstatus", "wrstatus", "fcall", "clrlink"]
     linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake", "illegal"]
-    linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter", "fneg", "fmadd", "vextzq"]
+    linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter", "vmov", "fneg", "fmadd", "vextzq"]
     linked += [
         "cmp",
         "test",

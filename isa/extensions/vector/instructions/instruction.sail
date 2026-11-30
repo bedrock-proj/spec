@@ -6,15 +6,22 @@ val element_location : (address, int, int) -> address
 function element_location(location, index, size) =
   struct {segment = location.segment, offset = location.offset + get_slice_int(64, index * (size / 8), 0)}
 
-// The translations of the active elements of an access to the vector at location. Every active element passes its
-// checks before the access reads or writes one, as one access of the instruction.
+// The translations of the active elements of an access to the vector at location, as one memory operand: the range
+// and canonical checks of every active element, then the translation of every active element, then the physical
+// memory class check of every active element. An active element in MMIO then raises UNSUPPORTED_MMIO_OPERATION.
 val element_translations : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}.
   (int('n), int('e), vector('n, bool), address, access_kind) -> vector('n, list(translation))
 function element_translations(count, size, active, location, kind) = {
+  var linears : vector('n, bits(64)) = vector_init(sail_zeros(64));
+  foreach (index from 0 to count - 1)
+    if active[index] then linears[index] = checked_linear(element_location(location, index, size), size / 8);
   var translations : vector('n, list(translation)) = vector_init([||]);
   foreach (index from 0 to count - 1)
-    if active[index] then
-      translations[index] = translate_access(element_location(location, index, size), size / 8, kind, user_domain());
+    if active[index] then translations[index] = translate_bytes(linears[index], size / 8, kind, user_domain());
+  var mmio : bool = false;
+  foreach (index from 0 to count - 1)
+    if active[index] then if mmio_access(translations[index]) then mmio = true;
+  if mmio then raise_event(UNSUPPORTED_MMIO_OPERATION);
   translations
 }
 
@@ -119,12 +126,15 @@ function element_address_of(address, size, index) = {
 
 $[sail_helper "Gather and Scatter"]
 val read_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int) -> bits('e)
-function read_element_at(address, size, index) = read_memory(element_address_of(address, size, index))
+function read_element_at(address, size, index) =
+  physical_read(size / 8, translate_without_mmio(element_address_of(address, size, index), size / 8, ACCESS_LOAD,
+                                                 user_domain()))
 
 $[sail_helper "Gather and Scatter"]
 val write_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int, bits('e)) -> unit
 function write_element_at(address, size, index, value) =
-  write_memory(element_address_of(address, size, index), value)
+  physical_write(size / 8, translate_without_mmio(element_address_of(address, size, index), size / 8, ACCESS_STORE,
+                                                  user_domain()), value)
 
 $[sail_helper "Gather and Scatter"]
 val any_element : forall 'n, 'n >= 1. vector('n, bool) -> bool

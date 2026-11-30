@@ -1,5 +1,6 @@
 - data_formats
 - effective_address
+- address_translation
 - cpuid
 - state_records
 - instruction_reference

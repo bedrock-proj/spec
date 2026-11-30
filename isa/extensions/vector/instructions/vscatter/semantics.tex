@@ -54,9 +54,6 @@ aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the 
 chapter gives. The store has no memory order of its own, and the \nameref{bedrock-chapter:memory_model} chapter orders
 it with other accesses.
 
-The store of an element to MMIO is not one of the accesses that MMIO allows, as the
-\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
 
@@ -64,7 +61,9 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} raises no event of its own. The store of the selected element
 raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access. A store of an element to MMIO raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+\nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
 
 When the store raises an event before the store becomes irrevocable, the element stays pending and its bit in
 \texttt{completion} stays 0. The change of \texttt{completion} that step 1 made stays. An execution again at the saved
