@@ -328,3 +328,30 @@ def _fsina(src: str, fstatus: str, results: str) -> str:
           (raised, F2, FFLAGS.bits)
         }}
     """
+
+
+@pytest.mark.parametrize(
+    ("size", "src", "fstatus", "expected"),
+    [
+        # FCLASS sets the one bit of the class of src and clears every other bit of dst: negative infinity is bit 0,
+        # positive normal bit 6, negative zero bit 3, a quiet NaN bit 9.
+        (32, "0x00000000FF800000", "0x0000", "(SINGLE_STEP, 0x0000000000000001, 0x0000)"),
+        (32, "0x000000003F800000", "0x0000", "(SINGLE_STEP, 0x0000000000000040, 0x0000)"),
+        (32, "0x0000000080000000", "0x0000", "(SINGLE_STEP, 0x0000000000000008, 0x0000)"),
+        (32, "0x000000007FC00000", "0x0000", "(SINGLE_STEP, 0x0000000000000200, 0x0000)"),
+        # The fields of the encoding select the class: a subnormal is subnormal with FSTATUS.DAZ 1 (bit 5).
+        (32, "0x0000000000000001", "0x0100", "(SINGLE_STEP, 0x0000000000000020, 0x0000)"),
+        # A signaling NaN is bit 8 and generates no cause.
+        (32, "0x000000007F800001", "0x0000", "(SINGLE_STEP, 0x0000000000000100, 0x0000)"),
+        # The D negative normal -1.0 is bit 1; D positive infinity is bit 7.
+        (64, "0xBFF0000000000000", "0x0000", "(SINGLE_STEP, 0x0000000000000002, 0x0000)"),
+        (64, "0x7FF0000000000000", "0x0000", "(SINGLE_STEP, 0x0000000000000080, 0x0000)"),
+    ],
+)
+def test_fclass_sets_the_bit_of_the_class_of_src(
+    make_tree: Any, size: int, src: str, fstatus: str, expected: str
+) -> None:
+    tree = make_tree(["fclass"])
+    setup = f"FSTATUS = Mk_FSTATUS_value({fstatus}); F1 = {src}; R2 = 0xFFFFFFFFFFFFFFFF;"
+    scenario = _execute("FCLASS_FORM0", f"size = {size}, src = ref F1, dst = ref R2", setup, "R2")
+    assert tree.evaluate(scenario, "scenario()") == expected

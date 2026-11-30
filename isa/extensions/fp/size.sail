@@ -424,6 +424,28 @@ function fp_inexact_result(value) = {
   else struct {value = value, causes = {no_causes with UF = tiny, NX = true}}
 }
 
+// The class bitmap of an encoding: the one bit of its class, from its fields S, E and T without FSTATUS.DAZ. Bits 0
+// through 7 are negative infinity, normal, subnormal and zero, then positive zero, subnormal, normal and infinity; bit 8
+// is a signaling NaN and bit 9 a quiet NaN.
+$[sail_helper "Floating-Point Results"]
+val fp_class_bitmap : forall 'n, 'n in {16, 32, 64}. bits('n) -> bits(10)
+function fp_class_bitmap(value) = {
+  let width = length(value);
+  let t = trailing_significand_bits(width);
+  let special_exponent = 2 * bias(width) + 1;
+  let trailing = unsigned(value) % pow2(t);
+  let biased = (unsigned(value) / pow2(t)) % (special_exponent + 1);
+  let negative = value[width - 1] == bitone;
+  let position : int =
+    if biased == special_exponent then {
+      if trailing == 0 then { if negative then 0 else 7 } else if trailing / pow2(t - 1) == 1 then 9 else 8
+    } else if biased == 0 then {
+      if trailing == 0 then { if negative then 3 else 4 } else if negative then 2 else 5
+    } else if negative then 1
+    else 6;
+  get_slice_int(10, pow2(position), 0)
+}
+
 // The integer square root of a nonnegative integer: the greatest integer whose square is not greater than it.
 val integer_square_root : int -> int
 function integer_square_root(value) = {
