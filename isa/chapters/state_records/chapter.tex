@@ -20,7 +20,8 @@ bits of a packed slot. A save instruction does not change the state of its owner
 
 A restore instruction reads the record and makes all of its checks before it changes state. It checks that each bit of
 the record that holds no register value is 0: padding, the bits of a register slot above its register, the reserved
-bits of the register of a register slot and the reserved bits of a packed slot. A bit that is not 0 raises
+bits of the register of a register slot, the reserved bits of a packed slot and the reserved bits of the register that
+a value field of a packed slot holds. A bit that is not 0 raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. The description of each restore instruction gives its
 other checks. The instruction then replaces the state of its owner in one commit. A fault
 changes no state.
