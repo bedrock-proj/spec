@@ -1,16 +1,15 @@
 \BedrockSemanticsItem{Effect}
-VFCVTD converts each active source value to the D format. The suffix H, S or D selects a floating-point source of that
-format, and the suffix L or Q selects a signed integer source of that size. Each element is a container of the larger of
+VFCVTD converts each active source value to the D format. The suffix H or S selects a floating-point source of that format, and the suffix L or Q selects a signed integer source of that size. Each element is a container of the larger of
 the source size and 64 bits, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives. For each active container, VFCVTD reads the source value from the
 low bytes of the source size of the container of \texttt{src} and writes the D result to the low 64 bits of the
-container of \texttt{dst} with the same index. The other bits of that container keep their values. When VFCVTD sets a
+container of \texttt{dst} with the same index.  When VFCVTD sets a
 flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
-The containers have the larger of the source size and 64 bits, and their count is VLEN divided by that size.
+The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} for the container size select the active containers, as the
@@ -19,7 +18,7 @@ gives. The governing bits of \texttt{govern} for the container size select the a
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active conversion follows the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
 \nameref{bedrock-chapter:data_formats} chapter and rounds once in the direction of
-\BedrockRef{isa/registers/STATE/FSTATUS#RM}. An integer conversion whose exact result is zero gives positive zero. Each
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}.  Each
 active element has its own operands, result and causes, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
 cause. VFCVTD joins the causes of all active elements into one set and tests the set against
