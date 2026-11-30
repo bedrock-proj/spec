@@ -1,3 +1,13 @@
-EXTSW sign-extends the source from byte size to word size and stores the two-byte result to an EA destination. The low
-byte of the source is copied into the result, and the source sign bit fills the remaining high bits. EXTSW has no
-register destination form. \BedrockRef[EXTSQ.B]{isa/instructions/EXTSQ} gives a sign-extended register result.
+EXTSW reads the B value of the source and sign-extends it to W, as the
+\nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. Bits 7..0 of the result are the source, and bits 15..8 are copies of bit 7 of the source. EXTSW writes
+the W result to the destination. The destination is an EA operand that EXTSW writes, so it is a memory operand of 2
+bytes, as the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives.
+
+In the form with two EA operands, both operands can be in memory, as the
+\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+For example, EXTSW.B of the source \texttt{0x80} writes \texttt{0xFF80}: the byte \texttt{0x80} at the effective
+address $A$ and the byte \texttt{0xFF} at $A + 1$. The source \texttt{0x7F} gives \texttt{0x007F}.

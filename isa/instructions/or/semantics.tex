@@ -1,0 +1,14 @@
+OR reads the destination and the source at the selected size of $n$ bits. Bit $i$ of the result, for each $i < n$, is 0
+when bit $i$ of the destination and bit $i$ of the source are both 0. Otherwise, bit $i$ of the result is 1. OR extends
+an immediate source to the selected size, as the \nameref{bedrock-section:data_formats:immediates} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
+
+OR writes the result to the destination. A register destination receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. For a memory destination, OR reads the destination with a load and writes the result with a store. The load and
+the store are two accesses, not an atomic read-modify-write operation as the
+\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
+defines it.
+
+For example, OR.W of the source \texttt{0x00F0} and a register destination that holds \texttt{0x1234567890AB0F0F} writes
+\texttt{0x0000000000000FFF} to the register.

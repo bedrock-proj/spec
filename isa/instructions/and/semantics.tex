@@ -1,0 +1,15 @@
+AND reads the destination and the source at the selected size of $n$ bits. Bit $i$ of the result, for each $i < n$, is 1
+when bit $i$ of the destination and bit $i$ of the source are both 1. Otherwise, bit $i$ of the result is 0. AND extends
+an immediate source to the selected size, as the \nameref{bedrock-section:data_formats:immediates} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
+
+AND writes the result to the destination. A register destination receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. For a memory destination, AND reads the destination with a load and writes the result with a store. The load and
+the store are two accesses, not an atomic read-modify-write operation as the
+\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
+defines it.
+
+For example, AND.B of the source \texttt{0x3C} and a register destination that holds \texttt{0xFFFFFFFFFFFFFFA5} writes
+\texttt{0x0000000000000024} to the register. AND.Q with the signed 8-bit immediate \texttt{0xF0} uses the source
+\texttt{0xFFFFFFFFFFFFFFF0}. Its result is the destination with the low four bits 0.

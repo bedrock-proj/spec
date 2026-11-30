@@ -1,3 +1,13 @@
-EXTZW zero-extends the source from byte size to word size and stores the two-byte result to an EA destination. The low
-byte of the source is copied into the result, and zeros fill the remaining high bits. EXTZW has no register
-destination form. \BedrockRef[MOV.B]{isa/instructions/MOV} gives a zero-extended register result.
+EXTZW reads the B value of the source and zero-extends it to W, as the
+\nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. Bits 7..0 of the result are the source, and bits 15..8 are 0. EXTZW writes the W result to the
+destination. The destination is an EA operand that EXTZW writes, so it is a memory operand of 2 bytes, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives.
+
+In the form with two EA operands, both operands can be in memory, as the
+\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+For example, EXTZW.B of the source \texttt{0x80} writes \texttt{0x0080}: the byte \texttt{0x80} at the effective
+address $A$ and the byte \texttt{0x00} at $A + 1$.

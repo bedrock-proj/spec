@@ -1,2 +1,17 @@
-BFEXTS does a signed extraction of the bit field that \texttt{lsb} and \texttt{width} select in the source, at the
-selected size. It writes the result to the destination.
+BFEXTS reads the source at the selected size of $n$ bits. The bit field of the source has the position \texttt{lsb} and
+the width $\mathtt{width} + 1$, as the \nameref{bedrock-section:data_formats:bit-fields} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. BFEXTS does a signed extraction of the bit field: the result is the
+value of the bit field sign-extended to $n$ bits. The sign bit of the bit field is bit $\mathtt{lsb} + \mathtt{width}$ of
+the source.
+
+BFEXTS writes the result to the destination and zero-extends it from $n$ bits to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. For a size other than Q, bits $63..n$ of the destination are 0 also when the result is negative.
+
+A bit field of one bit, with \texttt{width} 0, gives the result 0 when its bit is 0. When its bit is 1, the result has
+all $n$ bits 1.
+
+For example, BFEXTS.W with \texttt{lsb} 4 and \texttt{width} 7 extracts bits 11..4 of the source. For the source
+\texttt{0xABCD}, the result is \texttt{0xFFBC} ($-68$), and the destination register holds
+\texttt{0x000000000000FFBC}. BFEXTS.Q with the same \texttt{lsb} and \texttt{width} and the source \texttt{0xABCD}
+writes \texttt{0xFFFFFFFFFFFFFFBC}.

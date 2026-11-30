@@ -1,2 +1,11 @@
-CTS counts the trailing one bits within the selected operand size. A zero operand gives 0. An operand with all
-selected bits set gives the operand width in bits.
+CTS reads the source at the selected size of $n$ bits. The count $k$ is the number of consecutive 1 bits of the source
+from bit 0 up to the first 0 bit. The count is from 0 through $n$. It is 0 when bit 0 of the source is 0, and it is $n$
+when all $n$ bits of the source are 1. The count is the count that \BedrockRef{isa/instructions/CTZ} gives for the
+bitwise complement of the source at the same size.
+
+CTS writes the count to the destination at the selected size and zero-extends it to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+For example, CTS.B of the source \texttt{0x17} writes 3. CTS.W of the source \texttt{0xFFFE} writes 0, and CTS.W of the
+source \texttt{0xFFFF} writes 16.

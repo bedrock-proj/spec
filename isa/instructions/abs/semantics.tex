@@ -1,2 +1,15 @@
-The most negative value wraps to itself, and ABS does not trap on it. When the destination is a register and the size
-is smaller than Q, ABS sign-extends the result to 64 bits.
+ABS reads \texttt{dst} at the selected size of $n$ bits as a signed integer $x$. It writes $-x$ modulo $2^{n}$ to
+\texttt{dst} when $x$ is negative, and $x$ when $x$ is zero or positive. As an unsigned integer, the $n$-bit result is
+$|x|$ for every $x$. For the least signed value $x = -2^{n-1}$, the result is the value that ABS reads, which is
+negative as a signed integer. ABS raises no event for any value.
+
+A register destination receives the result sign-extended to the width of the register, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. A memory destination receives the $n$-bit result. For a memory destination, ABS reads the value with a load and
+writes the result with a store. The load and the store are two accesses, not an atomic read-modify-write operation as
+the \nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model}
+chapter defines it.
+
+For example, ABS.B of \texttt{0xFE} ($-2$) writes \texttt{0x02}, and a register destination then holds
+\texttt{0x0000000000000002}. ABS.B of \texttt{0x80} ($-128$) writes \texttt{0x80}, and a register destination then
+holds \texttt{0xFFFFFFFFFFFFFF80}.

@@ -1,1 +1,6 @@
-Bit $i$ of the source becomes bit $n-1-i$ of the destination, where $n$ is the selected width in bits.
+REVBIT reads the destination at the selected size of $n$ bits. For each $i$ from 0 through $n - 1$, bit $i$ of the
+result is bit $n - 1 - i$ of the destination. REVBIT writes the result to the destination and zero-extends it to 64
+bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
+
+For example, REVBIT.B of \texttt{0x01} writes \texttt{0x80}. REVBIT.W of \texttt{0x1234} writes \texttt{0x2C48}.

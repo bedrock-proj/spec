@@ -1,7 +1,13 @@
-CLMULH treats each operand as a polynomial over \(\operatorname{GF}(2)\). Bit \(i\) of the operand is the coefficient of
-\(x^i\). For an operand width of \(n\) bits, the double-width product is
+CLMULH reads the Q values of \texttt{dst} and \texttt{src}. It treats each value as a polynomial over
+$\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$, and multiplies the two polynomials. The product
+is the 128-bit value
 \[
-  P = \bigoplus_{i=0}^{n-1} s_i (d \ll i) .
+  P = \bigoplus_{i=0}^{63} \mathtt{src}_i \cdot (\mathtt{dst} \ll i) ,
 \]
-Addition in this expression is exclusive-or, so no carry propagates between bit positions. CLMULH writes the high \(n\)
-bits of \(P\) to the destination.
+in which $\mathtt{src}_i$ is bit $i$ of \texttt{src}, \texttt{dst} is zero-extended to 128 bits before the shift, and
+$\bigoplus$ is XOR. CLMULH writes $P[127..64]$ to \texttt{dst}. Bit 63 of this value is always 0. $P[63..0]$ is the
+value that \BedrockRef{isa/instructions/CLMUL}.Q writes for the same operands.
+
+For example, with the \texttt{dst} value \texttt{0x8000000000000001} and the \texttt{src} value
+\texttt{0x8000000000000001}, $P$ is $x^{126} + 1$. CLMULH writes \texttt{0x4000000000000000} and CLMUL.Q writes
+\texttt{0x0000000000000001}.

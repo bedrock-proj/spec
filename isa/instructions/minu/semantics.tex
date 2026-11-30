@@ -1,0 +1,12 @@
+MINU reads the destination and the source at the selected size of $n$ bits as unsigned integers. The result is the
+lesser of the two values. When the two values are equal, the result is that value.
+
+MINU writes the result to the destination, also when the result is the destination value. A register destination
+receives the result zero-extended to 64 bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of
+the \nameref{bedrock-chapter:data_formats} chapter gives. For a memory destination, MINU reads the destination with a
+load and writes the result with a store. The load and the store are two accesses, not an atomic read-modify-write
+operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it.
+
+For example, MINU.B of the source \texttt{0x7F} (127) and a register destination that holds \texttt{0x0000000000000080}
+(128) writes \texttt{0x000000000000007F} to the register.

@@ -1,3 +1,15 @@
-For a memory destination, BCHG reads the destination
-with an ordinary load and updates it with an ordinary store, both at the operand width. The REPcc observed value is
-the old value of the tested bit, as a B-sized 0 or 1.
+BCHG reads the Q value of the destination and the bit index. The low six bits of the bit index select one bit of the
+destination, as the \nameref{bedrock-section:data_formats:bits} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. BCHG writes the destination with the selected bit complemented and the other bits unchanged.
+
+The old value of the selected bit is its value before the write. The REPcc observed value is this old value as a B
+value, 0 or 1.
+
+For a memory destination, BCHG reads the Q value with a load and writes it with a store. The load and the store are
+two accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
+section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
+
+For example, the bit index 3 selects bit 3. With the destination value \texttt{0x000000000000000F}, BCHG writes
+\texttt{0x0000000000000007} and writes 0 to \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 1. A second
+BCHG with the same bit index writes \texttt{0x000000000000000F} again and writes 1 to
+\BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 0.

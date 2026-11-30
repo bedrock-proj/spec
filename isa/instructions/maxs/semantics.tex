@@ -1,2 +1,11 @@
-MAXS compares the operands as signed integers at the selected width. When the destination is an Rn register and
-the width is less than Q, MAXS sign-extends the result to 64 bits.
+MAXS reads the destination and the source at the selected size of $n$ bits as signed integers. The result is the greater
+of the two values. When the two values are equal, the result is that value.
+
+MAXS writes the result to the destination, also when the result is the destination value. A register destination
+receives the result sign-extended to 64 bits. For a memory destination, MAXS reads the destination with a load and
+writes the result with a store. The load and the store are two accesses, not an atomic read-modify-write operation as
+the \nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model}
+chapter defines it.
+
+For example, MAXS.B of the source \texttt{0xFE} ($-2$) and a register destination that holds \texttt{0x0000000000000080}
+($-128$ at B) writes \texttt{0xFFFFFFFFFFFFFFFE} to the register.

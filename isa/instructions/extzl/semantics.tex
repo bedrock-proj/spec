@@ -1,4 +1,12 @@
-EXTZL zero-extends the source from the instruction size to long size and stores the four-byte result to an EA
-destination. The low source-size bytes of the source are copied into the result, and zeros fill the remaining high
-bits. EXTZL has no register destination form. \BedrockRef[MOV.B]{isa/instructions/MOV} and
-\BedrockRef[MOV.W]{isa/instructions/MOV} give a zero-extended register result.
+EXTZL reads the source at the selected size of $n$ bits, B or W, and zero-extends it to L, as the
+\nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. Bits $n-1..0$ of the result are the source, and bits $31..n$ are 0. EXTZL writes the L result to the
+destination. The destination is an EA operand that EXTZL writes, so it is a memory operand of 4 bytes, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives.
+
+In the form with two EA operands, both operands can be in memory, as the
+\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+For example, EXTZL.W of the source \texttt{0x8001} writes \texttt{0x00008001}.

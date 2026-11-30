@@ -1,0 +1,12 @@
+INC reads \texttt{dst} at the selected size of $n$ bits. It adds 1 modulo $2^{n}$ and writes the sum to \texttt{dst}.
+For $2^{n} - 1$, INC writes 0. INC raises no event for any value.
+
+A register destination receives the sum zero-extended to the width of the register, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. For a memory destination, INC reads the value with a load and writes the sum with a store. The load and the
+store are two accesses, not an atomic read-modify-write operation as the
+\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
+defines it.
+
+For example, INC.W of \texttt{0x7FFF} writes \texttt{0x8000}, and INC.W of \texttt{0xFFFF} writes \texttt{0x0000}.
+A register destination then holds \texttt{0x0000000000008000} or \texttt{0x0000000000000000}.

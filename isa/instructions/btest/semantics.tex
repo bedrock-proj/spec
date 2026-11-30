@@ -1,2 +1,9 @@
-The REPcc observed value is the old value of the tested
-bit, as a B-sized 0 or 1.
+BTEST reads the Q value of \texttt{value} and the bit index. The low six bits of the bit index select one bit of
+\texttt{value}, as the \nameref{bedrock-section:data_formats:bits} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. BTEST writes no operand. For a memory operand, BTEST reads the Q
+value with one load and makes no store.
+
+The REPcc observed value is the selected bit as a B value, 0 or 1.
+
+For example, the bit index 64 selects bit 0. With \texttt{value} equal to \texttt{0x0000000000000001}, BTEST writes 0 to
+\BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 1.

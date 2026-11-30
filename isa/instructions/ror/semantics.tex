@@ -1,6 +1,12 @@
-ROR rotates the selected-width destination value right by the effective count and writes the result to the destination.
-The effective count is the count operand modulo the selected width: modulo 8 for B, 16 for W, 32 for L and 64 for Q.
+ROR reads the destination and the source at the selected size of $n$ bits. The rotate count $k$ is the unsigned value of
+the source modulo $n$, which is the value of the low $\log_2 n$ bits of the source. Bit $i$ of the result is bit
+$(i + k) \bmod n$ of the destination. ROR by $k$ gives the same result as \BedrockRef{isa/instructions/ROL} by
+$(n - k) \bmod n$.
 
-When the effective count is zero, the selected-width result equals the original selected-width value. ROR still writes
-the destination. An Rn destination receives the result zero-extended to 64 bits when the size is not Q. A memory
-destination receives the same selected bytes again.
+ROR writes the result to the destination for every count, also when $k$ is 0 and the result is the
+destination value. A register destination receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+For example, ROR.W of the destination \texttt{0x0001} by the count 1 gives \texttt{0x8000}. A register destination
+receives \texttt{0x0000000000008000}.

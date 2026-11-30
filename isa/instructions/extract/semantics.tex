@@ -1,9 +1,19 @@
-Let \(n\) be the selected operand width. EXTRACT forms the \(2n\)-bit concatenation of the high register as the upper
-half and the original value of the low register as the lower half:
-\[
-  T = \operatorname{concat}\bigl(Rn(\mathrm{high})[n-1:0],
-                                Rn(\mathrm{low})[n-1:0]\bigr).
-\]
-The immediate is an unsigned seven-bit shift count. EXTRACT shifts \(T\) right logically by that count and writes the
-low \(n\) bits to the low register. A count greater than or equal to \(2n\) produces zero. The high register does not
-change.
+EXTRACT reads \texttt{high} and \texttt{dst} at the selected size of $n$ bits. The value $T$ has $2n$ bits: $T[2n-1..n]$
+is the value of \texttt{high}, and $T[n-1..0]$ is the value of \texttt{dst}. The shift count $c$ is the unsigned value
+of \texttt{count}, from 0 through 127. EXTRACT does not reduce $c$ modulo $n$ or $2n$. Bit $i$ of the result is bit
+$i + c$ of $T$ when $i + c < 2n$, and 0 otherwise. These values of $c$ give these results:
+\begin{itemize}
+\item When $c$ is 0, the result is the value of \texttt{dst}.
+\item When $c$ is from $n$ through $2n - 1$, the result is the value of \texttt{high} shifted right by $c - n$ bits, with
+0 into the vacated bits.
+\item When $c$ is $2n$ or more, the result is 0.
+\end{itemize}
+
+EXTRACT writes the result to \texttt{dst} and zero-extends it to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. It does not write \texttt{high}. When \texttt{high} and \texttt{dst} name the same register and $c$ is less than
+$n$, the result is the value of that register rotated right by $c$ bits. \BedrockRef{isa/instructions/ROR} by the
+count $c$ gives the same result.
+
+For example, EXTRACT.B with \texttt{high} = \texttt{0xAB} and \texttt{dst} = \texttt{0xCD} has $T$ = \texttt{0xABCD}.
+The count 4 writes \texttt{0xBC}, the count 12 writes \texttt{0x0A}, and the count 16 writes \texttt{0x00}.

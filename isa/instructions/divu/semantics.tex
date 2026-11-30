@@ -1,9 +1,12 @@
-DIVU interprets both operands as unsigned integers at the selected width. Let \(n\) be the selected operand width,
-\(d\) the dividend and \(s\) the divisor. DIVU computes
-\[
-  q = \lfloor d/s \rfloor,
-  \qquad r = d - qs .
-\]
-For a nonzero divisor, \(0 \le r < s\). The destination supplies the dividend and receives \(q\).
+DIVU reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as unsigned integers at the
+selected size of $n$ bits. It computes the quotient $q = \lfloor d/s \rfloor$ and writes $q$ to \texttt{dst},
+zero-extended to 64 bits. The quotient is from 0 through $d$.
 
-A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}, and no destination changes.
+When $s$ is 0, DIVU raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} and does not write \texttt{dst}. DIVU
+tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before
+\BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter.
+
+For example, DIVU.B with the \texttt{dst} value \texttt{0xF9} (249) and the \texttt{src} value \texttt{0x02} writes 124
+as \texttt{0x000000000000007C}.

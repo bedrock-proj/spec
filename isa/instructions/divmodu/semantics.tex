@@ -1,10 +1,17 @@
-Before the operation, the quotient register holds the unsigned dividend and the source supplies the unsigned divisor.
-Let \(n\) be the selected operand width, \(d\) the dividend and \(s\) the divisor. DIVMODU computes
-\[
-  q = \lfloor d/s \rfloor,
-  \qquad r = d - qs .
-\]
-The result satisfies dividend = quotient \(\times\) divisor + remainder. For a nonzero divisor, \(0 \le r < s\). On
-success, the quotient register receives \(q\) and the separate remainder register receives \(r\).
+DIVMODU reads \texttt{quotient} as the dividend $d$ and \texttt{src} as the divisor $s$, both as unsigned integers at
+the selected size of $n$ bits. It computes the quotient $q = \lfloor d/s \rfloor$ and the remainder $r = d - qs$.
+DIVMODU writes $q$ to \texttt{quotient} and $r$ to \texttt{remainder}, and zero-extends each of them to 64 bits. The
+results satisfy $d = qs + r$ and $0 \le r < s$, and the quotient is from 0 through $d$.
 
-A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}, and no destination changes.
+DIVMODU reads both operands before it writes a register. When \texttt{src} names the same register as \texttt{quotient}
+or \texttt{remainder}, the divisor is the value of the register before the write.
+
+When $s$ is 0, DIVMODU raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} and writes neither
+\texttt{quotient} nor \texttt{remainder}. DIVMODU tests the divisor after it reads \texttt{src}. Each event of the read
+of a memory \texttt{src} comes before \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter.
+
+For example, DIVMODU.B with the \texttt{src} value \texttt{0x02} and the \texttt{quotient} value \texttt{0xF9} (249)
+computes $q = 124$ and $r = 1$. It writes \texttt{0x000000000000007C} to \texttt{quotient} and
+\texttt{0x0000000000000001} to \texttt{remainder}.
