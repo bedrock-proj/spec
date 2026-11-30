@@ -7,6 +7,9 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   pc: {kind: register, register: isa/registers/SPECIAL/PC}
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  src: 'The predicate whose packed predicate value BPNONE tests.'
+  target: 'The address that BPNONE transfers control to.'
 forms:
   # BPNONE Pn(p), <imm32s>
   - opcode_space: isa/OPCODE_SPACE#LONG

@@ -1,3 +1,19 @@
-BPNONE reads Pn as a complete current predicate execution value. Every predicate bit below VLEN/8 takes part in the
-branch decision. Higher storage bits do not. An all-zero current value selects the target operand. Any set bit in
-that value selects the next \BedrockRef[instruction address]{isa/terms/INSTRUCTION_ADDRESS}.
+\BedrockSemanticsItem{Effect}
+BPNONE transfers control when every bit of the packed predicate value of \texttt{src} is 0. Otherwise the PC moves to
+the next instruction. Only the VLEN/8 bits of the packed predicate value take part; the bits of \texttt{src} at VLEN/8
+and above do not. A relative \texttt{target} gives the new PC as the address of this instruction plus its signed
+displacement. An EA \texttt{target} gives the new PC as its value, and that transfer is an indirect transfer, which the
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter checks. The
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the write of the PC.
+
+\BedrockSemanticsItem{Elements}
+BPNONE has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as
+the \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+BPNONE raises no event of its own. The fetch at the new PC checks it, and a fault of that fetch is an exception of the
+instruction at the new PC, as the \nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

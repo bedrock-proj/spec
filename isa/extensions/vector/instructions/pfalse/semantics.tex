@@ -1,2 +1,9 @@
-PFALSE writes zero to every bit position of the destination predicate value. This covers the significant
-positions for each element size and all the positions between them.
+\BedrockSemanticsItem{Effect}
+PFALSE writes 0 to every bit of \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+PFALSE has no element size and no governing predicate.
+
+\BedrockSemanticsItem{Events}
+PFALSE raises no event of its own.

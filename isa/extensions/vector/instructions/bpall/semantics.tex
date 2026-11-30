@@ -1,3 +1,20 @@
-Pn supplies one significant predicate position for each element of the selected B, W, L or Q element size. When all of
-these positions are set, BPALL selects the target operand. Otherwise execution continues at the next instruction.
-Only the significant positions decide the branch.
+\BedrockSemanticsItem{Effect}
+BPALL transfers control when every predicate element of \texttt{src} for the element size \texttt{size} is 1. Otherwise
+the PC moves to the next instruction. Only the governing bits of \texttt{src} for the element size take part. A relative
+\texttt{target} gives the new PC as the address of this instruction plus its signed displacement. An EA \texttt{target}
+gives the new PC as its value, and that transfer is an indirect transfer, which the
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter checks. The
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the write of the PC.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+BPALL raises no event of its own. The fetch at the new PC checks it, and a fault of that fetch is an exception of the
+instruction at the new PC, as the \nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

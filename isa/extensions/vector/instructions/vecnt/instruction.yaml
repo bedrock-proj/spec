@@ -6,6 +6,8 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  dst: 'The general register that receives the element count.'
 forms:
   # VECNT.{B|W|L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG

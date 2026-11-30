@@ -1,2 +1,13 @@
-PNOT reads the old destination as a complete packed predicate value. It complements every bit, and the result
-replaces the destination value. This includes the significant bit positions and the bit positions between them.
+\BedrockSemanticsItem{Effect}
+PNOT reads \texttt{dst} as a packed predicate value, as the \nameref{bedrock-section:data_formats:predicates} section
+defines it, and writes its complement to \texttt{dst}. The complement covers all VLEN/8 bits, the bits between the
+governing bits of any element size included. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+PNOT has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+PNOT raises no event of its own.
