@@ -12,6 +12,9 @@ flags:
     N: 'Bit $n - 1$ of $\mathtt{dst} + \mathtt{src}$ plus the incoming C, for an operation size of $n$ bits.'
     C: '1 when the unsigned value of $\mathtt{dst} + \mathtt{src}$ plus the incoming C is $2^{n}$ or more, for an operation size of $n$ bits; otherwise 0.'
     V: '1 when the signed value of $\mathtt{dst} + \mathtt{src}$ plus the incoming C is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.'
+operands:
+  src: 'The value that ADC adds to $\mathtt{dst}$ with the incoming carry.'
+  dst: 'The first addend, and the location that receives the sum.'
 forms:
   # ADC.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
