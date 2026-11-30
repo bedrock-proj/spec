@@ -5,7 +5,8 @@ checks of the \nameref{bedrock-section:state_records:record-access} section of t
 \BedrockRef{isa/registers/formats/SEGMENT}.
 
 For example, \texttt{R1} holds \texttt{0x2000}. The record at \texttt{0x2000} holds \texttt{0x3000} in the slot of
-\texttt{R1} and \texttt{0x0000000000005200} in the slot of \texttt{GS2}. RESTORE with the \texttt{record} \texttt{R1}
+\texttt{R1} and \texttt{0x0000000000005200} in the slot of \texttt{GS2}, and the slots of the other GS registers hold
+0. RESTORE with the \texttt{record} \texttt{R1}
 reads that record, and \texttt{R1} then holds \texttt{0x3000}. When the slot of \texttt{GS2} holds
 \texttt{0x0000000000000100}, a reserved segment value, RESTORE raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{R1} keeps \texttt{0x2000}.

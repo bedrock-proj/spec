@@ -5,15 +5,15 @@ the checks of the \nameref{bedrock-section:state_records:record-access} section 
 \begin{itemize}
 \item \BedrockRef{isa/registers/STATE/STATUS#PM} is 1.
 \item When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
-\BedrockRef{isa/registers/STATE/STATUS#UO} and DFA are 0.
+\BedrockRef{isa/registers/STATE/STATUS#UO} and \texttt{DFA} are 0.
 \item When \BedrockRef{isa/registers/STATE/STATUS#UO} is 1, \BedrockRef{isa/control_registers/UCTL#V} is 1.
 \end{itemize}
-SRESTORE then gives STATUS and DFA the values of the record, in one commit.
+SRESTORE then gives \texttt{STATUS} and \texttt{DFA} the values of the record, in one commit.
 
-For example, the record holds \texttt{0x0000000000000051}. Its STATUS value is \texttt{0x0051}, in which
+For example, the record holds \texttt{0x0000000000000051}. Its \texttt{STATUS} value is \texttt{0x0051}, in which
 \BedrockRef{isa/registers/STATE/STATUS#PM}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and
-\BedrockRef{isa/registers/STATE/STATUS#EA} are 1, and its DFA value is 0. SRESTORE gives STATUS the value
-\texttt{0x0051} and DFA the value 0. When the record holds \texttt{0x0000000000000050}, EA is 0 and EDEPTH is 1, so
+\BedrockRef{isa/registers/STATE/STATUS#EA} are 1, and its \texttt{DFA} value is 0. SRESTORE gives \texttt{STATUS} the value
+\texttt{0x0051} and \texttt{DFA} the value 0. When the record holds \texttt{0x0000000000000050}, \texttt{EA} is 0 and \texttt{EDEPTH} is 1, so
 SRESTORE raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and changes no state.
 
 \BedrockSemanticsItem{Memory Accesses}

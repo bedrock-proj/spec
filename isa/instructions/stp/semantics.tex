@@ -4,8 +4,8 @@ STP reads the register pair \texttt{src} as one 128-bit value, as the
 gives, and writes that value to \texttt{memory}.
 
 For example, \texttt{R2} holds \texttt{0x0706050403020100}, and \texttt{R3} holds \texttt{0x0F0E0D0C0B0A0908}. STP with
-the \texttt{src} PAIR1 and the effective address \texttt{0x1000} writes the byte $k$ to the address $\texttt{0x1000} +
-k$ for each $k$ from 0 through 15.
+the \texttt{src} \texttt{PAIR1} and the effective address \texttt{0x1000} writes the byte value $k$ to the address
+$\texttt{0x1000} + k$ for each $k$ from 0 through 15.
 
 \BedrockSemanticsItem{Memory Accesses}
 STP writes \texttt{memory} with one 16-byte store. The effective address of \texttt{memory} must be a multiple of 16.

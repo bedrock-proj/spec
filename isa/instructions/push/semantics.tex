@@ -3,8 +3,8 @@ PUSH reads the complete value of \texttt{src} and writes it to stack memory as t
 selects a segment register gives the value of that register of the \BedrockRef{isa/registers/SEGMENT}.
 
 For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}, and \BedrockRef{isa/registers/SEGMENT/DS}
-holds \texttt{0x0000000000005200}. PUSH with the \texttt{src} DS writes \texttt{0x0000000000005200} to the bytes from
-\texttt{0x7FF8} through \texttt{0x7FFF}, and SP then holds \texttt{0x7FF8}.
+holds \texttt{0x0000000000005200}. PUSH with the \texttt{src} \texttt{DS} writes \texttt{0x0000000000005200} to the bytes from
+\texttt{0x7FF8} through \texttt{0x7FFF}, and \texttt{SP} then holds \texttt{0x7FF8}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The value record is one 8-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
