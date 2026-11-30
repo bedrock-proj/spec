@@ -1,20 +1,27 @@
 \BedrockSemanticsItem{Effect}
 VSAVE writes the vector user state to the \BedrockRef{isa/extensions/VECTOR/state_records/USER} at the address that
 \texttt{record} holds. The \nameref{bedrock-section:state_records:vector-user-state-record} section gives the slots of
-the record and its presence bitmap. VSAVE sets and clears the bits of the presence bitmap as the
+the record and its presence bitmap. VSAVE writes the value of each register to its slot. It reads
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}: when it is 1, VSAVE sets every bit of the presence bitmap, and
+when it is 0, VSAVE clears every bit of the presence bitmap. The
 \nameref{bedrock-section:state_records:presence-bitmap} section of the \nameref{bedrock-chapter:state_records} chapter
-gives for a save instruction. VSAVE does not change the vector user state.
+gives the meaning of the bits. VSAVE does not change the vector user state.
 
 \BedrockSemanticsItem{Memory Accesses}
 VSAVE writes the record in the segment DS at the address that \texttt{record} holds before the first access, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
 gives. The address must be a multiple of the alignment of the record. VSAVE checks every byte of the record before it
-writes a byte, and it writes 0 to padding and to reserved bits.
-The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
+writes a byte, and it writes 0 to padding and to reserved bits. VSAVE writes the whole record with one store, and the
+\nameref{bedrock-chapter:state_records} chapter gives the size of the record. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free. The store has no memory order of its
+own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
 
 \BedrockSemanticsItem{Events}
 An address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The accesses raise the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives. When a check raises an event, VSAVE writes no byte of the
-record.
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, after the other checks of the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. In MMIO, a record of a size other than 1, 2, 4 or 8 bytes
+raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. The store raises the events of the checks
+that the \nameref{bedrock-chapter:address_translation} chapter gives. When a check raises an event, VSAVE writes no byte
+of the record.

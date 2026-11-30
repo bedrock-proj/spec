@@ -1,7 +1,8 @@
 \BedrockSemanticsItem{Effect}
 The form VMOV \texttt{Vn, Vn} copies the low VLEN bits of \texttt{src} to \texttt{dst}. The forms with \texttt{govern}
 copy each active element of \texttt{src} to the element of \texttt{dst} with the same index. VMOV reads \texttt{src}
-before it writes \texttt{dst}.
+before it writes \texttt{dst}. A write of a vector register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
