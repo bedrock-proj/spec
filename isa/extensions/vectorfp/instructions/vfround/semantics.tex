@@ -23,6 +23,13 @@ active element has its own operands, result and causes, as the
 cause. VFROUND joins the causes of all active elements into one set and tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
 
+For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
+element 3 is inactive. Elements 0, 1 and 2 of \texttt{src} are 2.5 (\texttt{0x40200000}), $-2.5$ (\texttt{0xC0200000})
+and the signaling NaN \texttt{0x7F800001}. VFROUND gives 2 (\texttt{0x40000000}) and $-2$ (\texttt{0xC0000000}) with no
+NX. When \BedrockRef{isa/registers/STATE/FSTATUS#DN} is 0, it gives the quiet NaN \texttt{0x7FC00001} for element 2 and
+generates NV. The joined set is NV. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 1, VFROUND raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} and writes none of the elements.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.
 Element $i$ is at the address of the operand plus $i$ times the element size in bytes, as the

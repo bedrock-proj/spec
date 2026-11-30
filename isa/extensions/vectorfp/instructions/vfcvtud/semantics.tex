@@ -9,6 +9,13 @@ index.  When VFCVTUD sets a flag in
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128, VFCVTUD.L has two 64-bit containers, and \texttt{govern} has bits 0 and 8 set. Containers 0
+and 1 of \texttt{src} hold \texttt{0xFFFFFFFF00000000} and \texttt{0x00000000FFFFFFFF}. VFCVTUD reads the low 4 bytes of
+each container. It writes $+0$ (\texttt{0x0000000000000000}) for the integer 0 and $2^{32} - 1$
+(\texttt{0x41EFFFFFFFE00000}) for the integer $2^{32} - 1$. VFCVTUD.Q converts $2^{64} - 1$
+(\texttt{0xFFFFFFFFFFFFFFFF}) to $2^{64}$ (\texttt{0x43F0000000000000}) and generates NX when
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}.
+
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

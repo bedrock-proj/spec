@@ -5,6 +5,12 @@ value. In the form VFCLASS \texttt{Pn, Vn}, VFCLASS reads the elements of \textt
 them. In the other forms, it reads the elements of \texttt{src} and writes the bitmaps to \texttt{dst}. A write of a
 vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
+element 3 is inactive. Elements 0, 1 and 2 of \texttt{src} are $-\infty$ (\texttt{0xFF800000}), the subnormal value
+\texttt{0x00000001} and the quiet NaN \texttt{0x7FC00000}. VFCLASS writes \texttt{0x00000001}, in which only
+\texttt{NINF} is 1, \texttt{0x00000020}, in which only \texttt{PSUB} is 1, and \texttt{0x00000200}, in which only
+\texttt{QNAN} is 1. Element 3 of \texttt{dst} keeps its value.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
@@ -18,6 +24,9 @@ VFCLASS classifies the encoding of each active element as it is, as \BedrockRef{
 does. It applies no step of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
 \nameref{bedrock-chapter:data_formats} chapter, generates no cause and does not change
 \BedrockRef{isa/registers/STATE/FFLAGS}. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} changes the result.
+
+For example, when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, an active element \texttt{0x00000001} of the size S
+still gives \texttt{0x00000020}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.

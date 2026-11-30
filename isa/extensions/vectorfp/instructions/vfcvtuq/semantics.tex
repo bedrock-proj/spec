@@ -8,6 +8,10 @@ with the same index. When VFCVTUQ sets a flag in
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128, VFCVTUQ.H has two 64-bit containers, and \texttt{govern} has bit 0 set. VFCVTUQ reads the H
+value 2.5 (\texttt{0x4100}) from the low 2 bytes of container 0 of \texttt{src}, rounds it toward zero to 2 and writes
+\texttt{0x0000000000000002} to container 0 of \texttt{dst}.
+
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
@@ -23,6 +27,10 @@ fraction generates NX. Each active element has its own operands, result and caus
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
 cause. VFCVTUQ joins the causes of all active elements into one set and tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+
+For example, the conversion of 2.5 to 2 generates NX. VFCVTUQ.D converts $-0.5$ (\texttt{0xBFE0000000000000}) to 0 and
+generates NX, because the truncated value 0 is in the range of the integer. It converts $2^{64}$
+(\texttt{0x43F0000000000000}), which is greater than the range, to \texttt{0xFFFFFFFFFFFFFFFF} and generates NV.
 
 \BedrockSemanticsItem{Events}
 VFCVTUQ raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its

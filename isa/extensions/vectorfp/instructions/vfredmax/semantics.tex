@@ -6,6 +6,12 @@ second operand.
 When no element is active, the result is negative infinity. VFREDMAX writes the result to \texttt{dst} as a value of the element size, in the bits that the
 \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, with 0 in the bits above them. A write of \texttt{dst} writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
+For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4, 8 and 12 set. All four elements are active.
+The elements of \texttt{src} are $-3$ (\texttt{0xC0400000}), the signaling NaN \texttt{0x7F800001}, $-0$
+(\texttt{0x80000000}) and $+0$ (\texttt{0x00000000}). The result starts as $-3$. Element 1 leaves it at $-3$ and
+generates NV. Element 2 makes it $-0$, and element 3 makes it $+0$. VFREDMAX writes $+0$ (\texttt{0x00000000}) and
+generates NV. When \texttt{govern} has no governing bit set, VFREDMAX writes $-\infty$ (\texttt{0xFF800000}).
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

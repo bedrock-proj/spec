@@ -9,6 +9,13 @@ index. The other bits of that container keep their values. When VFCVTUS sets a f
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128, VFCVTUS.L has four 32-bit containers, and \texttt{govern} has bit 0 set. Container 0 of
+\texttt{src} holds the unsigned integer $2^{32} - 1$ (\texttt{0xFFFFFFFF}). When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, VFCVTUS writes $2^{32}$ (\texttt{0x4F800000}) to
+container 0 of \texttt{dst} and generates NX. VFCVTUS.Q has 64-bit containers. It converts $2^{32}$
+(\texttt{0x0000000100000000}) to \texttt{0x4F800000} with no cause and writes it to the low 32 bits of the container. A
+container of \texttt{dst} that holds \texttt{0xAAAAAAAA55555555} then holds \texttt{0xAAAAAAAA4F800000}.
+
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

@@ -23,6 +23,14 @@ positive zero. A signaling NaN generates NV. Each active element has its own ope
 cause. VFMAX joins the causes of all active elements into one set and tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
 
+For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
+element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are $-0$ (\texttt{0x80000000}), the quiet NaN
+\texttt{0x7FC00000} and 1 (\texttt{0x3F800000}). The elements of \texttt{src} with the same indices are $+0$
+(\texttt{0x00000000}), $-2$ (\texttt{0xC0000000}) and the signaling NaN \texttt{0x7F800001}. The results are $+0$, $-2$,
+and 1 with NV. The joined set is NV. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 1, VFMAX raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}, writes no element and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and
 then one store of the results to the same elements. Element $i$ is at the address of the operand plus $i$ times the

@@ -8,6 +8,12 @@ flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128, VFCVTD.L has two 64-bit containers, and \texttt{govern} has bit 0 set. Container 0 of
+\texttt{src} holds \texttt{0x00000005FFFFFFFF}. VFCVTD reads the signed integer $-1$ from its low 4 bytes and writes
+$-1$ (\texttt{0xBFF0000000000000}) to container 0 of \texttt{dst}. VFCVTD.Q converts the integer $2^{53} + 1$
+(\texttt{0x0020000000000001}) to $2^{53}$ (\texttt{0x4340000000000000}) and generates NX when
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}.
+
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

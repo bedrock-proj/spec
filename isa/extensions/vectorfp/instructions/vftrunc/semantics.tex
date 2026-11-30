@@ -23,6 +23,12 @@ active element has its own operands, result and causes, as the
 cause. VFTRUNC joins the causes of all active elements into one set and tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
 
+For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
+element 3 is inactive. The elements of \texttt{src} are $-2.75$ (\texttt{0xC0300000}), 0.75 (\texttt{0x3F400000}),
+$-0.5$ (\texttt{0xBF000000}) and the signaling NaN \texttt{0x7F800001}. VFTRUNC writes $-2$ (\texttt{0xC0000000}), $+0$
+(\texttt{0x00000000}) and $-0$ (\texttt{0x80000000}) to elements 0, 1 and 2 of \texttt{dst}. Element 3 of \texttt{dst}
+keeps its value, and the signaling NaN of the inactive element 3 generates no NV. The joined set is empty.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.
 Element $i$ is at the address of the operand plus $i$ times the element size in bytes, as the

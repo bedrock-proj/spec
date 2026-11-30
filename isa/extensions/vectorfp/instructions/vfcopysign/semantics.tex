@@ -4,6 +4,13 @@ replaced by the sign bit of the element of \texttt{src} with the same index. VFC
 writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
+element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are the signaling NaN \texttt{0x7F800001}, $-2$
+(\texttt{0xC0000000}) and 1 (\texttt{0x3F800000}). The elements of \texttt{src} with the same indices are $-0$
+(\texttt{0x80000000}), $+0$ (\texttt{0x00000000}) and the quiet NaN \texttt{0xFFC00000}, whose sign bit is 1. VFCOPYSIGN
+writes the signaling NaN \texttt{0xFF800001}, 2 (\texttt{0x40000000}) and $-1$ (\texttt{0xBF800000}). Element 3 of
+\texttt{dst} keeps its value.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

@@ -8,6 +8,11 @@ with the same index, and the other bits of that container keep their values. Whe
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128, VFCVTUL.D has two 64-bit containers, and \texttt{govern} has bit 0 set. Container 0 of
+\texttt{src} holds the D value $2^{32} - 0.5$ (\texttt{0x41EFFFFFFFF00000}), and container 0 of \texttt{dst} holds
+\texttt{0x1111111122222222}. VFCVTUL rounds the value toward zero to $2^{32} - 1$ and writes \texttt{0xFFFFFFFF} to the
+low 32 bits of the container, so the container holds \texttt{0x11111111FFFFFFFF}.
+
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
@@ -23,6 +28,10 @@ fraction generates NX. Each active element has its own operands, result and caus
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
 cause. VFCVTUL joins the causes of all active elements into one set and tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+
+For example, the conversion of $2^{32} - 0.5$ is valid and generates NX. The D value $2^{32}$
+(\texttt{0x41F0000000000000}) is greater than the range of the integer, so VFCVTUL gives \texttt{0xFFFFFFFF} and
+generates NV. The D value $-\infty$ gives 0 and generates NV.
 
 \BedrockSemanticsItem{Events}
 VFCVTUL raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its

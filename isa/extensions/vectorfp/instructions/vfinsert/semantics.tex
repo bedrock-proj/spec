@@ -5,6 +5,10 @@ the bits of \texttt{src} that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
 \texttt{dst} keeps its value. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 256 and the size S, the element count is 8. When \texttt{index} holds 7 and the S value of
+\texttt{src} is 1.5 (\texttt{0x3FC00000}), VFINSERT writes \texttt{0x3FC00000} to element 7 of \texttt{dst}, and
+elements 0 through 6 keep their values.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
@@ -19,3 +23,5 @@ of the \nameref{bedrock-chapter:data_formats} chapter, generates no cause and do
 \BedrockSemanticsItem{Events}
 An index $j$ that is not less than the element count raises
 \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and VFINSERT then changes no state.
+
+For example, with VLEN 256 and the size S, the index 8 raises the event.
