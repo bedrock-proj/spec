@@ -11,10 +11,10 @@ overload operator - = {sub_bits}
 overload not = {not_bool}
 
 $[sail_helper "Values"]
-val quotient : forall 'n 'm. (int('n), int('m)) -> int(div('n, 'm))
-function quotient(dividend, divisor) = ediv_int(dividend, divisor)
+val euclidean_quotient : forall 'n 'm. (int('n), int('m)) -> int(div('n, 'm))
+function euclidean_quotient(dividend, divisor) = ediv_int(dividend, divisor)
 
-overload operator / = {quotient}
+overload operator / = {euclidean_quotient}
 
 $[sail_helper "Values"]
 val zero_extend : forall 'n 'm, 'm >= 'n. (implicit('m), bits('n)) -> bits('m)
