@@ -63,7 +63,7 @@ and a fault of the fetch is the first result in the \nameref{bedrock-section:enc
 A fault of that fetch is an exception of the instruction at the new PC. Its saved PC is the new PC. The control
 transfer committed before the fetch, so its writes stay.
 
-For example, \BedrockRef{isa/instructions/CALL} transfers control to an address in a page that is not present. CALL
+For example, \BedrockRef{isa/instructions/CALL} transfers control to an address in a page that is not present. \BedrockRef{isa/instructions/CALL}
 writes the continuation PC to stack memory, decrements SP by 8 and writes the new PC. The fetch at the new PC raises
 \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} with the new PC as its saved PC. The continuation PC is at
 the address in SP when the handler starts.
@@ -109,8 +109,8 @@ The next table gives each instruction that reads or writes a stack record. The R
 record. The Slots column gives the address of each slot. SP in the table is the value before the instruction.
 \BedrockFragment{isa/instructions}{stack_accesses}
 
-For example, SP holds \texttt{0x1000}, and \BedrockRef{isa/instructions/PUSHP} writes the pair (R2, R3). PUSHP writes R3
-to \texttt{0x0FF0} and R2 to \texttt{0x0FF8}. When PUSHP commits, SP holds \texttt{0x0FF0}.
+For example, SP holds \texttt{0x1000}, and \BedrockRef{isa/instructions/PUSHP} writes the pair (R2, R3). \BedrockRef{isa/instructions/PUSHP} writes R3
+to \texttt{0x0FF0} and R2 to \texttt{0x0FF8}. When \BedrockRef{isa/instructions/PUSHP} commits, SP holds \texttt{0x0FF0}.
 
 \subsection{Instructions with Two Memory Operands}\label{bedrock-section:instruction_execution:instructions-with-two-memory-operands}
 

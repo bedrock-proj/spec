@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
-For each active element, VMINU compares the two elements as unsigned integers of the element size, where the first
+For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VMINU} compares the two elements as unsigned integers of the element size, where the first
 operand is the element of \texttt{dst} and the second operand is the element of \texttt{src} with the same index. The
-result is the bits of the smaller element. It writes the result to that element of \texttt{dst}. VMINU reads both
+result is the bits of the smaller element. It writes the result to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VMINU} reads both
 operands before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -16,7 +16,7 @@ result of each element depends only on the two elements with its index.
 
 For example, with VLEN 64 and the size W, \texttt{govern} has bits 0, 2 and 4 set. Elements 0, 1 and 2 are active.
 \texttt{dst} holds the elements \texttt{0x8000}, \texttt{0x0001}, \texttt{0x0005} and \texttt{0x1234}. \texttt{src}
-holds \texttt{0x7FFF}, \texttt{0xFFFF}, \texttt{0x0005} and 0. VMINU writes \texttt{0x7FFF}, \texttt{0x0001},
+holds \texttt{0x7FFF}, \texttt{0xFFFF}, \texttt{0x0005} and 0. \BedrockRef{isa/extensions/VECTOR/instructions/VMINU} writes \texttt{0x7FFF}, \texttt{0x0001},
 \texttt{0x0005} and \texttt{0x1234}.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -36,12 +36,12 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-VMINU raises no event of its own. A memory operand raises the events of the checks that the
+\BedrockRef{isa/extensions/VECTOR/instructions/VMINU} raises no event of its own. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VMINU accesses memory, as the
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VMINU} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory
-\texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VMINU reads it,
-because VMINU reads and writes it, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio}
-section of the \nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event, VMINU changes
+\texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VMINU} reads it,
+because \BedrockRef{isa/extensions/VECTOR/instructions/VMINU} reads and writes it, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio}
+section of the \nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VMINU} changes
 no state. When the store of \texttt{dst} raises an event, no element of the memory changes.

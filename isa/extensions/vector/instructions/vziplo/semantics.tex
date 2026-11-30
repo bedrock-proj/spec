@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
-VZIPLO forms its result from the old \texttt{dst} and \texttt{src}: element $2k$ of the result is element $k$ of the old
-\texttt{dst}, and element $2k + 1$ is element $k$ of \texttt{src}, for $k$ less than half the element count. VZIPLO
+\BedrockRef{isa/extensions/VECTOR/instructions/VZIPLO} forms its result from the old \texttt{dst} and \texttt{src}: element $2k$ of the result is element $k$ of the old
+\texttt{dst}, and element $2k + 1$ is element $k$ of \texttt{src}, for $k$ less than half the element count. \BedrockRef{isa/extensions/VECTOR/instructions/VZIPLO}
 writes each active result element to \texttt{dst}. It reads both registers before it writes \texttt{dst}. A write of a
 vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -14,12 +14,12 @@ element is active by its index in the result.
 
 For example, with VLEN 128 and the size L, the element count is 4. The old \texttt{dst} holds the elements $a_0$, $a_1$,
 $a_2$ and $a_3$, and \texttt{src} holds $b_0$, $b_1$, $b_2$ and $b_3$. The result elements are $a_0$, $b_0$, $a_1$ and
-$b_1$. \texttt{govern} has bits 0, 4 and 8 set, so VZIPLO writes $a_0$, $b_0$ and $a_1$ to elements 0, 1 and 2. Element
+$b_1$. \texttt{govern} has bits 0, 4 and 8 set, so \BedrockRef{isa/extensions/VECTOR/instructions/VZIPLO} writes $a_0$, $b_0$ and $a_1$ to elements 0, 1 and 2. Element
 3 is inactive and keeps $a_3$.
 
 \BedrockSemanticsItem{Events}
-An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and VZIPLO
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and \BedrockRef{isa/extensions/VECTOR/instructions/VZIPLO}
 then changes no state.
 
-For example, with VLEN 64 and the size Q, the element count is 1, and VZIPLO raises
+For example, with VLEN 64 and the size Q, the element count is 1, and \BedrockRef{isa/extensions/VECTOR/instructions/VZIPLO} raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.

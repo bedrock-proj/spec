@@ -1,18 +1,18 @@
 \BedrockSemanticsItem{Effect}
-MODS reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as signed integers at the selected
+\BedrockRef{isa/instructions/MODS} reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as signed integers at the selected
 size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$, where $\operatorname{trunc}(x)$ is $x$
-rounded toward zero to an integer, and the remainder $r = d - qs$. MODS writes $r$ to \texttt{dst} and sign-extends it
+rounded toward zero to an integer, and the remainder $r = d - qs$. \BedrockRef{isa/instructions/MODS} writes $r$ to \texttt{dst} and sign-extends it
 to 64 bits. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, MODS.B with the \texttt{dst} value \texttt{0xF9} ($-7$) and the \texttt{src} value \texttt{0x02} computes
-$q = -3$ and $r = -1$, and writes \texttt{0xFFFFFFFFFFFFFFFF}. MODS.B with the \texttt{dst} value \texttt{0x07} and the
+For example, \texttt{MODS.B} with the \texttt{dst} value \texttt{0xF9} ($-7$) and the \texttt{src} value \texttt{0x02} computes
+$q = -3$ and $r = -1$, and writes \texttt{0xFFFFFFFFFFFFFFFF}. \texttt{MODS.B} with the \texttt{dst} value \texttt{0x07} and the
 \texttt{src} value \texttt{0xFE} ($-2$) computes $q = -3$ and $r = 1$, and writes \texttt{0x0000000000000001}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. MODS does not write it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/MODS} does not write it.
 
-A memory operand of MODS does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+A memory operand of \BedrockRef{isa/instructions/MODS} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
@@ -22,14 +22,14 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-When $s$ is 0, MODS raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When $d$ is $-2^{n-1}$ and $s$ is
-$-1$, MODS raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When MODS raises one of these events,
+When $s$ is 0, \BedrockRef{isa/instructions/MODS} raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When $d$ is $-2^{n-1}$ and $s$ is
+$-1$, \BedrockRef{isa/instructions/MODS} raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When \BedrockRef{isa/instructions/MODS} raises one of these events,
 it does not write \texttt{dst}.
 
-MODS tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before these
+\BedrockRef{isa/instructions/MODS} tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before these
 two events in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, MODS writes no operand.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/MODS} writes no operand.

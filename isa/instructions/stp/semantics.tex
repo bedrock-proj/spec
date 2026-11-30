@@ -1,14 +1,14 @@
 \BedrockSemanticsItem{Effect}
-STP reads the register pair \texttt{src} as one 128-bit value, as the
+\BedrockRef{isa/instructions/STP} reads the register pair \texttt{src} as one 128-bit value, as the
 \nameref{bedrock-section:data_formats:register-pairs} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives, and writes that value to \texttt{memory}.
 
-For example, \texttt{R2} holds \texttt{0x0706050403020100}, and \texttt{R3} holds \texttt{0x0F0E0D0C0B0A0908}. STP with
+For example, \texttt{R2} holds \texttt{0x0706050403020100}, and \texttt{R3} holds \texttt{0x0F0E0D0C0B0A0908}. \BedrockRef{isa/instructions/STP} with
 the \texttt{src} \texttt{PAIR1} and the effective address \texttt{0x1000} writes the byte value $k$ to the address
 $\texttt{0x1000} + k$ for each $k$ from 0 through 15.
 
 \BedrockSemanticsItem{Memory Accesses}
-STP writes \texttt{memory} with one 16-byte store. The effective address of \texttt{memory} must be a multiple of 16.
+\BedrockRef{isa/instructions/STP} writes \texttt{memory} with one 16-byte store. The effective address of \texttt{memory} must be a multiple of 16.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free. The store has no memory order of its
 own.
@@ -23,4 +23,4 @@ A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPOR
 
 An effective address of \texttt{memory} that is not a multiple of 16 raises
 \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
-the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the store raises an event, STP writes no byte.
+the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the store raises an event, \BedrockRef{isa/instructions/STP} writes no byte.

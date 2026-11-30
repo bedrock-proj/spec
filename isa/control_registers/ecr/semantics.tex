@@ -1,11 +1,11 @@
-WRCR to ECR takes \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} and \BedrockRef{isa/control_registers/ECR#V} from
+\BedrockRef{isa/instructions/WRCR} to ECR takes \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} and \BedrockRef{isa/control_registers/ECR#V} from
 the source value. It keeps the current value of \BedrockRef{isa/control_registers/ECR#NMI_P}, because the hardware
 manages that bit.
 
-When a WRCR changes \BedrockRef{isa/control_registers/ECR#V} from zero to one, the processor first validates EPC, ECS,
+When a \BedrockRef{isa/instructions/WRCR} changes \BedrockRef{isa/control_registers/ECR#V} from zero to one, the processor first validates EPC, ECS,
 EDS, EXS, \BedrockRef{isa/control_registers/SSS}, \BedrockRef{isa/control_registers/ISS},
-\BedrockRef{isa/control_registers/FSS} and \BedrockRef{isa/control_registers/DSS} with the checks that a WRCR to each of
-these registers makes. If this validation fails, the WRCR raises
+\BedrockRef{isa/control_registers/FSS} and \BedrockRef{isa/control_registers/DSS} with the checks that a \BedrockRef{isa/instructions/WRCR} to each of
+these registers makes. If this validation fails, the \BedrockRef{isa/instructions/WRCR} raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change ECR. Otherwise it replaces the
 writable fields of ECR in one step.
 

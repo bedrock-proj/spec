@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
-ADC reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and the incoming carry, the value of
-\BedrockRef{isa/registers/STATE/FLAGS#C} before ADC. It adds \texttt{dst}, \texttt{src} and the incoming carry modulo
+\BedrockRef{isa/instructions/ADC} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and the incoming carry, the value of
+\BedrockRef{isa/registers/STATE/FLAGS#C} before \BedrockRef{isa/instructions/ADC}. It adds \texttt{dst}, \texttt{src} and the incoming carry modulo
 $2^{n}$ and writes the sum to \texttt{dst}.
 
 A register \texttt{dst} receives the sum zero-extended to the width of the register, as the
@@ -13,12 +13,12 @@ and writes 1 to \texttt{R1}. \texttt{R1} holds bits 127..64 and \texttt{R0} hold
 $2^{64}$.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. ADC does not write it. A memory \texttt{dst} is one load and then one store of the
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/ADC} does not write it. A memory \texttt{dst} is one load and then one store of the
 result to the same bytes. The load and the store are two accesses, not an atomic read-modify-write operation as the
 \nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
 defines it.
 
-A memory operand of ADC does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+A memory operand of \BedrockRef{isa/instructions/ADC} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
@@ -28,13 +28,13 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-ADC raises no event of its own for any value of its operands.
+\BedrockRef{isa/instructions/ADC} raises no event of its own for any value of its operands.
 
-A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before ADC
-reads it, because ADC reads and writes it, as the
+A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/ADC}
+reads it, because \BedrockRef{isa/instructions/ADC} reads and writes it, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, ADC writes no operand and does
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, \BedrockRef{isa/instructions/ADC} writes no operand and does
 not change FLAGS: a faulting load comes before the store, and a faulting store writes no byte.

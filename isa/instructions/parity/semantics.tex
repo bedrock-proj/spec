@@ -1,19 +1,19 @@
 \BedrockSemanticsItem{Effect}
-PARITY reads \texttt{src} at the selected size of $n$ bits. The result is 1 when the number of 1 bits in the $n$ bits of
+\BedrockRef{isa/instructions/PARITY} reads \texttt{src} at the selected size of $n$ bits. The result is 1 when the number of 1 bits in the $n$ bits of
 \texttt{src} is odd, and 0 when that number is even. \texttt{src} 0 gives 0. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-PARITY writes the result to \texttt{dst} at the selected size and zero-extends it to 64 bits, as the
+\BedrockRef{isa/instructions/PARITY} writes the result to \texttt{dst} at the selected size and zero-extends it to 64 bits, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
-For example, PARITY.W of a register that holds \texttt{0x0F01} writes 1, because \texttt{src} has five 1 bits. PARITY.B
-of the same register reads \texttt{0x01} and writes 1. PARITY.B of the \texttt{src} value \texttt{0xF0} writes 0.
+For example, \texttt{PARITY.W} of a register that holds \texttt{0x0F01} writes 1, because \texttt{src} has five 1 bits. \texttt{PARITY.B}
+of the same register reads \texttt{0x01} and writes 1. \texttt{PARITY.B} of the \texttt{src} value \texttt{0xF0} writes 0.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. PARITY does not write it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/PARITY} does not write it.
 
-A memory operand of PARITY does not have to be naturally aligned, as the
+A memory operand of \BedrockRef{isa/instructions/PARITY} does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
@@ -23,8 +23,8 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-PARITY raises no event of its own for any value of its operands.
+\BedrockRef{isa/instructions/PARITY} raises no event of its own for any value of its operands.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, PARITY writes no operand.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/PARITY} writes no operand.

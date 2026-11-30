@@ -1,9 +1,9 @@
 \BedrockSemanticsItem{Effect}
-VEXTZW treats \texttt{src} and \texttt{dst} as containers of the size W, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/VEXTZW} treats \texttt{src} and \texttt{dst} as containers of the size W, as the
 \nameref{bedrock-section:data_formats:width-changing-elements} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. For each active container, VEXTZW reads the source value from the low bytes of the size \texttt{size} of
+chapter gives. For each active container, \BedrockRef{isa/extensions/VECTOR/instructions/VEXTZW} reads the source value from the low bytes of the size \texttt{size} of
 the container of \texttt{src}, zero-extends it as an unsigned integer to W and writes it to the container of
-\texttt{dst} with the same index. VEXTZW reads \texttt{src} before it writes \texttt{dst}. A write of a vector or
+\texttt{dst} with the same index. \BedrockRef{isa/extensions/VECTOR/instructions/VEXTZW} reads \texttt{src} before it writes \texttt{dst}. A write of a vector or
 predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
@@ -15,9 +15,9 @@ gives. The governing bits of \texttt{govern} for the size W select the active co
 
 For example, with VLEN 64 and the size B, there are 4 containers of the size W. \texttt{govern} has bits 0, 2 and 4 set,
 so containers 0, 1 and 2 are active and container 3 is inactive. \texttt{src} holds the containers \texttt{0x1280},
-\texttt{0x34FF}, \texttt{0x5601} and \texttt{0x7880}, and \texttt{dst} holds \texttt{0xAAAA} in every container. VEXTZW
+\texttt{0x34FF}, \texttt{0x5601} and \texttt{0x7880}, and \texttt{dst} holds \texttt{0xAAAA} in every container. \BedrockRef{isa/extensions/VECTOR/instructions/VEXTZW}
 reads the source values \texttt{0x80}, \texttt{0xFF} and \texttt{0x01} and writes \texttt{0x0080}, \texttt{0x00FF} and
 \texttt{0x0001} to containers 0, 1 and 2. Container 3 keeps \texttt{0xAAAA}.
 
 \BedrockSemanticsItem{Events}
-VEXTZW raises no event of its own.
+\BedrockRef{isa/extensions/VECTOR/instructions/VEXTZW} raises no event of its own.

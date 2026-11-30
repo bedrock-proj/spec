@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
-VREDAND computes the bitwise AND of the active elements. When no element is active, the result is the element value
-whose bits are all 1. VREDAND writes the result to \texttt{dst}, zero-extended to 64 bits as the
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDAND} computes the bitwise AND of the active elements. When no element is active, the result is the element value
+whose bits are all 1. \BedrockRef{isa/extensions/VECTOR/instructions/VREDAND} writes the result to \texttt{dst}, zero-extended to 64 bits as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
@@ -14,9 +14,9 @@ the instruction does not access its memory, raises no event for it and takes no 
 
 For example, with VLEN 128 and the size L, \texttt{govern} has bits 0, 4 and 8 set, so elements 0, 1 and 2 are active
 and element 3 is inactive. \texttt{src} holds the elements \texttt{0xF0F0FFFF}, \texttt{0xFF00FF0F}, \texttt{0x0FF0F0F3}
-and \texttt{0x000F0000}. The bitwise AND of the active elements is \texttt{0x0000F003}, and VREDAND writes
+and \texttt{0x000F0000}. The bitwise AND of the active elements is \texttt{0x0000F003}, and \BedrockRef{isa/extensions/VECTOR/instructions/VREDAND} writes
 \texttt{0x000000000000F003} to \texttt{dst}. Element 3 takes no part. When no governing bit of \texttt{govern} for the
-size L is 1, VREDAND writes \texttt{0x00000000FFFFFFFF} to \texttt{dst}.
+size L is 1, \BedrockRef{isa/extensions/VECTOR/instructions/VREDAND} writes \texttt{0x00000000FFFFFFFF} to \texttt{dst}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
@@ -32,9 +32,9 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-VREDAND raises no event of its own. A memory operand raises the events of the checks that the
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDAND} raises no event of its own. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VREDAND accesses memory, as the
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VREDAND} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an
-access raises an event, VREDAND changes no state.
+access raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VREDAND} changes no state.

@@ -1,11 +1,11 @@
 \BedrockSemanticsItem{Effect}
-PLAST writes to \texttt{dst} the greatest index $i$ for which predicate element $i$ of \texttt{src} is 1. When no
-predicate element is 1, \texttt{dst} receives \texttt{0xFFFFFFFFFFFFFFFF}. PLAST reads only the governing bits of
+\BedrockRef{isa/extensions/VECTOR/instructions/PLAST} writes to \texttt{dst} the greatest index $i$ for which predicate element $i$ of \texttt{src} is 1. When no
+predicate element is 1, \texttt{dst} receives \texttt{0xFFFFFFFFFFFFFFFF}. \BedrockRef{isa/extensions/VECTOR/instructions/PLAST} reads only the governing bits of
 \texttt{src} for the element size.
 
 For example, with VLEN 128, \texttt{src} has bits 1, 4 and 10 set. For the size W, predicate elements 2 and 5 are 1, and
-PLAST.W writes 5. For the size B, predicate elements 1, 4 and 10 are 1, and PLAST.B writes 10. When \texttt{src} has
-only bit 1 set, no predicate element for the size W is 1, and PLAST.W writes \texttt{0xFFFFFFFFFFFFFFFF}.
+\texttt{PLAST.W} writes 5. For the size B, predicate elements 1, 4 and 10 are 1, and \texttt{PLAST.B} writes 10. When \texttt{src} has
+only bit 1 set, no predicate element for the size W is 1, and \texttt{PLAST.W} writes \texttt{0xFFFFFFFFFFFFFFFF}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
@@ -14,4 +14,4 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Events}
-PLAST raises no event of its own.
+\BedrockRef{isa/extensions/VECTOR/instructions/PLAST} raises no event of its own.

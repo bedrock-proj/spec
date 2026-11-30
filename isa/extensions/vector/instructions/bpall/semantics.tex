@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
-BPALL transfers control when every predicate element of \texttt{src} for the element size \texttt{size} is 1. Otherwise
-the PC moves to the next instruction, and BPALL does not read \texttt{target}. Only the governing bits of \texttt{src}
+\BedrockRef{isa/extensions/VECTOR/instructions/BPALL} transfers control when every predicate element of \texttt{src} for the element size \texttt{size} is 1. Otherwise
+the PC moves to the next instruction, and \BedrockRef{isa/extensions/VECTOR/instructions/BPALL} does not read \texttt{target}. Only the governing bits of \texttt{src}
 for the element size take part. A relative \texttt{target} gives the new PC as the address of this instruction plus its
 signed displacement. An EA \texttt{target} gives the new PC as its control-target value, as the
 \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
@@ -10,8 +10,8 @@ signed displacement. An EA \texttt{target} gives the new PC as its control-targe
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the write of the PC.
 
-For example, with VLEN 128, \texttt{src} has bits 0, 4, 8 and 12 set. BPALL.L transfers control. For the size W,
-predicate element 1 is bit 2, which is 0, so BPALL.W does not transfer control, and the PC moves to the next
+For example, with VLEN 128, \texttt{src} has bits 0, 4, 8 and 12 set. \texttt{BPALL.L} transfers control. For the size W,
+predicate element 1 is bit 2, which is 0, so \texttt{BPALL.W} does not transfer control, and the PC moves to the next
 instruction.
 
 \BedrockSemanticsItem{Elements}
@@ -21,7 +21,7 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Memory Accesses}
-When BPALL transfers control and \texttt{target} is a memory form, BPALL reads the 8-byte target with one load. The
+When \BedrockRef{isa/extensions/VECTOR/instructions/BPALL} transfers control and \texttt{target} is a memory form, \BedrockRef{isa/extensions/VECTOR/instructions/BPALL} reads the 8-byte target with one load. The
 access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
 the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -30,7 +30,7 @@ gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment}
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-BPALL raises no event of its own. The load of a memory \texttt{target} raises the events of the checks that the
+\BedrockRef{isa/extensions/VECTOR/instructions/BPALL} raises no event of its own. The load of a memory \texttt{target} raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives, and when it raises an event, the PC does not change. The
 fetch at the new PC checks it, and a fault of that fetch is an exception of the instruction at the new PC, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the

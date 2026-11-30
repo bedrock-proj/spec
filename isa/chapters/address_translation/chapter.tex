@@ -170,10 +170,10 @@ The table gives the TLB change of each operation on the executing logical proces
 descriptions of \BedrockRef{isa/instructions/INVPAGE}, \BedrockRef{isa/instructions/INVASID} and
 \BedrockRef{isa/instructions/INVTLB} give the TLB change of each invalidation instruction.
 \begin{BedrockReferenceTable}{TLB Changes of PTCR and ASCR Writes}{L{1.95in}L{2.25in}L{1.20in}}{\textbf{Operation} & \textbf{Entries That Are Not Global} & \textbf{Global Entries}}
-  WRCR that changes ROOT\_PAGE & While AE is 0, invalidates the untagged context. While AE is 1, keeps the entries. & Keeps\\
-  WRCR that changes TT & Invalidates the entries of the old TT & Invalidates the entries of the old TT\\
-  WRCR that changes ASID while AE stays 1 & Selects the entries of the new ASID & Keeps\\
-  WRCR that changes AE & Invalidates the untagged context or selects the entries of the current ASID & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes ROOT\_PAGE & While AE is 0, invalidates the untagged context. While AE is 1, keeps the entries. & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes TT & Invalidates the entries of the old TT & Invalidates the entries of the old TT\\
+  \BedrockRef{isa/instructions/WRCR} that changes ASID while AE stays 1 & Selects the entries of the new ASID & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes AE & Invalidates the untagged context or selects the entries of the current ASID & Keeps\\
   \BedrockRef{isa/instructions/SWPT} & Invalidates the untagged context & Keeps\\
   \BedrockRef{isa/instructions/SWPTA} & Selects the entries of the new ASID & Keeps\\
 \end{BedrockReferenceTable}

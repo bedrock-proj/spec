@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
-For each active element, VFROUND computes the element rounded to an integral value in the direction
-\texttt{NEAREST\_EVEN}, by the rules of \BedrockRef{isa/extensions/FP/instructions/FROUND}. In the form VFROUND
-\texttt{Pn, Vn}, VFROUND reads the elements of \texttt{dst} and writes the results back to them. In the other forms, it
-reads the elements of \texttt{src} and writes the results to \texttt{dst}. When VFROUND sets a flag in
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} computes the element rounded to an integral value in the direction
+\texttt{NEAREST\_EVEN}, by the rules of \BedrockRef{isa/extensions/FP/instructions/FROUND}. In the form \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND}
+\texttt{Pn, Vn}, \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} reads the elements of \texttt{dst} and writes the results back to them. In the other forms, it
+reads the elements of \texttt{src} and writes the results to \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} sets a flag in
 \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
@@ -21,14 +21,14 @@ the \nameref{bedrock-chapter:data_formats} chapter. The rounding direction is fi
 no NX, as the \nameref{bedrock-section:data_formats:exception-causes} section gives. A signaling NaN generates NV. Each
 active element has its own operands, result and causes, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
-cause. VFROUND joins the causes of all active elements into one set and tests the set against
+cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} joins the causes of all active elements into one set and tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
 
 For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
 element 3 is inactive. Elements 0, 1 and 2 of \texttt{src} are 2.5 (\texttt{0x40200000}), $-2.5$ (\texttt{0xC0200000})
-and the signaling NaN \texttt{0x7F800001}. VFROUND gives 2 (\texttt{0x40000000}) and $-2$ (\texttt{0xC0000000}) with no
+and the signaling NaN \texttt{0x7F800001}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} gives 2 (\texttt{0x40000000}) and $-2$ (\texttt{0xC0000000}) with no
 NX. When \BedrockRef{isa/registers/STATE/FSTATUS#DN} is 0, it gives the quiet NaN \texttt{0x7FC00001} for element 2 and
-generates NV. The joined set is NV. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 1, VFROUND raises
+generates NV. The joined set is NV. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 1, \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} raises
 \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} and writes none of the elements.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -46,12 +46,12 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-VFROUND raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. VFROUND then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
 operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
 access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VFROUND accesses memory, as the
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, VFROUND changes neither \texttt{dst} nor
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.

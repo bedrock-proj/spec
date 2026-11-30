@@ -1,32 +1,32 @@
 \BedrockSemanticsItem{Effect}
-FLOGNP1A reads \texttt{src} in the format that \texttt{size} selects and writes an approximation of the reference
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} reads \texttt{src} in the format that \texttt{size} selects and writes an approximation of the reference
 function of its accuracy contract at that value to \texttt{dst}. The accuracy contract on this page gives the reference
 function, its domain, its special values, its anchors and its properties. For a \texttt{src} in the domain outside the special values whose
 reference value is finite and within the finite range of the format, the measured error of the result is not greater than the bound that the \nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives
 for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the error. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
 gives for the format, with 0 in the bits above them, and the write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
-For example, FLOGNP1A.S reads \texttt{0x30800000}, which is $2^{-30}$. $1 + 2^{-30}$ rounded to S is 1. The reference
+For example, \texttt{FLOGNP1A.S} reads \texttt{0x30800000}, which is $2^{-30}$. $1 + 2^{-30}$ rounded to S is 1. The reference
 value $\ln(1 + 2^{-30})$ has no intermediate rounding, and it is slightly less than $2^{-30}$. $\mathrm{ulp}_F$ of the
 reference value is $2^{-54}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP.
 The S values \texttt{0x307FFFFF} and \texttt{0x30800000} meet the bound. \texttt{dst} receives one of them in bits 31
 through 0 and 0 in bits 63 through 32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-FLOGNP1A does not compute an exact result and round it. It replaces steps 3 and 6 of the
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} does not compute an exact result and round it. It replaces steps 3 and 6 of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the
-approximation. FLOGNP1A applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
+approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
 
-For example, FLOGNP1A.S reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, FLOGNP1A uses $-0$ and writes \texttt{0x80000000} with no cause. When
+For example, \texttt{FLOGNP1A.S} reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} uses $-0$ and writes \texttt{0x80000000} with no cause. When
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference value $\ln(1 - 2^{-127})$ is a tiny value next to
 $-2^{-127}$. $\mathrm{ulp}_F$ of the reference value is $2^{-149}$. With a bound of 1 ULP, the approximation is
-\texttt{0x80400001} or \texttt{0x80400000}. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, FLOGNP1A writes the
-approximation and generates UF and NX. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, FLOGNP1A writes
+\texttt{0x80400001} or \texttt{0x80400000}. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} writes the
+approximation and generates UF and NX. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} writes
 \texttt{0x80000000} and generates UF and NX.
 
 \BedrockSemanticsItem{Events}
-When \texttt{PRESENT} of the accuracy contract of FLOGNP1A is 0, FLOGNP1A raises
+When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION} before it accesses an operand or floating-point state, as the
-\nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives. FLOGNP1A raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
+\nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives. \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNP1A} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
 \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}.

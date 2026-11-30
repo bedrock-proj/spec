@@ -37,11 +37,11 @@ stages, activates and replaces a slot.
 
 For example, software makes slot 2 a watchpoint for user-domain writes to the 8 bytes at \texttt{0x1000}:
 \begin{enumerate}
-\item WRCR \texttt{0x10002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 1 of slot 2. WRCR
+\item \BedrockRef{isa/instructions/WRCR} \texttt{0x10002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 1 of slot 2. \BedrockRef{isa/instructions/WRCR}
 \texttt{0x1000} to \BedrockRef{isa/control_registers/DTRDATA} writes \BedrockRef{isa/debug/TRIGGER_SLOT#LOW}.
-\item WRCR \texttt{0x20002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 2. WRCR \texttt{0x1008} to
+\item \BedrockRef{isa/instructions/WRCR} \texttt{0x20002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 2. \BedrockRef{isa/instructions/WRCR} \texttt{0x1008} to
 \BedrockRef{isa/control_registers/DTRDATA} writes \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}.
-\item WRCR \texttt{0x00002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 0. WRCR \texttt{0x19} to
+\item \BedrockRef{isa/instructions/WRCR} \texttt{0x00002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 0. \BedrockRef{isa/instructions/WRCR} \texttt{0x19} to
 \BedrockRef{isa/control_registers/DTRDATA} sets \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_WRITE},
 \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_USER} and \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID}. This
 write activates the slot.

@@ -1,17 +1,17 @@
-LPC and LPA have no RDCR or WRCR selectors. The meaning of their values depends on \BedrockRef{isa/registers/LINK/LPA#A}
+LPC and LPA have no \BedrockRef{isa/instructions/RDCR} or \BedrockRef{isa/instructions/WRCR} selectors. The meaning of their values depends on \BedrockRef{isa/registers/LINK/LPA#A}
 and \BedrockRef{isa/registers/LINK/LPA#PA}:
 \begin{itemize}
 \item When A is zero, no resident continuation is active.
 \item When A is one and PA is zero, LPC holds an unauthenticated \BedrockRef{isa/instructions/FCALL} continuation.
-\item When A is one and PA is not zero, LPC and PA together hold an authenticated FPCALL continuation.
+\item When A is one and PA is not zero, LPC and PA together hold an authenticated \BedrockRef{isa/extensions/CFI/instructions/FPCALL} continuation.
 \end{itemize}
-Base instructions interpret A. SAVE and RESTORE keep the complete value of LPA.
+Base instructions interpret A. \BedrockRef{isa/instructions/SAVE} and \BedrockRef{isa/instructions/RESTORE} keep the complete value of LPA.
 
 Every taken call and every long return requires A to be zero. The check comes before the instruction accesses its
-target or the stack. A CALLcc whose condition is false does not check A. \BedrockRef{isa/instructions/CLRLINK} clears
-LPC and LPA atomically in either privilege mode. It does not access memory or change the CFI key. Event entry and ERET
+target or the stack. A \BedrockRef{isa/instructions/CALLcc} whose condition is false does not check A. \BedrockRef{isa/instructions/CLRLINK} clears
+LPC and LPA atomically in either privilege mode. It does not access memory or change the CFI key. Event entry and \BedrockRef{isa/instructions/ERET}
 keep all L state.
 
-An event prologue that can make calls makes none until it has saved the interrupted LPC and LPA and has run CLRLINK.
-After the epilogue restores an active value, it runs ERET with no taken call in between. Supervisor-origin, nested and
+An event prologue that can make calls makes none until it has saved the interrupted LPC and LPA and has run \BedrockRef{isa/instructions/CLRLINK}.
+After the epilogue restores an active value, it runs \BedrockRef{isa/instructions/ERET} with no taken call in between. Supervisor-origin, nested and
 non-maskable events follow the same order.

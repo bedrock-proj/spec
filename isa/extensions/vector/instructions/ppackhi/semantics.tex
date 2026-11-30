@@ -1,12 +1,12 @@
 \BedrockSemanticsItem{Effect}
-PPACKHI reads the predicate elements of \texttt{src} for the element size \texttt{size}. Predicate element $i$ of the
+\BedrockRef{isa/extensions/VECTOR/instructions/PPACKHI} reads the predicate elements of \texttt{src} for the element size \texttt{size}. Predicate element $i$ of the
 result, for half that size, is 0 for $i$ less than the source element count $C$, and predicate element $i - C$ of
-\texttt{src} for the others. PPACKHI
+\texttt{src} for the others. \BedrockRef{isa/extensions/VECTOR/instructions/PPACKHI}
 writes the result to \texttt{dst} and 0 to every bit that is not a governing bit for half the element size. A write of a
 vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, with VLEN 128 and the size W, \texttt{src} holds \texttt{0x4411}. $C$ is 8, and predicate elements 0, 2, 5
-and 7 of \texttt{src} are 1. PPACKHI writes \texttt{0xA500} to \texttt{dst}, so predicate elements 0 through 7 for the
+and 7 of \texttt{src} are 1. \BedrockRef{isa/extensions/VECTOR/instructions/PPACKHI} writes \texttt{0xA500} to \texttt{dst}, so predicate elements 0 through 7 for the
 size B are 0, and predicate elements 8, 10, 13 and 15 are 1.
 
 \BedrockSemanticsItem{Elements}
@@ -16,4 +16,4 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Events}
-PPACKHI raises no event of its own.
+\BedrockRef{isa/extensions/VECTOR/instructions/PPACKHI} raises no event of its own.

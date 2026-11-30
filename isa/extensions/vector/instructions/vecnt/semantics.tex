@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
-VECNT writes the element count for the element size \texttt{size} to \texttt{dst}, as a 64-bit unsigned integer.
+\BedrockRef{isa/extensions/VECTOR/instructions/VECNT} writes the element count for the element size \texttt{size} to \texttt{dst}, as a 64-bit unsigned integer.
 
-For example, with VLEN 128, VECNT.B writes 16 and VECNT.Q writes 2.
+For example, with VLEN 128, \texttt{VECNT.B} writes 16 and \texttt{VECNT.Q} writes 2.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
@@ -10,4 +10,4 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Events}
-VECNT raises no event of its own.
+\BedrockRef{isa/extensions/VECTOR/instructions/VECNT} raises no event of its own.

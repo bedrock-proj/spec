@@ -1,5 +1,5 @@
 \BedrockSemanticsItem{Effect}
-FCVTS converts \texttt{src} from one representation to another and writes the converted value to \texttt{dst}. One
+\BedrockRef{isa/extensions/FP/instructions/FCVTS} converts \texttt{src} from one representation to another and writes the converted value to \texttt{dst}. One
 representation is the S format. The other is the representation that \texttt{size} selects: a signed integer of the
 size for B, W, L and Q, and the floating-point format of the size for H and D. The Operation field of each form names
 the function that the form calls, and each function converts in one direction:
@@ -10,7 +10,7 @@ the function that the form calls, and each function converts in one direction:
 \item \texttt{FCVTS\_TO\_INTEGER} converts an S \texttt{src} to a signed integer \texttt{dst}.
 \end{itemize}
 The \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
-\nameref{bedrock-chapter:data_formats} chapter gives the converted value of every source, and the bits that FCVTS
+\nameref{bedrock-chapter:data_formats} chapter gives the converted value of every source, and the bits that \BedrockRef{isa/extensions/FP/instructions/FCVTS}
 reads from and writes to a general register.
 
 An F register operand holds its value as the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives. A write of an S,
@@ -18,12 +18,12 @@ H or D value to an F register \texttt{dst} writes 0 to the bits above the value,
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. An immediate \texttt{src} is a signed integer of the size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, FCVTS.Q reads the signed integer $2^{53} + 1$ from \texttt{R1}. The S format has 24 bits of precision,
+For example, \texttt{FCVTS.Q} reads the signed integer $2^{53} + 1$ from \texttt{R1}. The S format has 24 bits of precision,
 so the value is not representable. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, FCVTS writes $2^{53}$, which is \texttt{0x5A000000}, and generates NX.
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, \BedrockRef{isa/extensions/FP/instructions/FCVTS} writes $2^{53}$, which is \texttt{0x5A000000}, and generates NX.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-FCVTS applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section with the
+\BedrockRef{isa/extensions/FP/instructions/FCVTS} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section with the
 changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section. A conversion to an S, H or D
 \texttt{dst} rounds by \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the
 \nameref{bedrock-section:data_formats:rounding} section gives. A conversion to an integer truncates toward zero and
@@ -34,7 +34,7 @@ does not read \BedrockRef{isa/registers/STATE/FSTATUS#RM}.
 \BedrockRef{isa/registers/STATE/FSTATUS#DN} applies to a NaN result. A conversion from H to S and a conversion from
 a B or W integer to S are exact. They never generate OF, UF or NX, and FTZ does not apply to them.
 
-When FCVTS generates a cause and raises no event, it also writes 1 to
+When \BedrockRef{isa/extensions/FP/instructions/FCVTS} generates a cause and raises no event, it also writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -43,7 +43,7 @@ representation of the operand: the bytes of the size for an integer, 2 bytes for
 \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives the byte order of a floating-point value in memory.
 
-A memory operand of FCVTS does not have to be naturally aligned, as the
+A memory operand of \BedrockRef{isa/extensions/FP/instructions/FCVTS} does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of
@@ -53,14 +53,14 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-FCVTS raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its
+\BedrockRef{isa/extensions/FP/instructions/FCVTS} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its
 enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
 \nameref{bedrock-section:data_formats:exception-causes} section gives. It then writes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for the access, in the order that the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio}
-section of that chapter gives. A load of a memory \texttt{src} comes before the conversion, and when it raises an event, FCVTS changes
-no state. When the store of a memory \texttt{dst} raises an event, FCVTS changes neither the memory nor
+section of that chapter gives. A load of a memory \texttt{src} comes before the conversion, and when it raises an event, \BedrockRef{isa/extensions/FP/instructions/FCVTS} changes
+no state. When the store of a memory \texttt{dst} raises an event, \BedrockRef{isa/extensions/FP/instructions/FCVTS} changes neither the memory nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.

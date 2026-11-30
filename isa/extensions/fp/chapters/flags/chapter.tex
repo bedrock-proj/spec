@@ -1,8 +1,8 @@
 \subsection{Floating-Point Comparisons}\label{bedrock-section:flags:floating-point-comparisons}
 
 \BedrockRef{isa/extensions/FP/instructions/FCMP} and \BedrockRef{isa/extensions/FP/instructions/FTEST} compare two
-floating-point values and write their relation to FLAGS. FCMP gives the relation of its operand \texttt{lhs} to its
-operand \texttt{rhs}. FTEST gives the relation of its operand to positive zero. The relation is the IEEE 754 comparison
+floating-point values and write their relation to FLAGS. \BedrockRef{isa/extensions/FP/instructions/FCMP} gives the relation of its operand \texttt{lhs} to its
+operand \texttt{rhs}. \BedrockRef{isa/extensions/FP/instructions/FTEST} gives the relation of its operand to positive zero. The relation is the IEEE 754 comparison
 relation of the two values: greater, equal, less or unordered. The relation of a value $x$ to a value $y$ is less when
 $x < y$ and greater when $x > y$. The relation is unordered when an operand is a NaN. A signaling NaN operand also
 generates NV.
@@ -19,7 +19,7 @@ A condition then tests these flags as it tests the flags of an integer result. A
 not read \BedrockRef{isa/registers/STATE/FFLAGS}.
 
 The two conditions of each pair in the condition table are complements, so for each pair one condition is true for
-unordered. After FCMP or FTEST, these conditions give the IEEE 754 relations of $x$ to $y$:
+unordered. After \BedrockRef{isa/extensions/FP/instructions/FCMP} or \BedrockRef{isa/extensions/FP/instructions/FTEST}, these conditions give the IEEE 754 relations of $x$ to $y$:
 \begin{BedrockReferenceTable}{Conditions after a Floating-Point Comparison}{L{1.40in}L{2.00in}L{1.40in}}{\textbf{Relation} & \textbf{True for} & \textbf{Condition}}
   $x < y$ & less & ULT or MI\\
   $x \le y$ & less, equal & ULE\\

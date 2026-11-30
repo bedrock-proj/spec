@@ -1,26 +1,26 @@
 \BedrockSemanticsItem{Effect}
-CRC32C reads the low 32 bits of \texttt{dst} as the accumulator and \texttt{src} at the selected size of $n$ bits. It
+\BedrockRef{isa/instructions/CRC32C} reads the low 32 bits of \texttt{dst} as the accumulator and \texttt{src} at the selected size of $n$ bits. It
 updates the accumulator once for each bit $i$ of \texttt{src}, from bit 0 to bit $n - 1$:
 \begin{enumerate}
 \item Let $b$ be bit 0 of the accumulator XOR bit $i$ of \texttt{src}.
 \item Shift the accumulator right by one bit, with a 0 into bit 31.
 \item If $b$ is 1, XOR the accumulator with \texttt{0x82F63B78}.
 \end{enumerate}
-CRC32C writes the final accumulator to \texttt{dst} and zero-extends it to 64 bits. It applies no initial or final
+\BedrockRef{isa/instructions/CRC32C} writes the final accumulator to \texttt{dst} and zero-extends it to 64 bits. It applies no initial or final
 XOR. The value \texttt{0x82F63B78} is the CRC-32C (Castagnoli) generator polynomial \texttt{0x1EDC6F41}, without its
 $x^{32}$ term, with its 32 bits in reverse order.
 
-Because the bits of \texttt{src} go from bit 0, CRC32C consumes the bytes of \texttt{src} from the least significant
+Because the bits of \texttt{src} go from bit 0, \BedrockRef{isa/instructions/CRC32C} consumes the bytes of \texttt{src} from the least significant
 byte to the most significant byte.
 
 For example, the CRC-32C of the ASCII string \texttt{123456789} is \texttt{0xE3069283}. The accumulator starts at
-\texttt{0xFFFFFFFF}, CRC32C.Q consumes the bytes of \texttt{12345678}, CRC32C.B consumes the byte of \texttt{9}, and the
+\texttt{0xFFFFFFFF}, \texttt{CRC32C.Q} consumes the bytes of \texttt{12345678}, \texttt{CRC32C.B} consumes the byte of \texttt{9}, and the
 complement of the low 32 bits of \texttt{dst} is the CRC.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. CRC32C does not write it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/CRC32C} does not write it.
 
-A memory operand of CRC32C does not have to be naturally aligned, as the
+A memory operand of \BedrockRef{isa/instructions/CRC32C} does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
@@ -30,8 +30,8 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-CRC32C raises no event of its own for any value of its operands.
+\BedrockRef{isa/instructions/CRC32C} raises no event of its own for any value of its operands.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, CRC32C writes no operand.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/CRC32C} writes no operand.

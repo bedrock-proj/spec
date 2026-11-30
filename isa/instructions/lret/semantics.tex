@@ -1,23 +1,23 @@
 \BedrockSemanticsItem{Effect}
-LRET is a long return: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS} and
-\BedrockRef{isa/registers/SPECIAL/PC}. LRET requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no
+\BedrockRef{isa/instructions/LRET} is a long return: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS} and
+\BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/instructions/LRET} requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no
 resident continuation of the \BedrockRef{isa/registers/LINK} is active.
 
-LRET reads the 16-byte long return record from stack memory at the addresses that the
+\BedrockRef{isa/instructions/LRET} reads the 16-byte long return record from stack memory at the addresses that the
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. A reserved \BedrockRef{isa/registers/formats/SEGMENT} in
-the CS slot of the record raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and LRET then changes
+the CS slot of the record raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \BedrockRef{isa/instructions/LRET} then changes
 neither \BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SPECIAL/PC} nor
-\BedrockRef{isa/registers/SPECIAL/SP}. Otherwise LRET writes the CS slot to \BedrockRef{isa/registers/SEGMENT/CS} and
+\BedrockRef{isa/registers/SPECIAL/SP}. Otherwise \BedrockRef{isa/instructions/LRET} writes the CS slot to \BedrockRef{isa/registers/SEGMENT/CS} and
 the PC slot to \BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. SP then holds its value before LRET plus 16.
+\nameref{bedrock-chapter:instruction_execution} chapter gives. SP then holds its value before \BedrockRef{isa/instructions/LRET} plus 16.
 
 For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x7FE0}. The PC slot at \texttt{0x7FE0} holds
 \texttt{0x401003}, and the CS slot at \texttt{0x7FE8} holds the valid \BedrockRef{isa/registers/formats/SEGMENT}
-\texttt{0x1FFE}. LRET writes \texttt{0x1FFE} to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x401003} to
+\texttt{0x1FFE}. \BedrockRef{isa/instructions/LRET} writes \texttt{0x1FFE} to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x401003} to
 \BedrockRef{isa/registers/SPECIAL/PC}, and SP then holds \texttt{0x7FF0}. When the CS slot holds the reserved value
-\texttt{0x101}, LRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and SP keeps \texttt{0x7FE0}.
+\texttt{0x101}, \BedrockRef{isa/instructions/LRET} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and SP keeps \texttt{0x7FE0}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The long return record is a 16-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of
@@ -38,16 +38,16 @@ A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPOR
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives.
 
-LRET raises these events of its own, in this order:
+\BedrockRef{isa/instructions/LRET} raises these events of its own, in this order:
 \begin{enumerate}
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when \BedrockRef{isa/registers/LINK/LPA#A} is
-1, before LRET accesses stack memory.
+1, before \BedrockRef{isa/instructions/LRET} accesses stack memory.
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when the CS slot of the record is a reserved
 \BedrockRef{isa/registers/formats/SEGMENT}, after the load of the record.
 \end{enumerate}
 A memory load of the record raises the events of the checks that the \nameref{bedrock-chapter:address_translation}
 chapter gives for the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, LRET
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/LRET}
 changes neither \BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SPECIAL/PC} nor
 \BedrockRef{isa/registers/SPECIAL/SP}.
 

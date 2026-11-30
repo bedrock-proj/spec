@@ -1,5 +1,5 @@
 \BedrockSemanticsItem{Effect}
-ERET returns in one of the three ways of the \nameref{bedrock-section:privileged_execution:return-from-an-event} section
+\BedrockRef{isa/instructions/ERET} returns in one of the three ways of the \nameref{bedrock-section:privileged_execution:return-from-an-event} section
 of the \nameref{bedrock-chapter:privileged_execution} chapter. It chooses the way from
 \BedrockRef{isa/registers/STATE/STATUS} and \BedrockRef{isa/control_registers/UCTL#V} before any memory access:
 \begin{itemize}
@@ -12,16 +12,16 @@ of the \nameref{bedrock-chapter:privileged_execution} chapter. It chooses the wa
 \item A stacked return, when \BedrockRef{isa/registers/STATE/STATUS#EA} is 1 and the condition of a U-bank return does
 not hold.
 \end{itemize}
-When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0 and the condition of a direct user entry does not hold, ERET raises
+When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0 and the condition of a direct user entry does not hold, \BedrockRef{isa/instructions/ERET} raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}.
 
 For example, \BedrockRef{isa/registers/STATE/STATUS#PM} is 1, \BedrockRef{isa/registers/STATE/STATUS#EA} is 1,
 \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} is 2, \BedrockRef{isa/registers/STATE/STATUS#UO} is 1 and
 \BedrockRef{isa/control_registers/UCTL#V} is 1. EDEPTH is not 1, so the condition of a U-bank return does not hold, and
-ERET makes a stacked return. With EDEPTH 1 and the other values the same, ERET makes a U-bank return. With PM 1, EA 0, EDEPTH 0, UO 0 and V 0, no way applies, and ERET raises
+\BedrockRef{isa/instructions/ERET} makes a stacked return. With EDEPTH 1 and the other values the same, \BedrockRef{isa/instructions/ERET} makes a U-bank return. With PM 1, EA 0, EDEPTH 0, UO 0 and V 0, no way applies, and \BedrockRef{isa/instructions/ERET} raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}.
 
-A direct user entry and a U-bank return restore the context from the user context bank. ERET first checks that
+A direct user entry and a U-bank return restore the context from the user context bank. \BedrockRef{isa/instructions/ERET} first checks that
 \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS}, \BedrockRef{isa/control_registers/USS}
 and \BedrockRef{isa/control_registers/UXS} each hold a valid \BedrockRef{isa/registers/formats/SEGMENT}, and that
 \BedrockRef{isa/control_registers/UCTL#STATUS} has \texttt{PM}, \texttt{EA}, \texttt{EDEPTH} and \texttt{UO} all 0.
@@ -32,12 +32,12 @@ It then writes, in one commit, \BedrockRef{isa/control_registers/UPC} to \Bedroc
 \BedrockRef{isa/registers/STATE/STATUS}, 0 to \BedrockRef{isa/control_registers/UCTL#V} and 0 to the current
 \BedrockRef{isa/registers/HIDDEN/DFA}.
 
-A stacked return restores the context from the event frame at SS:SP. ERET reads
+A stacked return restores the context from the event frame at SS:SP. \BedrockRef{isa/instructions/ERET} reads
 \BedrockRef{isa/event/FRAME#FRAME_CONTROL} and checks that every reserved bit of it is 0, that its \texttt{FRAME\_TYPE}
 and \texttt{FRAME\_SIZE} name a frame type of the \nameref{bedrock-section:events:frame-types-and-payloads} section of the
 \nameref{bedrock-chapter:events} chapter, that its saved \texttt{EDEPTH} plus 1 equals the current
 \BedrockRef{isa/registers/STATE/STATUS#EDEPTH}, and that its saved \texttt{UO} equals the current
-\BedrockRef{isa/registers/STATE/STATUS#UO}. ERET then reads the complete frame and checks that the
+\BedrockRef{isa/registers/STATE/STATUS#UO}. \BedrockRef{isa/instructions/ERET} then reads the complete frame and checks that the
 \texttt{SAVED\_CS}, \texttt{SAVED\_DS}, \texttt{SAVED\_SS} and \texttt{SAVED\_XS} slots of the
 \BedrockRef{isa/event/FRAME} each hold a valid \BedrockRef{isa/registers/formats/SEGMENT}. It then writes, in one commit,
 \texttt{SAVED\_PC} to \texttt{PC}, \texttt{SAVED\_SP} to \texttt{SP}, the four saved segment values to \texttt{CS},
@@ -60,15 +60,15 @@ load has to be naturally aligned, as the \nameref{bedrock-section:data_formats:a
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each load is tear-free.
 
-ERET orders memory accesses as an \BedrockRef{isa/instructions/AFENCE} at the same point of program order does, as the
+\BedrockRef{isa/instructions/ERET} orders memory accesses as an \BedrockRef{isa/instructions/AFENCE} at the same point of program order does, as the
 \nameref{bedrock-section:memory_model:event-entry-and-return} section of the \nameref{bedrock-chapter:memory_model}
 chapter gives. The \nameref{bedrock-section:memory_model:mmio-ordering} section of that chapter gives its order with MMIO
 accesses.
 
 \BedrockSemanticsItem{Events}
-ERET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when no way applies or when a check of the
+\BedrockRef{isa/instructions/ERET} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when no way applies or when a check of the
 chosen way fails. A load of a stacked return raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives, in the order of the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. The events of the
 load of \BedrockRef{isa/event/FRAME#FRAME_CONTROL} and of its checks come before the load of the complete frame. When
-ERET raises an event, it changes no state.
+\BedrockRef{isa/instructions/ERET} raises an event, it changes no state.

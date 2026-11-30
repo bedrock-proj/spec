@@ -17,5 +17,5 @@ one.
 While a slot is active, no write to LOW or HIGH and no other change to CONFIG is permitted. To replace an active slot,
 software first writes the current CONFIG value with only VALID cleared.
 
-A successful WRCR to DTRDATA replaces the selected staged word or activates the complete staged slot, in one step. A
+A successful \BedrockRef{isa/instructions/WRCR} to DTRDATA replaces the selected staged word or activates the complete staged slot, in one step. A
 rejected write changes neither the slot nor \BedrockRef{isa/control_registers/DTRSEL}.

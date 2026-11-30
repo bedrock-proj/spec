@@ -1,16 +1,16 @@
 \BedrockSemanticsItem{Effect}
-MODU reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as unsigned integers at the
+\BedrockRef{isa/instructions/MODU} reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as unsigned integers at the
 selected size of $n$ bits. It computes the remainder $r = d - s \lfloor d/s \rfloor$ and writes $r$ to \texttt{dst},
 zero-extended to 64 bits. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, MODU.B with the \texttt{dst} value \texttt{0xF9} (249) and the \texttt{src} value \texttt{0x10} (16) writes
+For example, \texttt{MODU.B} with the \texttt{dst} value \texttt{0xF9} (249) and the \texttt{src} value \texttt{0x10} (16) writes
 9 as \texttt{0x0000000000000009}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. MODU does not write it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/MODU} does not write it.
 
-A memory operand of MODU does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+A memory operand of \BedrockRef{isa/instructions/MODU} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
@@ -20,7 +20,7 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-When $s$ is 0, MODU raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} and does not write \texttt{dst}. MODU
+When $s$ is 0, \BedrockRef{isa/instructions/MODU} raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} and does not write \texttt{dst}. \BedrockRef{isa/instructions/MODU}
 tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before
 \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
@@ -28,4 +28,4 @@ tests the divisor after it reads \texttt{src}. Each event of the read of a memor
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, MODU writes no operand.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/MODU} writes no operand.

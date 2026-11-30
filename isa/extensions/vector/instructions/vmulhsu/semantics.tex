@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
-For each active element, VMULHSU computes the high half of the product of the first operand as a signed integer and the
+For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VMULHSU} computes the high half of the product of the first operand as a signed integer and the
 second operand as an unsigned integer: the product has twice the element size, and the result is its upper element-size
 bits, where the first operand is the element of \texttt{dst} and the second operand is the element of \texttt{src} with
-the same index. It writes the result to that element of \texttt{dst}. VMULHSU reads both operands before it writes
+the same index. It writes the result to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VMULHSU} reads both operands before it writes
 \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -20,7 +20,7 @@ element 3 is inactive. \texttt{dst} holds the elements \texttt{0xFFFFFFFF}, \tex
 \texttt{0x22222222}, and \texttt{src} holds \texttt{0xFFFFFFFF}, \texttt{0x00000002}, \texttt{0x00000002} and
 \texttt{0x00000003}. As signed integers, the elements \texttt{0xFFFFFFFF} and \texttt{0x80000000} of \texttt{dst} are
 $-1$ and $-2^{31}$. The products of the active elements are \texttt{0xFFFFFFFF00000001}, \texttt{0xFFFFFFFF00000000} and
-\texttt{0x00000000FFFFFFFE}. VMULHSU writes their upper halves \texttt{0xFFFFFFFF}, \texttt{0xFFFFFFFF} and
+\texttt{0x00000000FFFFFFFE}. \BedrockRef{isa/extensions/VECTOR/instructions/VMULHSU} writes their upper halves \texttt{0xFFFFFFFF}, \texttt{0xFFFFFFFF} and
 \texttt{0x00000000} to elements 0, 1 and 2. Element 3 keeps \texttt{0x22222222}.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -40,13 +40,13 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-VMULHSU raises no event of its own. A memory operand raises the events of the checks that the
+\BedrockRef{isa/extensions/VECTOR/instructions/VMULHSU} raises no event of its own. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VMULHSU accesses memory, as the
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VMULHSU} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory
-\texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VMULHSU reads it,
-because VMULHSU reads and writes it, as the
+\texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VMULHSU} reads it,
+because \BedrockRef{isa/extensions/VECTOR/instructions/VMULHSU} reads and writes it, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event, VMULHSU changes no state. When
+\nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VMULHSU} changes no state. When
 the store of \texttt{dst} raises an event, no element of the memory changes.

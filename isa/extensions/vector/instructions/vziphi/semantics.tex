@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
-VZIPHI forms its result from the old \texttt{dst} and \texttt{src}: element $2k$ of the result is element $h + k$ of the
-old \texttt{dst}, and element $2k + 1$ is element $h + k$ of \texttt{src}, where $h$ is half the element count. VZIPHI
+\BedrockRef{isa/extensions/VECTOR/instructions/VZIPHI} forms its result from the old \texttt{dst} and \texttt{src}: element $2k$ of the result is element $h + k$ of the
+old \texttt{dst}, and element $2k + 1$ is element $h + k$ of \texttt{src}, where $h$ is half the element count. \BedrockRef{isa/extensions/VECTOR/instructions/VZIPHI}
 writes each active result element to \texttt{dst}. It reads both registers before it writes \texttt{dst}. A write of a
 vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -14,12 +14,12 @@ element is active by its index in the result.
 
 For example, with VLEN 128 and the size L, the element count is 4. The old \texttt{dst} holds the elements $a_0$, $a_1$,
 $a_2$ and $a_3$, and \texttt{src} holds $b_0$, $b_1$, $b_2$ and $b_3$. The result elements are $a_2$, $b_2$, $a_3$ and
-$b_3$. \texttt{govern} has bits 4, 8 and 12 set, so element 0 is inactive and keeps $a_0$. VZIPHI writes $b_2$, $a_3$
+$b_3$. \texttt{govern} has bits 4, 8 and 12 set, so element 0 is inactive and keeps $a_0$. \BedrockRef{isa/extensions/VECTOR/instructions/VZIPHI} writes $b_2$, $a_3$
 and $b_3$ to elements 1, 2 and 3.
 
 \BedrockSemanticsItem{Events}
-An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and VZIPHI
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and \BedrockRef{isa/extensions/VECTOR/instructions/VZIPHI}
 then changes no state.
 
-For example, with VLEN 64 and the size Q, the element count is 1, and VZIPHI raises
+For example, with VLEN 64 and the size Q, the element count is 1, and \BedrockRef{isa/extensions/VECTOR/instructions/VZIPHI} raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.

@@ -1,17 +1,17 @@
 \BedrockSemanticsItem{Effect}
-PNOT reads \texttt{dst} as a packed predicate value, as the \nameref{bedrock-section:data_formats:predicates} section
+\BedrockRef{isa/extensions/VECTOR/instructions/PNOT} reads \texttt{dst} as a packed predicate value, as the \nameref{bedrock-section:data_formats:predicates} section
 defines it, and writes its complement to \texttt{dst}. The complement covers all VLEN/8 bits, the bits between the
-governing bits of any element size included. PNOT writes 0 to the bits of \texttt{dst} at VLEN/8 and above, as the
+governing bits of any element size included. \BedrockRef{isa/extensions/VECTOR/instructions/PNOT} writes 0 to the bits of \texttt{dst} at VLEN/8 and above, as the
 \nameref{bedrock-section:data_formats:vector-elements} section gives. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 64 and MAX\_VLEN 128, \texttt{dst} holds \texttt{0x0F}. PNOT writes \texttt{0xF0} to bits 7..0 of
+For example, with VLEN 64 and MAX\_VLEN 128, \texttt{dst} holds \texttt{0x0F}. \BedrockRef{isa/extensions/VECTOR/instructions/PNOT} writes \texttt{0xF0} to bits 7..0 of
 \texttt{dst}, and bits 15..8 receive 0.
 
 \BedrockSemanticsItem{Elements}
-PNOT has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/PNOT} has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
 \BedrockSemanticsItem{Events}
-PNOT raises no event of its own.
+\BedrockRef{isa/extensions/VECTOR/instructions/PNOT} raises no event of its own.

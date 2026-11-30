@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
-For each active element, VFMAX computes the greater of the two elements by the rules of
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} computes the greater of the two elements by the rules of
 \BedrockRef{isa/extensions/FP/instructions/FMAX}, where the first operand is the element of \texttt{dst} and the second
-operand is the element of \texttt{src} with the same index. It writes the result to that element of \texttt{dst}. VFMAX
-reads both operands before it writes \texttt{dst}. When VFMAX sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and
+operand is the element of \texttt{src} with the same index. It writes the result to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX}
+reads both operands before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and
 raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate
 register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -20,14 +20,14 @@ the \nameref{bedrock-chapter:data_formats} chapter, with the element of \texttt{
 exactly one operand is a NaN, the result is the other operand. Of positive zero and negative zero, the result is
 positive zero. A signaling NaN generates NV. Each active element has its own operands, result and causes, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
-cause. VFMAX joins the causes of all active elements into one set and tests the set against
+cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} joins the causes of all active elements into one set and tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
 
 For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
 element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are $-0$ (\texttt{0x80000000}), the quiet NaN
 \texttt{0x7FC00000} and 1 (\texttt{0x3F800000}). The elements of \texttt{src} with the same indices are $+0$
 (\texttt{0x00000000}), $-2$ (\texttt{0xC0000000}) and the signaling NaN \texttt{0x7F800001}. The results are $+0$, $-2$,
-and 1 with NV. The joined set is NV. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 1, VFMAX raises
+and 1 with NV. The joined set is NV. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 1, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} raises
 \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}, writes no element and does not change
 \BedrockRef{isa/registers/STATE/FFLAGS}.
 
@@ -48,15 +48,15 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-VFMAX raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. VFMAX then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
 operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
 access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VFMAX accesses memory, as the
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory \texttt{dst} in MMIO raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VFMAX reads it, because VFMAX reads and
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} reads it, because \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} reads and
 writes it, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, VFMAX changes neither
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} changes neither
 \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter
 gives for a fault before the commit.

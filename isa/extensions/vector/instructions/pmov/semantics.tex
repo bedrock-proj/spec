@@ -1,17 +1,17 @@
 \BedrockSemanticsItem{Effect}
-PMOV copies one packed predicate value of VLEN/8 bits between a predicate register and memory. In the form PMOV
+\BedrockRef{isa/extensions/VECTOR/instructions/PMOV} copies one packed predicate value of VLEN/8 bits between a predicate register and memory. In the form \BedrockRef{isa/extensions/VECTOR/instructions/PMOV}
 \texttt{<ea>, Pn}, it writes the value at \texttt{src} to the low VLEN/8 bits of \texttt{dst} and 0 to the bits at
-VLEN/8 and above. In the form PMOV \texttt{Pn, <ea>}, it writes the low VLEN/8 bits of \texttt{src} to \texttt{dst}. The
+VLEN/8 and above. In the form \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} \texttt{Pn, <ea>}, it writes the low VLEN/8 bits of \texttt{src} to \texttt{dst}. The
 \nameref{bedrock-section:data_formats:predicates-in-memory} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives the layout of the value in memory. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, with VLEN 64, the packed predicate value is 8 bits and takes one byte of memory. When that byte holds
-\texttt{0xA5}, PMOV \texttt{<ea>, Pn} writes \texttt{0xA5} to bits 7..0 of \texttt{dst} and 0 to its bits 8 and above.
-With VLEN 256, PMOV \texttt{Pn, <ea>} writes bits 31..0 of \texttt{src} to 4 bytes of memory.
+\texttt{0xA5}, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} \texttt{<ea>, Pn} writes \texttt{0xA5} to bits 7..0 of \texttt{dst} and 0 to its bits 8 and above.
+With VLEN 256, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} \texttt{Pn, <ea>} writes bits 31..0 of \texttt{src} to 4 bytes of memory.
 
 \BedrockSemanticsItem{Elements}
-PMOV has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/PMOV} has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
@@ -30,8 +30,8 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-PMOV raises no event of its own. The access raises the events of the checks that the
+\BedrockRef{isa/extensions/VECTOR/instructions/PMOV} raises no event of its own. The access raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives. In MMIO, an access that is not one load or one store of 1,
-2, 4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before PMOV accesses
+2, 4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} accesses
 memory, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter
-gives. When the access raises an event, PMOV changes no state.
+gives. When the access raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} changes no state.

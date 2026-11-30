@@ -1,17 +1,17 @@
 \BedrockSemanticsItem{Effect}
-FETCHXCHG reads the value at \texttt{memory} at the selected size of $n$ bits. It writes to \texttt{memory} the original value of \texttt{value}.
+\BedrockRef{isa/instructions/FETCHXCHG} reads the value at \texttt{memory} at the selected size of $n$ bits. It writes to \texttt{memory} the original value of \texttt{value}.
 It writes the value that it read to \texttt{value}, zero-extended to the width of the register as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. FETCHXCHG reads \texttt{value} before it writes the register.
+chapter gives. \BedrockRef{isa/instructions/FETCHXCHG} reads \texttt{value} before it writes the register.
 
 For example, the B value at \texttt{memory} is \texttt{0x80}, and \texttt{value} is \texttt{R1}, which holds
-\texttt{0x0000000000001234}. FETCHXCHG.B reads the B value \texttt{0x34} of \texttt{R1}. FETCHXCHG writes \texttt{0x34}
+\texttt{0x0000000000001234}. \texttt{FETCHXCHG.B} reads the B value \texttt{0x34} of \texttt{R1}. \BedrockRef{isa/instructions/FETCHXCHG} writes \texttt{0x34}
 to \texttt{memory}, and \texttt{R1} holds \texttt{0x0000000000000080}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The read of \texttt{memory}, the write of \texttt{memory} and the write of \texttt{value} are one atomic
 read-modify-write operation, as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives. FETCHXCHG writes \texttt{memory} also when the new value is equal to
+\nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/FETCHXCHG} writes \texttt{memory} also when the new value is equal to
 the value that it read. The effective address of \texttt{memory} must be a multiple of the selected size in bytes. The
 memory order that \texttt{order} selects applies to the whole operation, as the same section gives.
 
@@ -24,4 +24,4 @@ address of \texttt{memory} that is not a multiple of the selected size in bytes 
 \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The access also raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives. The
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter gives the order
-of these events. When the access raises an event, FETCHXCHG changes neither \texttt{memory} nor \texttt{value}.
+of these events. When the access raises an event, \BedrockRef{isa/instructions/FETCHXCHG} changes neither \texttt{memory} nor \texttt{value}.

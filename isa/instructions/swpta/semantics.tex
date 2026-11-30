@@ -1,5 +1,5 @@
 \BedrockSemanticsItem{Effect}
-SWPTA writes \texttt{page\_table} to \BedrockRef{isa/control_registers/PTCR} with the checks and the TLB
+\BedrockRef{isa/instructions/SWPTA} writes \texttt{page\_table} to \BedrockRef{isa/control_registers/PTCR} with the checks and the TLB
 change of a \BedrockRef{isa/instructions/WRCR} to \texttt{PTCR}. It then writes \BedrockRef{isa/control_registers/ASCR} with the
 checks and the TLB change of a \BedrockRef{isa/instructions/WRCR} to \texttt{ASCR}: \BedrockRef{isa/control_registers/ASCR#ASID}
 receives \texttt{context}, \BedrockRef{isa/control_registers/ASCR#AE} receives 1, and the other fields keep their values.
@@ -7,9 +7,9 @@ These changes form one page-table switch.
 
 For example, \texttt{page\_table} holds \texttt{0x0000000000400005}, and \texttt{context} holds
 \texttt{0x00000000FFFF0042}. When \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS}
-reports \BedrockRef{isa/control_registers/PTCR/TT#LA45}, SWPTA writes \texttt{0x0000000000400005} to \texttt{PTCR}. It reads
+reports \BedrockRef{isa/control_registers/PTCR/TT#LA45}, \BedrockRef{isa/instructions/SWPTA} writes \texttt{0x0000000000400005} to \texttt{PTCR}. It reads
 \texttt{context} as the value \texttt{0x0042} and writes \texttt{0x0000000000420001} to
 \BedrockRef{isa/control_registers/ASCR}.
 
 \BedrockSemanticsItem{Events}
-SWPTA raises the event of a failed check of the \texttt{PTCR} write, as the description of \BedrockRef{isa/control_registers/PTCR} gives. It then changes neither \texttt{PTCR}, \texttt{ASCR} nor a TLB entry.
+\BedrockRef{isa/instructions/SWPTA} raises the event of a failed check of the \texttt{PTCR} write, as the description of \BedrockRef{isa/control_registers/PTCR} gives. It then changes neither \texttt{PTCR}, \texttt{ASCR} nor a TLB entry.

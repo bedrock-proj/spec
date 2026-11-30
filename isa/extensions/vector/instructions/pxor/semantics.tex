@@ -1,17 +1,17 @@
 \BedrockSemanticsItem{Effect}
-PXOR reads \texttt{src} and \texttt{dst} as packed predicate values, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/PXOR} reads \texttt{src} and \texttt{dst} as packed predicate values, as the
 \nameref{bedrock-section:data_formats:predicates} section defines them. Each bit of the result is the exclusive OR of
-the bits of \texttt{src} and \texttt{dst} at the same position. PXOR writes the whole result to \texttt{dst}, the bits
+the bits of \texttt{src} and \texttt{dst} at the same position. \BedrockRef{isa/extensions/VECTOR/instructions/PXOR} writes the whole result to \texttt{dst}, the bits
 between the governing bits of any element size included. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 64, \texttt{src} holds \texttt{0x3C} and \texttt{dst} holds \texttt{0x0F}. PXOR writes
+For example, with VLEN 64, \texttt{src} holds \texttt{0x3C} and \texttt{dst} holds \texttt{0x0F}. \BedrockRef{isa/extensions/VECTOR/instructions/PXOR} writes
 \texttt{0x33} to \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
-PXOR operates on all VLEN/8 bits of the packed predicate value, and \BedrockRef{isa/registers/STATE/VSTATUS#VLEN}
+\BedrockRef{isa/extensions/VECTOR/instructions/PXOR} operates on all VLEN/8 bits of the packed predicate value, and \BedrockRef{isa/registers/STATE/VSTATUS#VLEN}
 selects VLEN, as the \nameref{bedrock-section:data_formats:vector-elements} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives. It has no element size and no governing predicate.
 
 \BedrockSemanticsItem{Events}
-PXOR raises no event of its own.
+\BedrockRef{isa/extensions/VECTOR/instructions/PXOR} raises no event of its own.

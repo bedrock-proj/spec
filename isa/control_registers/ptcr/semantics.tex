@@ -4,8 +4,8 @@ When \BedrockRef{isa/control_registers/PTCR#PE} is zero, ordinary memory accesse
 \BedrockRef{isa/control_registers/PTCR#TT} or \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE}. When
 \BedrockRef{isa/control_registers/PTCR#PE} is one, \BedrockRef{isa/control_registers/PTCR#TT} must select a format
 that \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} reports, and \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} must fit in
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} bits. A WRCR that breaks these
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} bits. A \BedrockRef{isa/instructions/WRCR} that breaks these
 requirements raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change PTCR.
 
-A successful WRCR to PTCR commits the full register value. In the same step, it commits the TLB change
+A successful \BedrockRef{isa/instructions/WRCR} to PTCR commits the full register value. In the same step, it commits the TLB change
 that the changed fields select.

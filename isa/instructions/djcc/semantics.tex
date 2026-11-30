@@ -1,29 +1,29 @@
 \BedrockSemanticsItem{Effect}
-DJcc reads \texttt{counter} as a Q value and subtracts 1 from it, modulo $2^{64}$. A \texttt{counter} of 0 gives
-\texttt{0xFFFFFFFFFFFFFFFF}. DJcc writes the new value to \texttt{counter}.
+\BedrockRef{isa/instructions/DJcc} reads \texttt{counter} as a Q value and subtracts 1 from it, modulo $2^{64}$. A \texttt{counter} of 0 gives
+\texttt{0xFFFFFFFFFFFFFFFF}. \BedrockRef{isa/instructions/DJcc} writes the new value to \texttt{counter}.
 
 When the new value is not 0 and the condition that \texttt{cc} selects is true on
 \BedrockRef{isa/registers/STATE/FLAGS}, as the \nameref{bedrock-section:flags:conditions} section of the
-\nameref{bedrock-chapter:flags} chapter gives, DJcc reads \texttt{target} as a Q value and writes it to
+\nameref{bedrock-chapter:flags} chapter gives, \BedrockRef{isa/instructions/DJcc} reads \texttt{target} as a Q value and writes it to
 \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers} section
 of the \nameref{bedrock-chapter:instruction_execution} chapter gives. An immediate \texttt{target} gives the address
-directly. Otherwise execution continues at the next instruction, and DJcc does not read \texttt{target}. DJcc reads
+directly. Otherwise execution continues at the next instruction, and \BedrockRef{isa/instructions/DJcc} does not read \texttt{target}. \BedrockRef{isa/instructions/DJcc} reads
 \texttt{counter}, and \texttt{target} when it transfers control, before it writes \texttt{counter}. When
 \texttt{target} names the same register as \texttt{counter}, the address is the value before the subtraction.
 
-For example, DJcc with the condition \texttt{T} has the \texttt{counter} \texttt{R1} and the \texttt{target}
-\texttt{R3}, which holds \texttt{0x0000000000402000}. When \texttt{R1} holds 3, DJcc writes 2 to \texttt{R1} and
-\texttt{0x402000} to \BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 1, DJcc writes 0 to \texttt{R1}, and
-execution continues at the next instruction. When \texttt{R1} holds 0, DJcc writes \texttt{0xFFFFFFFFFFFFFFFF} to
-\texttt{R1} and transfers control. With the condition \texttt{EQ} and \BedrockRef{isa/registers/STATE/FLAGS#Z} 0, DJcc
+For example, \BedrockRef{isa/instructions/DJcc} with the condition \texttt{T} has the \texttt{counter} \texttt{R1} and the \texttt{target}
+\texttt{R3}, which holds \texttt{0x0000000000402000}. When \texttt{R1} holds 3, \BedrockRef{isa/instructions/DJcc} writes 2 to \texttt{R1} and
+\texttt{0x402000} to \BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 1, \BedrockRef{isa/instructions/DJcc} writes 0 to \texttt{R1}, and
+execution continues at the next instruction. When \texttt{R1} holds 0, \BedrockRef{isa/instructions/DJcc} writes \texttt{0xFFFFFFFFFFFFFFFF} to
+\texttt{R1} and transfers control. With the condition \texttt{EQ} and \BedrockRef{isa/registers/STATE/FLAGS#Z} 0, \BedrockRef{isa/instructions/DJcc}
 writes 2 to an \texttt{R1} that holds 3, and execution continues at the next instruction.
 
-A taken DJcc is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
+A taken \BedrockRef{isa/instructions/DJcc} is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
 \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
 
 \BedrockSemanticsItem{Memory Accesses}
-When DJcc transfers control, a memory \texttt{target} is one load of 8 bytes. Otherwise DJcc makes no memory access. The
+When \BedrockRef{isa/instructions/DJcc} transfers control, a memory \texttt{target} is one load of 8 bytes. Otherwise \BedrockRef{isa/instructions/DJcc} makes no memory access. The
 access does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
@@ -34,10 +34,10 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-DJcc raises no event of its own. A memory \texttt{target} raises the events of the checks that the
+\BedrockRef{isa/instructions/DJcc} raises no event of its own. A memory \texttt{target} raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, DJcc changes neither
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/DJcc} changes neither
 \BedrockRef{isa/registers/SPECIAL/PC} nor \texttt{counter}. The \nameref{bedrock-chapter:effective_address} chapter
 gives this rule for a fault before the commit.
 

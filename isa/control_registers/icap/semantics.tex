@@ -1,4 +1,4 @@
-Warm and cold reset preserve ICAP. ICAP is read-only. WRCR has no control register at the selector of ICAP, so a WRCR to that selector
+Warm and cold reset preserve ICAP. ICAP is read-only. \BedrockRef{isa/instructions/WRCR} has no control register at the selector of ICAP, so a \BedrockRef{isa/instructions/WRCR} to that selector
 raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
 
 The interrupt file of each \BedrockRef[logical processor]{isa/terms/LOGICAL_PROCESSOR} holds identities 1 through

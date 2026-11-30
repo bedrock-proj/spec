@@ -1,9 +1,9 @@
 \BedrockSemanticsItem{Effect}
-PSLICE reads the predicate elements of the old \texttt{dst} followed by the predicate elements of \texttt{src}, for the
+\BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} reads the predicate elements of the old \texttt{dst} followed by the predicate elements of \texttt{src}, for the
 element size \texttt{size}, as one sequence with indices from 0. Predicate element $i$ of the result is the element of
 that sequence with the index $i + k$, where $k$ is \texttt{count} as an unsigned integer. An index past the end of the
-sequence gives 0. PSLICE writes the result to \texttt{dst}, and 0 to every bit that is not a governing bit for the
-element size. PSLICE reads \texttt{dst}, \texttt{src} and \texttt{count} before it writes \texttt{dst}. A write of a
+sequence gives 0. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} writes the result to \texttt{dst}, and 0 to every bit that is not a governing bit for the
+element size. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} reads \texttt{dst}, \texttt{src} and \texttt{count} before it writes \texttt{dst}. A write of a
 vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -11,7 +11,7 @@ For example, with VLEN 128 and the size L, the old \texttt{dst} holds \texttt{0x
 0, 1 and 1. \texttt{src} holds \texttt{0x0110}, whose predicate elements are 0, 1, 1 and 0. The sequence is 1, 0, 1, 1,
 0, 1, 1 and 0. With \texttt{count} 5, predicate elements 0, 1 and 2 of the result are elements 5, 6 and 7 of the
 sequence, which are 1, 1 and 0. The index 8 of predicate element 3 is past the end of the sequence, so that element is
-0. PSLICE writes \texttt{0x0011} to \texttt{dst}.
+0. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} writes \texttt{0x0011} to \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
@@ -20,4 +20,4 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Events}
-PSLICE raises no event of its own.
+\BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} raises no event of its own.

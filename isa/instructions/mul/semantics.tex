@@ -1,17 +1,17 @@
 \BedrockSemanticsItem{Effect}
-MUL reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and multiplies them. It writes the low $n$ bits
+\BedrockRef{isa/instructions/MUL} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and multiplies them. It writes the low $n$ bits
 of the $2n$-bit product to \texttt{dst} and zero-extends them to 64 bits. The low $n$ bits of the product are the same
 when both operands are unsigned integers and when both operands are signed integers. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, MUL.W with the \texttt{dst} value \texttt{0xFFFF} and the \texttt{src} value \texttt{0x0003} writes
+For example, \texttt{MUL.W} with the \texttt{dst} value \texttt{0xFFFF} and the \texttt{src} value \texttt{0x0003} writes
 \texttt{0x000000000000FFFD}. As unsigned integers, the product is $65535 \times 3 = 196605$ (\texttt{0x2FFFD}). As
 signed integers, the product is $-1 \times 3 = -3$. Both products have the low 16 bits \texttt{0xFFFD}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. MUL does not write it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/MUL} does not write it.
 
-A memory operand of MUL does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+A memory operand of \BedrockRef{isa/instructions/MUL} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
@@ -21,8 +21,8 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-MUL raises no event of its own for any value of its operands.
+\BedrockRef{isa/instructions/MUL} raises no event of its own for any value of its operands.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, MUL writes no operand.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/MUL} writes no operand.
