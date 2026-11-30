@@ -7,10 +7,11 @@ translation of every active element in increasing linear-address order, then the
 active element. A failure of a later element in one of these steps comes before a failure of an earlier element in a
 later step.
 
-No access of a vector instruction is allowed in MMIO. A memory operand of a vector instruction with an active element
-in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} after the physical memory class
-checks and before the access has an effect. The operand raises it also when one element is active. The element access
-of each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and
+No memory operand of a vector instruction is allowed in MMIO. A memory operand of a vector instruction that accesses
+a byte in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} after the physical memory
+class checks and before the access has an effect. When a governing predicate selects the elements of the operand, the
+operand accesses the bytes of its active elements, and it raises the event also when one element is active. The
+element access of each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and
 \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} raises it in MMIO.
 
 For example, a \BedrockRef{isa/extensions/VECTOR/instructions/VMOV} store of four \texttt{L} elements has elements 0

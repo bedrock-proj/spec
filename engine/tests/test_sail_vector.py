@@ -1289,3 +1289,31 @@ def test_vscatter_raises_for_an_element_in_mmio_and_stores_nothing(make_tree: An
     )
     expected = "(UNSUPPORTED_MMIO_OPERATION, 0xAAAAAAAAAAAAAAAA, 0xAAAAAAAAAAAAAAAA, 0x0000, 0x0000000000003008)"
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "PMOV_LOAD(struct {segment = ref DS, offset = 0x0000000000FFFFF8}, PREDICATE(ref P1))",
+        "PMOV_STORE(PREDICATE(ref P1), struct {segment = ref DS, offset = 0x0000000000FFFFF8})",
+    ],
+)
+def test_pmov_raises_for_its_predicate_image_in_mmio(make_tree: Any, call: str) -> None:
+    # At VLEN 128 the image is one access of 2 bytes, and it still raises: no memory operand of a vector instruction is
+    # allowed in MMIO. Neither P1 nor the memory changes.
+    tree = make_tree(["pmov"])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(16), bits(64))
+        function scenario() = {{
+          paged({_MMIO_LEAF});
+          {VLEN_128}
+          let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0xAAAAAAAAAAAAAAAA);
+          P1 = {_predicate("0x1234")};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, P1[15 .. 0], emulator_read(64, 0x0000000000FFFFF8, 8))
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(UNSUPPORTED_MMIO_OPERATION, 0x1234, 0xAAAAAAAAAAAAAAAA)"

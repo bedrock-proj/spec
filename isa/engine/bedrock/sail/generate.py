@@ -629,7 +629,7 @@ def _operands(spec: IsaSpec, root: Path) -> list[str]:
         "val read_for_update : forall 'n, operand_width('n). (implicit('n), operand('n)) -> bits('n)",
         "// The read of an operand that the instruction also writes. MMIO does not allow it for a memory operand.",
         "function read_for_update(width, source) = match source {",
-        "  Memory(location) => read_memory_for_update(location),",
+        "  Memory(location) => read_memory_without_mmio(location),",
         "  _ => read(source),",
         "}",
         "",

@@ -447,12 +447,21 @@ function read_aligned_memory(width, location) = {
   physical_read(bytes, translate_aligned(location, bytes, bytes, ACCESS_LOAD, user_domain()))
 }
 
-// The read of a memory operand that its instruction also writes.
-val read_memory_for_update : forall 'n, operand_width('n). (implicit('n), address) -> bits('n)
-function read_memory_for_update(width, location) = {
+// A read of memory that MMIO does not allow: the read of a memory operand that its instruction also writes, or of a
+// memory operand of a vector instruction.
+val read_memory_without_mmio : forall 'n, operand_width('n). (implicit('n), address) -> bits('n)
+function read_memory_without_mmio(width, location) = {
   let bytes = width / 8;
   assert(8 * bytes == width);
   physical_read(bytes, translate_without_mmio(location, bytes, ACCESS_LOAD, user_domain()))
+}
+
+// A write of a memory operand of a vector instruction, which MMIO does not allow.
+val write_memory_without_mmio : forall 'n, operand_width('n). (address, bits('n)) -> unit
+function write_memory_without_mmio(location, value) = {
+  let bytes = length(value) / 8;
+  assert(8 * bytes == length(value));
+  physical_write(bytes, translate_without_mmio(location, bytes, ACCESS_STORE, user_domain()), value)
 }
 
 val write_memory : forall 'n, operand_width('n). (address, bits('n)) -> unit

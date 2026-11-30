@@ -126,15 +126,12 @@ function element_address_of(address, size, index) = {
 
 $[sail_helper "Gather and Scatter"]
 val read_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int) -> bits('e)
-function read_element_at(address, size, index) =
-  physical_read(size / 8, translate_without_mmio(element_address_of(address, size, index), size / 8, ACCESS_LOAD,
-                                                 user_domain()))
+function read_element_at(address, size, index) = read_memory_without_mmio(element_address_of(address, size, index))
 
 $[sail_helper "Gather and Scatter"]
 val write_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int, bits('e)) -> unit
 function write_element_at(address, size, index, value) =
-  physical_write(size / 8, translate_without_mmio(element_address_of(address, size, index), size / 8, ACCESS_STORE,
-                                                  user_domain()), value)
+  write_memory_without_mmio(element_address_of(address, size, index), value)
 
 $[sail_helper "Gather and Scatter"]
 val any_element : forall 'n, 'n >= 1. vector('n, bool) -> bool

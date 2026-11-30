@@ -36,9 +36,9 @@ order of their own, and the \nameref{bedrock-chapter:memory_model} chapter order
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} raises no event of its own. The access raises the events of the
-checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives. In MMIO, an access that is not one load or one store of 1,
-2, 4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
-\BedrockRef{isa/extensions/VECTOR/instructions/PMOV} accesses
-memory, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter
-gives. When the access raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} changes no state.
+checks that the \nameref{bedrock-chapter:address_translation} chapter gives. A memory operand in MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/PMOV} accesses memory, as the
+\nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When the access raises an event,
+\BedrockRef{isa/extensions/VECTOR/instructions/PMOV} changes no state.

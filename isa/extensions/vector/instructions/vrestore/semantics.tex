@@ -36,10 +36,12 @@ own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with other
 An address that is not a multiple of the alignment of the record raises
 \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, after the other checks of the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. In MMIO, a record of a size other than 1, 2, 4 or 8 bytes
-raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. The load raises the events of the checks
-that the \nameref{bedrock-chapter:address_translation} chapter gives. A bit that is not 0 in padding or in the reserved
-bits of a packed slot whose presence bit is set raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}.
+\nameref{bedrock-chapter:address_translation} chapter gives. A record in MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+\nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. The load raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. A bit that is not 0 in padding or in the reserved bits of a
+packed slot whose presence bit is set raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}.
 \BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} does not check a slot whose presence bit is clear, and it makes
-no other check. When any check raises an
-event, \BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} changes no state.
+no other check. When any check raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} changes no
+state.
