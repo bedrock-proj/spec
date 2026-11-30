@@ -1,11 +1,11 @@
 \BedrockSemanticsItem{Effect}
-POPP reads the pair record from stack memory and writes it to the register pair \texttt{dst}, as the
+POPP reads the \BedrockRef{isa/stack_records/PAIR} from stack memory and writes it to the register pair \texttt{dst}, as the
 \nameref{bedrock-section:data_formats:register-pairs} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The even register of the pair receives the FIRST slot of the record, and the odd register receives the SECOND
 slot.
 
 \BedrockSemanticsItem{Memory Accesses}
-The pair record is a 16-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
+The \BedrockRef{isa/stack_records/PAIR} is a 16-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the addresses of its slots, the checks before the writes,
 the increment of \BedrockRef{isa/registers/SPECIAL/SP} by 16 and the commit of the writes. The access does not have to
 be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
@@ -19,6 +19,11 @@ Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} se
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 \BedrockSemanticsItem{Events}
+A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, because an
+MMIO access is allowed only as one load or one store of 1, 2, 4 or 8 bytes, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+
 POPP raises no event of its own. A memory load of the record raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the

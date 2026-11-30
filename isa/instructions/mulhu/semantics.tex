@@ -1,7 +1,6 @@
 \BedrockSemanticsItem{Effect}
 MULHU reads \texttt{dst} and \texttt{src} as unsigned Q integers and multiplies them. The product is an unsigned 128-bit
-integer. MULHU writes bits 127..64 of the product to \texttt{dst}. Bits 63..0 of the product are the value that
-\BedrockRef{isa/instructions/MUL}.Q writes for the same operands.
+integer. MULHU writes bits 127..64 of the product to \texttt{dst}.
 
 For example, with \texttt{0xFFFFFFFFFFFFFFFF} in both \texttt{dst} and \texttt{src}, the product is $(2^{64} - 1)^2$,
 which is \texttt{0xFFFFFFFFFFFFFFFE0000000000000001}. MULHU writes \texttt{0xFFFFFFFFFFFFFFFE}.

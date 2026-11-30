@@ -35,6 +35,11 @@ the \nameref{bedrock-chapter:effective_address} chapter selects. Each stack acce
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 \BedrockSemanticsItem{Events}
+A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, because an
+MMIO access is allowed only as one load or one store of 1, 2, 4 or 8 bytes, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+
 LCALL raises these events of its own, in this order:
 \begin{enumerate}
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when \BedrockRef{isa/registers/LINK/LPA#A} is

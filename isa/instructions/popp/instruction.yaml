@@ -1,6 +1,6 @@
 name: POPP
 title: "Pop Register Pair"
-description: Pops one canonical Rn register pair selected by an inline pair index.
+description: Pops one Rn register pair selected by an inline pair index.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

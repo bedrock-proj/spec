@@ -7,7 +7,9 @@ When the new value is not equal to \texttt{bound} and the condition that \texttt
 \nameref{bedrock-chapter:flags} chapter gives, IJcc reads \texttt{target} as a Q value and writes it to
 \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers} section
 of the \nameref{bedrock-chapter:instruction_execution} chapter gives. An immediate \texttt{target} gives the address
-directly. Otherwise execution continues at the next instruction, and IJcc does not read \texttt{target}.
+directly. Otherwise execution continues at the next instruction, and IJcc does not read \texttt{target}. IJcc reads
+\texttt{index}, \texttt{bound}, and \texttt{target} when it transfers control, before it writes \texttt{index}. When
+\texttt{bound} or \texttt{target} names the same register as \texttt{index}, IJcc uses the value before the addition.
 
 A taken IJcc is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets

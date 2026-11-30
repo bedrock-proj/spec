@@ -1,6 +1,7 @@
 \BedrockSemanticsItem{Effect}
 MINU reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits as unsigned integers. The result is the lesser
-of the two values. When the two values are equal, the result is that value.
+of the two values. When the two values are equal, the result is that value. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+\nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 MINU writes the result to \texttt{dst}, also when the result is the \texttt{dst} value. A register \texttt{dst} receives
 the result zero-extended to 64 bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the

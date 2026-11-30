@@ -1,7 +1,6 @@
 \BedrockSemanticsItem{Effect}
 MULHS reads \texttt{dst} and \texttt{src} as signed Q integers and multiplies them. The product is a signed 128-bit
-integer in two's complement. MULHS writes bits 127..64 of the product to \texttt{dst}. Bits 63..0 of the product are the
-value that \BedrockRef{isa/instructions/MUL}.Q writes for the same operands.
+integer in two's complement. MULHS writes bits 127..64 of the product to \texttt{dst}.
 
 For example, with \texttt{0xFFFFFFFFFFFFFFFF} ($-1$) in both \texttt{dst} and \texttt{src}, the product is 1, and MULHS
 writes \texttt{0x0000000000000000}. With \texttt{0x8000000000000000} ($-2^{63}$) in \texttt{dst} and
