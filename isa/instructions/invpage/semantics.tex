@@ -1,4 +1,5 @@
 INVPAGE computes the linear address of the source. It does not read memory. INVPAGE invalidates each cached
-leaf-aligned mapping range that contains this address, when the mapping is global or belongs to the current ASID.
-INVPAGE also discards matching translation results that are in progress. This invalidation completes before INVPAGE
-retires.
+leaf-aligned mapping range that contains this address, when the mapping is global or is in the current context. The
+\nameref{bedrock-section:address_translation:tlbs} section of the \nameref{bedrock-chapter:address_translation} chapter
+gives the context of a mapping. INVPAGE also discards matching translation results that are in progress. This
+invalidation completes before INVPAGE retires.
