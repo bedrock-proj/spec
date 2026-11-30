@@ -986,8 +986,9 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
     each value field of a packed slot, named by the register or the field, of the register's type, and a member for
     each presence field, named <SLOT>_<FIELD>.
     read_<UNIT>_<RECORD>(offset): the record at offset in the segment of state records, as the Record Access section of
-    the State Records chapter gives: the checks of every byte, aligned to the record, then the read; padding or a
-    reserved bit that is not 0 raises RESERVED_CONTROL_BITS. A unit whose presence bit is clear is not read, and its
+    the State Records chapter gives: the checks of every byte, aligned to the record, then the read; padding, a
+    reserved bit of a slot or a reserved bit of a register that a slot holds that is not 0 raises
+    RESERVED_CONTROL_BITS. A unit whose presence bit is clear is not read, and its
     register takes the initial value 0 (Presence Bitmap section).
     restore_<UNIT>_<RECORD>(state): each register takes its member. The FLAGS write of the instruction writes the FLAGS
     register (write_flags_<INSTRUCTION>), and the body writes the hidden state that records a modified owner, so the
@@ -1038,12 +1039,16 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
                 low = 8 * place.offset
                 for letter, field in slot.fields.labelled():
                     run = pattern.run(letter)
-                    used |= ((1 << run.width) - 1) << (low + run.lsb)
                     bits = f"value[{low + run.msb} .. {low + run.lsb}]"
                     if isinstance(field, PresenceField):
+                        used |= ((1 << run.width) - 1) << (low + run.lsb)
                         reads.append(f"{slot.name}_{field.name} = {bits}")
                         continue
                     state = field.state.get()
+                    # A reserved bit of the register that the field holds holds no register value.
+                    layout = state.bit_layout.layout
+                    held = (1 << run.width) - 1 & ~(layout.reserved_mask if layout is not None else 0)
+                    used |= held << (low + run.lsb)
                     reads.append(f"{field.name} = {_typed(state, _width_type(spec, _group(spec, state))[1], bits)}")
                 continue
             for register in slot.expand(spec.registry):
