@@ -2181,6 +2181,9 @@ def test_rdcr_reads_the_control_register_of_its_selector(
         function scenario() = {{
           pabits = 40;
           PTCR = Mk_PTCR_value(sail_zeros(64));
+          CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS = [
+            Mk_CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS_value(sail_zeros(64)) with LA45 = 0b1
+          ];
           {setup}
           R2 = 0x0000000000000022;
           let raised : event = try {{ RDCR({selector}, GENERAL(ref R2)); SINGLE_STEP }} catch {{ Event(e) => e }};

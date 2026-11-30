@@ -322,3 +322,34 @@ def test_a_repeat_observes_a_written_memory_operand_without_reading_it(make_tree
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+@pytest.mark.parametrize(
+    ("formats", "value", "expected"),
+    [
+        # PE 1 with TT LA45, which the implementation reports, and the root page 1 at 0x4000.
+        ("0x0000000000000004", "0x0000000000004005", "(SINGLE_STEP, 0x0000000000004005)"),
+        # LA45 is not a reported format.
+        ("0x0000000000000008", "0x0000000000004005", "(INVALID_CONTROL_VALUE, 0x0000000000000000)"),
+        # The root page 2^26 is at 2^40, which PABITS 40 does not represent.
+        ("0x0000000000000004", "0x0000010000000005", "(INVALID_CONTROL_VALUE, 0x0000000000000000)"),
+        # With PE 0, TT and ROOT_PAGE need not be usable.
+        ("0x0000000000000000", "0x0000010000000004", "(SINGLE_STEP, 0x0000010000000004)"),
+    ],
+)
+def test_a_ptcr_write_checks_the_format_and_the_root(make_tree: Any, formats: str, value: str, expected: str) -> None:
+    # PTCR: while PE is one, TT selects a format that TRANSLATION_FORMATS reports and ROOT_PAGE fits PABITS bits; a
+    # write that breaks them raises INVALID_CONTROL_VALUE and leaves PTCR unchanged.
+    tree = make_tree(["wrcr"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          ASCR = Mk_ASCR_value(sail_zeros(64));
+          CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS = Mk_CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS_value({formats});
+          let raised : event = try {{ write_control_register(0x0000, {value}); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, PTCR.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
