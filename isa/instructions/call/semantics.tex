@@ -4,8 +4,10 @@ CALL requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no
 address is the address of the CALL instruction plus the displacement, modulo $2^{64}$. A register or EA \texttt{target}
 gives a 64-bit address.
 
-CALL writes the near return record to stack memory. The PC slot of the record holds the address of the instruction that
-follows CALL. CALL then writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+CALL writes the 8-byte near return record to stack memory at the addresses that the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. SP then holds its value before CALL minus 8. The PC slot
+of the record holds the address of the instruction that follows CALL. CALL then writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
@@ -21,8 +23,8 @@ A register or EA \texttt{target} makes CALL an indirect control transfer. The
 
 \BedrockSemanticsItem{Memory Accesses}
 The near return record is one 8-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of
-the \nameref{bedrock-chapter:instruction_execution} chapter gives the address of the record, the checks before the
-store, the decrement of \BedrockRef{isa/registers/SPECIAL/SP} by 8 and the commit of the store with the other writes. A
+the \nameref{bedrock-chapter:instruction_execution} chapter gives the checks before the store and the commit of the
+store with the other writes. A
 memory \texttt{target} is one load of 8 bytes before the store. An access does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the

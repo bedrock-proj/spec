@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-MOVNT reads \texttt{src} at the selected size and writes it to \texttt{dst}. The store carries a hint that the program
+MOVNT reads \texttt{src} at the selected size and writes it to \texttt{dst} in the byte order that the \nameref{bedrock-section:data_formats:data-in-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. The store carries a hint that the program
 uses the data once. An implementation can keep the data out of its caches or ignore the hint. The hint does not change
 the value that later loads of the bytes return.
 

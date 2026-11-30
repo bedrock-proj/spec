@@ -7,17 +7,18 @@ A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. When 
 \nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. The \nameref{bedrock-section:address_translation:page-table-entries} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives the user-domain permission that an access in the user
-domain needs. A user-domain access needs that permission also in supervisor mode. A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
-their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+domain needs. A user-domain access needs that permission also in supervisor mode.
 
 For example, in supervisor mode while \BedrockRef{isa/control_registers/PTCR#PE} is 1, MOVUU.L copies a memory
 \texttt{src} to a memory \texttt{dst}. The effective permissions of the page of \texttt{dst} give write and user-domain
 permission. The effective permissions of the page of \texttt{src} give read permission but not user-domain permission.
-The load of \texttt{src} raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}, and MOVUU changes no
-state. \BedrockRef{isa/instructions/MOV}.L with the same operands makes the load of \texttt{src}, because an access of
+The load of \texttt{src} raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}. \BedrockRef{isa/instructions/MOV}.L with the same operands makes the load of \texttt{src}, because an access of
 an instruction in supervisor mode is not in the user domain.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
