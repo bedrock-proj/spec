@@ -884,6 +884,94 @@ def test_bfextu_writes_the_zero_extended_bit_field(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "0x00000000000000BC"
 
 
+@pytest.mark.parametrize(
+    ("offset", "expected"),
+    [
+        # Register Pairs: bits 63..0 go to the even register, bits 127..64 to the odd one.
+        ("0x0000000000002000", "(SINGLE_STEP, 0x1111111111111111, 0x2222222222222222)"),
+        # LDP loads a naturally aligned 16-byte value; a misaligned one changes neither register.
+        ("0x0000000000002008", "(ALIGNMENT_FAULT, 0x0000000000000000, 0x0000000000000000)"),
+    ],
+)
+def test_ldp_loads_an_aligned_16_byte_value_into_the_pair(make_tree: Any, offset: str, expected: str) -> None:
+    tree = make_tree(["ldp"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          R2 = sail_zeros(64);
+          R3 = sail_zeros(64);
+          let _ = emulator_write(64, 0x0000000000002000, 8, 0x1111111111111111);
+          let _ = emulator_write(64, 0x0000000000002008, 8, 0x2222222222222222);
+          let raised : event = try {{
+            LDP(struct {{segment = ref DS, offset = {offset}}}, GENERAL_PAIR((ref R2, ref R3)));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, R2, R3)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_a_misaligned_atomic_operand_raises_alignment_fault_and_writes_no_memory(make_tree: Any) -> None:
+    # Alignment: the memory operand of an atomic read-modify-write instruction must be naturally aligned.
+    tree = make_tree(["cmpxchg"])
+    scenario = """
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          R1 = 0x0000000000000005;
+          R2 = 0x0000000000000009;
+          let _ = emulator_write(64, 0x0000000000002004, 8, 0x0000000000000005);
+          let raised : event = try {
+            CMPXCHG(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), GENERAL(ref R2),
+                    struct {segment = ref DS, offset = 0x0000000000002004});
+            SINGLE_STEP
+          } catch { Event(found) => found };
+          (raised, emulator_read(64, 0x0000000000002004, 8))
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(ALIGNMENT_FAULT, 0x0000000000000005)"
+
+
+@pytest.mark.parametrize(
+    ("leaf", "expected"),
+    [
+        # sail-operation: the old memory value goes to value, and memory holds the sum.
+        ("0x000000000080002D", "(SINGLE_STEP, 0x0000000000000008, 0x0000000000000005)"),
+        # A read-only page fails the checks of the atomic read; neither memory nor value changes.
+        ("0x0000000000800021", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000005, 0x0000000000000003)"),
+    ],
+)
+def test_fetchadd_returns_the_old_value_and_stores_the_sum(make_tree: Any, leaf: str, expected: str) -> None:
+    # The LA45 mapping of the Paging example: an L2 leaf with PFN 0x200 maps 0x812340 to 0x812340.
+    tree = make_tree(["fetchadd"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          pabits = 40;
+          STATUS = Mk_STATUS_value(0x0010);
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          descriptor_write(1048576, 0x000000000010403F);
+          descriptor_write(1064968, {leaf});
+          PTCR = Mk_PTCR_value(0x0000000000100005);
+          let _ = emulator_write(64, 0x0000000000812340, 8, 0x0000000000000005);
+          R1 = 0x0000000000000003;
+          let raised : event = try {{
+            let memory : address = struct {{segment = ref DS, offset = 0x0000000000812340}};
+            FETCHADD(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), memory);
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, emulator_read(64, 0x0000000000812340, 8), R1)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
 def _record(framing: str, opcode: str, payload: bytes = b"") -> str:
     """The instruction record of an encoding: framing and opcode bits from bit 7 of byte 0, then the payload bytes,
     byte i in bits 8i + 7 .. 8i of a 136-bit value.

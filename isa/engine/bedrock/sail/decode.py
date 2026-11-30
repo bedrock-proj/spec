@@ -825,6 +825,12 @@ class _Execute:
                 return size // 8
             if isinstance(target, FixedSizeOperand):
                 return target.size.get().bytes
+            if (
+                isinstance(target, RegisterPairOperand)
+                and target.width is not None
+                and not isinstance(target.width, LocalName)
+            ):
+                return 2 * target.width.get().bytes
             raise LoadError(f"{instruction.path}: no scale for the width {width.name} of {operand.name}")
         return width.get().bytes
 

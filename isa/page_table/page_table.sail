@@ -293,7 +293,16 @@ function translate_access(location, bytes, kind, user) = {
   then raise_event(UNSUPPORTED_MMIO_OPERATION);
   let aligned = unsigned(location.offset) % bytes == 0;
   if mmio & not(aligned) then raise_event(MMIO_ALIGNMENT_FAULT);
-  if kind == ACCESS_ATOMIC & not(aligned) then raise_event(ALIGNMENT_FAULT);
+  found
+}
+
+// The translation of an access that must be aligned: an atomic access, a state record, or an access whose instruction
+// requires its alignment. An offset that is not a multiple of alignment raises ALIGNMENT_FAULT after the other checks
+// of the access, with the MMIO alignment, as the Physical Memory Classes and MMIO section gives.
+val translate_aligned : forall 'k, 'k > 0. (address, int('k), int, access_kind, bool) -> list(translation)
+function translate_aligned(location, bytes, alignment, kind, user) = {
+  let found = translate_access(location, bytes, kind, user);
+  if unsigned(location.offset) % alignment != 0 then raise_event(ALIGNMENT_FAULT);
   found
 }
 
@@ -348,6 +357,15 @@ function read_memory(width, location) = {
   let bytes = width / 8;
   assert(8 * bytes == width);
   physical_read(bytes, translate_access(location, bytes, ACCESS_LOAD, user_domain()))
+}
+
+// A read of a memory operand that its instruction requires to be naturally aligned.
+$[sail_helper "Memory"]
+val read_aligned_memory : forall 'n, operand_width('n). (implicit('n), address) -> bits('n)
+function read_aligned_memory(width, location) = {
+  let bytes = width / 8;
+  assert(8 * bytes == width);
+  physical_read(bytes, translate_aligned(location, bytes, bytes, ACCESS_LOAD, user_domain()))
 }
 
 val write_memory : forall 'n, operand_width('n). (address, bits('n)) -> unit

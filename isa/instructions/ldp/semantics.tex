@@ -1,3 +1,4 @@
-LDP loads one naturally aligned 16-byte memory value. Bits 63 through 0 go to the even register of the pair, and bits
-127 through 64 go to the next odd register. Both registers commit together. An alignment fault or a memory-access fault before
-the commit changes neither register.
+LDP loads one naturally aligned 16-byte memory value. A memory operand that is not naturally aligned raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. Bits 63 through 0 go to the even register of the pair, and
+bits 127 through 64 go to the next odd register. Both registers commit together. A fault before the commit changes
+neither register.

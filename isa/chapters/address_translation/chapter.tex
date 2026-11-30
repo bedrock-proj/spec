@@ -238,7 +238,9 @@ When one memory operand has more than one failure, the processor reports the fir
 \item Translation of every covered mapping, in increasing linear-address order.
 \item Physical memory class.
 \item MMIO access type.
-\item MMIO alignment or atomic alignment.
+\item MMIO alignment, then the alignment that the access requires. An access requires alignment when it is the
+operand of an atomic read-modify-write instruction, a state record, or an operand that the description of its
+instruction requires to be aligned.
 \item The access to the target and its bus faults.
 \end{enumerate}
 For example, a translation fault in a later mapping comes before an MMIO failure in an earlier mapping.
