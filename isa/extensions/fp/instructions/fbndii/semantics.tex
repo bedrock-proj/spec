@@ -2,6 +2,10 @@
 FBNDII reads \texttt{lo} and \texttt{value} and \texttt{hi} in the format that \texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value of the format. FBNDII compares \texttt{value} with \texttt{lo} and with \texttt{hi} by the rules of the \nameref{bedrock-section:flags:floating-point-comparisons} section of the \nameref{bedrock-chapter:flags} chapter. The low bound is inclusive and the high bound is inclusive. FBNDII writes the result of the check to FLAGS and writes no other operand. When \texttt{lo} is greater than \texttt{hi}, no value is inside the interval. An immediate \texttt{lo} or \texttt{value} or \texttt{hi} is a floating-point immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the format that \texttt{size} selects, operand evaluation
 converts it to that format, and the causes of that conversion join the causes of FBNDII.
 
+For example, \texttt{lo} holds 1 (\texttt{0x3F800000}) and \texttt{hi} holds 2 (\texttt{0x40000000}). FBNDII.S finds a
+\texttt{value} of 1 or 2 inside the interval and a \texttt{value} of 2.5 outside it. When \texttt{lo} holds 2 and
+\texttt{hi} holds 1, it finds a \texttt{value} of 1.5 outside the interval.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FBNDII gives a relation and no floating-point value, so it does not apply the rounding, FTZ and NaN-result steps of
 the \nameref{bedrock-section:data_formats:floating-point-operations} section of the

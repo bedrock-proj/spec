@@ -3,6 +3,10 @@ FRESTORE reads the \BedrockRef{isa/extensions/FP/state_records/USER} at the addr
 and 1 otherwise, as the \nameref{bedrock-section:state_records:presence-bitmap} section of the
 \nameref{bedrock-chapter:state_records} chapter gives for the presence bitmap.
 
+For example, the presence bit of F0 is the only set bit of the record. FRESTORE reads the slot of F0 and writes its
+value to F0. F1 through F15 receive positive zero, and FFLAGS and FSTATUS receive 0. After the commit,
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 1.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FRESTORE writes \BedrockRef{isa/registers/STATE/FFLAGS} and \BedrockRef{isa/registers/STATE/FSTATUS} from the record, so it does not generate causes. It does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. The restored modes take effect for the instructions after FRESTORE.
 

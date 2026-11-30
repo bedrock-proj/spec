@@ -5,6 +5,11 @@ converts it to that format, and the causes of that conversion join the causes of
 \BedrockSemanticsItem{Floating-Point Behavior}
 FABS defines its result bit by bit from \texttt{src}, so it does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind, a subnormal value stays subnormal when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, and FABS generates no cause of its own. Only the conversion of an immediate \texttt{src} can generate a cause.
 
+For example, \texttt{src} holds the S signaling NaN \texttt{0xFF800001}. FABS.S writes the signaling NaN
+\texttt{0x7F800001} and generates no NV. An F register \texttt{dst} then holds \texttt{0x000000007F800001}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1 and \texttt{src} holds the negative subnormal value
+\texttt{0x80000001}, FABS.S writes the subnormal value \texttt{0x00000001}.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of FABS does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.
 
