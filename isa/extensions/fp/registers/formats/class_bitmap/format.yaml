@@ -1,0 +1,15 @@
+identifier: CLASS_BITMAP
+name: "floating-point class bitmap"
+description: "One bit for each class and sign of a floating-point value."
+layout: "QSPIOUNZMF"
+fields:
+  F: {name: NINF, description: "The value is an infinity with $S = 1$."}
+  M: {name: NNORM, description: "The value is a normal value with $S = 1$."}
+  Z: {name: NSUB, description: "The value is a subnormal value with $S = 1$."}
+  N: {name: NZERO, description: "The value is a zero with $S = 1$."}
+  U: {name: PZERO, description: "The value is a zero with $S = 0$."}
+  O: {name: PSUB, description: "The value is a subnormal value with $S = 0$."}
+  I: {name: PNORM, description: "The value is a normal value with $S = 0$."}
+  P: {name: PINF, description: "The value is an infinity with $S = 0$."}
+  S: {name: SNAN, description: "The value is a signaling NaN."}
+  Q: {name: QNAN, description: "The value is a quiet NaN."}

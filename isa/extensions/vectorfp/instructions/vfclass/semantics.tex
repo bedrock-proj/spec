@@ -1,17 +1,6 @@
-For each active H, S or D element, bits 0 through 9 of the result are a one-hot bitmap of the element class. All higher
-bits of the destination element are zero.
-\begin{description}
-\item[Bit 0] negative infinity
-\item[Bit 1] negative normal
-\item[Bit 2] negative subnormal
-\item[Bit 3] negative zero
-\item[Bit 4] positive zero
-\item[Bit 5] positive subnormal
-\item[Bit 6] positive normal
-\item[Bit 7] positive infinity
-\item[Bit 8] signaling NaN
-\item[Bit 9] quiet NaN
-\end{description}
+For each active H, S or D element, VFCLASS writes the \BedrockRef{isa/extensions/FP/registers/formats/CLASS_BITMAP}
+of the element, zero-extended to the element width. \BedrockRef{isa/extensions/FP/instructions/FCLASS} defines the
+bitmap of a value.
 
 Each form reads and writes the elements as follows:
 \begin{description}

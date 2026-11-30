@@ -1,16 +1,22 @@
-FCLASS examines the S or D source encoding. The fields
-$S$, $E$ and $T$ of the encoding directly select one class bit. FCLASS sets that bit in the
-destination and clears every other bit, so bits 63 through 10 are always zero.
+\BedrockSemanticsItem{Effect}
+FCLASS reads \texttt{src} in the format that \texttt{size} selects. It finds the class of the value, as the
+\nameref{bedrock-section:data_formats:value-classes} section of the \nameref{bedrock-chapter:data_formats} chapter
+defines it. FCLASS then writes the floating-point class bitmap of the value to \texttt{dst}, zero-extended to 64 bits.
 
-\begin{description}
-\item[Bit 0] negative infinity
-\item[Bit 1] negative normal
-\item[Bit 2] negative subnormal
-\item[Bit 3] negative zero
-\item[Bit 4] positive zero
-\item[Bit 5] positive subnormal
-\item[Bit 6] positive normal
-\item[Bit 7] positive infinity
-\item[Bit 8] signaling NaN
-\item[Bit 9] quiet NaN
-\end{description}
+The bitmap has one bit for each class. A class other than a NaN has one bit for $S = 0$ and one bit for $S = 1$. A
+quiet NaN and a signaling NaN each have one bit for both signs. In the bitmap of a value, the bit of its class and
+sign is 1 and every other bit is 0. The figure and the table give the position of each bit.
+\BedrockFragment{isa/extensions/FP/registers/formats/CLASS_BITMAP}{layout}
+
+For example, FCLASS.S reads the S value \texttt{0x80000000}. Its $E$ and $T$ are 0, so the value is a zero, and its
+$S$ is 1. FCLASS writes \texttt{0x0000000000000008}, in which only \texttt{NZERO} is 1.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+FCLASS classifies the encoding of \texttt{src} as it is. It does not apply the steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, a subnormal \texttt{src} is still a subnormal value in the
+bitmap. A signaling NaN \texttt{src} generates no exception cause. No mode in
+\BedrockRef{isa/registers/STATE/FSTATUS} changes the result.
+
+\BedrockSemanticsItem{Events}
+FCLASS raises no event of its own.

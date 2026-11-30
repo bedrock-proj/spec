@@ -6,6 +6,9 @@ privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
+operands:
+  src: 'The value to classify.'
+  dst: 'Receives the floating-point class bitmap of $\mathtt{src}$.'
 forms:
   # FCLASS.{S|D}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
