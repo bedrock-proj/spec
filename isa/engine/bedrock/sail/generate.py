@@ -147,9 +147,11 @@ def execution(spec: IsaSpec, root: Path) -> str:
         ]
         argument = "value" if takes else ""
         body = "{ " + "".join(f"{name}({argument}); " for name in names) + "() }"
+        # Without a hook to call, the value is unused.
+        parameter = "_" if takes and not names else argument
         if takes is None:
             lines.append(HELPER.format(area="Instructions"))
-        lines += [f"val {hook} : {takes or 'unit'} -> unit", f"function {hook}({argument}) = {body}", ""]
+        lines += [f"val {hook} : {takes or 'unit'} -> unit", f"function {hook}({parameter}) = {body}", ""]
     return "\n".join(lines)
 
 
@@ -751,7 +753,8 @@ def _event_hooks(spec: IsaSpec, root: Path) -> list[str]:
         else:
             body = "{ " + "".join(f"{name}({argument}); " for name in names) + "() }"
         signature = f"{'bits(64)' if takes else 'unit'} -> {'bits(64)' if gives else 'unit'}"
-        lines += [f"val event_{hook} : {signature}", f"function event_{hook}({argument}) = {body}", ""]
+        parameter = "_" if takes and not gives and not names else argument
+        lines += [f"val event_{hook} : {signature}", f"function event_{hook}({parameter}) = {body}", ""]
     return lines
 
 
