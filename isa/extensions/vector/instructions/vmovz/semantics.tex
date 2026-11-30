@@ -11,9 +11,10 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. \BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} does not access the memory of an inactive element
 and raises no event for it, and it writes 0 to that element of \texttt{dst} instead of keeping it.
 
-For example, with VLEN 128 and the size L, \texttt{govern} has bits 0 and 8 set, so elements 0 and 2 are active. When
-\texttt{src} holds the elements \texttt{0x11111111}, \texttt{0x22222222}, \texttt{0x33333333} and \texttt{0x44444444}
-and \texttt{dst} holds \texttt{0xAAAAAAAA} in every element, \BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} writes \texttt{0x11111111}, \texttt{0x00000000},
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0 and 8 set, so elements 0 and 2 are
+active. When \texttt{src} holds the elements \texttt{0x11111111}, \texttt{0x22222222}, \texttt{0x33333333} and
+\texttt{0x44444444} and \texttt{dst} holds \texttt{0xAAAAAAAA} in every element,
+\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} writes \texttt{0x11111111}, \texttt{0x00000000},
 \texttt{0x33333333} and \texttt{0x00000000} to \texttt{dst}.
 
 \BedrockSemanticsItem{Memory Accesses}

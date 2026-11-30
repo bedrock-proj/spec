@@ -12,11 +12,12 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as that section gives.
 
-For example, with VLEN 128 and the size L, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$ and $a_3$, and
-\texttt{src} holds $b_0$, $b_1$, $b_2$ and $b_3$. The sequence is $a_0$, $a_1$, $a_2$, $a_3$, $b_0$, $b_1$, $b_2$ and
-$b_3$. \texttt{govern} has bits 0, 4 and 8 set, and \texttt{count} is 6. \BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes $b_2$ and $b_3$ to elements 0 and
-1. The index 8 of element 2 is past the end of the sequence, so \BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes 0 to element 2. Element 3 is inactive and
-keeps $a_3$.
+For example, with VLEN 128 and the size \texttt{L}, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$ and
+$a_3$, and \texttt{src} holds $b_0$, $b_1$, $b_2$ and $b_3$. The sequence is $a_0$, $a_1$, $a_2$, $a_3$, $b_0$, $b_1$,
+$b_2$ and $b_3$. \texttt{govern} has bits 0, 4 and 8 set, and \texttt{count} is 6.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes $b_2$ and $b_3$ to elements 0 and 1. The index 8 of
+element 2 is past the end of the sequence, so \BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes 0 to element
+2. Element 3 is inactive and keeps $a_3$.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} raises no event of its own.

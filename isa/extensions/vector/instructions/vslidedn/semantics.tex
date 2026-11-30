@@ -11,10 +11,10 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as that section gives.
 
-For example, with VLEN 128 and the size L, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$ and $a_3$.
-\texttt{govern} has bits 4, 8 and 12 set, and \texttt{count} is 1. Element 0 is inactive and keeps $a_0$. \BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEDN}
-writes $a_2$ and $a_3$ to elements 1 and 2. It writes 0 to element 3, because $3 + 1$ is not less than the element count
-4.
+For example, with VLEN 128 and the size \texttt{L}, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$ and
+$a_3$. \texttt{govern} has bits 4, 8 and 12 set, and \texttt{count} is 1. Element 0 is inactive and keeps $a_0$.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEDN} writes $a_2$ and $a_3$ to elements 1 and 2. It writes 0 to
+element 3, because $3 + 1$ is not less than the element count 4.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEDN} raises no event of its own.
