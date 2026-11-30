@@ -1205,3 +1205,27 @@ def test_vrestore_of_a_clean_save_installs_the_initial_vector_state(make_tree: A
     assert tree.evaluate(_vector_record("", between), "scenario()") == (
         "(0x00000000000000000000000000000000, 0x0000, 0x0001, 0b0)"
     )
+
+
+def test_vrestore_checks_the_reserved_bits_of_vstatus(make_tree: Any) -> None:
+    # State Records, Record Access: a restore checks that each bit of the record that holds no register value is 0.
+    # VSTATUS bits 15..3 are reserved, so a record whose VSTATUS has bit 3 set raises RESERVED_CONTROL_BITS and
+    # changes no state. VSTATUS is bits 31..16 of the STATUS slot at offset 8, so its low byte is at 0x200A.
+    tree = make_tree(["vsave", "vrestore"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(16))
+        function scenario() = {{
+          {VLEN_128}
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          R1 = 0x0000000000002000;
+          VSAVE(GENERAL(ref R1));
+          let _ = emulator_write(64, 0x000000000000200A, 1, 0x09);
+          let raised : event = try {{ VRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, VSTATUS.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(RESERVED_CONTROL_BITS, 0x0001)"
