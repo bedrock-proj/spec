@@ -6,10 +6,11 @@ reference value is finite and within the finite range of the format, the measure
 for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the error. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
 gives for the format, with 0 in the bits above them, and the write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
-For example, \texttt{FSINA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $\sin(0.5) \approx 0.4794255386$ is
-between the S values \texttt{0x3EF57743} and \texttt{0x3EF57744}. $\mathrm{ulp}_F$ of the reference value is $2^{-25}$.
-When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP. Both S values meet the bound.
-\texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through 32.
+For example, \texttt{FSINA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $\sin(0.5) \approx
+0.4794255386$ is between the \texttt{S} values \texttt{0x3EF57743} and \texttt{0x3EF57744}. $\mathrm{ulp}_F$ of the
+reference value is $2^{-25}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP.
+Both \texttt{S} values meet the bound. \texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through
+32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} does not compute an exact result and round it. It replaces steps 3 and 6 of the
@@ -17,12 +18,15 @@ When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound i
 approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
 
 For example, \texttt{FSINA.S} reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} uses $-0$ and writes \texttt{0x80000000} with no cause. When
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference value $\sin(-2^{-127})$ is a tiny value next to
-$-2^{-127}$. $\mathrm{ulp}_F$ of the reference value is $2^{-149}$. With a bound of 1 ULP, the approximation is
-\texttt{0x80400000} or \texttt{0x803FFFFF}. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} writes the
-approximation and generates UF and NX. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} writes
-\texttt{0x80000000} and generates UF and NX.
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} uses $-0$ and
+writes \texttt{0x80000000} with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference value
+$\sin(-2^{-127})$ is a tiny value next to $-2^{-127}$. $\mathrm{ulp}_F$ of the reference value is $2^{-149}$. With a
+bound of 1 ULP, the approximation is \texttt{0x80400000} or \texttt{0x803FFFFF}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} writes the
+approximation and generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} writes
+\texttt{0x80000000} and generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINA} raises

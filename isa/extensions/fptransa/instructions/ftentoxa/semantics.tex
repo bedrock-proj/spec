@@ -6,10 +6,11 @@ reference value is finite and within the finite range of the format, the measure
 for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the error. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
 gives for the format, with 0 in the bits above them, and the write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
-For example, \texttt{FTENTOXA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $10^{0.5} \approx 3.1622776602$ is
-between the S values \texttt{0x404A62C1} and \texttt{0x404A62C2}. $\mathrm{ulp}_F$ of the reference value is $2^{-22}$.
-When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP. Both S values meet the bound.
-\texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through 32.
+For example, \texttt{FTENTOXA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $10^{0.5} \approx
+3.1622776602$ is between the \texttt{S} values \texttt{0x404A62C1} and \texttt{0x404A62C2}. $\mathrm{ulp}_F$ of the
+reference value is $2^{-22}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP.
+Both \texttt{S} values meet the bound. \texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through
+32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} does not compute an exact result and round it. It replaces steps 3 and 6 of the
@@ -18,16 +19,19 @@ approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} applie
 result.
 
 For example, \texttt{FTENTOXA.S} reads \texttt{0x00400000}, the subnormal value $2^{-127}$. When
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} uses $+0$ and writes $+1$, which is \texttt{0x3F800000},
-with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} approximates $10^{2^{-127}}$, which is
-slightly greater than 1. With a bound of 1 ULP, the approximation is \texttt{0x3F7FFFFF}, \texttt{0x3F800000} or
-\texttt{0x3F800001}, and \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} generates NX.
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} uses $+0$
+and writes $+1$, which is \texttt{0x3F800000}, with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0,
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} approximates $10^{2^{-127}}$, which is slightly greater than
+1. With a bound of 1 ULP, the approximation is \texttt{0x3F7FFFFF}, \texttt{0x3F800000} or \texttt{0x3F800001}, and
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
-For example, \texttt{FTENTOXA.S} reads \texttt{0x421C0000}, which is 39. The magnitude of the reference value $10^{39}$ is
-greater than the largest finite S value. The bound of the Effect item does not apply to this \texttt{src}. An
-approximation of that magnitude gives the overflow result, and \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} generates OF and NX. When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} writes
-\texttt{0x7F800000}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+For example, \texttt{FTENTOXA.S} reads \texttt{0x421C0000}, which is 39. The magnitude of the reference value $10^{39}$
+is greater than the largest finite \texttt{S} value. The bound of the Effect item does not apply to this \texttt{src}.
+An approximation of that magnitude gives the overflow result, and
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA}
+writes \texttt{0x7F800000}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO}, it writes \texttt{0x7F7FFFFF}.
 
 \BedrockSemanticsItem{Events}

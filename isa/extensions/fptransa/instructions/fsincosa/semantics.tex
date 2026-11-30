@@ -7,12 +7,12 @@ error of each result is not greater than the bound that the \nameref{bedrock-sec
 error. Each destination receives its result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above
 them, and the writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
-For example, \texttt{FSINCOSA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $\sin(0.5) \approx 0.4794255386$ is
-between the S values \texttt{0x3EF57743} and \texttt{0x3EF57744}, and its $\mathrm{ulp}_F$ is $2^{-25}$. The reference
-value $\cos(0.5) \approx 0.8775825619$ is between \texttt{0x3F60A940} and \texttt{0x3F60A941}, and its $\mathrm{ulp}_F$
-is $2^{-24}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP. Each result is
-then one of its two S values. \texttt{sin} and \texttt{cos} receive their results in bits 31 through 0 and 0 in bits 63
-through 32.
+For example, \texttt{FSINCOSA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $\sin(0.5) \approx
+0.4794255386$ is between the \texttt{S} values \texttt{0x3EF57743} and \texttt{0x3EF57744}, and its $\mathrm{ulp}_F$ is
+$2^{-25}$. The reference value $\cos(0.5) \approx 0.8775825619$ is between \texttt{0x3F60A940} and \texttt{0x3F60A941},
+and its $\mathrm{ulp}_F$ is $2^{-24}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is
+1 ULP. Each result is then one of its two \texttt{S} values. \texttt{sin} and \texttt{cos} receive their results in bits
+31 through 0 and 0 in bits 63 through 32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} does not compute an exact result and round it. It replaces steps 3 and 6 of the
@@ -22,14 +22,17 @@ approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} applie
 two results together, against their enable bits. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
 
 For example, \texttt{FSINCOSA.S} reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} uses $-0$. It writes \texttt{0x80000000} to \texttt{sin} and
-\texttt{0x3F800000} to \texttt{cos}, and it generates no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0,
-the reference value $\sin(-2^{-127})$ is a tiny value next to $-2^{-127}$, and its $\mathrm{ulp}_F$ is $2^{-149}$. The
-reference value $\cos(-2^{-127})$ is slightly less than 1, and its $\mathrm{ulp}_F$ is $2^{-24}$. With a bound of 1
-ULP, the approximation of the sine is \texttt{0x80400000} or \texttt{0x803FFFFF}, and the approximation of the cosine is
-\texttt{0x3F7FFFFF} or \texttt{0x3F800000}. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, \texttt{sin}
-receives \texttt{0x80000000}, and \texttt{cos} receives the approximation of the cosine. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} generates UF and NX
-for the sine and NX for the cosine, and it tests UF and NX together against their enable bits.
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} uses $-0$.
+It writes \texttt{0x80000000} to \texttt{sin} and \texttt{0x3F800000} to \texttt{cos}, and it generates no cause. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference value $\sin(-2^{-127})$ is a tiny value next to
+$-2^{-127}$, and its $\mathrm{ulp}_F$ is $2^{-149}$. The reference value $\cos(-2^{-127})$ is slightly less than 1, and
+its $\mathrm{ulp}_F$ is $2^{-24}$. With a bound of 1 ULP, the approximation of the sine is \texttt{0x80400000} or
+\texttt{0x803FFFFF}, and the approximation of the cosine is \texttt{0x3F7FFFFF} or \texttt{0x3F800000}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, \texttt{sin} receives \texttt{0x80000000}, and \texttt{cos} receives
+the approximation of the cosine. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} generates
+\BedrockRef{isa/registers/STATE/FFLAGS#UF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX} for the sine and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX} for the cosine, and it tests \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX} together against their enable bits.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} raises

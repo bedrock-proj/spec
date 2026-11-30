@@ -3,10 +3,11 @@
 checks of a one-byte load. It wakes every logical processor whose monitor is armed at that physical address, and that
 monitor is no longer armed. \BedrockRef{isa/extensions/WAIT/instructions/WAKE} does not read or write memory, and it does not order memory operations.
 
-For example, a WAIT.Q armed the monitor of a logical processor at the physical address \texttt{0x45000}. A \BedrockRef{isa/extensions/WAIT/instructions/WAKE} whose
-\texttt{address} has the physical address \texttt{0x45000} wakes that logical processor, and its monitor is no longer
-armed. A \BedrockRef{isa/extensions/WAIT/instructions/WAKE} whose \texttt{address} has the physical address \texttt{0x45004} wakes no logical processor, although that
-byte is one of the 8 bytes that the WAIT.Q read.
+For example, a \texttt{WAIT.Q} armed the monitor of a logical processor at the physical address \texttt{0x45000}. A
+\BedrockRef{isa/extensions/WAIT/instructions/WAKE} whose \texttt{address} has the physical address \texttt{0x45000}
+wakes that logical processor, and its monitor is no longer armed. A \BedrockRef{isa/extensions/WAIT/instructions/WAKE}
+whose \texttt{address} has the physical address \texttt{0x45004} wakes no logical processor, although that byte is one
+of the 8 bytes that the \texttt{WAIT.Q} read.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/WAIT/instructions/WAKE} raises no event of its own. A failed check of the one-byte load raises its event, as the checks that the
