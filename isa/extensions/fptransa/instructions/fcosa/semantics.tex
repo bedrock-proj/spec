@@ -9,8 +9,9 @@ gives for the format, with 0 in the bits above them, and the write sets \Bedrock
 For example, \texttt{FCOSA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $\cos(0.5) \approx
 0.8775825619$ is between the \texttt{S} values \texttt{0x3F60A940} and \texttt{0x3F60A941}. $\mathrm{ulp}_F$ of the
 reference value is $2^{-24}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP.
-Both \texttt{S} values meet the bound. \texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through
-32.
+Both \texttt{S} values meet the bound. \BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSA} generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \texttt{dst}
+receives one of them in bits 31 through 0 and 0 in bits 63 through 32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSA} does not compute an exact result and round it. It replaces steps 3 and 6 of the

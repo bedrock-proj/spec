@@ -9,8 +9,9 @@ gives for the format, with 0 in the bits above them, and the write sets \Bedrock
 For example, \texttt{FTANA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $\tan(0.5) \approx
 0.5463024898$ is between the \texttt{S} values \texttt{0x3F0BDA7A} and \texttt{0x3F0BDA7B}. $\mathrm{ulp}_F$ of the
 reference value is $2^{-24}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP.
-Both \texttt{S} values meet the bound. \texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through
-32.
+Both \texttt{S} values meet the bound. \BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \texttt{dst}
+receives one of them in bits 31 through 0 and 0 in bits 63 through 32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} does not compute an exact result and round it. It replaces steps 3 and 6 of the
@@ -21,12 +22,12 @@ For example, \texttt{FTANA.S} reads \texttt{0x80400000}, the subnormal value $-2
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} uses $-0$ and
 writes \texttt{0x80000000} with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference value
 $\tan(-2^{-127})$ is a tiny value next to $-2^{-127}$. $\mathrm{ulp}_F$ of the reference value is $2^{-149}$. With a
-bound of 1 ULP, the approximation is \texttt{0x80400001} or \texttt{0x80400000}. When
-\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} writes the
-approximation and generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
-When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} writes
-\texttt{0x80000000} and generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
-\BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+bound of 1 ULP, the approximation is \texttt{0x80400001} or \texttt{0x80400000}.
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} and
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} writes the
+approximation when \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0 and \texttt{0x80000000} when
+\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FTANA} raises
