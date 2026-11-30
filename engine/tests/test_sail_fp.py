@@ -902,3 +902,26 @@ def test_frestore_checks_only_the_slots_of_set_presence_bits(make_tree: Any, pre
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_fbnd_joins_the_causes_of_both_immediate_bounds(make_tree: Any) -> None:
+    # The immdf 0.1 bound converts inexactly to S and generates NX; the exact immdf 2.0 bound does not erase it.
+    tree = make_tree(["fbndii"])
+    setup = (
+        f"FSTATUS = Mk_FSTATUS_value(0x0000); F1 = 0x000000003F800000;"
+        f" let lo = FEA_decode({IMMDF}, sail_zeros(16), 0x3FB999999999999A);"
+        f" let hi = FEA_decode({IMMDF}, sail_zeros(16), 0x4000000000000000);"
+    )
+    scenario = _execute("FBNDII_FORM2", "size = 32, lo = lo, value = ref F1, hi = hi", setup, "F1")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x000000003F800000, 0x0001)"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "clause"),
+    [("fmod", "FMOD_FORM1"), ("frem", "FREM_FORM1")],
+)
+def test_an_exact_subnormal_remainder_is_not_flushed(make_tree: Any, instruction: str, clause: str) -> None:
+    # 2^-126 (1 + 2^-23) by 2^-126 leaves the exact subnormal 2^-149; FSTATUS.FTZ 1 does not replace it (step 8).
+    tree = make_tree([instruction])
+    scenario = _src_dst(clause, _s("0x00800001"), _s("0x00800000"), "0x0080")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001, 0x0000)"

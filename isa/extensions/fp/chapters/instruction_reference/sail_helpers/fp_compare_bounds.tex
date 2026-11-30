@@ -1,0 +1,6 @@
+\texttt{fp\_compare\_bounds(value, low, high)} returns the relation of \texttt{value} to \texttt{low} and the relation of
+\texttt{value} to \texttt{high}, by the rules of the \nameref{bedrock-section:flags:floating-point-comparisons} section
+of the \nameref{bedrock-chapter:flags} chapter. A signaling NaN among the three operands generates NV once. The
+generated cause takes effect by the rules of the \nameref{bedrock-section:data_formats:exception-causes} section of the
+\nameref{bedrock-chapter:data_formats} chapter before either relation is used. When the cause is generated and no
+event is raised, it also writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
