@@ -1,22 +1,22 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/CTS} reads \texttt{src} at the selected size of $n$ bits. The count $k$ is the number of consecutive 1 bits of
-\texttt{src} from bit 0 up to the first 0 bit. The count is from 0 through $n$. It is 0 when bit 0 of \texttt{src} is 0,
-and it is $n$ when all $n$ bits of \texttt{src} are 1. The count is the count that \BedrockRef{isa/instructions/CTZ}
-gives for the bitwise complement of \texttt{src} at the same size.
+\BedrockRef{isa/instructions/CTS} reads \texttt{src} at the selected size of $n$ bits. The count $k$ is the number of
+consecutive 1 bits of \texttt{src} from bit 0 up to the first 0 bit. The count is from 0 through $n$. It is 0 when bit 0
+of \texttt{src} is 0, and it is $n$ when all $n$ bits of \texttt{src} are 1. The count is the count that
+\BedrockRef{isa/instructions/CTZ} gives for the bitwise complement of \texttt{src} at the same size.
 
-\BedrockRef{isa/instructions/CTS} writes the count to \texttt{dst} at the selected size and zero-extends it to 64 bits, as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
+\BedrockRef{isa/instructions/CTS} writes the count to \texttt{dst} at the selected size and zero-extends it to 64 bits,
+as the \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives.
 
-For example, \texttt{CTS.B} of the \texttt{src} value \texttt{0x17} writes 3. \texttt{CTS.W} of the \texttt{src} value \texttt{0xFFFE}
-writes 0, and \texttt{CTS.W} of the \texttt{src} value \texttt{0xFFFF} writes 16.
+For example, \texttt{CTS.B} of the \texttt{src} value \texttt{0x17} writes 3. \texttt{CTS.W} of the \texttt{src} value
+\texttt{0xFFFE} writes 0, and \texttt{CTS.W} of the \texttt{src} value \texttt{0xFFFF} writes 16.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. \BedrockRef{isa/instructions/CTS} does not write it.
 
-A memory operand of \BedrockRef{isa/instructions/CTS} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/CTS} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
@@ -28,4 +28,5 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/CTS} writes no operand.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/CTS}
+writes no operand.

@@ -1,17 +1,18 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/DIVS} reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as signed integers at the selected
-size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$, where $\operatorname{trunc}(x)$ is $x$
-rounded toward zero to an integer. \BedrockRef{isa/instructions/DIVS} writes $q$ to \texttt{dst} and sign-extends it to 64 bits.
+\BedrockRef{isa/instructions/DIVS} reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as
+signed integers at the selected size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$, where
+$\operatorname{trunc}(x)$ is $x$ rounded toward zero to an integer. \BedrockRef{isa/instructions/DIVS} writes $q$ to
+\texttt{dst} and sign-extends it to 64 bits.
 
-For example, \texttt{DIVS.B} with the \texttt{dst} value \texttt{0xF9} ($-7$) and the \texttt{src} value \texttt{0x02} computes
-$\operatorname{trunc}(-3.5) = -3$ and writes \texttt{0xFFFFFFFFFFFFFFFD}.
+For example, \texttt{DIVS.B} with the \texttt{dst} value \texttt{0xF9} ($-7$) and the \texttt{src} value \texttt{0x02}
+computes $\operatorname{trunc}(-3.5) = -3$ and writes \texttt{0xFFFFFFFFFFFFFFFD}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. \BedrockRef{isa/instructions/DIVS} does not write it.
 
-A memory operand of \BedrockRef{isa/instructions/DIVS} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/DIVS} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
@@ -19,17 +20,20 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-When $s$ is 0, \BedrockRef{isa/instructions/DIVS} raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When $d$ is $-2^{n-1}$ and $s$ is
-$-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer. \BedrockRef{isa/instructions/DIVS} then raises
-\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When \BedrockRef{isa/instructions/DIVS} raises one of these events, it does not write \texttt{dst}.
+When $s$ is 0, \BedrockRef{isa/instructions/DIVS} raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When
+$d$ is $-2^{n-1}$ and $s$ is $-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer.
+\BedrockRef{isa/instructions/DIVS} then raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When
+\BedrockRef{isa/instructions/DIVS} raises one of these events, it does not write \texttt{dst}.
 
-\BedrockRef{isa/instructions/DIVS} tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before these
-two events in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\BedrockRef{isa/instructions/DIVS} tests the divisor after it reads \texttt{src}. Each event of the read of a memory
+\texttt{src} comes before these two events in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/DIVS} writes no operand.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/DIVS}
+writes no operand.
 
-For example, \texttt{DIVS.B} with the \texttt{dst} value \texttt{0x80} ($-128$) and the \texttt{src} value \texttt{0xFF} ($-1$)
-raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}.
+For example, \texttt{DIVS.B} with the \texttt{dst} value \texttt{0x80} ($-128$) and the \texttt{src} value \texttt{0xFF}
+($-1$) raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}.

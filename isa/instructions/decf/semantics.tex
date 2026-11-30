@@ -1,13 +1,16 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/DECF} reads \texttt{dst} at the selected size of $n$ bits. It subtracts 1 modulo $2^{n}$ and writes the difference to
-\texttt{dst}. The subtraction has no incoming borrow. For 0, \BedrockRef{isa/instructions/DECF} writes $2^{n} - 1$. \texttt{dst} receives the
-difference zero-extended to the width of the register, as the \nameref{bedrock-section:data_formats:data-in-registers}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+\BedrockRef{isa/instructions/DECF} reads \texttt{dst} at the selected size of $n$ bits. It subtracts 1 modulo $2^{n}$
+and writes the difference to \texttt{dst}. The subtraction has no incoming borrow. For 0,
+\BedrockRef{isa/instructions/DECF} writes $2^{n} - 1$. \texttt{dst} receives the difference zero-extended to the width
+of the register, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, \texttt{DECF.B} of \texttt{0x00} writes \texttt{0xFF}. It writes 0 to \BedrockRef{isa/registers/STATE/FLAGS#Z}, 1 to
-\BedrockRef{isa/registers/STATE/FLAGS#N}, 1 to \BedrockRef{isa/registers/STATE/FLAGS#C} and 0 to
-\BedrockRef{isa/registers/STATE/FLAGS#V}, because $0 - 1$ is less than 0 and the signed difference $-1$ is in range.
-\texttt{DECF.B} of \texttt{0x80} writes \texttt{0x7F}, with Z 0, N 0, C 0 and V 1.
+For example, \texttt{DECF.B} of \texttt{0x00} writes \texttt{0xFF}. It writes 0 to
+\BedrockRef{isa/registers/STATE/FLAGS#Z}, 1 to \BedrockRef{isa/registers/STATE/FLAGS#N}, 1 to
+\BedrockRef{isa/registers/STATE/FLAGS#C} and 0 to \BedrockRef{isa/registers/STATE/FLAGS#V}, because $0 - 1$ is less than
+0 and the signed difference $-1$ is in range. \texttt{DECF.B} of \texttt{0x80} writes \texttt{0x7F}, with
+\BedrockRef{isa/registers/STATE/FLAGS#Z} 0, \BedrockRef{isa/registers/STATE/FLAGS#N} 0,
+\BedrockRef{isa/registers/STATE/FLAGS#C} 0 and \BedrockRef{isa/registers/STATE/FLAGS#V} 1.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/DECF} raises no event of its own for any value of its operands.

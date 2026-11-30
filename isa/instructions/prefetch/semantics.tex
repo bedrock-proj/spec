@@ -1,9 +1,9 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/PREFETCH} calculates the effective address of \texttt{src} and gives the implementation a hint that the program reads the
-byte at that address soon and uses the data again. The implementation can fetch the data into its caches or ignore the hint. \BedrockRef{isa/instructions/PREFETCH}
-does not read \texttt{src}, makes no access, makes no check of the address and changes no flag or memory
-value. An EA form with an autoupdate changes its base or index register, as the
-\nameref{bedrock-chapter:effective_address} chapter gives, and no other register changes.
+\BedrockRef{isa/instructions/PREFETCH} calculates the effective address of \texttt{src} and gives the implementation a
+hint that the program reads the byte at that address soon and uses the data again. The implementation can fetch the data
+into its caches or ignore the hint. \BedrockRef{isa/instructions/PREFETCH} does not read \texttt{src}, makes no access,
+makes no check of the address and changes no flag or memory value. An EA form with an autoupdate changes its base or
+index register, as the \nameref{bedrock-chapter:effective_address} chapter gives, and no other register changes.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/PREFETCH} raises no event of its own, and the address of \texttt{src} raises no event.

@@ -1,29 +1,32 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/XCHG} reads \texttt{first} and \texttt{second} at the selected size. It then writes the value of \texttt{second} to
-\texttt{first} and the value of \texttt{first} to \texttt{second}. The two writes commit together. A register operand
-receives its new value zero-extended to the width of the register, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. When \texttt{first} and
-\texttt{second} name the same register, the register keeps its value at the selected size.
+\BedrockRef{isa/instructions/XCHG} reads \texttt{first} and \texttt{second} at the selected size. It then writes the
+value of \texttt{second} to \texttt{first} and the value of \texttt{first} to \texttt{second}. The two writes commit
+together. A register operand receives its new value zero-extended to the width of the register, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. When \texttt{first} and \texttt{second} name the same register, the register keeps its value at the selected
+size.
 
-For example, \texttt{R1} holds \texttt{0xFFFFFFFF00000001}, and \texttt{R2} holds \texttt{0x1111111122222222}. \texttt{XCHG.L}
-with the \texttt{first} \texttt{R1} and the \texttt{second} \texttt{R2} writes \texttt{0x0000000022222222} to
-\texttt{R1} and \texttt{0x0000000000000001} to \texttt{R2}. \texttt{XCHG.L} with \texttt{R1} as both operands writes
-\texttt{0x0000000000000001} to \texttt{R1}.
+For example, \texttt{R1} holds \texttt{0xFFFFFFFF00000001}, and \texttt{R2} holds \texttt{0x1111111122222222}.
+\texttt{XCHG.L} with the \texttt{first} \texttt{R1} and the \texttt{second} \texttt{R2} writes
+\texttt{0x0000000022222222} to \texttt{R1} and \texttt{0x0000000000000001} to \texttt{R2}. \texttt{XCHG.L} with
+\texttt{R1} as both operands writes \texttt{0x0000000000000001} to \texttt{R1}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory operand is one load of its bytes and then one store to the same bytes. The load and the store are two
-accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
-section of the \nameref{bedrock-chapter:memory_model} chapter defines it. A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when an access is tear-free. The accesses have no memory order
-of their own.
+A memory operand is one load of its bytes and then one store to the same bytes. The load and the store are two accesses,
+not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it. A memory operand does not have to be naturally aligned, as
+the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when an access is tear-free. The accesses have no memory order of
+their own.
 
 Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/XCHG} raises no event of its own. A memory operand in MMIO raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/XCHG} reads it, because \BedrockRef{isa/instructions/XCHG} reads and writes
-it. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
-the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the load or the store raises an event, neither operand changes.
+\BedrockRef{isa/instructions/XCHG} raises no event of its own. A memory operand in MMIO, which
+\BedrockRef{isa/instructions/XCHG} reads and writes, raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/XCHG} reads it.
+The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in the
+order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter.
+When the load or the store raises an event, neither operand changes.

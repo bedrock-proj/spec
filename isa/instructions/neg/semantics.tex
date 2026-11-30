@@ -1,7 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/NEG} reads \texttt{dst} at the selected size of $n$ bits. It subtracts \texttt{dst} from 0 modulo $2^{n}$ and writes the
-result to \texttt{dst}. As a signed integer, the result is the negation of the signed value of \texttt{dst}, except for
-the least signed value $-2^{n-1}$. For $-2^{n-1}$, \BedrockRef{isa/instructions/NEG} writes the value that it reads.
+\BedrockRef{isa/instructions/NEG} reads \texttt{dst} at the selected size of $n$ bits. It subtracts \texttt{dst} from 0
+modulo $2^{n}$ and writes the result to \texttt{dst}. As a signed integer, the result is the negation of the signed
+value of \texttt{dst}, except for the least signed value $-2^{n-1}$. For $-2^{n-1}$, \BedrockRef{isa/instructions/NEG}
+writes the value that it reads.
 
 A register \texttt{dst} receives the result zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -15,9 +16,9 @@ A memory \texttt{dst} is one load and then one store of the result to the same b
 accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
 section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/NEG} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/NEG} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
@@ -27,11 +28,12 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/NEG} raises no event of its own for any value of its operands.
 
-A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/NEG}
-reads it, because \BedrockRef{isa/instructions/NEG} reads and writes it, as the
-\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+A memory \texttt{dst} in MMIO, which \BedrockRef{isa/instructions/NEG} reads and writes, raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/NEG} reads it,
+as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, \BedrockRef{isa/instructions/NEG} writes no operand: a
-faulting load comes before the store, and a faulting store writes no byte.
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
+\BedrockRef{isa/instructions/NEG} writes no operand: a faulting load comes before the store, and a faulting store writes
+no byte.

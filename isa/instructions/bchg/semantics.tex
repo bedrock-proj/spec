@@ -1,14 +1,16 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/BCHG} reads the Q value of \texttt{dst} and \texttt{bit}. The low six bits of \texttt{bit} select one bit of
-\texttt{dst}, as the \nameref{bedrock-section:data_formats:bits} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. \BedrockRef{isa/instructions/BCHG} writes \texttt{dst} with the selected bit complemented and the other bits unchanged.
+\BedrockRef{isa/instructions/BCHG} reads the \texttt{Q} value of \texttt{dst} and \texttt{bit}. The low six bits of
+\texttt{bit} select one bit of \texttt{dst}, as the \nameref{bedrock-section:data_formats:bits} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. \BedrockRef{isa/instructions/BCHG} writes \texttt{dst} with the
+selected bit complemented and the other bits unchanged.
 
-The old value of the selected bit is its value before the write. The \BedrockRef{isa/instructions/REPcc} observed value is this old value as a B
-value, 0 or 1.
+The old value of the selected bit is its value before the write. The \BedrockRef{isa/instructions/REPcc} observed value
+is this old value as a \texttt{B} value, 0 or 1.
 
-For example, the \texttt{bit} value 3 selects bit 3. With the \texttt{dst} value \texttt{0x000000000000000F}, \BedrockRef{isa/instructions/BCHG}
-writes \texttt{0x0000000000000007} and writes 0 to \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 1. A
-second \BedrockRef{isa/instructions/BCHG} with the same \texttt{bit} value writes \texttt{0x000000000000000F} again and writes 1 to
+For example, the \texttt{bit} value 3 selects bit 3. With the \texttt{dst} value \texttt{0x000000000000000F},
+\BedrockRef{isa/instructions/BCHG} writes \texttt{0x0000000000000007} and writes 0 to
+\BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 1. A second \BedrockRef{isa/instructions/BCHG} with the
+same \texttt{bit} value writes \texttt{0x000000000000000F} again and writes 1 to
 \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 0.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -16,9 +18,9 @@ A memory \texttt{dst} is one load and then one store of the result to the same b
 accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
 section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/BCHG} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/BCHG} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
@@ -28,11 +30,12 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/BCHG} raises no event of its own for any value of its operands.
 
-A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/BCHG}
-reads it, because \BedrockRef{isa/instructions/BCHG} reads and writes it, as the
-\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+A memory \texttt{dst} in MMIO, which \BedrockRef{isa/instructions/BCHG} reads and writes, raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/BCHG} reads it,
+as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, \BedrockRef{isa/instructions/BCHG} writes no operand and does
-not change FLAGS: a faulting load comes before the store, and a faulting store writes no byte.
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
+\BedrockRef{isa/instructions/BCHG} writes no operand and does not change \BedrockRef{isa/registers/STATE/FLAGS}: a
+faulting load comes before the store, and a faulting store writes no byte.
