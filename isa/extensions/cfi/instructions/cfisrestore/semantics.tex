@@ -3,6 +3,14 @@ CFISRESTORE reads the \BedrockRef{isa/extensions/CFI/state_records/SUPERVISOR} a
 and replaces \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} with it in one commit. A key of 0 is valid, and it disables CFI.
 
+For example, \texttt{record} holds \texttt{0x6000}. The \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} slot of
+the record at \texttt{0x6000} holds 0, and its \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} slot holds 1.
+CFISRESTORE writes 0 to \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and 1 to
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}, and the key
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is not
+zero. When both slots hold 0, CFISRESTORE writes 0 to \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and to
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}, and CFI is disabled.
+
 \BedrockSemanticsItem{Memory Accesses}
 CFISRESTORE reads the record in the segment \texttt{DS} at the address that \texttt{record} holds before the first access, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter

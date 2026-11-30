@@ -3,6 +3,14 @@ CFISSAVE writes the CFI supervisor state to the \BedrockRef{isa/extensions/CFI/s
 that \texttt{record} holds. The \nameref{bedrock-section:state_records:cfi-supervisor-state-record} section gives the
 slots of the record. CFISSAVE does not change the CFI supervisor state.
 
+For example, \texttt{record} holds \texttt{0x6000}, \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} holds
+\texttt{0x0FEDCBA987654321} and \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} holds
+\texttt{0x0123456789ABCDEF}. CFISSAVE writes \texttt{0x0FEDCBA987654321} to the
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} slot of the record at \texttt{0x6000} and
+\texttt{0x0123456789ABCDEF} to its \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} slot.
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} keep
+their values. When the key is 0, CFISSAVE writes 0 to both slots.
+
 \BedrockSemanticsItem{Memory Accesses}
 CFISSAVE writes the record in the segment \texttt{DS} at the address that \texttt{record} holds before the first access, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter

@@ -6,10 +6,19 @@ reference value is finite and within the finite range of the format, the measure
 for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the error. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
 gives for the format, with 0 in the bits above them, and the write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
+For example, FACOSA.S reads \texttt{0xBF800000}, which is $-1$. The reference value $\arccos(-1) = \pi \approx
+3.1415926536$ is between the S values \texttt{0x40490FDA} and \texttt{0x40490FDB}. $\mathrm{ulp}_F$ of the reference
+value is $2^{-22}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP. Both S
+values meet the bound. \texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through 32.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FACOSA does not compute an exact result and round it. It replaces steps 3 and 6 of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the
 approximation. FACOSA applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
+
+For example, FACOSA.S reads the signaling NaN \texttt{0x7F800001}. When \BedrockRef{isa/registers/STATE/FSTATUS#DN} is
+0, FACOSA writes the quiet NaN \texttt{0x7FC00001} and generates NV. When \BedrockRef{isa/registers/STATE/FSTATUS#DN} is
+1, it writes the default NaN \texttt{0x7FC00000} and generates NV.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of FACOSA is 0, FACOSA raises

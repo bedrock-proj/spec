@@ -17,6 +17,16 @@ description gives. The PA fills bits 62 through 0 of its slot, and bit 63 is 0. 
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks.
 
+For example, \texttt{SP} holds \texttt{0x8000} and \BedrockRef{isa/registers/SEGMENT/CS} holds the segment value $c_0$.
+PLCALL with the register \texttt{segment} \texttt{R3} and the register \texttt{target} \texttt{R4} is at
+\texttt{0x1000}, and this form is 3 bytes long. \texttt{R3} holds a segment value $c_1$ that is not reserved, and
+\texttt{R4} holds \texttt{0x5000}. PLCALL writes the record to the addresses \texttt{0x7FE8} through \texttt{0x7FFF}.
+Its \texttt{PC} slot holds \texttt{0x1003}, its \texttt{CS} slot holds $c_0$, and its \texttt{PA} slot holds the PA of
+\texttt{0x1003} and $c_0$ bound to \texttt{SS} and \texttt{0x7FE8}. \texttt{SP} then holds \texttt{0x7FE8},
+\BedrockRef{isa/registers/SEGMENT/CS} holds $c_1$, and the \texttt{PC} is \texttt{0x5000}. When \texttt{R3} holds a
+reserved segment value, PLCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and writes no byte
+of the record.
+
 \BedrockSemanticsItem{Memory Accesses}
 PLCALL writes the record to stack memory, as the \nameref{bedrock-section:instruction_execution:stack-memory} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives, with one store of 24 bytes. A memory form of \texttt{target} is one load of 8

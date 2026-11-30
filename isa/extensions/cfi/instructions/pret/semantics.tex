@@ -10,11 +10,24 @@ When \BedrockRef{isa/registers/LINK/LPA#A} is 1, a resident continuation is acti
 \BedrockRef{isa/registers/LINK/LPC} to the \texttt{PC}, and writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to
 \BedrockRef{isa/registers/LINK/LPA}.
 
+For example, \BedrockRef{isa/registers/LINK/LPA#A} is 1, \texttt{SP} holds \texttt{0x7FF0} and
+\BedrockRef{isa/registers/LINK/LPC} holds \texttt{0x1003}. \BedrockRef{isa/registers/LINK/LPA#PA} holds the PA of
+\texttt{0x1003} bound to \texttt{SS} and \texttt{0x7FF0}. PRET computes the same PA, writes \texttt{0x8000} to
+\texttt{SP} and \texttt{0x1003} to the \texttt{PC}, and writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to
+\BedrockRef{isa/registers/LINK/LPA}. When \BedrockRef{isa/registers/LINK/LPA#PA} holds another value, PRET raises
+\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}, and \texttt{SP},
+\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA} keep their values.
+
 When \BedrockRef{isa/registers/LINK/LPA#A} is 0, PRET reads the
 \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record at \texttt{SP} and computes the PA of its continuation
 \texttt{PC} in the same way. When that PA differs from the PA of the record, PRET raises
 \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}. Otherwise PRET releases the record, which
 increments \texttt{SP} by 16, and writes its continuation \texttt{PC} to the \texttt{PC}.
+
+For example, \BedrockRef{isa/registers/LINK/LPA#A} is 0 and \texttt{SP} holds \texttt{0x7FF0}. The record at
+\texttt{0x7FF0} holds \texttt{0x1003} in its \texttt{PC} slot and the PA of \texttt{0x1003} bound to \texttt{SS} and
+\texttt{0x7FF0} in its \texttt{PA} slot. PRET computes the same PA, writes \texttt{0x8000} to \texttt{SP} and writes
+\texttt{0x1003} to the \texttt{PC}.
 
 \BedrockSemanticsItem{Memory Accesses}
 When \BedrockRef{isa/registers/LINK/LPA#A} is 0, PRET reads the record from stack memory, as the
