@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
 For each active element $i$, VPERM reads element $i$ of \texttt{src} as an unsigned integer $j$. It writes element $j$
 of the old \texttt{dst} to element $i$ of \texttt{dst} when $j$ is less than the element count, and 0 otherwise. VPERM
-reads every element of \texttt{dst} before it writes any of them, so each result element comes from the old value of
-\texttt{dst}. A write of a vector or predicate register writes 1 to
+reads every element of \texttt{src} and of \texttt{dst} before it writes any element of \texttt{dst}, so each index and
+each result element come from the old values. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
@@ -10,8 +10,7 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged.
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as that section gives.
 
 \BedrockSemanticsItem{Events}
 VPERM raises no event of its own.

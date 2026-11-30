@@ -7,8 +7,7 @@ PCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}
 operand or stack memory. A relative \texttt{target} gives the address of this instruction plus its signed displacement.
 A register \texttt{target} gives the value of the register. An EA \texttt{target} gives its control-target value, as the
 \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
-\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, the value of a register, or the Q value that a
-memory form reads. PCALL then writes a \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record to
+\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the Q value that a memory form reads. PCALL then writes a \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record to
 stack memory. The record holds the address of the next instruction as the continuation PC and the PA of that
 continuation in the near-return domain, bound to SS and to SP after PCALL decrements it, as the
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. Writing the record decrements SP by 16. PCALL

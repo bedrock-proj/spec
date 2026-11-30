@@ -4,8 +4,7 @@ the next instruction, and BPNONE does not read \texttt{target}. Only the VLEN/8 
 part; the bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new PC as the address of
 this instruction plus its signed displacement. An EA \texttt{target} gives the new PC as its control-target value, as
 the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
-\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, the value of a register, or the Q value that a
-memory form reads. A transfer to an EA target is an indirect transfer, which the
+\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the Q value that a memory form reads. A transfer to an EA target is an indirect transfer, which the
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks. The
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the

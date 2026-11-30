@@ -12,8 +12,7 @@ Each execution of VGATHER does these steps:
 The architecture does not specify which pending element VGATHER selects. VGATHER changes no other element of \texttt{dst}.
 
 An element-completion boundary is not an instruction retirement and not a debug-trace boundary. An asynchronous event
-can enter between two executions of VGATHER. Each execution reads VLEN again. The overlap restriction of the form
-forbids \texttt{govern} and \texttt{completion} to name the same predicate register. A write of a vector or predicate
+can enter between two executions of VGATHER. Each execution reads VLEN again. A write of a vector or predicate
 register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
@@ -46,5 +45,4 @@ VGATHER raises no event of its own. The load of the selected element raises the 
 
 When the load raises an event, the element stays pending, its bit in \texttt{completion} stays 0 and \texttt{dst} does
 not change. The change of \texttt{completion} that step 1 made stays, so an execution again at the saved PC does not
-load an element that is already loaded. Software that emulates the load of a pending element writes the element of
-\texttt{dst} before it sets the bit of that element in \texttt{completion}.
+load an element that is already loaded.
