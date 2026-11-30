@@ -13,5 +13,10 @@ The containers have the size Q, and their count is VLEN divided by that size.
 gives. The governing bits of \texttt{govern} for the size Q select the active containers, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive container of \texttt{dst} keeps its value.
 
+For example, with VLEN 128 and the size L, there are 2 containers of the size Q. \texttt{govern} has bit 0 set and bit 8
+clear, so container 0 is active and container 1 is inactive. When container 0 of \texttt{src} holds
+\texttt{0x1234567880000000}, VEXTSQ reads the source value \texttt{0x80000000} and writes \texttt{0xFFFFFFFF80000000} to
+container 0 of \texttt{dst}. Container 1 of \texttt{dst} keeps its value.
+
 \BedrockSemanticsItem{Events}
 VEXTSQ raises no event of its own.

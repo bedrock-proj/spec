@@ -13,5 +13,10 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as that section gives.
 
+For example, with VLEN 128 and the size Q, there are 2 containers. \texttt{govern} has bit 0 set and bit 8 clear, so
+container 0 is active and container 1 is inactive. When container 0 of \texttt{src} holds \texttt{0x123456789ABCDEF0}
+and \texttt{dst} holds \texttt{0xAAAAAAAAAAAAAAAA} in both containers, VTRUNCL writes \texttt{0xAAAAAAAA9ABCDEF0} to
+container 0. Container 1 keeps \texttt{0xAAAAAAAAAAAAAAAA}.
+
 \BedrockSemanticsItem{Events}
 VTRUNCL raises no event of its own.

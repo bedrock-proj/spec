@@ -6,6 +6,10 @@ VLEN/8 and above. In the form PMOV \texttt{Pn, <ea>}, it writes the low VLEN/8 b
 chapter gives the layout of the value in memory. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 64, the packed predicate value is 8 bits and takes one byte of memory. When that byte holds
+\texttt{0xA5}, PMOV \texttt{<ea>, Pn} writes \texttt{0xA5} to bits 7..0 of \texttt{dst} and 0 to its bits 8 and above.
+With VLEN 256, PMOV \texttt{Pn, <ea>} writes bits 31..0 of \texttt{src} to 4 bytes of memory.
+
 \BedrockSemanticsItem{Elements}
 PMOV has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter

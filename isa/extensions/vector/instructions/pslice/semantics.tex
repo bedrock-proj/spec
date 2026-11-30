@@ -7,6 +7,12 @@ element size. PSLICE reads \texttt{dst}, \texttt{src} and \texttt{count} before 
 vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128 and the size L, the old \texttt{dst} holds \texttt{0x1101}, whose predicate elements are 1,
+0, 1 and 1. \texttt{src} holds \texttt{0x0110}, whose predicate elements are 0, 1, 1 and 0. The sequence is 1, 0, 1, 1,
+0, 1, 1 and 0. With \texttt{count} 5, predicate elements 0, 1 and 2 of the result are elements 5, 6 and 7 of the
+sequence, which are 1, 1 and 0. The index 8 of predicate element 3 is past the end of the sequence, so that element is
+0. PSLICE writes \texttt{0x0011} to \texttt{dst}.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
