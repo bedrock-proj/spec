@@ -110,6 +110,11 @@ val read_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e
 function read_element_at(address, size, index) = read_memory(element_address_of(address, size, index))
 
 $[sail_helper "Gather and Scatter"]
+val write_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int, bits('e)) -> unit
+function write_element_at(address, size, index, value) =
+  write_memory(element_address_of(address, size, index), value)
+
+$[sail_helper "Gather and Scatter"]
 val any_element : forall 'n, 'n >= 1. vector('n, bool) -> bool
 function any_element(elements) = {
   var found : bool = false;

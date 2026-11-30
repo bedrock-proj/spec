@@ -255,6 +255,71 @@ def test_vgather_clears_the_completion_bits_that_the_governing_predicate_does_no
     )
 
 
+def _scatter(base: int, govern: str, completion: str, times: int) -> str:
+    """A scenario that executes VSCATTER.Q [R1 + R2] of the elements 0x1111111111111111 and 0x2222222222222222 times,
+    as the step repeats it while PC stays at it, and gives the last event or SINGLE_STEP, the quadwords at base and at
+    base + 8, the low 16 bits of P1 and next_pc.
+    """
+    first, second = f"0x{base:016X}", f"0x{base + 8:016X}"
+    calls = "\n".join(
+        "            next_pc = 0x0000000000003008;\n"
+        f"            VSCATTER(64, PREDICATE(ref P0), PREDICATE(ref P1), VECTOR(ref V1), {_STRIDE});"
+        for _ in range(times)
+    )
+    return (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64), bits(64), bits(16), bits(64))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {VLEN_128}
+          let _ = emulator_write(64, {first}, 8, 0xAAAAAAAAAAAAAAAA);
+          let _ = emulator_write(64, {second}, 8, 0xAAAAAAAAAAAAAAAA);
+          R1 = {first};
+          R2 = 0x0000000000000008;
+          PC = 0x0000000000003000;
+          V1 = {_vector("0x22222222_22222222_11111111_11111111")};
+          P0 = {_predicate(govern)};
+          P1 = {_predicate(completion)};
+          let raised : event = try {{
+{calls}
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, emulator_read(64, {first}, 8), emulator_read(64, {second}, 8), P1[15 .. 0], next_pc)
+        }}
+    """
+    )
+
+
+@pytest.mark.parametrize(
+    ("times", "expected"),
+    [
+        # One execution stores the pending element with the least index; another is pending, so PC stays.
+        (1, "(SINGLE_STEP, 0x1111111111111111, 0xAAAAAAAAAAAAAAAA, 0x0001, 0x0000000000003000)"),
+        # The next execution stores the last pending element, and the instruction completes.
+        (2, "(SINGLE_STEP, 0x1111111111111111, 0x2222222222222222, 0x0101, 0x0000000000003008)"),
+    ],
+)
+def test_vscatter_stores_one_pending_element_per_execution(make_tree: Any, times: int, expected: str) -> None:
+    tree = make_tree(["vscatter"])
+    assert tree.evaluate(_scatter(0xFFFFE8, "0x0101", "0x0000", times), "scenario()") == expected
+
+
+def test_vscatter_leaves_the_completion_bit_of_a_faulting_element_clear(make_tree: Any) -> None:
+    # Element 0 at 0xFFFFF8 is stored and complete. Element 1 at 0x1000000 is not mapped: the fault stores nothing
+    # there and leaves its completion bit clear, so a retry attempts it again.
+    tree = make_tree(["vscatter"])
+    expected = "(PAGE_NOT_PRESENT, 0x1111111111111111, 0xAAAAAAAAAAAAAAAA, 0x0001, 0x0000000000003008)"
+    assert tree.evaluate(_scatter(0xFFFFF8, "0x0101", "0x0000", 2), "scenario()") == expected
+
+
+def test_vscatter_attempts_no_element_whose_completion_bit_is_set(make_tree: Any) -> None:
+    # Completion bit of element 0 already set: the execution stores only element 1 and completes.
+    tree = make_tree(["vscatter"])
+    expected = "(SINGLE_STEP, 0xAAAAAAAAAAAAAAAA, 0x2222222222222222, 0x0101, 0x0000000000003008)"
+    assert tree.evaluate(_scatter(0xFFFFE8, "0x0101", "0x0001", 1), "scenario()") == expected
+
+
 @pytest.mark.parametrize(
     ("index", "scaled", "expected"),
     [
