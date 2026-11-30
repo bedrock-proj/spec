@@ -8,6 +8,8 @@ from typing import Any
 import pytest
 from sail_scenarios import PAGED, instruction_record, reference_of, store
 
+from bedrock.errors import LoadError
+
 FP_STATE = """
           FSTATUS = Mk_FSTATUS_value(0x0000);
           FFLAGS = Mk_FFLAGS_value(0x0000);
@@ -903,6 +905,26 @@ def test_frestore_of_a_clean_save_installs_the_initial_state(make_tree: Any) -> 
     tree = make_tree(["fsave", "frestore"])
     between = "F5 = 0x4000000000000000; FFLAGS = Mk_FFLAGS_value(0x0001); FP_STATE_MODIFIED = 0b1;"
     assert tree.evaluate(_fp_record("", between), "scenario()") == "(0x0000000000000000, 0x0000, 0x0000, 0b0)"
+
+
+def test_frestore_of_a_clean_save_installs_the_initial_values_of_the_presence_fields(make_tree: Any) -> None:
+    # Presence Bitmap section: a clear bit gives the initial value that the field row gives.
+    tree = make_tree(["fsave", "frestore"])
+    record = "isa/extensions/fp/state_records/user.yaml"
+    tree.replace(record, "end: F15}, initial: 0,", "end: F15}, initial: 0x3FF0000000000000,")
+    tree.replace(record, "end: FFLAGS}, initial: 0,", "end: FFLAGS}, initial: 5,")
+    tree.replace(record, "end: FSTATUS}, initial: 0,", "end: FSTATUS}, initial: 0x200,")
+    between = "F5 = 0x4000000000000000; FP_STATE_MODIFIED = 0b1;"
+    assert tree.evaluate(_fp_record("", between), "scenario()") == "(0x3FF0000000000000, 0x0005, 0x0200, 0b0)"
+
+
+def test_an_initial_value_wider_than_its_register_is_refused(make_tree: Any) -> None:
+    tree = make_tree(["fsave", "frestore"])
+    tree.replace(
+        "isa/extensions/fp/state_records/user.yaml", "end: FFLAGS}, initial: 0,", "end: FFLAGS}, initial: 0x10000,"
+    )
+    with pytest.raises(LoadError, match="initial value of FFLAGS is wider than"):
+        tree.evaluate(_fp_record("", ""), "scenario()")
 
 
 @pytest.mark.parametrize(

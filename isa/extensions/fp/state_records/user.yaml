@@ -9,6 +9,6 @@ slots:
   - name: PRESENCE
     layout: "______________________________________________sfFFFFFFFFFFFFFFFF"
     fields:
-      F: {name: F, kind: presence, slots: {start: F0, end: F15}, description: "F0 through F15 are saved."}
-      f: {name: FFLAGS, kind: presence, slots: {start: FFLAGS, end: FFLAGS}, description: "FFLAGS is saved."}
-      s: {name: FSTATUS, kind: presence, slots: {start: FSTATUS, end: FSTATUS}, description: "FSTATUS is saved."}
+      F: {name: F, kind: presence, slots: {start: F0, end: F15}, initial: 0, description: "F0 through F15 are saved."}
+      f: {name: FFLAGS, kind: presence, slots: {start: FFLAGS, end: FFLAGS}, initial: 0, description: "FFLAGS is saved."}
+      s: {name: FSTATUS, kind: presence, slots: {start: FSTATUS, end: FSTATUS}, initial: 0, description: "FSTATUS is saved."}

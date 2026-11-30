@@ -19,6 +19,7 @@ from bedrock.isa import IsaSpec
 from bedrock.register.width import WidthRule
 from bedrock.slot.named import NamedSlot
 from bedrock.slot.packed import PackedSlot
+from bedrock.slot_record.field import PresenceField
 from bedrock.slot_record.slot import RegisterSlot
 from bedrock.state_record import StateRecord
 
@@ -103,11 +104,28 @@ def record(render: Render, declared: StateRecord, spec: IsaSpec) -> str:
         "height": f"{(sum(_rows(row) for row in rows) + 4) * ROW_INCHES:.2f}in",
     }
     layouts = [
-        render_layout(render, named(slot, "Slot"), slot.layout, dict(slot.fields.labelled()))
+        render_layout(
+            render,
+            named(slot, "Slot"),
+            slot.layout,
+            dict(slot.fields.labelled()),
+            meanings={
+                letter: _presence(field) for letter, field in slot.fields.labelled() if isinstance(field, PresenceField)
+            },
+        )
         for slot in declared.slots
         if isinstance(slot, PackedSlot) and slot.layout is not None
     ]
     return render.template("state_record.tex.j2", record=view, layouts=layouts)
+
+
+def _presence(field: PresenceField) -> str:
+    """The meaning of a presence field: its description, then what a clear bit gives."""
+    registers = "the register" if field.slots.start == field.slots.end else "each register"
+    return (
+        f"{escape(field.description)}\\newline 0: the slot holds no value, and the initial value of {registers} is"
+        f" {field.initial}."
+    )
 
 
 def _minus(left: Size, right: Size) -> Size:

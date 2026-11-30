@@ -34,10 +34,11 @@ does not order memory accesses beyond the rules of the \nameref{bedrock-chapter:
 \subsection{Presence Bitmap}\label{bedrock-section:state_records:presence-bitmap}
 
 A record can have a presence bitmap. The bitmap is a packed slot whose presence fields have one bit for each slot of
-the record that they name. The field rows of the bitmap give the slots of each bit.
+the record that they name. The field rows of the bitmap give the slots of each bit and the initial value of the
+register of each of those slots.
 
 A set bit means that the slot holds a saved value. A clear bit means that the state of the slot is its initial value,
-and the slot holds no value. The section of each record gives the initial values.
+and the slot holds no value.
 
 A save instruction can set a bit for state that is initial. It clears a bit only when the state of the slot is initial.
 
