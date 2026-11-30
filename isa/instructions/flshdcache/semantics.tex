@@ -3,7 +3,7 @@ FLSHDCACHE calculates the effective address of \texttt{address}. The address sel
 as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model} chapter gives. FLSHDCACHE makes the checks of a one-byte load at the address, without an alignment check, before the
 operation. It finds every copy of the block in a data cache or a unified cache in the coherence domain. It writes the dirty
 bytes of each copy into normal-memory coherence and then invalidates the copy. FLSHDCACHE retires only after the
-operation on the whole block is complete. FLSHDCACHE does not read or write the bytes of the block.
+operation on the whole block is complete. FLSHDCACHE does not read or write the bytes of the block. Before its cache operation, FLSHDCACHE completes the pending \texttt{WRITE\_COMBINING} stores to its block, as the \nameref{bedrock-section:memory_model:cache-policies} section of the \nameref{bedrock-chapter:memory_model} chapter gives. The program-order rules and the fences of the \nameref{bedrock-chapter:memory_model} chapter order FLSHDCACHE as a write to every byte of its block, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
 
 \BedrockSemanticsItem{Events}
 A failed check of the one-byte load raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
