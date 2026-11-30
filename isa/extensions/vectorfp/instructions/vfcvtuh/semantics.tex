@@ -14,8 +14,9 @@ and 1 of \texttt{src} hold the unsigned integers 65519 (\texttt{0x0000FFEF}) and
 containers 0 and 1 of \texttt{dst} hold \texttt{0x12345678}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \texttt{NEAREST\_EVEN}, 65519 rounds to 65504 (\texttt{0x7BFF}) and generates NX. 65520 is halfway between 65504 and
 $2^{16}$ and rounds to $2^{16}$, which is greater than the largest finite H value. Its result is $+\infty$
-(\texttt{0x7C00}) with OF and NX. Containers 0 and 1 of \texttt{dst} then hold \texttt{0x12347BFF} and
-\texttt{0x12347C00}.
+(\texttt{0x7C00}) with OF and NX. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, containers 0 and 1 of \texttt{dst} then hold \texttt{0x12347BFF}
+and \texttt{0x12347C00}.
 
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.

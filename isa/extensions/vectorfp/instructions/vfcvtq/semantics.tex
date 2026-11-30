@@ -2,15 +2,16 @@
 VFCVTQ converts each active H, S or D source value, as \texttt{size} selects, to a signed integer of the size Q,
 rounding toward zero. Each element is a container of the larger of the source size and 64 bits, as the
 \nameref{bedrock-section:data_formats:width-changing-elements} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. For each active container, VFCVTQ writes the integer to the low 64 bits of the container of \texttt{dst}
-with the same index. When VFCVTQ sets a flag in
-\BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
+chapter gives. For each active container, VFCVTQ reads the source value from the low bytes of the source size of the
+container of \texttt{src} and writes the integer to the low 64 bits of the container of \texttt{dst} with the same
+index. When VFCVTQ sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, with VLEN 128, VFCVTQ.S has two 64-bit containers, and \texttt{govern} has bit 0 set. VFCVTQ reads the S
-value $-2.5$ (\texttt{0xC0200000}) from the low 4 bytes of container 0 of \texttt{src}, rounds it toward zero to $-2$
-and writes \texttt{0xFFFFFFFFFFFFFFFE} to container 0 of \texttt{dst}.
+value $-2.5$ (\texttt{0xC0200000}) from the low 4 bytes of container 0 of \texttt{src}, rounds it toward zero to $-2$.
+When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, it writes \texttt{0xFFFFFFFFFFFFFFFE} to container 0 of
+\texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.
