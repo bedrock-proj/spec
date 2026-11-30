@@ -40,6 +40,13 @@ function integer_subtract(x, y, borrow) = {
   integer_flags(length(x), difference, signed(x) - signed(y) - unsigned(borrow), difference < 0)
 }
 
+$[sail_helper "Integer Arithmetic"]
+val integer_and : forall 'n, 'n in {8, 16, 32, 64}. (bits('n), bits('n)) -> integer_result('n)
+function integer_and(x, y) = {
+  let conjunction = and_vec(x, y);
+  integer_flags(length(x), unsigned(conjunction), signed(conjunction), false)
+}
+
 // The least value of a signed integer of n bits.
 $[sail_helper "Integer Arithmetic"]
 val signed_minimum : forall 'n, 'n in {8, 16, 32, 64}. int('n) -> int
