@@ -1,11 +1,12 @@
 """The files of the Sail model in the order Sail reads them, and the Sail documentation bundle of the model.
 
-Sail needs a definition before its use. The model is read in seven steps: the base settings, the generated types and
+Sail needs a definition before its use. The model is read in eight steps: the base settings, the generated types and
 state, the Sail beside the declarations of state and memory (with each register group's group.sail and each control
 register's control_register.sail), the generated functions and decode, the Sail of each instruction that acts on the
 execution of other instructions with the generated functions that call it, the Sail beside the declarations of
-operations and each instruction's instruction.sail, then the generated execution of a decoded instruction and the step
-from one instruction to the next. A unit's file is read when it exists at its known path (U-019); no directory is
+operations, the generated CPUID results, which read the implementation parameters that the Sail before them declares,
+each instruction's instruction.sail, then the generated execution of a decoded instruction and the step from one
+instruction to the next. A unit's file is read when it exists at its known path (U-019); no directory is
 listed.
 """
 
@@ -22,7 +23,7 @@ from typing import Any
 
 from bedrock.errors import LoadError
 from bedrock.isa import IsaSpec
-from bedrock.sail.cpuid import parameters
+from bedrock.sail import cpuid
 from bedrock.sail.decode import decode, execute
 from bedrock.sail.generate import (
     INSTRUCTION_FILE,
@@ -66,31 +67,38 @@ def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
         directory / "functions.sail",
         directory / "decode.sail",
         directory / "execution.sail",
+        directory / "cpuid.sail",
         directory / "execute.sail",
     )
     generated[0].write_text(declarations(spec))
     generated[1].write_text(functions(spec, root))
     generated[2].write_text(decode(spec))
     generated[3].write_text(execution(spec, root))
-    generated[4].write_text(execute(spec, root))
+    generated[4].write_text("\n".join(["// Generated from the declarations. Do not edit.", "", *cpuid.functions(spec)]))
+    generated[5].write_text(execute(spec, root))
     own = [_relative(file, root) for file in generated]
 
     def present(names: tuple[str, ...]) -> list[str]:
         return [f"{unit.root}/{name}" for unit in spec.units for name in names if (root / unit.root / name).is_file()]
 
-    state = [*present(STATE), *group_files(spec, root), *control_register_files(spec, root)]
-    _check_parameters(spec, root, [*present((SETTINGS,)), *state])
-    return [
+    before = [
         *present((SETTINGS,)),
         own[0],
-        *state,
+        *present(STATE),
+        *group_files(spec, root),
+        *control_register_files(spec, root),
         own[1],
         own[2],
         *execution_files(spec, root),
         own[3],
         *present(OPERATIONS),
-        *(beside(instruction, INSTRUCTION_FILE) for instruction in sail_instructions(spec, root)),
+    ]
+    _check_parameters(spec, root, before)
+    return [
+        *before,
         own[4],
+        *(beside(instruction, INSTRUCTION_FILE) for instruction in sail_instructions(spec, root)),
+        own[5],
         *present(EXECUTION_LOOP),
     ]
 
@@ -122,15 +130,15 @@ def bundle(spec: IsaSpec, root: Path, directory: Path) -> Bundle:
 
 
 def _check_parameters(spec: IsaSpec, root: Path, files: list[str]) -> None:
-    """Each CPUID field that names a parameter names a register of the Sail that the model reads before the
-    generated functions.
+    """Each CPUID field that names a parameter names a register of the Sail that the model reads before the CPUID
+    results.
     """
     registers = {
         name
         for file in files
         for name in re.findall(r"^register\s+([A-Za-z_][A-Za-z0-9_]*)\b", (root / file).read_text(), re.M)
     }
-    for path, parameter in parameters(spec):
+    for path, parameter in cpuid.parameters(spec):
         if parameter not in registers:
             raise LoadError(f"{path}: the parameter {parameter} is not a register of the Sail beside the declarations")
 

@@ -390,3 +390,31 @@ function valid_entry_address(entry) = {
     }
   }
 }
+
+// The translations that a TLB invalidation removes from the TLB of the logical processor, and the translation results
+// in progress that it discards, as the TLBs section gives: every entry; the entries that are not global of an ASID; the
+// entries whose leaf-aligned range contains a linear address and that are global or of a context. The context of an
+// entry that is not global is its ASID, or None for the untagged context of AE 0.
+union tlb_invalidation = {
+  TLB_ALL : unit,
+  TLB_ASID : bits(16),
+  TLB_PAGE : (bits(64), option(bits(16))),
+}
+
+instantiation sail_tlbi with 'tlbi = tlb_invalidation
+
+// The context that the entries that are not global have under the current ASCR.
+val current_tlb_context : unit -> option(bits(16))
+function current_tlb_context() = if ASCR[AE] == 0b1 then Some(ASCR[ASID]) else None()
+
+$[sail_helper "Memory System"]
+val invalidate_all : unit -> unit
+function invalidate_all() = sail_tlbi(TLB_ALL())
+
+$[sail_helper "Memory System"]
+val invalidate_asid : bits(16) -> unit
+function invalidate_asid(asid) = sail_tlbi(TLB_ASID(asid))
+
+$[sail_helper "Memory System"]
+val invalidate_page : bits(64) -> unit
+function invalidate_page(linear) = sail_tlbi(TLB_PAGE(linear, current_tlb_context()))

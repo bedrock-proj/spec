@@ -2079,3 +2079,118 @@ def test_an_approximate_instruction_whose_contract_is_absent_raises_invalid_oper
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("member", "path", "body"),
+    [
+        ("rfence", "isa/instructions/RFENCE", "fence(FENCE_READ)"),
+        (
+            "invpage",
+            "isa/instructions/INVPAGE",
+            "invalidate_page(linear_address(address))",
+        ),
+        ("invdcache", "isa/instructions/INVDCACHE", "maintain_cache(CACHE_INVALIDATE_DATA, address)"),
+    ],
+)
+def test_a_memory_system_effect_is_one_named_event(
+    make_tree: Any, tmp_path: Path, member: str, path: str, body: str
+) -> None:
+    # memory-system-effects: the body of a fence, a TLB invalidation and a cache maintenance is one event.
+    tree = make_tree([member])
+    assert _reference(tree, tmp_path).operations[path].body == body
+
+
+def test_rfence_changes_no_register_flag_or_memory_value(make_tree: Any) -> None:
+    tree = make_tree(["rfence"])
+    scenario = """
+        val scenario : unit -> bool
+        function scenario() = {
+          R1 = 0x0000000000000011;
+          FLAGS = Mk_FLAGS_value(0x0005);
+          let _ = emulator_write(64, 0x0000000000002000, 8, 0x0102030405060708);
+          RFENCE();
+          R1 == 0x0000000000000011 & FLAGS.bits == 0x0005
+          & emulator_read(64, 0x0000000000002000, 8) == 0x0102030405060708
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_the_linear_address_of_invpage_is_the_segment_pre_translation_or_the_register(make_tree: Any) -> None:
+    # memory-system-effects: the linear address of a memory source through a window of base 0x4000, and of a register.
+    tree = make_tree(["invpage"])
+    scenario = """
+        val scenario : unit -> (bits(64), bits(64))
+        function scenario() = {
+          DS = Mk_SEGMENT_value(0x0000000000007FFE);
+          R1 = 0x0000000000123456;
+          let location : address = struct {segment = ref DS, offset = 0x0000000000000010};
+          (linear_address(Memory(location)), linear_address(GENERAL(ref R1)))
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x0000000000004010, 0x0000000000123456)"
+
+
+# A paged state: the L3 root table at 0x100000 points to the L2 table at 0x104000, whose entry 1 maps 0x800000 with the
+# leaf of the scenario (Paging example).
+_PAGED = """
+    val paged : bits(64) -> unit
+    function paged(leaf) = {
+      pabits = 40;
+      maintenance_granule_bytes = 64;
+      STATUS = Mk_STATUS_value(0x0010);
+      DS = Mk_SEGMENT_value(0x0000000000003FFE);
+      descriptor_write(1048576, 0x000000000010403F);
+      descriptor_write(1064968, leaf);
+      PTCR = Mk_PTCR_value(0x0000000000100005);
+      let _ = emulator_write(64, 0x0000000000812340, 8, 0x0102030405060708)
+    }
+"""
+
+
+@pytest.mark.parametrize(
+    ("leaf", "expected"),
+    [
+        ("0x000000000080002D", "(SINGLE_STEP, 0x0000000000812340)"),  # an RW leaf: the block of 0x812345
+        ("0x0000000000000000", "(PAGE_NOT_PRESENT, 0x0000000000000000)"),  # no present leaf
+        ("0x0000000000800021", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000000)"),  # a read-only leaf
+    ],
+)
+def test_invdcache_translates_its_address_before_the_event(make_tree: Any, leaf: str, expected: str) -> None:
+    # memory-system-effects: the translation checks of EA come before the cache-maintenance event, which names the
+    # physical maintenance block; the memory value does not change.
+    tree = make_tree(["invdcache"])
+    scenario = (
+        _PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          paged({leaf});
+          let location : address = struct {{segment = ref DS, offset = 0x0000000000812345}};
+          let raised : event = try {{ INVDCACHE(location); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let block : bits(64) = try {{ cache_block(CACHE_INVALIDATE_DATA, location).block }} catch {{
+            Event(_) => sail_zeros(64)
+          }};
+          assert(emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708);
+          (raised, block)
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("ascr", "expected"), [("0x0000000000050001", "Some(0x0005)"), ("0x0000000000050000", "None(())")]
+)
+def test_the_tlb_context_of_invpage_is_the_asid_while_ae_is_1(make_tree: Any, ascr: str, expected: str) -> None:
+    # TLBs section: the ASID is part of the identity of an entry that is not global only while AE is 1.
+    tree = make_tree(["invpage"])
+    scenario = f"""
+        val scenario : unit -> option(bits(16))
+        function scenario() = {{
+          ASCR = Mk_ASCR_value({ascr});
+          current_tlb_context()
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected

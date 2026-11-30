@@ -5,6 +5,11 @@ default Order dec
 $include <prelude.sail>
 $include <smt.sail>
 $include <generic_equality.sail>
+// The memory-system effects that change no register or memory value of the logical processor: fences, cache
+// maintenance and TLB invalidation.
+$include <concurrency_interface/barrier.sail>
+$include <concurrency_interface/cache_op.sail>
+$include <concurrency_interface/tlbi.sail>
 
 overload operator % = {emod_int}
 $[sail_helper "Values"]

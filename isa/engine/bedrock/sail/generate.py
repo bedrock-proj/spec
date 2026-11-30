@@ -117,8 +117,8 @@ def declarations(spec: IsaSpec) -> str:
 
 
 def functions(spec: IsaSpec, root: Path) -> str:
-    """The operand type and its read and write, the control-register write and read, the FLAGS writes, the stack
-    record writes, reads and releases and the CPUID result of a query selector.
+    """The operand type and its read and write, the control-register write and read, the FLAGS writes and the stack
+    record writes, reads and releases.
     """
     lines = ["// Generated from the declarations. Do not edit.", ""]
     lines += _operands(spec, root)
@@ -129,7 +129,6 @@ def functions(spec: IsaSpec, root: Path) -> str:
     for record in _stack_records(spec):
         lines += _stack_record_write(record)
         lines += _stack_record_read(record)
-    lines += cpuid.functions(spec)
     return "\n".join(lines)
 
 

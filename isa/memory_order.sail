@@ -1,5 +1,5 @@
-// Atomic memory operations. The memory order does not change the result for one logical processor; the Memory Model
-// chapter gives what it orders.
+// Atomic memory operations and the memory-system effects that change no register or memory value. The memory order
+// does not change the result for one logical processor; the Memory Model chapter gives what it orders.
 
 $[sail_helper "Memory"]
 val atomic_compare_swap : forall 'n, 'n in {8, 16, 32, 64}. (address, bits('n), bits('n), MEMORY_ORDER) -> bits('n)
@@ -27,4 +27,71 @@ function atomic_write(location, value) = {
   let bytes = length(value) / 8;
   assert(8 * bytes == length(value));
   physical_write(bytes, translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, user_domain()), value)
+}
+
+// The fences, as the Memory Model chapter gives what each one orders.
+enum fence_kind = {FENCE_READ, FENCE_WRITE, FENCE_ALL, FENCE_SPECULATION}
+
+instantiation sail_barrier with 'barrier = fence_kind
+
+$[sail_helper "Memory System"]
+val fence : fence_kind -> unit
+function fence(kind) = sail_barrier(kind)
+
+// The cache-maintenance operations on one maintenance block: invalidate, write back, write back and invalidate, in the
+// data and unified caches of the coherence domain; invalidate, and write back then invalidate the instruction state, of
+// the executing logical processor.
+enum cache_operation = {
+  CACHE_INVALIDATE_DATA,
+  CACHE_WRITE_BACK_DATA,
+  CACHE_FLUSH_DATA,
+  CACHE_INVALIDATE_INSTRUCTION,
+  CACHE_SYNCHRONIZE,
+}
+
+// One cache-maintenance operation and the physical address of its maintenance block.
+struct cache_maintenance = {operation : cache_operation, block : bits(64)}
+
+instantiation sail_cache_op with 'cache_op = cache_maintenance
+
+// The MAINTENANCE_GRANULE_BYTES of the implementation, as the MAINTENANCE index of the CACHE_TOPOLOGY leaf of CPUID
+// reports it. Sail needs an initial value of a register of a set type; it is the least value, as a range type reads.
+register maintenance_granule_bytes : {1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096} = 1
+
+// The access whose permission a cache-maintenance operation needs: an invalidation of data, which discards stores,
+// needs the permission of a store; the other operations need the permission of a load.
+val maintenance_access : cache_operation -> access_kind
+function maintenance_access(operation) = match operation {
+  CACHE_INVALIDATE_DATA => ACCESS_STORE,
+  _ => ACCESS_LOAD,
+}
+
+// The maintenance block of the byte at location: its translation with the checks of one byte of the access that the
+// operation needs, without alignment, then the physical address rounded down to the maintenance granule.
+val cache_block : (cache_operation, address) -> cache_maintenance
+function cache_block(operation, location) = match translate_access(location, 1, maintenance_access(operation), user_domain()) {
+  translated :: _ => {
+    let granule = maintenance_granule_bytes;
+    struct {
+      operation = operation,
+      block = get_slice_int(64, (unsigned(translated.physical) / granule) * granule, 0),
+    }
+  },
+  [||] => {
+    assert(false, "the translation of one byte gives one translation");
+    struct {operation = operation, block = sail_zeros(64)}
+  },
+}
+
+$[sail_helper "Memory System"]
+val maintain_cache : (cache_operation, address) -> unit
+function maintain_cache(operation, location) = sail_cache_op(cache_block(operation, location))
+
+// The linear address of the source operand of a TLB invalidation: the segment pre-translation of the byte at a memory location, or the value
+// of a register.
+$[sail_helper "Memory System"]
+val linear_address : operand(64) -> bits(64)
+function linear_address(source) = match source {
+  Memory(location) => segment_linear_address(location, 1),
+  _ => read(source),
 }

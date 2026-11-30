@@ -224,7 +224,7 @@ def predicate(spec: IsaSpec, field: CpuidField) -> str:
     if isinstance(index.index, ValueRange):
         raise LoadError(f"{field.path}: a required predicate is in a range of indices")
     if field.parameter is not None:
-        return f"get_slice_int(1, {field.parameter}, 0) == 0b1"
+        raise LoadError(f"{field.path}: the decode reads a required predicate from the CPUID state, not a parameter")
     return f"{register_name(_owner(spec, index), index.identity)}[{field.name}] == 0b1"
 
 

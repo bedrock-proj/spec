@@ -4,4 +4,4 @@ description: "Cache-maintenance properties."
 prose: [semantics]
 layout: "________________________________________________GGGGGGGGGGGGGGGG"
 fields:
-  G: {name: MAINTENANCE_GRANULE_BYTES, kind: number, description: 'Cache-maintenance granule of one block, in bytes.'}
+  G: {name: MAINTENANCE_GRANULE_BYTES, kind: number, parameter: maintenance_granule_bytes, description: 'Cache-maintenance granule of one block, in bytes.'}
