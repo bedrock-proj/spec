@@ -23,10 +23,13 @@ two results together, against their enable bits. \BedrockRef{isa/registers/STATE
 
 For example, FSINCOSA.S reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, FSINCOSA uses $-0$. It writes \texttt{0x80000000} to \texttt{sin} and
-\texttt{0x3F800000} to \texttt{cos}, and it generates no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0
-and \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, the approximation of $\sin(-2^{-127})$ is tiny, so \texttt{sin}
-receives \texttt{0x80000000}. With a bound of 1 ULP, \texttt{cos} receives \texttt{0x3F7FFFFF} or \texttt{0x3F800000}.
-FSINCOSA generates UF for the sine and NX for both results. It tests these causes together against their enable bits.
+\texttt{0x3F800000} to \texttt{cos}, and it generates no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0,
+the reference value $\sin(-2^{-127})$ is a tiny value next to $-2^{-127}$, and its $\mathrm{ulp}_F$ is $2^{-149}$. The
+reference value $\cos(-2^{-127})$ is slightly less than 1, and its $\mathrm{ulp}_F$ is $2^{-24}$. With a bound of 1
+ULP, the approximation of the sine is \texttt{0x80400000} or \texttt{0x803FFFFF}, and the approximation of the cosine is
+\texttt{0x3F7FFFFF} or \texttt{0x3F800000}. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, \texttt{sin}
+receives \texttt{0x80000000}, and \texttt{cos} receives the approximation of the cosine. FSINCOSA generates UF and NX
+for the sine and NX for the cosine, and it tests UF and NX together against their enable bits.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of FSINCOSA is 0, FSINCOSA raises
