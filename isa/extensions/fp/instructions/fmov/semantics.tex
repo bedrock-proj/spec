@@ -2,11 +2,14 @@
 FMOV reads \texttt{src} in the format that \texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value of the format. FMOV writes \texttt{src} unchanged to \texttt{dst}. An F register \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the format that \texttt{size} selects, operand evaluation
 converts it to that format, and the causes of that conversion join the causes of FMOV.
 
+For example, a memory \texttt{src} holds the S value 2.5 (\texttt{0x40200000}). FMOV.S writes 2.5 to an F register
+\texttt{dst}, and \texttt{dst} then holds \texttt{0x0000000040200000}.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FMOV defines its result bit by bit from \texttt{src}, so it does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind, a subnormal value stays subnormal when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, and FMOV generates no cause of its own. Only the conversion of an immediate \texttt{src} can generate a cause.
 
-For example, a memory \texttt{src} holds the S signaling NaN \texttt{0x7F800001}. FMOV.S writes \texttt{0x7F800001} and
-generates no NV, and an F register \texttt{dst} then holds \texttt{0x000000007F800001}. When
+For example, \texttt{src} holds the S signaling NaN \texttt{0x7F800001}. FMOV.S writes \texttt{0x7F800001} and
+generates no NV. When
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, FMOV.S with the subnormal \texttt{src} value \texttt{0x00000001}
 writes \texttt{0x00000001}.
 

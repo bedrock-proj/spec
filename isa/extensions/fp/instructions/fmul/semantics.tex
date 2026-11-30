@@ -7,7 +7,7 @@ FMUL applies the steps of the \nameref{bedrock-section:data_formats:floating-poi
 
 For example, FMUL.S with the \texttt{dst} value $-0$ (\texttt{0x80000000}) and the \texttt{src} value 5
 (\texttt{0x40A00000}) writes $-0$ (\texttt{0x80000000}). With the \texttt{dst} value $2^{100}$ (\texttt{0x71800000}) and
-the same \texttt{src} value, the product $2^{200}$ overflows. FMUL.S writes $+\infty$ (\texttt{0x7F800000}) when
+the \texttt{src} value $2^{100}$, the product $2^{200}$ overflows. FMUL.S writes $+\infty$ (\texttt{0x7F800000}) when
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and the largest finite value \texttt{0x7F7FFFFF}
 when it is \texttt{TOWARD\_ZERO}. It generates OF and NX in both directions. With the \texttt{dst} value $+0$ and the
 \texttt{src} value $+\infty$, FMUL.S writes the default NaN \texttt{0x7FC00000} and generates NV.
