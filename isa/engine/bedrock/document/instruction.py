@@ -27,6 +27,7 @@ from bedrock.instruction.privilege import Privilege
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
+from bedrock.sail.generate import form_function, instruction_functions
 from bedrock.value_set import ValueRange
 
 
@@ -241,6 +242,8 @@ def form_view(instruction: Instruction, form: Form, index: int) -> dict[str, Any
         "overlaps": [(overlap.operands[0].name, overlap.operands[1].name) for overlap in form.overlaps],
         "sums": [(limit.operands[0].name, limit.operands[1].name) for limit in form.sums],
         "requirements": [field.name for field in form.requirements],
+        # The Sail function that the form calls, when the forms of the instruction call more than one.
+        "operation": form_function(instruction, form) if len(instruction_functions(instruction)) > 1 else None,
     }
 
 

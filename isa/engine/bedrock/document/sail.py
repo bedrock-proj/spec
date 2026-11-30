@@ -1,9 +1,9 @@
 """What the instruction pages and the Sail Helpers section show of the Sail model (U-203, U-221, U-222).
 
 The Operation of an instruction is the body of the function in its instruction.sail, from the Sail documentation
-bundle. Its parameters are operand names of the instruction's Field tables. A helper is a function that a body calls
-and that the model declares with a $[sail_helper "<area>"] attribute; the area is the subsection of the Sail Helpers
-section. A helper entry is its val line. A helper type is a type of the model that a helper's val names; its entry is
+bundle, or each function that its forms call when they call more than one (U-245). Its parameters are operand names of
+the instruction's Field tables. A helper is a function that a body calls and that the model declares with a
+$[sail_helper "<area>"] attribute; the area is the subsection of the Sail Helpers section. A helper entry is its val line. A helper type is a type of the model that a helper's val names; its entry is
 its definition, in the area of the first helper that names it. A helper whose name and signature do not give one
 result has prose: sail_helpers/<name>.tex in the Instruction Reference chapter directory of the unit whose Sail
 declares it (the base, for generated Sail).
@@ -21,7 +21,7 @@ from bedrock.errors import LoadError
 from bedrock.generator.latex import label, literal
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
-from bedrock.sail.generate import INSTRUCTION_FILE, beside, sail_instructions
+from bedrock.sail.generate import INSTRUCTION_FILE, beside, instruction_functions, sail_instructions
 from bedrock.sail.model import bundle
 from bedrock.unit import Unit
 
@@ -149,7 +149,7 @@ def sail_reference(spec: IsaSpec, root: Path, directory: Path) -> SailReference:
     operations: dict[str, Operation] = {}
     called: set[str] = set()
     for instruction in sail_instructions(spec, root):
-        operation = _operation(instruction, data, root, sources)
+        operation = _operations(instruction, data, root, sources)
         operations[instruction.path] = operation
         called.update(operation.calls)
     documented = {name: area for name, entry in data["vals"].items() if (area := _area(name, entry)) is not None}
@@ -158,21 +158,45 @@ def sail_reference(spec: IsaSpec, root: Path, directory: Path) -> SailReference:
     return SailReference(operations, _helpers(spec, root, model.files, data, documented))
 
 
-def _operation(instruction: Instruction, data: dict[str, Any], root: Path, sources: dict[str, str]) -> Operation:
-    found = data["functions"].get(instruction.identity)
+def _operations(instruction: Instruction, data: dict[str, Any], root: Path, sources: dict[str, str]) -> Operation:
+    """The body of the instruction's function. When its forms call more than one function, each function in form order,
+    as function NAME(parameters) = { body }, with a blank line between them.
+    """
+    names = instruction_functions(instruction)
+    if names == [instruction.identity]:
+        return _operation(instruction, instruction.identity, data, root, sources)[0]
+    text, uses, calls = "", [], set()
+    for name in names:
+        operation, parameters = _operation(instruction, name, data, root, sources)
+        if text:
+            text += "\n\n"
+        text += f"function {name}({', '.join(parameters)}) = {{\n"
+        # Each body line gains an indentation of 2 characters, so a use on line k of the body moves 2(k + 1) further.
+        for use in operation.uses:
+            moved = len(text) + use.start + 2 * (operation.body.count("\n", 0, use.start) + 1)
+            uses.append(HelperUse(use.name, moved, moved + use.end - use.start))
+        text += "\n".join(f"  {line}" for line in operation.body.split("\n")) + "\n}"
+        calls |= operation.calls
+    return Operation(text, tuple(uses), frozenset(calls))
+
+
+def _operation(
+    instruction: Instruction, name: str, data: dict[str, Any], root: Path, sources: dict[str, str]
+) -> tuple[Operation, list[str]]:
+    """The body of the function name of the instruction's instruction.sail, and the names of its parameters."""
+    found = data["functions"].get(name)
     if found is None:
-        raise LoadError(f"{instruction.path}: its instruction.sail defines no function {instruction.identity}")
+        raise LoadError(f"{instruction.path}: its instruction.sail defines no function {name}")
     function = found["function"]
     own = beside(instruction, INSTRUCTION_FILE)
     if function["body"]["file"] != own:
-        raise LoadError(
-            f"{instruction.path}: function {instruction.identity} is in {function['body']['file']}, not {own}"
-        )
+        raise LoadError(f"{instruction.path}: function {name} is in {function['body']['file']}, not {own}")
     operands = {operand.name for form in instruction.forms for operand in form.operands()}
-    for name in _pattern_names(function["pattern"]):
-        if name not in operands:
+    parameters = _pattern_names(function["pattern"])
+    for parameter in parameters:
+        if parameter not in operands:
             raise LoadError(
-                f"{instruction.path}: the Sail function names {name}, which is not an operand of the instruction"
+                f"{instruction.path}: the Sail function names {parameter}, which is not an operand of the instruction"
             )
     body = function["body"]
     start = body["loc"][2]
@@ -192,7 +216,7 @@ def _operation(instruction: Instruction, data: dict[str, Any], root: Path, sourc
         if link["file"] == body["file"] and start <= begin < start + len(body["contents"]):
             uses.append(HelperUse(link["id"], begin - start, end - start))
     text, uses = _dedent(body["contents"], uses)
-    return Operation(text, tuple(sorted(uses, key=lambda use: use.start)), frozenset(calls))
+    return Operation(text, tuple(sorted(uses, key=lambda use: use.start)), frozenset(calls)), parameters
 
 
 def _pattern_names(pattern: dict[str, Any]) -> list[str]:

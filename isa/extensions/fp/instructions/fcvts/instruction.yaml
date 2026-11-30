@@ -18,6 +18,7 @@ implicit:
 forms:
   # FCVTS.H Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_FROM_FLOAT
     variants:
       - {encoding: "111110111001001000ssssdddd"}
     fields:
@@ -30,6 +31,7 @@ forms:
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
   # FCVTS.D Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_FROM_FLOAT
     variants:
       - {encoding: "111110111001001001ssssdddd"}
     fields:
@@ -41,6 +43,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTS.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_TO_INTEGER
     variants:
       - {encoding: "1111101110010000zzssssdddd"}
     fields:
@@ -51,6 +54,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTS.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_FROM_INTEGER
     variants:
       - {encoding: "1111101110010001zzssssdddd"}
     fields:
@@ -61,6 +65,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTS.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_FROM_INTEGER
     variants:
       - {encoding: "1111101100000zzddddeeeeeee"}
     fields:
@@ -71,6 +76,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTS.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_TO_INTEGER
     variants:
       - {encoding: "1111101100001zzsssseeeeeee"}
     fields:
@@ -81,6 +87,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTS.H <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_FROM_FLOAT
     variants:
       - {encoding: "111110110110000ddddeeeeeee"}
     fields:
@@ -94,6 +101,7 @@ forms:
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
   # FCVTS.D <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_FROM_FLOAT
     variants:
       - {encoding: "111110110110001ddddeeeeeee"}
     fields:
@@ -106,6 +114,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTS.H Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_TO_FLOAT
     variants:
       - {encoding: "111110110110100sssseeeeeee"}
     fields:
@@ -119,6 +128,7 @@ forms:
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
   # FCVTS.D Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTS_TO_FLOAT
     variants:
       - {encoding: "111110110110101sssseeeeeee"}
     fields:

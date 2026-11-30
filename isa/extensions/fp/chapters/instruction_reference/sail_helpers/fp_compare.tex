@@ -1,0 +1,6 @@
+\texttt{fp\_compare(first, second)} returns the relation of \texttt{first} to \texttt{second} by the rules of the
+\nameref{bedrock-section:flags:floating-point-comparisons} section of the \nameref{bedrock-chapter:flags} chapter. A
+signaling NaN operand generates NV. The generated causes take effect by the rules of the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter.
+When the comparison generates a cause and does not raise an event, it also writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.

@@ -23,6 +23,20 @@ struct fp_causes = {
 
 let no_causes : fp_causes = struct {NV = false, DZ = false, OF = false, UF = false, NX = false}
 
+// The causes of the conversion of an FEA immediate source of the executing instruction. The operation joins them with
+// its own causes and tests and commits them together (FEA Profile section).
+register fp_operand_causes : fp_causes = no_causes
+
+val fp_join : (fp_causes, fp_causes) -> fp_causes
+function fp_join(first, second) =
+  struct {
+    NV = first.NV | second.NV,
+    DZ = first.DZ | second.DZ,
+    OF = first.OF | second.OF,
+    UF = first.UF | second.UF,
+    NX = first.NX | second.NX,
+  }
+
 // The width t of the trailing significand field of each IEEE 754 binary interchange format of an FP size.
 val trailing_significand_bits : forall 'n, 'n in {16, 32, 64}. int('n) -> int
 function trailing_significand_bits(width) = if width == 16 then 10 else if width == 32 then 23 else 52
@@ -156,10 +170,11 @@ function fp_round(width, negative, magnitude) = {
 }
 
 // The exception rules: an enabled generated cause raises FLOATING_POINT_EXCEPTION, and otherwise the causes accrue
-// in FFLAGS.
-val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
-function fp_signal(rounded) = {
-  let causes = rounded.causes;
+// in FFLAGS. The causes join the causes of the conversion of an FEA immediate source.
+val fp_signal_causes : fp_causes -> unit
+function fp_signal_causes(generated) = {
+  let causes = fp_join(generated, fp_operand_causes);
+  fp_operand_causes = no_causes;
   if (causes.NV & FSTATUS[NV_EN] == 0b1) | (causes.DZ & FSTATUS[DZ_EN] == 0b1) | (causes.OF & FSTATUS[OF_EN] == 0b1)
      | (causes.UF & FSTATUS[UF_EN] == 0b1) | (causes.NX & FSTATUS[NX_EN] == 0b1)
   then raise_event(FLOATING_POINT_EXCEPTION);
@@ -168,7 +183,13 @@ function fp_signal(rounded) = {
   if causes.OF then FFLAGS[OF] = 0b1;
   if causes.UF then FFLAGS[UF] = 0b1;
   if causes.NX then FFLAGS[NX] = 0b1;
-  if causes.NV | causes.DZ | causes.OF | causes.UF | causes.NX then FP_STATE_MODIFIED = 0b1;
+  if causes.NV | causes.DZ | causes.OF | causes.UF | causes.NX then FP_STATE_MODIFIED = 0b1
+}
+
+// The result of an operation after the exception rules.
+val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
+function fp_signal(rounded) = {
+  fp_signal_causes(rounded.causes);
   rounded.value
 }
 
@@ -181,6 +202,38 @@ val fp_exact : forall 'n, 'n in {16, 32, 64}. (int('n), real, bool) -> fp_rounde
 function fp_exact(width, exact, zero_negative) =
   if exact == to_real(0) then struct {value = fp_encode(width, zero_negative, 0, 0), causes = no_causes}
   else fp_round(width, exact < to_real(0), abs_real(exact))
+
+// The NaN of a conversion of the NaN source to the format of width: the default NaN with FSTATUS.DN 1, and otherwise the
+// source quieted, with its sign and its payload aligned at the most significant bit of the trailing significand field.
+val fp_converted_nan : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> bits('n)
+function fp_converted_nan(width, source) = {
+  let quiet_bit = trailing_significand_bits(width) - 1;
+  let source_bits = trailing_significand_bits(length(source));
+  let payload = unsigned(source) % pow2(source_bits);
+  let aligned =
+    if source_bits <= trailing_significand_bits(width) then payload * pow2(trailing_significand_bits(width) - source_bits)
+    else payload / pow2(source_bits - trailing_significand_bits(width));
+  if FSTATUS[DN] == 0b1 then fp_encode(width, false, 2 * bias(width) + 1, pow2(quiet_bit))
+  else {
+    let quiet = if (aligned / pow2(quiet_bit)) % 2 == 1 then aligned else aligned + pow2(quiet_bit);
+    fp_encode(width, fp_decode(source).negative, 2 * bias(width) + 1, quiet)
+  }
+}
+
+// A floating-point source converted to the format of width and rounded once, as the Floating-Point Conversions section
+// gives.
+val fp_converted : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> fp_rounded('n)
+function fp_converted(width, source) = {
+  let x = fp_decode(source);
+  let causes = {no_causes with NV = signaling_nan(x)};
+  match x.class_of {
+    FP_QUIET_NAN => struct {value = fp_converted_nan(width, source), causes = causes},
+    FP_SIGNALING_NAN => struct {value = fp_converted_nan(width, source), causes = causes},
+    FP_INFINITY => struct {value = fp_encode(width, x.negative, 2 * bias(width) + 1, 0), causes = causes},
+    FP_ZERO => struct {value = fp_encode(width, x.negative, 0, 0), causes = causes},
+    FP_FINITE => fp_round(width, x.negative, x.magnitude),
+  }
+}
 
 // The sign of an exact zero sum of two values of these signs: their sign when they agree, and otherwise negative only
 // in the direction TOWARD_NEGATIVE.
@@ -230,4 +283,96 @@ function fp_multiply_add(addend, first, second) = {
         zero_sum_negative(product_negative, z.negative),
       );
   fp_signal(rounded)
+}
+
+// The value of an operand that an operation gives as its result: a zero of its sign when it is a zero after
+// FSTATUS.DAZ, and otherwise its encoding.
+val fp_operand_value : forall 'n, 'n in {16, 32, 64}. (bits('n), fp_operand) -> bits('n)
+function fp_operand_value(value, operand) =
+  if operand.class_of == FP_ZERO then fp_encode(length(value), operand.negative, 0, 0) else value
+
+// Whether x is less than y; neither is a NaN.
+val fp_less : (fp_operand, fp_operand) -> bool
+function fp_less(x, y) =
+  if x.class_of == FP_INFINITY then x.negative & not(y.class_of == FP_INFINITY & y.negative)
+  else if y.class_of == FP_INFINITY then not(y.negative)
+  else signed_value(x) < signed_value(y)
+
+// The IEEE 754 comparison relation of a value to another.
+enum fp_relation = {FP_GREATER, FP_EQUAL, FP_LESS, FP_UNORDERED}
+
+$[sail_helper "Floating-Point Comparison"]
+val fp_compare : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> fp_relation
+function fp_compare(first, second) = {
+  let x = fp_decode(first);
+  let y = fp_decode(second);
+  fp_signal_causes({no_causes with NV = signaling_nan(x) | signaling_nan(y)});
+  if is_nan(x) | is_nan(y) then FP_UNORDERED
+  else if fp_less(x, y) then FP_LESS
+  else if fp_less(y, x) then FP_GREATER
+  else FP_EQUAL
+}
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_minimum : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
+function fp_minimum(first, second) = {
+  let x = fp_decode(first);
+  let y = fp_decode(second);
+  let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y)};
+  let value : bits('n) =
+    if is_nan(x) & is_nan(y) then fp_nan_result([first, second])
+    else if is_nan(x) then fp_operand_value(second, y)
+    else if is_nan(y) | fp_less(x, y) then fp_operand_value(first, x)
+    else if fp_less(y, x) then fp_operand_value(second, y)
+    else if x.negative then fp_operand_value(first, x)
+    else fp_operand_value(second, y);
+  fp_signal(struct {value = value, causes = causes})
+}
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_round_integral : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
+function fp_round_integral(source) = {
+  let x = fp_decode(source);
+  let rounded : fp_rounded('n) =
+    if is_nan(x) then struct {value = fp_nan_result([source]), causes = {no_causes with NV = signaling_nan(x)}}
+    else if x.class_of == FP_FINITE then {
+      let integral = round_significand(x.negative, x.magnitude);
+      let exact = to_real(integral) == x.magnitude;
+      if integral == 0 then struct {value = fp_encode(length(source), x.negative, 0, 0), causes = {no_causes with NX = not(exact)}}
+      else {
+        let value = fp_round(length(source), x.negative, to_real(integral));
+        {value with causes = {value.causes with NX = not(exact)}}
+      }
+    } else struct {value = fp_operand_value(source, x), causes = no_causes};
+  fp_signal(rounded)
+}
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_absolute : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
+function fp_absolute(value) = fp_signal(struct {value = [value with (length(value) - 1) = bitzero], causes = no_causes})
+
+$[sail_helper "Floating-Point Conversion"]
+val fp_convert : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> bits('n)
+function fp_convert(width, source) = fp_signal(fp_converted(width, source))
+
+$[sail_helper "Floating-Point Conversion"]
+val fp_from_integer : forall 'n, 'n in {16, 32, 64}. (int('n), int) -> bits('n)
+function fp_from_integer(width, value) = fp_signal(fp_exact(width, to_real(value), false))
+
+$[sail_helper "Floating-Point Conversion"]
+val fp_to_signed : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> bits('n)
+function fp_to_signed(width, source) = {
+  let x = fp_decode(source);
+  let least = 0 - pow2(width - 1);
+  let greatest = pow2(width - 1) - 1;
+  let truncated : int =
+    if x.class_of != FP_FINITE then 0 else if x.negative then 0 - floor(x.magnitude) else floor(x.magnitude);
+  let invalid = {no_causes with NV = true};
+  let (value, causes) : (int, fp_causes) =
+    if is_nan(x) then (0, invalid)
+    else if (x.class_of == FP_INFINITY & x.negative) | truncated < least then (least, invalid)
+    else if x.class_of == FP_INFINITY | truncated > greatest then (greatest, invalid)
+    else (truncated, {no_causes with NX = to_real(truncated) != signed_value(x)});
+  fp_signal_causes(causes);
+  get_slice_int(width, value, 0)
 }

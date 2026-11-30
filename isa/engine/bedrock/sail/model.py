@@ -50,6 +50,7 @@ OPERATIONS = (
     UNIT_INSTRUCTION_FILE,
     "event/entry.sail",
     "size.sail",
+    "float_condition.sail",
     "ea/ea.sail",
 )
 # After the Sail of every instruction: the execution of an instruction and the step from one instruction to the next.
