@@ -7,7 +7,7 @@ repeat: {rep: true, repcc_observes: computed}
 flags:
   write: {Z: zero, N: zero, C: zero, V: computed}
   rules:
-    V: '1 when $\mathtt{value}$, as a unsigned integer, is outside the interval $(\mathtt{lo}, \mathtt{hi})$; otherwise 0.'
+    V: '1 when $\mathtt{value}$, as an unsigned integer, is outside the interval $(\mathtt{lo}, \mathtt{hi})$; otherwise 0.'
 forms:
   # BNDUXX.{B|W|L|Q}(z) Rn(l), <ea>(e), Rn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
