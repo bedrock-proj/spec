@@ -11,6 +11,13 @@ directly. Otherwise execution continues at the next instruction, and DJcc does n
 \texttt{counter}, and \texttt{target} when it transfers control, before it writes \texttt{counter}. When
 \texttt{target} names the same register as \texttt{counter}, the address is the value before the subtraction.
 
+For example, DJcc with the condition \texttt{T} has the \texttt{counter} \texttt{R1} and the \texttt{target}
+\texttt{R3}, which holds \texttt{0x0000000000402000}. When \texttt{R1} holds 3, DJcc writes 2 to \texttt{R1} and
+\texttt{0x402000} to \BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 1, DJcc writes 0 to \texttt{R1}, and
+execution continues at the next instruction. When \texttt{R1} holds 0, DJcc writes \texttt{0xFFFFFFFFFFFFFFFF} to
+\texttt{R1} and transfers control. With the condition \texttt{EQ} and \BedrockRef{isa/registers/STATE/FLAGS#Z} 0, DJcc
+writes 2 to an \texttt{R1} that holds 3, and execution continues at the next instruction.
+
 A taken DJcc is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
 \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.

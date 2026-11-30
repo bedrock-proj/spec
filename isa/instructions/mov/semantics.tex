@@ -4,6 +4,10 @@ value zero-extended to the width of the register, as the \nameref{bedrock-sectio
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
+For example, MOV.W with the \texttt{src} \texttt{R2}, which holds \texttt{0x123456789ABCDEF0}, and the \texttt{dst}
+\texttt{R1} writes \texttt{0x000000000000DEF0} to \texttt{R1}. MOV.Q with the signed 8-bit immediate \texttt{src}
+\texttt{0x80} writes \texttt{0xFFFFFFFFFFFFFF80} to \texttt{dst}.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store, of the selected size. When both operands are
 memory, MOV reads all of \texttt{src} before it accesses \texttt{dst}, as the

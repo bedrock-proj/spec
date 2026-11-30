@@ -15,6 +15,13 @@ not hold.
 When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0 and the condition of a direct user entry does not hold, ERET raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}.
 
+For example, \BedrockRef{isa/registers/STATE/STATUS#PM} is 1, \BedrockRef{isa/registers/STATE/STATUS#EA} is 1,
+\BedrockRef{isa/registers/STATE/STATUS#EDEPTH} is 2, \BedrockRef{isa/registers/STATE/STATUS#UO} is 1 and
+\BedrockRef{isa/control_registers/UCTL#V} is 1. EDEPTH is not 1, so the condition of a U-bank return does not hold, and
+ERET makes a stacked return. With EDEPTH 1 and the other values the same, ERET makes a U-bank return and makes no memory
+access. With PM 1, EA 0, EDEPTH 0, UO 0 and V 0, no way applies, and ERET raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}.
+
 A direct user entry and a U-bank return restore the context from the user context bank. ERET first checks that
 \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS}, \BedrockRef{isa/control_registers/USS}
 and \BedrockRef{isa/control_registers/UXS} each hold a valid \BedrockRef{isa/registers/formats/SEGMENT}, and that

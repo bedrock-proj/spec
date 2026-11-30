@@ -9,5 +9,12 @@ is global or in the current context. It also discards the matching translation r
 \nameref{bedrock-section:address_translation:tlbs} section of the \nameref{bedrock-chapter:address_translation} chapter gives the range and the context of an entry. The invalidation is complete before
 INVPAGE retires.
 
+For example, a register \texttt{address} holds \texttt{0x0000000000812345}. An entry from an L1 leaf maps the range from
+\texttt{0x810000} through \texttt{0x813FFF}, and an entry from an L2 leaf maps the range from \texttt{0x800000} through
+\texttt{0xFFFFFF}. Both ranges contain the address, so INVPAGE invalidates both entries when they are global or in the
+current context. It keeps an entry for the range from \texttt{0x814000} through \texttt{0x817FFF}. While
+\BedrockRef{isa/control_registers/ASCR#AE} is 1 and \BedrockRef{isa/control_registers/ASCR#ASID} is 5, it also keeps an
+entry of ASID 6 that is not global and maps \texttt{0x810000}.
+
 \BedrockSemanticsItem{Events}
 INVPAGE raises no event of its own. For a memory \texttt{address}, a failed check of the segment pre-translation raises its event, as the \nameref{bedrock-section:address_translation:segment-pre-translation} section of the \nameref{bedrock-chapter:address_translation} chapter gives, and INVPAGE invalidates nothing.

@@ -1,6 +1,9 @@
 \BedrockSemanticsItem{Effect}
 MOVREL reads \texttt{src} at the selected size and writes it to \texttt{memory}.
 
+For example, MOVREL.W with the \texttt{src} \texttt{R2}, which holds \texttt{0x0000000012345678}, writes the W value
+\texttt{0x5678} to \texttt{memory}. The bytes at \texttt{memory} are \texttt{0x78} and then \texttt{0x56}.
+
 \BedrockSemanticsItem{Memory Accesses}
 MOVREL writes \texttt{memory} with one store that has the ordering of \BedrockRef{isa/MEMORY_ORDER#RELEASE}: earlier
 memory operations of the same \BedrockRef{isa/terms/LOGICAL_PROCESSOR} are ordered before the store. The store has no

@@ -10,6 +10,12 @@ With a relative \texttt{target}, the target address is the address of the Jcc in
 $2^{64}$. With a register or EA \texttt{target}, Jcc reads \texttt{target} at the selected size and zero-extends the
 value to 64 bits.
 
+For example, Jcc with the condition \texttt{NE} and a relative \texttt{target} with the displacement $-16$ is at the
+address \texttt{0x401000}. When \BedrockRef{isa/registers/STATE/FLAGS#Z} is 0, Jcc writes \texttt{0x400FF0} to
+\BedrockRef{isa/registers/SPECIAL/PC}. When Z is 1, execution continues at the next instruction. Jcc.L with the
+condition \texttt{EQ} has the register \texttt{target} \texttt{R2}, which holds \texttt{0xFFFFFFFF80001000}. It reads
+the L value \texttt{0x80001000}, and when Z is 1, it writes \texttt{0x0000000080001000} to PC.
+
 A register or EA \texttt{target} makes a taken Jcc an indirect control transfer. The
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets

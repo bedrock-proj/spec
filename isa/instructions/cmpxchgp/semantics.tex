@@ -6,6 +6,12 @@ When all 128 bits are equal, the comparison succeeds and CMPXCHGP writes \texttt
 Otherwise the comparison fails and \texttt{memory} does not change. In both cases \texttt{expected} receives the value
 that CMPXCHGP read.
 
+For example, \texttt{expected} is the pair of \texttt{R0} and \texttt{R1}. \texttt{R0} holds
+\texttt{0x0000000000000001}, and \texttt{R1} holds \texttt{0x0000000000000000}. The 16 bytes at \texttt{memory} hold the
+Q value \texttt{0x0000000000000001} at the effective address and the Q value \texttt{0x0000000000000002} 8 bytes above
+it. The low 64 bits are equal, but the high 64 bits are not, so the comparison fails. \texttt{memory} does not change,
+\texttt{R0} holds \texttt{0x0000000000000001}, and \texttt{R1} holds \texttt{0x0000000000000002}.
+
 \BedrockSemanticsItem{Memory Accesses}
 The read of \texttt{memory}, the comparison, the write of a successful comparison, the update of \texttt{expected} and
 the update of FLAGS are one atomic read-modify-write operation, as the

@@ -3,6 +3,10 @@ LDP reads the 16-byte value at \texttt{memory} and writes it to the register pai
 value, as the \nameref{bedrock-section:data_formats:register-pairs} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives. LDP writes both registers of the pair or neither of them.
 
+For example, \texttt{dst} is the pair of \texttt{R2} and \texttt{R3}, and the byte at the effective address plus $k$
+holds $k$, for each $k$ from 0 to 15. LDP writes \texttt{0x0706050403020100} to \texttt{R2} and
+\texttt{0x0F0E0D0C0B0A0908} to \texttt{R3}.
+
 \BedrockSemanticsItem{Memory Accesses}
 LDP reads \texttt{memory} with one 16-byte load. The effective address of \texttt{memory} must be a multiple of 16.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the

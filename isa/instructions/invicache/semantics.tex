@@ -4,6 +4,11 @@ as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section o
 operation. It invalidates the instruction-cache state, the decoded state and the prefetch state of the block on the executing
 \BedrockRef{isa/terms/LOGICAL_PROCESSOR}. Then it serializes later instruction fetch. INVICACHE does not read or write the bytes of the block. The program-order rules and the fences of the \nameref{bedrock-chapter:memory_model} chapter order INVICACHE as a write to every byte of its block, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
 
+For example, \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports
+64, and the effective address of \texttt{address} translates to the physical address \texttt{0x12345}. INVICACHE
+operates on the block from \texttt{0x12340} through \texttt{0x1237F}. It invalidates the instruction-cache state, the
+decoded state and the prefetch state of these 64 bytes on the executing logical processor.
+
 \BedrockSemanticsItem{Events}
 A failed check of the one-byte load raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
 gives, and the operation does not occur.

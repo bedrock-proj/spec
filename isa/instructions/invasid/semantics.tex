@@ -4,5 +4,9 @@ INVASID invalidates each TLB entry of the executing \BedrockRef{isa/terms/LOGICA
 \nameref{bedrock-section:address_translation:tlbs} section of the \nameref{bedrock-chapter:address_translation} chapter gives the ASID of an entry. After INVASID, the logical processor does not use
 the invalidated entries.
 
+For example, INVASID with an \texttt{asid} of 5 invalidates an entry that is not global and that the processor made
+while \BedrockRef{isa/control_registers/ASCR#AE} was 1 and \BedrockRef{isa/control_registers/ASCR#ASID} was 5. It keeps
+a global entry and an entry of ASID 6.
+
 \BedrockSemanticsItem{Events}
 INVASID raises no event of its own.
