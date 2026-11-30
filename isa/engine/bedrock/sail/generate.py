@@ -31,6 +31,7 @@ from bedrock.instruction import Instruction
 from bedrock.instruction.flags import FlagEffect
 from bedrock.instruction.operand.fixed_register import FixedRegisterOperand
 from bedrock.instruction.operand.group import GroupOperand
+from bedrock.instruction.operand.group.register_pair import RegisterPairOperand
 from bedrock.isa import IsaSpec
 from bedrock.page_table import LevelFieldKind, PageTable
 from bedrock.register import Register, RegisterRole
@@ -112,16 +113,18 @@ def declarations(spec: IsaSpec) -> str:
 
 
 def functions(spec: IsaSpec, root: Path) -> str:
-    """The operand type and its read and write, the control-register write, the FLAGS writes and the stack record
-    writes.
+    """The operand type and its read and write, the control-register write and read, the FLAGS writes and the stack
+    record writes, reads and releases.
     """
     lines = ["// Generated from the declarations. Do not edit.", ""]
     lines += _operands(spec, root)
     lines += _control_register_write(spec, root)
+    lines += _control_register_read(spec, root)
     lines += _flags_writes(spec)
     lines += _event_hooks(spec, root)
     for record in _stack_records(spec):
         lines += _stack_record_write(record)
+        lines += _stack_record_read(record)
     return "\n".join(lines)
 
 
@@ -517,6 +520,19 @@ def _operand_groups(spec: IsaSpec) -> list[RegisterGroup]:
     return [entity for entity in spec.registry if isinstance(entity, RegisterGroup) and entity.path in used]
 
 
+def _pair_groups(spec: IsaSpec) -> list[RegisterGroup]:
+    """The register groups that a register pair operand selects from, in registry order."""
+    used = {
+        operand.group.get().path
+        for entity in spec.registry
+        if isinstance(entity, Instruction)
+        for form in entity.forms
+        for operand in form.operands()
+        if isinstance(operand, RegisterPairOperand)
+    }
+    return [entity for entity in spec.registry if isinstance(entity, RegisterGroup) and entity.path in used]
+
+
 def _group_type(spec: IsaSpec, group: RegisterGroup) -> str:
     """The one Sail type of a group's registers, which an operand of the group holds a reference to."""
     storage = _width_type(spec, group)[1]
@@ -527,19 +543,22 @@ def _group_type(spec: IsaSpec, group: RegisterGroup) -> str:
 
 
 def _operand_width(spec: IsaSpec) -> list[str]:
-    """operand_width('n): the widths of an operand, in bits: every size and the bits of each group that an operand
-    selects from.
+    """operand_width('n): the widths of an operand, in bits: every size, the bits of each group that an operand
+    selects from and twice the bits of each group that a register pair operand selects from.
     """
     widths = {entity.bytes * 8 for entity in spec.registry if isinstance(entity, Size)}
     widths |= {_group_bits(spec, group) for group in _operand_groups(spec)}
+    widths |= {2 * _group_bits(spec, group) for group in _pair_groups(spec)}
     return [f"type operand_width('n : Int) -> Bool = 'n in {{{', '.join(map(str, sorted(widths)))}}}", ""]
 
 
 def _operands(spec: IsaSpec, root: Path) -> list[str]:
-    """union operand('n): a register of a group that an operand selects from, a memory location, an immediate value or
-    the displacement of a relative target, sign-extended to 64 bits. A read gives the low 'n bits of the register's
-    value and a write gives the register the value, zero-extended or truncated to the register's width. A write to a
-    group whose GROUP_FILE declares written_<GROUP> then calls it.
+    """union operand('n): a register of a group that an operand selects from, a register pair of a group that a pair
+    operand selects from, a memory location, an immediate value or the displacement of a relative target,
+    sign-extended to 64 bits. A read gives the low 'n bits of the register's value and a write gives the register the
+    value, zero-extended or truncated to the register's width. A pair's value has its first register in the low half
+    and its second in the high half, and a write gives both registers together. A write to a group whose GROUP_FILE
+    declares written_<GROUP> then calls it.
     """
     variants, reads, writes = [], [], []
     for group in _operand_groups(spec):
@@ -555,6 +574,22 @@ def _operands(spec: IsaSpec, root: Path) -> list[str]:
             writes.append(f"  {group.identity}(selected) => {{ (*selected) = {stored}; {written}() }},")
         else:
             writes.append(f"  {group.identity}(selected) => (*selected) = {stored},")
+    for group in _pair_groups(spec):
+        held, bits = _group_type(spec, group), _group_bits(spec, group)
+        written = f"written_{group.identity}"
+        notify = f"; {written}()" if written in _declared(root / beside(group, GROUP_FILE)) else ""
+        if held.startswith("bits("):
+            first, second = "*first", "*second"
+            low, high = f"pair[{bits - 1} .. 0]", f"pair[{2 * bits - 1} .. {bits}]"
+        else:
+            first, second = "(*first).bits", "(*second).bits"
+            low, high = f"Mk_{held}(pair[{bits - 1} .. 0])", f"Mk_{held}(pair[{2 * bits - 1} .. {bits}])"
+        variants.append(f"  {group.identity}_PAIR : (register({held}), register({held})),")
+        reads.append(f"  {group.identity}_PAIR((first, second)) => sail_mask(width, {second} @ {first}),")
+        writes.append(
+            f"  {group.identity}_PAIR((first, second)) => {{ let pair = sail_mask({2 * bits}, value);"
+            f" (*first) = {low}; (*second) = {high}{notify} }},"
+        )
     return [
         "union operand('n : Int) = {",
         *variants,
@@ -631,9 +666,36 @@ def _control_register_write(spec: IsaSpec, root: Path) -> list[str]:
     ]
 
 
+def _control_register_read(spec: IsaSpec, root: Path) -> list[str]:
+    """read_control_register(selector): an unassigned selector raises INVALID_CONTROL_SELECTOR. Otherwise the value is
+    read_<NAME>(), or else the register, with each reserved bit 0.
+    """
+    arms = []
+    for entity in spec.registry:
+        if not isinstance(entity, ControlRegister):
+            continue
+        layout = entity.bit_layout.layout
+        if f"read_{entity.name}" in _control_register_hooks(root, entity):
+            value = f"read_{entity.name}()"
+        else:
+            value = f"{entity.name}.bits" if layout is not None else entity.name
+        if layout is not None and layout.reserved_mask:
+            value = f"{value} & 0x{~layout.reserved_mask & (1 << 64) - 1:016X}"
+        arms.append(f"  0x{entity.selector:04X} => {value},")
+    return [
+        HELPER.format(area="Control Registers"),
+        "val read_control_register : bits(16) -> bits(64)",
+        "function read_control_register(selector) = match selector {",
+        *arms,
+        "  _ => raise_event(INVALID_CONTROL_SELECTOR),",
+        "}",
+        "",
+    ]
+
+
 def _control_register_hooks(root: Path, register: ControlRegister) -> set[str]:
     """The functions of the control-register write that the Sail beside the register declares."""
-    names = {f"{hook}_{register.name}" for hook in ("writable", "validate", "commit")}
+    names = {f"{hook}_{register.name}" for hook in ("writable", "validate", "commit", "read")}
     return _declared(root / beside(register, CONTROL_REGISTER_FILE)) & names
 
 
@@ -704,5 +766,26 @@ def _stack_record_write(record: StackRecord) -> list[str]:
         HELPER.format(area="Stack Memory"),
         f"val write_{record.identity} : {record.identity} -> unit",
         f"function write_{record.identity}(record) = write_stack([{slots}])",
+        "",
+    ]
+
+
+def _stack_record_read(record: StackRecord) -> list[str]:
+    """read_<RECORD>(): the slots from SP in record order through read_stack, SP unchanged; release_<RECORD>(): SP plus
+    the record's bytes.
+    """
+    count = len(record.slots)
+    slots = ", ".join(f"{slot.name} = slots[{count - 1 - index}]" for index, slot in enumerate(record.slots))
+    return [
+        HELPER.format(area="Stack Memory"),
+        f"val read_{record.identity} : unit -> {record.identity}",
+        f"function read_{record.identity}() = {{",
+        f"  let slots = read_stack({count});",
+        f"  struct {{{slots}}}",
+        "}",
+        "",
+        HELPER.format(area="Stack Memory"),
+        f"val release_{record.identity} : unit -> unit",
+        f"function release_{record.identity}() = release_stack({8 * count})",
         "",
     ]

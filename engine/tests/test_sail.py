@@ -308,6 +308,69 @@ def test_a_segment_value_is_valid_unless_it_is_reserved(make_tree: Any, value: s
     assert tree.evaluate("", f"valid_segment(Mk_SEGMENT_value({value}))") == valid
 
 
+def _rdcr(setup: str, selector: str) -> str:
+    """A scenario that makes setup, then reads the control register at selector; it gives the event or SINGLE_STEP,
+    and the value read.
+    """
+    return f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          {setup}
+          var value : bits(64) = sail_zeros(64);
+          let raised : event = try {{
+            value = read_control_register({selector});
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, value)
+        }}
+    """
+
+
+@pytest.mark.parametrize(
+    ("setup", "selector", "expected"),
+    [
+        ("", "0x7FFF", "(INVALID_CONTROL_SELECTOR, 0x0000000000000000)"),  # an unassigned selector
+        # A value that WRCR wrote reads back.
+        ("write_control_register(0x0301, 0x0000000000000011);", "0x0301", "(SINGLE_STEP, 0x0000000000000011)"),
+        # Reserved Bits: a reserved bit reads as zero, also when the stored value holds a one in it.
+        ("PTCR = Mk_PTCR_value(sail_ones(64));", "0x0000", "(SINGLE_STEP, 0x00FFFFFFFFFFC00F)"),
+    ],
+)
+def test_rdcr_reads_the_control_register_at_the_selector(
+    make_tree: Any, setup: str, selector: str, expected: str
+) -> None:
+    tree = make_tree(["add"])
+    assert tree.evaluate(_rdcr(setup, selector), "scenario()") == expected
+
+
+_INTERRUPT_FILE = (
+    "ICAP = Mk_ICAP_value(0x00000000000000FF); ITHRESH = Mk_ITHRESH_value(sail_zeros(64));"
+    " interrupt_pending = [|0x000003, 0x000005|]; interrupt_enabled = [|0x000005|];"
+)
+
+
+@pytest.mark.parametrize(
+    ("bank", "expected"),
+    [
+        ("0b00", "0x0000000000000028"),  # bank zero: the pending bits of identities 3 and 5
+        ("0b01", "0x0000000000000000"),  # bank one reads as zero
+        ("0b11", "0x0000000000000020"),  # bank three: the enable bit of identity 5
+    ],
+)
+def test_idata_reads_the_word_that_its_bank_selects(make_tree: Any, bank: str, expected: str) -> None:
+    tree = make_tree(["add"])
+    setup = f"{_INTERRUPT_FILE} ISEL = [Mk_ISEL_value(sail_zeros(64)) with BANK = {bank}];"
+    assert tree.evaluate(_rdcr(setup, "0x0304"), "scenario()") == f"(SINGLE_STEP, {expected})"
+
+
+def test_itop_reads_the_lowest_eligible_identity(make_tree: Any) -> None:
+    # ITOP: identity 3 is pending but not enabled; identity 5 is pending and enabled.
+    tree = make_tree(["add"])
+    assert tree.evaluate(_rdcr(_INTERRUPT_FILE, "0x0302"), "scenario()") == "(SINGLE_STEP, 0x0000000000000005)"
+
+
 def test_wrcr_to_ecs_rejects_a_reserved_segment_value(make_tree: Any) -> None:
     tree = make_tree(["add"])
     scenario = """
@@ -598,6 +661,82 @@ def test_a_stack_record_that_leaves_the_segment_writes_no_byte(make_tree: Any) -
     assert tree.evaluate(scenario, "scenario()") == (
         "(SEGMENT_BOUNDS_VIOLATION, 0x0000000000000000, 0x0000000000004004)"
     )
+
+
+def test_a_stack_record_read_takes_its_first_slot_from_sp_and_leaves_sp_until_its_release(make_tree: Any) -> None:
+    # Stack Memory: a record read of N bytes occupies SP to SP + N - 1, its first slot at the lowest address; SP holds
+    # its value plus N only after the release.
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> (bits(64), bits(64), bits(64), bits(64))
+        function scenario() = {
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          SS = Mk_SEGMENT_value(0x0000000000003FFE);
+          SP = 0x0000000000001000;
+          let _ = emulator_write(64, 0x0000000000001000, 8, 0x3333333333333333);
+          let _ = emulator_write(64, 0x0000000000001008, 8, 0x2222222222222222);
+          let record = read_PAIR();
+          let before = SP;
+          release_PAIR();
+          (record.SECOND, record.FIRST, before, SP)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == (
+        "(0x3333333333333333, 0x2222222222222222, 0x0000000000001000, 0x0000000000001010)"
+    )
+
+
+def test_a_near_return_record_read_after_its_write_gives_its_pc_and_sp_before_the_write(make_tree: Any) -> None:
+    # generated-declarations: the read and the release of a record undo its write.
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> (bits(64), bits(64))
+        function scenario() = {
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          SS = Mk_SEGMENT_value(0x0000000000003FFE);
+          SP = 0x0000000000008000;
+          write_NEAR_RETURN(struct { PC = 0x0000000000004005 });
+          let record = read_NEAR_RETURN();
+          release_NEAR_RETURN();
+          (record.PC, SP)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x0000000000004005, 0x0000000000008000)"
+
+
+def test_a_register_pair_operand_holds_its_first_register_in_the_low_half(make_tree: Any) -> None:
+    # generated-declarations: a pair's value is the second register above the first; a write gives both registers.
+    tree = make_tree(["ldp"])
+    scenario = """
+        val scenario : unit -> (bits(64), bits(64), bits(128))
+        function scenario() = {
+          let pair : operand(128) = GENERAL_PAIR((ref R2, ref R3));
+          write(pair, 0x3333333333333333_2222222222222222);
+          (R2, R3, read(pair))
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == (
+        "(0x2222222222222222, 0x3333333333333333, 0x33333333333333332222222222222222)"
+    )
+
+
+def test_a_stack_record_read_that_leaves_the_segment_changes_no_sp(make_tree: Any) -> None:
+    # Stack Memory: a fault before the commit changes none of the registers.
+    tree = make_tree(["add"])
+    scenario = """
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          SS = Mk_SEGMENT_value(0x0000000000011400);
+          SP = 0x0000000000003FFC;
+          let raised : event = try { let _ = read_NEAR_RETURN(); SINGLE_STEP } catch { Event(found) => found };
+          (raised, SP)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(SEGMENT_BOUNDS_VIOLATION, 0x0000000000003FFC)"
 
 
 def test_cmpxchg_writes_z_and_clears_n_c_and_v(make_tree: Any) -> None:

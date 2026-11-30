@@ -16,3 +16,19 @@ function write_stack(slots) = {
   physical_write(8 * count, translate_access(location, 8 * count, ACCESS_STORE, user_domain()), value);
   SP = top - get_slice_int(64, 8 * count, 0)
 }
+
+// A record of N bytes that an instruction reads occupies SP through SP + N - 1, its first slot at the lowest address.
+// The read checks every byte before it gives the slots, and it does not change SP; the release of the record then
+// adds N to SP, after the instruction has checked each destination. The slots are [first, ..., last], as a write
+// takes them.
+val read_stack : forall 'k, 'k >= 1. int('k) -> vector('k, bits(64))
+function read_stack(count) = {
+  let location : address = struct {segment = ref SS, offset = SP};
+  let value : bits(64 * 'k) = physical_read(8 * count, translate_access(location, 8 * count, ACCESS_LOAD, user_domain()));
+  var slots : vector('k, bits(64)) = vector_init(sail_zeros(64));
+  foreach (slot from 0 to count - 1) slots[count - 1 - slot] = slice(value, 64 * slot, 64);
+  slots
+}
+
+val release_stack : int -> unit
+function release_stack(bytes) = SP = SP + get_slice_int(64, bytes, 0)
