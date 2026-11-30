@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from sail_scenarios import PAGED
 
 # The state of a scenario that reads or writes memory: data at physical address 0x2000 through DS, without paging.
 _MEMORY = """
@@ -460,3 +461,25 @@ def test_integer_and_gives_the_conjunction_with_z_and_n_and_clears_c_and_v(
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_cmp_reads_rhs_before_lhs(make_tree: Any) -> None:
+    # Exception Order: an instruction accesses its operands in the order in which it declares them, and the form with
+    # two EA operands declares rhs first. rhs misses the page table and lhs goes through a disabled segment.
+    tree = make_tree(["cmp"])
+    scenario = (
+        PAGED
+        + """
+        val scenario : unit -> event
+        function scenario() = {
+          paged(0x0000000000000000);
+          XS = Mk_SEGMENT_value(0x0000000000000000);
+          try {
+            CMP(64, Memory(struct {segment = ref DS, offset = 0x0000000000812340}),
+                Memory(struct {segment = ref XS, offset = 0x0000000000000000}));
+            SINGLE_STEP
+          } catch { Event(found) => found }
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "PAGE_NOT_PRESENT"
