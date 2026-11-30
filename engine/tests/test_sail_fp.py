@@ -475,9 +475,9 @@ def test_the_remainders_and_the_scale_of_dst(
         ("fceil", "FCEIL_FORM0", "0x3FA00000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
         ("fceil", "FCEIL_FORM0", "0xBF000000", "0x0000", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
         ("ffloor", "FFLOOR_FORM0", "0xBFA00000", "0x0000", "(SINGLE_STEP, 0x00000000C0000000, 0x0000)"),
-        # FTRUNC and FINTRZ round toward zero: -1.75 is -1 and 2.5 is 2.
+        # FTRUNC rounds toward zero: -1.75 is -1 and 2.5 is 2.
         ("ftrunc", "FTRUNC_FORM0", "0xBFE00000", "0x0000", "(SINGLE_STEP, 0x00000000BF800000, 0x0000)"),
-        ("fintrz", "FINTRZ_FORM1", "0x40200000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
+        ("ftrunc", "FTRUNC_FORM0", "0x40200000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
         # FROUND rounds to the nearest, ties to even, in every FSTATUS.RM: 2.5 is 2 and 3.5 is 4.
         ("fround", "FROUND_FORM0", "0x40200000", "0x0060", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
         ("fround", "FROUND_FORM0", "0x40600000", "0x0000", "(SINGLE_STEP, 0x0000000040800000, 0x0000)"),

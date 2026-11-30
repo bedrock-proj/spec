@@ -176,7 +176,6 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
         "ftrunc",
         "ffloor",
         "fceil",
-        "fintrz",
         "fint",
     ]
     tree: Tree = make_tree(["add", *linked])

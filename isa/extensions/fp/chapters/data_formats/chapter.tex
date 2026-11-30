@@ -166,8 +166,7 @@ enable bit in \BedrockRef{isa/registers/STATE/FSTATUS}.
 A rounding to an integral value in a fixed direction does not generate NX when it discards a fraction. These
 instructions round in a fixed direction: \BedrockRef{isa/extensions/FP/instructions/FROUND},
 \BedrockRef{isa/extensions/FP/instructions/FTRUNC}, \BedrockRef{isa/extensions/FP/instructions/FFLOOR},
-\BedrockRef{isa/extensions/FP/instructions/FCEIL}, \BedrockRef{isa/extensions/FP/instructions/FINTRZ} and their vector
-forms. \BedrockRef{isa/extensions/FP/instructions/FINT} rounds in the direction of FSTATUS.RM and generates NX when its
+\BedrockRef{isa/extensions/FP/instructions/FCEIL} and their vector forms. \BedrockRef{isa/extensions/FP/instructions/FINT} rounds in the direction of FSTATUS.RM and generates NX when its
 result is not equal to its source.
 
 \begin{BedrockReferenceTable}{Floating-Point Exception Causes}{L{0.60in}L{4.80in}}{\textbf{Cause} & \textbf{Generated when}}
