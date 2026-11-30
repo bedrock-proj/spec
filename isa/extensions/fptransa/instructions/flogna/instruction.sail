@@ -8,5 +8,5 @@ function FLOGNA(size, src, dst) = {
     else if fp_is_infinite(x) then fptransa_infinity(size, false)
     else if fp_magnitude(x) == 1.0 then fptransa_exact(size, false, 0.0)
     else fp_inexact_result(fptransa_approximation(16, x));
-  write(dst, fp_signal(result))
+  write_fp(dst, result)
 }

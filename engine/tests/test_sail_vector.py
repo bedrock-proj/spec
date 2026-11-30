@@ -1317,3 +1317,56 @@ def test_pmov_raises_for_its_predicate_image_in_mmio(make_tree: Any, call: str) 
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "(UNSUPPORTED_MMIO_OPERATION, 0x1234, 0xAAAAAAAAAAAAAAAA)"
+
+
+# A call of each vector floating-point instruction that can write a memory dst with element 0 active: its source, the
+# FFLAGS value of the causes and the quadword of the memory before the call. Element 0 of V1 is 0 for VFDIV: the memory
+# element, finite and not zero, divided by 0 generates DZ (bit 3). Element 0 of V2 is the signaling NaN S 0x7F800001:
+# NV (bit 4). For VFMAX and VFMIN the memory element is that NaN and V3 holds 2.0, so the result differs from the
+# memory.
+_MEMORY = "0x0102030405060708"
+_VECTOR_MEMORY_DST_CALLS = [
+    ("vfsqrt", "VFSQRT", "V3", "0x0001", _MEMORY),
+    ("vfdiv", "VFDIV", "V1", "0x0008", _MEMORY),
+    *((name.lower(), name, "V2", "0x0010", _MEMORY) for name in ["VFCEIL", "VFFLOOR", "VFROUND", "VFTRUNC"]),
+    *((name.lower(), name, "V3", "0x0010", "0x010203047F800001") for name in ["VFMAX", "VFMIN"]),
+]
+
+
+@pytest.mark.parametrize(("member", "name", "source", "flags", "memory"), _VECTOR_MEMORY_DST_CALLS)
+@pytest.mark.parametrize("leaf", ["0x000000000080002D", "0x0000000000800021"])
+def test_a_vector_floating_point_result_writes_fflags_only_after_its_store(
+    make_tree: Any, member: str, name: str, source: str, flags: str, memory: str, leaf: str
+) -> None:
+    # A writable page: the store writes the active element, and then FFLAGS. A read-only page: the store raises
+    # PAGE_PERMISSION_VIOLATION before the commit, so neither the memory nor FFLAGS changes.
+    tree = make_tree([member])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(16), bool)
+        function scenario() = {{
+          paged({leaf});
+          let _ = emulator_write(64, 0x0000000000812340, 8, {memory});
+          {VLEN_128}
+          {_FP_STATE}
+          FSTATUS = Mk_FSTATUS_value(0x0000);
+          V1 = {_vector("0x00000000_00000000_00000000_00000000")};
+          V2 = {_vector("0x00000000_00000000_00000000_7F800001")};
+          V3 = {_vector("0x00000000_00000000_00000000_40000000")};
+          P0 = {_predicate("0x0001")};
+          let raised : event = try {{
+            {name}(32, PREDICATE(ref P0), VECTOR(ref {source}),
+                   Memory(struct {{segment = ref DS, offset = 0x0000000000812340}}));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, FFLAGS.bits, emulator_read(64, 0x0000000000812340, 8) == {memory})
+        }}
+    """
+    )
+    expected = (
+        f"(SINGLE_STEP, {flags}, false)"
+        if leaf == "0x000000000080002D"
+        else "(PAGE_PERMISSION_VIOLATION, 0x0000, true)"
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected

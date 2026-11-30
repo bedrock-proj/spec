@@ -1,0 +1,6 @@
+\texttt{write\_fp\_pair(first\_operand, first, second\_operand, second)} applies the rules of \texttt{write\_fp} to the
+causes of both results together. When an enabled cause of either result raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}, it writes neither operand nor
+\BedrockRef{isa/registers/STATE/FFLAGS}. Otherwise it writes the value of \texttt{first} to \texttt{first\_operand},
+then the value of \texttt{second} to \texttt{second\_operand}, and then sets the flags of the causes in
+\BedrockRef{isa/registers/STATE/FFLAGS}.

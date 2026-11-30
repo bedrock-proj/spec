@@ -6,5 +6,5 @@ function FASINA(size, src, dst) = {
     else if fp_is_infinite(x) | fp_magnitude(x) > 1.0 then fp_invalid(size)
     else if fp_is_zero(x) then fp_unchanged(x)
     else fp_inexact_result(fptransa_approximation(5, x));
-  write(dst, fp_signal(result))
+  write_fp(dst, result)
 }

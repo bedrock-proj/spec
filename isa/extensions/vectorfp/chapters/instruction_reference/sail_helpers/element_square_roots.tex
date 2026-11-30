@@ -3,6 +3,6 @@ element that \texttt{active} selects in place of that element. Each root is roun
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
 chapter. A signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}, a value less than zero gives the default
 NaN and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}, and an inexact root generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NX}. The causes of the selected elements take effect together, by the rules of
-the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
-\nameref{bedrock-chapter:data_formats} chapter.
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. It also returns the causes of the selected elements joined, as the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.

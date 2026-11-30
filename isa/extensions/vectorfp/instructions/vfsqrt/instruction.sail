@@ -2,7 +2,7 @@ val VFSQRT_IN_PLACE : forall 'e, 'e in {16, 32, 64}. (int('e), operand(PREDICATE
 function VFSQRT_IN_PLACE(size, govern, dst) = {
   let count = element_count(size);
   let active = predicate_elements(count, size, read(govern));
-  write_elements(count, size, active, dst, element_square_roots(active, read_elements(count, size, active, dst)))
+  write_fp_elements(count, size, active, dst, element_square_roots(active, read_elements(count, size, active, dst)))
 }
 
 val VFSQRT : forall 'e, 'e in {16, 32, 64}.
@@ -10,5 +10,5 @@ val VFSQRT : forall 'e, 'e in {16, 32, 64}.
 function VFSQRT(size, govern, src, dst) = {
   let count = element_count(size);
   let active = predicate_elements(count, size, read(govern));
-  write_elements(count, size, active, dst, element_square_roots(active, read_elements(count, size, active, src)))
+  write_fp_elements(count, size, active, dst, element_square_roots(active, read_elements(count, size, active, src)))
 }

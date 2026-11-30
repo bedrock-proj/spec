@@ -7,5 +7,5 @@ function VFCVTUL(size, govern, src, dst) = {
   let sources = read_elements(count, container, active, src);
   let destinations = read_elements(count, container, active, dst);
   let results = to_integer_conversions(32, size, false, active, sources, destinations);
-  write_elements(count, container, active, dst, results)
+  write_fp_elements(count, container, active, dst, results)
 }

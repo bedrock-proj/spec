@@ -91,10 +91,12 @@ val fptransa_pole : forall 'n, 'n in {32, 64}. (int('n), bool) -> fp_rounded('n)
 function fptransa_pole(width, negative) = {fptransa_infinity(width, negative) with causes = {no_causes with DZ = true}}
 
 $[sail_helper "Approximations"]
-val fptransa_signal_pair : forall 'n, 'n in {32, 64}. (fp_rounded('n), fp_rounded('n)) -> (bits('n), bits('n))
-function fptransa_signal_pair(first, second) = {
-  fp_signal_causes(fp_join(first.causes, second.causes));
-  (first.value, second.value)
+val write_fp_pair : forall 'n, 'n in {32, 64}. (operand('n), fp_rounded('n), operand('n), fp_rounded('n)) -> unit
+function write_fp_pair(first_operand, first, second_operand, second) = {
+  let causes = fp_tested_causes(fp_join(first.causes, second.causes));
+  write(first_operand, first.value);
+  write(second_operand, second.value);
+  fp_accrued_causes(causes)
 }
 
 // base raised to the integer power k, as a rational number.

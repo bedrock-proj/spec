@@ -5,5 +5,5 @@ function FATANA(size, src, dst) = {
     if fp_is_nan(x) then fp_propagated_nan(x)
     else if fp_is_zero(x) then fp_unchanged(x)
     else fp_inexact_result(fptransa_approximation(7, x));
-  write(dst, fp_signal(result))
+  write_fp(dst, result)
 }

@@ -1,7 +1,4 @@
 \texttt{fp\_to\_unsigned(width, source)} converts the floating-point value \texttt{source} to an unsigned integer of
 \texttt{width} bits. It truncates toward zero and gives the result of an invalid conversion by the rules of the
 \nameref{bedrock-section:data_formats:floating-point-conversions} section of the \nameref{bedrock-chapter:data_formats}
-chapter. The generated causes take effect by the rules of the
-\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter.
-When the conversion generates a cause and does not raise an event, it also writes 1 to
-\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+chapter. It returns the integer and the causes that the conversion generates.

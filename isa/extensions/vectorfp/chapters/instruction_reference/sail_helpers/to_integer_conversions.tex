@@ -1,10 +1,9 @@
 \texttt{to\_integer\_conversions(width, source\_width, is\_signed, active, sources, destinations)} returns the
 containers of \texttt{destinations} with a change in each container that \texttt{active} selects: the low
 \texttt{source\_width} bits of the source container, a floating-point value, converted toward zero to an integer of
-\texttt{width} bits, signed when \texttt{is\_signed} is true and unsigned otherwise, replace the low \texttt{width}
-bits of the destination container. The other bits of the container keep their values. An invalid conversion gives the
-result of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
-\nameref{bedrock-chapter:data_formats} chapter. The causes of the selected elements take effect together, by the rules
-of the
+\texttt{width} bits, signed when \texttt{is\_signed} is true and unsigned otherwise, replace the low \texttt{width} bits
+of the destination container. The other bits of the container keep their values. An invalid conversion gives the result
+of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
+\nameref{bedrock-chapter:data_formats} chapter. It also returns the causes of the selected elements joined, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
-\nameref{bedrock-chapter:data_formats} chapter.
+\nameref{bedrock-chapter:data_formats} chapter gives.

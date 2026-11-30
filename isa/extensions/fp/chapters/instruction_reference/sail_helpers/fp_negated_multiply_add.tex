@@ -1,9 +1,6 @@
-\texttt{fp\_negated\_multiply\_add(addend, first, second)} computes $-(\mathtt{first} \times \mathtt{second}) -
-\mathtt{addend}$ with one rounding. It applies the steps of the
+\texttt{fp\_negated\_multiply\_add(addend, first, second)} computes
+$-(\mathtt{first} \times \mathtt{second}) - \mathtt{addend}$ with one rounding. It applies the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter, with \texttt{addend}, \texttt{first} and \texttt{second} in operand order. It returns the rounded result. A
-zero and an infinity as factors give the default NaN and generate \BedrockRef{isa/registers/STATE/FFLAGS#NV}, and so do
-an infinite product and an infinite addend of opposite signs. The generated causes take effect by the rules of the
-\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter.
-When the operation generates a cause and does not raise an event, it also writes 1 to
-\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+chapter, with \texttt{addend}, \texttt{first} and \texttt{second} in operand order. It returns the rounded result and
+the causes that the operation generates. A zero and an infinity as factors give the default NaN and generate
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}, and so do an infinite product and an infinite addend of opposite signs.

@@ -5,5 +5,5 @@ function VFCVTUD(size, govern, src, dst) = {
   let active = predicate_elements(count, 64, read(govern));
   let sources = read_elements(count, 64, active, src);
   let destinations = read_elements(count, 64, active, dst);
-  write_elements(count, 64, active, dst, integer_conversions(64, size, false, active, sources, destinations))
+  write_fp_elements(count, 64, active, dst, integer_conversions(64, size, false, active, sources, destinations))
 }

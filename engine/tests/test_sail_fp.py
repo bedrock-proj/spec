@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sail_scenarios import reference_of, store
+from sail_scenarios import PAGED, reference_of, store
 
 FP_STATE = """
           FSTATUS = Mk_FSTATUS_value(0x0000);
@@ -925,3 +925,63 @@ def test_an_exact_subnormal_remainder_is_not_flushed(make_tree: Any, instruction
     tree = make_tree([instruction])
     scenario = _src_dst(clause, _s("0x00800001"), _s("0x00800000"), "0x0080")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001, 0x0000)"
+
+
+# Leaves of the PAGED mapping of 0x800000: AM read-write and read-only, with U.
+_WRITABLE = "0x000000000080002D"
+_READ_ONLY = "0x0000000000800021"
+_MEMORY_DST = "Memory(struct {segment = ref DS, offset = 0x0000000000812340})"
+
+
+# A call of each floating-point instruction that can write a memory dst, with a source that generates causes, and the
+# FFLAGS value of the causes. NX is bit 0, OF bit 2 and NV bit 4.
+_MEMORY_DST_CALLS = [
+    # The square root of S 2.0 is inexact: NX.
+    ("fsqrt", f"FSQRT(32, FLOAT(ref F1), {_MEMORY_DST})", "0x0001"),
+    # S 65520 converts to H +infinity: OF and NX.
+    ("fcvts", f"FCVTS_TO_FLOAT(16, FLOAT(ref F2), {_MEMORY_DST})", "0x0005"),
+    ("fcvth", f"FCVTH_FROM_FLOAT(32, FLOAT(ref F2), {_MEMORY_DST})", "0x0005"),
+    # S 1.5, D 1.5 and H 1.5 truncate to the B integer 1: NX.
+    ("fcvts", f"FCVTS_TO_INTEGER(8, FLOAT(ref F3), {_MEMORY_DST})", "0x0001"),
+    ("fcvtd", f"FCVTD_TO_INTEGER(8, FLOAT(ref F4), {_MEMORY_DST})", "0x0001"),
+    ("fcvtud", f"FCVTUD_TO_INTEGER(8, FLOAT(ref F4), {_MEMORY_DST})", "0x0001"),
+    ("fcvtuh", f"FCVTUH_TO_INTEGER(8, FLOAT(ref F5), {_MEMORY_DST})", "0x0001"),
+    ("fcvtus", f"FCVTUS_TO_INTEGER(8, FLOAT(ref F3), {_MEMORY_DST})", "0x0001"),
+    # S 1.5 rounds to the integral 2.0 in NEAREST_EVEN: NX.
+    ("fint", f"FINT(32, FLOAT(ref F3), {_MEMORY_DST})", "0x0001"),
+    # The signaling NaN S 0x7F800001 generates NV.
+    *(
+        (member.lower(), f"{member}(32, FLOAT(ref F6), {_MEMORY_DST})", "0x0010")
+        for member in ["FCEIL", "FFLOOR", "FROUND", "FTRUNC"]
+    ),
+]
+
+
+@pytest.mark.parametrize(("member", "call", "flags"), _MEMORY_DST_CALLS)
+@pytest.mark.parametrize("leaf", [_WRITABLE, _READ_ONLY])
+def test_a_floating_point_result_writes_fflags_only_after_its_store(
+    make_tree: Any, member: str, call: str, flags: str, leaf: str
+) -> None:
+    # Effective Address: a fault before the commit leaves the registers and memory unchanged. A store that its page
+    # does not allow raises PAGE_PERMISSION_VIOLATION, and FFLAGS keeps its value; an allowed store writes the flags.
+    tree = make_tree([member])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(16), bool)
+        function scenario() = {{
+          paged({leaf});
+          {FP_STATE}
+          F1 = 0x0000000040000000;
+          F2 = 0x00000000477FF000;
+          F3 = 0x000000003FC00000;
+          F4 = 0x3FF8000000000000;
+          F5 = 0x0000000000003E00;
+          F6 = 0x000000007F800001;
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, FFLAGS.bits, emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708)
+        }}
+    """
+    )
+    expected = f"(SINGLE_STEP, {flags}, false)" if leaf == _WRITABLE else "(PAGE_PERMISSION_VIOLATION, 0x0000, true)"
+    assert tree.evaluate(scenario, "scenario()") == expected
