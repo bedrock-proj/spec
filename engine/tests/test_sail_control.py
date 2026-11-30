@@ -363,3 +363,126 @@ def test_lret_with_a_reserved_cs_in_its_record_changes_nothing(make_tree: Any) -
     assert _run(tree, "(event, bits(64), bits(64), bits(64))", body) == (
         "(INVALID_CONTROL_VALUE, 0x0000000000003003, 0x0000000000003FFE, 0x0000000000008000)"
     )
+
+
+# Stack.
+
+
+def test_push_cs_writes_the_value_of_cs(make_tree: Any) -> None:
+    tree = make_tree(["push"])
+    read = "emulator_read(64, 0x0000000000007FF8, 8)"
+    scenario = execute_in_mode(encoded("0", "0001101"), "0b0", _STACK_SETUP, read)
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000003FFE)"
+
+
+def test_push_writes_its_source_below_sp_and_subtracts_8_from_sp(make_tree: Any) -> None:
+    tree = make_tree(["push"])
+    body = """
+          R5 = 0x0123456789ABCDEF;
+          PUSH(GENERAL(ref R5));
+          (SP, emulator_read(64, 0x0000000000007FF8, 8))
+    """
+    assert _run(tree, "(bits(64), bits(64))", body) == "(0x0000000000007FF8, 0x0123456789ABCDEF)"
+
+
+def test_pop_writes_the_value_at_sp_to_its_destination_and_adds_8_to_sp(make_tree: Any) -> None:
+    tree = make_tree(["pop"])
+    body = """
+          let _ = emulator_write(64, 0x0000000000008000, 8, 0x0123456789ABCDEF);
+          POP(GENERAL(ref R5));
+          (R5, SP)
+    """
+    assert _run(tree, "(bits(64), bits(64))", body) == "(0x0123456789ABCDEF, 0x0000000000008008)"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (_UPWARD, f"(SINGLE_STEP, {_UPWARD}, 0x0000000000008008)"),
+        (_RESERVED, "(INVALID_CONTROL_VALUE, 0x0000000000003FFE, 0x0000000000008000)"),
+    ],
+)
+def test_pop_to_a_segment_register_validates_the_value(make_tree: Any, value: str, expected: str) -> None:
+    tree = make_tree(["pop"])
+    body = f"""
+          GS0 = Mk_SEGMENT_value(0x0000000000003FFE);
+          let _ = emulator_write(64, 0x0000000000008000, 8, {value});
+          {_raised("POP(SEGMENT(ref GS0))")}
+          (raised, GS0.bits, SP)
+    """
+    assert _run(tree, "(event, bits(64), bits(64))", body) == expected
+
+
+def test_pushp_writes_the_second_register_at_the_lower_address(make_tree: Any) -> None:
+    # Stack Memory example: SP 0x1000 and the pair (R2, R3); R3 goes to 0x0FF0 and R2 to 0x0FF8.
+    tree = make_tree(["pushp"])
+    body = """
+          SP = 0x0000000000001000;
+          R2 = 0x2222222222222222; R3 = 0x3333333333333333;
+          PUSHP(GENERAL_PAIR((ref R2, ref R3)));
+          (SP, emulator_read(64, 0x0000000000000FF0, 8), emulator_read(64, 0x0000000000000FF8, 8))
+    """
+    assert _run(tree, "(bits(64), bits(64), bits(64))", body) == (
+        "(0x0000000000000FF0, 0x3333333333333333, 0x2222222222222222)"
+    )
+
+
+def test_popp_takes_the_second_register_from_sp(make_tree: Any) -> None:
+    tree = make_tree(["popp"])
+    body = """
+          let _ = emulator_write(64, 0x0000000000008000, 8, 0x3333333333333333);
+          let _ = emulator_write(64, 0x0000000000008008, 8, 0x2222222222222222);
+          POPP(GENERAL_PAIR((ref R2, ref R3)));
+          (R2, R3, SP)
+    """
+    assert _run(tree, "(bits(64), bits(64), bits(64))", body) == (
+        "(0x2222222222222222, 0x3333333333333333, 0x0000000000008010)"
+    )
+
+
+def test_clrlink_clears_lpc_and_lpa_and_keeps_the_key(make_tree: Any) -> None:
+    tree = make_tree(["clrlink"])
+    body = """
+          LPC = 0x0000000000004005;
+          LPA = Mk_LPA_value(0x8000000000000123);
+          LKL = 0x0000000000000077;
+          CLRLINK();
+          (LPC, LPA.bits, LKL)
+    """
+    assert _run(tree, "(bits(64), bits(64), bits(64))", body) == (
+        "(0x0000000000000000, 0x0000000000000000, 0x0000000000000077)"
+    )
+
+
+# FLAGS.
+
+
+def test_rdflags_writes_flags_zero_extended(make_tree: Any) -> None:
+    tree = make_tree(["rdflags"])
+    body = """
+          FLAGS = Mk_FLAGS_value(0x000B);
+          R1 = 0xFFFFFFFFFFFFFFFF;
+          RDFLAGS(GENERAL(ref R1));
+          R1
+    """
+    assert _run(tree, "bits(64)", body) == "0x000000000000000B"
+
+
+def test_wrflags_writes_the_flags_of_the_low_16_bits_of_its_source(make_tree: Any) -> None:
+    # 0x5 in the layout of FLAGS is N and V.
+    tree = make_tree(["wrflags"])
+    body = """
+          FLAGS = Mk_FLAGS_value(0x000A);
+          R1 = 0xFFFFFFFFFFFF0005;
+          WRFLAGS(GENERAL(ref R1));
+          FLAGS.bits
+    """
+    assert _run(tree, "bits(16)", body) == "0x0005"
+
+
+def test_setf_replaces_flags_with_its_bitmap(make_tree: Any) -> None:
+    # SETF with the bitmap 0b1010, Z and C.
+    tree = make_tree(["setf"])
+    setf = encoded("110000", "11101110010001" + "1010")
+    scenario = execute_in_mode(setf, "0b0", "FLAGS = Mk_FLAGS_value(0x0005);", "sail_zero_extend(FLAGS.bits, 64)")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x000000000000000A)"
