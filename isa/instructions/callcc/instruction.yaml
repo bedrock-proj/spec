@@ -11,7 +11,7 @@ implicit:
   stack: {kind: stack, access: write, record: isa/stack_records/NEAR_RETURN}
 operands:
   cc: 'The condition that selects whether CALLcc calls.'
-  target: 'The address that CALLcc calls when the condition is true.'
+  target: 'Gives the address that CALLcc calls when the condition is true.'
 forms:
   # CALLcc <imm16s>
   # CALLcc <imm32s>

@@ -8,9 +8,10 @@ A register \texttt{dst} receives the result sign-extended to the width of the re
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. A memory \texttt{dst} receives the $n$-bit result.
 
-For example, ABS.B of \texttt{0xFE} ($-2$) writes \texttt{0x02}, and a register \texttt{dst} then holds
-\texttt{0x0000000000000002}. ABS.B of \texttt{0x80} ($-128$) writes \texttt{0x80}, and a register \texttt{dst} then
-holds \texttt{0xFFFFFFFFFFFFFF80}.
+For example, ABS.L of \texttt{0xFFFFFFFE} ($-2$) writes \texttt{0x00000002}, and a register \texttt{dst} then holds
+\texttt{0x0000000000000002}. ABS.L of \texttt{0x80000000} ($-2^{31}$) writes \texttt{0x80000000}, and a register
+\texttt{dst} then holds \texttt{0xFFFFFFFF80000000}. ABS.B of a memory byte \texttt{0xFE} writes \texttt{0x02} to that
+byte.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{dst} is one load and then one store of the result to the same bytes. The load and the store are two
