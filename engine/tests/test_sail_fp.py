@@ -688,3 +688,22 @@ def test_fpopp_takes_the_second_register_from_sp(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == (
         "(0x2222222222222222, 0x3333333333333333, 0x0000000000001010, 0b1)"
     )
+
+
+@pytest.mark.parametrize(
+    ("size", "constant", "expected"),
+    [
+        # FMOVCR constant table: PI is 0x40490FDB in S and TEN is 0x4024000000000000 in D.
+        (32, "PI", "(SINGLE_STEP, 0x0000000040490FDB, 0x0000)"),
+        (64, "TEN", "(SINGLE_STEP, 0x4024000000000000, 0x0000)"),
+        # NEG_ZERO keeps its sign: the encoding has only the sign bit set.
+        (32, "NEG_ZERO", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+    ],
+)
+def test_fmovcr_writes_the_encoding_that_the_constant_table_gives(
+    make_tree: Any, size: int, constant: str, expected: str
+) -> None:
+    tree = make_tree(["fmovcr"])
+    fields = f"size = {size}, fconst_id = FMOVCR_CONSTANT_{constant}, dst = ref F2"
+    scenario = _execute("FMOVCR_FORM0", fields, "F2 = 0xFFFFFFFFFFFFFFFF;", "F2")
+    assert tree.evaluate(scenario, "scenario()") == expected

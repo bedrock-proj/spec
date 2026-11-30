@@ -129,6 +129,7 @@ def declarations(spec: IsaSpec) -> str:
             lines += _page_table(spec, entity, constructors)
     lines += _operand_width(spec)
     lines += cpuid.declarations(spec)
+    lines += cpuid.extension_declarations(spec, lambda table: _table_type(spec, table))
     return "\n".join(lines)
 
 

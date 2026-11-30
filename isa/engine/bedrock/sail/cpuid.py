@@ -19,10 +19,11 @@ of an index, read_<LEAF>(index).
 from __future__ import annotations
 
 import importlib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 from bedrock.cpuid.cpuid_class import CpuidClass
 from bedrock.cpuid.cpuid_class.extension import ExtensionClass
@@ -121,6 +122,14 @@ def execute_checks(spec: IsaSpec, instruction: Instruction) -> list[str]:
     """The Sail statements that the extensions' Sail modules give for an instruction."""
     checks = [getattr(module, "execute_checks", None) for module in _modules(spec)]
     return [line for check in checks if check is not None for line in check(spec, instruction)]
+
+
+def extension_declarations(spec: IsaSpec, table_type: Callable[[Any], str]) -> list[str]:
+    """The Sail declarations that the extensions' Sail modules give from the extensions' own declaration kinds;
+    table_type names the Sail type of a value table.
+    """
+    given = [getattr(module, "declarations", None) for module in _modules(spec)]
+    return [line for declare in given if declare is not None for line in declare(spec, table_type)]
 
 
 def operand_argument(spec: IsaSpec, operand: Operand, ops: str) -> str | None:
