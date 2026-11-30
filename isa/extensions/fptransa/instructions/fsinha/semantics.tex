@@ -1,0 +1,14 @@
+\BedrockSemanticsItem{Effect}
+FSINHA reads \texttt{src} in the format that \texttt{size} selects and writes an approximation of the reference
+function of its accuracy contract at that value to \texttt{dst}. The accuracy contract on this page gives the reference
+function, its domain, its special values, its anchors and its properties. For a nonzero \texttt{src} in the domain
+outside the special values, the measured error of the result is not greater than the bound that the \nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives
+for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the error. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
+gives for the format, with 0 in the bits above them, and the write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+FSINHA applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An approximation whose magnitude is greater than the largest finite value gives the overflow result that the \nameref{bedrock-section:data_formats:overflow-and-tininess} section of the \nameref{bedrock-chapter:data_formats} chapter gives for the direction of \BedrockRef{isa/registers/STATE/FSTATUS#RM}.
+
+\BedrockSemanticsItem{Events}
+FSINHA raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}.

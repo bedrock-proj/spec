@@ -1,6 +1,7 @@
 name: FSINCOSA
 title: "Approximate Floating-Point Sine And Cosine"
 description: 'Atomically writes paired sine and cosine approximations over the reduced interval $[-\pi/4, \pi/4]$.'
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -27,6 +28,10 @@ accuracy_contract:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The source value $x$ of the two reference functions.'
+  sin: 'Receives the approximation of the sine.'
+  cos: 'Receives the approximation of the cosine.'
 forms:
   # FSINCOSA.{S|D}(z) Fn(s), Fn(d), Fn(c)
   - opcode_space: isa/OPCODE_SPACE#LONG
