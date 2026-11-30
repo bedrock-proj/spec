@@ -80,8 +80,13 @@ class Tree:
         path.write_text(text + f"- {member}\n")
 
     def instruction(self, name: str, body: str, unit: str = "isa") -> None:
-        """A new base (or unit) instruction member named name, listed last."""
-        body = f"name: {name.upper()}\ntitle: test\n" + textwrap.dedent(body)
+        """A new base (or unit) instruction member named name, listed last. A body without operands gives each operand
+        that does not set the size a placeholder role, since only the tests of roles care about them.
+        """
+        body = textwrap.dedent(body)
+        if "\noperands:" not in "\n" + body:
+            body = body.replace("forms:\n", _placeholder_roles(body) + "forms:\n", 1)
+        body = f"name: {name.upper()}\ntitle: test\n" + body
         self.write(f"{unit}/instructions/{name}/instruction.yaml", body)
         self.append(f"{unit}/instructions/instruction.yaml", name)
 
@@ -114,3 +119,25 @@ def make_tree(tmp_path: Path) -> Any:
         return Tree(tmp_path, instructions, extensions)
 
     return make
+
+
+def _placeholder_roles(body: str) -> str:
+    """An operands entry giving each operand of the forms in body that does not set the size the role 'Operand.'."""
+    from ruamel.yaml import YAML
+
+    try:
+        data = YAML(typ="safe").load(body)
+    except Exception:
+        return ""
+    names: dict[str, None] = {}
+    for form in (data or {}).get("forms") or []:
+        for field in (form.get("fields") or {}).values():
+            if isinstance(field, dict) and field.get("kind") != "size" and "name" in field:
+                names[field["name"]] = None
+        for place in ("payload", "fixed"):
+            for key, operand in (form.get(place) or {}).items():
+                if not (isinstance(operand, dict) and operand.get("kind") == "size"):
+                    names[key] = None
+    if not names:
+        return ""
+    return "operands:\n" + "".join(f"  {name}: 'Operand.'\n" for name in names)

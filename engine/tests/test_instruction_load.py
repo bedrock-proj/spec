@@ -414,3 +414,10 @@ def test_the_size_operand_takes_no_role(tree: Tree) -> None:
     tree.instruction("add", roles("src: The addend., dst: The sum., size: The size.") + register_form())
     with pytest.raises(LoadError, match="operands gives a role to size, which sets the size"):
         tree.load()
+
+
+def test_every_instruction_gives_its_operands_roles(tree: Tree) -> None:
+    tree.write("isa/instructions/add/instruction.yaml", "name: ADD\ntitle: test\n" + HEADER + register_form())
+    tree.append("isa/instructions/instruction.yaml", "add")
+    with pytest.raises(LoadError, match="operands gives no role to dst, src"):
+        tree.load()

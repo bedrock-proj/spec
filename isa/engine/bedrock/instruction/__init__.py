@@ -125,21 +125,16 @@ class Instruction(Entity, AttachmentOwnerMixin):
         return self
 
     def _check_roles(self) -> None:
-        """Each name in operands is an operand of a form that does not set the size. An instruction that gives roles
-        gives one to every other operand; one that gives none has not been described yet.
-        """
+        """Each operand of the forms has a role in operands, except an operand that sets the size."""
         shown = {operand.name: operand for form in self.forms for operand in form.operands()}
         for name in self.operands:
             if name not in shown:
                 raise ValueError(f"operands gives a role to {name}, which no form has")
             if shown[name].sets_size:
                 raise ValueError(f"operands gives a role to {name}, which sets the size; its kind is its role")
-        if self.operands:
-            missing = sorted(
-                name for name, operand in shown.items() if not operand.sets_size and name not in self.operands
-            )
-            if missing:
-                raise ValueError(f"operands gives no role to {', '.join(missing)}")
+        missing = sorted(name for name, operand in shown.items() if not operand.sets_size and name not in self.operands)
+        if missing:
+            raise ValueError(f"operands gives no role to {', '.join(missing)}")
 
     def role(self, operand: Operand) -> str | None:
         """The role of a form's operand in this instruction, as its Field table row says it after the kind."""
