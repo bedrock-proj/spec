@@ -8,6 +8,8 @@ flags:
   source: 'The FLAGS value in the record.'
 implicit:
   memory: {kind: memory, address: record, access: read, record: isa/state_records/USER}
+operands:
+  record: 'Holds the offset of the record in the segment that $\mathtt{DS}$ selects.'
 forms:
   # RESTORE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

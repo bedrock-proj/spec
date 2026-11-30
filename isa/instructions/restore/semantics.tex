@@ -1,5 +1,17 @@
-RESTORE reads the \BedrockRef{isa/state_records/USER} at the address that Rn holds. It checks that each GS value of the
-record is a valid \BedrockRef{isa/registers/formats/SEGMENT}. An invalid value raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. Then it replaces R0 through R15, GS0 through GS4, FLAGS,
-\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA} with the values of the record. The
-\nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.
+\BedrockSemanticsItem{Effect}
+RESTORE reads the \BedrockRef{isa/state_records/USER} at the offset that \texttt{record} holds. It checks the
+record and then gives each register of the record the value that the record holds for it, in one commit. Besides the
+checks of the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter, RESTORE checks that each GS value of the record is a valid
+\BedrockRef{isa/registers/formats/SEGMENT}.
+
+\BedrockSemanticsItem{Memory Accesses}
+RESTORE reads the record as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record,
+the checks of its bytes before any change of state, and the check of its reserved bits. The reads have no memory order
+of their own.
+
+\BedrockSemanticsItem{Events}
+A record address that is not a multiple of the alignment of the record raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. A bit of the record that holds no register value and is not 0 raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. A GS value that is not a valid segment value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. The
+reads also raise the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. When RESTORE raises an event, it
+changes no state.

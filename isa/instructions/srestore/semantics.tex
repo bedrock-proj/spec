@@ -1,11 +1,23 @@
-SRESTORE reads the \BedrockRef{isa/state_records/SUPERVISOR} at the address that Rn holds. It checks the saved
-\BedrockRef{isa/registers/STATE/STATUS} and \BedrockRef{isa/registers/HIDDEN/DFA} values:
+\BedrockSemanticsItem{Effect}
+SRESTORE reads the \BedrockRef{isa/state_records/SUPERVISOR} at the offset that \texttt{record} holds. Besides
+the checks of the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter, SRESTORE checks the saved \BedrockRef{isa/registers/STATE/STATUS} and
+\BedrockRef{isa/registers/HIDDEN/DFA} values:
 \begin{itemize}
 \item \BedrockRef{isa/registers/STATE/STATUS#PM} is 1.
 \item When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
 \BedrockRef{isa/registers/STATE/STATUS#UO} and DFA are 0.
 \item When \BedrockRef{isa/registers/STATE/STATUS#UO} is 1, \BedrockRef{isa/control_registers/UCTL#V} is 1.
 \end{itemize}
-A value that breaks a rule raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. Then SRESTORE replaces
-STATUS and DFA with the values of the record. The \nameref{bedrock-chapter:state_records} chapter gives the record and
-the rules of its access.
+SRESTORE then gives STATUS and DFA the values of the record, in one commit.
+
+\BedrockSemanticsItem{Memory Accesses}
+SRESTORE reads the record as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record,
+the checks of its bytes before any change of state, and the check of its reserved bits. The reads have no memory order
+of their own.
+
+\BedrockSemanticsItem{Events}
+A record address that is not a multiple of the alignment of the record raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. A bit of the record that holds no register value and is not 0 raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. A saved value that breaks a rule above raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. The reads
+also raise the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. When SRESTORE raises an event, it
+changes no state.
