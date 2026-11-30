@@ -1,20 +1,42 @@
+\BedrockSemanticsItem{Effect}
 ADD reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It adds them modulo $2^{n}$ and writes the sum
 to \texttt{dst}. The addition does not select an interpretation of the operands, as the
 \nameref{bedrock-section:data_formats:integers} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 An unsigned carry or a signed overflow raises no event.
 
-ADD extends an immediate \texttt{src} to the selected size before the addition. The Operands table of the form gives
-whether the immediate is signed or unsigned, and the \nameref{bedrock-section:data_formats:immediates} section of the
-\nameref{bedrock-chapter:data_formats} chapter gives the extension.
+ADD extends an immediate \texttt{src} to the selected size before the addition. The Meaning of \texttt{src} in the
+field table of the form gives whether the immediate is signed or unsigned, and the
+\nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives
+the extension.
 
-A register destination receives the sum zero-extended to the width of the register, as the
+A register \texttt{dst} receives the sum zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. For a memory destination, ADD reads the value with a load and writes the sum with a store. The load and the
-store are two accesses, not an atomic read-modify-write operation as the
-\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
-defines it.
+gives. ADD reads both operands before it writes \texttt{dst}. When \texttt{src} and \texttt{dst} name the same
+register, ADD adds the value of that register to itself.
 
 For example, \texttt{R1} holds \texttt{0x1234567812345678}, and ADD.B adds the source \texttt{0x90} to \texttt{R1}.
 ADD reads the B value \texttt{0x78}. The exact sum \texttt{0x108} does not fit in 8 bits, so ADD writes \texttt{0x08},
 and \texttt{R1} holds \texttt{0x0000000000000008}. ADD.Q with the signed 16-bit immediate \texttt{0xFFF8} and the
 destination \BedrockRef{isa/registers/SPECIAL/SP} adds $-8$ to SP.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its $n/8$ bytes. A memory \texttt{dst} is one load of its $n/8$ bytes and then one
+store of the sum to the same bytes. The load and the store of \texttt{dst} are two accesses, not an atomic
+read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it.
+
+A memory operand of ADD does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order
+of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+ADD raises no event of its own. A memory \texttt{dst} in MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before ADD reads it, because ADD reads and writes it,
+as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, ADD has written nothing: a
+faulting load comes before the store, and a faulting store writes no byte.
