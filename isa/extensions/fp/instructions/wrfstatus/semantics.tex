@@ -5,4 +5,7 @@ WRFSTATUS writes each field of \BedrockRef{isa/registers/STATE/FSTATUS} from the
 WRFSTATUS does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter and generates no cause. The value that it writes takes effect for the instructions after it.
 
 \BedrockSemanticsItem{Events}
-WRFSTATUS raises no event of its own.
+WRFSTATUS raises no event of its own. A flag of \BedrockRef{isa/registers/STATE/FFLAGS} that is 1 raises no event, also when its enable bit in
+\BedrockRef{isa/registers/STATE/FSTATUS} is 1. An event comes only from a cause that a later operation generates, as
+the \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives.
