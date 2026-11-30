@@ -1,6 +1,9 @@
-SYSCALL raises the explicit synchronous \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} event in user mode and
-in supervisor mode. The \nameref{bedrock-section:privileged_execution:system-calls} section of the
-\nameref{bedrock-chapter:privileged_execution} chapter gives the entry of SYSTEM\_CALL from each mode.
+\BedrockSemanticsItem{Effect}
+SYSCALL changes no register, flag or memory value before its event. The
+\nameref{bedrock-section:privileged_execution:system-calls} section of the \nameref{bedrock-chapter:privileged_execution} chapter gives the entry of \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} from user mode and from supervisor
+mode. \BedrockRef{isa/instructions/ERET} returns from the handler. The saved PC of the event is the address of the
+instruction that follows SYSCALL. To execute the one-byte SYSCALL again after a user-origin entry, software subtracts 1
+from \BedrockRef{isa/control_registers/UPC} before ERET.
 
-\BedrockRef{isa/instructions/ERET} returns from the handler. To restart the one-byte SYSCALL instruction after a
-user-origin entry, software subtracts one from \BedrockRef{isa/control_registers/UPC} before ERET.
+\BedrockSemanticsItem{Events}
+SYSCALL raises \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} in user mode and in supervisor mode.

@@ -4,6 +4,8 @@ description: Records a marker and instruction boundary in the implementation tra
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  marker: 'The 16-bit marker that TRACE appends to the trace stream.'
 forms:
   # TRACE <imm16>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
