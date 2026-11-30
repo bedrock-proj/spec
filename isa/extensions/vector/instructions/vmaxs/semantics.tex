@@ -14,10 +14,11 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
 result of each element depends only on the two elements with its index.
 
-For example, with VLEN 64 and the size W, \texttt{govern} has bits 0, 2 and 4 set. Elements 0, 1 and 2 are active.
-\texttt{dst} holds the elements \texttt{0x8000}, \texttt{0x0001}, \texttt{0x0005} and \texttt{0x1234}. \texttt{src}
-holds \texttt{0x7FFF}, \texttt{0xFFFF}, \texttt{0x0005} and 0. \BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} writes \texttt{0x7FFF}, \texttt{0x0001},
-\texttt{0x0005} and \texttt{0x1234}.
+For example, with VLEN 64 and the size \texttt{W}, \texttt{govern} has bits 0, 2 and 4 set. Elements 0, 1 and 2 are
+active. \texttt{dst} holds the elements \texttt{0x8000}, \texttt{0x0001}, \texttt{0x0005} and \texttt{0x1234}.
+\texttt{src} holds \texttt{0x7FFF}, \texttt{0xFFFF}, \texttt{0x0005} and 0.
+\BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} writes \texttt{0x7FFF}, \texttt{0x0001}, \texttt{0x0005} and
+\texttt{0x1234}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and
@@ -36,12 +37,17 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} raises no event of its own. A memory operand raises the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} accesses memory, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} raises no event of its own. A memory operand raises the events of
+the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it
+accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. A memory
-\texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} reads it,
-because \BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} reads and writes it, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio}
-section of the \nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} changes
-no state. When the store of \texttt{dst} raises an event, no element of the memory changes.
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory \texttt{dst} in MMIO, which
+\BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} reads and writes, raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} reads it, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event,
+\BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} changes no state. When the store of \texttt{dst} raises an event,
+no element of the memory changes.

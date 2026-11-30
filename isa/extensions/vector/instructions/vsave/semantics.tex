@@ -13,11 +13,13 @@ bit of each of them. When \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 presence bitmap, and it still writes the value of each register to its slot.
 
 \BedrockSemanticsItem{Memory Accesses}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes the record in the segment DS at the address that \texttt{record} holds before the first access, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes the record in the segment
+\BedrockRef{isa/registers/SEGMENT/DS} at the address that \texttt{record} holds before the first access, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
-gives. The address must be a multiple of the alignment of the record. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} checks every byte of the record before it
-writes a byte, and it writes 0 to padding and to reserved bits. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes the whole record with one store, and the
-\nameref{bedrock-chapter:state_records} chapter gives the size of the record. The
+gives. The address must be a multiple of the alignment of the record.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} checks every byte of the record before it writes a byte, and it
+writes 0 to padding and to reserved bits. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes the whole record
+with one store, and the \nameref{bedrock-chapter:state_records} chapter gives the size of the record. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free. The store has no memory order of its
 own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
