@@ -46,6 +46,8 @@ from bedrock.register.group import RegisterGroup
 from bedrock.sail.generate import (
     INSTRUCTION_FILE,
     RELATIVE_BITS,
+    UNIT_INSTRUCTION_FILE,
+    _declared,
     _group,
     _group_type,
     _register_type,
@@ -609,10 +611,11 @@ def _opcode(count: int) -> str:
 
 
 def execute(spec: IsaSpec, root: Path) -> str:
-    """execute(instruction): the effective addresses of the EA operands of the decoded form, in operand order, then
-    the Sail function of the instruction with the decoded operands, as the Address Calculation section of the Effective
-    Addresses chapter gives. A form of an instruction without an instruction.sail, or whose operands do not give an
-    argument of the function, stops the model.
+    """execute(instruction): the privilege check of the instruction's privilege, the effective addresses of the EA
+    operands of the decoded form, in operand order, then the Sail function of the instruction with the decoded
+    operands, as the Exception Order section of the Instruction Execution chapter and the Address Calculation section
+    of the Effective Addresses chapter give. A form of an instruction without an instruction.sail, or whose operands
+    do not give an argument of the function, stops the model.
     """
     builder = _Execute(spec, root)
     return "\n".join(["// Generated from the declarations. Do not edit.", "", *builder.lines()])
@@ -647,6 +650,7 @@ class _Execute:
         self.spec = spec
         self.root = root
         self.decode = _Decode(spec, _opcode_table(spec))
+        self.hooks = set().union(*(_declared(root / unit.root / UNIT_INSTRUCTION_FILE) for unit in spec.units))
 
     def lines(self) -> list[str]:
         arms = []
@@ -787,7 +791,9 @@ class _Execute:
         size: int | None,
     ) -> list[str]:
         general = self.decode.register_type(self.decode.general())
-        lines = [f"      let changed_0 : list(({general}, bits(64))) = [||];"]
+        privilege = f"require_{instruction.privilege.value}"
+        lines = [f"      {privilege}();"] if privilege in self.hooks else []
+        lines.append(f"      let changed_0 : list(({general}, bits(64))) = [||];")
         latest = "changed_0"
         addresses = {}
         for operand in form.operands():
@@ -837,6 +843,8 @@ class _Execute:
             if kind.startswith("operand("):
                 return f"(if ea_immediate({value}.form) then immediate({value}.payload) else Memory({location}))"
         if kind.startswith("operand("):
+            if isinstance(operand, RegisterPairOperand):
+                return f"{operand.group.get().identity}_PAIR({value})"
             if isinstance(operand, (RegisterOperand, FixedRegisterOperand)):
                 group = (
                     operand.group.get()

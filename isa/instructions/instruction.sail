@@ -8,6 +8,11 @@ register instruction_bytes : int
 // it.
 register next_pc : bits(64)
 
+// The privilege check of an instruction whose Privilege is supervisor, as the Privilege Modes section of the
+// Privileged Execution chapter gives.
+val require_supervisor : unit -> unit
+function require_supervisor() = if STATUS[PM] == 0b0 then raise_event(PRIVILEGE_VIOLATION)
+
 $[sail_helper "Instructions"]
 val set_next_pc : bits(64) -> unit
 function set_next_pc(address) = next_pc = address

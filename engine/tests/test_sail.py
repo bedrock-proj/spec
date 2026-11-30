@@ -1116,6 +1116,80 @@ def _store(address: int, data: bytes) -> str:
     return f"let _ = emulator_write(64, 0x{address:016X}, {len(data)}, 0x{value:0{2 * len(data)}X});"
 
 
+def _execute_in_mode(instruction: bytes, mode: str, setup: str, read: str) -> str:
+    """A scenario that makes setup, fetches the instruction at 0x3000, executes it with STATUS.PM = mode, and gives the
+    event or SINGLE_STEP, and read.
+    """
+    return (
+        _FETCH_STATE
+        + f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          fetch_ready();
+          {setup}
+          {_store(0x3000, instruction)}
+          PC = 0x0000000000003000;
+          let instruction = fetch_instruction();
+          STATUS = [STATUS with PM = {mode}];
+          let raised : event = try {{ execute(instruction); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, {read})
+        }}
+    """
+    )
+
+
+_WRCR_ITHRESH = _bytes("110010", "111011010100010001", bytes([0x01, 0x03]))  # WRCR R1, ITHRESH
+
+
+@pytest.mark.parametrize(
+    ("instruction", "mode", "expected"),
+    [
+        # privilege-check: a supervisor instruction in user mode raises PRIVILEGE_VIOLATION and changes nothing.
+        (_WRCR_ITHRESH, "0b0", "(PRIVILEGE_VIOLATION, 0x0000000000000000)"),
+        (_WRCR_ITHRESH, "0b1", "(SINGLE_STEP, 0x0000000000000011)"),
+        # The privilege check comes before the operand checks: an unassigned selector in user mode.
+        (
+            _bytes("110010", "111011010100010001", bytes([0xFF, 0x7F])),
+            "0b0",
+            "(PRIVILEGE_VIOLATION, 0x0000000000000000)",
+        ),
+    ],
+)
+def test_the_execution_checks_the_privilege_of_the_instruction(
+    make_tree: Any, instruction: bytes, mode: str, expected: str
+) -> None:
+    tree = make_tree(["wrcr"])
+    setup = "ITHRESH = Mk_ITHRESH_value(sail_zeros(64)); R1 = 0x0000000000000011;"
+    assert tree.evaluate(_execute_in_mode(instruction, mode, setup, "ITHRESH.bits"), "scenario()") == expected
+
+
+def test_a_decode_event_of_a_supervisor_instruction_comes_before_the_privilege_check(make_tree: Any) -> None:
+    # privilege-check: in user mode, INVDCACHE with the unassigned EA value 1011011 raises the decode event.
+    tree = make_tree(["invdcache"])
+    invdcache = _bytes("110010", "11101000100" + "1011011")
+    scenario = (
+        _FETCH_STATE
+        + f"""
+        val scenario : unit -> event
+        function scenario() = {{
+          fetch_ready();
+          STATUS = [STATUS with PM = 0b0];
+          {_store(0x3000, invdcache)}
+          PC = 0x0000000000003000;
+          try {{ execute(fetch_instruction()); SINGLE_STEP }} catch {{ Event(e) => e }}
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "INVALID_ADDRESSING_FORM"
+
+
+def test_the_execution_of_an_unprivileged_instruction_in_user_mode_raises_no_privilege_event(make_tree: Any) -> None:
+    tree = make_tree(["add"])
+    add = _bytes("10", "00001100010010")  # ADD.Q R1, R2
+    scenario = _execute_in_mode(add, "0b0", "R1 = 0x0000000000000011; R2 = 0x0000000000000022;", "R2")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000033)"
+
+
 def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fetch_after_eret(make_tree: Any) -> None:
     # cfi/landing-check: an admitted interrupt at the boundary before the landing check saves LANDING_PENDING and clears
     # the pending bit of its identity; after ERET the fetch at the returned PC makes the check.

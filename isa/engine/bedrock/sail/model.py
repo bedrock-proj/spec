@@ -23,6 +23,7 @@ from bedrock.isa import IsaSpec
 from bedrock.sail.decode import decode, execute
 from bedrock.sail.generate import (
     INSTRUCTION_FILE,
+    UNIT_INSTRUCTION_FILE,
     beside,
     control_register_files,
     declarations,
@@ -42,7 +43,7 @@ STATE = ("event/event.sail", "page_table/page_table.sail", "stack_records/stack_
 OPERATIONS = (
     "condition_code.sail",
     "memory_order.sail",
-    "instructions/instruction.sail",
+    UNIT_INSTRUCTION_FILE,
     "event/entry.sail",
     "size.sail",
     "ea/ea.sail",
