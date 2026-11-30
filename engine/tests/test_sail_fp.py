@@ -161,3 +161,114 @@ def test_the_operation_of_fcvts_shows_each_function_that_its_forms_call(make_tre
     ]
     assert all(operation.body[use.start : use.end] == use.name for use in operation.uses)
 
+
+def _execute(clause: str, fields: str, setup: str, result: str) -> str:
+    """A scenario that makes setup, executes the form clause with the operand fields and gives the event or
+    SINGLE_STEP, result and FFLAGS.
+    """
+    return f"""
+        val scenario : unit -> (event, bits(64), bits(16))
+        function scenario() = {{
+          {FP_STATE}
+          {setup}
+          let operands : {clause}_operands = struct {{{fields}}};
+          let raised : event = try {{ execute({clause}(operands)); SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, {result}, FFLAGS.bits)
+        }}
+    """
+
+
+@pytest.mark.parametrize(
+    ("lhs", "rhs", "fstatus", "expected"),
+    [
+        # Flags of a Floating-Point Relation: less sets N and C, greater clears all four.
+        ("0x3F800000", "0x40000000", "0x0000", "(SINGLE_STEP, 0x0000000000000006, 0x0000)"),
+        ("0x40000000", "0x3F800000", "0x0000", "(SINGLE_STEP, 0x0000000000000000, 0x0000)"),
+        # -0 and +0 have the same numeric value: equal sets Z.
+        ("0x80000000", "0x00000000", "0x0000", "(SINGLE_STEP, 0x0000000000000008, 0x0000)"),
+        # Negative infinity is less than every finite value.
+        ("0xFF800000", "0xBF800000", "0x0000", "(SINGLE_STEP, 0x0000000000000006, 0x0000)"),
+        # A NaN operand makes the relation unordered, which sets V. Only a signaling NaN generates NV.
+        ("0x7FC00000", "0x3F800000", "0x0000", "(SINGLE_STEP, 0x0000000000000001, 0x0000)"),
+        ("0x7F800001", "0x3F800000", "0x0000", "(SINGLE_STEP, 0x0000000000000001, 0x0010)"),
+        # With NV_EN 1, NV raises FLOATING_POINT_EXCEPTION, and FLAGS and FFLAGS keep their values.
+        ("0x7F800001", "0x3F800000", "0x0010", "(FLOATING_POINT_EXCEPTION, 0x000000000000000F, 0x0000)"),
+    ],
+)
+def test_fcmp_writes_the_flags_of_the_relation_of_lhs_to_rhs(
+    make_tree: Any, lhs: str, rhs: str, fstatus: str, expected: str
+) -> None:
+    tree = make_tree(["fcmp"])
+    setup = f"FSTATUS = Mk_FSTATUS_value({fstatus}); FLAGS = Mk_FLAGS_value(0x000F); F1 = 0x00000000{rhs[2:]};"
+    setup += f" F2 = 0x00000000{lhs[2:]};"
+    flags = "sail_zero_extend(FLAGS.bits, 64)"
+    scenario = _execute("FCMP_FORM0", "size = 32, rhs = ref F1, lhs = ref F2", setup, flags)
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("dst", "src", "expected"),
+    [
+        # FMIN selects the lesser numeric operand.
+        ("0x40000000", "0x3F800000", "(SINGLE_STEP, 0x000000003F800000, 0x0000)"),
+        # When exactly one operand is a NaN, FMIN selects the numeric operand; a signaling NaN generates NV.
+        ("0x7FC00000", "0x3F800000", "(SINGLE_STEP, 0x000000003F800000, 0x0000)"),
+        ("0x7F800001", "0x3F800000", "(SINGLE_STEP, 0x000000003F800000, 0x0010)"),
+        # Of positive zero and negative zero, FMIN selects negative zero.
+        ("0x00000000", "0x80000000", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+        # When both are NaNs, the NaN Results rules select dst, the first in operand order, quieted.
+        ("0x7FC00001", "0x7FC00002", "(SINGLE_STEP, 0x000000007FC00001, 0x0000)"),
+        ("0x7F800002", "0x7FC00003", "(SINGLE_STEP, 0x000000007FC00002, 0x0010)"),
+    ],
+)
+def test_fmin_selects_the_lesser_numeric_operand(make_tree: Any, dst: str, src: str, expected: str) -> None:
+    tree = make_tree(["fmin"])
+    setup = f"F1 = 0x00000000{src[2:]}; F2 = 0x00000000{dst[2:]};"
+    scenario = _execute("FMIN_FORM0", "size = 32, src = ref F1, dst = ref F2", setup, "F2")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("src", "fstatus", "expected"),
+    [
+        # FINT rounds in the direction of FSTATUS.RM and generates NX when the result is not equal to src.
+        ("0x40200000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0001)"),
+        ("0x40600000", "0x0000", "(SINGLE_STEP, 0x0000000040800000, 0x0001)"),
+        ("0x40066666", "0x0060", "(SINGLE_STEP, 0x0000000040400000, 0x0001)"),
+        # An integral source gives itself without NX.
+        ("0x40400000", "0x0000", "(SINGLE_STEP, 0x0000000040400000, 0x0000)"),
+        # -0.3 rounds to a zero of its sign.
+        ("0xBE99999A", "0x0000", "(SINGLE_STEP, 0x0000000080000000, 0x0001)"),
+        # A signaling NaN gives itself quieted and NV; an infinity gives itself.
+        ("0x7F800001", "0x0000", "(SINGLE_STEP, 0x000000007FC00001, 0x0010)"),
+        ("0xFF800000", "0x0000", "(SINGLE_STEP, 0x00000000FF800000, 0x0000)"),
+    ],
+)
+def test_fint_rounds_to_an_integral_value(make_tree: Any, src: str, fstatus: str, expected: str) -> None:
+    tree = make_tree(["fint"])
+    setup = f"FSTATUS = Mk_FSTATUS_value({fstatus}); F1 = 0x00000000{src[2:]}; F2 = sail_zeros(64);"
+    scenario = _execute("FINT_FORM1", "size = 32, src = ref F1, dst = ref F2", setup, "F2")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        ("0xBFC00000", "(SINGLE_STEP, 0x000000003FC00000, 0x0000)"),
+        # FABS defines its result bit by bit: a signaling NaN keeps its kind and generates no cause.
+        ("0xFF800001", "(SINGLE_STEP, 0x000000007F800001, 0x0000)"),
+    ],
+)
+def test_fabs_clears_the_sign_of_src(make_tree: Any, src: str, expected: str) -> None:
+    tree = make_tree(["fabs"])
+    setup = f"F1 = 0x00000000{src[2:]}; F2 = sail_zeros(64);"
+    scenario = _execute("FABS_FORM0", "size = 32, src = ref F1, dst = ref F2", setup, "F2")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_fabs_commits_the_causes_of_the_conversion_of_an_fea_immediate(make_tree: Any) -> None:
+    # FABS cause NV: the conversion of the immsf signaling NaN 0x7F800001 to D generates NV.
+    tree = make_tree(["fabs"])
+    setup = f"F2 = sail_zeros(64); let src = FEA_decode({IMMSF}, sail_zeros(16), 0x000000007F800001);"
+    scenario = _execute("FABS_FORM1", "size = 64, src = src, dst = ref F2", setup, "F2")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x7FF8000020000000, 0x0010)"

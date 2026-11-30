@@ -285,6 +285,72 @@ function fp_multiply_add(addend, first, second) = {
   fp_signal(rounded)
 }
 
+// The value of an operand that an operation gives as its result: a zero of its sign when it is a zero after
+// FSTATUS.DAZ, and otherwise its encoding.
+val fp_operand_value : forall 'n, 'n in {16, 32, 64}. (bits('n), fp_operand) -> bits('n)
+function fp_operand_value(value, operand) =
+  if operand.class_of == FP_ZERO then fp_encode(length(value), operand.negative, 0, 0) else value
+
+// Whether x is less than y; neither is a NaN.
+val fp_less : (fp_operand, fp_operand) -> bool
+function fp_less(x, y) =
+  if x.class_of == FP_INFINITY then x.negative & not(y.class_of == FP_INFINITY & y.negative)
+  else if y.class_of == FP_INFINITY then not(y.negative)
+  else signed_value(x) < signed_value(y)
+
+// The IEEE 754 comparison relation of a value to another.
+enum fp_relation = {FP_GREATER, FP_EQUAL, FP_LESS, FP_UNORDERED}
+
+$[sail_helper "Floating-Point Comparison"]
+val fp_compare : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> fp_relation
+function fp_compare(first, second) = {
+  let x = fp_decode(first);
+  let y = fp_decode(second);
+  fp_signal_causes({no_causes with NV = signaling_nan(x) | signaling_nan(y)});
+  if is_nan(x) | is_nan(y) then FP_UNORDERED
+  else if fp_less(x, y) then FP_LESS
+  else if fp_less(y, x) then FP_GREATER
+  else FP_EQUAL
+}
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_minimum : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
+function fp_minimum(first, second) = {
+  let x = fp_decode(first);
+  let y = fp_decode(second);
+  let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y)};
+  let value : bits('n) =
+    if is_nan(x) & is_nan(y) then fp_nan_result([first, second])
+    else if is_nan(x) then fp_operand_value(second, y)
+    else if is_nan(y) | fp_less(x, y) then fp_operand_value(first, x)
+    else if fp_less(y, x) then fp_operand_value(second, y)
+    else if x.negative then fp_operand_value(first, x)
+    else fp_operand_value(second, y);
+  fp_signal(struct {value = value, causes = causes})
+}
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_round_integral : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
+function fp_round_integral(source) = {
+  let x = fp_decode(source);
+  let rounded : fp_rounded('n) =
+    if is_nan(x) then struct {value = fp_nan_result([source]), causes = {no_causes with NV = signaling_nan(x)}}
+    else if x.class_of == FP_FINITE then {
+      let integral = round_significand(x.negative, x.magnitude);
+      let exact = to_real(integral) == x.magnitude;
+      if integral == 0 then struct {value = fp_encode(length(source), x.negative, 0, 0), causes = {no_causes with NX = not(exact)}}
+      else {
+        let value = fp_round(length(source), x.negative, to_real(integral));
+        {value with causes = {value.causes with NX = not(exact)}}
+      }
+    } else struct {value = fp_operand_value(source, x), causes = no_causes};
+  fp_signal(rounded)
+}
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_absolute : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
+function fp_absolute(value) = fp_signal(struct {value = [value with (length(value) - 1) = bitzero], causes = no_causes})
+
 $[sail_helper "Floating-Point Conversion"]
 val fp_convert : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> bits('n)
 function fp_convert(width, source) = fp_signal(fp_converted(width, source))
