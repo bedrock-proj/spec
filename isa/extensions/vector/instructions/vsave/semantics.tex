@@ -8,10 +8,9 @@ when it is 0, VSAVE clears every bit of the presence bitmap. The
 gives the meaning of the bits. VSAVE does not change the vector user state.
 
 For example, \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 1, and \texttt{V0} through \texttt{V31} and
-\texttt{P0} through \texttt{P15} hold 0. VSAVE sets all 48 bits of the presence bitmap: the 32 bits of \texttt{V0}
-through \texttt{V31} and the 16 bits of \texttt{P0} through \texttt{P15}. When
-\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 0, VSAVE writes 0 to all 48 bits, and it still writes the
-value of each register to its slot.
+\texttt{P0} through \texttt{P15} hold 0. VSAVE writes 0 to the slot of each of these registers, and it sets the presence
+bit of each of them. When \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 0, VSAVE clears every bit of the
+presence bitmap, and it still writes the value of each register to its slot.
 
 \BedrockSemanticsItem{Memory Accesses}
 VSAVE writes the record in the segment DS at the address that \texttt{record} holds before the first access, as the

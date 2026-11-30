@@ -1,7 +1,8 @@
 \BedrockSemanticsItem{Effect}
 PNOT reads \texttt{dst} as a packed predicate value, as the \nameref{bedrock-section:data_formats:predicates} section
 defines it, and writes its complement to \texttt{dst}. The complement covers all VLEN/8 bits, the bits between the
-governing bits of any element size included. A write of a vector or predicate register writes 1 to
+governing bits of any element size included. PNOT writes 0 to the bits of \texttt{dst} at VLEN/8 and above, as the
+\nameref{bedrock-section:data_formats:vector-elements} section gives. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, with VLEN 64 and MAX\_VLEN 128, \texttt{dst} holds \texttt{0x0F}. PNOT writes \texttt{0xF0} to bits 7..0 of
