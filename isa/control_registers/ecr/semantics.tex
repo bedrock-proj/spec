@@ -1,6 +1,7 @@
 \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/ECR} takes
 \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} and \BedrockRef{isa/control_registers/ECR#V} from the source value. It
-keeps the current value of \BedrockRef{isa/control_registers/ECR#NMI_P}, because the hardware manages that bit.
+ignores the source bit of \BedrockRef{isa/control_registers/ECR#NMI_P} and keeps its current value. Only the processor
+sets or clears \BedrockRef{isa/control_registers/ECR#NMI_P}.
 
 When a \BedrockRef{isa/instructions/WRCR} changes \BedrockRef{isa/control_registers/ECR#V} from zero to one, the
 processor first validates \BedrockRef{isa/control_registers/EPC}, \BedrockRef{isa/control_registers/ECS},

@@ -20,7 +20,7 @@ Each relation writes these values to \BedrockRef{isa/registers/STATE/FLAGS#Z}, \
 A condition then tests these flags as it tests the flags of an integer result. A condition tests only
 \BedrockRef{isa/registers/STATE/FLAGS}. It does not read \BedrockRef{isa/registers/STATE/FFLAGS}.
 
-The two conditions of each pair in the condition table are complements, so for each pair one condition is true for
+The two conditions of each pair in the condition table are complements. For each pair, one condition is true for
 unordered. After \BedrockRef{isa/extensions/FP/instructions/FCMP} or \BedrockRef{isa/extensions/FP/instructions/FTEST},
 these conditions give the IEEE 754 relations of $x$ to $y$:
 \begin{BedrockReferenceTable}{Conditions after a Floating-Point Comparison}{L{1.40in}L{2.00in}L{1.40in}}{\textbf{Relation} & \textbf{True for} & \textbf{Condition}}

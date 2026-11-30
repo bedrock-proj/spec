@@ -1,6 +1,6 @@
 Warm and cold reset preserve \BedrockRef{isa/control_registers/ICAP}. \BedrockRef{isa/control_registers/ICAP} is
 read-only. \BedrockRef{isa/instructions/WRCR} has no control register at the selector of
-\BedrockRef{isa/control_registers/ICAP}, so a \BedrockRef{isa/instructions/WRCR} to that selector raises
+\BedrockRef{isa/control_registers/ICAP}. A \BedrockRef{isa/instructions/WRCR} to that selector raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
 
 The interrupt file of each \BedrockRef[logical processor]{isa/terms/LOGICAL_PROCESSOR} holds identities 1 through
