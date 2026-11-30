@@ -1,12 +1,20 @@
 \BedrockSemanticsItem{Effect}
 FCVTUS converts \texttt{src} between the S format and another representation and writes the converted value to \texttt{dst}. The other representation is an unsigned integer of the size that \texttt{size} selects. One operand is an F register and the other is a general register or memory. The F register has the S format and the other operand has the other representation. The operand order selects the direction of the conversion. The \nameref{bedrock-section:data_formats:floating-point-conversions} section of the \nameref{bedrock-chapter:data_formats} chapter gives the converted value of every source, and the bits that FCVTUS reads from and writes to a general register. An F register \texttt{dst} receives a converted floating-point value in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate integer \texttt{src} is an unsigned integer of the size, as the \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
+For example, FCVTUS.B converts the S value 255.75 (\texttt{0x437FC000}) to the unsigned integer 255. A general register
+\texttt{dst} then holds \texttt{0x00000000000000FF}.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FCVTUS applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the \nameref{bedrock-chapter:data_formats} chapter. A conversion to a floating-point format rounds by \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the \nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A conversion to an integer truncates toward zero and does not read \BedrockRef{isa/registers/STATE/FSTATUS#RM}. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal floating-point \texttt{src}.
 \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and \BedrockRef{isa/registers/STATE/FSTATUS#DN} do not change the result:
 a conversion from an unsigned integer gives a zero or a value of magnitude 1 or more, and a conversion to an unsigned
 integer gives no floating-point value. When FCVTUS generates a cause and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
+
+For example, FCVTUS.L converts the unsigned integer $2^{32} - 1$ (\texttt{0xFFFFFFFF}) to S. When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, FCVTUS writes $2^{32}$ (\texttt{0x4F800000}) and
+generates NX. FCVTUS.B converts the S value 256 (\texttt{0x43800000}) to an unsigned integer. The value is greater than
+the range, so FCVTUS writes \texttt{0xFF} and generates NV.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the representation of the operand, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of FCVTUS does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.

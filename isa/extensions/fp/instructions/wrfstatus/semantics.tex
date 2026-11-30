@@ -1,6 +1,11 @@
 \BedrockSemanticsItem{Effect}
 WRFSTATUS writes each field of \BedrockRef{isa/registers/STATE/FSTATUS} from the bit of \texttt{src} at the position of that field. It ignores the bits of \texttt{src} at reserved positions and above the width of FSTATUS. Software must write 0 to the reserved bits, as \BedrockRef{isa/terms/MUST_BE_ZERO} defines. WRFSTATUS sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
+For example, \texttt{src} holds \texttt{0xFFFFFFFFFFFF0260}. WRFSTATUS writes 1 to
+\BedrockRef{isa/registers/STATE/FSTATUS#DN} and \texttt{TOWARD\_POSITIVE} to
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}. It writes 0 to \BedrockRef{isa/registers/STATE/FSTATUS#DAZ},
+\BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and every enable bit. It ignores the bits above bit 15.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 WRFSTATUS does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter and generates no cause. The value that it writes takes effect for the instructions after it.
 

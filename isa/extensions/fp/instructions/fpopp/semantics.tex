@@ -1,6 +1,11 @@
 \BedrockSemanticsItem{Effect}
 FPOPP reads the pair record at the top of the stack and writes its first and second registers to the pair of F registers \texttt{dst}, as the \nameref{bedrock-section:data_formats:register-pairs} section of the \nameref{bedrock-chapter:data_formats} chapter gives for a pair index. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the record, the slot of each register and the update of SP. The writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
+The even register of the pair receives the FIRST slot of the record, and the odd register receives the SECOND slot.
+
+For example, SP holds \texttt{0x1000}, and FPOPP writes the pair FPAIR2, which is (F4, F5). FPOPP writes the 64 bits at
+\texttt{0x1000} to F5 and the 64 bits at \texttt{0x1008} to F4. When FPOPP commits, SP holds \texttt{0x1010}.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FPOPP copies the 64 bits of each register and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. It generates no cause.
 

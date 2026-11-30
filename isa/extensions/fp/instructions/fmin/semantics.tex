@@ -6,6 +6,10 @@ converts it to that format, and the causes of that conversion join the causes of
 FMIN compares \texttt{dst} with \texttt{src}, with \texttt{dst} before \texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand. When exactly one operand is a NaN, FMIN selects the other operand, also when the NaN is signaling. When both operands are NaNs, the result is the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. Of positive zero and negative zero, FMIN selects negative zero. The result is an operand, so it is not rounded and \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} does not replace it, as
 the \nameref{bedrock-section:data_formats:floating-point-operations} section gives for a result that is an operand.
 
+For example, FMIN.S with the \texttt{dst} value \texttt{0x7F800001}, a signaling NaN, and the \texttt{src} value 2
+(\texttt{0x40000000}) writes 2 and generates NV. With the \texttt{dst} value $+0$ and the \texttt{src} value $-0$,
+FMIN.S writes $-0$ (\texttt{0x80000000}).
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of FMIN does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.
 

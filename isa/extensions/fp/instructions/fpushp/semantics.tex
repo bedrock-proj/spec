@@ -1,6 +1,11 @@
 \BedrockSemanticsItem{Effect}
 FPUSHP reads the pair of F registers \texttt{src}, as the \nameref{bedrock-section:data_formats:register-pairs} section of the \nameref{bedrock-chapter:data_formats} chapter gives for a pair index, and writes the pair record with its first and second registers to the stack. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the record, the slot of each register and the update of SP.
 
+The FIRST slot of the record holds the even register of the pair, and the SECOND slot holds the odd register.
+
+For example, SP holds \texttt{0x1000}, and FPUSHP writes the pair FPAIR2, which is (F4, F5). FPUSHP writes F5 to
+\texttt{0x0FF0} and F4 to \texttt{0x0FF8}. When FPUSHP commits, SP holds \texttt{0x0FF0}.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FPUSHP copies the 64 bits of each register and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. It generates no cause.
 
