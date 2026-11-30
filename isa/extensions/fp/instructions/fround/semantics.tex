@@ -1,6 +1,18 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FP/instructions/FROUND} reads \texttt{src} in the format that \texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value of the format. \BedrockRef{isa/extensions/FP/instructions/FROUND} rounds \texttt{src} to an integral value in the direction \texttt{NEAREST\_EVEN} of the \nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats} chapter, whatever \BedrockRef{isa/registers/STATE/FSTATUS#RM} holds, and writes the result to \texttt{dst} in the same format. An F register \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the format that \texttt{size} selects, operand evaluation
-converts it to that format, and the causes of that conversion join the causes of \BedrockRef{isa/extensions/FP/instructions/FROUND}.
+\BedrockRef{isa/extensions/FP/instructions/FROUND} reads \texttt{src} in the format that \texttt{size} selects. The
+\nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value
+of the format. \BedrockRef{isa/extensions/FP/instructions/FROUND} rounds \texttt{src} to an integral value in the
+direction \texttt{NEAREST\_EVEN} of the \nameref{bedrock-section:data_formats:rounding} section of the
+\nameref{bedrock-chapter:data_formats} chapter, whatever \BedrockRef{isa/registers/STATE/FSTATUS#RM} holds, and writes
+the result to \texttt{dst} in the same format. An F register \texttt{dst} receives the result in the bits that the
+\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F
+register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point
+immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the
+\nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the format that
+\texttt{size} selects, operand evaluation
+converts it to that format, and the causes of that conversion join the causes of
+\BedrockRef{isa/extensions/FP/instructions/FROUND}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FROUND} applies the steps of the
@@ -16,13 +28,34 @@ gives for a rounding in a fixed direction. When \BedrockRef{isa/extensions/FP/in
 raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
-For example, \texttt{FROUND.S} with the \texttt{src} value 2.5 (\texttt{0x40200000}) writes 2 (\texttt{0x40000000}), and with the
+For example, \texttt{FROUND.S} with the \texttt{src} value 2.5 (\texttt{0x40200000}) writes 2 (\texttt{0x40000000}), and
+with the
 \texttt{src} value 3.5 (\texttt{0x40600000}) it writes 4 (\texttt{0x40800000}). With the \texttt{src} value $-0.5$
 (\texttt{0xBF000000}), it writes $-0$ (\texttt{0x80000000}). None of these results generates
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FROUND} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.
+A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the format
+that \texttt{size} selects, in the byte order that the
+\nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment
+that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of
+\BedrockRef{isa/extensions/FP/instructions/FROUND} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its
+own.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/FP/instructions/FROUND} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, \BedrockRef{isa/extensions/FP/instructions/FROUND} changes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault before the commit.
+\BedrockRef{isa/extensions/FP/instructions/FROUND} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
+to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/FP/instructions/FROUND} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

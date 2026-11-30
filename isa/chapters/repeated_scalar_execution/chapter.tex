@@ -6,9 +6,11 @@ both \texttt{REP} and \texttt{REPT} for it. The \texttt{counter} operand selects
 the number of iterations that remain, as an unsigned integer. \texttt{REP} ends when the counter reaches zero.
 \BedrockRef{isa/instructions/REPcc} also ends after an iteration whose condition is false.
 
-The figure gives the steps of a repeat. A box is a step, and a diamond is a test. A dashed arrow is the path of an event.
+The figure gives the steps of a repeat. A box is a step, and a diamond is a test. A dashed arrow is the path of an
+event.
 Each step that has a dashed arrow can raise an event. The arrow from the second test back to the iteration is the
-boundary between two iterations, and an event can also arrive there. Every event ends the repeat, and \BedrockRef{isa/instructions/ERET} returns to the \texttt{REP} or
+boundary between two iterations, and an event can also arrive there. Every event ends the repeat, and
+\BedrockRef{isa/instructions/ERET} returns to the \texttt{REP} or
 \BedrockRef{isa/instructions/REPcc}.
 \begin{BedrockListedTikzDiagram}{3.4in}{1in}{1in}{Steps of a Repeat}
 \tikzset{
@@ -46,7 +48,8 @@ The Repeat field of each instruction description gives how the instruction can b
 \begin{description}
 \item[Not repeat eligible] The instruction cannot be a body.
 \item[\texttt{REP} eligible] The instruction can be a body of \texttt{REP} only.
-\item[\texttt{REP} and \BedrockRef{isa/instructions/REPcc} eligible] The instruction can be a body of \texttt{REP} and of
+\item[\texttt{REP} and \BedrockRef{isa/instructions/REPcc} eligible] The instruction can be a body of \texttt{REP} and
+of
 \BedrockRef{isa/instructions/REPcc} with each condition. The field also gives the observed value of the instruction. The
 observed value is an operand of the instruction, or a computed value that the description of the instruction defines.
 \end{description}
@@ -58,7 +61,8 @@ the later steps do not occur:
 \begin{enumerate}
 \item The processor fetches the body at the address after the \texttt{REP} or \BedrockRef{isa/instructions/REPcc}.
 This fetch is an instruction fetch, and the address translation rules for an instruction fetch apply to it.
-\item The processor decodes the body. The decode checks of the \nameref{bedrock-chapter:encoding} chapter apply to the body.
+\item The processor decodes the body. The decode checks of the \nameref{bedrock-chapter:encoding} chapter apply to the
+body.
 \item The processor checks that the Repeat field of the body allows the body for this \texttt{REP} or
 \BedrockRef{isa/instructions/REPcc}. A body that the field does not allow raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
@@ -103,7 +107,8 @@ does not change the body of that repeat.
 \subsection{Iterations}\label{bedrock-section:repeated_scalar_execution:iterations}
 
 An iteration executes the body by the rules of its own description. It evaluates the operands, makes the memory
-accesses, applies each autoupdate of an effective address and writes \BedrockRef{isa/registers/STATE/FLAGS} when the body
+accesses, applies each autoupdate of an effective address and writes \BedrockRef{isa/registers/STATE/FLAGS} when the
+body
 writes it. At the end of the iteration, the processor subtracts one from the counter and tests the repeat condition:
 \begin{itemize}
 \item If the counter is not zero and the condition is true, the next iteration starts.
@@ -120,7 +125,8 @@ parts of this step.
 When the body reads the counter register, it reads the value at the start of the iteration. A write of the body to the
 counter register has no effect.
 
-Each iteration is one instruction in program order for the \nameref{bedrock-chapter:memory_model} chapter. A memory access of an iteration is a
+Each iteration is one instruction in program order for the \nameref{bedrock-chapter:memory_model} chapter. A memory
+access of an iteration is a
 repeated access for the MMIO rules of the \nameref{bedrock-chapter:address_translation} chapter.
 
 For example, \texttt{R3} holds 4, \texttt{R2} holds \texttt{0x3000} and \texttt{R0} holds 0. The processor executes
@@ -156,7 +162,8 @@ iteration writes \BedrockRef{isa/registers/STATE/FLAGS} only when the body write
 
 For example, \texttt{R1} holds \texttt{0x1000}, \texttt{R2} holds 16 and \texttt{R0} holds 0. The bytes at
 \texttt{0x1000}, \texttt{0x1001} and \texttt{0x1002} are \texttt{0x41}, \texttt{0x42} and \texttt{0x00}. The processor
-executes \texttt{REPNE R2, CMP.B R0, [R1++]}. \BedrockRef{isa/instructions/CMP} observes a computed value, the difference
+executes \texttt{REPNE R2, CMP.B R0, [R1++]}. \BedrockRef{isa/instructions/CMP} observes a computed value, the
+difference
 of its operands:
 \begin{itemize}
 \item The first iteration reads \texttt{0x41} and sets \texttt{R1} to \texttt{0x1001}. The difference is not zero, so

@@ -1,8 +1,11 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} computes the greater of the two elements by the rules of
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} computes the greater of the two
+elements by the rules of
 \BedrockRef{isa/extensions/FP/instructions/FMAX}, where the first operand is the element of \texttt{dst} and the second
-operand is the element of \texttt{src} with the same index. It writes the result to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX}
-reads both operands before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and
+operand is the element of \texttt{src} with the same index. It writes the result to that element of \texttt{dst}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX}
+reads both operands before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFMAX} sets a
+flag in \BedrockRef{isa/registers/STATE/FFLAGS} and
 raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate
 register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 

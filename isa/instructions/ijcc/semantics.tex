@@ -13,20 +13,27 @@ Otherwise execution continues at the next instruction, and \BedrockRef{isa/instr
 transfers control, before it writes \texttt{index}. When \texttt{bound} or \texttt{target} names the same register as
 \texttt{index}, \BedrockRef{isa/instructions/IJcc} uses the value before the addition.
 
-For example, \BedrockRef{isa/instructions/IJcc} with the condition \texttt{T} has the \texttt{index} \texttt{R1}, the \texttt{bound} \texttt{R2},
+For example, \BedrockRef{isa/instructions/IJcc} with the condition \texttt{T} has the \texttt{index} \texttt{R1}, the
+\texttt{bound} \texttt{R2},
 which holds 10, and the \texttt{target} \texttt{R3}, which holds \texttt{0x0000000000402000}. When \texttt{R1} holds 4,
-\BedrockRef{isa/instructions/IJcc} writes 5 to \texttt{R1} and \texttt{0x402000} to \BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 9,
-\BedrockRef{isa/instructions/IJcc} writes 10 to \texttt{R1}, and execution continues at the next instruction. When \texttt{R1} holds
-\texttt{0xFFFFFFFFFFFFFFFF}, the new value is 0, and \BedrockRef{isa/instructions/IJcc} transfers control. When \texttt{bound} is also \texttt{R1},
-\BedrockRef{isa/instructions/IJcc} compares the new value with the value before the addition. The values are never equal, so \BedrockRef{isa/instructions/IJcc} transfers
+\BedrockRef{isa/instructions/IJcc} writes 5 to \texttt{R1} and \texttt{0x402000} to
+\BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 9,
+\BedrockRef{isa/instructions/IJcc} writes 10 to \texttt{R1}, and execution continues at the next instruction. When
+\texttt{R1} holds
+\texttt{0xFFFFFFFFFFFFFFFF}, the new value is 0, and \BedrockRef{isa/instructions/IJcc} transfers control. When
+\texttt{bound} is also \texttt{R1},
+\BedrockRef{isa/instructions/IJcc} compares the new value with the value before the addition. The values are never
+equal, so \BedrockRef{isa/instructions/IJcc} transfers
 control.
 
-A taken \BedrockRef{isa/instructions/IJcc} is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
+A taken \BedrockRef{isa/instructions/IJcc} is an indirect control transfer. The
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks}
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
 \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
 
 \BedrockSemanticsItem{Memory Accesses}
-When \BedrockRef{isa/instructions/IJcc} transfers control, a memory \texttt{target} is one load of 8 bytes. Otherwise \BedrockRef{isa/instructions/IJcc} makes no memory access. The
+When \BedrockRef{isa/instructions/IJcc} transfers control, a memory \texttt{target} is one load of 8 bytes. Otherwise
+\BedrockRef{isa/instructions/IJcc} makes no memory access. The
 access does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
@@ -37,10 +44,12 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/IJcc} raises no event of its own. A memory \texttt{target} raises the events of the checks that the
+\BedrockRef{isa/instructions/IJcc} raises no event of its own. A memory \texttt{target} raises the events of the checks
+that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/IJcc} changes neither
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
+\BedrockRef{isa/instructions/IJcc} changes neither
 \BedrockRef{isa/registers/SPECIAL/PC} nor \texttt{index}. The \nameref{bedrock-chapter:effective_address} chapter gives
 this rule for a fault before the commit.
 

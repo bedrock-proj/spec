@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PUZIPLO} forms its result from the predicate elements of \texttt{lhs} and \texttt{rhs} for the element size
+\BedrockRef{isa/extensions/VECTOR/instructions/PUZIPLO} forms its result from the predicate elements of \texttt{lhs} and
+\texttt{rhs} for the element size
 \texttt{size}: predicate element $k$ of the result is predicate element $2k$ of \texttt{lhs}, and predicate element $h +
 k$ is predicate element $2k$ of \texttt{rhs}, for $k$ less than half the element count $h$. \BedrockRef{isa/extensions/VECTOR/instructions/PUZIPLO} writes the result to
 \texttt{dst}, and 0 to every bit that is not a governing bit for the element size. It reads both sources before it
@@ -19,7 +20,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Events}
-An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and \BedrockRef{isa/extensions/VECTOR/instructions/PUZIPLO}
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and
+\BedrockRef{isa/extensions/VECTOR/instructions/PUZIPLO}
 then changes no state.
 
 For example, with VLEN 64 and the size \texttt{Q}, the element count is 1, and

@@ -7,7 +7,8 @@ these values, as the \nameref{bedrock-section:flags:conditions} section of the \
 gives. \BedrockRef{isa/instructions/CMPJcc} writes neither the difference nor \BedrockRef{isa/registers/STATE/FLAGS},
 and it does not read \BedrockRef{isa/registers/STATE/FLAGS}.
 
-When the condition is true, \BedrockRef{isa/instructions/CMPJcc} writes to \BedrockRef{isa/registers/SPECIAL/PC} the address of the \BedrockRef{isa/instructions/CMPJcc} instruction
+When the condition is true, \BedrockRef{isa/instructions/CMPJcc} writes to \BedrockRef{isa/registers/SPECIAL/PC} the
+address of the \BedrockRef{isa/instructions/CMPJcc} instruction
 plus the displacement of \texttt{target}, modulo $2^{64}$, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. When the condition is false, execution continues at the
@@ -23,7 +24,8 @@ compares the \texttt{B} value \texttt{0x01} with \texttt{0x02}. \texttt{ULT} is 
 next instruction.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/CMPJcc} raises no event of its own. The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}.
+\BedrockRef{isa/instructions/CMPJcc} raises no event of its own. The control transfer does not check the new
+\BedrockRef{isa/registers/SPECIAL/PC}.
 The fetch at the new \BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the
 instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the

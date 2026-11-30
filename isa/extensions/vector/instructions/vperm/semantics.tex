@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-For each active element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VPERM} reads element $i$ of \texttt{src} as an unsigned integer $j$. It writes element $j$
-of the old \texttt{dst} to element $i$ of \texttt{dst} when $j$ is less than the element count, and 0 otherwise. \BedrockRef{isa/extensions/VECTOR/instructions/VPERM}
+For each active element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VPERM} reads element $i$ of \texttt{src} as
+an unsigned integer $j$. It writes element $j$
+of the old \texttt{dst} to element $i$ of \texttt{dst} when $j$ is less than the element count, and 0 otherwise.
+\BedrockRef{isa/extensions/VECTOR/instructions/VPERM}
 reads every element of \texttt{src} and of \texttt{dst} before it writes any element of \texttt{dst}, so each index and
 each result element come from the old values. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
@@ -10,7 +12,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as that section gives.
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as
+that section gives.
 
 For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
 active, and element 3 is inactive. The old \texttt{dst} holds the elements \texttt{0x11111111}, \texttt{0x22222222},

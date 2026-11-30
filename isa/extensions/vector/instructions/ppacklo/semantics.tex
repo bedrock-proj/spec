@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} reads the predicate elements of \texttt{src} for the element size \texttt{size}. Predicate element $i$ of the
+\BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} reads the predicate elements of \texttt{src} for the element
+size \texttt{size}. Predicate element $i$ of the
 result, for half that size, is predicate element $i$ of \texttt{src} for $i$ less than the source element count $C$, and
 0 for the others. \BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} writes the
 result to \texttt{dst} and 0 to every bit that is not a governing bit for half the element size. A write of a vector or

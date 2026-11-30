@@ -1,5 +1,11 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FP/instructions/FCOPYSIGN} reads \texttt{sign} and \texttt{magnitude} in the format that \texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value of the format. \BedrockRef{isa/extensions/FP/instructions/FCOPYSIGN} writes \texttt{magnitude} with its sign bit replaced by the sign bit of \texttt{sign} to \texttt{dst}. An F register \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+\BedrockRef{isa/extensions/FP/instructions/FCOPYSIGN} reads \texttt{sign} and \texttt{magnitude} in the format that
+\texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold
+a value of the format. \BedrockRef{isa/extensions/FP/instructions/FCOPYSIGN} writes \texttt{magnitude} with its sign bit
+replaced by the sign bit of \texttt{sign} to \texttt{dst}. An F register \texttt{dst} receives the result in the bits
+that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of
+an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FCOPYSIGN} defines its result bit by bit from its operands and does not apply
@@ -10,7 +16,8 @@ generates no cause.
 
 For example, \texttt{sign} holds $-0$ (\texttt{0x80000000}) and \texttt{magnitude} holds 2.5 (\texttt{0x40200000}).
 \texttt{FCOPYSIGN.S} writes $-2.5$ (\texttt{0xC0200000}). When \texttt{sign} holds the quiet NaN \texttt{0xFFC00000} and
-\texttt{magnitude} holds $+\infty$ (\texttt{0x7F800000}), \texttt{FCOPYSIGN.S} writes $-\infty$ (\texttt{0xFF800000}). It reads
+\texttt{magnitude} holds $+\infty$ (\texttt{0x7F800000}), \texttt{FCOPYSIGN.S} writes $-\infty$ (\texttt{0xFF800000}).
+It reads
 only the sign bit of the NaN and generates no \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 
 \BedrockSemanticsItem{Events}

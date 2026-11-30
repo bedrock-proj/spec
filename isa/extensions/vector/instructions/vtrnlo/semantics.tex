@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VTRNLO} forms its result from the old \texttt{dst} and \texttt{src}: element $2k$ of the result is element $2k$ of the
-old \texttt{dst}, and element $2k + 1$ is element $2k$ of \texttt{src}. \BedrockRef{isa/extensions/VECTOR/instructions/VTRNLO} writes each active result element to
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRNLO} forms its result from the old \texttt{dst} and \texttt{src}:
+element $2k$ of the result is element $2k$ of the
+old \texttt{dst}, and element $2k + 1$ is element $2k$ of \texttt{src}.
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRNLO} writes each active result element to
 \texttt{dst}. It reads both registers before it writes \texttt{dst}. A write of a vector or predicate register writes 1
 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -9,7 +11,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as that section gives. An
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as
+that section gives. An
 element is active by its index in the result.
 
 For example, with VLEN 128 and the size \texttt{L}, the element count is 4. The old \texttt{dst} holds the elements
@@ -19,7 +22,8 @@ $b_0$, $a_2$ and $b_2$. \texttt{govern} has bits 0, 4 and 8 set, so
 is inactive and keeps $a_3$.
 
 \BedrockSemanticsItem{Events}
-An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and \BedrockRef{isa/extensions/VECTOR/instructions/VTRNLO}
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRNLO}
 then changes no state.
 
 For example, with VLEN 64 and the size \texttt{Q}, the element count is 1, and

@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/CLRLINK} writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to every field of \BedrockRef{isa/registers/LINK/LPA}. After
-\BedrockRef{isa/instructions/CLRLINK}, no resident continuation of the \BedrockRef{isa/registers/LINK} is active. \BedrockRef{isa/instructions/CLRLINK} does not authenticate or
+\BedrockRef{isa/instructions/CLRLINK} writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to every field of
+\BedrockRef{isa/registers/LINK/LPA}. After
+\BedrockRef{isa/instructions/CLRLINK}, no resident continuation of the \BedrockRef{isa/registers/LINK} is active.
+\BedrockRef{isa/instructions/CLRLINK} does not authenticate or
 return through the continuation that was active. \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} do not change.
 

@@ -18,12 +18,14 @@ when \texttt{src} holds \texttt{0x0002}. When \texttt{src} holds \texttt{0x0100}
 VLEN/8, and \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
 
 \BedrockSemanticsItem{Elements}
-\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} has no element size and no governing predicate.
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
 \BedrockSemanticsItem{Memory Accesses}
-When \BedrockRef{isa/extensions/VECTOR/instructions/BPANY} transfers control and \texttt{target} is a memory form, \BedrockRef{isa/extensions/VECTOR/instructions/BPANY} reads the 8-byte target with one load. The
+When \BedrockRef{isa/extensions/VECTOR/instructions/BPANY} transfers control and \texttt{target} is a memory form,
+\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} reads the 8-byte target with one load. The
 access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
 the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter

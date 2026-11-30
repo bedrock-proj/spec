@@ -1,9 +1,11 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PTRUE} writes a predicate to \texttt{dst} whose predicate elements are all 1 for the element size \texttt{size}. Every
+\BedrockRef{isa/extensions/VECTOR/instructions/PTRUE} writes a predicate to \texttt{dst} whose predicate elements are
+all 1 for the element size \texttt{size}. Every
 other bit of \texttt{dst} is 0. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128, \texttt{PTRUE.L} sets bits 0, 4, 8 and 12 of \texttt{dst}, and \texttt{PTRUE.B} sets all 16 bits.
+For example, with VLEN 128, \texttt{PTRUE.L} sets bits 0, 4, 8 and 12 of \texttt{dst}, and \texttt{PTRUE.B} sets all 16
+bits.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and

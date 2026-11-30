@@ -126,14 +126,16 @@ range and precision and rounds only the final result.
 Unless the description of the instruction names a fixed direction, the rounding direction is the value of
 \BedrockRef{isa/registers/STATE/FSTATUS#RM}. The value of the field selects one of these directions:
 \begin{itemize}
-\item \texttt{NEAREST\_EVEN} selects the representable value nearest to the exact result. If two representable values are
+\item \texttt{NEAREST\_EVEN} selects the representable value nearest to the exact result. If two representable values
+are
 equally near, it selects the one whose least significant bit of $T$ is 0.
 \item \texttt{TOWARD\_ZERO} selects the nearest representable value whose magnitude is not greater than the magnitude of
 the exact result.
 \item \texttt{TOWARD\_NEGATIVE} selects the nearest representable value that is not greater than the exact result.
 \item \texttt{TOWARD\_POSITIVE} selects the nearest representable value that is not less than the exact result.
 \end{itemize}
-A rounded result that is not equal to the exact result is inexact. When an exact result that is not zero rounds to zero, the zero has
+A rounded result that is not equal to the exact result is inexact. When an exact result that is not zero rounds to zero,
+the zero has
 the sign of the exact result.
 
 For example, the exact results $1 + 2^{-24}$ and $-(1 + 2^{-24})$ lie halfway between two \texttt{S} values. The table

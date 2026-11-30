@@ -180,10 +180,16 @@ The table gives the TLB change of each operation on the executing logical proces
 \BedrockRef{isa/instructions/INVPAGE}, \BedrockRef{isa/instructions/INVASID} and \BedrockRef{isa/instructions/INVTLB}
 give the TLB change of each invalidation instruction.
 \begin{BedrockReferenceTable}{TLB Changes of \texttt{PTCR} and \texttt{ASCR} Writes}{L{1.95in}L{2.25in}L{1.20in}}{\textbf{Operation} & \textbf{Entries That Are Not Global} & \textbf{Global Entries}}
-  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} & While \BedrockRef{isa/control_registers/ASCR#AE} is 0, invalidates the untagged context. While \BedrockRef{isa/control_registers/ASCR#AE} is 1, keeps the entries. & Keeps\\
-  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/PTCR#TT} & Invalidates the entries of the old \BedrockRef{isa/control_registers/PTCR#TT} & Invalidates the entries of the old \BedrockRef{isa/control_registers/PTCR#TT}\\
-  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#ASID} while \BedrockRef{isa/control_registers/ASCR#AE} stays 1 & Selects the entries of the new ASID & Keeps\\
-  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#AE} & Invalidates the untagged context or selects the entries of the current ASID & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} & While
+  \BedrockRef{isa/control_registers/ASCR#AE} is 0, invalidates the untagged context. While
+  \BedrockRef{isa/control_registers/ASCR#AE} is 1, keeps the entries. & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/PTCR#TT} & Invalidates the entries
+  of the old \BedrockRef{isa/control_registers/PTCR#TT} & Invalidates the entries of the old
+  \BedrockRef{isa/control_registers/PTCR#TT}\\
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#ASID} while
+  \BedrockRef{isa/control_registers/ASCR#AE} stays 1 & Selects the entries of the new ASID & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#AE} & Invalidates the untagged
+  context or selects the entries of the current ASID & Keeps\\
   \BedrockRef{isa/instructions/SWPT} & Invalidates the untagged context & Keeps\\
   \BedrockRef{isa/instructions/SWPTA} & Selects the entries of the new ASID & Keeps\\
 \end{BedrockReferenceTable}

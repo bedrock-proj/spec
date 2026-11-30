@@ -1,7 +1,8 @@
 \subsection{Vector Elements}\label{bedrock-section:data_formats:vector-elements}
 
 Each of the \BedrockRef{isa/extensions/VECTOR/registers/VECTOR} holds MAX\_VLEN bits, and a vector instruction uses
-its low VLEN bits. The \nameref{bedrock-chapter:registers} chapter defines VLEN and MAX\_VLEN. Byte $k$ of a vector register is bits
+its low VLEN bits. The \nameref{bedrock-chapter:registers} chapter defines VLEN and MAX\_VLEN. Byte $k$ of a vector
+register is bits
 $8k + 7..8k$.
 
 An instruction that writes a vector register writes 0 to its bits at VLEN and above. An instruction that writes a
@@ -71,7 +72,8 @@ which is $\mathrm{VLEN} / 8$ bits. Bit $k$ of a predicate register corresponds t
 Instruction descriptions call these $\mathrm{VLEN} / 8$ bits the packed predicate value.
 
 For an element size of $B$ bytes, bit $iB$ of a predicate is the governing bit of element $i$. Bit $iB$ corresponds to
-the lowest byte of element $i$. The governing bits are the significant positions of the predicate for that size. For an instruction that
+the lowest byte of element $i$. The governing bits are the significant positions of the predicate for that size. For an
+instruction that
 operates on predicates, bit $iB$ is predicate element $i$. The
 other bits of the predicate do not govern an element of that size. An element is active when its governing bit is 1,
 and inactive when its governing bit is 0. For a width-changing instruction, the element size here is the size of its

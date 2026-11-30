@@ -9,7 +9,8 @@ An operand of an instruction is state that the instruction reads or writes. An o
 \item An implicit operand has no encoding field, no payload and no place in the assembler syntax.
 \end{itemize}
 For example, the syntax \texttt{PUSH CS} names \BedrockRef{isa/registers/SEGMENT/CS} as a fixed operand of
-\BedrockRef{isa/instructions/PUSH}, and every form of \BedrockRef{isa/instructions/PUSH} has \BedrockRef{isa/registers/SPECIAL/SP} as an implicit
+\BedrockRef{isa/instructions/PUSH}, and every form of \BedrockRef{isa/instructions/PUSH} has
+\BedrockRef{isa/registers/SPECIAL/SP} as an implicit
 operand.
 
 An implicit operand is a register, a control register or memory. Implicit memory is the stack memory at
@@ -30,7 +31,8 @@ block of the instruction page give it, as the \nameref{bedrock-chapter:flags} ch
 describes.
 \item The segment register and the \BedrockRef{isa/registers/SPECIAL/PC} term of an EA operand. The
 \nameref{bedrock-chapter:effective_address} chapter gives them.
-\item The read of \BedrockRef{isa/registers/STATE/STATUS#PM} for the privilege check. The \nameref{bedrock-chapter:privileged_execution} chapter
+\item The read of \BedrockRef{isa/registers/STATE/STATUS#PM} for the privilege check. The
+\nameref{bedrock-chapter:privileged_execution} chapter
 gives it.
 \item The state that a record holds. The description of the instruction gives how the instruction uses that state.
 \item The advance of \BedrockRef{isa/registers/SPECIAL/PC} to the next instruction.
@@ -40,12 +42,14 @@ gives it.
 
 When an instruction has more than one exception, the processor raises the first in this order:
 \begin{enumerate}
-\item An event of the decode checks, in the order of the \nameref{bedrock-section:encoding:decode-results} section of the \nameref{bedrock-chapter:encoding} chapter.
+\item An event of the decode checks, in the order of the \nameref{bedrock-section:encoding:decode-results} section of
+the \nameref{bedrock-chapter:encoding} chapter.
 \item \BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION}.
 \item An event of the checks of the operands that the instruction description gives.
 \item The evaluation of the condition of an instruction with a condition. A false condition stops the instruction, and
 the instruction makes no access of a later step.
-\item An event of the checks of a memory access. The failure list in the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of
+\item An event of the checks of a memory access. The failure list in the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of
 the \nameref{bedrock-chapter:address_translation} chapter gives their order.
 \item A trigger event, as the \nameref{bedrock-chapter:debug} chapter gives.
 \item A bus event of a memory access.
@@ -70,7 +74,8 @@ A fault of that fetch is an exception of the instruction at the new \BedrockRef{
 \BedrockRef{isa/registers/SPECIAL/PC} is the new \BedrockRef{isa/registers/SPECIAL/PC}. The control transfer committed
 before the fetch, so its writes stay.
 
-For example, \BedrockRef{isa/instructions/CALL} transfers control to an address in a page that is not present. \BedrockRef{isa/instructions/CALL}
+For example, \BedrockRef{isa/instructions/CALL} transfers control to an address in a page that is not present.
+\BedrockRef{isa/instructions/CALL}
 writes the continuation \BedrockRef{isa/registers/SPECIAL/PC} to stack memory, decrements
 \BedrockRef{isa/registers/SPECIAL/SP} by 8 and writes the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the
 new \BedrockRef{isa/registers/SPECIAL/PC} raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} with the new

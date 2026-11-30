@@ -1,15 +1,19 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} reads the \BedrockRef{isa/extensions/VECTOR/state_records/USER} at the address that \texttt{record} holds and
+\BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} reads the \BedrockRef{isa/extensions/VECTOR/state_records/USER}
+at the address that \texttt{record} holds and
 replaces the vector user state with it. A slot whose bit in the presence bitmap is set gives its saved value, and a
 slot whose bit is clear gives its initial value, as the \nameref{bedrock-section:state_records:presence-bitmap} section
-and the \nameref{bedrock-section:state_records:vector-user-state-record} section give. \BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} replaces the state in
+and the \nameref{bedrock-section:state_records:vector-user-state-record} section give.
+\BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} replaces the state in
 one commit. It then writes 0 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} when every bit of the presence
 bitmap is clear, and 1 when any bit is set.
 
-The slot of \BedrockRef{isa/registers/STATE/VSTATUS} has no bit in the presence bitmap, and \BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} always writes the
+The slot of \BedrockRef{isa/registers/STATE/VSTATUS} has no bit in the presence bitmap, and
+\BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} always writes the
 value of that slot to \texttt{VSTATUS}.
 
-For example, the presence bit of \texttt{V3} is the only set bit of the presence bitmap. \BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} writes the value of the slot of
+For example, the presence bit of \texttt{V3} is the only set bit of the presence bitmap.
+\BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} writes the value of the slot of
 \texttt{V3} to \texttt{V3} and the value of the slot of \texttt{VSTATUS} to \texttt{VSTATUS}. \texttt{V0} through
 \texttt{V2}, \texttt{V4} through \texttt{V31} and \texttt{P0} through \texttt{P15} receive 0, and
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 1 after the commit. When every bit of the presence bitmap is
@@ -36,5 +40,6 @@ An address that is not a multiple of the alignment of the record raises
 raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. The load raises the events of the checks
 that the \nameref{bedrock-chapter:address_translation} chapter gives. A bit that is not 0 in padding or in the reserved
 bits of a packed slot whose presence bit is set raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}.
-\BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} does not check a slot whose presence bit is clear, and it makes no other check. When any check raises an
+\BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} does not check a slot whose presence bit is clear, and it makes
+no other check. When any check raises an
 event, \BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} changes no state.

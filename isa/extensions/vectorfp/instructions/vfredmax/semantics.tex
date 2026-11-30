@@ -1,10 +1,13 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} starts with the first active element as its result. For each active element in element order, that first
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} starts with the first active element as its result. For each
+active element in element order, that first
 element included, it replaces the result with the greater of the result and the element by the rules of
 \BedrockRef{isa/extensions/FP/instructions/FMAX}, with the result as the first operand and the element as the
 second operand.
-When no element is active, the result is negative infinity. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} writes the result to \texttt{dst} as a value of the element size, in the bits that the
-\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, with 0 in the bits above them. A write of \texttt{dst} writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+When no element is active, the result is negative infinity. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX}
+writes the result to \texttt{dst} as a value of the element size, in the bits that the
+\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, with 0 in the bits above them. A write of
+\texttt{dst} writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
 For example, with VLEN 128 and the size \texttt{S}, \texttt{govern} has bits 0, 4, 8 and 12 set. All four elements are
 active. The elements of \texttt{src} are $-3$ (\texttt{0xC0400000}), the signaling NaN \texttt{0x7F800001}, $-0$
@@ -45,12 +48,17 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} then does not write \texttt{dst} and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} then does not write \texttt{dst} and does not
+change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
 operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
-access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} accesses memory, as the
+access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1,
+2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} changes neither \texttt{dst} nor
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.

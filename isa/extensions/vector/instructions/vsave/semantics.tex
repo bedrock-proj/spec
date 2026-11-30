@@ -1,15 +1,21 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes the vector user state to the \BedrockRef{isa/extensions/VECTOR/state_records/USER} at the address that
+\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes the vector user state to the
+\BedrockRef{isa/extensions/VECTOR/state_records/USER} at the address that
 \texttt{record} holds. The \nameref{bedrock-section:state_records:vector-user-state-record} section gives the slots of
-the record and its presence bitmap. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes the value of each register to its slot. It reads
-\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}: when it is 1, \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} sets every bit of the presence bitmap, and
+the record and its presence bitmap. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes the value of each
+register to its slot. It reads
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}: when it is 1,
+\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} sets every bit of the presence bitmap, and
 when it is 0, \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} clears every bit of the presence bitmap. The
 \nameref{bedrock-section:state_records:presence-bitmap} section of the \nameref{bedrock-chapter:state_records} chapter
-gives the meaning of the bits. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} does not change the vector user state.
+gives the meaning of the bits. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} does not change the vector user
+state.
 
 For example, \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 1, and \texttt{V0} through \texttt{V31} and
-\texttt{P0} through \texttt{P15} hold 0. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes 0 to the slot of each of these registers, and it sets the presence
-bit of each of them. When \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 0, \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} clears every bit of the
+\texttt{P0} through \texttt{P15} hold 0. \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes 0 to the slot of
+each of these registers, and it sets the presence
+bit of each of them. When \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 0,
+\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} clears every bit of the
 presence bitmap, and it still writes the value of each register to its slot.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -30,5 +36,6 @@ An address that is not a multiple of the alignment of the record raises
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. In MMIO, a record of a size other than 1, 2, 4 or 8 bytes
 raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. The store raises the events of the checks
-that the \nameref{bedrock-chapter:address_translation} chapter gives. When a check raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes no byte
+that the \nameref{bedrock-chapter:address_translation} chapter gives. When a check raises an event,
+\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes no byte
 of the record.

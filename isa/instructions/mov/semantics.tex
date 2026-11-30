@@ -1,11 +1,15 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/MOV} reads \texttt{src} at the selected size and writes the value to \texttt{dst}. A register \texttt{dst} receives the
+\BedrockRef{isa/instructions/MOV} reads \texttt{src} at the selected size and writes the value to \texttt{dst}. A
+register \texttt{dst} receives the
 value zero-extended to the width of the register, as the \nameref{bedrock-section:data_formats:data-in-registers}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate \texttt{src} that an EA form gives is
+extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, \texttt{MOV.W} with the \texttt{src} \texttt{R2}, which holds \texttt{0x123456789ABCDEF0}, and the \texttt{dst}
-\texttt{R1} writes \texttt{0x000000000000DEF0} to \texttt{R1}. \texttt{MOV.Q} with the signed 8-bit immediate \texttt{src}
+For example, \texttt{MOV.W} with the \texttt{src} \texttt{R2}, which holds \texttt{0x123456789ABCDEF0}, and the
+\texttt{dst}
+\texttt{R1} writes \texttt{0x000000000000DEF0} to \texttt{R1}. \texttt{MOV.Q} with the signed 8-bit immediate
+\texttt{src}
 \texttt{0x80} writes \texttt{0xFFFFFFFFFFFFFF80} to \texttt{dst}.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -25,5 +29,6 @@ the \nameref{bedrock-chapter:effective_address} chapter selects.
 \BedrockRef{isa/instructions/MOV} raises no event of its own. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/MOV} changes no state. A
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
+\BedrockRef{isa/instructions/MOV} changes no state. A
 faulting store writes no byte.

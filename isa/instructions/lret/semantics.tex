@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/LRET} is a long return: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS} and
-\BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/instructions/LRET} requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no
+\BedrockRef{isa/instructions/LRET} is a long return: a control transfer that writes
+\BedrockRef{isa/registers/SEGMENT/CS} and
+\BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/instructions/LRET} requires \BedrockRef{isa/registers/LINK/LPA#A}
+to be 0, which means that no
 resident continuation of the \BedrockRef{isa/registers/LINK} is active.
 
 \BedrockRef{isa/instructions/LRET} reads the 16-byte long return record from stack memory at the addresses that the
@@ -52,7 +54,8 @@ reserved \BedrockRef{isa/registers/formats/SEGMENT}, after the load of the recor
 \end{enumerate}
 A memory load of the record raises the events of the checks that the \nameref{bedrock-chapter:address_translation}
 chapter gives for the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/LRET}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
+\BedrockRef{isa/instructions/LRET}
 changes neither \BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SPECIAL/PC} nor
 \BedrockRef{isa/registers/SPECIAL/SP}.
 

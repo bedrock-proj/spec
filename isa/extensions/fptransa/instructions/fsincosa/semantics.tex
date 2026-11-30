@@ -1,10 +1,14 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} reads \texttt{src} in the format that \texttt{size} selects and computes approximations of the sine and the
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} reads \texttt{src} in the format that \texttt{size} selects
+and computes approximations of the sine and the
 cosine of that value, as its paired accuracy contract gives. It writes the sine to \texttt{sin} and the cosine to
 \texttt{cos}. The accuracy contract on this page gives the reference functions, their domain, their special values,
 their anchors and their properties. For a \texttt{src} in the domain outside the special values, the measured
-error of each result is not greater than the bound that the \nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the
-error. Each destination receives its result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above
+error of each result is not greater than the bound that the \nameref{bedrock-section:cpuid:fptransa-discovery} section
+of the \nameref{bedrock-chapter:cpuid} chapter gives for the contract, as the
+\nameref{bedrock-chapter:fptransa/common_model} chapter defines the
+error. Each destination receives its result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives
+for the format, with 0 in the bits above
 them, and the writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
 For example, \texttt{FSINCOSA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $\sin(0.5) \approx
@@ -17,10 +21,17 @@ generates \BedrockRef{isa/registers/STATE/FFLAGS#NX} for each result. When
 through 0 and 0 in bits 63 through 32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} does not compute an exact result and round it. It replaces steps 3 and 6 of the
-\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the
-approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A NaN \texttt{src} gives to both destinations the NaN that the
-\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} tests the causes of the
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} does not compute an exact result and round it. It replaces
+steps 3 and 6 of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter with the
+approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} applies
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the
+\nameref{bedrock-chapter:fptransa/common_model} chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a
+tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. A NaN \texttt{src} gives to both destinations the NaN that the
+\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
+selects. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} tests the causes of the
 two results together, against their enable bits. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
 
 For example, \texttt{FSINCOSA.S} reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
@@ -38,7 +49,13 @@ their enable bits. When \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} and
 receives \texttt{0x80000000}, and \texttt{cos} receives the approximation of the cosine.
 
 \BedrockSemanticsItem{Events}
-When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} is 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION} before it accesses an operand or floating-point state, as the
-\nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives. \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of either result has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
-\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{sin}, \texttt{cos} nor \BedrockRef{isa/registers/STATE/FFLAGS}.
+When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} is 0,
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION} before it accesses an operand or floating-point state,
+as the
+\nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives.
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of either result has its enable bit set
+to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. It then writes neither \texttt{sin}, \texttt{cos} nor \BedrockRef{isa/registers/STATE/FFLAGS}.

@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VEXTRACT} reads \texttt{index} as an unsigned 64-bit integer $j$. When $j$ is less than the element count, it writes
+\BedrockRef{isa/extensions/VECTOR/instructions/VEXTRACT} reads \texttt{index} as an unsigned 64-bit integer $j$. When
+$j$ is less than the element count, it writes
 element $j$ of \texttt{src} to \texttt{dst}, zero-extended to 64 bits as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
@@ -16,7 +17,8 @@ gives.
 
 \BedrockSemanticsItem{Events}
 An index $j$ that is not less than the element count raises
-\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and \BedrockRef{isa/extensions/VECTOR/instructions/VEXTRACT} then changes no state.
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and
+\BedrockRef{isa/extensions/VECTOR/instructions/VEXTRACT} then changes no state.
 
 For example, with VLEN 128 and the size \texttt{W}, an index of 8 raises
 \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}.

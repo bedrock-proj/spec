@@ -2,8 +2,10 @@
 It tests these cases in this order. In the first case that applies, it raises the event of the case and changes no
 state:
 \begin{enumerate}
-\item \BedrockRef{isa/instructions/WRCR} has no control register at the selector. This is the case when no control register has the selector, when
-the register is read-only, and when the description of the register gives that \BedrockRef{isa/instructions/WRCR} has no register at the selector
+\item \BedrockRef{isa/instructions/WRCR} has no control register at the selector. This is the case when no control
+register has the selector, when
+the register is read-only, and when the description of the register gives that \BedrockRef{isa/instructions/WRCR} has no
+register at the selector
 in the current state. The event is \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
 \item A reserved bit of the value is 1. The event is \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS},
 as the \nameref{bedrock-section:control_registers:reserved-bits} section of the

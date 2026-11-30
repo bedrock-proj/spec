@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} stores each governed element of \texttt{src} to its own address and records each stored element in
-\texttt{completion}. One execution of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} stores at most one element.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} stores each governed element of \texttt{src} to its own address
+and records each stored element in
+\texttt{completion}. One execution of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} stores at most one
+element.
 
 Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} does these steps:
 \begin{enumerate}
@@ -9,13 +11,15 @@ Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} does 
 \texttt{completion} is 0 after this step is pending.
 \item When no element is pending, \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} ends, and
 \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
-\item Otherwise \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} selects one pending element $i$ and stores element $i$ of \texttt{src} to the address of
+\item Otherwise \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} selects one pending element $i$ and stores
+element $i$ of \texttt{src} to the address of
 element $i$. When the store succeeds, it writes 1 to the governing bit of element $i$ in \texttt{completion}. It commits
 the store and that bit together, at an element-completion boundary.
 \item When an element is still pending, \BedrockRef{isa/registers/SPECIAL/PC} stays at this
 \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}. The next execution continues with the remaining elements.
 \end{enumerate}
-The architecture does not specify which pending element \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} selects. When the stores of two elements overlap in
+The architecture does not specify which pending element \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}
+selects. When the stores of two elements overlap in
 memory, the final value of each overlapping byte is unspecified.
 
 An element-completion boundary is not an instruction retirement and not a debug-trace boundary. An asynchronous event
@@ -36,7 +40,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the governed elements, and the governing bits of
 \texttt{completion} at the same size record the stored elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} does not access the memory of an element
+\nameref{bedrock-section:data_formats:predicates} section gives.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} does not access the memory of an element
 that is not governed and raises no event for it.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -56,7 +61,8 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} raises no event of its own. The store of the selected element raises the events of the checks that the
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} raises no event of its own. The store of the selected element
+raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access. A store of an element to MMIO raises
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 

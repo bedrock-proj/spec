@@ -1,3 +1,5 @@
-The architectural timebase is mandatory. \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND}
-stays the same from one cold reset to the next, and a warm \BedrockRef{isa/instructions/RESET} keeps it. Software uses it to convert a difference
+The architectural timebase is mandatory.
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND}
+stays the same from one cold reset to the next, and a warm \BedrockRef{isa/instructions/RESET} keeps it. Software uses
+it to convert a difference
 between \BedrockRef{isa/instructions/RDTIME} results, or an absolute deadline, into elapsed time.

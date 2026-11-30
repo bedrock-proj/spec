@@ -36,9 +36,12 @@ Each active conversion follows the \nameref{bedrock-section:data_formats:floatin
 \BedrockRef{isa/registers/STATE/FSTATUS#RM}.  Each
 active element has its own operands, result and causes, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
-cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTH} joins the causes of all active elements into one set and tests the set against
+cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTH} joins the causes of all active elements into one set and
+tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTH} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTH} then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTH} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTH} then writes no element and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}.

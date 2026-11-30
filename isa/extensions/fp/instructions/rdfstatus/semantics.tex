@@ -1,12 +1,16 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} reads \BedrockRef{isa/registers/STATE/FSTATUS} and writes its value to \texttt{dst}, zero-extended to 64 bits. It changes no other state.
+\BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} reads \BedrockRef{isa/registers/STATE/FSTATUS} and writes its
+value to \texttt{dst}, zero-extended to 64 bits. It changes no other state.
 
 For example, \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} and \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} are 1,
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_ZERO}, and all other fields of
-\BedrockRef{isa/registers/STATE/FSTATUS} are 0. \BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} writes \texttt{0x0000000000000130} to \texttt{dst}.
+\BedrockRef{isa/registers/STATE/FSTATUS} are 0. \BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} writes
+\texttt{0x0000000000000130} to \texttt{dst}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter and generates no cause.
+\BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} does not apply the steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter and generates no cause.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} raises no event of its own.

@@ -18,27 +18,34 @@ writes the new \texttt{PC}. A transfer to a register or EA \texttt{target} is an
 \nameref{bedrock-chapter:instruction_execution} chapter checks. \BedrockRef{isa/extensions/CFI/instructions/FPCALL}
 writes no stack memory.
 
-For example, \texttt{SP} holds \texttt{0x8000}, and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} with the register \texttt{target} \texttt{R2} is at
-\texttt{0x1000}. This form is 3 bytes long, and \texttt{R2} holds \texttt{0x5000}. \BedrockRef{isa/extensions/CFI/instructions/FPCALL} writes \texttt{0x7FF0} to
+For example, \texttt{SP} holds \texttt{0x8000}, and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} with the
+register \texttt{target} \texttt{R2} is at
+\texttt{0x1000}. This form is 3 bytes long, and \texttt{R2} holds \texttt{0x5000}.
+\BedrockRef{isa/extensions/CFI/instructions/FPCALL} writes \texttt{0x7FF0} to
 \texttt{SP}, \texttt{0x1003} to \BedrockRef{isa/registers/LINK/LPC}, 1 to \BedrockRef{isa/registers/LINK/LPA#A}, and the
 PA of \texttt{0x1003} bound to \texttt{SS} and \texttt{0x7FF0} to \BedrockRef{isa/registers/LINK/LPA#PA}. The
 \texttt{PC} is then \texttt{0x5000}, and the bytes at \texttt{0x7FF0} through \texttt{0x7FFF} keep their values. A
-second \BedrockRef{isa/extensions/CFI/instructions/FPCALL} that executes while \BedrockRef{isa/registers/LINK/LPA#A} is still 1 raises
+second \BedrockRef{isa/extensions/CFI/instructions/FPCALL} that executes while \BedrockRef{isa/registers/LINK/LPA#A} is
+still 1 raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}, and \texttt{SP} keeps \texttt{0x7FF0}.
 
 \BedrockSemanticsItem{Memory Accesses}
-\BedrockRef{isa/extensions/CFI/instructions/FPCALL} does not access the 16 bytes of stack memory that the decrement of \texttt{SP} reserves. A memory form of
+\BedrockRef{isa/extensions/CFI/instructions/FPCALL} does not access the 16 bytes of stack memory that the decrement of
+\texttt{SP} reserves. A memory form of
 \texttt{target} is one load of 8 bytes. The access uses the segment that the
 \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. The access does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders it
+\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders it
 with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/CFI/instructions/FPCALL} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item. The
+\BedrockRef{isa/extensions/CFI/instructions/FPCALL} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item. The
 load of a memory \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation}
-chapter gives. When an event is raised, \BedrockRef{isa/extensions/CFI/instructions/FPCALL} changes no state. The fetch at the new \texttt{PC} checks it, as the
+chapter gives. When an event is raised, \BedrockRef{isa/extensions/CFI/instructions/FPCALL} changes no state. The fetch
+at the new \texttt{PC} checks it, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.

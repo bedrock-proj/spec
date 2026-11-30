@@ -24,7 +24,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Memory Accesses}
-When \BedrockRef{isa/extensions/VECTOR/instructions/BPALL} transfers control and \texttt{target} is a memory form, \BedrockRef{isa/extensions/VECTOR/instructions/BPALL} reads the 8-byte target with one load. The
+When \BedrockRef{isa/extensions/VECTOR/instructions/BPALL} transfers control and \texttt{target} is a memory form,
+\BedrockRef{isa/extensions/VECTOR/instructions/BPALL} reads the 8-byte target with one load. The
 access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
 the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter

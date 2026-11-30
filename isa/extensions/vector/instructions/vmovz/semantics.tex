@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} writes each active element of \texttt{src} to the element of \texttt{dst} with the same index, and 0 to each
+\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} writes each active element of \texttt{src} to the element of
+\texttt{dst} with the same index, and 0 to each
 inactive element of \texttt{dst}. It writes every element of \texttt{dst}. A write of a vector or predicate register
 writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -8,7 +9,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. \BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} does not access the memory of an inactive element
+\nameref{bedrock-section:data_formats:predicates} section gives. \BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ}
+does not access the memory of an inactive element
 and raises no event for it, and it writes 0 to that element of \texttt{dst} instead of keeping it.
 
 For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0 and 8 set, so elements 0 and 2 are
@@ -31,9 +33,12 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} raises no event of its own. A memory operand raises the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} accesses memory, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} raises no event of its own. A memory operand raises the events of
+the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an
+access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an
 access raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} changes no state.

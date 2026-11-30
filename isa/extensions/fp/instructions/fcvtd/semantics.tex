@@ -20,7 +20,16 @@ integer $-1$ and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
 \texttt{0xFFFFFFFFFFFFFFFF}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FCVTD} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the \nameref{bedrock-chapter:data_formats} chapter. A conversion to a floating-point format rounds by \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the \nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A conversion to an integer truncates toward zero and does not read \BedrockRef{isa/registers/STATE/FSTATUS#RM}. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal floating-point \texttt{src}, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny floating-point result and \BedrockRef{isa/registers/STATE/FSTATUS#DN} to a NaN result. When \BedrockRef{isa/extensions/FP/instructions/FCVTD} generates a cause and raises no event, it writes 1 to
+\BedrockRef{isa/extensions/FP/instructions/FCVTD} applies the steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter with the changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
+\nameref{bedrock-chapter:data_formats} chapter. A conversion to a floating-point format rounds by
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the \nameref{bedrock-section:data_formats:rounding} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. A conversion to an integer truncates toward zero and does not read
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal
+floating-point \texttt{src}, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny floating-point result and
+\BedrockRef{isa/registers/STATE/FSTATUS#DN} to a NaN result. When \BedrockRef{isa/extensions/FP/instructions/FCVTD}
+generates a cause and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FCVTD.W} converts the \texttt{D} value 40000.5 (\texttt{0x40E3881000000000}). The truncated value
@@ -34,7 +43,27 @@ and \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and \BedrockRef{isa/registers
 $+\infty$ (\texttt{0x7F800000}).
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the representation of the operand, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FCVTD} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.
+A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the
+representation of the operand, in the byte order that the
+\nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment
+that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of
+\BedrockRef{isa/extensions/FP/instructions/FCVTD} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its
+own.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/FP/instructions/FCVTD} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, \BedrockRef{isa/extensions/FP/instructions/FCVTD} changes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault before the commit.
+\BedrockRef{isa/extensions/FP/instructions/FCVTD} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
+to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/FP/instructions/FCVTD} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

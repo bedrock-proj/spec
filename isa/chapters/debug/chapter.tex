@@ -1,7 +1,8 @@
 \section{Debug Events and Triggers}\label{bedrock-chapter:debug}
 
 A \BedrockRef{isa/terms/LOGICAL_PROCESSOR} stops execution for a debugger through debug events. Trigger slots and
-\BedrockRef{isa/registers/STATE/STATUS#TF} select the debug events that the processor raises automatically. These are not
+\BedrockRef{isa/registers/STATE/STATUS#TF} select the debug events that the processor raises automatically. These are
+not
 part of the architecture: an external debugger and its transport and authentication, a forced halt and resume,
 coordination between processors, and platform policy.
 
@@ -37,11 +38,14 @@ stages, activates and replaces a slot.
 
 For example, software makes slot 2 a watchpoint for user-domain writes to the 8 bytes at \texttt{0x1000}:
 \begin{enumerate}
-\item \BedrockRef{isa/instructions/WRCR} \texttt{0x10002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 1 of slot 2. \BedrockRef{isa/instructions/WRCR}
+\item \BedrockRef{isa/instructions/WRCR} \texttt{0x10002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 1 of
+slot 2. \BedrockRef{isa/instructions/WRCR}
 \texttt{0x1000} to \BedrockRef{isa/control_registers/DTRDATA} writes \BedrockRef{isa/debug/TRIGGER_SLOT#LOW}.
-\item \BedrockRef{isa/instructions/WRCR} \texttt{0x20002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 2. \BedrockRef{isa/instructions/WRCR} \texttt{0x1008} to
+\item \BedrockRef{isa/instructions/WRCR} \texttt{0x20002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 2.
+\BedrockRef{isa/instructions/WRCR} \texttt{0x1008} to
 \BedrockRef{isa/control_registers/DTRDATA} writes \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}.
-\item \BedrockRef{isa/instructions/WRCR} \texttt{0x00002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 0. \BedrockRef{isa/instructions/WRCR} \texttt{0x19} to
+\item \BedrockRef{isa/instructions/WRCR} \texttt{0x00002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 0.
+\BedrockRef{isa/instructions/WRCR} \texttt{0x19} to
 \BedrockRef{isa/control_registers/DTRDATA} sets \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_WRITE},
 \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_USER} and \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID}. This
 write activates the slot.
@@ -142,7 +146,8 @@ before the trigger event stay completed, and so does their completion state.
 
 \subsection{Single Step and the Resume Flag}\label{bedrock-section:debug:single-step-and-the-resume-flag}
 
-A trace unit is one instruction that commits. The \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the trace units of a repeat.
+A trace unit is one instruction that commits. The \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the
+trace units of a repeat.
 
 The processor samples \BedrockRef{isa/registers/STATE/STATUS#TF} and \BedrockRef{isa/registers/STATE/STATUS#RF} at
 the start of each trace unit. When the sampled \BedrockRef{isa/registers/STATE/STATUS#TF} is 1 and the sampled

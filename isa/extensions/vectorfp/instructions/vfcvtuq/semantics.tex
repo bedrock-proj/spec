@@ -38,5 +38,7 @@ truncated value 0 is in the range of the integer. It converts $2^{64}$ (\texttt{
 than the range, to \texttt{0xFFFFFFFFFFFFFFFF} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUQ} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUQ} then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUQ} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUQ} then writes no element and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}.

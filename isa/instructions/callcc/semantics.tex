@@ -1,8 +1,11 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/CALLcc} tests the condition that \texttt{cc} selects on \BedrockRef{isa/registers/STATE/FLAGS}, as the
+\BedrockRef{isa/instructions/CALLcc} tests the condition that \texttt{cc} selects on
+\BedrockRef{isa/registers/STATE/FLAGS}, as the
 \nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter gives. When the
-condition is true, \BedrockRef{isa/instructions/CALLcc} does what \BedrockRef{isa/instructions/CALL} does with the same \texttt{target}. When the
-condition is false, execution continues at the next instruction. \BedrockRef{isa/instructions/CALLcc} then does not check
+condition is true, \BedrockRef{isa/instructions/CALLcc} does what \BedrockRef{isa/instructions/CALL} does with the same
+\texttt{target}. When the
+condition is false, execution continues at the next instruction. \BedrockRef{isa/instructions/CALLcc} then does not
+check
 \BedrockRef{isa/registers/LINK/LPA#A}, does not read \texttt{target} and does not access stack memory.
 
 For example, \BedrockRef{isa/instructions/CALLcc} with the condition \texttt{EQ} and the register \texttt{target}
@@ -16,7 +19,8 @@ memory do not change. With \BedrockRef{isa/registers/STATE/FLAGS#Z} 0, \BedrockR
 event even when \BedrockRef{isa/registers/LINK/LPA#A} is 1.
 
 \BedrockSemanticsItem{Memory Accesses}
-When the condition is true, \BedrockRef{isa/instructions/CALLcc} makes the memory accesses of \BedrockRef{isa/instructions/CALL}. When the condition
+When the condition is true, \BedrockRef{isa/instructions/CALLcc} makes the memory accesses of
+\BedrockRef{isa/instructions/CALL}. When the condition
 is false, \BedrockRef{isa/instructions/CALLcc} makes no memory access.
 
 Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of
@@ -25,7 +29,8 @@ the \nameref{bedrock-chapter:effective_address} chapter selects. Each stack acce
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 \BedrockSemanticsItem{Events}
-When the condition is true, \BedrockRef{isa/instructions/CALLcc} raises the events of \BedrockRef{isa/instructions/CALL} in the same order. When the
+When the condition is true, \BedrockRef{isa/instructions/CALLcc} raises the events of \BedrockRef{isa/instructions/CALL}
+in the same order. When the
 condition is false, \BedrockRef{isa/instructions/CALLcc} raises no event of its own. The
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the checks that come before the test of the condition.

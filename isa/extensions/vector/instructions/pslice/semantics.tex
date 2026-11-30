@@ -1,9 +1,12 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} reads the predicate elements of the old \texttt{dst} followed by the predicate elements of \texttt{src}, for the
+\BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} reads the predicate elements of the old \texttt{dst} followed by
+the predicate elements of \texttt{src}, for the
 element size \texttt{size}, as one sequence with indices from 0. Predicate element $i$ of the result is the element of
 that sequence with the index $i + k$, where $k$ is \texttt{count} as an unsigned integer. An index past the end of the
-sequence gives 0. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} writes the result to \texttt{dst}, and 0 to every bit that is not a governing bit for the
-element size. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} reads \texttt{dst}, \texttt{src} and \texttt{count} before it writes \texttt{dst}. A write of a
+sequence gives 0. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} writes the result to \texttt{dst}, and 0 to
+every bit that is not a governing bit for the
+element size. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} reads \texttt{dst}, \texttt{src} and \texttt{count}
+before it writes \texttt{dst}. A write of a
 vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 

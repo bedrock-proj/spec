@@ -1,7 +1,9 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VOR} computes the bitwise OR of the two elements, where the first operand is the element of
+For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VOR} computes the bitwise OR of the two
+elements, where the first operand is the element of
 \texttt{dst} and the second operand is the element of \texttt{src} with the same index. It writes the result to that
-element of \texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VOR} reads both operands before it writes \texttt{dst}. A write of a vector or predicate
+element of \texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VOR} reads both operands before it writes
+\texttt{dst}. A write of a vector or predicate
 register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}

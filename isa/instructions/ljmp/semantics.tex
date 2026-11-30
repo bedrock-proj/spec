@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/LJMP} is a long jump: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS} and
+\BedrockRef{isa/instructions/LJMP} is a long jump: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS}
+and
 \BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/instructions/LJMP} saves no return address.
 
 \BedrockRef{isa/instructions/LJMP} reads \texttt{target} as a \texttt{Q} value with the value of
@@ -22,7 +23,8 @@ writes \texttt{0x3FFE} to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x10
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \BedrockRef{isa/registers/SEGMENT/CS} and
 \BedrockRef{isa/registers/SPECIAL/PC} do not change.
 
-\BedrockRef{isa/instructions/LJMP} is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of
+\BedrockRef{isa/instructions/LJMP} is an indirect control transfer. The
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
 \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
 
@@ -37,11 +39,13 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/LJMP} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when the value of \texttt{segment} is a
+\BedrockRef{isa/instructions/LJMP} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when the value
+of \texttt{segment} is a
 reserved \BedrockRef{isa/registers/formats/SEGMENT}, after the load of a memory \texttt{target}. A memory
 \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for
 the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/LJMP} changes neither
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
+\BedrockRef{isa/instructions/LJMP} changes neither
 \BedrockRef{isa/registers/SEGMENT/CS} nor \BedrockRef{isa/registers/SPECIAL/PC}.
 
 The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new

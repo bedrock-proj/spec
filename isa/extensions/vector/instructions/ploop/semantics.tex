@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} reads \texttt{remaining} as an unsigned integer $r$ and \texttt{offset} as an unsigned integer $f$. Let $N$ be the
+\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} reads \texttt{remaining} as an unsigned integer $r$ and
+\texttt{offset} as an unsigned integer $f$. Let $N$ be the
 element count for the element size \texttt{size}.
 
 When $r$ is 0, \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} transfers control to \texttt{target} and writes
@@ -25,11 +26,13 @@ and 0 to \texttt{offset}.
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} writes the result of element $i$ to bit $iB$ of \texttt{predicate}, for an element size of $B$ bytes, and 0
+gives. \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} writes the result of element $i$ to bit $iB$ of
+\texttt{predicate}, for an element size of $B$ bytes, and 0
 to every other bit, as the \nameref{bedrock-section:data_formats:predicates} section gives.
 
 \BedrockSemanticsItem{Memory Accesses}
-When \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} transfers control and \texttt{target} is a memory form, \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} reads the 8-byte target with one load. The
+When \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} transfers control and \texttt{target} is a memory form,
+\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} reads the 8-byte target with one load. The
 access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
 the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter

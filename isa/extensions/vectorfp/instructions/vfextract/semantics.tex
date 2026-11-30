@@ -16,13 +16,15 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} copies bits. It applies no step of the \nameref{bedrock-section:data_formats:floating-point-operations}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} copies bits. It applies no step of the
+\nameref{bedrock-section:data_formats:floating-point-operations}
 section of the \nameref{bedrock-chapter:data_formats} chapter, generates no cause and does not change
 \BedrockRef{isa/registers/STATE/FFLAGS}.
 
 \BedrockSemanticsItem{Events}
 An index $j$ that is not less than the element count raises
-\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and \BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} then changes no state.
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} then changes no state.
 
 For example, with VLEN 128 and the size \texttt{D}, the index 2 raises the event. The index \texttt{0xFFFFFFFFFFFFFFFF}
 also raises it, because \BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} reads it as $2^{64} - 1$.

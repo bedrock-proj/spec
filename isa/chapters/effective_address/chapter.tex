@@ -17,7 +17,8 @@ A compact value or an extended descriptor that no form of the profile takes rais
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM}. An instruction can exclude forms of the profile from
 an EA operand. The Restrictions of an instruction form name the forms that each EA operand excludes. A compact value or
 a descriptor of an excluded form raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}. The
-\nameref{bedrock-section:encoding:decode-results} section of the \nameref{bedrock-chapter:encoding} chapter gives the order of these checks.
+\nameref{bedrock-section:encoding:decode-results} section of the \nameref{bedrock-chapter:encoding} chapter gives the
+order of these checks.
 
 An immediate cannot be written. Each instruction excludes the immediate forms from an EA operand that it writes.
 
@@ -38,7 +39,10 @@ The scale of an index term is the interpretation width in bytes. The widths \tex
 a size whose EA operand has the address or control-target role uses \texttt{Q}. An instruction can also give an EA
 operand the width of one of its register operands, as \BedrockRef{isa/instructions/LDP} does with its register pair.
 
-The payloads of an EA operand follow the opcode space in the order that the \nameref{bedrock-section:encoding:payload-order} section of the \nameref{bedrock-chapter:encoding} chapter gives. The \nameref{bedrock-section:encoding:bit-and-byte-order} section of that chapter gives the order of the bytes and bits in each
+The payloads of an EA operand follow the opcode space in the order that the
+\nameref{bedrock-section:encoding:payload-order} section of the \nameref{bedrock-chapter:encoding} chapter gives. The
+\nameref{bedrock-section:encoding:bit-and-byte-order} section of that chapter gives the order of the bytes and bits in
+each
 payload, an extended descriptor included. The number in a payload name is its width in bits. A payload name that ends
 in \texttt{s} is a signed value. The processor sign-extends a signed displacement or absolute address to 64 bits before
 it uses it. Any other payload is unsigned unless the instruction states otherwise.

@@ -38,5 +38,7 @@ converts $-2^{63}$ (\texttt{0xC3E0000000000000}) to \texttt{0x8000000000000000} 
 generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTQ} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTQ} then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTQ} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTQ} then writes no element and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}.

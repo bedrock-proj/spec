@@ -1,17 +1,24 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} loads each governed element from its own address into \texttt{dst} and records each loaded element in
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} loads each governed element from its own address into
+\texttt{dst} and records each loaded element in
 \texttt{completion}. One execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} loads at most one element.
 
 Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} does these steps:
 \begin{enumerate}
-\item It replaces \texttt{completion} with the governing bits of \texttt{completion} that are also governing bits of \texttt{govern}, and writes 0 to every other bit of \texttt{completion}. A governed element whose bit in \texttt{completion} is 0 after this step is pending.
+\item It replaces \texttt{completion} with the governing bits of \texttt{completion} that are also governing bits of
+\texttt{govern}, and writes 0 to every other bit of \texttt{completion}. A governed element whose bit in
+\texttt{completion} is 0 after this step is pending.
 \item When no element is pending, \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} ends, and
 \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
-\item Otherwise \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects one pending element $i$ and loads the value at the address of element $i$. When the load succeeds, it writes the value to element $i$ of \texttt{dst} and 1 to the governing bit of element $i$ in \texttt{completion}. It commits the element and that bit together, at an element-completion boundary.
+\item Otherwise \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects one pending element $i$ and loads the
+value at the address of element $i$. When the load succeeds, it writes the value to element $i$ of \texttt{dst} and 1 to
+the governing bit of element $i$ in \texttt{completion}. It commits the element and that bit together, at an
+element-completion boundary.
 \item When an element is still pending, \BedrockRef{isa/registers/SPECIAL/PC} stays at this
 \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}. The next execution continues with the remaining elements.
 \end{enumerate}
-The architecture does not specify which pending element \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects. \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} changes no other element of \texttt{dst}.
+The architecture does not specify which pending element \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects.
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} changes no other element of \texttt{dst}.
 
 For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0 and 8 set and \texttt{completion} has
 bits 0 and 4 set. Step 1 leaves bit 0 set in \texttt{completion}: element 0 is loaded, element 2 is pending, and the bit
@@ -32,7 +39,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the governed elements, and the governing bits of \texttt{completion}
 at the same size record the loaded elements, as the \nameref{bedrock-section:data_formats:predicates} section gives.
-\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} does not access the memory of an element that is not governed and raises no event for it.
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} does not access the memory of an element that is not governed
+and raises no event for it.
 
 \BedrockSemanticsItem{Memory Accesses}
 Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} makes at most one load, of one element. The
@@ -51,7 +59,8 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} raises no event of its own. The load of the selected element raises the events of the checks that the
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} raises no event of its own. The load of the selected element
+raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access. A load of an element from MMIO raises
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 

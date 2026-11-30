@@ -1,8 +1,11 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VSHL} takes the amount as the low 6 bits of the count, as an unsigned integer, modulo the
+For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VSHL} takes the amount as the low 6 bits of the
+count, as an unsigned integer, modulo the
 element size in bits. An immediate \texttt{count} gives the count of every element. A vector or memory \texttt{count}
-gives the count of each element in its element with the same index. \BedrockRef{isa/extensions/VECTOR/instructions/VSHL} then shifts the element of \texttt{dst} left by
-the amount and fills the vacated low bits with 0. An amount of 0 leaves the element unchanged. \BedrockRef{isa/extensions/VECTOR/instructions/VSHL} reads \texttt{dst}
+gives the count of each element in its element with the same index. \BedrockRef{isa/extensions/VECTOR/instructions/VSHL}
+then shifts the element of \texttt{dst} left by
+the amount and fills the vacated low bits with 0. An amount of 0 leaves the element unchanged.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSHL} reads \texttt{dst}
 and \texttt{count} before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 

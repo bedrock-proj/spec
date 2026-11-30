@@ -1,7 +1,9 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} compares the two elements as signed integers of the element size, where the first
+For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} compares the two elements as signed
+integers of the element size, where the first
 operand is the element of \texttt{dst} and the second operand is the element of \texttt{src} with the same index. The
-result is the bits of the greater element. It writes the result to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} reads both
+result is the bits of the greater element. It writes the result to that element of \texttt{dst}.
+\BedrockRef{isa/extensions/VECTOR/instructions/VMAXS} reads both
 operands before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 

@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/LCALL} is a long call: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS} and
-\BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/instructions/LCALL} requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no
+\BedrockRef{isa/instructions/LCALL} is a long call: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS}
+and
+\BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/instructions/LCALL} requires
+\BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no
 resident continuation of the \BedrockRef{isa/registers/LINK} is active.
 
 \BedrockRef{isa/instructions/LCALL} reads \texttt{target} as a \texttt{Q} value with the value of
@@ -34,7 +36,8 @@ then holds \texttt{0x7FE0}, \BedrockRef{isa/registers/SEGMENT/CS} holds \texttt{
 raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \BedrockRef{isa/registers/SEGMENT/CS},
 \BedrockRef{isa/registers/SPECIAL/PC}, \BedrockRef{isa/registers/SPECIAL/SP} and stack memory do not change.
 
-\BedrockRef{isa/instructions/LCALL} is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of
+\BedrockRef{isa/instructions/LCALL} is an indirect control transfer. The
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
 \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
 
@@ -69,7 +72,8 @@ before the store of the record.
 A memory \texttt{target} or the store of the record raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/LCALL} changes neither
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
+\BedrockRef{isa/instructions/LCALL} changes neither
 \BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SPECIAL/PC}, \BedrockRef{isa/registers/SPECIAL/SP} nor
 stack memory.
 

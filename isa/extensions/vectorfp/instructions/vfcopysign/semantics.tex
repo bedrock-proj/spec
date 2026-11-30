@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCOPYSIGN} writes to the element of \texttt{dst} the bits of that element with its sign bit
-replaced by the sign bit of the element of \texttt{src} with the same index. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCOPYSIGN} reads both operands before it
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCOPYSIGN} writes to the element of
+\texttt{dst} the bits of that element with its sign bit
+replaced by the sign bit of the element of \texttt{src} with the same index.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCOPYSIGN} reads both operands before it
 writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 

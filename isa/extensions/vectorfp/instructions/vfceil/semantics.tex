@@ -1,8 +1,12 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} computes the element rounded toward positive infinity to an integral value, by the rules
-of \BedrockRef{isa/extensions/FP/instructions/FCEIL}. In the form \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} \texttt{Pn, Vn}, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} reads the elements of
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} computes the element rounded toward
+positive infinity to an integral value, by the rules
+of \BedrockRef{isa/extensions/FP/instructions/FCEIL}. In the form
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} \texttt{Pn, Vn},
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} reads the elements of
 \texttt{dst} and writes the results back to them. In the other forms, it reads the elements of \texttt{src} and writes
-the results to \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it
+the results to \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} sets a flag in
+\BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it
 writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -12,7 +16,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. An element holds a value of the floating-point format of the element size.
+the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. An
+element holds a value of the floating-point format of the element size.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
@@ -45,12 +50,17 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} then writes no element and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}. A memory
 operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
-access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} accesses memory, as the
+access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1,
+2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} changes neither \texttt{dst} nor
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCEIL} changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.

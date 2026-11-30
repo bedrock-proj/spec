@@ -22,7 +22,8 @@ type of the events of a class. In \BedrockRef{isa/event/classes/EXCEPTION}, each
 
 Each class assigns its selectors in one of these ways:
 \begin{itemize}
-\item In \BedrockRef{isa/event/classes/EXCEPTION}, this specification assigns each selector to one event. A selector that
+\item In \BedrockRef{isa/event/classes/EXCEPTION}, this specification assigns each selector to one event. A selector
+that
 the specification does not assign is reserved.
 \item In \BedrockRef{isa/event/classes/INTERRUPT}, the selector is the identity of the posted interrupt. The interrupt
 file of the logical processor records each posted identity. The platform maps interrupt sources to identities.
@@ -47,7 +48,8 @@ type follows the header at offset \texttt{+0x40}. The figure shows the frame wit
 \BedrockRef{isa/event/FRAME#EVENT_INFO} holds the event code in bits 31..0. Its bits 63..32 are 0. Only
 \BedrockRef{isa/event/FRAME#EVENT_INFO} classifies the event. \BedrockRef{isa/event/FRAME#FRAME_CONTROL} holds the shape
 of the frame and the state that \BedrockRef{isa/instructions/ERET} restores, and
-\BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_TYPE} does not classify the event. The description of \BedrockRef{isa/instructions/ERET} gives how it
+\BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_TYPE} does not classify the event. The description of
+\BedrockRef{isa/instructions/ERET} gives how it
 checks a frame before it restores the state.
 
 An extension can add fields in reserved bits of \BedrockRef{isa/event/FRAME#FRAME_CONTROL} and of
@@ -99,7 +101,8 @@ order:
 \end{enumerate}
 An interrupt or an \BedrockRef{isa/event/classes/NMI} that the processor does not deliver stays pending.
 
-The \nameref{bedrock-section:instruction_execution:exception-order} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the order of the exceptions of one
+The \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the order of the exceptions of one
 instruction.
 
 For example, an \BedrockRef{isa/event/classes/NMI} is pending when the processor completes an instruction while
@@ -123,7 +126,8 @@ The processor admits a maskable interrupt when all these conditions are true:
 \item \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} is less than \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH}.
 \item \BedrockRef{isa/control_registers/ITOP} gives an identity.
 \end{itemize}
-The processor delivers the identity that \BedrockRef{isa/control_registers/ITOP} gives. The entry clears the pending bit of
+The processor delivers the identity that \BedrockRef{isa/control_registers/ITOP} gives. The entry clears the pending bit
+of
 that identity in the same transition as the rest of the entry. When the delivery fails, the pending bit stays 1.
 
 The processor admits an \BedrockRef{isa/event/classes/NMI} when \BedrockRef{isa/control_registers/ECR#V} is 1 and
@@ -147,7 +151,8 @@ A warm reset is the transition that \BedrockRef{isa/instructions/RESET} makes on
 reset is a reset that the platform starts. It applies to each logical processor that the platform selects.
 
 Each register and each control register has a warm reset value and a cold reset value. The Reset column of the register
-tables and of the control-register selector table gives them. At a cold reset, the platform supplies each value that the column gives as a platform value.
+tables and of the control-register selector table gives them. At a cold reset, the platform supplies each value that the
+column gives as a platform value.
 
 A warm reset and a cold reset also make these changes:
 \begin{itemize}
@@ -156,7 +161,8 @@ A warm reset and a cold reset also make these changes:
 \item They keep the contents of the coherent data and instruction caches coherent.
 \end{itemize}
 The descriptions of \BedrockRef{isa/control_registers/IDATA} and \BedrockRef{isa/control_registers/DTRDATA} give the
-reset of the interrupt file and of the trigger slots. The \nameref{bedrock-section:time:reset} section of the \nameref{bedrock-chapter:time} chapter gives the reset of the
+reset of the interrupt file and of the trigger slots. The \nameref{bedrock-section:time:reset} section of the
+\nameref{bedrock-chapter:time} chapter gives the reset of the
 timebase and the deadline timer.
 
 Each logical processor has its own registers, control registers, interrupt file, trigger slots and user context bank.

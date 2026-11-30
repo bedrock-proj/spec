@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/ERET} returns in one of the three ways of the \nameref{bedrock-section:privileged_execution:return-from-an-event} section
+\BedrockRef{isa/instructions/ERET} returns in one of the three ways of the
+\nameref{bedrock-section:privileged_execution:return-from-an-event} section
 of the \nameref{bedrock-chapter:privileged_execution} chapter. It chooses the way from
 \BedrockRef{isa/registers/STATE/STATUS} and \BedrockRef{isa/control_registers/UCTL#V} before any memory access:
 \begin{itemize}
@@ -12,7 +13,8 @@ of the \nameref{bedrock-chapter:privileged_execution} chapter. It chooses the wa
 \item A stacked return, when \BedrockRef{isa/registers/STATE/STATUS#EA} is 1 and the condition of a U-bank return does
 not hold.
 \end{itemize}
-When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0 and the condition of a direct user entry does not hold, \BedrockRef{isa/instructions/ERET} raises
+When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0 and the condition of a direct user entry does not hold,
+\BedrockRef{isa/instructions/ERET} raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}.
 
 For example, \BedrockRef{isa/registers/STATE/STATUS#PM} is 1, \BedrockRef{isa/registers/STATE/STATUS#EA} is 1,
@@ -56,7 +58,8 @@ The \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section o
 \nameref{bedrock-chapter:instruction_execution} chapter gives the landing state that each way restores. After each way,
 the hidden repeat state is clear. When the restored \BedrockRef{isa/registers/SPECIAL/PC} is the address of a repeat
 prefix, the processor decodes and executes that prefix normally. The restored \BedrockRef{isa/registers/STATE/STATUS}
-takes part in the admission of a pending interrupt or \BedrockRef{isa/event/classes/NMI} before the next instruction, as the
+takes part in the admission of a pending interrupt or \BedrockRef{isa/event/classes/NMI} before the next instruction, as
+the
 \nameref{bedrock-section:events:interrupt-and-nmi-admission} section of the \nameref{bedrock-chapter:events} chapter
 gives.
 
@@ -70,15 +73,19 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives, and the
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each load is tear-free.
 
-\BedrockRef{isa/instructions/ERET} orders memory accesses as an \BedrockRef{isa/instructions/AFENCE} at the same point of program order does, as the
+\BedrockRef{isa/instructions/ERET} orders memory accesses as an \BedrockRef{isa/instructions/AFENCE} at the same point
+of program order does, as the
 \nameref{bedrock-section:memory_model:event-entry-and-return} section of the \nameref{bedrock-chapter:memory_model}
-chapter gives. The \nameref{bedrock-section:memory_model:mmio-ordering} section of that chapter gives its order with MMIO
+chapter gives. The \nameref{bedrock-section:memory_model:mmio-ordering} section of that chapter gives its order with
+MMIO
 accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/ERET} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when no way applies or when a check of the
+\BedrockRef{isa/instructions/ERET} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when no
+way applies or when a check of the
 chosen way fails. A load of a stacked return raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives, in the order of the
-\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. The events of the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. The events of
+the
 load of \BedrockRef{isa/event/FRAME#FRAME_CONTROL} and of its checks come before the load of the complete frame. When
 \BedrockRef{isa/instructions/ERET} raises an event, it changes no state.

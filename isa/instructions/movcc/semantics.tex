@@ -1,10 +1,13 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/MOVcc} tests the condition that \texttt{cc} selects on \BedrockRef{isa/registers/STATE/FLAGS}, as the
+\BedrockRef{isa/instructions/MOVcc} tests the condition that \texttt{cc} selects on
+\BedrockRef{isa/registers/STATE/FLAGS}, as the
 \nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter gives. When the
-condition is true, \BedrockRef{isa/instructions/MOVcc} reads \texttt{src} at the selected size and writes the value to \texttt{dst}. A register
+condition is true, \BedrockRef{isa/instructions/MOVcc} reads \texttt{src} at the selected size and writes the value to
+\texttt{dst}. A register
 \texttt{dst} receives the value zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. When the condition is false, \BedrockRef{isa/instructions/MOVcc} reads neither operand and writes neither operand. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+gives. When the condition is false, \BedrockRef{isa/instructions/MOVcc} reads neither operand and writes neither
+operand. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 For example, \texttt{MOVcc.L} with the condition \texttt{ULT} has the \texttt{src} \texttt{R2}, which holds
@@ -15,7 +18,8 @@ For example, \texttt{MOVcc.L} with the condition \texttt{ULT} has the \texttt{sr
 
 \BedrockSemanticsItem{Memory Accesses}
 When the condition is true, a memory \texttt{src} is one load, and a memory \texttt{dst} is one store, of the selected
-size. When the condition is false, \BedrockRef{isa/instructions/MOVcc} makes no memory access. An access does not have to be naturally aligned, as the
+size. When the condition is false, \BedrockRef{isa/instructions/MOVcc} makes no memory access. An access does not have
+to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of

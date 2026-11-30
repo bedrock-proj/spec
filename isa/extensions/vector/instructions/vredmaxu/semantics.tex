@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} computes the greatest active element as an unsigned integer. When no element is active, the result is 0.
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} writes the result to \texttt{dst}, zero-extended to 64 bits as the
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} computes the greatest active element as an unsigned integer.
+When no element is active, the result is 0.
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} writes the result to \texttt{dst}, zero-extended to 64 bits as
+the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
@@ -33,9 +35,12 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} raises no event of its own. A memory operand raises the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} accesses memory, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} raises no event of its own. A memory operand raises the events
+of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an
+access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an
 access raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VREDMAXU} changes no state.

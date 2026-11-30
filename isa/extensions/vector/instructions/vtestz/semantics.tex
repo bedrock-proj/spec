@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-For each element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} computes the bitwise AND of element $i$ of \texttt{lhs} and element $i$ of \texttt{rhs}.
-Predicate element $i$ of the result is 1 when element $i$ is active and the AND is 0, and 0 otherwise. \BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} writes the
+For each element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} computes the bitwise AND of element $i$ of
+\texttt{lhs} and element $i$ of \texttt{rhs}.
+Predicate element $i$ of the result is 1 when element $i$ is active and the AND is 0, and 0 otherwise.
+\BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} writes the
 result to \texttt{dst}, and 0 to every bit that is not a governing bit for the element size. A write of a vector or
 predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -9,7 +11,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element gives 0 in the result, and \BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ}
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element gives 0 in the result, and
+\BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ}
 does not access its memory and raises no event for it.
 
 For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
@@ -32,9 +35,12 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} raises no event of its own. A memory operand raises the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} accesses memory, as the
+\BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} raises no event of its own. A memory operand raises the events of
+the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an
+access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an
 access raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VTESTZ} changes no state.

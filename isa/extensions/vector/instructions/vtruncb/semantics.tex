@@ -13,7 +13,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as that section gives.
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as
+that section gives.
 
 For example, with VLEN 64 and the size \texttt{W}, there are 4 containers. \texttt{govern} has bits 0, 2 and 4 set, so
 containers 0, 1 and 2 are active and container 3 is inactive. \texttt{src} holds the containers \texttt{0x1234},

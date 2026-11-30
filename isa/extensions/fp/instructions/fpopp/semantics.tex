@@ -18,10 +18,16 @@ For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x1000}, and
 \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x1010}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FPOPP} copies the 64 bits of each register and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. It generates no cause.
+\BedrockRef{isa/extensions/FP/instructions/FPOPP} copies the 64 bits of each register and does not apply the steps of
+the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter. It generates no cause.
 
 \BedrockSemanticsItem{Memory Accesses}
-\BedrockRef{isa/extensions/FP/instructions/FPOPP} reads the 16-byte pair record with one load. It makes the stack accesses that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives for a pair record. The accesses use the stack segment, have no memory order of their own, and have the alignment and checks that the same section gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\BedrockRef{isa/extensions/FP/instructions/FPOPP} reads the 16-byte pair record with one load. It makes the stack
+accesses that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives for a pair record. The accesses use the stack segment,
+have no memory order of their own, and have the alignment and checks that the same section gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free.
 
 \BedrockSemanticsItem{Events}

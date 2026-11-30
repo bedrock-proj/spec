@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PPACKHI} reads the predicate elements of \texttt{src} for the element size \texttt{size}. Predicate element $i$ of the
+\BedrockRef{isa/extensions/VECTOR/instructions/PPACKHI} reads the predicate elements of \texttt{src} for the element
+size \texttt{size}. Predicate element $i$ of the
 result, for half that size, is 0 for $i$ less than the source element count $C$, and predicate element $i - C$ of
 \texttt{src} for the others. \BedrockRef{isa/extensions/VECTOR/instructions/PPACKHI}
 writes the result to \texttt{dst} and 0 to every bit that is not a governing bit for half the element size. A write of a

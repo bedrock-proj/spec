@@ -1,8 +1,11 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} computes $\mathtt{dst} - \mathtt{lhs} \times \mathtt{rhs}$ from the elements of
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} computes
+$\mathtt{dst} - \mathtt{lhs} \times \mathtt{rhs}$ from the elements of
 \texttt{lhs}, \texttt{rhs} and \texttt{dst} with the same index. It computes the whole expression with unbounded range
-and precision and rounds it once. It writes the result to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} reads all three operands
-before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event,
+and precision and rounds it once. It writes the result to that element of \texttt{dst}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} reads all three operands
+before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} sets a flag in
+\BedrockRef{isa/registers/STATE/FFLAGS} and raises no event,
 it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1
 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -45,5 +48,7 @@ $+\infty$, the \texttt{rhs} value 1 and the \texttt{dst} value $+\infty$ gives t
 generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} then writes no element and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}.

@@ -1,8 +1,10 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PSLIDEDN} moves the predicate elements of \texttt{dst} toward lesser indices by $k$ positions, where $k$ is
+\BedrockRef{isa/extensions/VECTOR/instructions/PSLIDEDN} moves the predicate elements of \texttt{dst} toward lesser
+indices by $k$ positions, where $k$ is
 \texttt{count} as an unsigned integer. Predicate element $i$ of the result is predicate element $i + k$ of the old
 \texttt{dst} when $i + k$ is less than the element count, and 0 otherwise. A $k$ that is at least the element count
-gives a predicate whose predicate elements are all 0. \BedrockRef{isa/extensions/VECTOR/instructions/PSLIDEDN} writes the result to \texttt{dst}, and 0 to every bit
+gives a predicate whose predicate elements are all 0. \BedrockRef{isa/extensions/VECTOR/instructions/PSLIDEDN} writes
+the result to \texttt{dst}, and 0 to every bit
 that is not a governing bit for the element size. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 

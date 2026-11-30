@@ -1,23 +1,30 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/CMP} reads \texttt{lhs} and \texttt{rhs} at the selected size and subtracts \texttt{rhs} from \texttt{lhs}. It writes the
-difference to neither operand. A condition on the flags that \BedrockRef{isa/instructions/CMP} writes gives the relation of \texttt{lhs} to
+\BedrockRef{isa/instructions/CMP} reads \texttt{lhs} and \texttt{rhs} at the selected size and subtracts \texttt{rhs}
+from \texttt{lhs}. It writes the
+difference to neither operand. A condition on the flags that \BedrockRef{isa/instructions/CMP} writes gives the relation
+of \texttt{lhs} to
 \texttt{rhs} as unsigned or signed integers, as the \nameref{bedrock-section:flags:conditions} section of the
 \nameref{bedrock-chapter:flags} chapter gives.
 
 The difference is the \BedrockRef{isa/instructions/REPcc} observed value.
 
-For example, \texttt{CMP.W} reads the \texttt{lhs} value \texttt{0x0001} and the \texttt{rhs} value \texttt{0xFFFF}. As unsigned
-integers, \texttt{lhs} is 1 and \texttt{rhs} is 65535, and the condition \texttt{ULT} is true on the flags that \BedrockRef{isa/instructions/CMP}
+For example, \texttt{CMP.W} reads the \texttt{lhs} value \texttt{0x0001} and the \texttt{rhs} value \texttt{0xFFFF}. As
+unsigned
+integers, \texttt{lhs} is 1 and \texttt{rhs} is 65535, and the condition \texttt{ULT} is true on the flags that
+\BedrockRef{isa/instructions/CMP}
 writes. As signed integers, \texttt{lhs} is 1 and \texttt{rhs} is $-1$, and the condition \texttt{GT} is true. The
 difference \texttt{0x0002} is the \BedrockRef{isa/instructions/REPcc} observed value.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{lhs} and a memory \texttt{rhs} are one load each. \BedrockRef{isa/instructions/CMP} does not write them. In a form where \texttt{rhs}
-and \texttt{lhs} are both memory operands, \BedrockRef{isa/instructions/CMP} reads \texttt{rhs} before it accesses \texttt{lhs}, as the
+A memory \texttt{lhs} and a memory \texttt{rhs} are one load each. \BedrockRef{isa/instructions/CMP} does not write
+them. In a form where \texttt{rhs}
+and \texttt{lhs} are both memory operands, \BedrockRef{isa/instructions/CMP} reads \texttt{rhs} before it accesses
+\texttt{lhs}, as the
 \nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
-A memory operand of \BedrockRef{isa/instructions/CMP} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+A memory operand of \BedrockRef{isa/instructions/CMP} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment}
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of

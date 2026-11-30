@@ -1,6 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PLAST} writes to \texttt{dst} the greatest index $i$ for which predicate element $i$ of \texttt{src} is 1. When no
-predicate element is 1, \texttt{dst} receives \texttt{0xFFFFFFFFFFFFFFFF}. \BedrockRef{isa/extensions/VECTOR/instructions/PLAST} reads only the governing bits of
+\BedrockRef{isa/extensions/VECTOR/instructions/PLAST} writes to \texttt{dst} the greatest index $i$ for which predicate
+element $i$ of \texttt{src} is 1. When no
+predicate element is 1, \texttt{dst} receives \texttt{0xFFFFFFFFFFFFFFFF}.
+\BedrockRef{isa/extensions/VECTOR/instructions/PLAST} reads only the governing bits of
 \texttt{src} for the element size.
 
 For example, with VLEN 128, \texttt{src} has bits 1, 4 and 10 set. For the size \texttt{W}, predicate elements 2 and 5

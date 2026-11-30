@@ -1,7 +1,9 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} computes the first operand divided by the second operand, rounded once, where the first
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} computes the first operand divided by
+the second operand, rounded once, where the first
 operand is the element of \texttt{dst} and the second operand is the element of \texttt{src} with the same index. It
-writes the result to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} reads both operands before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV}
+writes the result to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} reads both
+operands before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV}
 sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.

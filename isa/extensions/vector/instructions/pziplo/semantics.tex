@@ -1,7 +1,9 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO} forms its result from the predicate elements of \texttt{lhs} and \texttt{rhs} for the element size \texttt{size}:
+\BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO} forms its result from the predicate elements of \texttt{lhs} and
+\texttt{rhs} for the element size \texttt{size}:
 predicate element $2k$ of the result is predicate element $k$ of \texttt{lhs}, and predicate element $2k + 1$ is
-predicate element $k$ of \texttt{rhs}, for $k$ less than half the element count. \BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO} writes the result to
+predicate element $k$ of \texttt{rhs}, for $k$ less than half the element count.
+\BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO} writes the result to
 \texttt{dst}, and 0 to every bit that is not a governing bit for the element size. It reads both sources before it
 writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
@@ -19,7 +21,8 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives.
 
 \BedrockSemanticsItem{Events}
-An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and \BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO}
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and
+\BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO}
 then changes no state.
 
 For example, with VLEN 64 and the size \texttt{Q}, the element count is 1, and
