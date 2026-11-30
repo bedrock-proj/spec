@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
 PPACKHI reads the predicate elements of \texttt{src} for the element size \texttt{size}. Predicate element $i$ of the
 result, for half that size, is 0 for $i$ less than the source element count $C$, and predicate element $i - C$ of
-\texttt{src} for the others. So the predicate elements of \texttt{src} go to the upper half of the result. PPACKHI
+\texttt{src} for the others. PPACKHI
 writes the result to \texttt{dst} and 0 to every bit that is not a governing bit for half the element size. A write of a
 vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
