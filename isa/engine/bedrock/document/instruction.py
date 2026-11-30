@@ -53,7 +53,7 @@ class Mark:
 FLAG_MARKS = {
     FlagEffect.ZERO: Mark("0", "writes 0"),
     FlagEffect.ONE: Mark("1", "writes 1"),
-    FlagEffect.UNCHANGED: Mark("--", "unchanged"),
+    FlagEffect.UNCHANGED: Mark("–", "unchanged"),
     FlagEffect.COMPUTED: Mark("*", "writes the value its line below gives"),
     FlagEffect.COPIED: Mark("=", "writes the field of the same name of the value its line below gives"),
 }
