@@ -21,6 +21,8 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FTEST compares with positive zero.'
 forms:
   # FTEST.{S|D}(z) <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG

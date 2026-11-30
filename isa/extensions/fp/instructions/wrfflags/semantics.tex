@@ -1,1 +1,8 @@
-Reserved FFLAGS bits \BedrockRef{isa/terms/MUST_BE_ZERO}.
+\BedrockSemanticsItem{Effect}
+WRFFLAGS writes each flag of \BedrockRef{isa/registers/STATE/FFLAGS} from the bit of \texttt{src} at the position of that flag. It ignores the bits of \texttt{src} at reserved positions and above the width of FFLAGS. Software must write 0 to the reserved bits, as \BedrockRef{isa/terms/MUST_BE_ZERO} defines. WRFFLAGS sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+WRFFLAGS does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter and generates no cause. The value that it writes takes effect for the instructions after it.
+
+\BedrockSemanticsItem{Events}
+WRFFLAGS raises no event of its own.

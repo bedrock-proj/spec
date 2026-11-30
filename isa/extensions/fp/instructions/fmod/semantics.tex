@@ -1,17 +1,13 @@
-FMOD computes the IEEE-style floating-point modulus, which uses a quotient truncated toward zero.
-It writes the remainder to the destination in the selected format.
+\BedrockSemanticsItem{Effect}
+FMOD reads \texttt{dst} and \texttt{src} in the format that \texttt{size} selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value of the format. Let $x$ be \texttt{dst} and $y$ be \texttt{src}. For finite operands with $y$ not zero, FMOD takes $q$ as $x/y$ truncated toward zero and writes $r = x - qy$, computed with exact intermediate arithmetic, to \texttt{dst}. A zero $r$ has the sign of $x$. An F register \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address} chapter. Operand evaluation converts it to the format that \texttt{size} selects, and the causes of that conversion join the causes of FMOD.
 
-After DAZ processing, let $x$ be the original destination value and $y$ the source value. For finite valid operands,
-FMOD takes $q$ as $x/y$ truncated toward zero and computes
-\[
-  r = x - qy
-\]
-with exact intermediate arithmetic. A zero result has the sign of $x$.
+For example, with $x = 7$ and $y = 2$, FMOD gives $q = 3$ and $r = 1$.
 
-\begin{itemize}
-\item A NaN input produces the NaN that the rules of \nameref{bedrock-section:data_formats:nan-results} select.
-\item An infinite $x$ or a zero $y$ produces the default NaN.
-\item An infinite $y$ with a finite $x$ returns $x$.
-\end{itemize}
-An enabled \BedrockRef{isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION} raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} before the destination write.
+\BedrockSemanticsItem{Floating-Point Behavior}
+FMOD applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter, with \texttt{dst} before \texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny result and \BedrockRef{isa/registers/STATE/FSTATUS#DN} to a NaN result, as that section gives. A NaN operand gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. An infinite $x$ or a zero $y$ gives the default NaN. An infinite $y$ with a finite $x$ gives $x$. The remainder of finite operands is exact, so it does not round.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of FMOD does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.
+
+\BedrockSemanticsItem{Events}
+FMOD raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, FMOD changes neither \texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault before the commit.

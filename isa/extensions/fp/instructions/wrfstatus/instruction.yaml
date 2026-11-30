@@ -8,6 +8,8 @@ fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The general register whose low bits WRFSTATUS writes to FSTATUS.'
 forms:
   # WRFSTATUS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

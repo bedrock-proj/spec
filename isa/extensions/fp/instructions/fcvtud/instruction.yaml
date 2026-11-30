@@ -1,6 +1,7 @@
 name: FCVTUD
 title: "Convert Unsigned and Double Precision"
 description: Converts between D and unsigned B/W/L/Q integers.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -12,6 +13,9 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FCVTUD converts.'
+  dst: 'Receives the converted value.'
 forms:
   # FCVTUD.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

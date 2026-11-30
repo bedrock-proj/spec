@@ -18,6 +18,10 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  lo: 'The low bound of the interval.'
+  value: 'The value that FBNDII checks.'
+  hi: 'The high bound of the interval.'
 forms:
   # FBNDII.{S|D}(z) Fn(l), Fn(v), Fn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

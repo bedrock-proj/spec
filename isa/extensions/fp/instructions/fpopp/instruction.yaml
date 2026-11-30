@@ -10,6 +10,8 @@ implicit:
   sp: {kind: register, register: isa/registers/SPECIAL/SP}
   stack: {kind: stack, access: read, record: isa/stack_records/PAIR}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  dst: 'The pair of F registers that receives the popped record.'
 forms:
   # FPOPP FPAIRn(i)
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT

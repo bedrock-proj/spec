@@ -1,3 +1,12 @@
-FRESTORE reads the \BedrockRef{isa/extensions/FP/state_records/USER} at the address that Rn holds. It checks the
-\BedrockRef[presence bitmap]{isa/extensions/FP/state_records/USER#PRESENCE} and each saved value. Then it replaces
-the floating-point user state. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.
+\BedrockSemanticsItem{Effect}
+FRESTORE reads the \BedrockRef{isa/extensions/FP/state_records/USER} at the address that \texttt{record} holds. It checks the record and then replaces the floating-point state with the values of the record in one commit, as the \nameref{bedrock-section:state_records:floating-point-user-state-record} section of the \nameref{bedrock-chapter:state_records} chapter and the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter give. The \BedrockRef[presence bitmap]{isa/extensions/FP/state_records/USER#PRESENCE} gives the slots that hold values.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+FRESTORE writes \BedrockRef{isa/registers/STATE/FFLAGS} and \BedrockRef{isa/registers/STATE/FSTATUS} from the record, so it does not generate causes. It does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. The restored modes take effect for the instructions after FRESTORE.
+
+\BedrockSemanticsItem{Memory Accesses}
+FRESTORE reads the record with the loads that the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives, and it makes all of its checks before it changes state. The record is in the segment that \BedrockRef{isa/registers/SEGMENT/DS} selects. The accesses have no memory
+order of their own.
+
+\BedrockSemanticsItem{Events}
+An address that is not a multiple of the alignment of the record raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, and each access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. A bit of the record that must be 0 and is 1 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives. When FRESTORE raises an event, it changes no state.

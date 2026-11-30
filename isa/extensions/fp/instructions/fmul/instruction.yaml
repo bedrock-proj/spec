@@ -1,6 +1,7 @@
 name: FMUL
 title: "Floating-Point Multiply"
 description: Multiplies the source and destination values under the floating-point environment.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -14,6 +15,9 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FMUL multiplies $\mathtt{dst}$ by.'
+  dst: 'The first operand, and the register that receives the product.'
 forms:
   # FMUL.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

@@ -1,0 +1,8 @@
+\BedrockSemanticsItem{Effect}
+FXCHG reads all 64 bits of \texttt{first} and of \texttt{second} and then writes the value of \texttt{second} to \texttt{first} and the value of \texttt{first} to \texttt{second}. The writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. When \texttt{first} and \texttt{second} name the same register, the register keeps its value.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+FXCHG copies bits and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind, and FXCHG generates no cause.
+
+\BedrockSemanticsItem{Events}
+FXCHG raises no event of its own.

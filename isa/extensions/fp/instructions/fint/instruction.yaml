@@ -1,6 +1,7 @@
 name: FINT
 title: "Floating-Point Integral Value"
 description: Rounds a floating-point source to an integral value using FSTATUS.RM.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -14,6 +15,9 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FINT rounds.'
+  dst: 'Receives the result.'
 forms:
   # FINT.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

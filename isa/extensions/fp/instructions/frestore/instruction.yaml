@@ -15,6 +15,8 @@ fflags:
 implicit:
   memory: {kind: memory, address: record, access: read, record: isa/extensions/FP/state_records/USER}
   fp_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  record: 'The register that holds the address of the record.'
 forms:
   # FRESTORE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

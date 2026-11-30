@@ -16,6 +16,9 @@ required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FCVTH converts.'
+  dst: 'Receives the converted value.'
 forms:
   # FCVTH.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

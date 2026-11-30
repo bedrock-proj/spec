@@ -1,6 +1,7 @@
 name: FCVTUH
 title: "Convert Unsigned and Half Precision"
 description: Converts between H and unsigned B/W/L/Q integers.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -14,6 +15,9 @@ required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FCVTUH converts.'
+  dst: 'Receives the converted value.'
 forms:
   # FCVTUH.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

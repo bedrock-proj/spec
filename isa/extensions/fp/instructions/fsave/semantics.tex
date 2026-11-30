@@ -1,1 +1,12 @@
-FSAVE writes the \BedrockRef{isa/extensions/FP/state_records/USER} at the address that Rn holds. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.
+\BedrockSemanticsItem{Effect}
+FSAVE writes the \BedrockRef{isa/extensions/FP/state_records/USER} at the address that \texttt{record} holds. The \nameref{bedrock-section:state_records:floating-point-user-state-record} section of the \nameref{bedrock-chapter:state_records} chapter gives the slots of the record and the presence bitmap that FSAVE writes. FSAVE does not change the floating-point state.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+FSAVE copies the bits of the floating-point state into the record. It does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter and generates no cause.
+
+\BedrockSemanticsItem{Memory Accesses}
+FSAVE writes the record with the stores that the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives. It checks every byte of the record before it writes a byte, and it writes 0 to padding and to reserved bits. The record is in the segment that \BedrockRef{isa/registers/SEGMENT/DS} selects. The accesses have no memory
+order of their own.
+
+\BedrockSemanticsItem{Events}
+FSAVE raises no event of its own. An address that is not a multiple of the alignment of the record raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, and each access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. Because FSAVE checks every byte first, a fault leaves the memory unchanged.
