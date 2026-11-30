@@ -627,6 +627,8 @@ def _signature(text: str, name: str) -> list[tuple[str, str]]:
     if val is None:
         raise LoadError(f"no val and function {name} in its {INSTRUCTION_FILE}")
     types = re.sub(r"^\s*forall[^.]*\.\s*", "", val.group(1).rsplit("->", 1)[0].strip())
+    if types == "unit":
+        types = ""
     if types.startswith("(") and types.endswith(")"):
         types = types[1:-1]
     parts, depth, current = [], 0, ""
@@ -638,7 +640,8 @@ def _signature(text: str, name: str) -> list[tuple[str, str]]:
         depth += char in "({"
         depth -= char in ")}"
         current += char
-    parts.append(current.strip())
+    if current.strip():
+        parts.append(current.strip())
     params = [param.strip() for param in val.group(2).split(",") if param.strip()]
     if len(params) != len(parts):
         raise LoadError(f"{name}: the function has {len(params)} parameters and its val {len(parts)} types")

@@ -972,6 +972,84 @@ def test_fetchadd_returns_the_old_value_and_stores_the_sum(make_tree: Any, leaf:
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
+_LINK_STATE = """
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          SS = Mk_SEGMENT_value(0x0000000000003FFE);
+          LKH = sail_zeros(64);
+          LKL = sail_zeros(64);
+          LANDING_PENDING = 0b0;
+          SP = 0x0000000000008000;
+          PC = 0x0000000000003000;
+          instruction_bytes = 3;
+"""
+
+
+@pytest.mark.parametrize(
+    ("link", "expected"),
+    [
+        # LPA.A one and PA zero: RET writes LPC to PC, adds 8 to SP and clears LPC and LPA.
+        ("0x8000000000000000", "(0x0000000000004005, 0x0000000000008008, 0x0000000000000000, 0x0000000000000000)"),
+        # PA not zero: RET adds 16 to SP and does not authenticate PA.
+        ("0x8000000000000001", "(0x0000000000004005, 0x0000000000008010, 0x0000000000000000, 0x0000000000000000)"),
+        # LPA.A zero: RET reads the near return record and keeps LPC and LPA.
+        ("0x0000000000000000", "(0x0000000000005005, 0x0000000000008008, 0x0000000000004005, 0x0000000000000000)"),
+    ],
+)
+def test_ret_takes_the_resident_continuation_or_the_near_return_record(
+    make_tree: Any, link: str, expected: str
+) -> None:
+    tree = make_tree(["ret"])
+    scenario = f"""
+        val scenario : unit -> (bits(64), bits(64), bits(64), bits(64))
+        function scenario() = {{
+          {_LINK_STATE}
+          LPC = 0x0000000000004005;
+          LPA = Mk_LPA_value({link});
+          let _ = emulator_write(64, 0x0000000000008000, 8, 0x0000000000005005);
+          RET();
+          (next_pc, SP, LPC, LPA.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_fcall_installs_the_following_instruction_and_ret_returns_to_it(make_tree: Any) -> None:
+    # FCALL +0x10 at 0x3000, three bytes long: it decrements SP by 8, sets LPC to 0x3003 with A one and PA zero, and
+    # moves to 0x3010; RET there returns to 0x3003 and restores SP.
+    tree = make_tree(["fcall", "ret"])
+    scenario = f"""
+        val scenario : unit -> (bits(64), bits(64), bits(64), bits(64), bits(64))
+        function scenario() = {{
+          {_LINK_STATE}
+          LPA = Mk_LPA_value(sail_zeros(64));
+          FCALL(Relative(0x0000000000000010));
+          let (called, stacked, installed) = (next_pc, SP, LPA.bits);
+          PC = next_pc;
+          RET();
+          (called, stacked, installed, next_pc, SP)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == (
+        "(0x0000000000003010, 0x0000000000007FF8, 0x8000000000000000, 0x0000000000003003, 0x0000000000008000)"
+    )
+
+
+def test_fcall_with_a_live_resident_continuation_raises_invalid_control_transition(make_tree: Any) -> None:
+    tree = make_tree(["fcall"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          {_LINK_STATE}
+          LPC = 0x0000000000004005;
+          LPA = Mk_LPA_value(0x8000000000000000);
+          let raised : event = try {{ FCALL(Relative(0x0000000000000010)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, LPC)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_TRANSITION, 0x0000000000004005)"
+
+
 def _record(framing: str, opcode: str, payload: bytes = b"") -> str:
     """The instruction record of an encoding: framing and opcode bits from bit 7 of byte 0, then the payload bytes,
     byte i in bits 8i + 7 .. 8i of a 136-bit value.
