@@ -1,6 +1,6 @@
 name: STP
 title: "Store Pair"
-description: Stores one canonical register pair as a 128-bit memory value.
+description: Stores one register pair as a 128-bit memory value.
 prose: [semantics]
 privilege: unprivileged
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#LDSTP]

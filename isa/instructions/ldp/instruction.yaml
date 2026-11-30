@@ -1,6 +1,6 @@
 name: LDP
 title: "Load Pair"
-description: Loads one 128-bit memory value into a canonical register pair.
+description: Loads one 128-bit memory value into a register pair.
 prose: [semantics]
 privilege: unprivileged
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#LDSTP]

@@ -7,7 +7,7 @@ from bedrock.instruction.operand.place import Place
 
 
 class RegisterPairOperand(GroupOperand):
-    """Field value n selects the canonical pair of the group's registers encoded 2n and 2n+1 (PAIRn, FPAIRn)."""
+    """Field value n selects the register pair of the group's registers encoded 2n and 2n+1 (PAIRn, FPAIRn)."""
 
     places: ClassVar = frozenset({Place.FIELD})
     per_value: ClassVar[int] = 2
@@ -18,4 +18,4 @@ class RegisterPairOperand(GroupOperand):
         return self._group_notation(self.group.get().pair_notation, "pair_notation")
 
     def summary(self) -> str:
-        return f"{self.notation(None)}, a canonical register pair"
+        return f"{self.notation(None)} register pair"

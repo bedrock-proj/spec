@@ -1,6 +1,6 @@
 name: CMPXCHGP
 title: "Compare And Exchange Pair"
-description: Atomically compares and conditionally exchanges a 128-bit memory value using two canonical register pairs.
+description: Atomically compares and conditionally exchanges a 128-bit memory value using two register pairs.
 prose: [semantics]
 privilege: unprivileged
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#CMPXCHGP]

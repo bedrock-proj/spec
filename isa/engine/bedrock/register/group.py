@@ -28,7 +28,7 @@ class RegisterGroup(Entity):
     description: str
     width: int | str
     encoded: bool
-    # How assembler syntax writes an operand that selects a register (Rn) or a canonical pair (PAIRn) of this group.
+    # How assembler syntax writes an operand that selects a register (Rn) or a register pair (PAIRn) of this group.
     notation: str | None = None
     pair_notation: str | None = None
     members: Collection[Keys[Name[RegisterName], Number[int, CollectionScope]], Register] = Field(
