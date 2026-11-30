@@ -1,8 +1,9 @@
 \section{Events}\label{bedrock-chapter:events}
 
 An event is a condition that the processor delivers through event entry. An exception is a synchronous event: an
-instruction causes it. An interrupt and an NMI are asynchronous events: a source outside the instruction stream causes
-them. Every event enters software at one entry point, and software selects its handler by the event code.
+instruction causes it. An interrupt and an \BedrockRef{isa/event/classes/NMI} are asynchronous events: a source outside
+the instruction stream causes them. Every event enters software at one entry point, and software selects its handler by
+the event code.
 
 \subsection{Event Codes}\label{bedrock-section:events:event-codes}
 
@@ -25,7 +26,7 @@ Each class assigns its selectors in one of these ways:
 the specification does not assign is reserved.
 \item In \BedrockRef{isa/event/classes/INTERRUPT}, the selector is the identity of the posted interrupt. The interrupt
 file of the logical processor records each posted identity. The platform maps interrupt sources to identities.
-\item In \BedrockRef{isa/event/classes/NMI}, the source of the NMI supplies the selector.
+\item In \BedrockRef{isa/event/classes/NMI}, the source of the \BedrockRef{isa/event/classes/NMI} supplies the selector.
 \end{itemize}
 Interrupt identities and exception selectors are separate. For example, the interrupt identity 4 gives the event code
 \texttt{0x01000004}, and the exception selector 4 gives \texttt{0x00000004}.
@@ -39,8 +40,8 @@ example, \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} has the class
 \subsection{Event Frames}\label{bedrock-section:events:event-frames}
 
 An event frame is the record of an event that the processor writes on the stack at event entry. The frame starts at
-the new SP. It has a fixed header of eight 8-byte slots, and the payload of its frame type follows the header at offset
-\texttt{+0x40}. The figure shows the frame with higher addresses at the top.
+the new \BedrockRef{isa/registers/SPECIAL/SP}. It has a fixed header of eight 8-byte slots, and the payload of its frame
+type follows the header at offset \texttt{+0x40}. The figure shows the frame with higher addresses at the top.
 \BedrockFragment{isa/event/FRAME}{frame}
 
 \BedrockRef{isa/event/FRAME#EVENT_INFO} holds the event code in bits 31..0. Its bits 63..32 are 0. Only
@@ -57,7 +58,8 @@ the field and that \BedrockRef{isa/instructions/ERET} restores from it.
 \subsection{Frame Types and Payloads}\label{bedrock-section:events:frame-types-and-payloads}
 
 The event selects the frame type of its frame. The Frame column of the event-code table gives the frame type of each
-exception, and the class table gives the frame type of interrupts and NMIs. The frame type gives the payload slots. They follow the header in the order of the table, 8 bytes each.
+exception, and the class table gives the frame type of interrupts and \BedrockRef{isa/event/classes/NMI} events. The
+frame type gives the payload slots. They follow the header in the order of the table, 8 bytes each.
 
 The processor allocates the payload slots and rounds the payload up to a multiple of 16 bytes. It writes 0 to the bytes
 that the rounding adds. \BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE} is the size of the whole frame in 8-byte
@@ -95,22 +97,24 @@ order:
 \item A maskable interrupt.
 \item An exception of the next instruction.
 \end{enumerate}
-An interrupt or an NMI that the processor does not deliver stays pending.
+An interrupt or an \BedrockRef{isa/event/classes/NMI} that the processor does not deliver stays pending.
 
 The \nameref{bedrock-section:instruction_execution:exception-order} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the order of the exceptions of one
 instruction.
 
-For example, an NMI is pending when the processor completes an instruction while
+For example, an \BedrockRef{isa/event/classes/NMI} is pending when the processor completes an instruction while
 \BedrockRef{isa/registers/STATE/STATUS#TF} is 1. The processor delivers
 \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} first. The entry clears \BedrockRef{isa/registers/STATE/STATUS#TF},
-and the processor delivers the NMI at the boundary before the first instruction of the handler. When \BedrockRef{isa/registers/STATE/STATUS#TF} is 0 and the next
-instruction would raise \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}, the NMI comes first. The next
-instruction executes after the NMI handler returns.
+and the processor delivers the \BedrockRef{isa/event/classes/NMI} at the boundary before the first instruction of the
+handler. When \BedrockRef{isa/registers/STATE/STATUS#TF} is 0 and the next instruction would raise
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}, the \BedrockRef{isa/event/classes/NMI} comes first. The next
+instruction executes after the \BedrockRef{isa/event/classes/NMI} handler returns.
 
 \subsection{Interrupt and NMI Admission}\label{bedrock-section:events:interrupt-and-nmi-admission}
 
-The processor admits an interrupt or an NMI only at an instruction boundary. The boundary between two iterations of a
-repeat and the boundary before an element of a gather or a scatter are also instruction boundaries for this rule.
+The processor admits an interrupt or an \BedrockRef{isa/event/classes/NMI} only at an instruction boundary. The boundary
+between two iterations of a repeat and the boundary before an element of a gather or a scatter are also instruction
+boundaries for this rule.
 
 The processor admits a maskable interrupt when all these conditions are true:
 \begin{itemize}
@@ -122,20 +126,20 @@ The processor admits a maskable interrupt when all these conditions are true:
 The processor delivers the identity that \BedrockRef{isa/control_registers/ITOP} gives. The entry clears the pending bit of
 that identity in the same transition as the rest of the entry. When the delivery fails, the pending bit stays 1.
 
-The processor admits an NMI when \BedrockRef{isa/control_registers/ECR#V} is 1 and
+The processor admits an \BedrockRef{isa/event/classes/NMI} when \BedrockRef{isa/control_registers/ECR#V} is 1 and
 \BedrockRef{isa/registers/STATE/STATUS#NI} is 0. The description of \BedrockRef{isa/control_registers/ECR} gives how an
-NMI stays pending until then.
+\BedrockRef{isa/event/classes/NMI} stays pending until then.
 
-When a pending interrupt or NMI becomes admissible, the processor admits it at the next instruction boundary. An
-interrupt becomes admissible when a post, \BedrockRef{isa/instructions/WRSTATUS}, \BedrockRef{isa/instructions/WRCR} or
-\BedrockRef{isa/instructions/ERET} makes the conditions true.
+When a pending interrupt or \BedrockRef{isa/event/classes/NMI} becomes admissible, the processor admits it at the next
+instruction boundary. An interrupt becomes admissible when a post, \BedrockRef{isa/instructions/WRSTATUS},
+\BedrockRef{isa/instructions/WRCR} or \BedrockRef{isa/instructions/ERET} makes the conditions true.
 
 For example, identities 3 and 9 are pending and enabled, and \BedrockRef{isa/control_registers/ITHRESH} is 5. Only
 identity 3 passes the threshold, so \BedrockRef{isa/control_registers/ITOP} gives 3. While
 \BedrockRef{isa/registers/STATE/STATUS#IE} is 0, the processor admits neither interrupt. When
 \BedrockRef{isa/instructions/WRSTATUS} sets \BedrockRef{isa/registers/STATE/STATUS#IE}, the processor delivers the event
-code \texttt{0x01000003} before the instruction after \BedrockRef{isa/instructions/WRSTATUS}, and the saved PC is the
-address of that instruction. Identity 9 stays pending.
+code \texttt{0x01000003} before the instruction after \BedrockRef{isa/instructions/WRSTATUS}, and the saved
+\BedrockRef{isa/registers/SPECIAL/PC} is the address of that instruction. Identity 9 stays pending.
 
 \subsection{Reset}\label{bedrock-section:events:reset}
 

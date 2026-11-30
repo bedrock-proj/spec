@@ -1,5 +1,6 @@
 \texttt{enter\_halted\_state()} puts the logical processor in the halted state. In the halted state, the processor
 fetches no instruction. At each instruction boundary it applies the rules of the
 \nameref{bedrock-section:events:event-priority} and \nameref{bedrock-section:events:interrupt-and-nmi-admission}
-sections of the \nameref{bedrock-chapter:events} chapter. The delivery of an admitted NMI or maskable interrupt ends the
-halted state, and its saved PC is the address of the instruction that follows \BedrockRef{isa/instructions/HALT}.
+sections of the \nameref{bedrock-chapter:events} chapter. The delivery of an admitted \BedrockRef{isa/event/classes/NMI}
+or maskable interrupt ends the halted state, and its saved \BedrockRef{isa/registers/SPECIAL/PC} is the address of the
+instruction that follows \BedrockRef{isa/instructions/HALT}.

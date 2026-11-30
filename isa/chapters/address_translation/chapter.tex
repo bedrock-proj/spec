@@ -15,9 +15,9 @@ pre-translation changes the effective address into a linear address. When \Bedro
   {physical address};
 \draw[bedrockFlowArrow] (ea) -- (segment);
 \draw[bedrockFlowArrow] (segment) -- (linear);
-\draw[bedrockFlowArrow] (linear) -- node[above,font=\scriptsize] {PE = 1} (paging);
+\draw[bedrockFlowArrow] (linear) -- node[above,font=\scriptsize] {\texttt{PE} = 1} (paging);
 \draw[bedrockFlowArrow] (paging) -- (physical);
-\draw[bedrockFlowArrow] (linear) |- node[pos=0.25,left,font=\scriptsize] {PE = 0} (physical);
+\draw[bedrockFlowArrow] (linear) |- node[pos=0.25,left,font=\scriptsize] {\texttt{PE} = 0} (physical);
 \end{BedrockListedTikzDiagram}
 
 \subsection{Segment Pre-Translation}\label{bedrock-section:address_translation:segment-pre-translation}
@@ -79,15 +79,15 @@ gives the physical address $\mathrm{PFN} \times 2^{14} + (\mathit{linear} \bmod 
 \BedrockRef{isa/PAGE_TABLE#LEAF.PFN} and $\mathit{linear}$ is the linear address.
 \end{itemize}
 A leaf can end the walk at any level. The figures show the walk of each format at its greatest depth, with a leaf at
-L1. Each figure shows the linear address at the top and the physical address at the bottom. A dashed line starts at a
-field of the linear address. The line from an index field ends at the descriptor that the field selects. The line from
-\texttt{SIGN} ends at the canonical check, and the line from \texttt{OFFSET} ends at the same bits of the physical
-address. A solid arrow is a step of the walk.
+\BedrockRef{isa/PAGE_TABLE#L1}. Each figure shows the linear address at the top and the physical address at the bottom.
+A dashed line starts at a field of the linear address. The line from an index field ends at the descriptor that the
+field selects. The line from \texttt{SIGN} ends at the canonical check, and the line from \texttt{OFFSET} ends at the
+same bits of the physical address. A solid arrow is a step of the walk.
 \BedrockFragment{isa/PAGE_TABLE}{walks}
 
-For example, a walk in \BedrockRef[LA45]{isa/PAGE_TABLE#LA45} that ends at an L2 leaf with PFN \texttt{0x200} translates the
-linear address \texttt{0x0000000000812345} to the physical address $\texttt{0x200} \times 2^{14} + \texttt{0x12345} =
-\texttt{0x812345}$.
+For example, a walk in \BedrockRef[LA45]{isa/PAGE_TABLE#LA45} that ends at an \BedrockRef{isa/PAGE_TABLE#L2} leaf with
+\BedrockRef[PFN]{isa/PAGE_TABLE#LEAF.PFN} \texttt{0x200} translates the linear address \texttt{0x0000000000812345} to
+the physical address $\texttt{0x200} \times 2^{14} + \texttt{0x12345} = \texttt{0x812345}$.
 
 At each level, the walk checks the descriptor in this order:
 \begin{enumerate}
@@ -99,51 +99,59 @@ At each level, the walk checks the descriptor in this order:
 \end{enumerate}
 The walk completes these checks at a level before it reads the descriptor of the next lower level.
 
-An L1 table object is 4 KiB, and the table objects of the other levels are 16 KiB. A 16-KiB frame can hold four L1
-table objects. Each table-pointer descriptor gives the permissions of its own subtree only, so L1 table objects in one
-frame do not share permissions.
+An \BedrockRef{isa/PAGE_TABLE#L1} table object is 4 KiB, and the table objects of the other levels are 16 KiB. A 16-KiB
+frame can hold four \BedrockRef{isa/PAGE_TABLE#L1} table objects. Each table-pointer descriptor gives the permissions of
+its own subtree only, so \BedrockRef{isa/PAGE_TABLE#L1} table objects in one frame do not share permissions.
 
 \subsection{Page-Table Entries}\label{bedrock-section:address_translation:page-table-entries}
 
 A page-table entry is one aligned 64-bit descriptor. \BedrockRef[P]{isa/PAGE_TABLE#LEAF.P} in bit 0 tells whether the
-descriptor is present. When P is 0, the descriptor is not present, and the walk ignores its other bits. When P is 1,
-\BedrockRef[T]{isa/PAGE_TABLE#LEAF.T} in bit 1 selects the layout: 0 selects the leaf layout, and 1 selects the
-table-pointer layout.
+descriptor is present. When \BedrockRef[P]{isa/PAGE_TABLE#LEAF.P} is 0, the descriptor is not present, and the walk
+ignores its other bits. When \BedrockRef[P]{isa/PAGE_TABLE#LEAF.P} is 1, \BedrockRef[T]{isa/PAGE_TABLE#LEAF.T} in bit 1
+selects the layout: 0 selects the leaf layout, and 1 selects the table-pointer layout.
 \BedrockFragment{isa/PAGE_TABLE}{descriptors}
 
 A present descriptor is malformed in each of these cases:
 \begin{itemize}
 \item A reserved bit of its layout is 1.
-\item A bit of its physical-address field at bit position PABITS or above is 1. This field is PFN in a leaf and
-NEXT\_TABLE in a table pointer.
-\item It is a table pointer at L1.
+\item A bit of its physical-address field at bit position PABITS or above is 1. This field is
+\BedrockRef[PFN]{isa/PAGE_TABLE#LEAF.PFN} in a leaf and \BedrockRef[NEXT\_TABLE]{isa/PAGE_TABLE#TABLE.NEXT_TABLE} in a
+table pointer.
+\item It is a table pointer at \BedrockRef{isa/PAGE_TABLE#L1}.
 \item It is a table pointer with \BedrockRef[R]{isa/PAGE_TABLE#TABLE.R}, \BedrockRef[W]{isa/PAGE_TABLE#TABLE.W} and
 \BedrockRef[X]{isa/PAGE_TABLE#TABLE.X} all 0.
 \item It is a table pointer, and $\mathrm{NEXT\_TABLE} \times 2^{12}$ is not aligned to the size of the table object of
 the next lower level.
 \item It is a leaf, and $\mathrm{PFN} \times 2^{14}$ is not aligned to the leaf size of its level.
 \end{itemize}
-For example, a table pointer at L2 can give any 4-KiB-aligned L1 table object. A table pointer at L3 with NEXT\_TABLE
-bits 1..0 not 00 is malformed, because the L2 table object is 16 KiB.
+For example, a table pointer at \BedrockRef{isa/PAGE_TABLE#L2} can give any 4-KiB-aligned \BedrockRef{isa/PAGE_TABLE#L1}
+table object. A table pointer at \BedrockRef{isa/PAGE_TABLE#L3} with
+\BedrockRef[NEXT\_TABLE]{isa/PAGE_TABLE#TABLE.NEXT_TABLE} bits 1..0 not 00 is malformed, because the
+\BedrockRef{isa/PAGE_TABLE#L2} table object is 16 KiB.
 
 The walk starts with read, write, execute and user-domain permission. Each table pointer removes each permission that
 its \BedrockRef[R]{isa/PAGE_TABLE#TABLE.R}, \BedrockRef[W]{isa/PAGE_TABLE#TABLE.W},
 \BedrockRef[X]{isa/PAGE_TABLE#TABLE.X} or \BedrockRef[U]{isa/PAGE_TABLE#TABLE.U} field does not give. The leaf then
 removes each permission that its \BedrockRef[AM]{isa/PAGE_TABLE#LEAF.AM} and \BedrockRef[U]{isa/PAGE_TABLE#LEAF.U}
 fields do not give. The remaining permissions are the effective permissions of the translation. The leaf alone gives
-\BedrockRef[G]{isa/PAGE_TABLE#LEAF.G}, \BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} and the access class of AM.
+\BedrockRef[G]{isa/PAGE_TABLE#LEAF.G}, \BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} and the access class of
+\BedrockRef[AM]{isa/PAGE_TABLE#LEAF.AM}.
 
-Every combination of AM and CP is valid. CP does not change the MMIO rules. Permissions apply to one translation. Two
-leaves that map the same physical address can have different AM and CP values.
+Every combination of \BedrockRef[AM]{isa/PAGE_TABLE#LEAF.AM} and \BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} is valid.
+\BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} does not change the MMIO rules. Permissions apply to one translation. Two leaves
+that map the same physical address can have different \BedrockRef[AM]{isa/PAGE_TABLE#LEAF.AM} and
+\BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} values.
 
 The processor sets \BedrockRef[A]{isa/PAGE_TABLE#LEAF.A} in each structurally valid descriptor that a completed walk
-reads. It can also set A in a descriptor that a walk reads for an instruction that later faults or does not complete.
-The processor sets \BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} in a leaf only when a store or an atomic update through that
-leaf commits. The D update completes before the memory update becomes visible.
+reads. It can also set \BedrockRef[A]{isa/PAGE_TABLE#LEAF.A} in a descriptor that a walk reads for an instruction that
+later faults or does not complete. The processor sets \BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} in a leaf only when a store
+or an atomic update through that leaf commits. The \BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} update completes before the
+memory update becomes visible.
 
-The processor updates A and D with an atomic conditional write of the complete 64-bit descriptor. The write keeps
-every other field. When another write changes the descriptor first, the processor reads the descriptor again and
-checks it again. It never writes back fields from an earlier read.
+The processor updates \BedrockRef[A]{isa/PAGE_TABLE#LEAF.A} and \BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} with an atomic
+conditional write of the complete 64-bit descriptor. The write keeps every other field. When another write changes the
+descriptor first, the processor reads the descriptor again and checks it again. It never writes back fields from an
+earlier read.
 
 \subsection{TLBs}\label{bedrock-section:address_translation:tlbs}
 
@@ -156,24 +164,26 @@ an entry has these parts:
 \BedrockRef{isa/control_registers/ASCR#AE} is 1.
 \end{itemize}
 \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} is not part of the identity. The processor uses an entry only under
-the value of TT that produced it.
+the value of \BedrockRef{isa/control_registers/PTCR#TT} that produced it.
 
-While AE is 0, the entries that are not global form one untagged context. While AE is 1, the current ASID selects the
-entries that are not global. The \BedrockRef{isa/control_registers/ASCR} description gives how system software binds an
-ASID to a page-table root.
+While \BedrockRef{isa/control_registers/ASCR#AE} is 0, the entries that are not global form one untagged context. While
+\BedrockRef{isa/control_registers/ASCR#AE} is 1, the current ASID selects the entries that are not global. The
+\BedrockRef{isa/control_registers/ASCR} description gives how system software binds an ASID to a page-table root.
 
 An entry from a leaf with \BedrockRef[G]{isa/PAGE_TABLE#LEAF.G} 1 is global. A global entry matches every ASID. The
-PFN, the effective permissions, AM and CP of a global leaf must be the same in every context that can use it. To change
+\BedrockRef[PFN]{isa/PAGE_TABLE#LEAF.PFN}, the effective permissions, \BedrockRef[AM]{isa/PAGE_TABLE#LEAF.AM} and
+\BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} of a global leaf must be the same in every context that can use it. To change
 one of these values, software invalidates the global entry on every logical processor.
 
-The table gives the TLB change of each operation on the executing logical processor that changes PTCR or ASCR. The
-descriptions of \BedrockRef{isa/instructions/INVPAGE}, \BedrockRef{isa/instructions/INVASID} and
-\BedrockRef{isa/instructions/INVTLB} give the TLB change of each invalidation instruction.
-\begin{BedrockReferenceTable}{TLB Changes of PTCR and ASCR Writes}{L{1.95in}L{2.25in}L{1.20in}}{\textbf{Operation} & \textbf{Entries That Are Not Global} & \textbf{Global Entries}}
-  \BedrockRef{isa/instructions/WRCR} that changes ROOT\_PAGE & While AE is 0, invalidates the untagged context. While AE is 1, keeps the entries. & Keeps\\
-  \BedrockRef{isa/instructions/WRCR} that changes TT & Invalidates the entries of the old TT & Invalidates the entries of the old TT\\
-  \BedrockRef{isa/instructions/WRCR} that changes ASID while AE stays 1 & Selects the entries of the new ASID & Keeps\\
-  \BedrockRef{isa/instructions/WRCR} that changes AE & Invalidates the untagged context or selects the entries of the current ASID & Keeps\\
+The table gives the TLB change of each operation on the executing logical processor that changes
+\BedrockRef{isa/control_registers/PTCR} or \BedrockRef{isa/control_registers/ASCR}. The descriptions of
+\BedrockRef{isa/instructions/INVPAGE}, \BedrockRef{isa/instructions/INVASID} and \BedrockRef{isa/instructions/INVTLB}
+give the TLB change of each invalidation instruction.
+\begin{BedrockReferenceTable}{TLB Changes of \texttt{PTCR} and \texttt{ASCR} Writes}{L{1.95in}L{2.25in}L{1.20in}}{\textbf{Operation} & \textbf{Entries That Are Not Global} & \textbf{Global Entries}}
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} & While \BedrockRef{isa/control_registers/ASCR#AE} is 0, invalidates the untagged context. While \BedrockRef{isa/control_registers/ASCR#AE} is 1, keeps the entries. & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/PTCR#TT} & Invalidates the entries of the old \BedrockRef{isa/control_registers/PTCR#TT} & Invalidates the entries of the old \BedrockRef{isa/control_registers/PTCR#TT}\\
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#ASID} while \BedrockRef{isa/control_registers/ASCR#AE} stays 1 & Selects the entries of the new ASID & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#AE} & Invalidates the untagged context or selects the entries of the current ASID & Keeps\\
   \BedrockRef{isa/instructions/SWPT} & Invalidates the untagged context & Keeps\\
   \BedrockRef{isa/instructions/SWPTA} & Selects the entries of the new ASID & Keeps\\
 \end{BedrockReferenceTable}
@@ -206,7 +216,8 @@ the next mapping. The first mapping that fails gives the event and the walk leve
 
 A store writes no byte before the processor validates every leaf mapping that the store covers. When a later mapping
 of a store raises a translation, permission or data-access event, the store changes no destination byte and no
-\BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} bit. The A bits that the walks of earlier mappings set can stay 1.
+\BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} bit. The \BedrockRef[A]{isa/PAGE_TABLE#LEAF.A} bits that the walks of earlier
+mappings set can stay 1.
 
 An instruction fetch uses the same order for all the bytes of the instruction. A fault in a later mapping raises an
 instruction-fetch event before the processor decodes the instruction.
@@ -214,9 +225,10 @@ instruction-fetch event before the processor decodes the instruction.
 \subsection{Physical Memory Classes and MMIO}\label{bedrock-section:address_translation:physical-memory-classes-and-mmio}
 
 The platform gives each physical address one class: normal or device. With paging enabled, an access through a leaf
-with a normal-class AM to a device address raises \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_TYPE_FAULT}. An
-access through a leaf with an MMIO-class AM follows the MMIO rules at both physical classes. With paging disabled, an
-access to a device address follows the MMIO rules, and an access to a normal address is a normal access.
+with a normal-class \BedrockRef[AM]{isa/PAGE_TABLE#LEAF.AM} to a device address raises
+\BedrockRef{isa/event/classes/EXCEPTION/MEMORY_TYPE_FAULT}. An access through a leaf with an MMIO-class
+\BedrockRef[AM]{isa/PAGE_TABLE#LEAF.AM} follows the MMIO rules at both physical classes. With paging disabled, an access
+to a device address follows the MMIO rules, and an access to a normal address is a normal access.
 
 An MMIO access is allowed only when it is one load or one store of 1, 2, 4 or 8 bytes. The processor completes all
 range and translation checks before it makes the MMIO access. It makes the access as one bus operation and does not

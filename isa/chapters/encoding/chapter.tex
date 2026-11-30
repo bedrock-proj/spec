@@ -14,9 +14,9 @@ $L$ is invalid. The table gives the encoded length for each value of bits 7 thro
 \BedrockFragment{isa/OPCODE_SPACE}{lengths}
 
 The header of an extrashort or short instruction is byte 0. The header of an extended instruction is bytes 0 and 1.
-In an extended instruction, bits 1 and 0 of byte 0 and then bits 7 through 2 of byte 1 hold the class value C. The
-figure shows the header of each framing. E marks a header bit after the framing and the class value. The form in the
-opcode space defines each E bit.
+In an extended instruction, bits 1 and 0 of byte 0 and then bits 7 through 2 of byte 1 hold the class value \texttt{C}.
+The figure shows the header of each framing. \texttt{E} marks a header bit after the framing and the class value. The
+form in the opcode space defines each \texttt{E} bit.
 \BedrockFragment{isa/OPCODE_SPACE}{headers}
 
 An opcode space is a fixed number of bytes from byte 0. The framing selects the opcode space of an extrashort or short

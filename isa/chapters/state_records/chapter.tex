@@ -50,8 +50,8 @@ the initial value.
 
 For example, the floating-point state is initial, and \BedrockRef{isa/extensions/FP/instructions/FSAVE} writes a record
 with an all-clear bitmap. \BedrockRef{isa/extensions/FP/instructions/FRESTORE} of that record does not read the slots of
-F0 through F15, FFLAGS and FSTATUS. It sets each of them to its initial value, and the floating-point state is not
-modified after it.
+\texttt{F0} through \texttt{F15}, \BedrockRef{isa/registers/STATE/FFLAGS} and \BedrockRef{isa/registers/STATE/FSTATUS}.
+It sets each of them to its initial value, and the floating-point state is not modified after it.
 
 \subsection{Base User-State Record}\label{bedrock-section:state_records:base-user-state-record}
 
