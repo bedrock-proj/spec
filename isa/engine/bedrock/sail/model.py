@@ -13,13 +13,16 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from bedrock.errors import LoadError
 from bedrock.isa import IsaSpec
+from bedrock.sail.cpuid import parameters
 from bedrock.sail.decode import decode, execute
 from bedrock.sail.generate import (
     INSTRUCTION_FILE,
@@ -75,12 +78,12 @@ def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
     def present(names: tuple[str, ...]) -> list[str]:
         return [f"{unit.root}/{name}" for unit in spec.units for name in names if (root / unit.root / name).is_file()]
 
+    state = [*present(STATE), *group_files(spec, root), *control_register_files(spec, root)]
+    _check_parameters(spec, root, [*present((SETTINGS,)), *state])
     return [
         *present((SETTINGS,)),
         own[0],
-        *present(STATE),
-        *group_files(spec, root),
-        *control_register_files(spec, root),
+        *state,
         own[1],
         own[2],
         *execution_files(spec, root),
@@ -116,6 +119,20 @@ def bundle(spec: IsaSpec, root: Path, directory: Path) -> Bundle:
     if result.returncode != 0:
         raise RuntimeError(f"sail failed on the model:\n{result.stdout}{result.stderr}")
     return Bundle(tuple(files), json.loads((output / BUNDLE).read_text()))
+
+
+def _check_parameters(spec: IsaSpec, root: Path, files: list[str]) -> None:
+    """Each CPUID field that names a parameter names a register of the Sail that the model reads before the
+    generated functions.
+    """
+    registers = {
+        name
+        for file in files
+        for name in re.findall(r"^register\s+([A-Za-z_][A-Za-z0-9_]*)\b", (root / file).read_text(), re.M)
+    }
+    for path, parameter in parameters(spec):
+        if parameter not in registers:
+            raise LoadError(f"{path}: the parameter {parameter} is not a register of the Sail beside the declarations")
 
 
 def _relative(file: Path, root: Path) -> str:

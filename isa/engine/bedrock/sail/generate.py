@@ -37,6 +37,7 @@ from bedrock.isa import IsaSpec
 from bedrock.page_table import LevelFieldKind, PageTable
 from bedrock.register import Register, RegisterRole
 from bedrock.register.group import RegisterGroup
+from bedrock.sail import cpuid
 from bedrock.size import Size
 from bedrock.stack_record import StackRecord
 from bedrock.value_table import ValueTable
@@ -90,7 +91,7 @@ def sail_instructions(spec: IsaSpec, root: Path) -> list[Instruction]:
 
 def declarations(spec: IsaSpec) -> str:
     """Types and state: registers, control registers, the privilege, value-table and event enumerations, stack record
-    structs, the page table and the operand widths.
+    structs, the page table, the operand widths and the CPUID results.
     """
     lines = ["// Generated from the declarations. Do not edit.", ""]
     constructors = _Constructors()
@@ -111,12 +112,13 @@ def declarations(spec: IsaSpec) -> str:
         if isinstance(entity, PageTable):
             lines += _page_table(spec, entity, constructors)
     lines += _operand_width(spec)
+    lines += cpuid.declarations(spec)
     return "\n".join(lines)
 
 
 def functions(spec: IsaSpec, root: Path) -> str:
-    """The operand type and its read and write, the control-register write and read, the FLAGS writes and the stack
-    record writes, reads and releases.
+    """The operand type and its read and write, the control-register write and read, the FLAGS writes, the stack
+    record writes, reads and releases and the CPUID result of a query selector.
     """
     lines = ["// Generated from the declarations. Do not edit.", ""]
     lines += _operands(spec, root)
@@ -127,6 +129,7 @@ def functions(spec: IsaSpec, root: Path) -> str:
     for record in _stack_records(spec):
         lines += _stack_record_write(record)
         lines += _stack_record_read(record)
+    lines += cpuid.functions(spec)
     return "\n".join(lines)
 
 

@@ -1059,8 +1059,10 @@ def _record(framing: str, opcode: str, payload: bytes = b"") -> str:
     return f"0x{sum(byte << 8 * index for index, byte in enumerate(data)):034X}"
 
 
+# An implementation with every extension of the directory.
+_EXTENSIONS = "CPUID_EXTENSION_DIRECTORY_FEATURES = Mk_CPUID_EXTENSION_DIRECTORY_FEATURES_value(0x000000000000003F);"
 _GENERAL = "R1 = 0x0000000000000011; R2 = 0x0000000000000022; R3 = 0x0000000000000033;"
-_FLOAT = "F1 = 0x0000000000000011; F2 = 0x0000000000000022; F3 = 0x0000000000000033;"
+_FLOAT = _EXTENSIONS + " F1 = 0x0000000000000011; F2 = 0x0000000000000022; F3 = 0x0000000000000033;"
 _DECODES = {
     # ADD.Q R1, R2: the short form; z selects Q in SIZE_LQ.
     "add": (
@@ -1108,7 +1110,7 @@ _DECODES = {
     ),
     # VZIPLO.Q P1, V2, V3.
     "vziplo": (
-        "P1 = sail_ones(sizeof(PREDICATE_width)); V2 = sail_ones(sizeof(VECTOR_width));",
+        _EXTENSIONS + " P1 = sail_ones(sizeof(PREDICATE_width)); V2 = sail_ones(sizeof(VECTOR_width));",
         _record("110010", "1111110111101011111000010001000011"),
         "VZIPLO_FORM0(o) => o.size == 64 & *(o.govern) == P1 & *(o.src) == V2 & *(o.dst) == V3",
     ),
@@ -1461,7 +1463,8 @@ _FETCH_STATE = """
       platform_device_limit = sail_zeros(64);
       PTCR = Mk_PTCR_value(sail_zeros(64));
       CS = Mk_SEGMENT_value(0x0000000000003FFE);
-      STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1]
+      STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+      CPUID_EXTENSION_DIRECTORY_FEATURES = Mk_CPUID_EXTENSION_DIRECTORY_FEATURES_value(0x000000000000003F)
     }
 """
 
@@ -1863,6 +1866,7 @@ def test_the_step_executes_the_representative_instructions_in_order(make_tree: A
           LKL = sail_zeros(64);
           LANDING_PENDING = 0b0;
           max_vlen_log2_quadwords = 1;
+          {_EXTENSIONS}
           VSTATUS = Mk_VSTATUS_value(0x0001);
           R1 = 0x0000000000000011;
           R2 = 0x0000000000000022;
@@ -1930,3 +1934,148 @@ def test_a_step_of_a_relative_jcc_moves_pc_to_its_next_instruction(
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == f"0x{expected:016X}"
+
+
+def _cpuid(setup: str, selector: str) -> str:
+    return f"""
+        val scenario : unit -> bits(64)
+        function scenario() = {{
+          {setup}
+          cpuid_result({selector})
+        }}
+    """
+
+
+def test_the_pabits_field_of_cpuid_is_the_pabits_parameter(make_tree: Any) -> None:
+    # implementation-defined-values: class 2, leaf 3 (ADDRESS_WIDTHS), index 1 (PARAMETERS) with pabits 40.
+    tree = make_tree(["add"])
+    assert tree.evaluate(_cpuid("pabits = 40;", "0x0000000200030001"), "scenario()") == "0x0000000000000028"
+
+
+def test_an_implementation_parameter_outside_its_range_is_rejected(make_tree: Any) -> None:
+    # implementation-defined-values: PABITS is from 32 through 56.
+    tree = make_tree(["add"])
+    with pytest.raises(AssertionError, match="Type error"):
+        tree.evaluate(_cpuid("pabits = 57;", "0x0000000200030001"), "scenario()")
+
+
+def test_a_cpuid_field_names_a_parameter_that_the_model_declares(make_tree: Any, tmp_path: Path) -> None:
+    tree = make_tree(["add"])
+    tree.replace(
+        "isa/cpuid/classes/implementation/leaves/address_widths/indices/parameters/index.yaml",
+        "parameter: pabits",
+        "parameter: physical_bits",
+    )
+    with pytest.raises(LoadError, match="PABITS: the parameter physical_bits is not a register"):
+        _reference(tree, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("selector", "expected"),
+    [
+        ("0x0000000000000000", "0x0000000200010012"),  # root leaf: MAX_CLASS 2, MAX_LEAF 1, MAX_INDEX 18
+        ("0x0000000100000000", "0x0000000000060001"),  # extension directory: MAX_LEAF 6 (CFI), MAX_INDEX 1
+        ("0x0000000200010000", "0x0000000000000003"),  # cache topology with two descriptors: MAX_INDEX 3
+        ("0x0000000200010003", "0x000000000000018B"),  # the second descriptor
+        ("0x0000000200010004", "0x0000000000000000"),  # past the last descriptor
+        ("0x0000000000000003", "0x006B636F72646542"),  # VENDOR_NAME "Bedrock"
+        ("0x0000000300000000", "0x0000000000000000"),  # a class that no declaration gives
+    ],
+)
+def test_cpuid_gives_the_header_and_the_results_of_a_leaf(make_tree: Any, selector: str, expected: str) -> None:
+    # CPUID Feature Discovery chapter: Query Model section and the examples of the leaf descriptions.
+    tree = make_tree(["add"])
+    setup = (
+        "CPUID_CACHE_TOPOLOGY_DESCRIPTORS = [|0x0000000000000185, 0x000000000000018B|];"
+        " CPUID_BASE_IDENTITY_VENDOR_NAME = [|0x006B636F72646542|];"
+        f" CPUID_BASE_IDENTITY_PROCESSOR_NAME = [|{', '.join(['0x0000000000000000'] * 8)}|];"
+    )
+    assert tree.evaluate(_cpuid(setup, selector), "scenario()") == expected
+
+
+_FADD_D = _record("110000", "101000101000010010")  # FADD.D F1, F2
+
+
+@pytest.mark.parametrize(("available", "expected"), [("0b0", "UNAVAILABLE_INSTRUCTION_EXTENSION"), ("0b1", "true")])
+def test_decode_raises_unavailable_instruction_extension_while_a_required_bit_is_0(
+    make_tree: Any, available: str, expected: str
+) -> None:
+    # generated-declarations: the FP availability bit decides whether FADD decodes.
+    tree = make_tree(["fadd"])
+    scenario = f"""
+        val scenario : unit -> string
+        function scenario() = {{
+          CPUID_EXTENSION_DIRECTORY_FEATURES = [Mk_CPUID_EXTENSION_DIRECTORY_FEATURES_value(sail_zeros(64))
+            with FP = {available}];
+          try {{
+            match decode({_FADD_D}) {{ FADD_FORM0(_) => "true", _ => "false" }}
+          }} catch {{ Event(UNAVAILABLE_INSTRUCTION_EXTENSION) => "UNAVAILABLE_INSTRUCTION_EXTENSION", _ => "other" }}
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == f'"{expected}"'
+
+
+@pytest.mark.parametrize(
+    ("available", "expected"), [("0b0", "UNAVAILABLE_INSTRUCTION_EXTENSION"), ("0b1", "RESERVED_INSTRUCTION_ENCODING")]
+)
+def test_the_availability_check_comes_before_the_field_value_check(
+    make_tree: Any, available: str, expected: str
+) -> None:
+    # Decode Results section items 5 and 6: BFEXTU.B with lsb 4 and width 7, whose sum is not below 8.
+    tree = make_tree(["bfextu"])
+    record = _record("110010", "111111000010" + "00" + "000100" + "000111" + "0001" + "0010")
+    scenario = f"""
+        val scenario : unit -> event
+        function scenario() = {{
+          CPUID_BASE_INSTRUCTIONS_FEATURES = [Mk_CPUID_BASE_INSTRUCTIONS_FEATURES_value(sail_zeros(64))
+            with BF = {available}];
+          try {{ let _ = decode({record}); SINGLE_STEP }} catch {{ Event(raised) => raised }}
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_two_forms_with_the_same_fixed_bits_require_the_same_cpuid_bits(make_tree: Any, tmp_path: Path) -> None:
+    # SET and SETcc share fixed bits; a CPUID bit that only SETcc requires leaves the decode undecided.
+    tree = make_tree(["set", "setcc"])
+    tree.replace(
+        "isa/instructions/setcc/instruction.yaml",
+        "privilege: unprivileged",
+        "privilege: unprivileged\nrequired_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#CRC]",
+    )
+    with pytest.raises(LoadError, match="match the same fixed bits and require other CPUID bits"):
+        _reference(tree, tmp_path)
+
+
+_FSINA_D = _record("110001", "11111001111010100100010010")  # FSINA.D F1, F2
+
+
+@pytest.mark.parametrize(
+    ("present", "expected"), [("0b0", "(INVALID_OPERAND_RELATION, true)"), ("0b1", "(SINGLE_STEP, false)")]
+)
+def test_an_approximate_instruction_whose_contract_is_absent_raises_invalid_operand_relation(
+    make_tree: Any, present: str, expected: str
+) -> None:
+    # FPTRANSA Discovery section: PRESENT clear raises the event before any access to an operand.
+    tree = make_tree(["fsina"])
+    tree.write(
+        "isa/extensions/fptransa/instructions/fsina/instruction.sail",
+        """\
+        val FSINA : forall 'n, 'n in {32, 64}. (int('n), operand('n), operand('n)) -> unit
+        function FSINA(size, src, dst) = write(dst, read(src))
+        """,
+    )
+    scenario = f"""
+        val scenario : unit -> (event, bool)
+        function scenario() = {{
+          STATUS = Mk_STATUS_value(0x0000);
+          CPUID_EXTENSION_DIRECTORY_FEATURES = [Mk_CPUID_EXTENSION_DIRECTORY_FEATURES_value(sail_zeros(64))
+            with FP = 0b1, FPTRANSA = 0b1];
+          CPUID_FPTRANSA_FSINA = [Mk_CPUID_FPTRANSA_FSINA_value(0x0000000001000100) with PRESENT = {present}];
+          F1 = 0x0000000000000011;
+          F2 = 0x0000000000000022;
+          let raised : event = try {{ execute(decode({_FSINA_D})); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, F2 == 0x0000000000000022)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected

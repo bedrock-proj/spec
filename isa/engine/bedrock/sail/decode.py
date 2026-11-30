@@ -1,6 +1,7 @@
 """The decode that the encoding declarations give (U-012), in the order of the Decode Results section of the Instruction
-Encoding chapter: the length, the opcode space, the form whose fixed bits and field values match, the field sums, the
-layout of each EA operand, the required length, the extended EA descriptors and the operand overlaps.
+Encoding chapter: the length, the opcode space, the form whose fixed bits match, the CPUID predicates that the form
+requires, its field values, the field sums, the layout of each EA operand, the required length, the extended EA
+descriptors and the operand overlaps.
 
 decode(record) gives an instruction: a clause <INSTRUCTION>_FORM<k> of the union instruction per form, holding a
 struct of the form's operands. The record holds byte i of the instruction in bits 8i + 7 .. 8i.
@@ -14,6 +15,7 @@ from pathlib import Path
 
 from bedrock.bits import BitPattern
 from bedrock.control_register import ControlRegister
+from bedrock.cpuid.field import CpuidField
 from bedrock.ea.address import Address, FieldRegister, FixedRegister, Update
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact.escape import EscapeForm
@@ -43,6 +45,7 @@ from bedrock.opcode_space import OpcodeSpace
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
 from bedrock.register.group import RegisterGroup
+from bedrock.sail import cpuid
 from bedrock.sail.generate import (
     HELPER,
     INSTRUCTION_FILE,
@@ -99,6 +102,7 @@ class _Decode:
         self.events = {
             "default": table.default_event.get().identity,
             "reserved": table.reserved_value_event.get().identity,
+            "unavailable": table.unavailable_event.get().identity,
             "relation": table.operand_relation_event.get().identity,
             "truncated": table.truncated_event.get().identity,
         }
@@ -347,6 +351,7 @@ class _Decode:
         self.matches.setdefault(space.name, []).append(
             (fixed, " & ".join(f"({test})" for test in [fixed, *allowed]), name)
         )
+        self.required.setdefault(space.name, []).append((pattern, form.requirements, where))
         body = [f"  let opcode : bits({8 * space.bytes}) = {_opcode(space.bytes)};"]
         values: dict[str, str] = {}
         sizes: dict[str, str] = {}
@@ -501,18 +506,47 @@ class _Decode:
                 "}",
                 "",
             ]
+        lines += self.available_lines(space)
         lines.append(f"val decode_{space.name} : (int, instruction_record) -> instruction")
         if not arms:
             return [*lines, f"function decode_{space.name}(_, _) = raise_event({self.events['default']})", ""]
         lines += [
             f"function decode_{space.name}(length, record) = {{",
             f"  let opcode : {opcode} = {_opcode(space.bytes)};",
+            f"  available_{space.name}(opcode);",
         ]
         for _, _, name in arms:
             lines.append(f"  if matches_{name}(opcode) then {name}(length, record) else")
         lines.append(f"  if fixed_{space.name}(opcode) then raise_event({self.events['reserved']}) else")
         lines += [f"  raise_event({self.events['default']})", "}", ""]
         return lines
+
+    def available_lines(self, space: OpcodeSpace) -> list[str]:
+        """available_<SPACE>(opcode): the form whose fixed bits match raises the unavailable event while a CPUID
+        predicate that it requires is 0. Two forms whose fixed bits can both match require the same predicates.
+        """
+        width = space.bits
+        required = self.required.get(space.name, [])
+        for index, (pattern, fields, where) in enumerate(required):
+            for other, other_fields, other_where in required[index + 1 :]:
+                shared = pattern.fixed_mask & other.fixed_mask
+                same = pattern.fixed_value & shared == other.fixed_value & shared
+                if same and [field.path for field in fields] != [field.path for field in other_fields]:
+                    raise LoadError(f"{where} and {other_where} match the same fixed bits and require other CPUID bits")
+        checks = []
+        for pattern, fields, _ in required:
+            if not fields:
+                continue
+            fixed = (
+                f"(opcode[{width - 1} .. 0] & {_bits(pattern.fixed_mask, width)})"
+                f" == {_bits(pattern.fixed_value, width)}"
+            )
+            condition = " & ".join(f"{cpuid.predicate(self.spec, field)}" for field in fields)
+            checks.append(f"  if {fixed} & not({condition}) then raise_event({self.events['unavailable']});")
+        signature = f"val available_{space.name} : bits({8 * space.bytes}) -> unit"
+        if not checks:
+            return [signature, f"function available_{space.name}(_) = ()", ""]
+        return [signature, f"function available_{space.name}(opcode) = {{", *checks, "  ()", "}", ""]
 
     def top_lines(self) -> list[str]:
         """instruction_length(byte0) and decode(record)."""
@@ -567,6 +601,7 @@ class _Decode:
         self.clauses: list[str] = []
         self.structs: list[str] = []
         self.matches: dict[str, list[tuple[str, str, str]]] = {}
+        self.required: dict[str, list[tuple[BitPattern, tuple[CpuidField, ...], str]]] = {}
         profiles = [line for profile in self.profiles() for line in self.profile_lines(profile)]
         forms = []
         for entity in self.spec.registry:
@@ -644,11 +679,12 @@ def _opcode(count: int) -> str:
 
 
 def execute(spec: IsaSpec, root: Path) -> str:
-    """execute(instruction): the privilege check of the instruction's privilege, the effective addresses of the EA
-    operands of the decoded form, in operand order, then the Sail function of the instruction with the decoded
-    operands, as the Exception Order section of the Instruction Execution chapter and the Address Calculation section
-    of the Effective Addresses chapter give. A form of an instruction without an instruction.sail, or whose operands
-    do not give an argument of the function, stops the model.
+    """execute(instruction): the privilege check of the instruction's privilege, the checks that the extensions' Sail
+    modules give for it, the effective addresses of the EA operands of the decoded form, in operand order, then the
+    Sail function of the instruction with the decoded operands, as the Exception Order section of the Instruction
+    Execution chapter and the Address Calculation section of the Effective Addresses chapter give. A form of an
+    instruction without an instruction.sail, or whose operands do not give an argument of the function, stops the
+    model.
     """
     builder = _Execute(spec, root)
     return "\n".join(["// Generated from the declarations. Do not edit.", "", *builder.lines()])
@@ -828,6 +864,7 @@ class _Execute:
         general = self.decode.register_type(self.decode.general())
         lines = [
             f"      require_privilege(PRIVILEGE_{instruction.privilege.name});",
+            *(f"      {check}" for check in cpuid.execute_checks(self.spec, instruction)),
             f"      let changed_0 : list(({general}, bits(64))) = [||];",
         ]
         latest = "changed_0"
