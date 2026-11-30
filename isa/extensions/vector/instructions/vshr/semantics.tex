@@ -33,7 +33,10 @@ order of their own, and the \nameref{bedrock-chapter:memory_model} chapter order
 
 \BedrockSemanticsItem{Events}
 VSHR raises no event of its own. A memory operand raises the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. A memory
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VSHR accesses memory, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory
 \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VSHR reads it,
 because VSHR reads and writes it, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio}
 section of the \nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event, VSHR changes no
