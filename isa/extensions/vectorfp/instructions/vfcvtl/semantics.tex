@@ -9,7 +9,7 @@ with the same index, and the other bits of that container keep their values. Whe
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
-The containers have the larger of the source size and 32 bits, and their count is VLEN divided by that size.
+The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} for the container size select the active containers, as the

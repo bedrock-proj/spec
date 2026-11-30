@@ -1,7 +1,10 @@
 \BedrockSemanticsItem{Effect}
-VFREDMIN combines the active elements in element order by the rules of \BedrockRef{isa/extensions/FP/instructions/FMIN}.
-When no element is active, the result is positive infinity. VFREDMIN writes the result to \texttt{dst} as a value of the
-element size. A write of \texttt{dst} writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+VFREDMIN starts with the first active element as its result. For each active element in element order, that first
+element included, it replaces the result with the lesser of the result and the element by the rules of
+\BedrockRef{isa/extensions/FP/instructions/FMIN}, with the result as the first operand and the element as the
+second operand.
+When no element is active, the result is positive infinity. VFREDMIN writes the result to \texttt{dst} as a value of the element size, in the bits that the
+\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, with 0 in the bits above them. A write of \texttt{dst} writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
@@ -9,8 +12,7 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction does not access its memory, raises no event for it and takes no part in the result. The element size is
-H, S or D.
+the instruction does not access its memory, raises no event for it and takes no part in the result.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each step follows the rules of \BedrockRef{isa/extensions/FP/instructions/FMIN}: a NaN operand gives the other operand,
@@ -33,8 +35,11 @@ order of their own, and the \nameref{bedrock-chapter:memory_model} chapter order
 
 \BedrockSemanticsItem{Events}
 VFREDMIN raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. VFREDMIN then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
+enable bit set. VFREDMIN then does not write \texttt{dst} and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
 operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
-access of each element that it accesses. When an access raises an event, VFREDMIN changes neither \texttt{dst} nor
+access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before VFREDMIN accesses memory, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, VFREDMIN changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.

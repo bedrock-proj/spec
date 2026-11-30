@@ -1,6 +1,7 @@
 \BedrockSemanticsItem{Effect}
 VFINSERT reads \texttt{index} as an unsigned 64-bit integer $j$. When $j$ is less than the element count, it writes the
-H, S or D value of \texttt{src}, as \texttt{size} selects, to element $j$ of \texttt{dst}. Every other element of
+H, S or D value of \texttt{src}, as \texttt{size} selects, to element $j$ of \texttt{dst}. VFINSERT reads that value from
+the bits of \texttt{src} that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size. Every other element of
 \texttt{dst} keeps its value. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 

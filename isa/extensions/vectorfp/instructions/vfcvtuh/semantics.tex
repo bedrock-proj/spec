@@ -10,7 +10,7 @@ index. The other bits of that container keep their values. When VFCVTUH sets a f
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
-The containers have the larger of the source size and 16 bits, and their count is VLEN divided by that size.
+The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} for the container size select the active containers, as the
@@ -19,7 +19,7 @@ gives. The governing bits of \texttt{govern} for the container size select the a
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active conversion follows the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
 \nameref{bedrock-chapter:data_formats} chapter and rounds once in the direction of
-\BedrockRef{isa/registers/STATE/FSTATUS#RM}. An integer conversion whose exact result is zero gives positive zero. Each
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}.  Each
 active element has its own operands, result and causes, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
 cause. VFCVTUH joins the causes of all active elements into one set and tests the set against

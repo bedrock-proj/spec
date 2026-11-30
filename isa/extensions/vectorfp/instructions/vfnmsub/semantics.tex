@@ -12,15 +12,17 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
-element size is H, S or D.
+the instruction raises no event for it and keeps the element of \texttt{dst} unchanged.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
 the \nameref{bedrock-chapter:data_formats} chapter, with the elements of \texttt{dst}, \texttt{lhs} and \texttt{rhs} in
-operand order, as \BedrockRef{isa/extensions/FP/instructions/FNMSUB} does. A zero and an infinity as factors give the
-default NaN and generate NV, and so does an infinite product with an infinite addend that the expression subtracts from
-it. Each active element has its own operands, result and causes, as the
+operand order, as \BedrockRef{isa/extensions/FP/instructions/FNMSUB} does. The product of a zero and an infinity generates NV, and the result is then the NaN that the
+\nameref{bedrock-section:data_formats:nan-results} section selects: the quieted first NaN operand in operand order,
+or the default NaN when no operand is a NaN. An infinite product and an infinite addend that the expression
+subtracts from it give the default NaN and generate NV. An exact result of zero has the sign of the two terms of the
+sum when their signs agree. When their signs differ, it is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\texttt{TOWARD\_NEGATIVE} and $+0$ in the other directions. Each active element has its own operands, result and causes, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
 cause. VFNMSUB joins the causes of all active elements into one set and tests the set against
 \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.

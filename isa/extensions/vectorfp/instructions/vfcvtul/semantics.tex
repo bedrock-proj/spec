@@ -1,5 +1,5 @@
 \BedrockSemanticsItem{Effect}
-VFCVTUL converts each active H, S or D source value, as \texttt{size} selects, to a unsigned integer of the size L,
+VFCVTUL converts each active H, S or D source value, as \texttt{size} selects, to an unsigned integer of the size L,
 rounding toward zero. Each element is a container of the larger of the source size and 32 bits, as the
 \nameref{bedrock-section:data_formats:width-changing-elements} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives. For each active container, VFCVTUL writes the integer to the low 32 bits of the container of \texttt{dst}
@@ -9,7 +9,7 @@ with the same index, and the other bits of that container keep their values. Whe
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
-The containers have the larger of the source size and 32 bits, and their count is VLEN divided by that size.
+The container count is VLEN divided by the container size.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. The governing bits of \texttt{govern} for the container size select the active containers, as the
@@ -17,7 +17,7 @@ gives. The governing bits of \texttt{govern} for the container size select the a
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active conversion follows the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
-\nameref{bedrock-chapter:data_formats} chapter for a conversion to a unsigned integer: that section gives the result and
+\nameref{bedrock-chapter:data_formats} chapter for a conversion to an unsigned integer: that section gives the result and
 the causes of a NaN, an infinity and a value outside the range of the integer. A valid conversion that discards a
 fraction generates NX. Each active element has its own operands, result and causes, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
