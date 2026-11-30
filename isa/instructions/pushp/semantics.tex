@@ -1,5 +1,25 @@
-The pair index $k$ selects R$2k$ as the first register and R$(2k+1)$ as the second register. The eight pairs
-are (R0, R1), (R2, R3), (R4, R5), (R6, R7), (R8, R9), (R10, R11), (R12, R13) and (R14, R15). All eight pair indices
-are valid.
+\BedrockSemanticsItem{Effect}
+PUSHP reads the register pair \texttt{src}, as the \nameref{bedrock-section:data_formats:register-pairs} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives, and writes it to stack memory as the pair record. The FIRST slot
+of the record holds the even register of the pair, and the SECOND slot holds the odd register.
 
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PUSHP.
+\BedrockSemanticsItem{Memory Accesses}
+The pair record is a 16-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the addresses of its slots, the checks before the store,
+the decrement of \BedrockRef{isa/registers/SPECIAL/SP} by 16 and the commit of the store with the write of
+\BedrockRef{isa/registers/SPECIAL/SP}. The access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} selects, as the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+\BedrockSemanticsItem{Events}
+PUSHP raises no event of its own. A memory store of the record raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, PUSHP changes neither
+\BedrockRef{isa/registers/SPECIAL/SP} nor stack memory.

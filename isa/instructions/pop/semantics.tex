@@ -1,4 +1,31 @@
-For an SREG destination, POP validates the segment value that it reads before it writes the destination. An invalid
-value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and SP and the destination do not change.
+\BedrockSemanticsItem{Effect}
+POP reads the value record from stack memory and writes its value to \texttt{dst}. For a segment register \texttt{dst},
+POP first checks the value: a reserved \BedrockRef{isa/registers/formats/SEGMENT} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. POP reads the record with the values of
+\BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP} before the instruction, also when
+\texttt{dst} is \BedrockRef{isa/registers/SEGMENT/SS}, as the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
 
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of POP.
+\BedrockSemanticsItem{Memory Accesses}
+The value record is one 8-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the address of the record, the checks before the writes,
+the increment of \BedrockRef{isa/registers/SPECIAL/SP} by 8 and the commit of the writes. The access does not have to be
+naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} selects, as the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+\BedrockSemanticsItem{Events}
+POP raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when \texttt{dst} is a segment register and
+the value of the record is a reserved \BedrockRef{isa/registers/formats/SEGMENT}, after the load of the record. A memory
+load of the record raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, POP changes neither
+\BedrockRef{isa/registers/SPECIAL/SP} nor \texttt{dst}. POP also changes neither of them when it raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.

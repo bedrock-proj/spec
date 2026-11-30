@@ -1,2 +1,8 @@
-WRFLAGS writes the low 16 bits of the source register into the architectural \BedrockRef{isa/registers/STATE/FLAGS}
-register. Reserved FLAGS bits \BedrockRef{isa/terms/MUST_BE_ZERO}.
+\BedrockSemanticsItem{Effect}
+WRFLAGS reads the low 16 bits of \texttt{src} as a value in the layout of \BedrockRef{isa/registers/STATE/FLAGS}. The
+FLAGS block gives the flags that WRFLAGS writes from that value. WRFLAGS ignores the bits of the value at the reserved
+positions of \BedrockRef{isa/registers/STATE/FLAGS}. Software writes them as zero, which the term
+\BedrockRef{isa/terms/MUST_BE_ZERO} names.
+
+\BedrockSemanticsItem{Events}
+WRFLAGS raises no event of its own.
