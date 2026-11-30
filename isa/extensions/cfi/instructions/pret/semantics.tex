@@ -1,12 +1,31 @@
-While the CFI key is zero, PRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to an operand or to the stack.
+\BedrockSemanticsItem{Effect}
+While \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is
+zero, PRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses stack memory.
 
-When a resident link is active, PRET authenticates \BedrockRef{isa/registers/LINK/LPC}:\BedrockRef{isa/registers/LINK/LPA}
-against the current SS:SP. Then it increments SP by 16, clears
-\BedrockRef{isa/registers/LINK/LPC}:\BedrockRef{isa/registers/LINK/LPA} and returns.
+When \BedrockRef{isa/registers/LINK/LPA#A} is 1, a resident continuation is active. PRET computes the PA of
+\BedrockRef{isa/registers/LINK/LPC} in the near-return domain, bound to SS and to the current SP, as the
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. When that PA differs from
+\BedrockRef{isa/registers/LINK/LPA#PA}, PRET raises
+\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}. Otherwise PRET increments SP by 16, writes
+\BedrockRef{isa/registers/LINK/LPC} to the PC, and writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to
+\BedrockRef{isa/registers/LINK/LPA}.
 
-When no resident link is active, PRET reads the protected near return record from stack memory and authenticates it.
-Then it writes the \BedrockRef{isa/terms/continuation} PC of the record to PC. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PRET.
+When \BedrockRef{isa/registers/LINK/LPA#A} is 0, PRET reads the
+\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record at SP and computes the PA of its continuation
+PC in the same way. When that PA differs from the PA of the record, PRET raises
+\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}. Otherwise PRET releases the record, which
+increments SP by 16, and writes its continuation PC to the PC.
 
-In both cases, PRET authenticates before it changes any architectural state. When the authentication fails, PRET
-raises \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}.
+\BedrockSemanticsItem{Memory Accesses}
+When \BedrockRef{isa/registers/LINK/LPA#A} is 0, PRET reads the record from stack memory, as the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When \BedrockRef{isa/registers/LINK/LPA#A} is 1, PRET
+makes no memory access.
+
+\BedrockSemanticsItem{Events}
+PRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while the key is zero and
+\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when the authentication fails. The read of the
+record raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. PRET
+authenticates before it changes state, so when an event is raised, PRET changes no state. The fetch at the new PC checks
+it, as the \nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

@@ -1,8 +1,26 @@
-While the CFI key is zero, PLRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to an operand or to the stack. While a resident \BedrockRef{isa/terms/continuation} is active, PLRET
-raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before those accesses. PLRET reads the
-protected long return record that \BedrockRef{isa/extensions/CFI/instructions/PLCALL} writes. It authenticates the
-continuation PC and CS of the record in the long-return domain. When the authentication fails, PLRET raises
-\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}. Then it writes the CS value to CS and the continuation
-PC to PC.
+\BedrockSemanticsItem{Effect}
+The checks come in this order. First, while
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero,
+PLRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. Next, while
+\BedrockRef{isa/registers/LINK/LPA#A} is 1, a resident continuation is active, and PLRET raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. PLRET makes these checks before it accesses an
+operand or stack memory. PLRET reads the \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN} record at
+SP. It computes the PA of the continuation PC and CS of the record in the long-return domain, bound to SS and to the
+current SP, as the \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. When that PA differs from the
+PA of the record, PLRET raises \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}. When the CS value
+of the record is a reserved segment value, PLRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+Otherwise PLRET releases the record, which increments SP by 24, writes the CS value of the record to
+\BedrockRef{isa/registers/SEGMENT/CS} and writes its continuation PC to the PC.
 
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PLRET.
+\BedrockSemanticsItem{Memory Accesses}
+PLRET reads the record from stack memory, as the \nameref{bedrock-section:instruction_execution:stack-memory} section of
+the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+\BedrockSemanticsItem{Events}
+PLRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item,
+\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when the authentication fails and
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} for a reserved CS value. The read of the record raises
+the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. When an event is raised,
+PLRET changes no state. The fetch at the new PC checks it, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

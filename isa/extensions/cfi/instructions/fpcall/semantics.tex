@@ -1,3 +1,30 @@
-While the CFI key is zero, FPCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to an operand or to the stack. FPCALL decrements SP by 16. It installs the continuation PC and a nonzero PA in
-\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA}. The PA uses the same near-return domain
-as \BedrockRef{isa/extensions/CFI/instructions/PCALL}, and the same binding to SS:SP after the decrement of SP.
+\BedrockSemanticsItem{Effect}
+The checks come in this order. First, while
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero,
+FPCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. Next, while
+\BedrockRef{isa/registers/LINK/LPA#A} is 1, a resident continuation is active, and FPCALL raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. FPCALL makes these checks before it accesses an
+operand or stack memory. A relative \texttt{target} gives the address of this instruction plus its signed displacement.
+A register \texttt{target} gives the value of the register. An EA \texttt{target} gives its control-target value, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, the value of a register, or the Q value that a
+memory form reads. FPCALL then decrements SP by 16, writes the address of the next instruction to
+\BedrockRef{isa/registers/LINK/LPC}, writes 1 to \BedrockRef{isa/registers/LINK/LPA#A}, and writes to
+\BedrockRef{isa/registers/LINK/LPA#PA} the PA of that continuation in the near-return domain, bound to SS and to SP
+after the decrement, as the \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. It writes the new PC.
+A transfer to a register or EA \texttt{target} is an indirect transfer, which the
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter checks. FPCALL writes no stack memory.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory form of \texttt{target} is one load of 8 bytes. The access uses the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. The access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+
+\BedrockSemanticsItem{Events}
+FPCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item. The
+load of a memory \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation}
+chapter gives. When an event is raised, FPCALL changes no state. The fetch at the new PC checks it, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

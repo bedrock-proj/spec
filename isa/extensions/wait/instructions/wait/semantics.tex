@@ -1,7 +1,21 @@
-WAIT reads the memory operand at the selected width with acquire ordering. The comparison read and the arming of the
-monitor are indivisible. If the value differs from the expected register value, WAIT returns without blocking. If the
-values are equal, the logical processor may block until a matching \BedrockRef{isa/extensions/WAIT/instructions/WAKE} or
-a spurious return. Software therefore checks the condition again after every return.
+\BedrockSemanticsItem{Effect}
+WAIT reads the value at \texttt{memory} at the selected size and compares it with the low bits of the selected size of
+\texttt{expected}. When the values are equal, WAIT arms the monitor of the logical processor at the physical address of
+the first byte of \texttt{memory}, and the logical processor can then block until a
+\BedrockRef{isa/extensions/WAIT/instructions/WAKE} at that physical address wakes it or until a spurious return. When
+the values differ, WAIT does not block. The read, the comparison and the arming of the monitor are indivisible. WAIT
+changes no register and no memory value. A return from WAIT does not mean that the value changed, so software checks its
+condition again after each return.
 
-The resolved physical start address of the memory operand identifies the monitor. WAIT does not modify the memory value
-or the expected register. Ordinary stores are not required to make WAIT return.
+\BedrockSemanticsItem{Memory Accesses}
+WAIT reads \texttt{memory} with one load that has the ordering of \BedrockRef{isa/MEMORY_ORDER#ACQUIRE}: later memory
+operations of the same logical processor are ordered after it. The access uses the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. The access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An
+ordinary store to the location does not have to end the wait.
+
+\BedrockSemanticsItem{Events}
+WAIT raises no event of its own. The load raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access. When the load raises an event, WAIT arms no
+monitor and changes no state.
