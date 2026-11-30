@@ -6,6 +6,8 @@ privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   status: {kind: register, register: isa/registers/STATE/STATUS}
+operands:
+  src: 'The new value of $\mathtt{STATUS}$.'
 forms:
   # WRSTATUS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

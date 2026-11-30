@@ -1,2 +1,5 @@
-RDSTATUS zero-extends the architectural 16-bit \BedrockRef{isa/registers/STATE/STATUS} register to 64 bits. It writes
-the result to the destination register. Each privilege level can read STATUS. Only supervisor mode can write STATUS.
+\BedrockSemanticsItem{Effect}
+RDSTATUS reads the 16-bit \BedrockRef{isa/registers/STATE/STATUS} register and writes its value to \texttt{dst}, zero-extended to 64 bits.
+
+\BedrockSemanticsItem{Events}
+RDSTATUS raises no event of its own.

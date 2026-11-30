@@ -1,2 +1,7 @@
-The \nameref{bedrock-section:control_registers:reserved-bits} section of the \nameref{bedrock-chapter:control_registers}
-chapter gives the value that RDCR reads from a reserved bit.
+\BedrockSemanticsItem{Effect}
+RDCR reads the control register that \texttt{src} selects and writes its 64-bit value to
+\texttt{dst}. Each reserved bit of the value is 0, as the \nameref{bedrock-section:control_registers:reserved-bits} section of the \nameref{bedrock-chapter:control_registers} chapter gives. The
+description of a control register gives the value that RDCR reads when it is not the value that the register holds.
+
+\BedrockSemanticsItem{Events}
+When no control register has the selector \texttt{src}, RDCR raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR} and does not change \texttt{dst}.

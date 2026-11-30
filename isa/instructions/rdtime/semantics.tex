@@ -1,3 +1,7 @@
-RDTIME writes one atomic snapshot of the 64-bit invariant timebase of the executing
-\BedrockRef{isa/terms/LOGICAL_PROCESSOR} to the destination register. User mode and supervisor mode see the same
-timebase. RDTIME does not access memory and does not order memory operations.
+\BedrockSemanticsItem{Effect}
+RDTIME reads the 64-bit invariant timebase of the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR} once and writes that value to
+\texttt{dst}. User mode and supervisor mode read the same timebase. RDTIME makes no memory access and does not order
+memory accesses.
+
+\BedrockSemanticsItem{Events}
+RDTIME raises no event of its own.

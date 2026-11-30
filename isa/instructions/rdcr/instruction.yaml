@@ -4,6 +4,9 @@ description: Read a privileged control register.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  src: 'The selector of the control register that RDCR reads.'
+  dst: 'Receives the value of the control register.'
 forms:
   # RDCR <imm16>, Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
