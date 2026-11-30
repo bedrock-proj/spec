@@ -1,9 +1,11 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} treats \texttt{src} and \texttt{dst} as containers of the size \texttt{size}, as the
-\nameref{bedrock-section:data_formats:width-changing-elements} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. For each active container, \BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} writes the value of the size L in the low bytes of the container of
-\texttt{src} to the low bytes of the container of \texttt{dst} with the same index. The other bytes of that container of \texttt{dst} keep their
-values. \BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} reads \texttt{src} before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} treats \texttt{src} and \texttt{dst} as containers of the size
+\texttt{size}, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} writes the value of the size \texttt{L} in the low bytes of the
+container of \texttt{src} to the low bytes of the container of \texttt{dst} with the same index. The other bytes of that
+container of \texttt{dst} keep their values. \BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} reads \texttt{src}
+before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
@@ -13,10 +15,11 @@ The element size is \texttt{size}. The element count is VLEN divided by the elem
 gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as that section gives.
 
-For example, with VLEN 128 and the size Q, there are 2 containers. \texttt{govern} has bit 0 set and bit 8 clear, so
-container 0 is active and container 1 is inactive. When container 0 of \texttt{src} holds \texttt{0x123456789ABCDEF0}
-and \texttt{dst} holds \texttt{0xAAAAAAAAAAAAAAAA} in both containers, \BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} writes \texttt{0xAAAAAAAA9ABCDEF0} to
-container 0. Container 1 keeps \texttt{0xAAAAAAAAAAAAAAAA}.
+For example, with VLEN 128 and the size \texttt{Q}, there are 2 containers. \texttt{govern} has bit 0 set and bit 8
+clear, so container 0 is active and container 1 is inactive. When container 0 of \texttt{src} holds
+\texttt{0x123456789ABCDEF0} and \texttt{dst} holds \texttt{0xAAAAAAAAAAAAAAAA} in both containers,
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} writes \texttt{0xAAAAAAAA9ABCDEF0} to container 0. Container 1
+keeps \texttt{0xAAAAAAAAAAAAAAAA}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCL} raises no event of its own.

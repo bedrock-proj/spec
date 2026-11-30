@@ -12,11 +12,12 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
 the instruction does not access its memory, raises no event for it and takes no part in the result.
 
-For example, with VLEN 128 and the size L, \texttt{govern} has bits 0, 4 and 8 set, so elements 0, 1 and 2 are active
-and element 3 is inactive. \texttt{src} holds the elements \texttt{0xFFFFFFFF}, \texttt{0x00000002}, \texttt{0x80000000}
-and \texttt{0x00000001}. The sum of the active elements modulo $2^{32}$ is \texttt{0x80000001}, and \BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} writes
-\texttt{0x0000000080000001} to \texttt{dst}. Element 3 takes no part in the sum. When no governing bit of
-\texttt{govern} for the size L is 1, \BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} writes 0 to \texttt{dst}.
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set, so elements 0, 1 and 2 are
+active and element 3 is inactive. \texttt{src} holds the elements \texttt{0xFFFFFFFF}, \texttt{0x00000002},
+\texttt{0x80000000} and \texttt{0x00000001}. The sum of the active elements modulo $2^{32}$ is \texttt{0x80000001}, and
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} writes \texttt{0x0000000080000001} to \texttt{dst}. Element 3
+takes no part in the sum. When no governing bit of \texttt{govern} for the size \texttt{L} is 1,
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} writes 0 to \texttt{dst}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times

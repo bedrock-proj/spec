@@ -14,11 +14,12 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
 result of each element depends only on the two elements with its index.
 
-For example, with VLEN 128 and the size L, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
-element 3 is inactive. \texttt{dst} holds the elements \texttt{0xFFFFFFFF}, \texttt{0x80000000}, \texttt{0x7FFFFFFF} and
-\texttt{0x22222222}, and \texttt{src} holds \texttt{0xFFFFFFFF}, \texttt{0x00000002}, \texttt{0x00000002} and
-\texttt{0x00000003}. The unsigned products of the active elements are \texttt{0xFFFFFFFE00000001},
-\texttt{0x0000000100000000} and \texttt{0x00000000FFFFFFFE}. \BedrockRef{isa/extensions/VECTOR/instructions/VMULHU} writes their upper halves \texttt{0xFFFFFFFE},
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
+active, and element 3 is inactive. \texttt{dst} holds the elements \texttt{0xFFFFFFFF}, \texttt{0x80000000},
+\texttt{0x7FFFFFFF} and \texttt{0x22222222}, and \texttt{src} holds \texttt{0xFFFFFFFF}, \texttt{0x00000002},
+\texttt{0x00000002} and \texttt{0x00000003}. The unsigned products of the active elements are
+\texttt{0xFFFFFFFE00000001}, \texttt{0x0000000100000000} and \texttt{0x00000000FFFFFFFE}.
+\BedrockRef{isa/extensions/VECTOR/instructions/VMULHU} writes their upper halves \texttt{0xFFFFFFFE},
 \texttt{0x00000001} and \texttt{0x00000000} to elements 0, 1 and 2. Element 3 keeps \texttt{0x22222222}.
 
 \BedrockSemanticsItem{Memory Accesses}

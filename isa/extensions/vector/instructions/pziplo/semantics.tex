@@ -6,10 +6,11 @@ predicate element $k$ of \texttt{rhs}, for $k$ less than half the element count.
 writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128 and the size L, the element count is 4, and bits 0, 4, 8 and 12 are the governing bits.
-\texttt{lhs} holds the packed predicate value \texttt{0x1103}, so its predicate elements are 1, 0, 1 and 1. Bit 1 of
-\texttt{lhs} is not a governing bit and takes no part. \texttt{rhs} holds \texttt{0x0110}, so its predicate elements are
-0, 1, 1 and 0. \BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO} forms the predicate elements 1, 0, 0 and 1 and writes \texttt{0x1001} to \texttt{dst}.
+For example, with VLEN 128 and the size \texttt{L}, the element count is 4, and bits 0, 4, 8 and 12 are the governing
+bits. \texttt{lhs} holds the packed predicate value \texttt{0x1103}, so its predicate elements are 1, 0, 1 and 1. Bit 1
+of \texttt{lhs} is not a governing bit and takes no part. \texttt{rhs} holds \texttt{0x0110}, so its predicate elements
+are 0, 1, 1 and 0. \BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO} forms the predicate elements 1, 0, 0 and 1 and
+writes \texttt{0x1001} to \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
@@ -21,5 +22,6 @@ gives.
 An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and \BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO}
 then changes no state.
 
-For example, with VLEN 64 and the size Q, the element count is 1, and \BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO} raises
+For example, with VLEN 64 and the size \texttt{Q}, the element count is 1, and
+\BedrockRef{isa/extensions/VECTOR/instructions/PZIPLO} raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.

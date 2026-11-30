@@ -15,11 +15,12 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
 result of each element depends only on the elements with its index.
 
-For example, with VLEN 128 and the size L, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
-element 3 is inactive. \texttt{dst} holds the elements \texttt{0x80000001}, \texttt{0x0000FFFF}, \texttt{0x12345678} and
-\texttt{0x22222222}, and a vector \texttt{count} holds 1, 33, 64 and 4. The amounts of elements 0, 1 and 2 are 1, 1 and
-0: 33 modulo 32 is 1, and the low 6 bits of 64 are 0. \BedrockRef{isa/extensions/VECTOR/instructions/VROL} writes \texttt{0x00000003}, \texttt{0x0001FFFE} and
-\texttt{0x12345678} to elements 0, 1 and 2. Element 3 keeps \texttt{0x22222222}. With the size W, the immediate
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
+active, and element 3 is inactive. \texttt{dst} holds the elements \texttt{0x80000001}, \texttt{0x0000FFFF},
+\texttt{0x12345678} and \texttt{0x22222222}, and a vector \texttt{count} holds 1, 33, 64 and 4. The amounts of elements
+0, 1 and 2 are 1, 1 and 0: 33 modulo 32 is 1, and the low 6 bits of 64 are 0.
+\BedrockRef{isa/extensions/VECTOR/instructions/VROL} writes \texttt{0x00000003}, \texttt{0x0001FFFE} and
+\texttt{0x12345678} to elements 0, 1 and 2. Element 3 keeps \texttt{0x22222222}. With the size \texttt{W}, the immediate
 \texttt{count} 35 gives every active element the amount 3.
 
 \BedrockSemanticsItem{Memory Accesses}
