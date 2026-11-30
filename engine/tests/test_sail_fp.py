@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sail_scenarios import PAGED, reference_of, store
+from sail_scenarios import PAGED, instruction_record, reference_of, store
 
 FP_STATE = """
           FSTATUS = Mk_FSTATUS_value(0x0000);
@@ -827,6 +827,34 @@ def test_fmovcr_writes_the_encoding_that_the_constant_table_gives(
     tree = make_tree(["fmovcr"])
     fields = f"size = {size}, fconst_id = FMOVCR_CONSTANT_{constant}, dst = ref F2"
     scenario = _execute("FMOVCR_FORM0", fields, "F2 = 0xFFFFFFFFFFFFFFFF;", "F2")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("constant_id", "expected"),
+    [
+        (0x01, '"NEG_ZERO"'),
+        # Decode Results item 9: the whole payload is the ID, so 0x41 is not NEG_ZERO and 0x0A is not in the table.
+        (0x41, '"RESERVED_INSTRUCTION_ENCODING"'),
+        (0x0A, '"RESERVED_INSTRUCTION_ENCODING"'),
+    ],
+)
+def test_fmovcr_decodes_only_a_constant_id_of_its_table(make_tree: Any, constant_id: int, expected: str) -> None:
+    tree = make_tree(["fmovcr"])
+    record = instruction_record("110001", "11101100100" + "0" + "00" + "0010", bytes([constant_id]))  # FMOVCR.S id, F2
+    scenario = f"""
+        val scenario : unit -> string
+        function scenario() = {{
+          CPUID_EXTENSION_DIRECTORY_FEATURES = [Mk_CPUID_EXTENSION_DIRECTORY_FEATURES_value(sail_zeros(64))
+            with FP = 0b1];
+          try {{
+            match decode({record}) {{
+              FMOVCR_FORM0(fields) => match fields.fconst_id {{ FMOVCR_CONSTANT_NEG_ZERO => "NEG_ZERO", _ => "other" }},
+              _ => "other",
+            }}
+          }} catch {{ Event(RESERVED_INSTRUCTION_ENCODING) => "RESERVED_INSTRUCTION_ENCODING", _ => "event" }}
+        }}
+    """
     assert tree.evaluate(scenario, "scenario()") == expected
 
 

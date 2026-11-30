@@ -404,7 +404,9 @@ class _Decode:
         for operand in form.payload:
             bits = variant.bits[operand.name]
             raw = f"record_payload(record, payload_at_{operand.name}, {bits})"
-            values[operand.name] = self.payload_value(operand, raw, bits)
+            typed = f"payload_value_{operand.name} : {self.payload_type(operand)}"
+            body.append(f"  let {typed} = {self.payload_value(operand, raw, bits)};")
+            values[operand.name] = f"payload_value_{operand.name}"
         for operand in form.fixed:
             values[operand.name] = self.fixed_value(operand)
         for overlap in form.overlaps:
@@ -443,6 +445,13 @@ class _Decode:
         if isinstance(operand, CpuidIndexOperand):
             return f"sail_zero_extend({raw}, 64)" if width < 64 else raw
         raise LoadError(f"{operand.name}: no decode for a field operand of the kind {type(operand).__name__}")
+
+    def payload_type(self, operand: Operand) -> str:
+        if isinstance(operand, ControlRegisterOperand):
+            return f"bits({ControlRegister.selector_bits})"
+        if isinstance(operand, TableOperand):
+            return _table_type(self.spec, operand.table.get())
+        return "bits(64)"
 
     def payload_value(self, operand: Operand, raw: str, bits: int) -> str:
         if isinstance(operand, ControlRegisterOperand):

@@ -99,7 +99,7 @@ operand does not allow, or when two fields have a sum that the form forbids.
 encoded length.
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM}, when an extended EA descriptor matches no EA
 form. \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, when the descriptor matches an EA form
-that its operand excludes.
+that its operand excludes, or when a payload holds a value that its operand does not allow.
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION}, when two operands that must differ name the
 same state.
 \end{enumerate}
