@@ -1,4 +1,10 @@
-SYNCCACHE computes and translates its address-role EA. The EA selects one maintenance block, and CPUID reports the size
-of that block. SYNCCACHE writes the dirty data of the block into normal-memory coherence throughout the coherence
-domain. It invalidates the matching instruction state, decoded state and prefetch state of the executing
-\BedrockRef{isa/terms/LOGICAL_PROCESSOR}. Then it serializes later instruction fetch.
+\BedrockSemanticsItem{Effect}
+SYNCCACHE calculates the effective address of \texttt{address}. The address selects the cache-maintenance block of that byte,
+as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model} chapter gives. SYNCCACHE makes the checks of a one-byte load at the address, without an alignment check, before the
+operation. It writes the dirty data of the block into normal-memory coherence throughout the coherence domain. It invalidates the
+instruction-cache state, the decoded state and the prefetch state of the block on the executing
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR}. Then it serializes later instruction fetch. SYNCCACHE does not read or write the bytes of the block.
+
+\BedrockSemanticsItem{Events}
+A failed check of the one-byte load raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
+gives, and the operation does not occur.

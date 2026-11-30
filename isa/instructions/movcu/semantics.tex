@@ -1,1 +1,18 @@
-MOVCU reads its source in the current domain and writes its destination in the user domain.
+\BedrockSemanticsItem{Effect}
+MOVCU reads \texttt{src} at the selected size and writes the value to \texttt{dst}. A memory \texttt{src} is read in the
+current domain, and a memory \texttt{dst} is written in the user domain. A register \texttt{dst} receives the value zero-extended to
+the width of the register, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. When both operands are memory, MOVCU reads the whole of \texttt{src} before it accesses \texttt{dst}, as the
+\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. The \nameref{bedrock-section:address_translation:page-table-entries} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives the user-domain permission that an access in the user
+domain needs. A user-domain access needs that permission also in supervisor mode. A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The accesses have no memory order of their own.
+
+\BedrockSemanticsItem{Events}
+MOVCU raises no event of its own. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
+the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When an access raises an event, MOVCU changes neither \texttt{dst} nor any
+other state.

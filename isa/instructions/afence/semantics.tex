@@ -1,5 +1,7 @@
-AFENCE is a cumulative fence. The memory model gives the access pairs that AFENCE orders on the
-\BedrockRef[logical processor]{isa/terms/LOGICAL_PROCESSOR} that executes it, its cumulativity and its place in the
-global sequentially consistent order.
+\BedrockSemanticsItem{Effect}
+AFENCE is a fence on the \BedrockRef{isa/terms/LOGICAL_PROCESSOR} that executes it. The table of the \nameref{bedrock-section:memory_model:fences} section of the \nameref{bedrock-chapter:memory_model} chapter gives the
+access pairs that AFENCE orders, and the same section gives the cumulativity of AFENCE. AFENCE makes no memory access
+and changes no register or flag.
 
-AFENCE performs no memory access and changes no register or flag.
+\BedrockSemanticsItem{Events}
+AFENCE raises no event of its own.

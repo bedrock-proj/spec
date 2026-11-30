@@ -5,6 +5,8 @@ prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  src: 'The byte that PREFETCH names for the hint. PREFETCH uses only its address.'
 forms:
   # PREFETCH <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

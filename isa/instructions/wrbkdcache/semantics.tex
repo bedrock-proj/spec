@@ -1,4 +1,10 @@
-WRBKDCACHE computes and translates the address EA. It does not read an operand value from that address. The address
-selects one maintenance block of the size that CPUID reports. WRBKDCACHE writes the dirty bytes of each copy of that
-block in a data cache or a unified cache in the coherence domain into normal-memory coherence. It keeps the clean
-copies. WRBKDCACHE retires after the operation on the block is complete.
+\BedrockSemanticsItem{Effect}
+WRBKDCACHE calculates the effective address of \texttt{address}. The address selects the cache-maintenance block of that byte,
+as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model} chapter gives. WRBKDCACHE makes the checks of a one-byte load at the address, without an alignment check, before the
+operation. It writes the dirty bytes of each copy of the block in a data cache or a unified cache in the coherence domain into
+normal-memory coherence, and it keeps each copy. WRBKDCACHE retires only after the operation on the whole block is
+complete. WRBKDCACHE does not read or write the bytes of the block.
+
+\BedrockSemanticsItem{Events}
+A failed check of the one-byte load raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
+gives, and the operation does not occur.

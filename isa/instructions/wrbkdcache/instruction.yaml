@@ -4,6 +4,8 @@ description: Write back one data-cache maintenance block.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  address: 'A byte of the cache-maintenance block that WRBKDCACHE operates on. WRBKDCACHE uses only its address.'
 forms:
   # WRBKDCACHE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

@@ -1,2 +1,8 @@
-PREFETCHNT computes the byte address of the source without an architectural read. It issues an optional
-non-temporal read-prefetch hint. The hint makes no access, and PREFETCHNT raises no event of the address.
+\BedrockSemanticsItem{Effect}
+PREFETCHNT calculates the effective address of \texttt{src} and gives the implementation a hint that the program reads the
+byte at that address soon and uses the data once. The implementation can fetch the data into its caches or ignore the hint. PREFETCHNT
+does not read \texttt{src}, makes no access, makes no check of the address and changes no register, flag or memory
+value.
+
+\BedrockSemanticsItem{Events}
+PREFETCHNT raises no event of its own, and the address of \texttt{src} raises no event.

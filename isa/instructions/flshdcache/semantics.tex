@@ -1,7 +1,10 @@
-FLSHDCACHE computes and translates the address EA. It does not read an operand value. The address selects one
-maintenance block, with the block size that CPUID reports in
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES}.
+\BedrockSemanticsItem{Effect}
+FLSHDCACHE calculates the effective address of \texttt{address}. The address selects the cache-maintenance block of that byte,
+as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model} chapter gives. FLSHDCACHE makes the checks of a one-byte load at the address, without an alignment check, before the
+operation. It finds every copy of the block in a data cache or a unified cache in the coherence domain. It writes the dirty
+bytes of each copy into normal-memory coherence and then invalidates the copy. FLSHDCACHE retires only after the
+operation on the whole block is complete. FLSHDCACHE does not read or write the bytes of the block.
 
-FLSHDCACHE finds every data or unified cache copy of the block in the coherence domain. It writes the dirty bytes of
-each copy into normal-memory coherence, then invalidates the copy. FLSHDCACHE retires only after the whole block is
-complete.
+\BedrockSemanticsItem{Events}
+A failed check of the one-byte load raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
+gives, and the operation does not occur.

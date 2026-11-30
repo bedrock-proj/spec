@@ -1,3 +1,9 @@
-INVICACHE computes and translates the address EA. It does not fetch from that address. The address selects one
-maintenance block of the size that CPUID reports. INVICACHE invalidates the matching instruction-cache state, decoded
-state and prefetch state of the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR}. INVICACHE also serializes later instruction fetch.
+\BedrockSemanticsItem{Effect}
+INVICACHE calculates the effective address of \texttt{address}. The address selects the cache-maintenance block of that byte,
+as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model} chapter gives. INVICACHE makes the checks of a one-byte load at the address, without an alignment check, before the
+operation. It invalidates the instruction-cache state, the decoded state and the prefetch state of the block on the executing
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR}. Then it serializes later instruction fetch. INVICACHE does not read or write the bytes of the block.
+
+\BedrockSemanticsItem{Events}
+A failed check of the one-byte load raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
+gives, and the operation does not occur.
