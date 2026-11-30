@@ -1,3 +1,11 @@
-SRESTORE reads the \BedrockRef{isa/state_records/SUPERVISOR} at the address that Rn holds. The reserved bits of the
-record must be zero. SRESTORE checks the complete combination of \BedrockRef{isa/registers/STATE/STATUS} and
-\BedrockRef{isa/registers/HIDDEN/DFA} event state. Then it replaces STATUS and DFA with the values of the record. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.
+SRESTORE reads the \BedrockRef{isa/state_records/SUPERVISOR} at the address that Rn holds. It checks the saved
+\BedrockRef{isa/registers/STATE/STATUS} and \BedrockRef{isa/registers/HIDDEN/DFA} values:
+\begin{itemize}
+\item \BedrockRef{isa/registers/STATE/STATUS#PM} is 1.
+\item When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
+\BedrockRef{isa/registers/STATE/STATUS#UO} and DFA are 0.
+\item When \BedrockRef{isa/registers/STATE/STATUS#UO} is 1, \BedrockRef{isa/control_registers/UCTL#V} is 1.
+\end{itemize}
+A value that breaks a rule raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. Then SRESTORE replaces
+STATUS and DFA with the values of the record. The \nameref{bedrock-chapter:state_records} chapter gives the record and
+the rules of its access.

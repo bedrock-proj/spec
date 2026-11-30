@@ -20,6 +20,7 @@ forms:
     syntax_order: [src, dst]
   # SEGLEA.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
+    operation: SEGLEA_REGISTER
     variants:
       - {encoding: "11000zz000ssssdddd"}
     fields:

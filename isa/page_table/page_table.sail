@@ -104,6 +104,14 @@ function segment_linear_address(location, bytes) = {
   }
 }
 
+// The segment pre-translation of the byte at a location, or None when the segment does not cover the byte.
+$[sail_helper "Address Translation"]
+val segment_pre_translation : address -> option(bits(64))
+function segment_pre_translation(location) =
+  try Some(segment_linear_address(location, 1)) catch {
+    Event(_) => None(),
+  }
+
 val is_empty : forall ('a : Type). list('a) -> bool
 function is_empty(items) = match items {
   [||] => true,
@@ -492,6 +500,52 @@ function query_translation(linear) =
   } catch {
     Event(_) => None(),
   }
+
+// The level of a page-table level number from 1 (L1) through 4 (L4).
+val page_table_level : bits(64) -> PAGE_TABLE_LEVEL
+function page_table_level(number) = match number {
+  0x0000000000000001 => PAGE_TABLE_LEVEL_L1,
+  0x0000000000000002 => PAGE_TABLE_LEVEL_L2,
+  0x0000000000000003 => PAGE_TABLE_LEVEL_L3,
+  _ => PAGE_TABLE_LEVEL_L4,
+}
+
+// The raw descriptor of the requested level that the walk of a linear address selects, as PTQUERY gives, and 1 when it
+// is structurally valid under the layout that its T bit selects. The walk ignores PE, checks no permission and writes no
+// descriptor. An unreported format, a noncanonical address, a level above the root of the format, or an entry before the
+// requested level that is not a valid table pointer makes the query unsuccessful, with 0 and 0.
+$[sail_helper "Address Translation"]
+val query_page_table_entry : (bits(64), bits(64)) -> (bits(64), bits(1))
+function query_page_table_entry(linear, requested) = {
+  let unsuccessful : (bits(64), bits(1)) = (sail_zeros(64), 0b0);
+  if not(translation_format_reported(PTCR[TT])) then return unsuccessful;
+  if not(canonical(linear)) then return unsuccessful;
+  let target = page_table_level(requested);
+  var level = PAGE_TABLE_root(paging_format());
+  if PAGE_TABLE_index_lsb(target) > PAGE_TABLE_index_lsb(level) then return unsuccessful;
+  var table = unsigned(PTCR[ROOT_PAGE]) * pow2(14);
+  var result = unsuccessful;
+  var searching : bool = true;
+  while searching do {
+    let index = (unsigned(linear) / pow2(PAGE_TABLE_index_lsb(level))) % pow2(PAGE_TABLE_index_bits(level));
+    let value = descriptor_read(table + 8 * index);
+    if level == target then {
+      let valid = value[0] == bitone
+        & (if value[1] == bitone then valid_table_pointer(value, level) else valid_leaf(value, level));
+      result = (value, if valid then 0b1 else 0b0);
+      searching = false
+    } else if value[0] == bitzero | value[1] == bitzero | not(valid_table_pointer(value, level)) then searching = false
+    else match PAGE_TABLE_level_below(level) {
+      Some(lower) => {
+        let pointer = Mk_PAGE_TABLE_TABLE(value);
+        table = unsigned(pointer[NEXT_TABLE]) * pow2(12);
+        level = lower
+      },
+      None() => searching = false,
+    }
+  };
+  result
+}
 
 // The check of a value that an instruction writes to a segment register: a value that is not a valid segment value
 // raises INVALID_CONTROL_VALUE.

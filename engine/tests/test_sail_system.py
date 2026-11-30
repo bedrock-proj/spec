@@ -353,3 +353,315 @@ def test_a_ptcr_write_checks_the_format_and_the_root(make_tree: Any, formats: st
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("record", "expected"),
+    [
+        # PM 1, EA 1, EDEPTH 1 and DFA 1.
+        ("0x0000000000010051", "(SINGLE_STEP, 0x0051, 0b1)"),
+        # PM 0.
+        ("0x0000000000000041", "(INVALID_CONTROL_VALUE, 0x0010, 0b0)"),
+        # EA 0 with DFA 1.
+        ("0x0000000000010010", "(INVALID_CONTROL_VALUE, 0x0010, 0b0)"),
+        # EA 0 with EDEPTH 1.
+        ("0x0000000000000050", "(INVALID_CONTROL_VALUE, 0x0010, 0b0)"),
+        # UO 1 while UCTL.V is 0.
+        ("0x0000000000000451", "(INVALID_CONTROL_VALUE, 0x0010, 0b0)"),
+        # A reserved bit of the slot.
+        ("0x0000000000020051", "(RESERVED_CONTROL_BITS, 0x0010, 0b0)"),
+    ],
+)
+def test_srestore_checks_the_saved_event_state(make_tree: Any, record: str, expected: str) -> None:
+    # SRESTORE: PM is 1; with EA 0, EDEPTH, UO and DFA are 0; with UO 1, UCTL.V is 1. A broken rule raises
+    # INVALID_CONTROL_VALUE, a reserved bit raises RESERVED_CONTROL_BITS, and STATUS and DFA keep their values.
+    tree = make_tree(["srestore"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(16), bits(1))
+        function scenario() = {{
+          {_MEMORY}
+          STATUS = Mk_STATUS_value(0x0010);
+          DFA = 0b0;
+          UCTL = Mk_UCTL_value(sail_zeros(64));
+          let _ = emulator_write(64, 0x0000000000002000, 8, {record});
+          R1 = 0x0000000000002000;
+          let raised : event = try {{ SRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, STATUS.bits, DFA)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_ssave_writes_the_base_supervisor_state_record(make_tree: Any) -> None:
+    # Base supervisor-state record: DFA in bit 16 and STATUS in bits 15 through 0; the other bits are 0.
+    tree = make_tree(["ssave"])
+    scenario = f"""
+        val scenario : unit -> bits(64)
+        function scenario() = {{
+          {_MEMORY}
+          STATUS = Mk_STATUS_value(0x0051);
+          DFA = 0b1;
+          let _ = emulator_write(64, 0x0000000000002000, 8, 0xFFFFFFFFFFFFFFFF);
+          R1 = 0x0000000000002000;
+          SSAVE(GENERAL(ref R1));
+          emulator_read(64, 0x0000000000002000, 8)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x0000000000010051"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "encoding", "expected"),
+    [
+        ("relax", encoded("0", "0001000"), "(SINGLE_STEP, 0x0000000000000011)"),
+        ("yield", encoded("0", "0001001"), "(SINGLE_STEP, 0x0000000000000011)"),
+        ("bkpt", encoded("0", "0000111"), "(EXPLICIT_BREAKPOINT, 0x0000000000000011)"),
+        ("illegal", encoded("0", "0000000"), "(EXPLICIT_ILLEGAL_INSTRUCTION, 0x0000000000000011)"),
+    ],
+)
+def test_the_hints_and_the_explicit_events_in_user_mode(
+    make_tree: Any, instruction: str, encoding: bytes, expected: str
+) -> None:
+    # RELAX and YIELD change no register; BKPT raises EXPLICIT_BREAKPOINT and ILLEGAL raises
+    # EXPLICIT_ILLEGAL_INSTRUCTION.
+    tree = make_tree([instruction])
+    assert tree.evaluate(execute_in_mode(encoding, "0b0", "R1 = 0x0000000000000011;", "R1"), "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("instruction", "encoding"),
+    [
+        ("invtlb", encoded("110000", "111011110000000101")),
+        ("invasid", encoded("110010", "111011110000000100", bytes([0x34, 0x12]))),
+        ("tcancel", encoded("10", "10111000000010")),
+    ],
+)
+@pytest.mark.parametrize(("mode", "event"), [("0b1", "SINGLE_STEP"), ("0b0", "PRIVILEGE_VIOLATION")])
+def test_the_supervisor_tlb_and_timer_instructions(
+    make_tree: Any, instruction: str, encoding: bytes, mode: str, event: str
+) -> None:
+    # INVTLB, INVASID and TCANCEL execute in supervisor mode; TCANCEL disarms the deadline timer and keeps the pending
+    # identities of the interrupt file. User mode raises PRIVILEGE_VIOLATION and changes nothing.
+    tree = make_tree([instruction])
+    setup = (
+        "DEADLINE_CONTROL = [Mk_DEADLINE_CONTROL_value(sail_zeros(64)) with ARMED = 0b1];"
+        " interrupt_pending = [|0x000003|];"
+    )
+    armed = "0b0" if instruction == "tcancel" and event == "SINGLE_STEP" else "0b1"
+    read = (
+        "sail_zero_extend(DEADLINE_CONTROL[ARMED], 64)"
+        " + (if is_empty(interrupt_pending) then 0x0000000000000002 else 0x0000000000000000)"
+    )
+    found = tree.evaluate(execute_in_mode(encoding, mode, setup, read), "scenario()")
+    assert found == f"({event}, 0x{int(armed, 2):016X})"
+
+
+def _ptquery(setup: str, level: int, address: str) -> str:
+    """A scenario with the Paging example's tables and LA45 reported: setup, then PTQUERY of level at address."""
+    return (
+        PAGED
+        + f"""
+        val scenario : unit -> (bits(64), bits(1))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS = [
+            Mk_CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS_value(sail_zeros(64)) with LA45 = 0b1
+          ];
+          {setup}
+          FLAGS = Mk_FLAGS_value(0x000F);
+          R1 = {address};
+          R2 = 0x0000000000000055;
+          PTQUERY(0x{level:016X}, GENERAL(ref R1), GENERAL(ref R2));
+          (R2, FLAGS[Z])
+        }}
+    """
+    )
+
+
+@pytest.mark.parametrize(
+    ("setup", "level", "address", "expected"),
+    [
+        # The L2 leaf and the L3 table pointer of 0x812340.
+        ("", 2, "0x0000000000812340", "(0x000000000080002D, 0b1)"),
+        ("", 3, "0x0000000000812340", "(0x000000000010403F, 0b1)"),
+        # The walk of LA45 starts at L3, so an L4 query is unsuccessful.
+        ("", 4, "0x0000000000812340", "(0x0000000000000000, 0b0)"),
+        # A valid leaf at L2 stops the walk before L1.
+        ("", 1, "0x0000000000812340", "(0x0000000000000000, 0b0)"),
+        # A leaf with a reserved bit set is read but is not structurally valid.
+        ("descriptor_write(1064968, 0x400000000080002D);", 2, "0x0000000000812340", "(0x400000000080002D, 0b0)"),
+        # A noncanonical address and an unreported format make the query unsuccessful.
+        ("", 2, "0x8000000000812340", "(0x0000000000000000, 0b0)"),
+        (
+            "CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS[LA45] = 0b0;",
+            2,
+            "0x0000000000812340",
+            "(0x0000000000000000, 0b0)",
+        ),
+    ],
+)
+def test_ptquery_reads_the_descriptor_of_the_requested_level(
+    make_tree: Any, setup: str, level: int, address: str, expected: str
+) -> None:
+    # PTQUERY: the raw PTE of the requested level, with Z 1 when it is structurally valid; an unsuccessful query gives 0
+    # and Z 0.
+    tree = make_tree(["ptquery"])
+    assert tree.evaluate(_ptquery(setup, level, address), "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        # A valid PTCR value: PTCR takes it and ASCR becomes 0.
+        ("0x0000000000004005", "(SINGLE_STEP, 0x0000000000004005, 0x0000000000000000)"),
+        # LA56 is not reported: neither register changes.
+        ("0x0000000000004007", "(INVALID_CONTROL_VALUE, 0x0000000000000000, 0x0000000000050001)"),
+    ],
+)
+def test_swpt_switches_the_page_table_and_clears_ascr(make_tree: Any, source: str, expected: str) -> None:
+    tree = make_tree(["swpt"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          ASCR = Mk_ASCR_value(0x0000000000050001);
+          CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS = [
+            Mk_CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS_value(sail_zeros(64)) with LA45 = 0b1
+          ];
+          R1 = {source};
+          let raised : event = try {{ SWPT(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, PTCR.bits, ASCR.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        # PTCR takes the value; ASCR takes ASID 0x1234 and AE 1.
+        ("0x0000000000004005", "(SINGLE_STEP, 0x0000000000004005, 0x0000000012340001)"),
+        ("0x0000000000004007", "(INVALID_CONTROL_VALUE, 0x0000000000000000, 0x0000000000050001)"),
+    ],
+)
+def test_swpta_switches_the_page_table_with_a_context(make_tree: Any, source: str, expected: str) -> None:
+    tree = make_tree(["swpta"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          ASCR = Mk_ASCR_value(0x0000000000050001);
+          CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS = [
+            Mk_CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS_value(sail_zeros(64)) with LA45 = 0b1
+          ];
+          R1 = {source};
+          R2 = 0xFFFFFFFFFFFF1234;
+          let raised : event = try {{ SWPTA(GENERAL(ref R1), GENERAL(ref R2)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, PTCR.bits, ASCR.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_rdtime_rdstatus_and_rdseg_read_their_state(make_tree: Any) -> None:
+    # RDTIME reads the timebase, RDSTATUS STATUS zero-extended and RDSEG the segment register value.
+    tree = make_tree(["rdtime", "rdstatus", "rdseg"])
+    scenario = """
+        val scenario : unit -> (bits(64), bits(64), bits(64))
+        function scenario() = {
+          TIMEBASE = 0x0000000000000099;
+          STATUS = Mk_STATUS_value(0x0051);
+          GS1 = Mk_SEGMENT_value(0x0000000000013FFE);
+          RDTIME(GENERAL(ref R1));
+          RDSTATUS(GENERAL(ref R2));
+          RDSEG(SEGMENT(ref GS1), GENERAL(ref R3));
+          (R1, R2, R3)
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x0000000000000099, 0x0000000000000051, 0x0000000000013FFE)"
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("0x0000000000023FFE", "(SINGLE_STEP, 0x0000000000023FFE)"),
+        # E 1, M 0, B 0 is a reserved segment value.
+        ("0x0000000000000100", "(INVALID_CONTROL_VALUE, 0x0000000000013FFE)"),
+    ],
+)
+def test_wrseg_writes_a_valid_segment_value(make_tree: Any, source: str, expected: str) -> None:
+    tree = make_tree(["wrseg"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          GS1 = Mk_SEGMENT_value(0x0000000000013FFE);
+          R1 = {source};
+          let raised : event = try {{ WRSEG(GENERAL(ref R1), SEGMENT(ref GS1)); SINGLE_STEP }}
+            catch {{ Event(e) => e }};
+          (raised, GS1.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("segment", "expected"),
+    [
+        # A translated window with base 0x10000: R2 takes base + a, FLAGS clear and the observed value is 0.
+        ("0x0000000000013FFE", "(0x0000000000012340, 0x0, 0x00)"),
+        # A disabled segment covers no byte: R2 keeps its value, V is 1 with Z, N and C 0, and the observed value is 1.
+        ("0x0000000000000000", "(0x0000000000000055, 0x1, 0x01)"),
+    ],
+)
+@pytest.mark.parametrize(
+    "form",
+    [
+        "SEGLEA(struct {segment = ref DS, offset = R1}, GENERAL(ref R2))",
+        "SEGLEA_REGISTER(GENERAL(ref R1), GENERAL(ref R2))",
+    ],
+)
+def test_seglea_gives_the_segment_pre_translation(make_tree: Any, segment: str, expected: str, form: str) -> None:
+    # SEGLEA: on success the destination takes the linear address; a failed bounds check writes no destination, sets V
+    # and completes without an event. The REPcc observed value is the B-sized failure result.
+    tree = make_tree(["seglea"])
+    scenario = f"""
+        val scenario : unit -> (bits(64), bits(4), bits(8))
+        function scenario() = {{
+          DS = Mk_SEGMENT_value({segment});
+          FLAGS = Mk_FLAGS_value(0x000E);
+          R1 = 0x0000000000002340;
+          R2 = 0x0000000000000055;
+          {form};
+          (R2, FLAGS.bits[3 .. 0], repeat_observed[7 .. 0])
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        # IE becomes 1; PM, EA, EDEPTH and UO equal the current values.
+        ("0x0000000000000031", "(SINGLE_STEP, 0x0031)"),
+        # A PM that differs from the current PM.
+        ("0x0000000000000021", "(RESERVED_CONTROL_BITS, 0x0011)"),
+        # A reserved bit.
+        ("0x0000000000008011", "(RESERVED_CONTROL_BITS, 0x0011)"),
+    ],
+)
+def test_wrstatus_updates_ie_ni_tf_and_rf(make_tree: Any, source: str, expected: str) -> None:
+    # WRSTATUS: reserved bits are 0 and PM, EA, EDEPTH and UO equal the current values, or RESERVED_CONTROL_BITS and no
+    # change of STATUS.
+    tree = make_tree(["wrstatus"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(16))
+        function scenario() = {{
+          STATUS = Mk_STATUS_value(0x0011);
+          R1 = {source};
+          let raised : event = try {{ WRSTATUS(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, STATUS.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected

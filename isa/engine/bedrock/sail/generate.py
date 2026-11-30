@@ -667,43 +667,50 @@ def _write_arms(spec: IsaSpec, root: Path, extended: Callable[[str], str]) -> li
 
 
 def _control_register_write(spec: IsaSpec, root: Path) -> list[str]:
-    """write_control_register(selector, value), in the order of WRCR: an unassigned selector, or a register that
-    writable_<NAME> gives as not writable, raises INVALID_CONTROL_SELECTOR. Then a reserved bit that is not 0 raises
-    RESERVED_CONTROL_BITS, a field value outside the field's value table raises INVALID_CONTROL_VALUE and
-    validate_<NAME> raises the events of the other conditions. Then commit_<NAME>, or else the register, takes the
-    value.
+    """write_<NAME>(value) for each control register: a reserved bit that is not 0 raises RESERVED_CONTROL_BITS, a field
+    value outside the field's value table raises INVALID_CONTROL_VALUE and validate_<NAME> raises the events of the
+    other conditions. Then commit_<NAME>, or else the register, takes the value.
+    write_control_register(selector, value), in the order of WRCR: an unassigned selector, or a register that
+    writable_<NAME> gives as not writable, raises INVALID_CONTROL_SELECTOR. Then write_<NAME> of the register.
     """
-    arms = []
+    lines, arms = [], []
     for entity in spec.registry:
         if not isinstance(entity, ControlRegister):
             continue
         hooks = _control_register_hooks(root, entity)
         body = []
-        if f"writable_{entity.name}" in hooks:
-            body.append(f"    if not(writable_{entity.name}()) then raise_event(INVALID_CONTROL_SELECTOR);")
         layout = entity.bit_layout.layout
         if layout is not None and layout.reserved_mask:
-            body.append(
-                f"    if (value & 0x{layout.reserved_mask:016X}) != sail_zeros(64) "
-                "then raise_event(RESERVED_CONTROL_BITS);"
-            )
+            reserved = f"(value & 0x{layout.reserved_mask:016X}) != sail_zeros(64)"
+            body.append(f"  if {reserved} then raise_event(RESERVED_CONTROL_BITS);")
         tabled = [(letter, field) for letter, field in entity.bit_layout.fields.labelled() if field.values is not None]
         for letter, field in tabled:
             run = layout.run(letter)  # type: ignore[union-attr]
             allowed = "".join(f"0b{row.value:0{run.width}b} => (), " for row in field.values.get().rows)
-            body.append(
-                f"    match value[{run.msb} .. {run.lsb}] {{ {allowed}_ => raise_event(INVALID_CONTROL_VALUE) }};"
-            )
+            arm = "_ => raise_event(INVALID_CONTROL_VALUE)"
+            body.append(f"  match value[{run.msb} .. {run.lsb}] {{ {allowed}{arm} }};")
         if f"validate_{entity.name}" in hooks:
-            body.append(f"    validate_{entity.name}(value);")
+            body.append(f"  validate_{entity.name}(value);")
         if f"commit_{entity.name}" in hooks:
-            body.append(f"    commit_{entity.name}(value)")
+            body.append(f"  commit_{entity.name}(value)")
         elif layout is not None:
-            body.append(f"    {entity.name} = Mk_{_value_type(entity)}(value)")
+            body.append(f"  {entity.name} = Mk_{_value_type(entity)}(value)")
         else:
-            body.append(f"    {entity.name} = value")
-        arms += [f"  0x{entity.selector:04X} => {{", *body, "  },"]
+            body.append(f"  {entity.name} = value")
+        lines += [
+            HELPER.format(area="Control Registers"),
+            f"val write_{entity.name} : bits(64) -> unit",
+            f"function write_{entity.name}(value) = {{",
+            *body,
+            "}",
+            "",
+        ]
+        check = []
+        if f"writable_{entity.name}" in hooks:
+            check = [f"    if not(writable_{entity.name}()) then raise_event(INVALID_CONTROL_SELECTOR);"]
+        arms += [f"  0x{entity.selector:04X} => {{", *check, f"    write_{entity.name}(value)", "  },"]
     return [
+        *lines,
         HELPER.format(area="Control Registers"),
         "val write_control_register : (bits(16), bits(64)) -> unit",
         "function write_control_register(selector, value) = match selector {",

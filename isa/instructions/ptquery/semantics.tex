@@ -10,7 +10,9 @@ selected. PTQUERY then reports each query as unsuccessful before it reads a PTE.
 
 PTQUERY executes in this order:
 \begin{enumerate}
-\item PTQUERY computes the linear address without reading the source memory. A noncanonical address makes the query
+\item PTQUERY computes the linear address without reading the source memory. A source register holds the linear
+address. A source memory operand gives the segment pre-translation of its byte, and a segment-bound failure raises
+\BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION}. A noncanonical address makes the query
 unsuccessful.
 \item Starting at the \BedrockRef{isa/control_registers/PTCR} root, PTQUERY reads one 64-bit PTE per level. Each
 entry before the requested level must be a valid table pointer. A valid leaf at an earlier level stops the traversal
