@@ -278,8 +278,14 @@ def _read_only(directory: Path, directories: bool = True) -> None:
 
 
 def _z3_memo(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """The z3 results that every Sail type check of this process (an xdist worker) reuses."""
-    return tmp_path_factory.getbasetemp() / "sail_smt_cache"
+    """The z3 results that every Sail type check of this process (an xdist worker) reuses: a file of its own in the
+    directory that BEDROCK_Z3_MEMO_DIR names, which outlives the run, or else a file in its temporary directory.
+    """
+    directory = os.environ.get("BEDROCK_Z3_MEMO_DIR")
+    if directory is None:
+        return tmp_path_factory.getbasetemp() / "sail_smt_cache"
+    Path(directory).mkdir(parents=True, exist_ok=True)
+    return Path(directory) / f"{os.environ.get('PYTEST_XDIST_WORKER', 'main')}.cache"
 
 
 @pytest.fixture
