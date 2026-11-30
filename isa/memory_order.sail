@@ -1,8 +1,9 @@
-// Atomic memory operations and the memory-system effects that change no register or memory value. The memory order
-// does not change the result for one logical processor; the Memory Model chapter gives what it orders.
+// Atomic memory operations, the writes of two destinations that commit together, and the memory-system effects that
+// change no register or memory value. The memory order does not change the result for one logical processor; the
+// Memory Model chapter gives what it orders.
 
 $[sail_helper "Memory"]
-val atomic_compare_swap : forall 'n, 'n in {8, 16, 32, 64}. (address, bits('n), bits('n), MEMORY_ORDER) -> bits('n)
+val atomic_compare_swap : forall 'n, 'n in {8, 16, 32, 64, 128}. (address, bits('n), bits('n), MEMORY_ORDER) -> bits('n)
 function atomic_compare_swap(location, expected, desired, _) = {
   let bytes = length(expected) / 8;
   assert(8 * bytes == length(expected));
@@ -27,6 +28,21 @@ function atomic_write(location, value) = {
   let bytes = length(value) / 8;
   assert(8 * bytes == length(value));
   physical_write(bytes, translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, user_domain()), value)
+}
+
+// The writes of two destinations that commit together: the write of a memory operand, which can raise an event, comes
+// before the write of the other operand, so an event of it changes neither destination.
+$[sail_helper "Operands"]
+val write_together : forall 'n, operand_width('n). (operand('n), bits('n), operand('n), bits('n)) -> unit
+function write_together(first, first_value, second, second_value) = match first {
+  Memory(_) => {
+    write(first, first_value);
+    write(second, second_value)
+  },
+  _ => {
+    write(second, second_value);
+    write(first, first_value)
+  },
 }
 
 // The fences, as the Memory Model chapter gives what each one orders.
