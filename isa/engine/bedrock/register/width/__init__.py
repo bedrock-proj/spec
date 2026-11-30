@@ -30,3 +30,7 @@ class WidthRule(ABC):
     @abstractmethod
     def sail_bits(self) -> str:
         """The Sail expression of the width in bits that the rule gives when the instruction executes."""
+
+    @abstractmethod
+    def sail_value(self) -> str:
+        """The Sail expression of the implementation value that the rule reads, when the model runs."""

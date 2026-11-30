@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sail_scenarios import reference_of
+from sail_scenarios import reference_of, store
 
 FP_STATE = """
           FSTATUS = Mk_FSTATUS_value(0x0000);
@@ -706,4 +706,78 @@ def test_fmovcr_writes_the_encoding_that_the_constant_table_gives(
     tree = make_tree(["fmovcr"])
     fields = f"size = {size}, fconst_id = FMOVCR_CONSTANT_{constant}, dst = ref F2"
     scenario = _execute("FMOVCR_FORM0", fields, "F2 = 0xFFFFFFFFFFFFFFFF;", "F2")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+_RECORD_MEMORY = """
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          R1 = 0x0000000000002000;
+"""
+
+
+def _fp_record(setup: str, between: str) -> str:
+    """A scenario that makes setup, executes FSAVE [R1] with R1 0x2000, makes between and executes FRESTORE [R1]. It
+    gives F5, FFLAGS, FSTATUS and FP_STATE_MODIFIED after FRESTORE.
+    """
+    return f"""
+        val scenario : unit -> (bits(64), bits(16), bits(16), bits(1))
+        function scenario() = {{
+          {FP_STATE}
+          {_RECORD_MEMORY}
+          {setup}
+          FSAVE(GENERAL(ref R1));
+          {between}
+          FRESTORE(GENERAL(ref R1));
+          (F5, FFLAGS.bits, FSTATUS.bits, FP_STATE_MODIFIED)
+        }}
+    """
+
+
+def test_frestore_of_a_modified_save_gives_back_the_floating_point_state(make_tree: Any) -> None:
+    # Presence Bitmap: FSAVE of modified state sets the bits; FRESTORE reads each slot and leaves the state modified.
+    tree = make_tree(["fsave", "frestore"])
+    setup = (
+        "F5 = 0x3FF0000000000000; FFLAGS = Mk_FFLAGS_value(0x0005); FSTATUS = Mk_FSTATUS_value(0x0200);"
+        " FP_STATE_MODIFIED = 0b1;"
+    )
+    between = "F5 = sail_zeros(64); FFLAGS = Mk_FFLAGS_value(0x0000); FSTATUS = Mk_FSTATUS_value(0x0000);"
+    assert tree.evaluate(_fp_record(setup, between), "scenario()") == ("(0x3FF0000000000000, 0x0005, 0x0200, 0b1)")
+
+
+def test_frestore_of_a_clean_save_installs_the_initial_state(make_tree: Any) -> None:
+    # Presence Bitmap example: FSAVE of initial state writes an all-clear bitmap; FRESTORE installs positive zero in
+    # F0 through F15 and 0 in FFLAGS and FSTATUS, and the floating-point state is not modified after it.
+    tree = make_tree(["fsave", "frestore"])
+    between = "F5 = 0x4000000000000000; FFLAGS = Mk_FFLAGS_value(0x0001); FP_STATE_MODIFIED = 0b1;"
+    assert tree.evaluate(_fp_record("", between), "scenario()") == "(0x0000000000000000, 0x0000, 0x0000, 0b0)"
+
+
+@pytest.mark.parametrize(
+    ("presence", "expected"),
+    [
+        # The FFLAGS bit is clear: FRESTORE does not read the FFLAGS slot, whose reserved bit 5 is 1, and installs 0.
+        (0x0FFFF, "(SINGLE_STEP, 0x0000)"),
+        # The FFLAGS bit is set: the reserved bit 5 of the slot raises RESERVED_CONTROL_BITS (Record Access).
+        (0x1FFFF, "(RESERVED_CONTROL_BITS, 0x0007)"),
+    ],
+)
+def test_frestore_checks_only_the_slots_of_set_presence_bits(make_tree: Any, presence: int, expected: str) -> None:
+    tree = make_tree(["frestore"])
+    slots = [0] * 16 + [0x20, 0, presence, 0, 0, 0, 0, 0]
+    data = b"".join(value.to_bytes(8, "little") for value in slots)
+    scenario = f"""
+        val scenario : unit -> (event, bits(16))
+        function scenario() = {{
+          {FP_STATE}
+          {_RECORD_MEMORY}
+          {store(0x2000, data)}
+          FFLAGS = Mk_FFLAGS_value(0x0007);
+          let raised : event = try {{ FRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, FFLAGS.bits)
+        }}
+    """
     assert tree.evaluate(scenario, "scenario()") == expected
