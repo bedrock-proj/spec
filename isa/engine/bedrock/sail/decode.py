@@ -46,8 +46,6 @@ from bedrock.register.group import RegisterGroup
 from bedrock.sail.generate import (
     INSTRUCTION_FILE,
     RELATIVE_BITS,
-    UNIT_INSTRUCTION_FILE,
-    _declared,
     _group,
     _group_type,
     _register_type,
@@ -603,6 +601,34 @@ class _Decode:
             *forms,
             *spaces,
             *self.top_lines(),
+            *self.property_lines(),
+        ]
+
+    def property_lines(self) -> list[str]:
+        """privilege_of(decoded): the Privilege of the decoded instruction. repeat_allowed(body, rep): whether the
+        Repeat field of the body allows it for REP (rep true) or for REPcc with another condition.
+        """
+        privileges, repeats = [], []
+        for entity in self.spec.registry:
+            if not isinstance(entity, Instruction):
+                continue
+            repeat = entity.repeat
+            allowed = "false" if repeat is None or not repeat.rep else "true" if repeat.repcc_observes else "rep"
+            for number, form in enumerate(entity.forms):
+                pattern = f"{entity.identity}_FORM{number}" + ("(_)" if list(form.operands()) else "()")
+                privileges.append(f"  {pattern} => PRIVILEGE_{entity.privilege.name},")
+                repeats.append(f"  {pattern} => {allowed},")
+        return [
+            "val privilege_of : instruction -> privilege",
+            "function privilege_of(decoded) = match decoded {",
+            *privileges,
+            "}",
+            "",
+            "val repeat_allowed : (instruction, bool) -> bool",
+            "function repeat_allowed(body, rep) = match body {",
+            *repeats,
+            "}",
+            "",
         ]
 
 
@@ -653,7 +679,6 @@ class _Execute:
         self.spec = spec
         self.root = root
         self.decode = _Decode(spec, _opcode_table(spec))
-        self.hooks = set().union(*(_declared(root / unit.root / UNIT_INSTRUCTION_FILE) for unit in spec.units))
 
     def lines(self) -> list[str]:
         arms = []
@@ -794,9 +819,10 @@ class _Execute:
         size: int | None,
     ) -> list[str]:
         general = self.decode.register_type(self.decode.general())
-        privilege = f"require_{instruction.privilege.value}"
-        lines = [f"      {privilege}();"] if privilege in self.hooks else []
-        lines.append(f"      let changed_0 : list(({general}, bits(64))) = [||];")
+        lines = [
+            f"      require_privilege(PRIVILEGE_{instruction.privilege.name});",
+            f"      let changed_0 : list(({general}, bits(64))) = [||];",
+        ]
         latest = "changed_0"
         addresses = {}
         for operand in form.operands():
@@ -808,15 +834,24 @@ class _Execute:
                 )
                 latest = f"changed_{operand.name}"
                 addresses[operand.name] = f"address_{operand.name}"
-        arguments = ", ".join(
-            str(size) if param not in operands else self.argument(operands[param], kind, size, addresses)
+        values = {
+            param: str(size) if param not in operands else self.argument(operands[param], kind, size, addresses)
             for param, kind in signature
-        )
+        }
+        observes = instruction.repeat.repcc_observes if instruction.repeat is not None else None
+        observed = []
+        if isinstance(observes, LocalName) and observes.name in values:
+            # Each type variable takes the value that this arm passes for the parameter of type int('<variable>').
+            widths = {kind[4:-1]: values[param] for param, kind in signature if kind.startswith("int('")}
+            typed = re.sub(r"'[A-Za-z_]+", lambda found: widths[found.group(0)], dict(signature)[observes.name])
+            observed.append(f"      if repeating() then repeat_observe(read({values[observes.name]} : {typed}));")
         return [
             *lines,
-            f"      try {instruction.identity}({arguments}) catch {{",
+            f"      try {instruction.identity}({', '.join(values.values())}) catch {{",
             f"        raised => {{ ea_restore({latest}); throw(raised) }}",
-            "      }",
+            "      };",
+            *observed,
+            "      ()",
         ]
 
     def scale(self, instruction: Instruction, operand: EaOperand, size: int | None) -> int:

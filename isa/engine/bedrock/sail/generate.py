@@ -32,6 +32,7 @@ from bedrock.instruction.flags import FlagEffect
 from bedrock.instruction.operand.fixed_register import FixedRegisterOperand
 from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.group.register_pair import RegisterPairOperand
+from bedrock.instruction.privilege import Privilege
 from bedrock.isa import IsaSpec
 from bedrock.page_table import LevelFieldKind, PageTable
 from bedrock.register import Register, RegisterRole
@@ -58,9 +59,7 @@ EVENT_HOOKS = {
     "stacked_return": (True, False),
     "bank_return": (True, False),
 }
-# The Sail beside a unit's instructions, which the model reads with the Sail of the operations. Its function
-# require_<PRIVILEGE> is the privilege check of the instructions of that privilege; execute calls it before the
-# operands, as the Exception Order section of the Instruction Execution chapter gives.
+# The Sail beside a unit's instructions, which the model reads with the Sail of the operations.
 UNIT_INSTRUCTION_FILE = "instructions/instruction.sail"
 # The Sail beside an instruction's instruction.yaml that acts on the execution of other instructions; the model reads
 # it after the decode.
@@ -90,14 +89,17 @@ def sail_instructions(spec: IsaSpec, root: Path) -> list[Instruction]:
 
 
 def declarations(spec: IsaSpec) -> str:
-    """Types and state: registers, control registers, value-table and event enumerations, stack record structs, the
-    page table and the operand widths.
+    """Types and state: registers, control registers, the privilege, value-table and event enumerations, stack record
+    structs, the page table and the operand widths.
     """
     lines = ["// Generated from the declarations. Do not edit.", ""]
     constructors = _Constructors()
     lines += _registers(spec)
     for name, table in _tables(spec):
         lines += _enumeration(name, table, constructors)
+    privileges = [f"PRIVILEGE_{privilege.name}" for privilege in Privilege]
+    constructors.add("privilege", privileges)
+    lines += [f"enum privilege = {{{', '.join(privileges)}}}", ""]
     events = [entity.identity for entity in spec.registry if isinstance(entity, Event)]
     constructors.add("isa/event", events)
     lines += [f"enum event = {{{', '.join(events)}}}", ""]

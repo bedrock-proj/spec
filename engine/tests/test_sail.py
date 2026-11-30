@@ -1612,6 +1612,167 @@ def test_a_decode_event_of_a_supervisor_instruction_comes_before_the_privilege_c
     assert tree.evaluate(scenario, "scenario()") == "INVALID_ADDRESSING_FORM"
 
 
+def _rep(condition: str, counter: str) -> bytes:
+    """REPcc with a condition and a counter register, as 4-bit values."""
+    return _bytes("110000", "1110111110" + condition + counter)
+
+
+def _repeat(body: bytes, setup: str, steps: int, read: str, condition: str = "0000") -> str:
+    """A scenario with REPcc R2 (condition) at 0x3000 and body after it: setup, then steps steps; it gives read."""
+    return (
+        _FETCH_STATE
+        + f"""
+        val scenario : unit -> (bits(64), bits(64), bits(64), bits(1))
+        function scenario() = {{
+          fetch_ready();
+          ECR = Mk_ECR_value(sail_zeros(64));
+          ICAP = Mk_ICAP_value(sail_zeros(64));
+          interrupt_pending = [||];
+          interrupt_enabled = [||];
+          nmi_posted = false;
+          shutdown = false;
+          LKH = sail_zeros(64);
+          LKL = sail_zeros(64);
+          LANDING_PENDING = 0b0;
+          REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
+          {_store(0x3000, _rep(condition, "0010") + body)}
+          PC = 0x0000000000003000;
+          {setup}
+          foreach (i from 1 to {steps}) step();
+          {read}
+        }}
+    """
+    )
+
+
+_ADD_R2_R5 = _bytes("10", "00001" + "1" + "0010" + "0101")  # ADD.Q R2, R5
+_ADD_R5_R2 = _bytes("10", "00001" + "1" + "0101" + "0010")  # ADD.Q R5, R2
+_ADD_R1_R5 = _bytes("10", "00001" + "1" + "0001" + "0101")  # ADD.Q R1, R5
+
+
+@pytest.mark.parametrize(
+    ("body", "setup", "steps", "expected"),
+    [
+        # Iterations: REP R2, ADD.Q R2, R5 with R2 3 and R5 10 reads R2 as 3, 2 and 1; R5 becomes 16 and R2 0.
+        (
+            _ADD_R2_R5,
+            "R2 = 0x0000000000000003; R5 = 0x000000000000000A;",
+            4,
+            "(0x0000000000000010, 0x0000000000000000, 0x0000000000003005, 0b0)",
+        ),
+        # With ADD.Q R5, R2 the body writes the counter register; that write has no effect.
+        (
+            _ADD_R5_R2,
+            "R2 = 0x0000000000000003; R5 = 0x000000000000000A;",
+            4,
+            "(0x000000000000000A, 0x0000000000000000, 0x0000000000003005, 0b0)",
+        ),
+        # Starting a Repeat: a zero counter executes no iteration and continues after the body.
+        (
+            _ADD_R2_R5,
+            "R2 = 0x0000000000000000; R5 = 0x000000000000000A;",
+            1,
+            "(0x000000000000000A, 0x0000000000000000, 0x0000000000003005, 0b0)",
+        ),
+        # Repeat State: while the repeat is in progress, PC holds the address of the body.
+        (
+            _ADD_R2_R5,
+            "R2 = 0x0000000000000003; R5 = 0x000000000000000A;",
+            2,
+            "(0x000000000000000D, 0x0000000000000002, 0x0000000000003003, 0b1)",
+        ),
+    ],
+)
+def test_rep_executes_its_body_as_many_times_as_the_counter_holds(
+    make_tree: Any, body: bytes, setup: str, steps: int, expected: str
+) -> None:
+    tree = make_tree(["repcc", "add"])
+    scenario = _repeat(body, setup, steps, "(R5, R2, PC, REPEAT_CONTROL[ACTIVE])")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_repne_ends_after_the_iteration_whose_observed_value_is_zero(make_tree: Any) -> None:
+    # Repeat Condition: ADD observes its destination. REPNE R2, ADD.Q R1, R5 with R1 = -1 and R5 = 2 writes 1, then 0;
+    # Z of the second observed value is 1, so NE is false and the repeat ends with R2 14.
+    tree = make_tree(["repcc", "add"])
+    setup = "R1 = 0xFFFFFFFFFFFFFFFF; R2 = 0x0000000000000010; R5 = 0x0000000000000002;"
+    scenario = _repeat(_ADD_R1_R5, setup, 3, "(R5, R2, PC, REPEAT_CONTROL[ACTIVE])", condition="0011")
+    assert tree.evaluate(scenario, "scenario()") == (
+        "(0x0000000000000000, 0x000000000000000E, 0x0000000000003005, 0b0)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("body", "mode", "expected"),
+    [
+        # Starting a Repeat step 3: SYSCALL is not repeat eligible, although the counter is zero.
+        (bytes([0x05]), "0b1", "RESERVED_INSTRUCTION_ENCODING"),
+        # Step 4: MOVUC is a supervisor instruction, and the processor is in user mode.
+        (_bytes("110000", "10010" + "11" + "001" + "0001" + "0010"), "0b0", "PRIVILEGE_VIOLATION"),
+    ],
+)
+def test_the_start_of_a_repeat_checks_the_body_also_when_the_counter_is_zero(
+    make_tree: Any, body: bytes, mode: str, expected: str
+) -> None:
+    tree = make_tree(["repcc", "syscall", "movuc"])
+    scenario = (
+        _FETCH_STATE
+        + f"""
+        val scenario : unit -> event
+        function scenario() = {{
+          fetch_ready();
+          R2 = sail_zeros(64);
+          {_store(0x3000, _rep("0000", "0010") + body)}
+          PC = 0x0000000000003000;
+          let instruction = fetch_instruction();
+          STATUS = [STATUS with PM = {mode}];
+          try {{ execute(instruction); SINGLE_STEP }} catch {{ Event(e) => e }}
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_an_interrupt_between_two_iterations_saves_the_address_of_the_rep(make_tree: Any) -> None:
+    # Events During a Repeat: the boundary between two iterations admits an interrupt; the saved PC is the REP at
+    # 0x3000, the counter holds its value after the first iteration, and the entry ends the repeat.
+    tree = make_tree(["repcc", "add"])
+    scenario = (
+        _ENTRY_STATE
+        + f"""
+        val scenario : unit -> (bits(64), bits(64), bits(1))
+        function scenario() = {{
+          ready();
+          CS = Mk_SEGMENT_value(0x0000000000003FFE);
+          STATUS = [Mk_STATUS_value(0x0000) with IE = 0b1];
+          ECR = [Mk_ECR_value(sail_zeros(64)) with V = 0b1, MAX_EDEPTH = 0xF];
+          ICAP = Mk_ICAP_value(0x00000000000000FF);
+          ITHRESH = Mk_ITHRESH_value(sail_zeros(64));
+          interrupt_pending = [||];
+          interrupt_enabled = [||];
+          nmi_posted = false;
+          UCTL = Mk_UCTL_value(sail_zeros(64));
+          LKH = sail_zeros(64);
+          LKL = sail_zeros(64);
+          LANDING_PENDING = 0b0;
+          REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
+          R2 = 0x0000000000000003;
+          R5 = 0x000000000000000A;
+          SP = 0x0000000000007000;
+          {_store(0x3000, _rep("0000", "0010") + _ADD_R2_R5)}
+          PC = 0x0000000000003000;
+          step();
+          step();
+          interrupt_pending = [|0x000003|];
+          interrupt_enabled = [|0x000003|];
+          step();
+          (UPC, R2, REPEAT_CONTROL[ACTIVE])
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(0x0000000000003000, 0x0000000000000002, 0b0)"
+
+
 def test_the_execution_of_an_unprivileged_instruction_in_user_mode_raises_no_privilege_event(make_tree: Any) -> None:
     tree = make_tree(["add"])
     add = _bytes("10", "00001100010010")  # ADD.Q R1, R2

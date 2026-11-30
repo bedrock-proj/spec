@@ -191,6 +191,7 @@ function enter(event_delivery) = {
   ];
   if d.failure then DFA = 0b1;
   if d.nmi then ECR[NMI_P] = 0b0;
+  REPEAT_CONTROL[ACTIVE] = 0b0;
   event_enter();
   None()
 }
