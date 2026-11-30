@@ -9,7 +9,7 @@ implicit:
 operands:
   govern: 'The governing predicate. It selects the active elements.'
   count: 'The shift amount of each element: an immediate for every element, or the element with the same index.'
-  dst: 'The elements that VROR shifts, and the location that receives the results.'
+  dst: 'The elements that VROR rotates, and the location that receives the results.'
 forms:
   # VROR.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

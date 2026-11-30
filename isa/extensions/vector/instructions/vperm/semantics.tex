@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
 For each active element $i$, VPERM reads element $i$ of \texttt{src} as an unsigned integer $j$. It writes element $j$
 of the old \texttt{dst} to element $i$ of \texttt{dst} when $j$ is less than the element count, and 0 otherwise. VPERM
-reads every element of \texttt{dst} before it writes any of them, so each result element comes from the old value of
-\texttt{dst}. A write of a vector or predicate register writes 1 to
+reads every element of \texttt{src} and of \texttt{dst} before it writes any element of \texttt{dst}, so each index and
+each result element come from the old values. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
