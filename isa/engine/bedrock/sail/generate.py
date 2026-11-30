@@ -13,7 +13,7 @@ functions with these names; the control-register write calls each one that the f
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -557,39 +557,22 @@ def _operands(spec: IsaSpec, root: Path) -> list[str]:
     operand selects from, a memory location, an immediate value or the displacement of a relative target,
     sign-extended to 64 bits. A read gives the low 'n bits of the register's value and a write gives the register the
     value, zero-extended or truncated to the register's width. A pair's value has its first register in the low half
-    and its second in the high half, and a write gives both registers together. A write to a group whose GROUP_FILE
-    declares written_<GROUP> then calls it.
+    and its second in the high half, and a write gives both registers together. write_sign_extended sign-extends the
+    value where write zero-extends it, as the Data in Registers section of the Data Formats chapter gives.
     """
-    variants, reads, writes = [], [], []
+    variants, reads = [], []
     for group in _operand_groups(spec):
         held = _group_type(spec, group)
         variants.append(f"  {group.identity} : register({held}),")
-        if held.startswith("bits("):
-            value, stored = "*selected", "sail_mask(length(*selected), value)"
-        else:
-            value, stored = "(*selected).bits", f"Mk_{held}(sail_mask(length((*selected).bits), value))"
+        value = "*selected" if held.startswith("bits(") else "(*selected).bits"
         reads.append(f"  {group.identity}(selected) => sail_mask(width, {value}),")
-        written = f"written_{group.identity}"
-        if written in _declared(root / beside(group, GROUP_FILE)):
-            writes.append(f"  {group.identity}(selected) => {{ (*selected) = {stored}; {written}() }},")
-        else:
-            writes.append(f"  {group.identity}(selected) => (*selected) = {stored},")
     for group in _pair_groups(spec):
-        held, bits = _group_type(spec, group), _group_bits(spec, group)
-        written = f"written_{group.identity}"
-        notify = f"; {written}()" if written in _declared(root / beside(group, GROUP_FILE)) else ""
-        if held.startswith("bits("):
-            first, second = "*first", "*second"
-            low, high = f"pair[{bits - 1} .. 0]", f"pair[{2 * bits - 1} .. {bits}]"
-        else:
-            first, second = "(*first).bits", "(*second).bits"
-            low, high = f"Mk_{held}(pair[{bits - 1} .. 0])", f"Mk_{held}(pair[{2 * bits - 1} .. {bits}])"
+        held = _group_type(spec, group)
+        first, second = ("*first", "*second") if held.startswith("bits(") else ("(*first).bits", "(*second).bits")
         variants.append(f"  {group.identity}_PAIR : (register({held}), register({held})),")
         reads.append(f"  {group.identity}_PAIR((first, second)) => sail_mask(width, {second} @ {first}),")
-        writes.append(
-            f"  {group.identity}_PAIR((first, second)) => {{ let pair = sail_mask({2 * bits}, value);"
-            f" (*first) = {low}; (*second) = {high}{notify} }},"
-        )
+    zero = _write_arms(spec, root, lambda width: f"sail_mask({width}, value)")
+    sign = _write_arms(spec, root, lambda width: f"get_slice_int({width}, signed(value), 0)")
     return [
         "union operand('n : Int) = {",
         *variants,
@@ -611,11 +594,49 @@ def _operands(spec: IsaSpec, root: Path) -> list[str]:
         "val write : forall 'n, operand_width('n). (operand('n), bits('n)) -> unit",
         "// A form never writes an immediate: every EA destination excludes the immediate forms.",
         "function write(destination, value) = $[complete] match destination {",
-        *writes,
+        *zero,
+        "  Memory(location) => write_memory(location, value),",
+        "}",
+        "",
+        HELPER.format(area="Operands"),
+        "val write_sign_extended : forall 'n, operand_width('n). (operand('n), bits('n)) -> unit",
+        "// A write to memory has no extension.",
+        "function write_sign_extended(destination, value) = $[complete] match destination {",
+        *sign,
         "  Memory(location) => write_memory(location, value),",
         "}",
         "",
     ]
+
+
+def _write_arms(spec: IsaSpec, root: Path, extended: Callable[[str], str]) -> list[str]:
+    """The arms of a write of value to each register and register pair operand: extended(width) gives value extended
+    to width bits. A write to a group whose GROUP_FILE declares written_<GROUP> then calls it.
+    """
+    arms = []
+    for group in _operand_groups(spec):
+        held = _group_type(spec, group)
+        written = f"written_{group.identity}"
+        if held.startswith("bits("):
+            stored = extended("length(*selected)")
+        else:
+            stored = f"Mk_{held}({extended('length((*selected).bits)')})"
+        if written in _declared(root / beside(group, GROUP_FILE)):
+            arms.append(f"  {group.identity}(selected) => {{ (*selected) = {stored}; {written}() }},")
+        else:
+            arms.append(f"  {group.identity}(selected) => (*selected) = {stored},")
+    for group in _pair_groups(spec):
+        held, bits = _group_type(spec, group), _group_bits(spec, group)
+        written = f"written_{group.identity}"
+        notify = f"; {written}()" if written in _declared(root / beside(group, GROUP_FILE)) else ""
+        low, high = f"pair[{bits - 1} .. 0]", f"pair[{2 * bits - 1} .. {bits}]"
+        if not held.startswith("bits("):
+            low, high = f"Mk_{held}({low})", f"Mk_{held}({high})"
+        arms.append(
+            f"  {group.identity}_PAIR((first, second)) => {{ let pair = {extended(str(2 * bits))};"
+            f" (*first) = {low}; (*second) = {high}{notify} }},"
+        )
+    return arms
 
 
 def _control_register_write(spec: IsaSpec, root: Path) -> list[str]:

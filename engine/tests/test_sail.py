@@ -308,6 +308,52 @@ def test_a_segment_value_is_valid_unless_it_is_reserved(make_tree: Any, value: s
     assert tree.evaluate("", f"valid_segment(Mk_SEGMENT_value({value}))") == valid
 
 
+@pytest.mark.parametrize(
+    ("bits", "expression", "expected"),
+    [
+        # Flags of an Integer Result: the two CMP examples, B lhs - rhs.
+        (8, "integer_subtract(0x01, 0x02, 0b0)", "(0xFF, 0b0, 0b1, 0b1, 0b0)"),
+        (8, "integer_subtract(0x80, 0x01, 0b0)", "(0x7F, 0b0, 0b0, 0b0, 0b1)"),
+        # Integers: an L addition of 0xFFFFFFFF and 1 gives 0, with a carry out.
+        (32, "integer_add(0xFFFFFFFF, 0x00000001, 0b0)", "(0x00000000, 0b1, 0b0, 0b1, 0b0)"),
+        # The incoming carry is part of the exact sum: 0x7F + 0x00 + 1 leaves the signed B range.
+        (8, "integer_add(0x7F, 0x00, 0b1)", "(0x80, 0b0, 0b1, 0b0, 0b1)"),
+    ],
+)
+def test_an_integer_addition_or_subtraction_computes_its_flags_from_the_exact_result(
+    make_tree: Any, bits: int, expression: str, expected: str
+) -> None:
+    tree = make_tree(["add"])
+    scenario = f"""
+        val scenario : unit -> (bits({bits}), bits(1), bits(1), bits(1), bits(1))
+        function scenario() = {{
+          let result = {expression};
+          (result.value, result.Z, result.N, result.C, result.V)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        # Bit Fields: position 4 and width 8 in the W value 0xABCD.
+        ("bitfield_unsigned(0xABCD, 4, 8)", "0x00BC"),
+        ("bitfield_signed(0xABCD, 4, 8)", "0xFFBC"),
+        ("bitfield_insert(0xABCD, 4, 8, 0x0012)", "0xA12D"),
+    ],
+)
+def test_a_bit_field_operation_gives_the_value_that_the_data_formats_chapter_gives(
+    make_tree: Any, expression: str, expected: str
+) -> None:
+    tree = make_tree(["add"])
+    scenario = f"""
+        val scenario : unit -> bits(16)
+        function scenario() = {expression}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
 def _rdcr(setup: str, selector: str) -> str:
     """A scenario that makes setup, then reads the control register at selector; it gives the event or SINGLE_STEP,
     and the value read.
@@ -758,6 +804,84 @@ def test_cmpxchg_writes_z_and_clears_n_c_and_v(make_tree: Any) -> None:
         }
     """
     assert tree.evaluate(scenario, "scenario()") == "(0x0008, 0x0000000000000009, 0x0000000000000005)"
+
+
+@pytest.mark.parametrize(
+    ("size", "dst", "src", "carry", "expected"),
+    [
+        # 0x7F + 0x00 + C 1 = 0x80: N and V set; the register write zero-extends the B result.
+        (8, "0xFFFFFFFFFFFFFF7F", "0x0000000000000000", "0x0002", "(0x0000000000000080, 0x0005)"),
+        # 0xFFFFFFFF + 0 + C 1 = 2^32: the result value is 0, Z and C set.
+        (32, "0x00000000FFFFFFFF", "0x0000000000000000", "0x0002", "(0x0000000000000000, 0x000A)"),
+        # Without an incoming carry, 0x7F + 0x00 is 0x7F and writes Z, N, C and V as 0.
+        (8, "0x000000000000007F", "0x0000000000000000", "0x000D", "(0x000000000000007F, 0x0000)"),
+    ],
+)
+def test_adc_adds_the_incoming_carry_and_writes_the_flags_of_the_sum(
+    make_tree: Any, size: int, dst: str, src: str, carry: str, expected: str
+) -> None:
+    tree = make_tree(["adc"])
+    scenario = f"""
+        val scenario : unit -> (bits(64), bits(16))
+        function scenario() = {{
+          FLAGS = Mk_FLAGS_value({carry});
+          R1 = {src};
+          R2 = {dst};
+          ADC({size}, GENERAL(ref R1), GENERAL(ref R2));
+          (R2, FLAGS.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("dividend", "divisor", "expected"),
+    [
+        # B -7 / 2: the quotient -3 is truncated toward zero, the remainder -1 has the sign of the dividend, and both
+        # are sign-extended to 64 bits.
+        ("0x00000000000000F9", "0x0000000000000002", "(SINGLE_STEP, 0xFFFFFFFFFFFFFFFD, 0xFFFFFFFFFFFFFFFF)"),
+        # A zero divisor and the most negative B value divided by -1 change no destination.
+        ("0x00000000000000F9", "0x0000000000000000", "(DIVIDE_BY_ZERO, 0x00000000000000F9, 0x1111111111111111)"),
+        (
+            "0x0000000000000080",
+            "0x00000000000000FF",
+            "(SIGNED_DIVIDE_OVERFLOW, 0x0000000000000080, 0x1111111111111111)",
+        ),
+    ],
+)
+def test_divmods_writes_the_truncated_quotient_and_the_remainder(
+    make_tree: Any, dividend: str, divisor: str, expected: str
+) -> None:
+    tree = make_tree(["divmods"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          R1 = {divisor};
+          R2 = {dividend};
+          R3 = 0x1111111111111111;
+          let raised : event = try {{
+            DIVMODS(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, R2, R3)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_bfextu_writes_the_zero_extended_bit_field(make_tree: Any) -> None:
+    # Bit Fields: lsb 4 and width 7 encode the bit field of position 4 and width 8; in the W value 0xABCD it is 0xBC.
+    tree = make_tree(["bfextu"])
+    scenario = """
+        val scenario : unit -> bits(64)
+        function scenario() = {
+          R1 = 0x000000000000ABCD;
+          R2 = 0xFFFFFFFFFFFFFFFF;
+          BFEXTU(16, Immediate(0x0004), Immediate(0x0007), GENERAL(ref R1), GENERAL(ref R2));
+          R2
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x00000000000000BC"
 
 
 def _record(framing: str, opcode: str, payload: bytes = b"") -> str:
