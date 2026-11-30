@@ -18,6 +18,13 @@ function require_privilege(required) = match required {
   PRIVILEGE_UNPRIVILEGED => (),
 }
 
+// The check of a segment value that a control transfer or a write gives to a segment register, as the Segment format
+// gives: a reserved value raises INVALID_CONTROL_VALUE.
+$[sail_helper "Address Translation"]
+val require_valid_segment : bits(64) -> unit
+function require_valid_segment(value) =
+  if not(valid_segment(Mk_SEGMENT_value(value))) then raise_event(INVALID_CONTROL_VALUE)
+
 $[sail_helper "Instructions"]
 val set_next_pc : bits(64) -> unit
 function set_next_pc(address) = next_pc = address
