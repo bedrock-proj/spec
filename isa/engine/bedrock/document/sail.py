@@ -181,9 +181,12 @@ def _operation(instruction: Instruction, data: dict[str, Any], root: Path, sourc
     for link in found.get("links", []):
         if link["type"] != "function":
             continue
-        calls.add(link["id"])
         begin, end = link["loc"]
         text = _source(root, link["file"], sources)[begin:end]
+        # Sail writes the field update F = x of [value with F = x] as a call of its own _update_<type>_<F>, at F.
+        if link["id"].startswith("_update_") and link["id"].endswith(f"_{text}"):
+            continue
+        calls.add(link["id"])
         if text != link["id"]:
             raise LoadError(f"{instruction.path}: the bundle places {link['id']} at {link['file']} {begin}")
         if link["file"] == body["file"] and start <= begin < start + len(body["contents"]):
@@ -197,6 +200,8 @@ def _pattern_names(pattern: dict[str, Any]) -> list[str]:
         return [pattern["id"]]
     if pattern["type"] == "tuple":
         return [name for inner in pattern["patterns"] for name in _pattern_names(inner)]
+    if pattern == {"type": "literal", "value": "()"}:
+        return []
     raise LoadError(f"a Sail instruction function binds each operand to a name, not a {pattern['type']} pattern")
 
 
