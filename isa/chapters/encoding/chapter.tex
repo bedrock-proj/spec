@@ -49,8 +49,9 @@ The fixed bits of the form select its payloads and their widths. The value of an
 example an extended EA descriptor and the width of an EA displacement. The required length of an instruction is the
 length of its opcode space plus the length of each payload that it selects. A combination of operands whose required
 length is more than the longest encoded length that $L$ can give has no encoding. An instruction stream that selects
-such a combination raises \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION}, because its required length
-is longer than its encoded length. An extrashort or short instruction has no payload and no padding.
+such a combination, whose required length is then longer than its encoded length, raises
+\BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION}. An extrashort or short instruction has no payload and
+no padding.
 
 An extended instruction can be longer than its required length. A padding byte can hold any value, and the processor
 ignores it. Padding never extends an operand, a payload, a descriptor or the opcode space.

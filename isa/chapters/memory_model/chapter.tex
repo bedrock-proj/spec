@@ -175,10 +175,10 @@ A cache-maintenance block is a range of physical addresses. Its size $G$ is the 
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports. A
 cache-maintenance instruction computes and translates its effective address, and it does not read memory at that
 address. For the physical address $A$ of the result, it operates on the block from $\lfloor A / G \rfloor G$ through
-$\lfloor A / G \rfloor G + G - 1$. The block lies in one page, because $G$ divides the size of every leaf. Before the
-cache operation, the processor makes the checks of a one-byte access at the effective address, without the alignment
-check. The access is a store for \BedrockRef{isa/instructions/INVDCACHE} and a load for the other cache-maintenance
-instructions. A fault leaves the block unchanged.
+$\lfloor A / G \rfloor G + G - 1$. The size $G$ divides the size of every leaf, and the block lies in one page. Before
+the cache operation, the processor makes the checks of a one-byte access at the effective address, without the
+alignment check. The access is a store for \BedrockRef{isa/instructions/INVDCACHE} and a load for the other
+cache-maintenance instructions. A fault leaves the block unchanged.
 
 The descriptions of \BedrockRef{isa/instructions/FLSHDCACHE}, \BedrockRef{isa/instructions/INVDCACHE},
 \BedrockRef{isa/instructions/WRBKDCACHE}, \BedrockRef{isa/instructions/INVICACHE} and

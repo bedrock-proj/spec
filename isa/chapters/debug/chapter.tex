@@ -50,10 +50,10 @@ write activates the slot.
 \subsection{Matching}\label{bedrock-section:debug:matching}
 
 A slot is active while \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID} is 1. An active slot covers the addresses from
-\BedrockRef{isa/debug/TRIGGER_SLOT#LOW} up to, but not including, \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}. The range
-does not wrap, because activation requires \BedrockRef{isa/debug/TRIGGER_SLOT#LOW} to be less than
-\BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}. A range of one byte at address $A$ has \BedrockRef{isa/debug/TRIGGER_SLOT#LOW}
-$A$ and \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH} $A + 1$.
+\BedrockRef{isa/debug/TRIGGER_SLOT#LOW} up to, but not including, \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}. Activation
+of a slot requires \BedrockRef{isa/debug/TRIGGER_SLOT#LOW} to be less than \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}.
+The range of an active slot does not wrap. A range of one byte at address $A$ has
+\BedrockRef{isa/debug/TRIGGER_SLOT#LOW} $A$ and \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH} $A + 1$.
 
 An execution matches a slot when all these conditions are true:
 \begin{itemize}
