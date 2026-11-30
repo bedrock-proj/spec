@@ -13,8 +13,7 @@ For example, in supervisor mode while \BedrockRef{isa/control_registers/PTCR#PE}
 \texttt{src} to a memory \texttt{dst}. The effective permissions of the page of \texttt{dst} give write and user-domain
 permission. The effective permissions of the page of \texttt{src} give read permission but not user-domain permission.
 The load of \texttt{src} raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}. \texttt{MOV.L} with
-the same operands makes the load of \texttt{src}, because an access of an instruction in supervisor mode is not in the
-user domain.
+the same operands makes the load of \texttt{src} in the current domain, which in supervisor mode is not the user domain.
 
 A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
