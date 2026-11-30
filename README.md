@@ -18,17 +18,24 @@ The table lists what each directory holds.
 
 ## Requirements
 
-- Python 3.13 or later, with the packages that `pyproject.toml` lists in `dependencies` and in the `test` dependency group
+- Python 3.13 or later
 - Sail 0.20.2 and Z3 on `PATH`, for the Sail model, the tests and the reference manual
 - `latexmk` and `pdflatex`, for the reference manual
-- Ruff and Import Linter, for the code checks
 
-## Module path
+## Installation
 
-The Python packages of the engine are in several directories. Run this command in the repository root to put all of them on the module path. pytest finds them without it.
+Run these commands in the repository root. They make a virtual environment and install the engine, its dependencies and the tools of the checks into it. The editable install puts every source directory of the engine on the module path.
 
 ```bash
-export PYTHONPATH="$(printf '%s:' engine isa/engine generator isa/extensions/*/engine)"
+python3 -m venv .venv
+```
+
+```bash
+. .venv/bin/activate
+```
+
+```bash
+python3 -m pip install -e . --group test --group lint
 ```
 
 ## Checks

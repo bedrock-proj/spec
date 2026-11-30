@@ -8,8 +8,29 @@ dependencies = ["pydantic>=2.12", "ruamel.yaml>=0.18", "jinja2>=3.1"]
 test = ["pytest>=8.4", "pytest-xdist>=3.8"]
 lint = ["ruff>=0.17", "import-linter>=2.17"]
 
-[tool.setuptools.packages.find]
-where = ["engine", "isa/engine", "generator"]
+[build-system]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"
+
+# The bedrock namespace package is split over these source directories. An extension's engine directory joins both
+# lists, since the import contracts name its modules.
+[tool.hatch.build.targets.wheel]
+packages = [
+    "engine/bedrock",
+    "isa/engine/bedrock",
+    "generator/bedrock",
+    "isa/extensions/fp/engine/bedrock",
+    "isa/extensions/fptransa/engine/bedrock",
+    "isa/extensions/vector/engine/bedrock",
+]
+dev-mode-dirs = [
+    "engine",
+    "isa/engine",
+    "generator",
+    "isa/extensions/fp/engine",
+    "isa/extensions/fptransa/engine",
+    "isa/extensions/vector/engine",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["engine/tests"]
