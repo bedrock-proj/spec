@@ -6,12 +6,12 @@ converts it to that format, and the causes of that conversion join the causes of
 \BedrockRef{isa/extensions/FP/instructions/FINT} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter, with \texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal operand, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny result and \BedrockRef{isa/registers/STATE/FSTATUS#DN} to a NaN result, as that section gives. A NaN operand gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. A zero or an infinity gives itself. A finite \texttt{src} that rounds to zero gives a zero with the sign of \texttt{src}. The result is in the format of \texttt{src}. When \BedrockRef{isa/extensions/FP/instructions/FINT} generates a cause and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
-For example, \texttt{FINT.S} with the \texttt{src} value 2.5 (\texttt{0x40200000}) writes 2 (\texttt{0x40000000}) when
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and 3 (\texttt{0x40400000}) when it is
-\texttt{TOWARD\_POSITIVE}. Both results generate \BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the \texttt{src} value
-$-0.25$ (\texttt{0xBE800000}) and
-\texttt{TOWARD\_POSITIVE}, \texttt{FINT.S} writes $-0$ (\texttt{0x80000000}) and generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the \texttt{src} value 4
+For example, when \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \texttt{FINT.S} with the \texttt{src} value 2.5
+(\texttt{0x40200000}) writes 2 (\texttt{0x40000000}) when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\texttt{NEAREST\_EVEN} and 3 (\texttt{0x40400000}) when it is \texttt{TOWARD\_POSITIVE}. Both results generate
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the \texttt{src} value $-0.25$ (\texttt{0xBE800000}) and
+\texttt{TOWARD\_POSITIVE}, \texttt{FINT.S} generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, it writes $-0$ (\texttt{0x80000000}). With the \texttt{src} value 4
 (\texttt{0x40800000}), it writes 4 and generates no \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Memory Accesses}

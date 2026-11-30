@@ -7,12 +7,13 @@ converts it to that format, and the causes of that conversion join the causes of
 
 For example, \texttt{FMUL.S} with the \texttt{dst} value $-0$ (\texttt{0x80000000}) and the \texttt{src} value 5
 (\texttt{0x40A00000}) writes $-0$ (\texttt{0x80000000}). With the \texttt{dst} value $2^{100}$ (\texttt{0x71800000}) and
-the \texttt{src} value $2^{100}$, the product $2^{200}$ overflows. \texttt{FMUL.S} writes $+\infty$ (\texttt{0x7F800000}) when
+the \texttt{src} value $2^{100}$, the product $2^{200}$ overflows. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN}
+and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \texttt{FMUL.S} writes $+\infty$ (\texttt{0x7F800000}) when
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and the largest finite value \texttt{0x7F7FFFFF}
 when it is \texttt{TOWARD\_ZERO}. It generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
-\BedrockRef{isa/registers/STATE/FFLAGS#NX} in both directions. With the \texttt{dst} value $+0$ and the
-\texttt{src} value $+\infty$, \texttt{FMUL.S} writes the default NaN \texttt{0x7FC00000} and generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NV}.
+\BedrockRef{isa/registers/STATE/FFLAGS#NX} in both directions. With the \texttt{dst} value $+0$ and the \texttt{src}
+value $+\infty$, \texttt{FMUL.S} generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the default NaN \texttt{0x7FC00000}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FMUL} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.

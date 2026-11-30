@@ -13,8 +13,9 @@ integer of the size, as the \nameref{bedrock-section:data_formats:immediates} se
 \nameref{bedrock-chapter:data_formats} chapter gives.
 
 For example, \texttt{FCVTUD.B} converts the \texttt{D} value 255.75 (\texttt{0x406FF80000000000}) to the unsigned
-integer 255. A general
-register \texttt{dst} then holds \texttt{0x00000000000000FF}.
+integer 255 and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, a general register \texttt{dst} then holds
+\texttt{0x00000000000000FF}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FCVTUD} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the \nameref{bedrock-chapter:data_formats} chapter. A conversion to a floating-point format rounds by \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the \nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A conversion to an integer truncates toward zero and does not read \BedrockRef{isa/registers/STATE/FSTATUS#RM}. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal floating-point \texttt{src}.
@@ -25,12 +26,12 @@ event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FCVTUD.Q} converts the unsigned integer $2^{64} - 1$ (\texttt{0xFFFFFFFFFFFFFFFF}) to \texttt{D}.
-When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, \BedrockRef{isa/extensions/FP/instructions/FCVTUD} writes $2^{64}$
+When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \BedrockRef{isa/extensions/FP/instructions/FCVTUD} writes $2^{64}$
 (\texttt{0x43F0000000000000}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. \texttt{FCVTUD.Q} converts the
-\texttt{D} value $2^{64}$ to an unsigned \texttt{Q} integer. The
-value is greater than the range, so \BedrockRef{isa/extensions/FP/instructions/FCVTUD} writes
-\texttt{0xFFFFFFFFFFFFFFFF} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
+\texttt{D} value $2^{64}$ to an unsigned \texttt{Q} integer. The value is greater than the range, so
+\BedrockRef{isa/extensions/FP/instructions/FCVTUD} generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes \texttt{0xFFFFFFFFFFFFFFFF}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the representation of the operand, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FCVTUD} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.

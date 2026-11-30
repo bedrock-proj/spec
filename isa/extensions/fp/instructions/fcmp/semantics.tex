@@ -25,8 +25,8 @@ generates a cause and raises no event, it writes 1 to
 For example, \texttt{FCMP.S} with the \texttt{lhs} value $-0$ (\texttt{0x80000000}) and the \texttt{rhs} value $+0$
 (\texttt{0x00000000}) gives the equal relation. With the \texttt{lhs} value 1 and the \texttt{rhs} value
 \texttt{0x7FC00000}, a quiet NaN, it gives the unordered relation and generates no cause. With the \texttt{rhs} value
-\texttt{0x7F800001}, a signaling NaN, it gives the unordered relation and generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NV}.
+\texttt{0x7F800001}, a signaling NaN, it generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it gives the unordered relation.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{rhs} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FCMP} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.

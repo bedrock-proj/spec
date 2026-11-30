@@ -22,10 +22,10 @@ An F register operand holds its value as the \BedrockRef{isa/extensions/FP/regis
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 For example, \texttt{FCVTS.Q} reads the signed integer $2^{53} + 1$ from \texttt{R1}. The \texttt{S} format has 24 bits
-of precision,
-so the value is not representable. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, \BedrockRef{isa/extensions/FP/instructions/FCVTS} writes
-$2^{53}$, which is \texttt{0x5A000000}, and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+of precision, so the value is not representable. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
+\BedrockRef{isa/extensions/FP/instructions/FCVTS} writes $2^{53}$, which is \texttt{0x5A000000}, and generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FCVTS} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section with the

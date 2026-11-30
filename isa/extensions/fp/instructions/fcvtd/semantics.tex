@@ -15,21 +15,23 @@ integer of the size, as the \nameref{bedrock-section:data_formats:immediates} se
 \nameref{bedrock-chapter:data_formats} chapter gives.
 
 For example, \texttt{FCVTD.B} converts the \texttt{D} value $-1.5$ (\texttt{0xBFF8000000000000}) to the \texttt{B}
-integer $-1$. A general register
-\texttt{dst} then holds \texttt{0xFFFFFFFFFFFFFFFF}.
+integer $-1$ and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, a general register \texttt{dst} then holds
+\texttt{0xFFFFFFFFFFFFFFFF}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FCVTD} applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the \nameref{bedrock-chapter:data_formats} chapter. A conversion to a floating-point format rounds by \BedrockRef{isa/registers/STATE/FSTATUS#RM}, as the \nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A conversion to an integer truncates toward zero and does not read \BedrockRef{isa/registers/STATE/FSTATUS#RM}. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal floating-point \texttt{src}, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny floating-point result and \BedrockRef{isa/registers/STATE/FSTATUS#DN} to a NaN result. When \BedrockRef{isa/extensions/FP/instructions/FCVTD} generates a cause and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FCVTD.W} converts the \texttt{D} value 40000.5 (\texttt{0x40E3881000000000}). The truncated value
-40000 is greater
-than the range of \texttt{W}, so \BedrockRef{isa/extensions/FP/instructions/FCVTD} writes \texttt{0x7FFF} and generates
-only \BedrockRef{isa/registers/STATE/FFLAGS#NV}. \texttt{FCVTD.S} converts the \texttt{D} value $2^{200}$
-(\texttt{0x4C70000000000000}) in an F register \texttt{src} to \texttt{S} in a memory \texttt{dst}. The value overflows,
-so \BedrockRef{isa/extensions/FP/instructions/FCVTD}
-stores $+\infty$ (\texttt{0x7F800000}) when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and
-generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+40000 is greater than the range of \texttt{W}, so \BedrockRef{isa/extensions/FP/instructions/FCVTD} generates only
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes
+\texttt{0x7FFF}. \texttt{FCVTD.S} converts the \texttt{D} value $2^{200}$ (\texttt{0x4C70000000000000}) in an F register
+\texttt{src} to \texttt{S} in a memory \texttt{dst}. The value overflows, so
+\BedrockRef{isa/extensions/FP/instructions/FCVTD} generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}
+and \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, it stores
+$+\infty$ (\texttt{0x7F800000}).
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the representation of the operand, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FCVTD} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.

@@ -13,10 +13,10 @@ selects. Of positive zero and negative zero, \BedrockRef{isa/extensions/FP/instr
 \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} does not replace it, as the
 \nameref{bedrock-section:data_formats:floating-point-operations} section gives for a result that is an operand.
 
-For example, \texttt{FMAX.S} with the \texttt{dst} value \texttt{0x7F800001}, a signaling NaN, and the \texttt{src} value 2
-(\texttt{0x40000000}) writes 2 and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. With the \texttt{dst} value
-$-0$ and the \texttt{src} value $+0$,
-\texttt{FMAX.S} writes $+0$ (\texttt{0x00000000}).
+For example, \texttt{FMAX.S} with the \texttt{dst} value \texttt{0x7F800001}, a signaling NaN, and the \texttt{src}
+value 2 (\texttt{0x40000000}) generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes 2. With the \texttt{dst} value $-0$ and the \texttt{src}
+value $+0$, \texttt{FMAX.S} writes $+0$ (\texttt{0x00000000}).
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of \BedrockRef{isa/extensions/FP/instructions/FMAX} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its own.
