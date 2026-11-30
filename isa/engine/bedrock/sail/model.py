@@ -56,21 +56,17 @@ OPERATIONS = (
 # After the Sail of every instruction: the execution of an instruction and the step from one instruction to the next.
 EXECUTION_LOOP = ("instructions/step.sail",)
 BUNDLE = "doc.json"
+# The files that the model generates from the declarations, in the directory that write_model writes.
+GENERATED = ("declarations.sail", "functions.sail", "decode.sail", "execution.sail", "cpuid.sail", "execute.sail")
 
 
 def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
     """Writes the generated Sail into directory. Returns every file of the model in reading order, each relative to
-    root (directory may be outside root; its files are then absolute).
+    root, also when directory is outside root: Sail gives the location of a definition only in a file named by a
+    relative path.
     """
     directory.mkdir(parents=True, exist_ok=True)
-    generated = (
-        directory / "declarations.sail",
-        directory / "functions.sail",
-        directory / "decode.sail",
-        directory / "execution.sail",
-        directory / "cpuid.sail",
-        directory / "execute.sail",
-    )
+    generated = tuple(directory / name for name in GENERATED)
     generated[0].write_text(declarations(spec))
     generated[1].write_text(functions(spec, root))
     generated[2].write_text(decode(spec))
@@ -106,9 +102,12 @@ def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
 
 @dataclass(frozen=True)
 class Bundle:
-    """The files of the model in reading order and its Sail documentation bundle (the JSON of sail --doc)."""
+    """The files of the model in reading order, the ones among them that the model generates, and its Sail
+    documentation bundle (the JSON of sail --doc).
+    """
 
     files: tuple[str, ...]
+    generated: frozenset[str]
     data: dict[str, Any]
 
 
@@ -127,7 +126,8 @@ def bundle(spec: IsaSpec, root: Path, directory: Path) -> Bundle:
     result = subprocess.run([*command, *files], cwd=root, capture_output=True, text=True, check=False)
     if result.returncode != 0:
         raise RuntimeError(f"sail failed on the model:\n{result.stdout}{result.stderr}")
-    return Bundle(tuple(files), json.loads((output / BUNDLE).read_text()))
+    generated = frozenset(_relative(directory / name, root) for name in GENERATED)
+    return Bundle(tuple(files), generated, json.loads((output / BUNDLE).read_text()))
 
 
 def _check_parameters(spec: IsaSpec, root: Path, files: list[str]) -> None:
@@ -145,5 +145,4 @@ def _check_parameters(spec: IsaSpec, root: Path, files: list[str]) -> None:
 
 
 def _relative(file: Path, root: Path) -> str:
-    resolved, base = file.resolve(), root.resolve()
-    return os.path.relpath(resolved, base) if resolved.is_relative_to(base) else str(resolved)
+    return os.path.relpath(file.resolve(), root.resolve())

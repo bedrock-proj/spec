@@ -24,7 +24,7 @@ from bedrock.generator.latex import label, literal
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
 from bedrock.sail.generate import INSTRUCTION_FILE, beside, instruction_functions, sail_instructions
-from bedrock.sail.model import bundle
+from bedrock.sail.model import Bundle, bundle
 from bedrock.unit import Unit
 
 ATTRIBUTE = "sail_helper"
@@ -157,7 +157,7 @@ def sail_reference(spec: IsaSpec, root: Path, directory: Path) -> SailReference:
     documented = {name: area for name, entry in data["vals"].items() if (area := _area(name, entry)) is not None}
     if missing := sorted(called - set(documented)):
         raise LoadError(f"Operation bodies call {', '.join(missing)}, which have no $[{ATTRIBUTE}] entry")
-    return SailReference(operations, _helpers(spec, root, model.files, data, documented))
+    return SailReference(operations, _helpers(spec, root, model, documented))
 
 
 def _operations(instruction: Instruction, data: dict[str, Any], root: Path, sources: dict[str, str]) -> Operation:
@@ -275,13 +275,12 @@ def _text(source: str | dict[str, Any]) -> str:
     return source if isinstance(source, str) else str(source["contents"])
 
 
-def _helpers(
-    spec: IsaSpec, root: Path, files: tuple[str, ...], data: dict[str, Any], documented: dict[str, str]
-) -> tuple[Helper, ...]:
+def _helpers(spec: IsaSpec, root: Path, model: Bundle, documented: dict[str, str]) -> tuple[Helper, ...]:
     """Every helper in the order of its area's first helper, by the unit that declares it and then in model order;
     within an area, in the same order.
     """
-    order = {file: index for index, file in enumerate(files)}
+    data = model.data
+    order = {file: index for index, file in enumerate(model.files)}
     units = {unit.path: index for index, unit in enumerate(spec.units)}
 
     def place(name: str) -> tuple[int, int, int]:
@@ -298,7 +297,7 @@ def _helpers(
         named = dict.fromkeys(token for token in _IDENTIFIER.findall(_text(val["type"])) if token in data["types"])
         for token in named:
             if token not in types:
-                types[token] = _type_entry(spec, root, token, data["types"][token]["type"])
+                types[token] = _type_entry(spec, root, token, data["types"][token]["type"], model.generated)
         found.setdefault(documented[name], []).append(
             Helper(
                 documented[name],
@@ -309,17 +308,19 @@ def _helpers(
     return tuple(helper for helpers in found.values() for helper in helpers)
 
 
-def _type_entry(spec: IsaSpec, root: Path, name: str, source: str | dict[str, Any]) -> HelperEntry:
+def _type_entry(
+    spec: IsaSpec, root: Path, name: str, source: str | dict[str, Any], generated: frozenset[str]
+) -> HelperEntry:
     """A helper type. A type of written Sail shows its definition. A type that the model generates from the
-    declarations shows its head, and its prose names the declarations that give its members or its value, so that the
-    entry does not repeat them. Raises LoadError when that prose does not exist.
+    declarations (in a file of generated) shows its head, and its prose names the declarations that give its members or
+    its value, so that the entry does not repeat them. Raises LoadError when that prose does not exist.
     """
-    if not isinstance(source, str):
+    if not isinstance(source, str) and source["file"] not in generated:
         return HelperEntry(name, _text(source), True, None)
     prose = f"{spec.base.root}/{PROSE.format(name=name)}"
     if not (root / prose).is_file():
         raise LoadError(f"the generated Sail type {name} needs its prose in {prose}")
-    return HelperEntry(name, source.split("\n", 1)[0].split(" = ", 1)[0], True, prose)
+    return HelperEntry(name, _text(source).split("\n", 1)[0].split(" = ", 1)[0], True, prose)
 
 
 def _owner(spec: IsaSpec, val: dict[str, Any]) -> Unit:

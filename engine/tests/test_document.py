@@ -704,7 +704,7 @@ def test_a_generated_sail_type_shows_its_head_and_its_prose(make_tree: Any, tmp_
     document = select(reference(spec, tree.root), spec, [], {"ADD"})
     text = write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out").read_text()
     operand = _sail_entry(text, "operand")
-    assert re.findall(r"\\BedrockCodeLine\{([^\n]*)\}", operand) == [r"union operand (\textquotesingle{}n: Int)"]
+    assert re.findall(r"\\BedrockCodeLine\{([^\n]*)\}", operand) == [r"union operand(\textquotesingle{}n : Int)"]
     assert "The operand prose." in operand
 
 
