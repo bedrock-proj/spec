@@ -7,6 +7,9 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  src: 'The value that VDUP writes to every element.'
+  dst: 'The vector register that receives the elements.'
 forms:
   # VDUP.{B|W|L|Q}(z) Rn(r), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG

@@ -1,6 +1,33 @@
-The unsuffixed register form copies the whole source vector value to the destination register. The predicated register
-form replaces each active destination element with the corresponding source element. It keeps every inactive destination element.
+\BedrockSemanticsItem{Effect}
+The form VMOV \texttt{Vn, Vn} copies the low VLEN bits of \texttt{src} to \texttt{dst}. The forms with \texttt{govern}
+copy each active element of \texttt{src} to the element of \texttt{dst} with the same index. VMOV reads \texttt{src}
+before it writes \texttt{dst}.
 
-For a memory source, the effective address supplies the contiguous anchor. Each active element reads its corresponding
-element into the destination register. Inactive elements issue no access and keep their old values. For a memory
-destination, each active element stores its corresponding source element. Each inactive element issues no access.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
+form VMOV \texttt{Vn, Vn} has no size and no governing predicate, and it copies every byte of the low VLEN bits.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.
+Element $i$ is at the address of the operand plus $i$ times the element size in bytes, as the
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each access checks every element that it
+accesses before it reads or writes any element. The accesses use the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+VMOV raises no event of its own. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. When a load
+raises an event, VMOV changes no state. When the store of \texttt{dst} raises an event, no element of the memory
+changes.

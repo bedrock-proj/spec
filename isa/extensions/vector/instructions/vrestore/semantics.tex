@@ -1,2 +1,20 @@
-VRESTORE reads the \BedrockRef{isa/extensions/VECTOR/state_records/USER} at the address that Rn holds. It checks the
-presence bitmap and each saved value. Then it replaces the vector user state. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.
+\BedrockSemanticsItem{Effect}
+VRESTORE reads the \BedrockRef{isa/extensions/VECTOR/state_records/USER} at the address that \texttt{record} holds and
+replaces the vector user state with it. A slot whose bit in the presence bitmap is clear gives its initial value, as the
+\nameref{bedrock-section:state_records:presence-bitmap} section and the
+\nameref{bedrock-section:state_records:vector-user-state-record} section give. VRESTORE replaces the state in one
+commit. A write of the state writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Memory Accesses}
+VRESTORE reads the record in the segment DS at the address that \texttt{record} holds before the first access, as the
+\nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
+gives. The address must be a multiple of the alignment of the record. VRESTORE makes all of its checks before it changes
+state.
+
+\BedrockSemanticsItem{Events}
+An address that is not a multiple of the alignment of the record raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The accesses raise the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. A bit of the record that holds no register value and is not
+0 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, and the
+\nameref{bedrock-section:state_records:vector-user-state-record} section gives the other checks. When any check raises
+an event, VRESTORE changes no state.

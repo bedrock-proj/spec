@@ -1,2 +1,10 @@
-VCLR writes zero to every byte of the destination vector register for the current
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN}.
+\BedrockSemanticsItem{Effect}
+VCLR writes 0 to every bit of \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+VCLR has no element size and no governing predicate. It writes every bit of the register, whatever
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects.
+
+\BedrockSemanticsItem{Events}
+VCLR raises no event of its own.

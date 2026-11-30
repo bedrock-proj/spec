@@ -1,4 +1,13 @@
-The selected element size defines one significant position in the source predicate for each element.
-PLAST scans from the final element toward index 0. It writes the element index of the first set significant
-position that it finds to the destination register. When no significant position is set, the destination receives the
-64-bit all-ones value \texttt{UINT64\_MAX}.
+\BedrockSemanticsItem{Effect}
+PLAST writes to \texttt{dst} the greatest index $i$ for which predicate element $i$ of \texttt{src} is 1. When no
+predicate element is 1, \texttt{dst} receives \texttt{0xFFFFFFFFFFFFFFFF}. PLAST reads only the governing bits of
+\texttt{src} for the element size.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+PLAST raises no event of its own.
