@@ -88,8 +88,8 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     forms = sum(len(instruction.forms) for unit in units for instruction in unit.content(INSTRUCTIONS))
     assert text.count(r"\begin{BedrockInstructionForm}") == forms
     assert r"\texttt{z} & \texttt{size} & Operation size: B, W, L or Q\\" in text
-    assert r"\texttt{e} & \texttt{dst} & <ea> (EA), its value\\" in text
-    assert r"\texttt{i} & \texttt{pt\_level} & Enumerated value\\" in text
+    assert r"\texttt{e} & \texttt{dst} & <ea> (EA), its value. " in text
+    assert r"\texttt{i} & \texttt{pt\_level} & Enumerated value. " in text
     assert "isa/registers/GENERAL}" not in text.replace("bedrock:isa/registers/GENERAL}", "")
     imm16 = text.index(r"\begin{BedrockBitDiagram}{Format: ADD.Q <imm16s>, SP}")
     assert text[imm16 : text.index(r"\end{BedrockBitDiagram}", imm16)].count(r"\BedrockByteRowLabels{0}{3}") == 1
@@ -658,6 +658,7 @@ def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tre
     # U-203, U-221, U-222: the Operation block of an instruction with an instruction.sail is its function body, after
     # the Summary, and each helper name in it links to the helper's entry. An instruction without one has no block.
     tree: Tree = make_tree(["add", "fsub"])
+    (tree.root / "isa/extensions/fp/instructions/fsub/instruction.sail").unlink()
     spec = tree.load()
     text = write(
         reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
@@ -843,11 +844,15 @@ def test_the_meaning_of_an_operand_is_its_kind_then_its_role(make_tree: Any, tmp
     # 2026-11-30 "근데 왜 아직도 설명 부실한 곳이 있지": a Field table row says what the operand does in the
     # instruction after its kind, in every form; the size operand shows its kind alone.
     tree: Tree = make_tree(["cmp"])
-    tree.replace(
-        "isa/instructions/cmp/instruction.yaml",
-        "forms:\n",
-        "operands:\n  lhs: 'The minuend, $\\mathtt{rhs}$ is subtracted from it.'\n  rhs: The subtrahend.\nforms:\n",
-        1,
+    yaml = tree.root / "isa/instructions/cmp/instruction.yaml"
+    yaml.write_text(
+        re.sub(
+            r"^operands:\n(?:  .*\n)+",
+            "operands:\n  lhs: 'The minuend, $\\\\mathtt{rhs}$ is subtracted from it.'\n  rhs: The subtrahend.\n",
+            yaml.read_text(),
+            count=1,
+            flags=re.M,
+        )
     )
     spec = tree.load()
     cmp = _entry(
