@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import fcntl
+import os
 import re
 import shutil
 import subprocess
 import textwrap
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +24,22 @@ SPEC = Path(__file__).resolve().parents[2]
 def spec() -> IsaSpec:
     """The real spec, loaded once. Tests only read it."""
     return load_isa(SPEC)
+
+
+def once(tmp_path_factory: pytest.TempPathFactory, name: str, build: Callable[[Path], None]) -> Path:
+    """The directory name that build fills, built once per test run: every xdist worker of the run gets the same
+    directory.
+    """
+    base = tmp_path_factory.getbasetemp()
+    directory = (base.parent if "PYTEST_XDIST_WORKER" in os.environ else base) / name
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / ".lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        ready = directory / ".ready"
+        if not ready.exists():
+            build(directory)
+            ready.touch()
+    return directory
 
 
 def _kept(listing: Path, keep: Iterable[str]) -> None:
