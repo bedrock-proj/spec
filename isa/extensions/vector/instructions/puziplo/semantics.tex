@@ -1,8 +1,17 @@
-PUZIPLO selects the significant predicate elements at even positions for the selected B, W, L or Q width. The elements that
-PUZIPLO selects from the left source form the lower half of the result. The elements from the right source form the upper
-half. Each half keeps the source order.
+\BedrockSemanticsItem{Effect}
+PUZIPLO forms its result from the predicate elements of \texttt{lhs} and \texttt{rhs} for the element size
+\texttt{size}: predicate element $k$ of the result is predicate element $2k$ of \texttt{lhs}, and predicate element $h +
+k$ is predicate element $2k$ of \texttt{rhs}, for $k$ less than half the element count $h$. PUZIPLO writes the result to
+\texttt{dst}, and 0 to every bit that is not a governing bit for the element size. It reads both sources before it
+writes \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-PUZIPLO writes the complete destination predicate value. It clears every bit outside the significant positions.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
 
-If the element count of the size is less than 2, PUZIPLO raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.
+\BedrockSemanticsItem{Events}
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and PUZIPLO
+then changes no state.

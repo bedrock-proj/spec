@@ -1,1 +1,16 @@
-CFISSAVE writes the \BedrockRef{isa/extensions/CFI/state_records/SUPERVISOR} at the address that Rn holds. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.
+\BedrockSemanticsItem{Effect}
+CFISSAVE writes the CFI supervisor state to the \BedrockRef{isa/extensions/CFI/state_records/SUPERVISOR} at the address
+that \texttt{record} holds. The \nameref{bedrock-section:state_records:cfi-supervisor-state-record} section gives the
+slots of the record. CFISSAVE does not change the CFI supervisor state.
+
+\BedrockSemanticsItem{Memory Accesses}
+CFISSAVE writes the record in the segment DS at the address that \texttt{record} holds before the first access, as the
+\nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
+gives. The address must be a multiple of the alignment of the record. CFISSAVE checks every byte of the record before it
+writes a byte, and it writes 0 to padding and to reserved bits.
+
+\BedrockSemanticsItem{Events}
+An address that is not a multiple of the alignment of the record raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The accesses raise the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. When a check raises an event, CFISSAVE writes no byte of
+the record.

@@ -6,6 +6,9 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  src: 'The predicate value that PMOV copies.'
+  dst: 'The location that receives the predicate value.'
 forms:
   # PMOV <ea>(e), Pn(p)
   - opcode_space: isa/OPCODE_SPACE#XXLONG

@@ -11,6 +11,8 @@ implicit:
   lpa: {kind: register, register: isa/registers/LINK/LPA}
   lkl: {kind: register, register: isa/extensions/CFI/registers/LINK_KEY/LKL}
   lkh: {kind: register, register: isa/extensions/CFI/registers/LINK_KEY/LKH}
+operands:
+  target: 'The address that PCALL calls.'
 forms:
   # PCALL <imm16s>
   # PCALL <imm32s>

@@ -1,8 +1,17 @@
-PZIPHI takes the upper half of the significant predicate elements of each source, for the selected B, W, L or Q width. It
-interleaves the two halves in element order. Each even result element receives a value from the left source. The
-odd result element that follows it receives the corresponding value from the right source.
+\BedrockSemanticsItem{Effect}
+PZIPHI forms its result from the predicate elements of \texttt{lhs} and \texttt{rhs} for the element size \texttt{size}:
+predicate element $2k$ of the result is predicate element $h + k$ of \texttt{lhs}, and predicate element $2k + 1$ is
+predicate element $h + k$ of \texttt{rhs}, where $h$ is half the element count. PZIPHI writes the result to
+\texttt{dst}, and 0 to every bit that is not a governing bit for the element size. It reads both sources before it
+writes \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-PZIPHI writes the complete destination predicate value. It clears every bit outside the significant positions.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
 
-If the element count of the size is less than 2, PZIPHI raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.
+\BedrockSemanticsItem{Events}
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and PZIPHI
+then changes no state.

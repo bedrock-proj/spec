@@ -1,5 +1,42 @@
-The governing predicate selects the source elements from the source vector register or from the corresponding contiguous
-memory locations. VFREDADD keeps a sum in the selected format, and the sum starts as negative zero. For each active
-element in element order, VFREDADD adds the element to the sum. The sum is the first operand of the addition and the
-element is the second operand. Each addition rounds its result. VFREDADD does not reassociate the additions. It writes
-the final sum to the destination F register. If no element is selected, the result is negative zero.
+\BedrockSemanticsItem{Effect}
+VFREDADD keeps a sum in the format of the element size, which starts as negative zero. For each active element in
+element order, it adds the element to the sum, with the sum as the first operand and the element as the second operand,
+and rounds each addition once. VFREDADD does not reassociate the additions. When no element is active, the result is
+negative zero. VFREDADD writes the result to \texttt{dst} as a value of the element size. A write of \texttt{dst} writes
+1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and takes no part in the result. The element size is
+H, S or D.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+Each addition follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter and the rules of \BedrockRef{isa/extensions/FP/instructions/FADD}. The
+causes of all steps join into one set, which VFREDADD tests once by the rules of the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section. An inactive element generates no cause.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
+the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
+access checks every element that it accesses before it reads or writes any element. The accesses use the segment that
+the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+VFREDADD raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. VFREDADD then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
+operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
+access of each element that it accesses. When an access raises an event, VFREDADD changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

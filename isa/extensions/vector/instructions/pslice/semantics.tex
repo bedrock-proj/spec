@@ -1,4 +1,16 @@
-PSLICE forms one sequence of typed elements at the selected size. The sequence is the significant predicate positions
-of the old destination, followed by the significant predicate positions of the source. PSLICE writes the destination
-from a window of this sequence. The window starts at the unsigned immediate count, and its length is the
-architectural element count. Window positions past the end of the sequence become zero. PSLICE writes the complete destination predicate value and clears every bit outside its significant positions.
+\BedrockSemanticsItem{Effect}
+PSLICE reads the predicate elements of the old \texttt{dst} followed by the predicate elements of \texttt{src}, for the
+element size \texttt{size}, as one sequence with indices from 0. Predicate element $i$ of the result is the element of
+that sequence with the index $i + k$, where $k$ is \texttt{count} as an unsigned integer. An index past the end of the
+sequence gives 0. PSLICE writes the result to \texttt{dst}, and 0 to every bit that is not a governing bit for the
+element size. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+PSLICE raises no event of its own.

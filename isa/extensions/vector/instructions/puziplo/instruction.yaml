@@ -7,6 +7,10 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  lhs: 'The first source of the result predicate elements.'
+  rhs: 'The second source of the result predicate elements.'
+  dst: 'The predicate register that receives the result.'
 forms:
   # PUZIPLO.{B|W|L|Q}(z) Pn(p), Pn(q), Pn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

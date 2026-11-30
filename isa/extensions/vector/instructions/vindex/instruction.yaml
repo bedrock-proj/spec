@@ -7,6 +7,8 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  dst: 'The vector register that receives the indices.'
 forms:
   # VINDEX.{B|W|L|Q}(z) Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG

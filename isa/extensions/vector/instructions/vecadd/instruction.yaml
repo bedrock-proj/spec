@@ -6,6 +6,9 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  src: 'The signed multiplier of the element count.'
+  dst: 'The first addend, and the general register that receives the sum.'
 forms:
   # VECADD.{B|W|L|Q}(z) <imm8s>, Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG

@@ -1,4 +1,40 @@
-The governing predicate selects the active H, S or D source elements. The register form reads them from the source
-vector register. The memory form reads them from the corresponding active \BedrockRef{isa/extensions/VECTOR/VEA}
-locations. VFREDMIN reduces the selected elements under the rules of \BedrockRef{isa/extensions/FP/instructions/FMIN}. It writes the result in
-the selected format to the destination F register. If no element is selected, the result is positive infinity.
+\BedrockSemanticsItem{Effect}
+VFREDMIN combines the active elements in element order by the rules of \BedrockRef{isa/extensions/FP/instructions/FMIN}.
+When no element is active, the result is positive infinity. VFREDMIN writes the result to \texttt{dst} as a value of the
+element size. A write of \texttt{dst} writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and takes no part in the result. The element size is
+H, S or D.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+Each step follows the rules of \BedrockRef{isa/extensions/FP/instructions/FMIN}: a NaN operand gives the other operand,
+negative zero is less than positive zero, and a signaling NaN generates NV. The causes of all steps join into one set,
+which VFREDMIN tests once by the rules of the \nameref{bedrock-section:data_formats:vector-floating-point-elements}
+section. An inactive element generates no cause.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
+the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
+access checks every element that it accesses before it reads or writes any element. The accesses use the segment that
+the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+VFREDMIN raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. VFREDMIN then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
+operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
+access of each element that it accesses. When an access raises an event, VFREDMIN changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

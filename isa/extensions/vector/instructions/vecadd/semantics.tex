@@ -1,3 +1,12 @@
-VECADD multiplies the signed 8-bit immediate by the element count. It adds the product to the old value of
-the destination register, modulo $2^{64}$. The element count is VLEN in bytes divided by the element width in bytes of the
-selected B, W, L or Q size.
+\BedrockSemanticsItem{Effect}
+VECADD multiplies the signed value of \texttt{src} by the element count for the element size \texttt{size}. It adds the
+product to \texttt{dst} modulo $2^{64}$ and writes the sum to \texttt{dst}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+VECADD raises no event of its own. An unsigned carry or a signed overflow of the addition raises no event.

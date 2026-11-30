@@ -1,7 +1,31 @@
-The governing predicate selects the source elements that take part. The Vn form reads these elements from the vector
-source. The VEA form first reads a complete vector-length source from memory. Then it applies the same predicate
-selection.
+\BedrockSemanticsItem{Effect}
+VREDMAXS computes the greatest active element as a signed integer. When no element is active, the result is the least
+signed integer of the element size. VREDMAXS writes the result to \texttt{dst}, zero-extended to 64 bits as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
 
-VREDMAXS compares the selected elements as signed B, W, L or Q values. The greatest value is the reduction result. Its
-bit pattern at the selected width goes to the low bits of Rn. All higher bits of Rn are zero. If the predicate selects
-no elements, the result is the least signed value at the selected width.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and takes no part in the result.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
+the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
+access checks every element that it accesses before it reads or writes any element. The accesses use the segment that
+the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+VREDMAXS raises no event of its own. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. When an
+access raises an event, VREDMAXS changes no state.

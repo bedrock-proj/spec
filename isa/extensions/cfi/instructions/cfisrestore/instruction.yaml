@@ -6,6 +6,8 @@ privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   memory: {kind: memory, address: record, access: read, record: isa/extensions/CFI/state_records/SUPERVISOR}
+operands:
+  record: 'The general register that holds the address of the record.'
 forms:
   # CFISRESTORE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#SHORT

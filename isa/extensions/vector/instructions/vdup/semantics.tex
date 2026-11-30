@@ -1,3 +1,13 @@
-VDUP writes the same source value to every destination element of the selected width. The register form uses the low B, W,
-L or Q field of Rn. The immediate forms broadcast their complete encoded B, W, L or Q value. VDUP replaces the complete
-destination vector value.
+\BedrockSemanticsItem{Effect}
+VDUP reads \texttt{src} at the element size and writes that value to every element of \texttt{dst}. A register
+\texttt{src} gives its low bits of the element size. An immediate \texttt{src} has the element size, so VDUP uses all of
+its bits. A write of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. VDUP writes every element of \texttt{dst}.
+
+\BedrockSemanticsItem{Events}
+VDUP raises no event of its own.

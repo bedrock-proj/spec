@@ -1,4 +1,15 @@
-PUNPKLO reads the significant predicate positions for the selected source element width. It takes the lower half
-of these positions and copies them in element order to the significant destination positions for elements of twice that
-width. PUNPKLO writes the complete destination predicate value and clears every bit outside the significant
-destination positions.
+\BedrockSemanticsItem{Effect}
+PUNPKLO reads the predicate elements of \texttt{src} for the element size \texttt{size}. Let $C$ be the element count
+for twice that size. For $i$ from 0 through $C - 1$, predicate element $i$ of the result, for twice the element size, is
+predicate element $i$ of \texttt{src}. So the result holds the lower half of the predicate elements of \texttt{src}.
+PUNPKLO writes the result to \texttt{dst} and 0 to every bit that is not a governing bit for twice the element size. A
+write of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+PUNPKLO raises no event of its own.

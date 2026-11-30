@@ -1,7 +1,15 @@
-VINSERT reads the scalar index as an unsigned Q value. It replaces only the element at that index of the destination vector register.
-The B, W, L and Q forms use the corresponding low field of the source register. Every element at another index keeps its
-previous value.
+\BedrockSemanticsItem{Effect}
+VINSERT reads \texttt{index} as an unsigned 64-bit integer $j$. When $j$ is less than the element count, it writes the
+low bits of the element size of \texttt{src} to element $j$ of \texttt{dst}. Every other element of \texttt{dst} keeps
+its value. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-If the index is equal to or greater than the element count at the selected width, VINSERT raises
-\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}. The faulting instruction commits no destination
-change.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+An index $j$ that is not less than the element count raises
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and VINSERT then changes no state.

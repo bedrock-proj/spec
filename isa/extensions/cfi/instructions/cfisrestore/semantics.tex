@@ -1,3 +1,17 @@
-CFISRESTORE reads the \BedrockRef{isa/extensions/CFI/state_records/SUPERVISOR} at the address that Rn holds. Then it
-replaces \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}
-in one commit. The all-zero value is valid and disables CFI. The \nameref{bedrock-chapter:state_records} chapter gives the record and the rules of its access.
+\BedrockSemanticsItem{Effect}
+CFISRESTORE reads the \BedrockRef{isa/extensions/CFI/state_records/SUPERVISOR} at the address that \texttt{record} holds
+and replaces \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} with it in one commit. A key of 0 is valid, and it disables CFI.
+
+\BedrockSemanticsItem{Memory Accesses}
+CFISRESTORE reads the record in the segment DS at the address that \texttt{record} holds before the first access, as the
+\nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
+gives. The address must be a multiple of the alignment of the record. CFISRESTORE makes all of its checks before it
+changes state.
+
+\BedrockSemanticsItem{Events}
+An address that is not a multiple of the alignment of the record raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The accesses raise the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. A bit of the record that holds no register value and is not
+0 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. When any check raises an event, CFISRESTORE
+changes no state.

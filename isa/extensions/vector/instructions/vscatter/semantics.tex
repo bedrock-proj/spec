@@ -1,29 +1,65 @@
-In this description, \texttt{Pg} is the governing predicate and \texttt{Ps} is the completion predicate. $E$ is the
-selected element width in bytes, and $N=VLEN/(8E)$ for the current VLEN. $G$ is the typed governing-predicate value. Its
-significant bits are \texttt{Pg[iE]} for $0\leq i<N$.
+\BedrockSemanticsItem{Effect}
+VSCATTER stores each governed element of \texttt{src} to its own address and records each stored element in
+\texttt{completion}. One execution of VSCATTER stores at most one element.
 
-Before VSCATTER attempts an element, it replaces \texttt{Ps} with its typed value \texttt{Ps AND G}. VSCATTER clears all
-other bits of \texttt{Ps}, the bits at or above VLEN/8 included.
-
-If \texttt{G AND NOT Ps} is empty, the instruction completes normally, and the low VLEN/8 bits of \texttt{Ps} equal
-\texttt{G}. Otherwise, VSCATTER executes one pending element:
+Each execution of VSCATTER does these steps:
 \begin{enumerate}
-\item VSCATTER selects one pending element $i$.
-\item It calculates the effective address of that element from the selected address form.
-\item It issues exactly one $E$-byte normal-memory store of source element $i$ through the default data segment.
-\item On success, it sets \texttt{Ps[iE]}. It commits the store and the completion bit at an element-completion boundary.
+\item It replaces \texttt{completion} with the governing bits of \texttt{completion} that are also governing bits of
+\texttt{govern}, and writes 0 to every other bit of \texttt{completion}. A governed element whose bit in
+\texttt{completion} is 0 after this step is pending.
+\item When no element is pending, VSCATTER ends, and the PC moves to the next instruction.
+\item Otherwise VSCATTER selects one pending element $i$ and stores element $i$ of \texttt{src} to the address of
+element $i$. When the store succeeds, it writes 1 to the governing bit of element $i$ in \texttt{completion}. It commits
+the store and that bit together, at an element-completion boundary.
+\item When an element is still pending, the PC stays at this VSCATTER, so the next execution continues with the
+remaining elements.
 \end{enumerate}
-If more elements are pending, the PC continues to identify this VSCATTER. Execution may admit an asynchronous event before
-VSCATTER attempts another element. Each entry or re-entry evaluates the current VLEN again. An element-completion boundary is
-not an instruction retirement or a debug-trace boundary.
+The architecture does not specify which pending element VSCATTER selects. When the stores of two elements overlap in
+memory, the final value of each overlapping byte is unspecified.
 
-The architecture does not specify the order of element selection. When the stores of two elements overlap in physical memory,
-the final value of each overlapping byte is therefore unspecified. Each successful element still performs exactly one
-$E$-byte store and sets its completion bit.
+An element-completion boundary is not an instruction retirement and not a debug-trace boundary. An asynchronous event
+can enter between two executions of VSCATTER. Each execution reads VLEN again.
 
-A failure that VSCATTER reports before the point of no return of the store leaves the completion bit clear. The
-instruction can then be retried safely. A failure that VSCATTER reports after the store becomes irrevocable sets the
-completion bit. It defers an imprecise \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK} to a subsequent boundary.
-Software emulation must perform the store, or explicitly waive it, before it sets the completion bit.
+\texttt{src} and \texttt{index} can name the same vector register. The overlap restriction of the form forbids
+\texttt{govern} and \texttt{completion} to name the same predicate register.
 
-The address vector and the source vector may name the same vector register. VSCATTER is not permitted for MMIO.
+For example, with VLEN 128 and the size L, \texttt{govern} has bits 0 and 8 set and \texttt{completion} has bits 0
+and 4 set. Step 1 leaves bit 0 set in \texttt{completion}: element 0 is stored, element 2 is pending, and the bit of
+element 1 is cleared because element 1 is not governed. VSCATTER stores element 2, sets bit 8, and the PC moves to the
+next instruction.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the governed elements, and the governing bits of
+\texttt{completion} at the same size record the stored elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. VSCATTER does not access the memory of an element
+that is not governed and raises no event for it.
+
+\BedrockSemanticsItem{Memory Accesses}
+Each execution of VSCATTER makes at most one store, of one element. The store writes the element size in bytes at the
+address of the element. The access uses the segment DS and the offset that the
+\nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives for the address form. The store does not have to be
+naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. The store has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+The store of an element to MMIO is not one of the accesses that MMIO allows, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+
+\BedrockSemanticsItem{Events}
+VSCATTER raises no event of its own. The store of the selected element raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access. A store of an element to MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+
+When the store raises an event before the store becomes irrevocable, the element stays pending and its bit in
+\texttt{completion} stays 0. The change of \texttt{completion} that step 1 made stays, so an execution again at the
+saved PC does not store an element that is already stored. When a failure occurs after the store becomes irrevocable,
+VSCATTER sets the bit of the element in \texttt{completion}, and the failure raises an imprecise
+\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK} at a later boundary.
+
+Software that emulates the store of a pending element performs the store, or explicitly gives it up, before it sets
+the bit of that element in \texttt{completion}.

@@ -7,6 +7,15 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  govern: 'The governing predicate. It selects the elements that VSCATTER stores.'
+  completion: 'The completion predicate. It records each element that VSCATTER has stored.'
+  src: 'The elements that VSCATTER stores.'
+  base: 'The general register that gives the base of each element offset.'
+  stride: 'The general register that gives the signed distance between the offsets of adjacent elements.'
+  index: 'The vector register whose elements give the offset of each element.'
+  disp: 'The displacement that VSCATTER adds to the offset of each element.'
+  address: 'The address of each element, as the Gather and Scatter Addresses section gives it for the address form.'
 forms:
   # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Rn(s)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG

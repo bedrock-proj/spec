@@ -8,6 +8,10 @@ fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX:
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  src: 'The F register whose value VFINSERT writes to the element.'
+  index: 'The general register that holds the unsigned index of the element.'
+  dst: 'The vector register that receives the element.'
 forms:
   # VFINSERT.{H|S|D}(z) Fn(r), Rn(s), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

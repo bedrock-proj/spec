@@ -1,3 +1,17 @@
-VEXTSQ treats each selected B, W or L source element as a signed two's-complement value. It sign-extends the value into
-the corresponding Q destination container. The governing predicate position associated with each Q container controls
-that container. An inactive container keeps its complete previous destination value.
+\BedrockSemanticsItem{Effect}
+VEXTSQ treats \texttt{src} and \texttt{dst} as containers of the size Q, as the
+\nameref{bedrock-section:data_formats:width-changing-elements} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. For each active container, VEXTSQ reads the source value from the low bytes of the size \texttt{size} of
+the container of \texttt{src}, sign-extends it as a signed integer to Q and writes it to the container of \texttt{dst}
+with the same index. VEXTSQ reads \texttt{src} before it writes \texttt{dst}. A write of a vector or predicate register
+writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The containers have the size Q, and their count is VLEN divided by that size.
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} for the size Q select the active containers, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive container of \texttt{dst} keeps its value.
+
+\BedrockSemanticsItem{Events}
+VEXTSQ raises no event of its own.

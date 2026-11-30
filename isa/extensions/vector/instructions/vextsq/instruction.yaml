@@ -7,6 +7,10 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The vector register whose source elements VEXTSQ extends.'
+  dst: 'The vector register that receives the extended elements.'
 forms:
   # VEXTSQ.{B|W|L}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

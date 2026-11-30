@@ -1,7 +1,31 @@
-At the selected B, W, L or Q width, VTESTZ computes the bitwise AND of each left-hand Vn element and the corresponding
-right-hand element. The register form reads the right-hand element from the corresponding Vn element. The memory form reads
-it from the corresponding element of the complete vector-length VEA source.
+\BedrockSemanticsItem{Effect}
+For each element $i$, VTESTZ computes the bitwise AND of element $i$ of \texttt{lhs} and element $i$ of \texttt{rhs}.
+Predicate element $i$ of the result is 1 when element $i$ is active and the AND is 0, and 0 otherwise. VTESTZ writes the
+result to \texttt{dst}, and 0 to every bit that is not a governing bit for the element size. A write of a vector or
+predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-The complete result value replaces the destination predicate. VTESTZ sets the bit at the significant predicate position
-of an element only when the governing bit of the element is set and the element result is zero. Every other predicate
-bit is clear.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element gives 0 in the result, and VTESTZ
+does not access its memory and raises no event for it.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{rhs} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
+the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
+access checks every element that it accesses before it reads or writes any element. The accesses use the segment that
+the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+VTESTZ raises no event of its own. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. When an
+access raises an event, VTESTZ changes no state.

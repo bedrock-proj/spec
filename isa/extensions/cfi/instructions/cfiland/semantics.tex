@@ -1,4 +1,7 @@
-CFILAND marks its own address as a valid destination of an indirect control transfer. The
+\BedrockSemanticsItem{Effect}
+CFILAND marks its own address as a valid destination of an indirect control transfer, as the
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives the landing check. CFILAND itself has no architectural
-effect other than ordinary instruction completion.
+\nameref{bedrock-chapter:instruction_execution} chapter gives. CFILAND changes no register, flag or memory value.
+
+\BedrockSemanticsItem{Events}
+CFILAND raises no event of its own.

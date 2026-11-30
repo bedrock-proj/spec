@@ -1,3 +1,34 @@
-Pn supplies one significant predicate position for each element of the selected B, W, L or Q element size. When all of
-these positions are set, BPALL selects the target operand. Otherwise execution continues at the next instruction.
-Only the significant positions decide the branch.
+\BedrockSemanticsItem{Effect}
+BPALL transfers control when every predicate element of \texttt{src} for the element size \texttt{size} is 1. Otherwise
+the PC moves to the next instruction, and BPALL does not read \texttt{target}. Only the governing bits of \texttt{src}
+for the element size take part. A relative \texttt{target} gives the new PC as the address of this instruction plus its
+signed displacement. An EA \texttt{target} gives the new PC as its control-target value, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, the value of a register, or the Q value that a
+memory form reads. A transfer to an EA target is an indirect transfer, which the
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter checks. The
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the write of the PC.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Memory Accesses}
+When BPALL transfers control and \texttt{target} is a memory form, BPALL reads the 8-byte target with one load. The
+access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
+the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+BPALL raises no event of its own. The load of a memory \texttt{target} raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives, and when it raises an event, the PC does not change. The
+fetch at the new PC checks it, and a fault of that fetch is an exception of the instruction at the new PC, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
