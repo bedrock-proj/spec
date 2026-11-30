@@ -7,6 +7,9 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   ptcr: {kind: register, register: isa/control_registers/PTCR}
   ascr: {kind: register, register: isa/control_registers/ASCR}
+operands:
+  page_table: 'The new value of $\mathtt{PTCR}$.'
+  context: 'The ASID of the new address-space context.'
 forms:
   # SWPTA Rn(p), Rn(a)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

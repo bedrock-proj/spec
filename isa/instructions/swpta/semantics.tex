@@ -1,3 +1,9 @@
-SWPTA validates the value of the first register and writes it to \BedrockRef{isa/control_registers/PTCR}. It writes the
-low 16 bits of the second register to bits 31 through 16 of \BedrockRef{isa/control_registers/ASCR} and sets
-\BedrockRef{isa/control_registers/ASCR#AE}. A PTCR validation failure leaves both registers unchanged.
+\BedrockSemanticsItem{Effect}
+SWPTA writes \texttt{page\_table} to \BedrockRef{isa/control_registers/PTCR} with the checks and the TLB
+change of a \BedrockRef{isa/instructions/WRCR} to PTCR. It then writes \BedrockRef{isa/control_registers/ASCR} with the
+checks and the TLB change of a \BedrockRef{isa/instructions/WRCR} to ASCR: \BedrockRef{isa/control_registers/ASCR#ASID}
+receives \texttt{context}, \BedrockRef{isa/control_registers/ASCR#AE} receives 1, and the other fields keep their values.
+These changes form one page-table switch.
+
+\BedrockSemanticsItem{Events}
+SWPTA raises the event of a failed check of the PTCR write, as the description of \BedrockRef{isa/control_registers/PTCR} gives. It then changes neither PTCR, ASCR nor a TLB entry.

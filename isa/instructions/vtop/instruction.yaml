@@ -9,6 +9,9 @@ flags:
     Z: '1 when the translation succeeds; otherwise 0.'
 implicit:
   ptcr: {kind: register, register: isa/control_registers/PTCR}
+operands:
+  src: 'The linear address that VTOP translates.'
+  dst: 'Receives the physical address, or 0.'
 forms:
   # VTOP Rn(v), Rn(p)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

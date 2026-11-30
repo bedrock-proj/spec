@@ -1,3 +1,9 @@
-SWPT validates the supplied page-table control value. Then it replaces \BedrockRef{isa/control_registers/PTCR} with that
-value and clears \BedrockRef{isa/control_registers/ASCR}. These two changes form one architectural page-table switch. A
-PTCR validation failure leaves both registers unchanged.
+\BedrockSemanticsItem{Effect}
+SWPT writes \texttt{src} to \BedrockRef{isa/control_registers/PTCR} with the checks and the TLB change of a
+\BedrockRef{isa/instructions/WRCR} to PTCR. It then writes 0 to \BedrockRef{isa/control_registers/ASCR} with the checks and
+the TLB change of a \BedrockRef{isa/instructions/WRCR} to ASCR. Then it invalidates each TLB entry of the executing
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR} that is not global and that belongs to the untagged context, as the \nameref{bedrock-section:address_translation:tlbs} section of the \nameref{bedrock-chapter:address_translation} chapter gives,
+and discards those translation results that are in progress. These changes form one page-table switch.
+
+\BedrockSemanticsItem{Events}
+SWPT raises the event of a failed check of the PTCR write, as the description of \BedrockRef{isa/control_registers/PTCR} gives. It then changes neither PTCR, ASCR nor a TLB entry.

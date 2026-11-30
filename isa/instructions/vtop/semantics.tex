@@ -1,21 +1,17 @@
-With paging disabled, VTOP returns the supplied address when the address fits in
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}. With paging enabled, VTOP returns the
-current translation to a physical byte address. It does not access the translated target. The query does not modify
-the \BedrockRef[A]{isa/PAGE_TABLE#TABLE.A} bit of a table-pointer descriptor or the
-\BedrockRef[A]{isa/PAGE_TABLE#LEAF.A} and \BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} bits of a leaf descriptor.
+\BedrockSemanticsItem{Effect}
+VTOP translates the linear address in \texttt{src} and writes the physical byte address to
+\texttt{dst}. When the translation fails, VTOP writes 0 to \texttt{dst}.
 
-VTOP checks that the source address is canonical before the page-table walk. The walk starts at the root in
-\BedrockRef{isa/control_registers/PTCR}. It follows the hierarchy of the paging format that
-\BedrockRef{isa/control_registers/PTCR#TT} selects, and it uses the
-virtual page number.
+With paging disabled, the translation succeeds when the address is less than $2^{\mathrm{PABITS}}$ for
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}, and the result is the address. With paging
+enabled, VTOP checks that the address is canonical and then walks the page table from the root in
+\BedrockRef{isa/control_registers/PTCR}, as the \nameref{bedrock-section:address_translation:paging} section of the \nameref{bedrock-chapter:address_translation} chapter gives, without the permission checks.
+Each descriptor on which the walk continues must be a valid table pointer. A valid leaf gives the byte address from its
+\BedrockRef{isa/PAGE_TABLE#LEAF.PFN} and the offset bits of its level, as for a memory access. A noncanonical address, an
+address that does not fit PABITS or a failed walk makes the translation fail.
 
-Each entry on which the walk continues must be a valid table pointer. The walk intersects
-\BedrockRef{isa/PAGE_TABLE#TABLE.R}, \BedrockRef{isa/PAGE_TABLE#TABLE.W}, \BedrockRef{isa/PAGE_TABLE#TABLE.X} and
-\BedrockRef{isa/PAGE_TABLE#TABLE.U} across the table pointers and the \BedrockRef{isa/PAGE_TABLE#LEAF.AM} of the
-terminating leaf. A valid leaf gives the byte address from its \BedrockRef{isa/PAGE_TABLE#LEAF.PFN} and the leaf
-offset bits of its \BedrockRef[level]{isa/PAGE_TABLE}, as for a memory access.
+VTOP reads no translated byte. It does not set the \BedrockRef{isa/PAGE_TABLE#TABLE.A} bit of a table pointer or the
+\BedrockRef{isa/PAGE_TABLE#LEAF.A} and \BedrockRef{isa/PAGE_TABLE#LEAF.D} bits of a leaf, and it does not change a TLB entry.
 
-A canonicality failure, a
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} failure or a walk failure returns zero.
-Such a failure does not raise an access exception and does not
-modify the TLB.
+\BedrockSemanticsItem{Events}
+VTOP raises no event of its own. A failed translation raises no event.

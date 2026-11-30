@@ -4,6 +4,8 @@ description: Invalidate TLB entries for ASID.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  asid: 'The 16-bit ASID whose translations INVASID invalidates.'
 forms:
   # INVASID <imm16>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

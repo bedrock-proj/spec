@@ -1,3 +1,8 @@
-INVASID invalidates each cached translation that is not global and that belongs to the 16-bit ASID in the
-immediate operand. The invalidation applies to the current \BedrockRef{isa/terms/LOGICAL_PROCESSOR}. INVASID also discards matching translation results
-that are in progress. After INVASID, the \BedrockRef{isa/terms/LOGICAL_PROCESSOR} does not use the stale entries.
+\BedrockSemanticsItem{Effect}
+INVASID invalidates each TLB entry of the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR} that is not global and whose ASID is
+\texttt{asid}. It also discards the matching translation results that are in progress. The
+\nameref{bedrock-section:address_translation:tlbs} section of the \nameref{bedrock-chapter:address_translation} chapter gives the ASID of an entry. After INVASID, the logical processor does not use
+the invalidated entries.
+
+\BedrockSemanticsItem{Events}
+INVASID raises no event of its own.

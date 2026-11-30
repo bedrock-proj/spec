@@ -1,4 +1,10 @@
-INVDCACHE computes and translates the address EA. It does not read an operand value from that address. The
-address selects one maintenance block of the size that CPUID reports. INVDCACHE discards each copy of that block in a
-data cache or a unified cache in the coherence domain, and it does not write back modified data. INVDCACHE retires
-after the invalidation of the block is complete.
+\BedrockSemanticsItem{Effect}
+INVDCACHE calculates the effective address of \texttt{address}. The effective address uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. The address selects the
+cache-maintenance block of that byte, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model} chapter gives. INVDCACHE makes
+the checks of a one-byte store at the address, without an alignment check, before the operation. It discards each copy
+of the block in a data cache or a unified cache in the coherence domain, and it does not write back modified data.
+INVDCACHE retires only after the operation on the whole block is complete. It does not read or write the bytes of the
+block.
+
+\BedrockSemanticsItem{Events}
+A failed check of the one-byte store raises its event, as the \nameref{bedrock-chapter:address_translation} chapter gives, and the operation does not occur.
