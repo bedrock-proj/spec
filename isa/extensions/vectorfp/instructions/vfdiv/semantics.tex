@@ -18,20 +18,26 @@ the instruction does not access its memory, raises no event for it and keeps the
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
 the \nameref{bedrock-chapter:data_formats} chapter, with the element of \texttt{dst} first in operand order. The causes
 and the special results are those of \BedrockRef{isa/extensions/FP/instructions/FDIV}: a finite value that is not zero
-divided by zero gives an infinity and generates DZ, and $0 / 0$ and $\infty / \infty$ give the default NaN and generate
-NV. Each active element has its own operands, result and causes, as the
-\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
-cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} joins the causes of all active elements into one set and tests the set against
-\BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+divided by zero gives an infinity and generates \BedrockRef{isa/registers/STATE/FFLAGS#DZ}, and $0 / 0$ and
+$\infty / \infty$ give the default NaN and generate \BedrockRef{isa/registers/STATE/FFLAGS#NV}. Each active element has
+its own operands, result and causes, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements}
+section gives. An inactive element generates no cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} joins the
+causes of all active elements into one set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, by
+the rules of that section.
 
-For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
-element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are 1 (\texttt{0x3F800000}), $-1$ (\texttt{0xBF800000}) and
-$+0$ (\texttt{0x00000000}). The elements of \texttt{src} with the same indices are 3 (\texttt{0x40400000}), $+0$ and
-$+0$. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} gives \texttt{0x3EAAAAAB} with
-NX, $-\infty$ (\texttt{0xFF800000}) with DZ, and the default NaN \texttt{0x7FC00000} with NV. The joined set is NV, DZ
-and NX. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN}, \BedrockRef{isa/registers/STATE/FSTATUS#DZ_EN} and
-\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} writes the three results, keeps element 3 of \texttt{dst}
-and sets NV, DZ and NX in \BedrockRef{isa/registers/STATE/FFLAGS}.
+For example, with VLEN 128 and the size \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
+active, and element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are 1 (\texttt{0x3F800000}), $-1$
+(\texttt{0xBF800000}) and $+0$ (\texttt{0x00000000}). The elements of \texttt{src} with the same indices are 3
+(\texttt{0x40400000}), $+0$ and $+0$. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN},
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} gives \texttt{0x3EAAAAAB} with
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}, $-\infty$ (\texttt{0xFF800000}) with
+\BedrockRef{isa/registers/STATE/FFLAGS#DZ}, and the default NaN \texttt{0x7FC00000} with
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. The joined set is \BedrockRef{isa/registers/STATE/FFLAGS#NV},
+\BedrockRef{isa/registers/STATE/FFLAGS#DZ} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN}, \BedrockRef{isa/registers/STATE/FSTATUS#DZ_EN} and
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFDIV} writes the
+three results, keeps element 3 of \texttt{dst} and sets \BedrockRef{isa/registers/STATE/FFLAGS#NV},
+\BedrockRef{isa/registers/STATE/FFLAGS#DZ} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and

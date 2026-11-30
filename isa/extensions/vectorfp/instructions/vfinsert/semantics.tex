@@ -1,12 +1,14 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} reads \texttt{index} as an unsigned 64-bit integer $j$. When $j$ is less than the element count, it writes the
-H, S or D value of \texttt{src}, as \texttt{size} selects, to element $j$ of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} reads that value from
-the bits of \texttt{src} that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size. Every other element of
-\texttt{dst} keeps its value. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} reads \texttt{index} as an unsigned 64-bit integer $j$. When
+$j$ is less than the element count, it writes the \texttt{H}, \texttt{S} or \texttt{D} value of \texttt{src}, as
+\texttt{size} selects, to element $j$ of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} reads
+that value from the bits of \texttt{src} that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size.
+Every other element of \texttt{dst} keeps its value. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 256 and the size S, the element count is 8. When \texttt{index} holds 7 and the S value of
-\texttt{src} is 1.5 (\texttt{0x3FC00000}), \BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} writes \texttt{0x3FC00000} to element 7 of \texttt{dst}, and
+For example, with VLEN 256 and the size \texttt{S}, the element count is 8. When \texttt{index} holds 7 and the
+\texttt{S} value of \texttt{src} is 1.5 (\texttt{0x3FC00000}),
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} writes \texttt{0x3FC00000} to element 7 of \texttt{dst}, and
 elements 0 through 6 keep their values.
 
 \BedrockSemanticsItem{Elements}
@@ -24,4 +26,4 @@ of the \nameref{bedrock-chapter:data_formats} chapter, generates no cause and do
 An index $j$ that is not less than the element count raises
 \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and \BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} then changes no state.
 
-For example, with VLEN 256 and the size S, the index 8 raises the event.
+For example, with VLEN 256 and the size \texttt{S}, the index 8 raises the event.

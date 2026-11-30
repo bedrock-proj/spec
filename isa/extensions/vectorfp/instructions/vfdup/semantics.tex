@@ -1,11 +1,13 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} reads the H, S or D value of \texttt{src}, as \texttt{size} selects, from the bits of the register that the
-\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, and writes it to every element of
-\texttt{dst}. It copies the bits of the value: a NaN keeps its payload and a signaling NaN stays signaling. A write of a
-vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} reads the \texttt{H}, \texttt{S} or \texttt{D} value of
+\texttt{src}, as \texttt{size} selects, from the bits of the register that the
+\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, and writes it to every element of \texttt{dst}. It
+copies the bits of the value: a NaN keeps its payload and a signaling NaN stays signaling. A write of a vector or
+predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128 and the size S, \texttt{src} holds the signaling NaN \texttt{0x7F800001}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} writes
-\texttt{0x7F800001} to each of the four elements of \texttt{dst}.
+For example, with VLEN 128 and the size \texttt{S}, \texttt{src} holds the signaling NaN \texttt{0x7F800001}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} writes \texttt{0x7F800001} to each of the four elements of
+\texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
