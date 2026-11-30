@@ -1,0 +1,5 @@
+\texttt{warm\_reset()} applies the warm reset to the logical processor that executes it, as the
+\nameref{bedrock-section:events:reset} section of the \nameref{bedrock-chapter:events} chapter gives. Each register and
+control register except \BedrockRef{isa/registers/STATE/FLAGS} takes its warm reset value. The FLAGS write of
+\BedrockRef{isa/instructions/RESET} writes \BedrockRef{isa/registers/STATE/FLAGS}. Execution continues at the warm
+reset value of \BedrockRef{isa/registers/SPECIAL/PC}.

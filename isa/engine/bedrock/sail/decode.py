@@ -815,6 +815,28 @@ class _Execute:
             "  (base + get_slice_int(64, unsigned(index) * scale, 0) + ea.payload, after_index)",
             "}",
             "",
+            "// The value of an observed operand after the body, as the Repeat Condition section of the Repeated",
+            "// Scalar Execution chapter gives, without an access of its own: the value of a register, or the bytes at",
+            "// a memory location as the body left them, each through the query of its translation, which checks no",
+            "// permission and changes no descriptor.",
+            "val observed : forall 'n, operand_width('n). (implicit('n), operand('n)) -> bits('n)",
+            "function observed(width, source) = match source {",
+            "  Memory(location) => {",
+            "    let 'bytes = width / 8;",
+            "    assert('bytes > 0 & 8 * 'bytes == width);",
+            "    let linear = segment_linear_address(location, bytes);",
+            "    var value : bits('n) = sail_zeros(width);",
+            "    foreach (k from 0 to (bytes - 1)) {",
+            "      match query_translation(linear_byte(linear, k)) {",
+            "        Some(physical) => value = set_slice_bits(width, 8, value, 8 * k, physical_read_byte(physical)),",
+            '        None() => assert(false, "a byte that the body accessed has a translation"),',
+            "      }",
+            "    };",
+            "    value",
+            "  },",
+            "  _ => read(source),",
+            "}",
+            "",
             "// The registers of the changes take back their values before the instruction, the latest change first.",
             f"val ea_restore : {changes} -> unit",
             "function ea_restore(changed) = match changed {",
@@ -896,7 +918,7 @@ class _Execute:
             # Each type variable takes the value that this arm passes for the parameter of type int('<variable>').
             widths = {kind[4:-1]: values[param] for param, kind in signature if kind.startswith("int('")}
             typed = re.sub(r"'[A-Za-z_]+", lambda found: widths[found.group(0)], dict(signature)[observes.name])
-            observed.append(f"      if repeating() then repeat_observe(read({values[observes.name]} : {typed}));")
+            observed.append(f"      if repeating() then repeat_observe(observed({values[observes.name]} : {typed}));")
         return [
             *lines,
             f"      try {name}({', '.join(values.values())}) catch {{",

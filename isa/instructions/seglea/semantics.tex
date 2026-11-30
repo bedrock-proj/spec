@@ -1,6 +1,7 @@
-Let $a$ be the source effective address before any memory read. SEGLEA applies the segment pre-translation of the
-selected segment to the one offset $a$. The effective-address form selects the segment register value, and the size
-suffix selects the index scale that the effective-address calculation uses. The check and the result of each mode are
+Let $a$ be the source effective address before any memory read. In the form with a source register, $a$ is the value
+of that register and \BedrockRef{isa/registers/SEGMENT/DS} selects the segment. SEGLEA applies the segment
+pre-translation of the selected segment to the one offset $a$. The effective-address form selects the segment register
+value, and the size suffix selects the index scale that the effective-address calculation uses. The check and the result of each mode are
 those of the \nameref{bedrock-section:address_translation:segment-pre-translation} section, with $a$ as the only
 covered offset.
 

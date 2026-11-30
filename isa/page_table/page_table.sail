@@ -72,6 +72,7 @@ function segment_span(segment) = {
 }
 
 // A segment value is valid when it is not reserved.
+$[sail_helper "Address Translation"]
 val valid_segment : SEGMENT_value -> bool
 function valid_segment(segment) = segment_mode_of(segment) != SEGMENT_RESERVED
 
@@ -103,6 +104,14 @@ function segment_linear_address(location, bytes) = {
   }
 }
 
+// The segment pre-translation of the byte at a location, or None when the segment does not cover the byte.
+$[sail_helper "Address Translation"]
+val segment_pre_translation : address -> option(bits(64))
+function segment_pre_translation(location) =
+  try Some(segment_linear_address(location, 1)) catch {
+    Event(_) => None(),
+  }
+
 val is_empty : forall ('a : Type). list('a) -> bool
 function is_empty(items) = match items {
   [||] => true,
@@ -119,6 +128,16 @@ function paging_format() = {
   assert(sail_zero_extend(PTCR_TT_bits(format), length(selector)) == selector);
   format
 }
+
+// Whether CPUID TRANSLATION_FORMATS reports the paging format that a PTCR.TT value selects. A value that selects no
+// format is not reported.
+val translation_format_reported : bits(3) -> bool
+function translation_format_reported(selector) =
+  if selector[2] == bitone | not(PTCR_TT_bits_backwards_matches(selector[1 .. 0])) then false
+  else match PTCR_TT_bits_backwards(selector[1 .. 0]) {
+    PTCR_TT_LA45 => CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS[LA45] == 0b1,
+    PTCR_TT_LA56 => CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS[LA56] == 0b1,
+  }
 
 val canonical : bits(64) -> bool
 function canonical(linear) = {
@@ -186,6 +205,30 @@ function representable(physical) = physical < pow2(pabits)
 val table_bytes : PAGE_TABLE_LEVEL -> int
 function table_bytes(level) = 8 * pow2(PAGE_TABLE_index_bits(level))
 
+// A table-pointer descriptor of a level is structurally valid when it sets no reserved bit, its next table is
+// representable and aligned to the size of the table of the level below, and it grants at least one of R, W and X.
+val valid_table_pointer : (bits(64), PAGE_TABLE_LEVEL) -> bool
+function valid_table_pointer(value, level) = {
+  let pointer = Mk_PAGE_TABLE_TABLE(value);
+  let next = unsigned(pointer[NEXT_TABLE]) * pow2(12);
+  let aligned : bool = match PAGE_TABLE_level_below(level) {
+    Some(lower) => next % table_bytes(lower) == 0,
+    None() => false,
+  };
+  (value & PAGE_TABLE_TABLE_reserved) == sail_zeros(64) & representable(next) & aligned
+  & not(pointer[R] == 0b0 & pointer[W] == 0b0 & pointer[X] == 0b0)
+}
+
+// A leaf descriptor of a level is structurally valid when it sets no reserved bit and its frame is representable and
+// aligned to the range that the level maps.
+val valid_leaf : (bits(64), PAGE_TABLE_LEVEL) -> bool
+function valid_leaf(value, level) = {
+  let leaf = Mk_PAGE_TABLE_LEAF(value);
+  let frame = unsigned(leaf[PFN]) * pow2(14);
+  (value & PAGE_TABLE_LEAF_reserved) == sail_zeros(64) & representable(frame)
+  & frame % pow2(PAGE_TABLE_index_lsb(level)) == 0
+}
+
 // The walk of one linear address, from the root level of the paging format that PTCR.TT selects. At each level it
 // checks the descriptor for presence and structure. For an access of a kind, in the user domain or not, it then checks
 // the accumulated permissions and sets A. A query (None) checks no permission and writes no descriptor.
@@ -202,16 +245,10 @@ function walk(linear, access) = {
     let value = descriptor_read(entry);
     if value[0] == bitzero then raise_event(PAGE_NOT_PRESENT);
     if value[1] == bitone then {
+      if not(valid_table_pointer(value, level)) then raise_event(MALFORMED_PAGE_TABLE_ENTRY);
       let pointer = Mk_PAGE_TABLE_TABLE(value);
       let next = unsigned(pointer[NEXT_TABLE]) * pow2(12);
       let below = PAGE_TABLE_level_below(level);
-      let aligned : bool = match below {
-        Some(lower) => next % table_bytes(lower) == 0,
-        None() => false,
-      };
-      if (value & PAGE_TABLE_TABLE_reserved) != sail_zeros(64) | not(representable(next)) | not(aligned)
-         | (pointer[R] == 0b0 & pointer[W] == 0b0 & pointer[X] == 0b0)
-      then raise_event(MALFORMED_PAGE_TABLE_ENTRY);
       granted = struct {
         read = granted.read & pointer[R] == 0b1,
         write = granted.write & pointer[W] == 0b1,
@@ -231,10 +268,9 @@ function walk(linear, access) = {
         None() => (),
       }
     } else {
+      if not(valid_leaf(value, level)) then raise_event(MALFORMED_PAGE_TABLE_ENTRY);
       let leaf = Mk_PAGE_TABLE_LEAF(value);
       let frame = unsigned(leaf[PFN]) * pow2(14);
-      if (value & PAGE_TABLE_LEAF_reserved) != sail_zeros(64) | not(representable(frame)) | frame % pow2(lsb) != 0
-      then raise_event(MALFORMED_PAGE_TABLE_ENTRY);
       let own = leaf_permissions(leaf);
       granted = struct {
         read = granted.read & own.read,
@@ -404,12 +440,15 @@ function valid_entry_address(entry) = {
 
 // The translations that a TLB invalidation removes from the TLB of the logical processor, and the translation results
 // in progress that it discards, as the TLBs section gives: every entry; the entries that are not global of an ASID; the
-// entries whose leaf-aligned range contains a linear address and that are global or of a context. The context of an
-// entry that is not global is its ASID, or None for the untagged context of AE 0.
+// entries whose leaf-aligned range contains a linear address and that are global or of a context; the entries that are
+// not global of the untagged context of AE 0; the entries that a PTCR.TT value produced. The context of an entry that
+// is not global is its ASID, or None for the untagged context.
 union tlb_invalidation = {
   TLB_ALL : unit,
   TLB_ASID : bits(16),
   TLB_PAGE : (bits(64), option(bits(16))),
+  TLB_UNTAGGED : unit,
+  TLB_FORMAT : bits(3),
 }
 
 instantiation sail_tlbi with 'tlbi = tlb_invalidation
@@ -430,6 +469,24 @@ $[sail_helper "Memory System"]
 val invalidate_page : bits(64) -> unit
 function invalidate_page(linear) = sail_tlbi(TLB_PAGE(linear, current_tlb_context()))
 
+$[sail_helper "Memory System"]
+val invalidate_untagged : unit -> unit
+function invalidate_untagged() = sail_tlbi(TLB_UNTAGGED())
+
+$[sail_helper "Memory System"]
+val invalidate_format : bits(3) -> unit
+function invalidate_format(selector) = sail_tlbi(TLB_FORMAT(selector))
+
+// The locality of a prefetch hint: data that the program uses again, or data that it uses once.
+enum prefetch_locality = {PREFETCH_TEMPORAL, PREFETCH_NON_TEMPORAL}
+
+// A prefetch hint for the byte at a memory location. The implementation can fetch the data into its caches or ignore
+// the hint. The hint makes no access: it translates no address, raises no event and changes no register or memory
+// value.
+$[sail_helper "Memory System"]
+val prefetch : (prefetch_locality, address) -> unit
+function prefetch(_, _) = ()
+
 // The current translation of a linear address, as a query that accesses no translated byte, checks no permission and
 // changes no descriptor and no TLB entry: with paging enabled, the canonical check and then the walk; with paging
 // disabled, the PABITS check. A failed check gives None.
@@ -443,3 +500,56 @@ function query_translation(linear) =
   } catch {
     Event(_) => None(),
   }
+
+// The level of a page-table level number from 1 (L1) through 4 (L4).
+val page_table_level : bits(64) -> PAGE_TABLE_LEVEL
+function page_table_level(number) = match number {
+  0x0000000000000001 => PAGE_TABLE_LEVEL_L1,
+  0x0000000000000002 => PAGE_TABLE_LEVEL_L2,
+  0x0000000000000003 => PAGE_TABLE_LEVEL_L3,
+  _ => PAGE_TABLE_LEVEL_L4,
+}
+
+// The raw descriptor of the requested level that the walk of a linear address selects, as PTQUERY gives, and 1 when it
+// is structurally valid under the layout that its T bit selects. The walk ignores PE, checks no permission and writes no
+// descriptor. An unreported format, a noncanonical address, a level above the root of the format, or an entry before the
+// requested level that is not a valid table pointer makes the query unsuccessful, with 0 and 0.
+$[sail_helper "Address Translation"]
+val query_page_table_entry : (bits(64), bits(64)) -> (bits(64), bits(1))
+function query_page_table_entry(linear, requested) = {
+  let unsuccessful : (bits(64), bits(1)) = (sail_zeros(64), 0b0);
+  if not(translation_format_reported(PTCR[TT])) then return unsuccessful;
+  if not(canonical(linear)) then return unsuccessful;
+  let target = page_table_level(requested);
+  var level = PAGE_TABLE_root(paging_format());
+  if PAGE_TABLE_index_lsb(target) > PAGE_TABLE_index_lsb(level) then return unsuccessful;
+  var table = unsigned(PTCR[ROOT_PAGE]) * pow2(14);
+  var result = unsuccessful;
+  var searching : bool = true;
+  while searching do {
+    let index = (unsigned(linear) / pow2(PAGE_TABLE_index_lsb(level))) % pow2(PAGE_TABLE_index_bits(level));
+    let value = descriptor_read(table + 8 * index);
+    if level == target then {
+      let valid = value[0] == bitone
+        & (if value[1] == bitone then valid_table_pointer(value, level) else valid_leaf(value, level));
+      result = (value, if valid then 0b1 else 0b0);
+      searching = false
+    } else if value[0] == bitzero | value[1] == bitzero | not(valid_table_pointer(value, level)) then searching = false
+    else match PAGE_TABLE_level_below(level) {
+      Some(lower) => {
+        let pointer = Mk_PAGE_TABLE_TABLE(value);
+        table = unsigned(pointer[NEXT_TABLE]) * pow2(12);
+        level = lower
+      },
+      None() => searching = false,
+    }
+  };
+  result
+}
+
+// The check of a value that an instruction writes to a segment register: a value that is not a valid segment value
+// raises INVALID_CONTROL_VALUE.
+$[sail_helper "Address Translation"]
+val require_valid_segment : bits(64) -> unit
+function require_valid_segment(value) =
+  if not(valid_segment(Mk_SEGMENT_value(value))) then raise_event(INVALID_CONTROL_VALUE)

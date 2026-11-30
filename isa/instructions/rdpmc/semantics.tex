@@ -2,5 +2,5 @@ RDPMC writes the 64-bit counter that the immediate counter ID selects to the des
 level can read each counter.
 
 The ID of a counter is the index of its presence predicate in the
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf. ID 0 selects no counter, because index 0 of
-that leaf is its common header.
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf. Index 0 of that leaf is its common header, and ID 0
+selects no counter.

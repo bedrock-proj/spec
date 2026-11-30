@@ -1,6 +1,7 @@
 // The step of the logical processor at an instruction boundary, as the Event Priority and the Interrupt and NMI
 // Admission sections of the Events chapter give: an admitted NMI, else an admitted maskable interrupt, else the next
-// iteration of a repeat in progress, else the next instruction.
+// iteration of a repeat in progress, else the next instruction. In the halted state the processor executes no
+// instruction; the delivery of an admitted NMI or interrupt ends the halted state.
 
 // An NMI from its source: the source has posted it, with its selector, and its entry has not committed.
 register nmi_posted : bool
@@ -77,14 +78,16 @@ val step_at_boundary : unit -> unit
 function step_at_boundary() =
   if shutdown then ()
   else if nmi_posted & ECR[V] == 0b1 & STATUS[NI] == 0b0 then {
+    halted = false;
     if deliver_entered(source_delivery(EVENT_CLASS_NMI, nmi_selector, boundary_pc())) then nmi_posted = false
   } else if interrupt_admitted() then {
+    halted = false;
     let identity = interrupt_top();
     if deliver_entered(source_delivery(EVENT_CLASS_INTERRUPT, identity, boundary_pc())) then
       interrupt_pending = identity_set(identity, bitzero, interrupt_pending)
   } else {
     if nmi_posted then ECR[NMI_P] = 0b1;
-    if repeating() then execute_iteration() else execute_next()
+    if halted then () else if repeating() then execute_iteration() else execute_next()
   }
 
 // One step: PC takes next_pc after it. A step that changes no address leaves PC unchanged.
