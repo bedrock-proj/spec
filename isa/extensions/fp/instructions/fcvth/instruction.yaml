@@ -19,6 +19,7 @@ implicit:
 forms:
   # FCVTH.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTH_FROM_FLOAT
     variants:
       - {encoding: "11111011100110100zssssdddd"}
     fields:
@@ -29,6 +30,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTH.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTH_TO_INTEGER
     variants:
       - {encoding: "1111101110011000zzssssdddd"}
     fields:
@@ -39,6 +41,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTH.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTH_FROM_INTEGER
     variants:
       - {encoding: "1111101110011001zzssssdddd"}
     fields:
@@ -49,6 +52,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTH.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTH_FROM_INTEGER
     variants:
       - {encoding: "1111101100010zzddddeeeeeee"}
     fields:
@@ -59,6 +63,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTH.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTH_TO_INTEGER
     variants:
       - {encoding: "1111101100011zzsssseeeeeee"}
     fields:
@@ -69,6 +74,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTH.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTH_FROM_FLOAT
     variants:
       - {encoding: "11111011011100zddddeeeeeee"}
     fields:
@@ -80,6 +86,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTH.{S|D}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTH_TO_FLOAT
     variants:
       - {encoding: "11111011011110zsssseeeeeee"}
     fields:

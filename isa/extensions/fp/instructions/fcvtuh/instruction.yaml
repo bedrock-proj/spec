@@ -17,6 +17,7 @@ implicit:
 forms:
   # FCVTUH.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUH_TO_INTEGER
     variants:
       - {encoding: "1111101110110000zzssssdddd"}
     fields:
@@ -27,6 +28,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUH_FROM_INTEGER
     variants:
       - {encoding: "1111101110110001zzssssdddd"}
     fields:
@@ -37,6 +39,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUH_FROM_INTEGER
     variants:
       - {encoding: "1111101101000zzddddeeeeeee"}
     fields:
@@ -47,6 +50,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUH_TO_INTEGER
     variants:
       - {encoding: "1111101101001zzsssseeeeeee"}
     fields:

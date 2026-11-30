@@ -15,6 +15,7 @@ implicit:
 forms:
   # FCVTUD.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUD_TO_INTEGER
     variants:
       - {encoding: "1111101110111000zzssssdddd"}
     fields:
@@ -25,6 +26,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUD.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUD_FROM_INTEGER
     variants:
       - {encoding: "1111101110111001zzssssdddd"}
     fields:
@@ -35,6 +37,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUD.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUD_FROM_INTEGER
     variants:
       - {encoding: "1111101101010zzddddeeeeeee"}
     fields:
@@ -45,6 +48,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUD.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUD_TO_INTEGER
     variants:
       - {encoding: "1111101101011zzsssseeeeeee"}
     fields:
