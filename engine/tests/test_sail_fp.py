@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import pytest
-from sail_scenarios import PAGED, reference_of, store
+from sail_scenarios import PAGED, store
 
 FP_STATE = """
           FSTATUS = Mk_FSTATUS_value(0x0000);
@@ -61,9 +60,9 @@ def _float_immediate(size: int, compact: str, payload: str, f1: str, fstatus: st
     ],
 )
 def test_an_fea_immediate_converts_to_the_operation_format(
-    make_tree: Any, size: int, compact: str, payload: str, f1: str, fstatus: str, expected: str
+    shared_tree: Any, size: int, compact: str, payload: str, f1: str, fstatus: str, expected: str
 ) -> None:
-    tree = make_tree(["fadd"])
+    tree = shared_tree(["fadd"])
     assert tree.evaluate(_float_immediate(size, compact, payload, f1, fstatus), "scenario()") == expected
 
 
@@ -112,9 +111,9 @@ def _register_form(form: int, size: int, source: str, before: str, read: str) ->
     ],
 )
 def test_fcvts_converts_between_s_and_the_suffix_representation(
-    make_tree: Any, form: int, size: int, source: str, read: str, expected: str
+    shared_tree: Any, form: int, size: int, source: str, read: str, expected: str
 ) -> None:
-    tree = make_tree(["fcvts"])
+    tree = shared_tree(["fcvts"])
     scenario = _register_form(form, size, source, "0x0000000000000000", read)
     assert tree.evaluate(scenario, "scenario()") == expected
 
@@ -128,8 +127,8 @@ def test_fcvts_converts_between_s_and_the_suffix_representation(
         ("0x00000000477FF000", "(SINGLE_STEP, 0x7C00, 0x0005)"),
     ],
 )
-def test_fcvts_to_h_writes_the_bytes_of_h_to_memory(make_tree: Any, source: str, expected: str) -> None:
-    tree = make_tree(["fcvts"])
+def test_fcvts_to_h_writes_the_bytes_of_h_to_memory(shared_tree: Any, source: str, expected: str) -> None:
+    tree = shared_tree(["fcvts"])
     scenario = f"""
         val scenario : unit -> (event, bits(16), bits(16))
         function scenario() = {{
@@ -148,10 +147,10 @@ def test_fcvts_to_h_writes_the_bytes_of_h_to_memory(make_tree: Any, source: str,
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_the_operation_of_fcvts_shows_each_function_that_its_forms_call(make_tree: Any, tmp_path: Path) -> None:
+def test_the_operation_of_fcvts_shows_each_function_that_its_forms_call(shared_tree: Any) -> None:
     # U-245: the forms of FCVTS name their functions, and the Operation shows each in form order.
-    tree = make_tree(["fcvts"])
-    operation = reference_of(tree, tmp_path).operations["isa/extensions/FP/instructions/FCVTS"]
+    tree = shared_tree(["fcvts"])
+    operation = tree.reference().operations["isa/extensions/FP/instructions/FCVTS"]
     headers = [line for line in operation.body.split("\n") if line.startswith("function ")]
     assert headers == [
         "function FCVTS_FROM_FLOAT(size, src, dst) = {",
@@ -196,9 +195,9 @@ def _execute(clause: str, fields: str, setup: str, result: str) -> str:
     ],
 )
 def test_fcmp_writes_the_flags_of_the_relation_of_lhs_to_rhs(
-    make_tree: Any, lhs: str, rhs: str, fstatus: str, expected: str
+    shared_tree: Any, lhs: str, rhs: str, fstatus: str, expected: str
 ) -> None:
-    tree = make_tree(["fcmp"])
+    tree = shared_tree(["fcmp"])
     setup = f"FSTATUS = Mk_FSTATUS_value({fstatus}); FLAGS = Mk_FLAGS_value(0x000F); F1 = 0x00000000{rhs[2:]};"
     setup += f" F2 = 0x00000000{lhs[2:]};"
     flags = "sail_zero_extend(FLAGS.bits, 64)"
@@ -221,8 +220,8 @@ def test_fcmp_writes_the_flags_of_the_relation_of_lhs_to_rhs(
         ("0x7F800002", "0x7FC00003", "(SINGLE_STEP, 0x000000007FC00002, 0x0010)"),
     ],
 )
-def test_fmin_selects_the_lesser_numeric_operand(make_tree: Any, dst: str, src: str, expected: str) -> None:
-    tree = make_tree(["fmin"])
+def test_fmin_selects_the_lesser_numeric_operand(shared_tree: Any, dst: str, src: str, expected: str) -> None:
+    tree = shared_tree(["fmin"])
     setup = f"F1 = 0x00000000{src[2:]}; F2 = 0x00000000{dst[2:]};"
     scenario = _execute("FMIN_FORM0", "size = 32, src = ref F1, dst = ref F2", setup, "F2")
     assert tree.evaluate(scenario, "scenario()") == expected
@@ -244,8 +243,8 @@ def test_fmin_selects_the_lesser_numeric_operand(make_tree: Any, dst: str, src: 
         ("0xFF800000", "0x0000", "(SINGLE_STEP, 0x00000000FF800000, 0x0000)"),
     ],
 )
-def test_fint_rounds_to_an_integral_value(make_tree: Any, src: str, fstatus: str, expected: str) -> None:
-    tree = make_tree(["fint"])
+def test_fint_rounds_to_an_integral_value(shared_tree: Any, src: str, fstatus: str, expected: str) -> None:
+    tree = shared_tree(["fint"])
     setup = f"FSTATUS = Mk_FSTATUS_value({fstatus}); F1 = 0x00000000{src[2:]}; F2 = sail_zeros(64);"
     scenario = _execute("FINT_FORM1", "size = 32, src = ref F1, dst = ref F2", setup, "F2")
     assert tree.evaluate(scenario, "scenario()") == expected
@@ -259,16 +258,16 @@ def test_fint_rounds_to_an_integral_value(make_tree: Any, src: str, fstatus: str
         ("0xFF800001", "(SINGLE_STEP, 0x000000007F800001, 0x0000)"),
     ],
 )
-def test_fabs_clears_the_sign_of_src(make_tree: Any, src: str, expected: str) -> None:
-    tree = make_tree(["fabs"])
+def test_fabs_clears_the_sign_of_src(shared_tree: Any, src: str, expected: str) -> None:
+    tree = shared_tree(["fabs"])
     setup = f"F1 = 0x00000000{src[2:]}; F2 = sail_zeros(64);"
     scenario = _execute("FABS_FORM0", "size = 32, src = ref F1, dst = ref F2", setup, "F2")
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_fabs_commits_the_causes_of_the_conversion_of_an_fea_immediate(make_tree: Any) -> None:
+def test_fabs_commits_the_causes_of_the_conversion_of_an_fea_immediate(shared_tree: Any) -> None:
     # FABS cause NV: the conversion of the immsf signaling NaN 0x7F800001 to D generates NV.
-    tree = make_tree(["fabs"])
+    tree = shared_tree(["fabs"])
     setup = f"F2 = sail_zeros(64); let src = FEA_decode({IMMSF}, sail_zeros(16), 0x000000007F800001);"
     scenario = _execute("FABS_FORM1", "size = 64, src = src, dst = ref F2", setup, "F2")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x7FF8000020000000, 0x0010)"
@@ -287,8 +286,10 @@ def test_fabs_commits_the_causes_of_the_conversion_of_an_fea_immediate(make_tree
         ("0x7F800001", "0x0000", "(SINGLE_STEP, 0x000000007FC00001, 0x0010)"),
     ],
 )
-def test_fsina_gives_the_special_values_of_its_contract(make_tree: Any, src: str, fstatus: str, expected: str) -> None:
-    tree = make_tree(["fsina"])
+def test_fsina_gives_the_special_values_of_its_contract(
+    shared_tree: Any, src: str, fstatus: str, expected: str
+) -> None:
+    tree = shared_tree(["fsina"])
     assert tree.evaluate(_fsina(src, fstatus, "[||]"), "scenario()") == expected
 
 
@@ -303,9 +304,9 @@ def test_fsina_gives_the_special_values_of_its_contract(make_tree: Any, src: str
     ],
 )
 def test_fsina_writes_the_result_of_the_implementation_inside_the_domain(
-    make_tree: Any, src: str, result: str, fstatus: str, expected: str
+    shared_tree: Any, src: str, result: str, fstatus: str, expected: str
 ) -> None:
-    tree = make_tree(["fsina"])
+    tree = shared_tree(["fsina"])
     results = f"[|(1, 0x00000000{result[2:]})|]"
     assert tree.evaluate(_fsina(src, fstatus, results), "scenario()") == expected
 
@@ -349,9 +350,9 @@ def _fsina(src: str, fstatus: str, results: str) -> str:
     ],
 )
 def test_fclass_sets_the_bit_of_the_class_of_src(
-    make_tree: Any, size: int, src: str, fstatus: str, expected: str
+    shared_tree: Any, size: int, src: str, fstatus: str, expected: str
 ) -> None:
-    tree = make_tree(["fclass"])
+    tree = shared_tree(["fclass"])
     setup = f"FSTATUS = Mk_FSTATUS_value({fstatus}); F1 = {src}; R2 = 0xFFFFFFFFFFFFFFFF;"
     scenario = _execute("FCLASS_FORM0", f"size = {size}, src = ref F1, dst = ref R2", setup, "R2")
     assert tree.evaluate(scenario, "scenario()") == expected
@@ -402,15 +403,15 @@ def _src_dst(clause: str, dst: str, src: str, fstatus: str = "0x0000", size: int
     ],
 )
 def test_the_arithmetic_of_dst_and_src(
-    make_tree: Any, instruction: str, clause: str, dst: str, src: str, fstatus: str, expected: str
+    shared_tree: Any, instruction: str, clause: str, dst: str, src: str, fstatus: str, expected: str
 ) -> None:
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     assert tree.evaluate(_src_dst(clause, _s(dst), _s(src), fstatus), "scenario()") == expected
 
 
-def test_fdiv_divides_in_d(make_tree: Any) -> None:
+def test_fdiv_divides_in_d(shared_tree: Any) -> None:
     # 1 / 3 in D rounds to 0x3FD5555555555555 and generates NX.
-    tree = make_tree(["fdiv"])
+    tree = shared_tree(["fdiv"])
     scenario = _src_dst("FDIV_FORM0", "0x3FF0000000000000", "0x4008000000000000", size=64)
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x3FD5555555555555, 0x0001)"
 
@@ -444,9 +445,9 @@ def test_fdiv_divides_in_d(make_tree: Any) -> None:
     ],
 )
 def test_the_remainders_and_the_scale_of_dst(
-    make_tree: Any, instruction: str, clause: str, dst: str, src: str, expected: str
+    shared_tree: Any, instruction: str, clause: str, dst: str, src: str, expected: str
 ) -> None:
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     assert tree.evaluate(_src_dst(clause, _s(dst), _s(src)), "scenario()") == expected
 
 
@@ -492,9 +493,9 @@ def test_the_remainders_and_the_scale_of_dst(
     ],
 )
 def test_the_operations_of_src(
-    make_tree: Any, instruction: str, clause: str, src: str, fstatus: str, expected: str
+    shared_tree: Any, instruction: str, clause: str, src: str, fstatus: str, expected: str
 ) -> None:
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     scenario = _src_dst(clause, "0x0000000000000000", _s(src), fstatus)
     assert tree.evaluate(scenario, "scenario()") == expected
 
@@ -513,8 +514,8 @@ def test_the_operations_of_src(
         ("fmsub", "0x7F800000", "(SINGLE_STEP, 0x00000000FF800000, 0x0000)"),
     ],
 )
-def test_the_fused_operations_round_once(make_tree: Any, instruction: str, dst: str, expected: str) -> None:
-    tree = make_tree([instruction])
+def test_the_fused_operations_round_once(shared_tree: Any, instruction: str, dst: str, expected: str) -> None:
+    tree = shared_tree([instruction])
     clause = f"{instruction.upper()}_FORM0"
     setup = f"F1 = {_s('0x40000000')}; F3 = {_s('0x40400000')}; F2 = {_s(dst)};"
     scenario = _execute(clause, "size = 32, lhs = ref F1, rhs = ref F3, dst = ref F2", setup, "F2")
@@ -534,17 +535,17 @@ def test_the_fused_operations_round_once(make_tree: Any, instruction: str, dst: 
     ],
 )
 def test_the_fused_operations_with_infinities(
-    make_tree: Any, instruction: str, lhs: str, dst: str, expected: str
+    shared_tree: Any, instruction: str, lhs: str, dst: str, expected: str
 ) -> None:
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     clause = f"{instruction.upper()}_FORM0"
     setup = f"F1 = {_s(lhs)}; F3 = {_s('0x3F800000')}; F2 = {_s(dst)};"
     scenario = _execute(clause, "size = 32, lhs = ref F1, rhs = ref F3, dst = ref F2", setup, "F2")
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_fcopysign_gives_magnitude_the_sign_of_sign(make_tree: Any) -> None:
-    tree = make_tree(["fcopysign"])
+def test_fcopysign_gives_magnitude_the_sign_of_sign(shared_tree: Any) -> None:
+    tree = shared_tree(["fcopysign"])
     setup = f"F1 = {_s('0x80000000')}; F2 = {_s('0x3FC00000')}; F3 = sail_zeros(64);"
     scenario = _execute("FCOPYSIGN_FORM0", "size = 32, sign = ref F1, magnitude = ref F2, dst = ref F3", setup, "F3")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x00000000BFC00000, 0x0000)"
@@ -561,8 +562,8 @@ def test_fcopysign_gives_magnitude_the_sign_of_sign(make_tree: Any) -> None:
         ("0x7F800001", "(SINGLE_STEP, 0x0000000000000001, 0x0010)"),
     ],
 )
-def test_ftest_writes_the_flags_of_src_against_zero(make_tree: Any, src: str, expected: str) -> None:
-    tree = make_tree(["ftest"])
+def test_ftest_writes_the_flags_of_src_against_zero(shared_tree: Any, src: str, expected: str) -> None:
+    tree = shared_tree(["ftest"])
     setup = f"FLAGS = Mk_FLAGS_value(0x000F); F1 = {_s(src)};"
     scenario = _execute("FTEST_FORM1", "size = 32, src = ref F1", setup, "sail_zero_extend(FLAGS.bits, 64)")
     assert tree.evaluate(scenario, "scenario()") == expected
@@ -584,9 +585,9 @@ def test_ftest_writes_the_flags_of_src_against_zero(make_tree: Any, src: str, ex
     ],
 )
 def test_the_fbnd_instructions_set_v_outside_their_interval(
-    make_tree: Any, instruction: str, value: str, hi: str, expected: str
+    shared_tree: Any, instruction: str, value: str, hi: str, expected: str
 ) -> None:
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     setup = f"FLAGS = Mk_FLAGS_value(0x000F); F1 = {_s('0x3F800000')}; F2 = {_s(value)}; F3 = {_s(hi)};"
     flags = "sail_zero_extend(FLAGS.bits, 64)"
     fields = "size = 32, lo = ref F1, value = ref F2, hi = ref F3"
@@ -594,14 +595,14 @@ def test_the_fbnd_instructions_set_v_outside_their_interval(
     assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected}, 0x0000)"
 
 
-def test_fclr_writes_positive_zero_to_all_64_bits(make_tree: Any) -> None:
-    tree = make_tree(["fclr"])
+def test_fclr_writes_positive_zero_to_all_64_bits(shared_tree: Any) -> None:
+    tree = shared_tree(["fclr"])
     scenario = _execute("FCLR_FORM0", "dst = ref F2", "F2 = 0xFFFFFFFFFFFFFFFF;", "F2")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000000, 0x0000)"
 
 
-def test_fxchg_exchanges_all_64_bits(make_tree: Any) -> None:
-    tree = make_tree(["fxchg"])
+def test_fxchg_exchanges_all_64_bits(shared_tree: Any) -> None:
+    tree = shared_tree(["fxchg"])
     setup = "F1 = 0x1111111111111111; F2 = 0x2222222222222222;"
     # F1 then holds 0x2222... and F2 0x1111...: the low halves of F1 and F2 joined are 0x2222222211111111.
     scenario = _execute("FXCHG_FORM0", "first = ref F1, second = ref F2", setup, "F1[31 .. 0] @ F2[31 .. 0]")
@@ -616,8 +617,8 @@ def test_fxchg_exchanges_all_64_bits(make_tree: Any) -> None:
         ("rdfstatus", "FSTATUS = Mk_FSTATUS_value(0x0123);", "(SINGLE_STEP, 0x0000000000000123, 0x0000)"),
     ],
 )
-def test_the_reads_of_fp_status(make_tree: Any, instruction: str, setup: str, expected: str) -> None:
-    tree = make_tree([instruction])
+def test_the_reads_of_fp_status(shared_tree: Any, instruction: str, setup: str, expected: str) -> None:
+    tree = shared_tree([instruction])
     scenario = _execute(f"{instruction.upper()}_FORM0", "dst = ref R1", f"{setup} R1 = 0xFFFFFFFFFFFFFFFF;", "R1")
     assert tree.evaluate(scenario, "scenario()") == expected
 
@@ -631,8 +632,8 @@ def test_the_reads_of_fp_status(make_tree: Any, instruction: str, setup: str, ex
         ("wrfstatus", "FSTATUS", "(SINGLE_STEP, 0x00000000000003FF, 0b1)"),
     ],
 )
-def test_the_writes_of_fp_status(make_tree: Any, instruction: str, register: str, expected: str) -> None:
-    tree = make_tree([instruction])
+def test_the_writes_of_fp_status(shared_tree: Any, instruction: str, register: str, expected: str) -> None:
+    tree = shared_tree([instruction])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(1))
         function scenario() = {{
@@ -657,9 +658,9 @@ _STACK = """
 """
 
 
-def test_fpushp_writes_the_second_register_at_the_lower_address(make_tree: Any) -> None:
+def test_fpushp_writes_the_second_register_at_the_lower_address(shared_tree: Any) -> None:
     # Stack Memory example: the pair (F2, F3) at SP 0x1000; F3 goes to 0x0FF0 and F2 to 0x0FF8.
-    tree = make_tree(["fpushp"])
+    tree = shared_tree(["fpushp"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(64), bits(64))
         function scenario() = {{
@@ -672,8 +673,8 @@ def test_fpushp_writes_the_second_register_at_the_lower_address(make_tree: Any) 
     assert tree.evaluate(scenario, "scenario()") == "(0x0000000000000FF0, 0x3333333333333333, 0x2222222222222222)"
 
 
-def test_fpopp_takes_the_second_register_from_sp(make_tree: Any) -> None:
-    tree = make_tree(["fpopp"])
+def test_fpopp_takes_the_second_register_from_sp(shared_tree: Any) -> None:
+    tree = shared_tree(["fpopp"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(64), bits(64), bits(1))
         function scenario() = {{
@@ -757,9 +758,9 @@ def _direct(call: str, setup: str, result: str) -> str:
     ],
 )
 def test_the_conversions_of_the_other_fp_formats(
-    make_tree: Any, instruction: str, call: str, setup: str, result: str, expected: str
+    shared_tree: Any, instruction: str, call: str, setup: str, result: str, expected: str
 ) -> None:
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     assert tree.evaluate(
         _direct(call, setup + " R2 = 0xAAAAAAAAAAAAAAAA; F2 = sail_zeros(64);", result), "scenario()"
     ) == (expected)
@@ -775,9 +776,9 @@ def test_the_conversions_of_the_other_fp_formats(
     ],
 )
 def test_fmovcc_takes_the_causes_of_an_fea_immediate_only_when_it_moves(
-    make_tree: Any, condition: str, expected: str
+    shared_tree: Any, condition: str, expected: str
 ) -> None:
-    tree = make_tree(["fmovcc"])
+    tree = shared_tree(["fmovcc"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(16), bool)
         function scenario() = {{
@@ -794,8 +795,8 @@ def test_fmovcc_takes_the_causes_of_an_fea_immediate_only_when_it_moves(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_fmovcc_copies_the_whole_register_only_when_the_condition_holds(make_tree: Any) -> None:
-    tree = make_tree(["fmovcc"])
+def test_fmovcc_copies_the_whole_register_only_when_the_condition_holds(shared_tree: Any) -> None:
+    tree = shared_tree(["fmovcc"])
     setup = "F1 = 0x0123456789ABCDEF; F2 = sail_zeros(64);"
     assert (
         tree.evaluate(
@@ -822,9 +823,9 @@ def test_fmovcc_copies_the_whole_register_only_when_the_condition_holds(make_tre
     ],
 )
 def test_fmovcr_writes_the_encoding_that_the_constant_table_gives(
-    make_tree: Any, size: int, constant: str, expected: str
+    shared_tree: Any, size: int, constant: str, expected: str
 ) -> None:
-    tree = make_tree(["fmovcr"])
+    tree = shared_tree(["fmovcr"])
     fields = f"size = {size}, fconst_id = FMOVCR_CONSTANT_{constant}, dst = ref F2"
     scenario = _execute("FMOVCR_FORM0", fields, "F2 = 0xFFFFFFFFFFFFFFFF;", "F2")
     assert tree.evaluate(scenario, "scenario()") == expected
@@ -858,9 +859,9 @@ def _fp_record(setup: str, between: str) -> str:
     """
 
 
-def test_frestore_of_a_modified_save_gives_back_the_floating_point_state(make_tree: Any) -> None:
+def test_frestore_of_a_modified_save_gives_back_the_floating_point_state(shared_tree: Any) -> None:
     # Presence Bitmap: FSAVE of modified state sets the bits; FRESTORE reads each slot and leaves the state modified.
-    tree = make_tree(["fsave", "frestore"])
+    tree = shared_tree(["fsave", "frestore"])
     setup = (
         "F5 = 0x3FF0000000000000; FFLAGS = Mk_FFLAGS_value(0x0005); FSTATUS = Mk_FSTATUS_value(0x0200);"
         " FP_STATE_MODIFIED = 0b1;"
@@ -869,10 +870,10 @@ def test_frestore_of_a_modified_save_gives_back_the_floating_point_state(make_tr
     assert tree.evaluate(_fp_record(setup, between), "scenario()") == ("(0x3FF0000000000000, 0x0005, 0x0200, 0b1)")
 
 
-def test_frestore_of_a_clean_save_installs_the_initial_state(make_tree: Any) -> None:
+def test_frestore_of_a_clean_save_installs_the_initial_state(shared_tree: Any) -> None:
     # Presence Bitmap example: FSAVE of initial state writes an all-clear bitmap; FRESTORE installs positive zero in
     # F0 through F15 and 0 in FFLAGS and FSTATUS, and the floating-point state is not modified after it.
-    tree = make_tree(["fsave", "frestore"])
+    tree = shared_tree(["fsave", "frestore"])
     between = "F5 = 0x4000000000000000; FFLAGS = Mk_FFLAGS_value(0x0001); FP_STATE_MODIFIED = 0b1;"
     assert tree.evaluate(_fp_record("", between), "scenario()") == "(0x0000000000000000, 0x0000, 0x0000, 0b0)"
 
@@ -886,8 +887,8 @@ def test_frestore_of_a_clean_save_installs_the_initial_state(make_tree: Any) -> 
         (0x1FFFF, "(RESERVED_CONTROL_BITS, 0x0007)"),
     ],
 )
-def test_frestore_checks_only_the_slots_of_set_presence_bits(make_tree: Any, presence: int, expected: str) -> None:
-    tree = make_tree(["frestore"])
+def test_frestore_checks_only_the_slots_of_set_presence_bits(shared_tree: Any, presence: int, expected: str) -> None:
+    tree = shared_tree(["frestore"])
     slots = [0] * 16 + [0x20, 0, presence, 0, 0, 0, 0, 0]
     data = b"".join(value.to_bytes(8, "little") for value in slots)
     scenario = f"""
@@ -904,9 +905,9 @@ def test_frestore_checks_only_the_slots_of_set_presence_bits(make_tree: Any, pre
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_fbnd_joins_the_causes_of_both_immediate_bounds(make_tree: Any) -> None:
+def test_fbnd_joins_the_causes_of_both_immediate_bounds(shared_tree: Any) -> None:
     # The immdf 0.1 bound converts inexactly to S and generates NX; the exact immdf 2.0 bound does not erase it.
-    tree = make_tree(["fbndii"])
+    tree = shared_tree(["fbndii"])
     setup = (
         f"FSTATUS = Mk_FSTATUS_value(0x0000); F1 = 0x000000003F800000;"
         f" let lo = FEA_decode({IMMDF}, sail_zeros(16), 0x3FB999999999999A);"
@@ -920,9 +921,9 @@ def test_fbnd_joins_the_causes_of_both_immediate_bounds(make_tree: Any) -> None:
     ("instruction", "clause"),
     [("fmod", "FMOD_FORM1"), ("frem", "FREM_FORM1")],
 )
-def test_an_exact_subnormal_remainder_is_not_flushed(make_tree: Any, instruction: str, clause: str) -> None:
+def test_an_exact_subnormal_remainder_is_not_flushed(shared_tree: Any, instruction: str, clause: str) -> None:
     # 2^-126 (1 + 2^-23) by 2^-126 leaves the exact subnormal 2^-149; FSTATUS.FTZ 1 does not replace it (step 8).
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     scenario = _src_dst(clause, _s("0x00800001"), _s("0x00800000"), "0x0080")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001, 0x0000)"
 
@@ -960,11 +961,11 @@ _MEMORY_DST_CALLS = [
 @pytest.mark.parametrize(("member", "call", "flags"), _MEMORY_DST_CALLS)
 @pytest.mark.parametrize("leaf", [_WRITABLE, _READ_ONLY])
 def test_a_floating_point_result_writes_fflags_only_after_its_store(
-    make_tree: Any, member: str, call: str, flags: str, leaf: str
+    shared_tree: Any, member: str, call: str, flags: str, leaf: str
 ) -> None:
     # Effective Address: a fault before the commit leaves the registers and memory unchanged. A store that its page
     # does not allow raises PAGE_PERMISSION_VIOLATION, and FFLAGS keeps its value; an allowed store writes the flags.
-    tree = make_tree([member])
+    tree = shared_tree([member])
     scenario = (
         PAGED
         + f"""

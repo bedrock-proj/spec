@@ -56,9 +56,9 @@ def _raised(call: str) -> str:
 # Branches.
 
 
-def test_a_relative_jmp_moves_to_its_address_plus_the_displacement(make_tree: Any) -> None:
+def test_a_relative_jmp_moves_to_its_address_plus_the_displacement(shared_tree: Any) -> None:
     # JMP +0x10 (imm8s) at 0x3000.
-    tree = make_tree(["jmp"])
+    tree = shared_tree(["jmp"])
     jmp = encoded("10", "100100" + "00010000")
     assert tree.evaluate(execute_in_mode(jmp, "0b0", "", "next_pc"), "scenario()") == (
         "(SINGLE_STEP, 0x0000000000003010)"
@@ -66,8 +66,8 @@ def test_a_relative_jmp_moves_to_its_address_plus_the_displacement(make_tree: An
 
 
 @pytest.mark.parametrize("name", ["jmp", "jcc"])
-def test_an_l_register_target_is_its_low_32_bits_zero_extended(make_tree: Any, name: str) -> None:
-    tree = make_tree([name])
+def test_an_l_register_target_is_its_low_32_bits_zero_extended(shared_tree: Any, name: str) -> None:
+    tree = shared_tree([name])
     call = "JMP(32, GENERAL(ref R1))" if name == "jmp" else "Jcc(32, CONDITION_CODE_T, GENERAL(ref R1))"
     body = f"R1 = 0xFFFFFFFF80004000; {call}; next_pc"
     assert _run(tree, "bits(64)", body) == "0x0000000080004000"
@@ -85,10 +85,10 @@ _INDIRECT = [
 
 @pytest.mark.parametrize(("name", "call"), _INDIRECT, ids=[name for name, _ in _INDIRECT])
 def test_a_taken_register_target_sets_landing_pending_while_the_key_is_nonzero(
-    make_tree: Any, name: str, call: str
+    shared_tree: Any, name: str, call: str
 ) -> None:
     # cfi/landing-check: R2 = 2 leaves a nonzero counter for DJcc; R3 = 5 is a bound that IJcc does not reach.
-    tree = make_tree([name, "cfiland"])
+    tree = shared_tree([name, "cfiland"])
     body = f"""
           LKL = 0x0000000000000001;
           R1 = 0x0000000000004000; R2 = 0x0000000000000002; R3 = 0x0000000000000005; R4 = {_UPWARD};
@@ -109,8 +109,8 @@ _NOT_TAKEN = [
 @pytest.mark.parametrize(
     ("name", "call"), _NOT_TAKEN, ids=["callcc false", "djcc false", "ijcc false", "callcc relative"]
 )
-def test_a_false_condition_or_a_relative_target_keeps_landing_pending(make_tree: Any, name: str, call: str) -> None:
-    tree = make_tree([name, "cfiland"])
+def test_a_false_condition_or_a_relative_target_keeps_landing_pending(shared_tree: Any, name: str, call: str) -> None:
+    tree = shared_tree([name, "cfiland"])
     body = f"""
           LKL = 0x0000000000000001;
           R1 = 0x0000000000004000; R2 = 0x0000000000000002; R3 = 0x0000000000000005;
@@ -120,8 +120,8 @@ def test_a_false_condition_or_a_relative_target_keeps_landing_pending(make_tree:
     assert _run(tree, "bits(1)", body) == "0b0"
 
 
-def test_a_true_callcc_writes_the_near_return_record_and_moves_to_its_target(make_tree: Any) -> None:
-    tree = make_tree(["callcc"])
+def test_a_true_callcc_writes_the_near_return_record_and_moves_to_its_target(shared_tree: Any) -> None:
+    tree = shared_tree(["callcc"])
     body = """
           FLAGS = Mk_FLAGS_value(0x0008);
           CALLcc(CONDITION_CODE_EQ, Relative(0x0000000000000100));
@@ -132,8 +132,8 @@ def test_a_true_callcc_writes_the_near_return_record_and_moves_to_its_target(mak
     )
 
 
-def test_a_false_callcc_ignores_a_resident_link_and_writes_no_stack(make_tree: Any) -> None:
-    tree = make_tree(["callcc"])
+def test_a_false_callcc_ignores_a_resident_link_and_writes_no_stack(shared_tree: Any) -> None:
+    tree = shared_tree(["callcc"])
     body = f"""
           LPA = Mk_LPA_value(0x8000000000000000);
           FLAGS = Mk_FLAGS_value(0x0000);
@@ -146,8 +146,8 @@ def test_a_false_callcc_ignores_a_resident_link_and_writes_no_stack(make_tree: A
     )
 
 
-def test_a_true_callcc_with_a_resident_link_raises_invalid_control_transition(make_tree: Any) -> None:
-    tree = make_tree(["callcc"])
+def test_a_true_callcc_with_a_resident_link_raises_invalid_control_transition(shared_tree: Any) -> None:
+    tree = shared_tree(["callcc"])
     body = f"""
           LPA = Mk_LPA_value(0x8000000000000000);
           {_raised("CALLcc(CONDITION_CODE_T, Relative(0x0000000000000100))")}
@@ -170,9 +170,9 @@ def test_a_true_callcc_with_a_resident_link_raises_invalid_control_transition(ma
     ],
 )
 def test_cmpjcc_branches_on_the_flags_of_lhs_minus_rhs_and_keeps_flags(
-    make_tree: Any, size: int, lhs: str, rhs: str, condition: str, taken: bool
+    shared_tree: Any, size: int, lhs: str, rhs: str, condition: str, taken: bool
 ) -> None:
-    tree = make_tree(["cmpjcc"])
+    tree = shared_tree(["cmpjcc"])
     body = f"""
           FLAGS = Mk_FLAGS_value(0x0000);
           R1 = {lhs}; R2 = {rhs};
@@ -200,9 +200,9 @@ def test_cmpjcc_branches_on_the_flags_of_lhs_minus_rhs_and_keeps_flags(
     ],
 )
 def test_testjcc_branches_on_the_flags_of_the_and_and_keeps_flags(
-    make_tree: Any, size: int, lhs: str, rhs: str, condition: str, taken: bool
+    shared_tree: Any, size: int, lhs: str, rhs: str, condition: str, taken: bool
 ) -> None:
-    tree = make_tree(["testjcc"])
+    tree = shared_tree(["testjcc"])
     body = f"""
           FLAGS = Mk_FLAGS_value(0x000F);
           R1 = {lhs}; R2 = {rhs};
@@ -227,9 +227,9 @@ def test_testjcc_branches_on_the_flags_of_the_and_and_keeps_flags(
     ],
 )
 def test_djcc_decrements_the_counter_and_branches_while_it_is_nonzero(
-    make_tree: Any, counter: str, condition: str, expected: str
+    shared_tree: Any, counter: str, condition: str, expected: str
 ) -> None:
-    tree = make_tree(["djcc"])
+    tree = shared_tree(["djcc"])
     body = f"""
           R1 = 0x0000000000004000; R2 = {counter};
           DJcc(CONDITION_CODE_{condition}, GENERAL(ref R2), GENERAL(ref R1));
@@ -239,8 +239,8 @@ def test_djcc_decrements_the_counter_and_branches_while_it_is_nonzero(
 
 
 @pytest.mark.parametrize("name", ["djcc", "ijcc"])
-def test_a_memory_target_that_faults_leaves_the_counter_unchanged(make_tree: Any, name: str) -> None:
-    tree = make_tree([name])
+def test_a_memory_target_that_faults_leaves_the_counter_unchanged(shared_tree: Any, name: str) -> None:
+    tree = shared_tree([name])
     target = "Memory(struct {segment = ref DS, offset = 0x0000000000001000} : address)"
     call = (
         f"DJcc(CONDITION_CODE_T, GENERAL(ref R2), {target})"
@@ -258,8 +258,8 @@ def test_a_memory_target_that_faults_leaves_the_counter_unchanged(make_tree: Any
     )
 
 
-def test_an_immediate_target_supplies_the_target_value(make_tree: Any) -> None:
-    tree = make_tree(["djcc"])
+def test_an_immediate_target_supplies_the_target_value(shared_tree: Any) -> None:
+    tree = shared_tree(["djcc"])
     body = """
           R2 = 0x0000000000000002;
           DJcc(CONDITION_CODE_T, GENERAL(ref R2), Immediate(0x0000000000005000));
@@ -277,9 +277,9 @@ def test_an_immediate_target_supplies_the_target_value(make_tree: Any) -> None:
     ],
 )
 def test_ijcc_increments_the_index_and_branches_while_it_differs_from_the_bound(
-    make_tree: Any, index: str, bound: str, expected: str
+    shared_tree: Any, index: str, bound: str, expected: str
 ) -> None:
-    tree = make_tree(["ijcc"])
+    tree = shared_tree(["ijcc"])
     body = f"""
           R1 = 0x0000000000004000; R2 = {index}; R3 = {bound};
           IJcc(CONDITION_CODE_T, GENERAL(ref R2), GENERAL(ref R3), GENERAL(ref R1));
@@ -288,8 +288,8 @@ def test_ijcc_increments_the_index_and_branches_while_it_differs_from_the_bound(
     assert _run(tree, "(bits(64), bits(64))", body) == expected
 
 
-def test_ljmp_writes_the_new_cs_and_the_target_offset(make_tree: Any) -> None:
-    tree = make_tree(["ljmp"])
+def test_ljmp_writes_the_new_cs_and_the_target_offset(shared_tree: Any) -> None:
+    tree = shared_tree(["ljmp"])
     body = f"""
           R1 = 0x0000000000004000; R4 = {_UPWARD};
           LJMP(GENERAL(ref R4), GENERAL(ref R1));
@@ -299,8 +299,8 @@ def test_ljmp_writes_the_new_cs_and_the_target_offset(make_tree: Any) -> None:
 
 
 @pytest.mark.parametrize("name", ["ljmp", "lcall"])
-def test_a_reserved_new_cs_raises_invalid_control_value_and_changes_nothing(make_tree: Any, name: str) -> None:
-    tree = make_tree([name])
+def test_a_reserved_new_cs_raises_invalid_control_value_and_changes_nothing(shared_tree: Any, name: str) -> None:
+    tree = shared_tree([name])
     call = f"{name.upper()}(GENERAL(ref R4), GENERAL(ref R1))"
     body = f"""
           R1 = 0x0000000000004000; R4 = {_RESERVED};
@@ -312,8 +312,8 @@ def test_a_reserved_new_cs_raises_invalid_control_value_and_changes_nothing(make
     )
 
 
-def test_lcall_writes_the_long_return_record_with_the_pc_at_the_lowest_address(make_tree: Any) -> None:
-    tree = make_tree(["lcall"])
+def test_lcall_writes_the_long_return_record_with_the_pc_at_the_lowest_address(shared_tree: Any) -> None:
+    tree = shared_tree(["lcall"])
     body = f"""
           R1 = 0x0000000000004000; R4 = {_UPWARD};
           LCALL(GENERAL(ref R4), GENERAL(ref R1));
@@ -325,8 +325,8 @@ def test_lcall_writes_the_long_return_record_with_the_pc_at_the_lowest_address(m
 
 
 @pytest.mark.parametrize("name", ["lcall", "lret"])
-def test_a_long_transfer_with_a_resident_link_raises_invalid_control_transition(make_tree: Any, name: str) -> None:
-    tree = make_tree([name])
+def test_a_long_transfer_with_a_resident_link_raises_invalid_control_transition(shared_tree: Any, name: str) -> None:
+    tree = shared_tree([name])
     call = "LCALL(GENERAL(ref R4), GENERAL(ref R1))" if name == "lcall" else "LRET()"
     body = f"""
           LPA = Mk_LPA_value(0x8000000000000000);
@@ -339,8 +339,8 @@ def test_a_long_transfer_with_a_resident_link_raises_invalid_control_transition(
     )
 
 
-def test_lret_restores_cs_and_pc_from_the_long_return_record(make_tree: Any) -> None:
-    tree = make_tree(["lret"])
+def test_lret_restores_cs_and_pc_from_the_long_return_record(shared_tree: Any) -> None:
+    tree = shared_tree(["lret"])
     body = f"""
           let _ = emulator_write(64, 0x0000000000008000, 8, 0x0000000000005005);
           let _ = emulator_write(64, 0x0000000000008008, 8, {_UPWARD});
@@ -352,8 +352,8 @@ def test_lret_restores_cs_and_pc_from_the_long_return_record(make_tree: Any) -> 
     )
 
 
-def test_lret_with_a_reserved_cs_in_its_record_changes_nothing(make_tree: Any) -> None:
-    tree = make_tree(["lret"])
+def test_lret_with_a_reserved_cs_in_its_record_changes_nothing(shared_tree: Any) -> None:
+    tree = shared_tree(["lret"])
     body = f"""
           let _ = emulator_write(64, 0x0000000000008000, 8, 0x0000000000005005);
           let _ = emulator_write(64, 0x0000000000008008, 8, {_RESERVED});
@@ -368,15 +368,15 @@ def test_lret_with_a_reserved_cs_in_its_record_changes_nothing(make_tree: Any) -
 # Stack.
 
 
-def test_push_cs_writes_the_value_of_cs(make_tree: Any) -> None:
-    tree = make_tree(["push"])
+def test_push_cs_writes_the_value_of_cs(shared_tree: Any) -> None:
+    tree = shared_tree(["push"])
     read = "emulator_read(64, 0x0000000000007FF8, 8)"
     scenario = execute_in_mode(encoded("0", "0001101"), "0b0", _STACK_SETUP, read)
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000003FFE)"
 
 
-def test_push_writes_its_source_below_sp_and_subtracts_8_from_sp(make_tree: Any) -> None:
-    tree = make_tree(["push"])
+def test_push_writes_its_source_below_sp_and_subtracts_8_from_sp(shared_tree: Any) -> None:
+    tree = shared_tree(["push"])
     body = """
           R5 = 0x0123456789ABCDEF;
           PUSH(GENERAL(ref R5));
@@ -385,8 +385,8 @@ def test_push_writes_its_source_below_sp_and_subtracts_8_from_sp(make_tree: Any)
     assert _run(tree, "(bits(64), bits(64))", body) == "(0x0000000000007FF8, 0x0123456789ABCDEF)"
 
 
-def test_pop_writes_the_value_at_sp_to_its_destination_and_adds_8_to_sp(make_tree: Any) -> None:
-    tree = make_tree(["pop"])
+def test_pop_writes_the_value_at_sp_to_its_destination_and_adds_8_to_sp(shared_tree: Any) -> None:
+    tree = shared_tree(["pop"])
     body = """
           let _ = emulator_write(64, 0x0000000000008000, 8, 0x0123456789ABCDEF);
           POP(GENERAL(ref R5));
@@ -402,8 +402,8 @@ def test_pop_writes_the_value_at_sp_to_its_destination_and_adds_8_to_sp(make_tre
         (_RESERVED, "(INVALID_CONTROL_VALUE, 0x0000000000003FFE, 0x0000000000008000)"),
     ],
 )
-def test_pop_to_a_segment_register_validates_the_value(make_tree: Any, value: str, expected: str) -> None:
-    tree = make_tree(["pop"])
+def test_pop_to_a_segment_register_validates_the_value(shared_tree: Any, value: str, expected: str) -> None:
+    tree = shared_tree(["pop"])
     body = f"""
           GS0 = Mk_SEGMENT_value(0x0000000000003FFE);
           let _ = emulator_write(64, 0x0000000000008000, 8, {value});
@@ -413,9 +413,9 @@ def test_pop_to_a_segment_register_validates_the_value(make_tree: Any, value: st
     assert _run(tree, "(event, bits(64), bits(64))", body) == expected
 
 
-def test_pushp_writes_the_second_register_at_the_lower_address(make_tree: Any) -> None:
+def test_pushp_writes_the_second_register_at_the_lower_address(shared_tree: Any) -> None:
     # Stack Memory example: SP 0x1000 and the pair (R2, R3); R3 goes to 0x0FF0 and R2 to 0x0FF8.
-    tree = make_tree(["pushp"])
+    tree = shared_tree(["pushp"])
     body = """
           SP = 0x0000000000001000;
           R2 = 0x2222222222222222; R3 = 0x3333333333333333;
@@ -427,8 +427,8 @@ def test_pushp_writes_the_second_register_at_the_lower_address(make_tree: Any) -
     )
 
 
-def test_popp_takes_the_second_register_from_sp(make_tree: Any) -> None:
-    tree = make_tree(["popp"])
+def test_popp_takes_the_second_register_from_sp(shared_tree: Any) -> None:
+    tree = shared_tree(["popp"])
     body = """
           let _ = emulator_write(64, 0x0000000000008000, 8, 0x3333333333333333);
           let _ = emulator_write(64, 0x0000000000008008, 8, 0x2222222222222222);
@@ -440,8 +440,8 @@ def test_popp_takes_the_second_register_from_sp(make_tree: Any) -> None:
     )
 
 
-def test_clrlink_clears_lpc_and_lpa_and_keeps_the_key(make_tree: Any) -> None:
-    tree = make_tree(["clrlink"])
+def test_clrlink_clears_lpc_and_lpa_and_keeps_the_key(shared_tree: Any) -> None:
+    tree = shared_tree(["clrlink"])
     body = """
           LPC = 0x0000000000004005;
           LPA = Mk_LPA_value(0x8000000000000123);
@@ -457,8 +457,8 @@ def test_clrlink_clears_lpc_and_lpa_and_keeps_the_key(make_tree: Any) -> None:
 # FLAGS.
 
 
-def test_rdflags_writes_flags_zero_extended(make_tree: Any) -> None:
-    tree = make_tree(["rdflags"])
+def test_rdflags_writes_flags_zero_extended(shared_tree: Any) -> None:
+    tree = shared_tree(["rdflags"])
     body = """
           FLAGS = Mk_FLAGS_value(0x000B);
           R1 = 0xFFFFFFFFFFFFFFFF;
@@ -468,9 +468,9 @@ def test_rdflags_writes_flags_zero_extended(make_tree: Any) -> None:
     assert _run(tree, "bits(64)", body) == "0x000000000000000B"
 
 
-def test_wrflags_writes_the_flags_of_the_low_16_bits_of_its_source(make_tree: Any) -> None:
+def test_wrflags_writes_the_flags_of_the_low_16_bits_of_its_source(shared_tree: Any) -> None:
     # 0x5 in the layout of FLAGS is N and V.
-    tree = make_tree(["wrflags"])
+    tree = shared_tree(["wrflags"])
     body = """
           FLAGS = Mk_FLAGS_value(0x000A);
           R1 = 0xFFFFFFFFFFFF0005;
@@ -480,9 +480,9 @@ def test_wrflags_writes_the_flags_of_the_low_16_bits_of_its_source(make_tree: An
     assert _run(tree, "bits(16)", body) == "0x0005"
 
 
-def test_setf_replaces_flags_with_its_bitmap(make_tree: Any) -> None:
+def test_setf_replaces_flags_with_its_bitmap(shared_tree: Any) -> None:
     # SETF with the bitmap 0b1010, Z and C.
-    tree = make_tree(["setf"])
+    tree = shared_tree(["setf"])
     setf = encoded("110000", "11101110010001" + "1010")
     scenario = execute_in_mode(setf, "0b0", "FLAGS = Mk_FLAGS_value(0x0005);", "sail_zero_extend(FLAGS.bits, 64)")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x000000000000000A)"
@@ -491,8 +491,8 @@ def test_setf_replaces_flags_with_its_bitmap(make_tree: Any) -> None:
 # Moves.
 
 
-def test_nop_changes_no_register_or_flag(make_tree: Any) -> None:
-    tree = make_tree(["nop"])
+def test_nop_changes_no_register_or_flag(shared_tree: Any) -> None:
+    tree = shared_tree(["nop"])
     setup = "R1 = 0x0000000000000011; FLAGS = Mk_FLAGS_value(0x0003); SP = 0x0000000000008000;"
     kept = "R1 == 0x0000000000000011 & SP == 0x0000000000008000 & FLAGS.bits == 0x0003"
     read = f"if {kept} then 0x0000000000000001 else 0x0000000000000000"
@@ -505,10 +505,10 @@ def test_nop_changes_no_register_or_flag(make_tree: Any) -> None:
     [(64, "0xFFFFFFFF80001234"), (8, "0x0000000000000034"), (16, "0x0000000000001234")],
 )
 def test_lea_writes_the_address_of_its_memory_operand_without_reading_it(
-    make_tree: Any, size: int, expected: str
+    shared_tree: Any, size: int, expected: str
 ) -> None:
     # DS is disabled, so a read of the operand would raise SEGMENT_BOUNDS_VIOLATION.
-    tree = make_tree(["lea"])
+    tree = shared_tree(["lea"])
     body = f"""
           DS = {_DISABLED};
           R2 = 0x1111111111111111;
@@ -518,8 +518,8 @@ def test_lea_writes_the_address_of_its_memory_operand_without_reading_it(
     assert _run(tree, "bits(64)", body) == expected
 
 
-def test_lea_of_a_register_writes_its_value_at_the_size(make_tree: Any) -> None:
-    tree = make_tree(["lea"])
+def test_lea_of_a_register_writes_its_value_at_the_size(shared_tree: Any) -> None:
+    tree = shared_tree(["lea"])
     body = """
           R1 = 0xFFFFFFFF80001234; R2 = 0x1111111111111111;
           LEA(32, GENERAL(ref R1), GENERAL(ref R2));
@@ -528,16 +528,16 @@ def test_lea_of_a_register_writes_its_value_at_the_size(make_tree: Any) -> None:
     assert _run(tree, "bits(64)", body) == "0x0000000080001234"
 
 
-def test_mov_q_rn_sp_writes_the_register_to_sp(make_tree: Any) -> None:
+def test_mov_q_rn_sp_writes_the_register_to_sp(shared_tree: Any) -> None:
     # MOV.Q R1, SP.
-    tree = make_tree(["mov"])
+    tree = shared_tree(["mov"])
     scenario = execute_in_mode(encoded("0", "1010001"), "0b0", "R1 = 0x0000000000006000;", "SP")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000006000)"
 
 
 @pytest.mark.parametrize(("size", "expected"), [(8, "0x0000000000000034"), (64, "0x0000000000001234")])
-def test_mov_to_a_register_zero_extends_the_source_bits(make_tree: Any, size: int, expected: str) -> None:
-    tree = make_tree(["mov"])
+def test_mov_to_a_register_zero_extends_the_source_bits(shared_tree: Any, size: int, expected: str) -> None:
+    tree = shared_tree(["mov"])
     body = f"""
           R1 = 0x0000000000001234; R2 = 0xFFFFFFFFFFFFFFFF;
           MOV({size}, GENERAL(ref R1), GENERAL(ref R2));
@@ -546,9 +546,9 @@ def test_mov_to_a_register_zero_extends_the_source_bits(make_tree: Any, size: in
     assert _run(tree, "bits(64)", body) == expected
 
 
-def test_mov_copies_a_memory_source_to_a_memory_destination(make_tree: Any) -> None:
+def test_mov_copies_a_memory_source_to_a_memory_destination(shared_tree: Any) -> None:
     # The destination overlaps the source: MOV reads the whole source before it writes.
-    tree = make_tree(["mov"])
+    tree = shared_tree(["mov"])
     body = """
           let _ = emulator_write(64, 0x0000000000002000, 8, 0x0102030405060708);
           let source : operand(64) = Memory(struct {segment = ref DS, offset = 0x0000000000002000} : address);
@@ -567,8 +567,8 @@ _SOURCE = "Memory(struct {segment = ref DS, offset = 0x0000000000002000} : addre
     [("0x0008", "(SINGLE_STEP, 0x0000000000000034)"), ("0x0000", "(SINGLE_STEP, 0xFFFFFFFFFFFFFFFF)")],
     ids=["true", "false"],
 )
-def test_movcc_moves_only_while_its_condition_is_true(make_tree: Any, flags: str, expected: str) -> None:
-    tree = make_tree(["movcc"])
+def test_movcc_moves_only_while_its_condition_is_true(shared_tree: Any, flags: str, expected: str) -> None:
+    tree = shared_tree(["movcc"])
     body = f"""
           FLAGS = Mk_FLAGS_value({flags});
           let _ = emulator_write(64, 0x0000000000002000, 1, 0x34);
@@ -579,8 +579,8 @@ def test_movcc_moves_only_while_its_condition_is_true(make_tree: Any, flags: str
     assert _run(tree, "(event, bits(64))", body) == expected
 
 
-def test_a_false_movcc_does_not_read_its_memory_source(make_tree: Any) -> None:
-    tree = make_tree(["movcc"])
+def test_a_false_movcc_does_not_read_its_memory_source(shared_tree: Any) -> None:
+    tree = shared_tree(["movcc"])
     body = f"""
           FLAGS = Mk_FLAGS_value(0x0000);
           DS = {_DISABLED};
@@ -590,8 +590,8 @@ def test_a_false_movcc_does_not_read_its_memory_source(make_tree: Any) -> None:
     assert _run(tree, "event", body) == "SINGLE_STEP"
 
 
-def test_set_writes_one(make_tree: Any) -> None:
-    tree = make_tree(["set"])
+def test_set_writes_one(shared_tree: Any) -> None:
+    tree = shared_tree(["set"])
     body = "R1 = 0xFFFFFFFFFFFFFFFF; SET(GENERAL(ref R1)); R1"
     assert _run(tree, "bits(64)", body) == "0x0000000000000001"
 
@@ -599,7 +599,7 @@ def test_set_writes_one(make_tree: Any) -> None:
 @pytest.mark.parametrize(
     ("flags", "expected"), [("0x0008", "0x0000000000000001"), ("0x0000", "0x0000000000000000")], ids=["true", "false"]
 )
-def test_setcc_writes_one_or_zero_by_its_condition(make_tree: Any, flags: str, expected: str) -> None:
-    tree = make_tree(["setcc"])
+def test_setcc_writes_one_or_zero_by_its_condition(shared_tree: Any, flags: str, expected: str) -> None:
+    tree = shared_tree(["setcc"])
     body = f"R1 = 0xFFFFFFFFFFFFFFFF; FLAGS = Mk_FLAGS_value({flags}); SETcc(CONDITION_CODE_EQ, GENERAL(ref R1)); R1"
     assert _run(tree, "bits(64)", body) == expected

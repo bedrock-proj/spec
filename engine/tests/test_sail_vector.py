@@ -25,10 +25,10 @@ def _predicate(value: str) -> str:
     return f"sail_zero_extend({value}, sizeof(PREDICATE_width))"
 
 
-def test_vand_ands_the_active_elements_and_keeps_the_inactive_ones(make_tree: Any) -> None:
+def test_vand_ands_the_active_elements_and_keeps_the_inactive_ones(shared_tree: Any) -> None:
     # Predicates: for the size L, bits 0, 4 and 12 make elements 0, 1 and 3 active. Element 2 keeps its value, and the
     # bits at VLEN and above become 0 (Vector Elements).
-    tree = make_tree(["vand"])
+    tree = shared_tree(["vand"])
     scenario = f"""
         val scenario : unit -> bits(256)
         function scenario() = {{
@@ -55,9 +55,9 @@ def test_vand_ands_the_active_elements_and_keeps_the_inactive_ones(make_tree: An
     ],
 )
 def test_vmov_stores_only_the_active_elements_after_checking_each_one(
-    make_tree: Any, predicate: str, expected: str
+    shared_tree: Any, predicate: str, expected: str
 ) -> None:
-    tree = make_tree(["vmov"])
+    tree = shared_tree(["vmov"])
     scenario = (
         PAGED
         + f"""
@@ -81,9 +81,9 @@ def test_vmov_stores_only_the_active_elements_after_checking_each_one(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_vmov_without_a_predicate_copies_the_low_vlen_bits(make_tree: Any) -> None:
+def test_vmov_without_a_predicate_copies_the_low_vlen_bits(shared_tree: Any) -> None:
     # Vector Elements: the write gives 0 to the bits at VLEN and above, also those that the source holds.
-    tree = make_tree(["vmov"])
+    tree = shared_tree(["vmov"])
     scenario = f"""
         val scenario : unit -> bits(256)
         function scenario() = {{
@@ -105,8 +105,8 @@ def test_vmov_without_a_predicate_copies_the_low_vlen_bits(make_tree: Any) -> No
         ("0x0000", "0x0000000000000000"),
     ],
 )
-def test_vredadd_sums_the_active_elements_modulo_their_width(make_tree: Any, predicate: str, expected: str) -> None:
-    tree = make_tree(["vredadd"])
+def test_vredadd_sums_the_active_elements_modulo_their_width(shared_tree: Any, predicate: str, expected: str) -> None:
+    tree = shared_tree(["vredadd"])
     scenario = f"""
         val scenario : unit -> bits(64)
         function scenario() = {{
@@ -121,9 +121,9 @@ def test_vredadd_sums_the_active_elements_modulo_their_width(make_tree: Any, pre
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_pand_ands_the_packed_values_and_clears_the_bits_at_vlen_8_and_above(make_tree: Any) -> None:
+def test_pand_ands_the_packed_values_and_clears_the_bits_at_vlen_8_and_above(shared_tree: Any) -> None:
     # PAND: every bit of the packed value, the positions between the significant ones included.
-    tree = make_tree(["pand"])
+    tree = shared_tree(["pand"])
     scenario = f"""
         val scenario : unit -> bits(32)
         function scenario() = {{
@@ -154,8 +154,8 @@ def test_pand_ands_the_packed_values_and_clears_the_bits_at_vlen_8_and_above(mak
         ),
     ],
 )
-def test_ploop_builds_the_next_predicate_chunk(make_tree: Any, remaining: str, offset: str, expected: str) -> None:
-    tree = make_tree(["ploop"])
+def test_ploop_builds_the_next_predicate_chunk(shared_tree: Any, remaining: str, offset: str, expected: str) -> None:
+    tree = shared_tree(["ploop"])
     scenario = f"""
         val scenario : unit -> (event, bits(16), bits(64), bits(64), bits(64))
         function scenario() = {{
@@ -229,26 +229,26 @@ _TWO_VALUES = """
         (3, "(SINGLE_STEP, 0x22222222222222221111111111111111, 0x0101, 0x0000000000003008)"),
     ],
 )
-def test_vgather_completes_one_pending_element_per_execution(make_tree: Any, times: int, expected: str) -> None:
+def test_vgather_completes_one_pending_element_per_execution(shared_tree: Any, times: int, expected: str) -> None:
     # Gather and Scatter Addresses: element i of [base + stride] is at base + i * stride.
-    tree = make_tree(["vgather"])
+    tree = shared_tree(["vgather"])
     scenario = _gather(f"{_TWO_VALUES} R1 = 0x0000000000FFFFF0;", _STRIDE, "0x0101", "0x0000", times)
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_vgather_keeps_its_completed_elements_after_a_fault(make_tree: Any) -> None:
+def test_vgather_keeps_its_completed_elements_after_a_fault(shared_tree: Any) -> None:
     # A fault commits no destination value and no completion bit for its element, but the normalized completion
     # predicate and element 0, completed before, stay; a retry attempts only element 1.
-    tree = make_tree(["vgather"])
+    tree = shared_tree(["vgather"])
     scenario = _gather(f"{_TWO_VALUES} R1 = 0x0000000000FFFFF8;", _STRIDE, "0x0101", "0x0000", 2)
     expected = "(PAGE_NOT_PRESENT, 0x00000000000000002222222222222222, 0x0001, 0x0000000000003008)"
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_vgather_clears_the_completion_bits_that_the_governing_predicate_does_not_select(make_tree: Any) -> None:
+def test_vgather_clears_the_completion_bits_that_the_governing_predicate_does_not_select(shared_tree: Any) -> None:
     # Ps AND G: the completion bit of element 1 and the bits between significant positions clear, and element 0
     # still counts as complete, so no element is pending.
-    tree = make_tree(["vgather"])
+    tree = shared_tree(["vgather"])
     scenario = _gather(f"{_TWO_VALUES} R1 = 0x0000000000FFFFF0;", _STRIDE, "0x0001", "0xFFFF", 1)
     assert tree.evaluate(scenario, "scenario()") == (
         "(SINGLE_STEP, 0x00000000000000000000000000000000, 0x0001, 0x0000000000003008)"
@@ -300,22 +300,22 @@ def _scatter(base: int, govern: str, completion: str, times: int) -> str:
         (2, "(SINGLE_STEP, 0x1111111111111111, 0x2222222222222222, 0x0101, 0x0000000000003008)"),
     ],
 )
-def test_vscatter_stores_one_pending_element_per_execution(make_tree: Any, times: int, expected: str) -> None:
-    tree = make_tree(["vscatter"])
+def test_vscatter_stores_one_pending_element_per_execution(shared_tree: Any, times: int, expected: str) -> None:
+    tree = shared_tree(["vscatter"])
     assert tree.evaluate(_scatter(0xFFFFE8, "0x0101", "0x0000", times), "scenario()") == expected
 
 
-def test_vscatter_leaves_the_completion_bit_of_a_faulting_element_clear(make_tree: Any) -> None:
+def test_vscatter_leaves_the_completion_bit_of_a_faulting_element_clear(shared_tree: Any) -> None:
     # Element 0 at 0xFFFFF8 is stored and complete. Element 1 at 0x1000000 is not mapped: the fault stores nothing
     # there and leaves its completion bit clear, so a retry attempts it again.
-    tree = make_tree(["vscatter"])
+    tree = shared_tree(["vscatter"])
     expected = "(PAGE_NOT_PRESENT, 0x1111111111111111, 0xAAAAAAAAAAAAAAAA, 0x0001, 0x0000000000003008)"
     assert tree.evaluate(_scatter(0xFFFFF8, "0x0101", "0x0000", 2), "scenario()") == expected
 
 
-def test_vscatter_attempts_no_element_whose_completion_bit_is_set(make_tree: Any) -> None:
+def test_vscatter_attempts_no_element_whose_completion_bit_is_set(shared_tree: Any) -> None:
     # Completion bit of element 0 already set: the execution stores only element 1 and completes.
-    tree = make_tree(["vscatter"])
+    tree = shared_tree(["vscatter"])
     expected = "(SINGLE_STEP, 0xAAAAAAAAAAAAAAAA, 0x2222222222222222, 0x0101, 0x0000000000003008)"
     assert tree.evaluate(_scatter(0xFFFFE8, "0x0101", "0x0001", 1), "scenario()") == expected
 
@@ -330,9 +330,9 @@ def test_vscatter_attempts_no_element_whose_completion_bit_is_set(make_tree: Any
     ],
 )
 def test_the_index_forms_extend_the_index_element_as_their_table_row_gives(
-    make_tree: Any, index: str, scaled: str, expected: str
+    shared_tree: Any, index: str, scaled: str, expected: str
 ) -> None:
-    tree = make_tree(["vgather"])
+    tree = shared_tree(["vgather"])
     scenario = f"""
         val scenario : unit -> bits(64)
         function scenario() = {{
@@ -367,9 +367,9 @@ _FP_STATE = """
     ],
 )
 def test_vfsqrt_tests_the_joined_causes_of_its_active_elements(
-    make_tree: Any, predicate: str, fstatus: str, expected: str
+    shared_tree: Any, predicate: str, fstatus: str, expected: str
 ) -> None:
-    tree = make_tree(["vfsqrt"])
+    tree = shared_tree(["vfsqrt"])
     scenario = f"""
         val scenario : unit -> (event, bits(128), bits(16))
         function scenario() = {{
@@ -401,9 +401,9 @@ def test_vfsqrt_tests_the_joined_causes_of_its_active_elements(
     ],
 )
 def test_vfredadd_adds_the_active_elements_in_element_order(
-    make_tree: Any, predicate: str, vector: str, expected: str
+    shared_tree: Any, predicate: str, vector: str, expected: str
 ) -> None:
-    tree = make_tree(["vfredadd"])
+    tree = shared_tree(["vfredadd"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(16))
         function scenario() = {{
@@ -430,8 +430,10 @@ def test_vfredadd_adds_the_active_elements_in_element_order(
         ("0x0000000005060708", "(SINGLE_STEP, Some(0x0000000000812340))"),
     ],
 )
-def test_wait_arms_the_monitor_only_while_the_value_equals_expected(make_tree: Any, expected: str, result: str) -> None:
-    tree = make_tree(["wait"])
+def test_wait_arms_the_monitor_only_while_the_value_equals_expected(
+    shared_tree: Any, expected: str, result: str
+) -> None:
+    tree = shared_tree(["wait"])
     scenario = (
         PAGED
         + f"""
@@ -498,14 +500,16 @@ def _protected(key: str, between: str) -> str:
         ),
     ],
 )
-def test_pret_authenticates_the_record_that_pcall_writes(make_tree: Any, key: str, between: str, expected: str) -> None:
-    tree = make_tree(["pcall", "pret"])
+def test_pret_authenticates_the_record_that_pcall_writes(
+    shared_tree: Any, key: str, between: str, expected: str
+) -> None:
+    tree = shared_tree(["pcall", "pret"])
     assert tree.evaluate(_protected(key, between), "scenario()") == expected
 
 
-def test_pcall_with_a_zero_key_raises_invalid_control_transition(make_tree: Any) -> None:
+def test_pcall_with_a_zero_key_raises_invalid_control_transition(shared_tree: Any) -> None:
     # LINK_KEY: a zero key raises the event before any access to the stack; SP keeps its value.
-    tree = make_tree(["pcall", "pret"])
+    tree = shared_tree(["pcall", "pret"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -530,8 +534,8 @@ def test_pcall_with_a_zero_key_raises_invalid_control_transition(make_tree: Any)
         ("0x0000000000007FE0", "(RETURN_AUTHENTICATION_FAILURE, 0x0000000000000000, 0x0000000000007FE0)"),
     ],
 )
-def test_pret_authenticates_a_resident_continuation_against_ss_sp(make_tree: Any, sp: str, expected: str) -> None:
-    tree = make_tree(["pret"])
+def test_pret_authenticates_a_resident_continuation_against_ss_sp(shared_tree: Any, sp: str, expected: str) -> None:
+    tree = shared_tree(["pret"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -588,9 +592,9 @@ _TAKEN = "(SINGLE_STEP, 0x0000000000003100)"
     ],
 )
 def test_the_predicate_branches_test_the_positions_their_prose_gives(
-    make_tree: Any, name: str, call: str, predicate: str, expected: str
+    shared_tree: Any, name: str, call: str, predicate: str, expected: str
 ) -> None:
-    tree = make_tree([name])
+    tree = shared_tree([name])
     scenario = _predicate_scenario(f"P0 = {_predicate(predicate)};", call.format(target=_TARGET), "next_pc")
     assert tree.evaluate(scenario, "scenario()") == expected
 
@@ -609,9 +613,9 @@ def test_the_predicate_branches_test_the_positions_their_prose_gives(
     ],
 )
 def test_the_predicate_scans_write_a_general_register(
-    make_tree: Any, name: str, call: str, predicate: str, expected: str
+    shared_tree: Any, name: str, call: str, predicate: str, expected: str
 ) -> None:
-    tree = make_tree([name])
+    tree = shared_tree([name])
     scenario = _predicate_scenario(f"R1 = 0x7777777777777777; P0 = {_predicate(predicate)};", call, "R1")
     assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected})"
 
@@ -645,9 +649,9 @@ _P0, _P1, _P3 = _predicate("0x00FF"), _predicate("0x5555"), _predicate("0x1F0F0"
     ],
 )
 def test_the_predicate_writes_give_the_packed_value_their_prose_gives(
-    make_tree: Any, name: str, call: str, setup: str, expected: str
+    shared_tree: Any, name: str, call: str, setup: str, expected: str
 ) -> None:
-    tree = make_tree([name])
+    tree = shared_tree([name])
     scenario = _predicate_scenario(f"P3 = {_predicate('0xFFFFFF')}; {setup}", call, "sail_zero_extend(P3[31 .. 0], 64)")
     assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, 0x000000000000{expected[2:]})"
 
@@ -699,18 +703,18 @@ _A, _B = _predicate("0x1101"), _predicate("0x0010")
     ],
 )
 def test_the_predicate_permutations_move_the_elements_their_prose_gives(
-    make_tree: Any, name: str, call: str, setup: str, expected: str
+    shared_tree: Any, name: str, call: str, setup: str, expected: str
 ) -> None:
-    tree = make_tree([name])
+    tree = shared_tree([name])
     scenario = _predicate_scenario(
         f"P3 = {_predicate('0xFFFFFF')}; P1 = {_A}; P2 = {_B}; {setup}", call, "sail_zero_extend(P3[31 .. 0], 64)"
     )
     assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, 0x000000000000{expected[2:]})"
 
 
-def test_a_predicate_zip_with_one_element_raises_and_writes_nothing(make_tree: Any) -> None:
+def test_a_predicate_zip_with_one_element_raises_and_writes_nothing(shared_tree: Any) -> None:
     # VLEN 64 with the size Q has one element.
-    tree = make_tree(["pziplo"])
+    tree = shared_tree(["pziplo"])
     scenario = _predicate_scenario(
         f"VSTATUS = Mk_VSTATUS_value(0x0000); P3 = {_predicate('0xFF')};",
         "PZIPLO(64, PREDICATE(ref P1), PREDICATE(ref P2), PREDICATE(ref P3))",
@@ -757,8 +761,8 @@ _SRC = _vector("0x80000001_11111111_00000002_00000003")
         ("vminu", "0x80000000_12345678_00000002_00000003"),
     ],
 )
-def test_the_binary_element_operations_combine_the_active_elements(make_tree: Any, name: str, expected: str) -> None:
-    tree = make_tree([name])
+def test_the_binary_element_operations_combine_the_active_elements(shared_tree: Any, name: str, expected: str) -> None:
+    tree = shared_tree([name])
     scenario = _element_scenario(
         f"P0 = {_ACTIVE}; V1 = {_DST}; V2 = {_SRC};",
         f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))",
@@ -780,9 +784,9 @@ def test_the_binary_element_operations_combine_the_active_elements(make_tree: An
     ],
 )
 def test_the_shifts_take_each_count_modulo_the_element_width(
-    make_tree: Any, name: str, count: str, expected: str
+    shared_tree: Any, name: str, count: str, expected: str
 ) -> None:
-    tree = make_tree([name])
+    tree = shared_tree([name])
     counts = _vector("0x00000041_11111111_00000022_00000003")
     scenario = _element_scenario(
         f"P0 = {_ACTIVE}; V1 = {_DST}; V2 = {counts};",
@@ -806,18 +810,18 @@ def test_the_shifts_take_each_count_modulo_the_element_width(
     ],
 )
 def test_the_unary_element_operations_replace_the_active_elements(
-    make_tree: Any, name: str, old: str, expected: str
+    shared_tree: Any, name: str, old: str, expected: str
 ) -> None:
-    tree = make_tree([name])
+    tree = shared_tree([name])
     scenario = _element_scenario(
         f"P0 = {_ACTIVE}; V1 = {old};", f"{name.upper()}_IN_PLACE(32, PREDICATE(ref P0), VECTOR(ref V1))"
     )
     assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected.replace('_', '')})"
 
 
-def test_a_unary_operation_with_a_memory_source_writes_the_register(make_tree: Any) -> None:
+def test_a_unary_operation_with_a_memory_source_writes_the_register(shared_tree: Any) -> None:
     # VNOT.L with the source at 0xFFFFF0: elements 0, 1 and 3 of V1 take the complemented memory elements.
-    tree = make_tree(["vnot"])
+    tree = shared_tree(["vnot"])
     scenario = PAGED + _element_scenario(
         "paged(0x000000000080002D);"
         " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);"
@@ -829,10 +833,10 @@ def test_a_unary_operation_with_a_memory_source_writes_the_register(make_tree: A
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x7FFFFFFF1111111100000001FFFFFFFA)"
 
 
-def test_a_memory_destination_rewrites_only_the_active_elements(make_tree: Any) -> None:
+def test_a_memory_destination_rewrites_only_the_active_elements(shared_tree: Any) -> None:
     # VXOR.L to memory: elements 0, 1 and 3 are read, combined with the source and written back; element 2 keeps its
     # bytes.
-    tree = make_tree(["vxor"])
+    tree = shared_tree(["vxor"])
     scenario = (
         PAGED
         + f"""
@@ -857,8 +861,8 @@ def test_a_memory_destination_rewrites_only_the_active_elements(make_tree: Any) 
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_vclr_clears_the_destination(make_tree: Any) -> None:
-    tree = make_tree(["vclr"])
+def test_vclr_clears_the_destination(shared_tree: Any) -> None:
+    tree = shared_tree(["vclr"])
     scenario = _element_scenario(f"V1 = {_vector('0xFFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF')};", "VCLR(VECTOR(ref V1))")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x" + "0" * 32 + ")"
 
@@ -897,8 +901,8 @@ def _general_scenario(setup: str, call: str, register: str) -> str:
         ("vredxor", "0x0000", "0x0000000000000000"),
     ],
 )
-def test_the_reductions_combine_the_active_elements(make_tree: Any, name: str, predicate: str, expected: str) -> None:
-    tree = make_tree([name])
+def test_the_reductions_combine_the_active_elements(shared_tree: Any, name: str, predicate: str, expected: str) -> None:
+    tree = shared_tree([name])
     scenario = _general_scenario(
         f"R1 = 0xFFFFFFFFFFFFFFFF; P0 = {_predicate(predicate)}; V2 = {_DST};",
         f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V2), GENERAL(ref R1))",
@@ -952,9 +956,9 @@ def test_the_reductions_combine_the_active_elements(make_tree: Any, name: str, p
     ],
 )
 def test_the_permutations_move_the_elements_their_prose_gives(
-    make_tree: Any, name: str, call: str, source: str, expected: str
+    shared_tree: Any, name: str, call: str, source: str, expected: str
 ) -> None:
-    tree = make_tree([name])
+    tree = shared_tree([name])
     scenario = _element_scenario(f"P0 = {_ACTIVE}; V1 = {_DST}; V2 = {source};", call.format(p="PREDICATE(ref P0)"))
     assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected.replace('_', '')})"
 
@@ -1009,9 +1013,9 @@ def test_the_permutations_move_the_elements_their_prose_gives(
     ],
 )
 def test_the_width_changes_use_the_containers_of_the_larger_size(
-    make_tree: Any, name: str, size: int, predicate: str, source: str, old: str, expected: str
+    shared_tree: Any, name: str, size: int, predicate: str, source: str, old: str, expected: str
 ) -> None:
-    tree = make_tree([name])
+    tree = shared_tree([name])
     scenario = _element_scenario(
         f"P0 = {_predicate(predicate)}; V1 = {_vector(old)}; V2 = {_vector(source)};",
         f"{name.upper()}({size}, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))",
@@ -1027,8 +1031,8 @@ def test_the_width_changes_use_the_containers_of_the_larger_size(
         ("vtestnz", "0x0010"),
     ],
 )
-def test_the_element_tests_set_the_positions_of_the_active_elements(make_tree: Any, name: str, expected: str) -> None:
-    tree = make_tree([name])
+def test_the_element_tests_set_the_positions_of_the_active_elements(shared_tree: Any, name: str, expected: str) -> None:
+    tree = shared_tree([name])
     scenario = _predicate_scenario(
         f"P0 = {_ACTIVE}; P3 = {_predicate('0xFFFFFF')}; V1 = {_DST};"
         f" V2 = {_vector('0x7FFFFFFF_11111111_00000002_00000002')};",
@@ -1047,8 +1051,8 @@ def test_the_element_tests_set_the_positions_of_the_active_elements(make_tree: A
         ("vindex", "VINDEX(16, VECTOR(ref V1))", "0x00070006000500040003000200010000"),
     ],
 )
-def test_the_whole_vector_writes_replace_every_element(make_tree: Any, name: str, call: str, expected: str) -> None:
-    tree = make_tree([name])
+def test_the_whole_vector_writes_replace_every_element(shared_tree: Any, name: str, call: str, expected: str) -> None:
+    tree = shared_tree([name])
     scenario = _element_scenario(f"R1 = 0x1234567889ABCDEF; V1 = {_vector('0x' + 'F' * 32)};", call)
     assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected})"
 
@@ -1063,8 +1067,8 @@ def test_the_whole_vector_writes_replace_every_element(make_tree: Any, name: str
         ("vecadd", "VECADD(16, Immediate(0xFFFFFFFFFFFFFFFD), GENERAL(ref R1))", "0x000000000000004C"),
     ],
 )
-def test_the_element_counts_follow_vlen(make_tree: Any, name: str, call: str, expected: str) -> None:
-    tree = make_tree([name])
+def test_the_element_counts_follow_vlen(shared_tree: Any, name: str, call: str, expected: str) -> None:
+    tree = shared_tree([name])
     assert tree.evaluate(_general_scenario("R1 = 0x0000000000000064;", call, "R1"), "scenario()") == (
         f"(SINGLE_STEP, {expected})"
     )
@@ -1078,8 +1082,8 @@ def test_the_element_counts_follow_vlen(make_tree: Any, name: str, call: str, ex
         ("0x0000000000000004", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0x7777777777777777)"),
     ],
 )
-def test_vextract_zero_extends_the_element_at_the_index(make_tree: Any, index: str, expected: str) -> None:
-    tree = make_tree(["vextract"])
+def test_vextract_zero_extends_the_element_at_the_index(shared_tree: Any, index: str, expected: str) -> None:
+    tree = shared_tree(["vextract"])
     scenario = _general_scenario(
         f"R1 = {index}; R2 = 0x7777777777777777; V2 = {_SRC};",
         "VEXTRACT(32, VECTOR(ref V2), GENERAL(ref R1), GENERAL(ref R2))",
@@ -1097,8 +1101,8 @@ def test_vextract_zero_extends_the_element_at_the_index(make_tree: Any, index: s
         ("0x0000000000000008", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0x8000000012345678FFFFFFFE00000005)"),
     ],
 )
-def test_vinsert_replaces_only_the_element_at_the_index(make_tree: Any, index: str, expected: str) -> None:
-    tree = make_tree(["vinsert"])
+def test_vinsert_replaces_only_the_element_at_the_index(shared_tree: Any, index: str, expected: str) -> None:
+    tree = shared_tree(["vinsert"])
     scenario = _element_scenario(
         f"R1 = 0x000000000000BEEF; R3 = {index}; V1 = {_DST};",
         "VINSERT(16, GENERAL(ref R1), GENERAL(ref R3), VECTOR(ref V1))",
@@ -1106,9 +1110,9 @@ def test_vinsert_replaces_only_the_element_at_the_index(make_tree: Any, index: s
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_vmovz_zeroes_the_inactive_elements(make_tree: Any) -> None:
+def test_vmovz_zeroes_the_inactive_elements(shared_tree: Any) -> None:
     # Memory elements 5, 0xFFFFFFFE, 0x12345678 and 0x80000000; element 2 is inactive and becomes zero.
-    tree = make_tree(["vmovz"])
+    tree = shared_tree(["vmovz"])
     scenario = PAGED + _element_scenario(
         "paged(0x000000000080002D);"
         " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);"
@@ -1146,16 +1150,16 @@ def _pmov(clause: str, setup: str, result: str) -> str:
     )
 
 
-def test_pmov_loads_vlen_over_64_bytes_and_advances_the_base_by_them(make_tree: Any) -> None:
+def test_pmov_loads_vlen_over_64_bytes_and_advances_the_base_by_them(shared_tree: Any) -> None:
     # PMOV: at VLEN 128 the predicate is 16 bits, 2 bytes of memory. The bits at VLEN/8 and above become 0, and the
     # postincrement adds the transfer size, 2, to R3.
-    tree = make_tree(["pmov"])
+    tree = shared_tree(["pmov"])
     scenario = _pmov("PMOV_FORM0", f"P1 = {_predicate('0xFFFFFFFF')};", "P1[63 .. 0]")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000001234, 0x0000000000FFFFF2)"
 
 
-def test_pmov_stores_the_low_vlen_over_8_bits_of_the_predicate(make_tree: Any) -> None:
-    tree = make_tree(["pmov"])
+def test_pmov_stores_the_low_vlen_over_8_bits_of_the_predicate(shared_tree: Any) -> None:
+    tree = shared_tree(["pmov"])
     scenario = _pmov("PMOV_FORM1", f"P1 = {_predicate('0xFFFF5678')};", "emulator_read(64, 0x0000000000FFFFF0, 8)")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0xAAAAAAAAAAAA5678, 0x0000000000FFFFF2)"
 
@@ -1183,10 +1187,10 @@ def _vector_record(setup: str, between: str) -> str:
     """
 
 
-def test_vrestore_of_a_modified_save_gives_back_the_vector_state(make_tree: Any) -> None:
+def test_vrestore_of_a_modified_save_gives_back_the_vector_state(shared_tree: Any) -> None:
     # Vector User-State Record: VSAVE of modified state saves V3 and P2 in slots of the MAX_VLEN 128 layout, and
     # VRESTORE reads them back and leaves the vector state modified.
-    tree = make_tree(["vsave", "vrestore"])
+    tree = shared_tree(["vsave", "vrestore"])
     setup = (
         f"V3 = {_vector('0x0123456789ABCDEF_FEDCBA9876543210')}; P2 = {_predicate('0xA55A')};"
         " VECTOR_STATE_MODIFIED = 0b1;"
@@ -1197,21 +1201,21 @@ def test_vrestore_of_a_modified_save_gives_back_the_vector_state(make_tree: Any)
     )
 
 
-def test_vrestore_of_a_clean_save_installs_the_initial_vector_state(make_tree: Any) -> None:
+def test_vrestore_of_a_clean_save_installs_the_initial_vector_state(shared_tree: Any) -> None:
     # Presence Bitmap: VSAVE of initial state writes clear V and P bits; VRESTORE installs 0 in V0-V31 and P0-P15 and
     # restores VSTATUS from its slot, and the vector state is not modified after it.
-    tree = make_tree(["vsave", "vrestore"])
+    tree = shared_tree(["vsave", "vrestore"])
     between = f"V3 = {_vector('0x1')}; P2 = {_predicate('0x1')}; VECTOR_STATE_MODIFIED = 0b1;"
     assert tree.evaluate(_vector_record("", between), "scenario()") == (
         "(0x00000000000000000000000000000000, 0x0000, 0x0001, 0b0)"
     )
 
 
-def test_vrestore_checks_the_reserved_bits_of_vstatus(make_tree: Any) -> None:
+def test_vrestore_checks_the_reserved_bits_of_vstatus(shared_tree: Any) -> None:
     # State Records, Record Access: a restore checks that each bit of the record that holds no register value is 0.
     # VSTATUS bits 15..3 are reserved, so a record whose VSTATUS has bit 3 set raises RESERVED_CONTROL_BITS and
     # changes no state. VSTATUS is bits 31..16 of the STATUS slot at offset 8, so its low byte is at 0x200A.
-    tree = make_tree(["vsave", "vrestore"])
+    tree = shared_tree(["vsave", "vrestore"])
     scenario = f"""
         val scenario : unit -> (event, bits(16))
         function scenario() = {{
@@ -1248,9 +1252,9 @@ _MMIO_LEAF = "0x000000000080003D"
     ],
 )
 def test_a_vector_memory_operand_in_mmio_raises_after_the_translation_of_every_element(
-    make_tree: Any, predicate: str, expected: str
+    shared_tree: Any, predicate: str, expected: str
 ) -> None:
-    tree = make_tree(["vmov"])
+    tree = shared_tree(["vmov"])
     scenario = (
         PAGED
         + f"""
@@ -1273,17 +1277,17 @@ def test_a_vector_memory_operand_in_mmio_raises_after_the_translation_of_every_e
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_vgather_raises_for_an_element_in_mmio_and_leaves_it_pending(make_tree: Any) -> None:
+def test_vgather_raises_for_an_element_in_mmio_and_leaves_it_pending(shared_tree: Any) -> None:
     # One governed element in MMIO: no element is read, and its completion bit stays clear.
-    tree = make_tree(["vgather"])
+    tree = shared_tree(["vgather"])
     setup = f"paged({_MMIO_LEAF}); R1 = 0x0000000000FFFFF0;" + _TWO_VALUES
     expected = "(UNSUPPORTED_MMIO_OPERATION, 0x00000000000000000000000000000000, 0x0000, 0x0000000000003008)"
     scenario = _gather(setup, _STRIDE, "0x0001", "0x0000", 1).replace("paged(0x000000000080002D);", "", 1)
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_vscatter_raises_for_an_element_in_mmio_and_stores_nothing(make_tree: Any) -> None:
-    tree = make_tree(["vscatter"])
+def test_vscatter_raises_for_an_element_in_mmio_and_stores_nothing(shared_tree: Any) -> None:
+    tree = shared_tree(["vscatter"])
     scenario = _scatter(0xFFFFE8, "0x0001", "0x0000", 1).replace(
         "paged(0x000000000080002D);", f"paged({_MMIO_LEAF});", 1
     )
@@ -1298,10 +1302,10 @@ def test_vscatter_raises_for_an_element_in_mmio_and_stores_nothing(make_tree: An
         "PMOV_STORE(PREDICATE(ref P1), struct {segment = ref DS, offset = 0x0000000000FFFFF8})",
     ],
 )
-def test_pmov_raises_for_its_predicate_image_in_mmio(make_tree: Any, call: str) -> None:
+def test_pmov_raises_for_its_predicate_image_in_mmio(shared_tree: Any, call: str) -> None:
     # At VLEN 128 the image is one access of 2 bytes, and it still raises: no memory operand of a vector instruction is
     # allowed in MMIO. Neither P1 nor the memory changes.
-    tree = make_tree(["pmov"])
+    tree = shared_tree(["pmov"])
     scenario = (
         PAGED
         + f"""
@@ -1336,11 +1340,11 @@ _VECTOR_MEMORY_DST_CALLS = [
 @pytest.mark.parametrize(("member", "name", "source", "flags", "memory"), _VECTOR_MEMORY_DST_CALLS)
 @pytest.mark.parametrize("leaf", ["0x000000000080002D", "0x0000000000800021"])
 def test_a_vector_floating_point_result_writes_fflags_only_after_its_store(
-    make_tree: Any, member: str, name: str, source: str, flags: str, memory: str, leaf: str
+    shared_tree: Any, member: str, name: str, source: str, flags: str, memory: str, leaf: str
 ) -> None:
     # A writable page: the store writes the active element, and then FFLAGS. A read-only page: the store raises
     # PAGE_PERMISSION_VIOLATION before the commit, so neither the memory nor FFLAGS changes.
-    tree = make_tree([member])
+    tree = shared_tree([member])
     scenario = (
         PAGED
         + f"""

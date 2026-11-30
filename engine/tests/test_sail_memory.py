@@ -4,11 +4,10 @@ maintenance, against what their descriptions and the Memory Model chapter give.
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import pytest
-from sail_scenarios import PAGED, reference_of
+from sail_scenarios import PAGED
 
 # Leaves of the PAGED mapping of 0x800000 (PFN 0x200, P 1): AM in bits 4..2, U in bit 5.
 _RW_USER = "0x000000000080002D"
@@ -35,17 +34,15 @@ _FLAT = """
         ("synccache", "isa/instructions/SYNCCACHE", "maintain_cache(CACHE_SYNCHRONIZE, address)"),
     ],
 )
-def test_a_fence_or_a_cache_maintenance_is_one_named_event(
-    make_tree: Any, tmp_path: Path, member: str, path: str, body: str
-) -> None:
+def test_a_fence_or_a_cache_maintenance_is_one_named_event(shared_tree: Any, member: str, path: str, body: str) -> None:
     # memory-system-effects (U-244): the body of a fence and of a cache maintenance is one event.
-    tree = make_tree([member])
-    assert reference_of(tree, tmp_path).operations[path].body == body
+    tree = shared_tree([member])
+    assert tree.reference().operations[path].body == body
 
 
 @pytest.mark.parametrize("call", ["AFENCE()", "WFENCE()", "SPECFENCE()"])
-def test_a_fence_changes_no_register_flag_or_memory_value(make_tree: Any, call: str) -> None:
-    tree = make_tree(["afence", "wfence", "specfence"])
+def test_a_fence_changes_no_register_flag_or_memory_value(shared_tree: Any, call: str) -> None:
+    tree = shared_tree(["afence", "wfence", "specfence"])
     scenario = f"""
         val scenario : unit -> bool
         function scenario() = {{
@@ -79,10 +76,10 @@ def test_a_fence_changes_no_register_flag_or_memory_value(make_tree: Any, call: 
     ],
 )
 def test_a_cache_maintenance_other_than_invdcache_checks_a_load_of_one_byte(
-    make_tree: Any, member: str, call: str, operation: str, leaf: str, expected: str
+    shared_tree: Any, member: str, call: str, operation: str, leaf: str, expected: str
 ) -> None:
     # Cache-Maintenance Blocks: the block of 0x812345 with a 64-byte granule is 0x812340; the bytes do not change.
-    tree = make_tree([member])
+    tree = shared_tree([member])
     scenario = (
         PAGED
         + f"""
@@ -120,10 +117,10 @@ def test_a_cache_maintenance_other_than_invdcache_checks_a_load_of_one_byte(
     ],
 )
 def test_an_atomic_fetch_returns_the_old_value_and_stores_its_result(
-    make_tree: Any, member: str, old: str, value: str, stored: str
+    shared_tree: Any, member: str, old: str, value: str, stored: str
 ) -> None:
     # The value register receives the old B memory value zero-extended; the byte above it does not change.
-    tree = make_tree([member.lower()])
+    tree = shared_tree([member.lower()])
     scenario = f"""
         val scenario : unit -> (bits(16), bits(64))
         function scenario() = {{
@@ -148,9 +145,9 @@ def test_an_atomic_fetch_returns_the_old_value_and_stores_its_result(
     ],
 )
 def test_fetchxchg_stores_the_value_only_after_the_checks_of_the_atomic_access(
-    make_tree: Any, leaf: str, offset: str, expected: str
+    shared_tree: Any, leaf: str, offset: str, expected: str
 ) -> None:
-    tree = make_tree(["fetchxchg"])
+    tree = shared_tree(["fetchxchg"])
     scenario = (
         PAGED
         + f"""
@@ -218,9 +215,9 @@ def _cmpxchgp(expected_high: str, offset: str) -> str:
     ],
 )
 def test_cmpxchgp_compares_and_exchanges_one_16_byte_value(
-    make_tree: Any, expected_high: str, offset: str, result: str
+    shared_tree: Any, expected_high: str, offset: str, result: str
 ) -> None:
-    tree = make_tree(["cmpxchgp"])
+    tree = shared_tree(["cmpxchgp"])
     assert tree.evaluate(_cmpxchgp(expected_high, offset), "scenario()") == result
 
 
@@ -233,8 +230,8 @@ def test_cmpxchgp_compares_and_exchanges_one_16_byte_value(
         ("0x0000000000002008", "(ALIGNMENT_FAULT, 0x0000000000000000, 0x0000000000000000)"),
     ],
 )
-def test_stp_stores_the_pair_as_one_aligned_16_byte_value(make_tree: Any, offset: str, expected: str) -> None:
-    tree = make_tree(["stp"])
+def test_stp_stores_the_pair_as_one_aligned_16_byte_value(shared_tree: Any, offset: str, expected: str) -> None:
+    tree = shared_tree(["stp"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -254,8 +251,8 @@ def test_stp_stores_the_pair_as_one_aligned_16_byte_value(make_tree: Any, offset
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_movacq_zero_extends_the_loaded_value_and_movrel_stores_at_the_size(make_tree: Any) -> None:
-    tree = make_tree(["movacq", "movrel"])
+def test_movacq_zero_extends_the_loaded_value_and_movrel_stores_at_the_size(shared_tree: Any) -> None:
+    tree = shared_tree(["movacq", "movrel"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(64))
         function scenario() = {{
@@ -305,9 +302,9 @@ _XCHG = (
     ],
 )
 def test_xchg_exchanges_its_operands_and_commits_both_destinations_together(
-    make_tree: Any, leaf: str, form: int, expected: str
+    shared_tree: Any, leaf: str, form: int, expected: str
 ) -> None:
-    tree = make_tree(["xchg"])
+    tree = shared_tree(["xchg"])
     assert tree.evaluate(_XCHG, f"exchange({leaf}, {form})") == expected
 
 
@@ -347,17 +344,17 @@ _USER_MOVE = (
     ],
 )
 def test_a_user_access_move_accesses_its_user_operand_in_the_user_domain(
-    make_tree: Any, leaf: str, instruction: int, expected: str
+    shared_tree: Any, leaf: str, instruction: int, expected: str
 ) -> None:
     # The PAGED state is in supervisor mode; both locations are in the mapped page.
-    tree = make_tree(["movcu", "movuc", "movuu"])
+    tree = shared_tree(["movcu", "movuc", "movuu"])
     assert tree.evaluate(_USER_MOVE, f"move({leaf}, {instruction})") == expected
 
 
-def test_movuc_writes_its_destination_in_the_current_domain(make_tree: Any) -> None:
+def test_movuc_writes_its_destination_in_the_current_domain(shared_tree: Any) -> None:
     # MOVUC reads its source in the user domain; its memory destination is in the current domain, which a
     # supervisor-only leaf permits in supervisor mode.
-    tree = make_tree(["movcu", "movuc", "movuu"])
+    tree = shared_tree(["movcu", "movuc", "movuu"])
     scenario = (
         PAGED
         + f"""
@@ -383,17 +380,15 @@ def test_movuc_writes_its_destination_in_the_current_domain(make_tree: Any) -> N
         ("movnt", "isa/instructions/MOVNT", "non_temporal(dst);\nwrite(dst, read(src))"),
     ],
 )
-def test_a_hint_is_a_named_implementation_function(
-    make_tree: Any, tmp_path: Path, member: str, path: str, body: str
-) -> None:
+def test_a_hint_is_a_named_implementation_function(shared_tree: Any, member: str, path: str, body: str) -> None:
     # U-249: a hint is a named implementation function with an empty body.
-    tree = make_tree([member])
-    assert reference_of(tree, tmp_path).operations[path].body == body
+    tree = shared_tree([member])
+    assert tree.reference().operations[path].body == body
 
 
-def test_prefetchnt_makes_no_access_and_raises_no_event(make_tree: Any) -> None:
+def test_prefetchnt_makes_no_access_and_raises_no_event(shared_tree: Any) -> None:
     # The hint makes no access: an address of no present leaf raises no event, and no register or memory value changes.
-    tree = make_tree(["prefetchnt"])
+    tree = shared_tree(["prefetchnt"])
     scenario = (
         PAGED
         + """
@@ -421,8 +416,8 @@ def test_prefetchnt_makes_no_access_and_raises_no_event(make_tree: Any) -> None:
         (_R_USER, "(PAGE_PERMISSION_VIOLATION, 0x0102030405060708)"),
     ],
 )
-def test_movnt_stores_the_register_at_the_size_as_an_ordinary_store(make_tree: Any, leaf: str, expected: str) -> None:
-    tree = make_tree(["movnt"])
+def test_movnt_stores_the_register_at_the_size_as_an_ordinary_store(shared_tree: Any, leaf: str, expected: str) -> None:
+    tree = shared_tree(["movnt"])
     scenario = (
         PAGED
         + f"""

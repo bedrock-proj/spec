@@ -87,18 +87,18 @@ def _with(register: str, value: int) -> list[tuple[str, int]]:
     ],
 )
 def test_restore_replaces_the_base_user_state_from_the_record(
-    make_tree: Any, record: list[tuple[str, int]], address: int, expected: str
+    shared_tree: Any, record: list[tuple[str, int]], address: int, expected: str
 ) -> None:
     # RESTORE and the Record Access section: the record at R1 replaces R0 through R15, GS0 through GS4, FLAGS, LPC and
     # LPA in one commit. A misaligned record, a reserved bit of the FLAGS slot that is 1 and a GS value that is not a
     # valid segment value (E = 1, M = 0, B = 0) raise their events and change no register.
-    tree = make_tree(["restore"])
+    tree = shared_tree(["restore"])
     assert tree.evaluate(_restore(record, address), "scenario()") == expected
 
 
-def test_restore_of_a_saved_record_gives_back_the_saved_state(make_tree: Any) -> None:
+def test_restore_of_a_saved_record_gives_back_the_saved_state(shared_tree: Any) -> None:
     # SAVE and RESTORE: a record that SAVE writes restores each register that SAVE saved.
-    tree = make_tree(["save", "restore"])
+    tree = shared_tree(["save", "restore"])
     newline = "\n          "
     scenario = f"""
         val scenario : unit -> bool
@@ -159,24 +159,24 @@ def _halted(setup: str, wake: str) -> str:
         ("interrupt_pending = [|0x000003|];", "interrupt_enabled = [|0x000003|];"),
     ],
 )
-def test_halt_stops_fetch_until_an_event_is_admitted(make_tree: Any, setup: str, wake: str) -> None:
+def test_halt_stops_fetch_until_an_event_is_admitted(shared_tree: Any, setup: str, wake: str) -> None:
     # HALT: after HALT the processor fetches no instruction; ADD at the continuation does not execute. An admitted
     # interrupt or NMI leaves the halted state and is delivered with the continuation, 0x2002, as its saved PC. Time
     # chapter example: a pending identity whose enable bit is 0 is not admissible, and the processor stays halted.
-    tree = make_tree(["halt", "add"])
+    tree = shared_tree(["halt", "add"])
     found = tree.evaluate(_halted(setup, wake), "scenario()")
     assert found == "(0x0000000000002002, true, 0x0000000000001000, false, 0x0000000000002002)"
 
 
-def test_halt_in_user_mode_raises_privilege_violation(make_tree: Any) -> None:
-    tree = make_tree(["halt"])
+def test_halt_in_user_mode_raises_privilege_violation(shared_tree: Any) -> None:
+    tree = shared_tree(["halt"])
     scenario = execute_in_mode(_HALT, "0b0", "halted = false;", "if halted then 0x0000000000000001 else sail_zeros(64)")
     assert tree.evaluate(scenario, "scenario()") == "(PRIVILEGE_VIOLATION, 0x0000000000000000)"
 
 
-def test_prefetch_makes_no_access(make_tree: Any) -> None:
+def test_prefetch_makes_no_access(shared_tree: Any) -> None:
     # PREFETCH: the hint makes no access, so a byte that DS does not cover raises no event, and memory keeps its value.
-    tree = make_tree(["prefetch"])
+    tree = shared_tree(["prefetch"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -205,11 +205,11 @@ def _rdpmc(counter: int) -> bytes:
     ],
 )
 def test_rdpmc_reads_the_counter_of_its_id_in_user_mode(
-    make_tree: Any, counter: int, present: str, expected: str
+    shared_tree: Any, counter: int, present: str, expected: str
 ) -> None:
     # RDPMC and the PERFORMANCE_COUNTERS leaf: ID 2 selects INSTRET, which user mode reads. A counter whose PRESENT is
     # 0 and an ID that selects no counter (0, the leaf header, and 4) raise their events and leave R3 unchanged.
-    tree = make_tree(["rdpmc"])
+    tree = shared_tree(["rdpmc"])
     setup = (
         f"CPUID_PERFORMANCE_COUNTERS_INSTRET = Mk_CPUID_PERFORMANCE_COUNTERS_INSTRET_value({present});"
         " INSTRET = 0x0000000000001234; R3 = 0x0000000000000055;"
@@ -217,11 +217,11 @@ def test_rdpmc_reads_the_counter_of_its_id_in_user_mode(
     assert tree.evaluate(execute_in_mode(_rdpmc(counter), "0b0", setup, "R3"), "scenario()") == expected
 
 
-def test_reset_applies_the_warm_reset_state(make_tree: Any) -> None:
+def test_reset_applies_the_warm_reset_state(shared_tree: Any) -> None:
     # RESET and the Reset sections of the Events and Time chapters: execution resumes at BOOTPC; R1, FLAGS and the
     # counters take 0, STATUS takes 0x10 and CS 0x3FFE; the timebase and BOOTPC keep their values; the deadline timer
     # is disarmed and the interrupt file clears its pending and enable bits.
-    tree = make_tree(["reset"])
+    tree = shared_tree(["reset"])
     scenario = (
         ENTRY_STATE
         + STEP_STATE
@@ -256,15 +256,15 @@ def test_reset_applies_the_warm_reset_state(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_reset_in_user_mode_raises_privilege_violation(make_tree: Any) -> None:
-    tree = make_tree(["reset"])
+def test_reset_in_user_mode_raises_privilege_violation(shared_tree: Any) -> None:
+    tree = shared_tree(["reset"])
     scenario = execute_in_mode(_RESET, "0b0", "R1 = 0x0000000000000011;", "R1")
     assert tree.evaluate(scenario, "scenario()") == "(PRIVILEGE_VIOLATION, 0x0000000000000011)"
 
 
-def test_trace_changes_no_architectural_state(make_tree: Any) -> None:
+def test_trace_changes_no_architectural_state(shared_tree: Any) -> None:
     # TRACE: the marker goes to the implementation trace stream; FLAGS and the registers keep their values.
-    tree = make_tree(["trace"])
+    tree = shared_tree(["trace"])
     trace = encoded("110010", "111011110000001010", bytes([0x34, 0x12]))  # TRACE 0x1234
     setup = "FLAGS = Mk_FLAGS_value(0x000F); R1 = 0x0000000000000011;"
     read = "sail_zero_extend(FLAGS.bits, 64) + R1"
@@ -337,10 +337,10 @@ def test_a_repeat_observes_a_written_memory_operand_without_reading_it(make_tree
         ("0x0000000000000000", "0x0000010000000004", "(SINGLE_STEP, 0x0000010000000004)"),
     ],
 )
-def test_a_ptcr_write_checks_the_format_and_the_root(make_tree: Any, formats: str, value: str, expected: str) -> None:
+def test_a_ptcr_write_checks_the_format_and_the_root(shared_tree: Any, formats: str, value: str, expected: str) -> None:
     # PTCR: while PE is one, TT selects a format that TRANSLATION_FORMATS reports and ROOT_PAGE fits PABITS bits; a
     # write that breaks them raises INVALID_CONTROL_VALUE and leaves PTCR unchanged.
-    tree = make_tree(["wrcr"])
+    tree = shared_tree(["wrcr"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -372,10 +372,10 @@ def test_a_ptcr_write_checks_the_format_and_the_root(make_tree: Any, formats: st
         ("0x0000000000020051", "(RESERVED_CONTROL_BITS, 0x0010, 0b0)"),
     ],
 )
-def test_srestore_checks_the_saved_event_state(make_tree: Any, record: str, expected: str) -> None:
+def test_srestore_checks_the_saved_event_state(shared_tree: Any, record: str, expected: str) -> None:
     # SRESTORE: PM is 1; with EA 0, EDEPTH, UO and DFA are 0; with UO 1, UCTL.V is 1. A broken rule raises
     # INVALID_CONTROL_VALUE, a reserved bit raises RESERVED_CONTROL_BITS, and STATUS and DFA keep their values.
-    tree = make_tree(["srestore"])
+    tree = shared_tree(["srestore"])
     scenario = f"""
         val scenario : unit -> (event, bits(16), bits(1))
         function scenario() = {{
@@ -392,9 +392,9 @@ def test_srestore_checks_the_saved_event_state(make_tree: Any, record: str, expe
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_ssave_writes_the_base_supervisor_state_record(make_tree: Any) -> None:
+def test_ssave_writes_the_base_supervisor_state_record(shared_tree: Any) -> None:
     # Base supervisor-state record: DFA in bit 16 and STATUS in bits 15 through 0; the other bits are 0.
-    tree = make_tree(["ssave"])
+    tree = shared_tree(["ssave"])
     scenario = f"""
         val scenario : unit -> bits(64)
         function scenario() = {{
@@ -420,11 +420,11 @@ def test_ssave_writes_the_base_supervisor_state_record(make_tree: Any) -> None:
     ],
 )
 def test_the_hints_and_the_explicit_events_in_user_mode(
-    make_tree: Any, instruction: str, encoding: bytes, expected: str
+    shared_tree: Any, instruction: str, encoding: bytes, expected: str
 ) -> None:
     # RELAX and YIELD change no register; BKPT raises EXPLICIT_BREAKPOINT and ILLEGAL raises
     # EXPLICIT_ILLEGAL_INSTRUCTION.
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     assert tree.evaluate(execute_in_mode(encoding, "0b0", "R1 = 0x0000000000000011;", "R1"), "scenario()") == expected
 
 
@@ -438,11 +438,11 @@ def test_the_hints_and_the_explicit_events_in_user_mode(
 )
 @pytest.mark.parametrize(("mode", "event"), [("0b1", "SINGLE_STEP"), ("0b0", "PRIVILEGE_VIOLATION")])
 def test_the_supervisor_tlb_and_timer_instructions(
-    make_tree: Any, instruction: str, encoding: bytes, mode: str, event: str
+    shared_tree: Any, instruction: str, encoding: bytes, mode: str, event: str
 ) -> None:
     # INVTLB, INVASID and TCANCEL execute in supervisor mode; TCANCEL disarms the deadline timer and keeps the pending
     # identities of the interrupt file. User mode raises PRIVILEGE_VIOLATION and changes nothing.
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     setup = (
         "DEADLINE_CONTROL = [Mk_DEADLINE_CONTROL_value(sail_zeros(64)) with ARMED = 0b1];"
         " interrupt_pending = [|0x000003|];"
@@ -501,11 +501,11 @@ def _ptquery(setup: str, level: int, address: str) -> str:
     ],
 )
 def test_ptquery_reads_the_descriptor_of_the_requested_level(
-    make_tree: Any, setup: str, level: int, address: str, expected: str
+    shared_tree: Any, setup: str, level: int, address: str, expected: str
 ) -> None:
     # PTQUERY: the raw PTE of the requested level, with Z 1 when it is structurally valid; an unsuccessful query gives 0
     # and Z 0.
-    tree = make_tree(["ptquery"])
+    tree = shared_tree(["ptquery"])
     assert tree.evaluate(_ptquery(setup, level, address), "scenario()") == expected
 
 
@@ -518,8 +518,8 @@ def test_ptquery_reads_the_descriptor_of_the_requested_level(
         ("0x0000000000004007", "(INVALID_CONTROL_VALUE, 0x0000000000000000, 0x0000000000050001)"),
     ],
 )
-def test_swpt_switches_the_page_table_and_clears_ascr(make_tree: Any, source: str, expected: str) -> None:
-    tree = make_tree(["swpt"])
+def test_swpt_switches_the_page_table_and_clears_ascr(shared_tree: Any, source: str, expected: str) -> None:
+    tree = shared_tree(["swpt"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -545,8 +545,8 @@ def test_swpt_switches_the_page_table_and_clears_ascr(make_tree: Any, source: st
         ("0x0000000000004007", "(INVALID_CONTROL_VALUE, 0x0000000000000000, 0x0000000000050001)"),
     ],
 )
-def test_swpta_switches_the_page_table_with_a_context(make_tree: Any, source: str, expected: str) -> None:
-    tree = make_tree(["swpta"])
+def test_swpta_switches_the_page_table_with_a_context(shared_tree: Any, source: str, expected: str) -> None:
+    tree = shared_tree(["swpta"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -565,9 +565,9 @@ def test_swpta_switches_the_page_table_with_a_context(make_tree: Any, source: st
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_rdtime_rdstatus_and_rdseg_read_their_state(make_tree: Any) -> None:
+def test_rdtime_rdstatus_and_rdseg_read_their_state(shared_tree: Any) -> None:
     # RDTIME reads the timebase, RDSTATUS STATUS zero-extended and RDSEG the segment register value.
-    tree = make_tree(["rdtime", "rdstatus", "rdseg"])
+    tree = shared_tree(["rdtime", "rdstatus", "rdseg"])
     scenario = """
         val scenario : unit -> (bits(64), bits(64), bits(64))
         function scenario() = {
@@ -591,8 +591,8 @@ def test_rdtime_rdstatus_and_rdseg_read_their_state(make_tree: Any) -> None:
         ("0x0000000000000100", "(INVALID_CONTROL_VALUE, 0x0000000000013FFE)"),
     ],
 )
-def test_wrseg_writes_a_valid_segment_value(make_tree: Any, source: str, expected: str) -> None:
-    tree = make_tree(["wrseg"])
+def test_wrseg_writes_a_valid_segment_value(shared_tree: Any, source: str, expected: str) -> None:
+    tree = shared_tree(["wrseg"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -622,10 +622,10 @@ def test_wrseg_writes_a_valid_segment_value(make_tree: Any, source: str, expecte
         "SEGLEA_REGISTER(GENERAL(ref R1), GENERAL(ref R2))",
     ],
 )
-def test_seglea_gives_the_segment_pre_translation(make_tree: Any, segment: str, expected: str, form: str) -> None:
+def test_seglea_gives_the_segment_pre_translation(shared_tree: Any, segment: str, expected: str, form: str) -> None:
     # SEGLEA: on success the destination takes the linear address; a failed bounds check writes no destination, sets V
     # and completes without an event. The REPcc observed value is the B-sized failure result.
-    tree = make_tree(["seglea"])
+    tree = shared_tree(["seglea"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(4), bits(8))
         function scenario() = {{
@@ -651,10 +651,10 @@ def test_seglea_gives_the_segment_pre_translation(make_tree: Any, segment: str, 
         ("0x0000000000008011", "(RESERVED_CONTROL_BITS, 0x0011)"),
     ],
 )
-def test_wrstatus_updates_ie_ni_tf_and_rf(make_tree: Any, source: str, expected: str) -> None:
+def test_wrstatus_updates_ie_ni_tf_and_rf(shared_tree: Any, source: str, expected: str) -> None:
     # WRSTATUS: reserved bits are 0 and PM, EA, EDEPTH and UO equal the current values, or RESERVED_CONTROL_BITS and no
     # change of STATUS.
-    tree = make_tree(["wrstatus"])
+    tree = shared_tree(["wrstatus"])
     scenario = f"""
         val scenario : unit -> (event, bits(16))
         function scenario() = {{

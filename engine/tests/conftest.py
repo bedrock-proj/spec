@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import os
 import re
 import shutil
@@ -10,10 +11,11 @@ import subprocess
 import textwrap
 from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import Any
+from tempfile import TemporaryDirectory
 
 import pytest
 
+from bedrock.document.sail import SailReference, sail_reference
 from bedrock.isa import IsaSpec, load_isa
 from bedrock.sail.model import write_model
 
@@ -65,38 +67,87 @@ def _with_referenced(keep: set[str]) -> set[str]:
     return keep
 
 
-class Tree:
-    """A copy of the spec in root.
+def _copy_spec(root: Path, instructions: Iterable[str], extensions: Iterable[str] | None) -> None:
+    """Copies the spec into root. instructions names the instruction member directories kept in every unit, beside
+    the files of each instructions directory; extensions names the extension directories kept (None keeps all of them).
+    """
+    keep = _with_referenced(set(instructions))
+    kept_extensions = None if extensions is None else set(extensions)
 
-    instructions names the instruction member directories kept in every unit, beside the files of each instructions
-    directory; extensions names the extension directories kept (None keeps all of them).
+    def ignore(directory: str, names: list[str]) -> list[str]:
+        here = Path(directory)
+        if here == SPEC / "isa":
+            return ["engine", "__pycache__"]
+        if here.name == "instructions" and (
+            here.parent == SPEC / "isa" or here.parent.parent == SPEC / "isa/extensions"
+        ):
+            return [name for name in names if (here / name).is_dir() and name not in keep]
+        if here == SPEC / "isa/extensions" and kept_extensions is not None:
+            return [name for name in names if name != "extension.yaml" and name not in kept_extensions]
+        return [name for name in names if name == "__pycache__"]
+
+    shutil.copytree(SPEC / "isa", root / "isa", ignore=ignore)
+    for listing in [
+        root / "isa/instructions/instruction.yaml",
+        *root.glob("isa/extensions/*/instructions/instruction.yaml"),
+    ]:
+        _kept(listing, keep)
+    if kept_extensions is not None:
+        _kept(root / "isa/extensions/extension.yaml", kept_extensions)
+
+
+class SpecTree:
+    """A spec in root that tests read: its declarations, the value of a Sail scenario in its model, and its Sail
+    reference. The Sail interpreter keeps the z3 results of its type checks in z3_memo and reuses them.
     """
 
-    def __init__(self, root: Path, instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> None:
+    def __init__(self, root: Path, z3_memo: Path) -> None:
         self.root = root
-        keep = _with_referenced(set(instructions))
-        kept_extensions = None if extensions is None else set(extensions)
+        self.z3_memo = z3_memo
 
-        def ignore(directory: str, names: list[str]) -> list[str]:
-            here = Path(directory)
-            if here == SPEC / "isa":
-                return ["engine", "__pycache__"]
-            if here.name == "instructions" and (
-                here.parent == SPEC / "isa" or here.parent.parent == SPEC / "isa/extensions"
-            ):
-                return [name for name in names if (here / name).is_dir() and name not in keep]
-            if here == SPEC / "isa/extensions" and kept_extensions is not None:
-                return [name for name in names if name != "extension.yaml" and name not in kept_extensions]
-            return [name for name in names if name == "__pycache__"]
+    def load(self) -> IsaSpec:
+        return load_isa(self.root)
 
-        shutil.copytree(SPEC / "isa", root / "isa", ignore=ignore)
-        for listing in [
-            root / "isa/instructions/instruction.yaml",
-            *root.glob("isa/extensions/*/instructions/instruction.yaml"),
-        ]:
-            _kept(listing, keep)
-        if kept_extensions is not None:
-            _kept(root / "isa/extensions/extension.yaml", kept_extensions)
+    def model_files(self, directory: Path) -> list[Path]:
+        """Every file of the tree's Sail model in reading order. The files that the model generates go into
+        directory.
+        """
+        return [self.root / file for file in write_model(self.load(), self.root, directory)]
+
+    def evaluate(self, scenario: str, expression: str) -> str:
+        """The value of expression, as the Sail interpreter prints it, in the Sail model of the tree with the Sail
+        scenario read after it.
+        """
+        with TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            (directory / "scenario.sail").write_text(textwrap.dedent(scenario))
+            files = [*map(str, self.model_files(directory)), str(directory / "scenario.sail")]
+            result = subprocess.run(
+                ["sail", "-i", "--memo-z3-path", str(self.z3_memo), *files],
+                cwd=directory,
+                input=f"{expression}\n:run\n",
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        found = re.findall(r"Result = (.*)", re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", result.stdout))
+        assert found, result.stdout + result.stderr
+        return found[-1].strip()
+
+    def reference(self) -> SailReference:
+        """The Sail reference of the tree, as the document shows it."""
+        with TemporaryDirectory() as directory:
+            return sail_reference(self.load(), self.root, Path(directory))
+
+
+class Tree(SpecTree):
+    """A copy of the spec in root that a test changes (see _copy_spec for instructions and extensions)."""
+
+    def __init__(
+        self, root: Path, z3_memo: Path, instructions: Iterable[str] = (), extensions: Iterable[str] | None = None
+    ) -> None:
+        super().__init__(root, z3_memo)
+        _copy_spec(root, instructions, extensions)
 
     def write(self, relative: str, body: str) -> None:
         path = self.root / relative
@@ -123,33 +174,77 @@ class Tree:
         self.write(f"{unit}/instructions/{name}/instruction.yaml", body)
         self.append(f"{unit}/instructions/instruction.yaml", name)
 
-    def load(self) -> Any:
-        return load_isa(self.root)
 
-    def evaluate(self, scenario: str, expression: str) -> str:
-        """The value of expression, as the Sail interpreter prints it, in the Sail model of the tree with the Sail
-        scenario read after it.
+class SharedTree(SpecTree):
+    """A copy of the spec that every test of a run reads and none changes: its isa directory is read-only and its
+    Sail model was generated once, into files. Each worker loads it and makes its Sail reference once.
+    """
+
+    def __init__(self, root: Path, z3_memo: Path, files: list[Path]) -> None:
+        super().__init__(root, z3_memo)
+        self.files = files
+        self._spec: IsaSpec | None = None
+        self._reference: SailReference | None = None
+
+    def load(self) -> IsaSpec:
+        if self._spec is None:
+            self._spec = super().load()
+        return self._spec
+
+    def model_files(self, directory: Path) -> list[Path]:
+        return self.files
+
+    def reference(self) -> SailReference:
+        """Sail writes the z3 results of the reference into root, which the workers share, so one worker at a time
+        makes it.
         """
-        directory = self.root.parent / "sail"
-        files = write_model(self.load(), self.root, directory)
-        (directory / "scenario.sail").write_text(textwrap.dedent(scenario))
-        result = subprocess.run(
-            ["sail", "-i", *files, str(directory / "scenario.sail")],
-            cwd=self.root,
-            input=f"{expression}\n:run\n",
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        found = re.findall(r"Result = (.*)", re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", result.stdout))
-        assert found, result.stdout + result.stderr
-        return found[-1].strip()
+        if self._reference is None:
+            with (self.root.parent / ".reference.lock").open("w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                self._reference = super().reference()
+        return self._reference
+
+
+def _read_only(directory: Path) -> None:
+    for here, _, files in os.walk(directory):
+        for name in [*files, "."]:
+            path = Path(here, name)
+            path.chmod(path.stat().st_mode & ~0o222)
+
+
+def _z3_memo(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The z3 results that every Sail type check of this process (an xdist worker) reuses."""
+    return tmp_path_factory.getbasetemp() / "sail_smt_cache"
 
 
 @pytest.fixture
-def make_tree(tmp_path: Path) -> Any:
+def make_tree(tmp_path: Path, tmp_path_factory: pytest.TempPathFactory) -> Callable[..., Tree]:
     def make(instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> Tree:
-        return Tree(tmp_path, instructions, extensions)
+        return Tree(tmp_path, _z3_memo(tmp_path_factory), instructions, extensions)
+
+    return make
+
+
+@pytest.fixture(scope="session")
+def shared_tree(tmp_path_factory: pytest.TempPathFactory) -> Callable[..., SharedTree]:
+    """Makes the shared tree of the instructions and extensions (as make_tree takes them), once per test run."""
+    trees: dict[tuple[tuple[str, ...], tuple[str, ...] | None], SharedTree] = {}
+    z3_memo = _z3_memo(tmp_path_factory)
+
+    def make(instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> SharedTree:
+        key = (tuple(sorted(set(instructions))), None if extensions is None else tuple(sorted(set(extensions))))
+        if key not in trees:
+
+            def build(directory: Path) -> None:
+                files = Tree(directory / "tree", z3_memo, *key).model_files(directory / "model")
+                (directory / "files").write_text("".join(f"{file}\n" for file in files))
+                _read_only(directory / "tree/isa")
+
+            name = "tree-" + hashlib.sha256(repr(key).encode()).hexdigest()[:16]
+            directory = once(tmp_path_factory, name, build)
+            files = [Path(line) for line in (directory / "files").read_text().splitlines()]
+            trees[key] = SharedTree(directory / "tree", z3_memo, files)
+        return trees[key]
 
     return make
 
