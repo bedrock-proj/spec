@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
 PUNPKHI reads the predicate elements of \texttt{src} for the element size \texttt{size}. Let $C$ be the element count
 for twice that size. For $i$ from 0 through $C - 1$, predicate element $i$ of the result, for twice the element size, is
-predicate element $i + C$ of \texttt{src}. So the result holds the upper half of the predicate elements of \texttt{src}.
+predicate element $i + C$ of \texttt{src}.
 PUNPKHI writes the result to \texttt{dst} and 0 to every bit that is not a governing bit for twice the element size. A
 write of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
