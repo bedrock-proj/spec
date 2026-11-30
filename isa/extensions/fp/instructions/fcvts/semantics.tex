@@ -49,6 +49,9 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of
 its own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 FCVTS raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its
 enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the

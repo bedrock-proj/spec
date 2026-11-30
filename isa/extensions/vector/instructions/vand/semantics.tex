@@ -33,6 +33,9 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 \nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
 \BedrockSemanticsItem{Events}
 VAND raises no event of its own. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access of each active element. A memory
