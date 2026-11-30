@@ -16,7 +16,7 @@ forms:
     variants:
       - {encoding: "1111111000000011000000000000000ppppeeeeeee"}
     fields:
-      e: {name: src, kind: ea, profile: isa/EA, role: value, width: dst}
+      e: {name: src, kind: ea, profile: isa/EA, role: value, width: dst, exclude: [isa/EA/IMM]}
       p: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
