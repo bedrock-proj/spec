@@ -9,6 +9,361 @@ from typing import Any
 
 import pytest
 
+# The state of a scenario that reads or writes memory: data at physical address 0x2000 through DS, without paging.
+_MEMORY = """
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);"""
+
+_DATA = "Memory(struct {segment = ref DS, offset = 0x0000000000002000})"
+
+
+def _run(make_tree: Any, instruction: str, setup: str, call: str, result: str, result_type: str) -> str:
+    """The value of result after setup and call in a tree with instruction, or the event that call raises."""
+    tree = make_tree([instruction])
+    scenario = f"""
+        val scenario : unit -> (event, {result_type})
+        function scenario() = {{
+          {setup}
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, {result})
+        }}
+    """
+    return tree.evaluate(scenario, "scenario()")
+
+
+def _registers(**values: str) -> str:
+    return " ".join(f"{name} = {value};" for name, value in values.items())
+
+
+@pytest.mark.parametrize(
+    ("size", "dst", "expected"),
+    [
+        # B -5 gives 5; a register destination receives the result sign-extended.
+        (8, "0x00000000000000FB", "0x0000000000000005"),
+        # The most negative value wraps to itself and does not trap.
+        (8, "0x0000000000000080", "0xFFFFFFFFFFFFFF80"),
+        (32, "0xFFFFFFFF80000000", "0xFFFFFFFF80000000"),
+    ],
+)
+def test_abs_writes_the_sign_extended_absolute_value(make_tree: Any, size: int, dst: str, expected: str) -> None:
+    result = _run(make_tree, "abs", _registers(R1=dst), f"ABS({size}, GENERAL(ref R1))", "R1", "bits(64)")
+    assert result == f"(SINGLE_STEP, {expected})"
+
+
+def test_neg_writes_the_zero_extended_negation(make_tree: Any) -> None:
+    # Data in Registers: NEG does not state that it sign-extends, so B -1 is 0xFF zero-extended.
+    result = _run(make_tree, "neg", _registers(R1="0xFFFFFFFFFFFFFF01"), "NEG(8, GENERAL(ref R1))", "R1", "bits(64)")
+    assert result == "(SINGLE_STEP, 0x00000000000000FF)"
+
+
+def test_sub_writes_the_modular_difference(make_tree: Any) -> None:
+    setup = _registers(R1="0x0000000000000002", R2="0xFFFFFFFF00000001")
+    result = _run(make_tree, "sub", setup, "SUB(32, GENERAL(ref R1), GENERAL(ref R2))", "R2", "bits(64)")
+    assert result == "(SINGLE_STEP, 0x00000000FFFFFFFF)"
+
+
+@pytest.mark.parametrize(
+    ("dst", "src", "flags", "expected"),
+    [
+        # 0x01 - 0x01 - borrow 1 = -1: the result 0xFF, N and the borrow C.
+        ("0x0000000000000001", "0x0000000000000001", "0x0002", "0x00000000000000FF, 0x0006"),
+        # Without an incoming borrow, 0x80 - 0x01 = 0x7F leaves the signed B range: V.
+        ("0x0000000000000080", "0x0000000000000001", "0x000C", "0x000000000000007F, 0x0001"),
+    ],
+)
+def test_sbb_subtracts_the_incoming_borrow_and_writes_the_flags_of_the_difference(
+    make_tree: Any, dst: str, src: str, flags: str, expected: str
+) -> None:
+    setup = f"FLAGS = Mk_FLAGS_value({flags}); " + _registers(R1=src, R2=dst)
+    result = _run(
+        make_tree, "sbb", setup, "SBB(8, GENERAL(ref R1), GENERAL(ref R2))", "(R2, FLAGS.bits)", "(bits(64), bits(16))"
+    )
+    assert result == f"(SINGLE_STEP, ({expected}))"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "dst", "expected"),
+    [
+        ("inc", "0xFFFFFFFFFFFFFFFF", "0x0000000000000000"),
+        ("dec", "0x0000000000000000", "0x00000000000000FF"),
+    ],
+)
+def test_inc_and_dec_add_or_subtract_one_modulo_the_width(
+    make_tree: Any, instruction: str, dst: str, expected: str
+) -> None:
+    result = _run(
+        make_tree, instruction, _registers(R1=dst), f"{instruction.upper()}(8, GENERAL(ref R1))", "R1", "bits(64)"
+    )
+    assert result == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "dst", "expected"),
+    [
+        # 0x7F + 1 = 0x80: N and V.
+        ("incf", "0x000000000000007F", "0x0000000000000080, 0x0005"),
+        # 0xFF + 1 = 2^8: the result 0, Z and C.
+        ("incf", "0x00000000000000FF", "0x0000000000000000, 0x000A"),
+        # 0x00 - 1 = -1: the result 0xFF, N and the borrow C.
+        ("decf", "0x0000000000000000", "0x00000000000000FF, 0x0006"),
+        # 0x80 - 1 = 0x7F leaves the signed B range: V.
+        ("decf", "0x0000000000000080", "0x000000000000007F, 0x0001"),
+    ],
+)
+def test_incf_and_decf_write_the_flags_of_the_result(make_tree: Any, instruction: str, dst: str, expected: str) -> None:
+    setup = "FLAGS = Mk_FLAGS_value(0x0000); " + _registers(R1=dst)
+    call = f"{instruction.upper()}(8, GENERAL(ref R1))"
+    result = _run(make_tree, instruction, setup, call, "(R1, FLAGS.bits)", "(bits(64), bits(16))")
+    assert result == f"(SINGLE_STEP, ({expected}))"
+
+
+@pytest.mark.parametrize(
+    ("size", "dst", "src", "expected"),
+    [
+        # B 0x10 * 0x10 = 0x100: the low half is 0.
+        (8, "0x0000000000000010", "0x0000000000000010", "0x0000000000000000"),
+        # W 0xFFFF * 0xFFFF = 0xFFFE0001.
+        (16, "0x000000000000FFFF", "0x000000000000FFFF", "0x0000000000000001"),
+    ],
+)
+def test_mul_writes_the_low_half_of_the_product(make_tree: Any, size: int, dst: str, src: str, expected: str) -> None:
+    setup = _registers(R1=src, R2=dst)
+    result = _run(make_tree, "mul", setup, f"MUL({size}, GENERAL(ref R1), GENERAL(ref R2))", "R2", "bits(64)")
+    assert result == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "dst", "src", "expected"),
+    [
+        # -2 * 3 = -6: the high half of the signed product is all ones.
+        ("mulhs", "0xFFFFFFFFFFFFFFFE", "0x0000000000000003", "0xFFFFFFFFFFFFFFFF"),
+        # 2^62 * 4 = 2^64.
+        ("mulhs", "0x4000000000000000", "0x0000000000000004", "0x0000000000000001"),
+        # A signed destination -1 by an unsigned source 2 is -2.
+        ("mulhsu", "0xFFFFFFFFFFFFFFFF", "0x0000000000000002", "0xFFFFFFFFFFFFFFFF"),
+        # An unsigned source 2^64 - 1 by a signed destination 1.
+        ("mulhsu", "0x0000000000000001", "0xFFFFFFFFFFFFFFFF", "0x0000000000000000"),
+        # (2^64 - 1) * 2 = 2^65 - 2 unsigned.
+        ("mulhu", "0xFFFFFFFFFFFFFFFF", "0x0000000000000002", "0x0000000000000001"),
+    ],
+)
+def test_a_multiply_high_writes_the_high_half_of_the_product(
+    make_tree: Any, instruction: str, dst: str, src: str, expected: str
+) -> None:
+    setup = _registers(R1=src, R2=dst)
+    call = f"{instruction.upper()}(GENERAL(ref R1), GENERAL(ref R2))"
+    result = _run(make_tree, instruction, setup, call, "R2", "bits(64)")
+    assert result == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "expected"),
+    [
+        # 0x05 + 0x03 * 0x04 = 0x11.
+        ("madd", "0x0000000000000011"),
+        # 0x05 - 0x03 * 0x04 = -7: the low B bits 0xF9, zero-extended.
+        ("msub", "0x00000000000000F9"),
+    ],
+)
+def test_madd_and_msub_add_or_subtract_the_product_to_the_destination(
+    make_tree: Any, instruction: str, expected: str
+) -> None:
+    setup = _registers(R1="0x0000000000000003", R2="0x0000000000000004", R3="0xFFFFFFFFFFFFFF05")
+    call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3))"
+    result = _run(make_tree, instruction, setup, call, "R3", "bits(64)")
+    assert result == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "dividend", "divisor", "expected"),
+    [
+        # B -7 / 2: the quotient -3 truncates toward zero and is sign-extended.
+        ("divs", "0x00000000000000F9", "0x0000000000000002", "SINGLE_STEP, 0xFFFFFFFFFFFFFFFD"),
+        ("divs", "0x00000000000000F9", "0x0000000000000000", "DIVIDE_BY_ZERO, 0x00000000000000F9"),
+        ("divs", "0x0000000000000080", "0x00000000000000FF", "SIGNED_DIVIDE_OVERFLOW, 0x0000000000000080"),
+        # B -7 rem 2: the remainder -1 has the sign of the dividend and is sign-extended.
+        ("mods", "0x00000000000000F9", "0x0000000000000002", "SINGLE_STEP, 0xFFFFFFFFFFFFFFFF"),
+        ("mods", "0x00000000000000F9", "0x0000000000000000", "DIVIDE_BY_ZERO, 0x00000000000000F9"),
+        ("mods", "0x0000000000000080", "0x00000000000000FF", "SIGNED_DIVIDE_OVERFLOW, 0x0000000000000080"),
+        # B 249 / 2 = 124 and 249 mod 2 = 1, unsigned.
+        ("divu", "0x00000000000000F9", "0x0000000000000002", "SINGLE_STEP, 0x000000000000007C"),
+        ("divu", "0x00000000000000F9", "0x0000000000000000", "DIVIDE_BY_ZERO, 0x00000000000000F9"),
+        ("modu", "0x00000000000000F9", "0x0000000000000002", "SINGLE_STEP, 0x0000000000000001"),
+        ("modu", "0x00000000000000F9", "0x0000000000000000", "DIVIDE_BY_ZERO, 0x00000000000000F9"),
+    ],
+)
+def test_a_division_writes_its_quotient_or_remainder_or_raises_its_event(
+    make_tree: Any, instruction: str, dividend: str, divisor: str, expected: str
+) -> None:
+    setup = _registers(R1=divisor, R2=dividend)
+    call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2))"
+    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"({expected})"
+
+
+@pytest.mark.parametrize(
+    ("divisor", "expected"),
+    [
+        # B 249 / 2: the quotient 124 and the remainder 1.
+        ("0x0000000000000002", "(SINGLE_STEP, (0x000000000000007C, 0x0000000000000001))"),
+        ("0x0000000000000000", "(DIVIDE_BY_ZERO, (0x00000000000000F9, 0x1111111111111111))"),
+    ],
+)
+def test_divmodu_writes_the_quotient_and_the_remainder(make_tree: Any, divisor: str, expected: str) -> None:
+    setup = _registers(R1=divisor, R2="0x00000000000000F9", R3="0x1111111111111111")
+    call = "DIVMODU(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3))"
+    assert _run(make_tree, "divmodu", setup, call, "(R2, R3)", "(bits(64), bits(64))") == expected
+
+
+@pytest.mark.parametrize(
+    ("instruction", "src", "dst", "expected"),
+    [
+        # Signed: -1 and 1 give 1 for MAXS and -1, sign-extended, for MINS.
+        ("maxs", "0x0000000000000001", "0x00000000000000FF", "0x0000000000000001"),
+        ("mins", "0x0000000000000001", "0x00000000000000FF", "0xFFFFFFFFFFFFFFFF"),
+        # Unsigned: 255 and 1 give 255, zero-extended, for MAXU and 1 for MINU.
+        ("maxu", "0x0000000000000001", "0xFFFFFFFFFFFFFFFF", "0x00000000000000FF"),
+        ("minu", "0x0000000000000001", "0x00000000000000FF", "0x0000000000000001"),
+    ],
+)
+def test_a_maximum_or_minimum_writes_the_greater_or_lesser_operand(
+    make_tree: Any, instruction: str, src: str, dst: str, expected: str
+) -> None:
+    setup = _registers(R1=src, R2=dst)
+    call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2))"
+    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "expected"),
+    [
+        ("and", "0x000000000000F000"),
+        ("or", "0x000000000000FFF0"),
+        ("xor", "0x0000000000000FF0"),
+        ("bic", "0x00000000000000F0"),
+    ],
+)
+def test_a_logical_instruction_writes_the_bitwise_result(make_tree: Any, instruction: str, expected: str) -> None:
+    # W destination 0xF0F0 and source 0xFF00; the register write zero-extends the result.
+    setup = _registers(R1="0x000000000000FF00", R2="0xFFFFFFFFFFFFF0F0")
+    call = f"{instruction.upper()}(16, GENERAL(ref R1), GENERAL(ref R2))"
+    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+
+
+def test_not_writes_the_complement(make_tree: Any) -> None:
+    result = _run(make_tree, "not", _registers(R1="0xFFFFFFFFFFFFF0F0"), "NOT(16, GENERAL(ref R1))", "R1", "bits(64)")
+    assert result == "(SINGLE_STEP, 0x0000000000000F0F)"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "count", "expected"),
+    [
+        # B 0x81 with the count 9: the effective count is 9 mod 8 = 1.
+        ("shl", "0x0000000000000009", "0x0000000000000002"),
+        ("shr", "0x0000000000000009", "0x0000000000000040"),
+        ("sar", "0x0000000000000009", "0xFFFFFFFFFFFFFFC0"),
+        ("rol", "0x0000000000000009", "0x0000000000000003"),
+        ("ror", "0x0000000000000009", "0x00000000000000C0"),
+        # The effective count 0 leaves the B value and still writes the destination.
+        ("shl", "0x0000000000000008", "0x0000000000000081"),
+        ("sar", "0x0000000000000008", "0xFFFFFFFFFFFFFF81"),
+        ("rol", "0x0000000000000008", "0x0000000000000081"),
+    ],
+)
+def test_a_shift_or_rotate_moves_the_bits_by_the_count_modulo_the_width(
+    make_tree: Any, instruction: str, count: str, expected: str
+) -> None:
+    setup = _registers(R1=count, R2="0xFFFFFFFFFFFFFF81")
+    call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2))"
+    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+
+
+def test_clr_writes_zero(make_tree: Any) -> None:
+    result = _run(make_tree, "clr", _registers(R1="0xFFFFFFFFFFFFFFFF"), "CLR(32, GENERAL(ref R1))", "R1", "bits(64)")
+    assert result == "(SINGLE_STEP, 0x0000000000000000)"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "src", "dst", "expected"),
+    [
+        # Bit Fields: position 4 and width 8 in the W value 0xABCD; the register write zero-extends 0xFFBC.
+        ("bfexts", "0x000000000000ABCD", "0xFFFFFFFFFFFFFFFF", "0x000000000000FFBC"),
+        # The insertion of 0x12 into the W value 0xABCD.
+        ("bfins", "0x0000000000000012", "0x000000000000ABCD", "0x000000000000A12D"),
+    ],
+)
+def test_a_bit_field_instruction_gives_the_value_of_the_bit_fields_section(
+    make_tree: Any, instruction: str, src: str, dst: str, expected: str
+) -> None:
+    setup = _registers(R1=src, R2=dst)
+    call = f"{instruction.upper()}(16, Immediate(0x0004), Immediate(0x0007), GENERAL(ref R1), GENERAL(ref R2))"
+    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "src", "expected"),
+    [
+        ("clz", "0x0000000000000010", "0x0000000000000003"),
+        ("clz", "0x0000000000000000", "0x0000000000000008"),
+        ("cls", "0x00000000000000F0", "0x0000000000000004"),
+        ("cls", "0x0000000000000000", "0x0000000000000000"),
+        ("cls", "0x00000000000000FF", "0x0000000000000008"),
+        ("ctz", "0x0000000000000010", "0x0000000000000004"),
+        ("ctz", "0x0000000000000000", "0x0000000000000008"),
+        ("cts", "0x000000000000000F", "0x0000000000000004"),
+        ("cts", "0x0000000000000000", "0x0000000000000000"),
+        ("cts", "0x00000000000000FF", "0x0000000000000008"),
+    ],
+)
+def test_a_bit_count_counts_within_the_operand_size(make_tree: Any, instruction: str, src: str, expected: str) -> None:
+    setup = _registers(R1=src, R2="0xFFFFFFFFFFFFFFFF")
+    call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2))"
+    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+
+
+def test_revbyte_reverses_the_bytes_of_the_size(make_tree: Any) -> None:
+    result = _run(
+        make_tree, "revbyte", _registers(R1="0xFFFFFFFF11223344"), "REVBYTE(32, GENERAL(ref R1))", "R1", "bits(64)"
+    )
+    assert result == "(SINGLE_STEP, 0x0000000044332211)"
+
+
+@pytest.mark.parametrize(
+    ("count", "expected"),
+    [
+        # T = 0xABCD shifted right by 4 is 0x0ABC; the low register receives 0xBC.
+        ("0x04", "0x00000000000000BC"),
+        # A count of 2n or more gives 0.
+        ("0x10", "0x0000000000000000"),
+    ],
+)
+def test_extract_writes_the_low_half_of_the_shifted_pair(make_tree: Any, count: str, expected: str) -> None:
+    setup = _registers(R1="0xFFFFFFFFFFFFFFAB", R2="0xFFFFFFFFFFFFFFCD")
+    call = f"EXTRACT(8, Immediate({count}), GENERAL(ref R1), GENERAL(ref R2))"
+    result = _run(make_tree, "extract", setup, call, "(R2, R1)", "(bits(64), bits(64))")
+    assert result == f"(SINGLE_STEP, ({expected}, 0xFFFFFFFFFFFFFFAB))"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "size", "src", "expected"),
+    [
+        # The B value 0x80 extended to W, L and Q in memory: sign bits or zeros above the source bytes.
+        ("extsw", 8, "0x0000000000000080", "0x111111111111FF80"),
+        ("extzw", 8, "0x0000000000000080", "0x1111111111110080"),
+        ("extsl", 16, "0x0000000000008000", "0x11111111FFFF8000"),
+        ("extzl", 16, "0x0000000000008000", "0x1111111100008000"),
+        ("extsq", 32, "0x0000000080000000", "0xFFFFFFFF80000000"),
+        ("extzq", 32, "0x0000000080000000", "0x0000000080000000"),
+    ],
+)
+def test_an_extension_writes_the_extended_source_to_the_destination_width(
+    make_tree: Any, instruction: str, size: int, src: str, expected: str
+) -> None:
+    setup = _MEMORY + f" let _ = emulator_write(64, 0x0000000000002000, 8, 0x1111111111111111); R1 = {src};"
+    call = f"{instruction.upper()}({size}, GENERAL(ref R1), {_DATA})"
+    result = _run(make_tree, instruction, setup, call, "emulator_read(64, 0x0000000000002000, 8)", "bits(64)")
+    assert result == f"(SINGLE_STEP, {expected})"
+
 
 @pytest.mark.parametrize(
     ("expression", "expected"),
