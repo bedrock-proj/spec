@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/ADC} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and the incoming carry, the value of
-\BedrockRef{isa/registers/STATE/FLAGS#C} before \BedrockRef{isa/instructions/ADC}. It adds \texttt{dst}, \texttt{src} and the incoming carry modulo
-$2^{n}$ and writes the sum to \texttt{dst}.
+\BedrockRef{isa/instructions/ADC} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and the incoming
+carry, the value of \BedrockRef{isa/registers/STATE/FLAGS#C} before \BedrockRef{isa/instructions/ADC}. It adds
+\texttt{dst}, \texttt{src} and the incoming carry modulo $2^{n}$ and writes the sum to \texttt{dst}.
 
 A register \texttt{dst} receives the sum zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -13,14 +13,14 @@ For example, \BedrockRef{isa/registers/STATE/FLAGS#C} is 0, \texttt{R0} holds \t
 \texttt{R1} holds bits 127..64 and \texttt{R0} holds bits 63..0 of the 128-bit sum $2^{64}$.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. \BedrockRef{isa/instructions/ADC} does not write it. A memory \texttt{dst} is one load and then one store of the
-result to the same bytes. The load and the store are two accesses, not an atomic read-modify-write operation as the
-\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
-defines it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/ADC} does not write it. A memory \texttt{dst} is one
+load and then one store of the result to the same bytes. The load and the store are two accesses, not an atomic
+read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/ADC} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/ADC} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 

@@ -3,9 +3,9 @@
 \texttt{Q} integer and multiplies them. The product is a signed 128-bit integer in two's complement.
 \BedrockRef{isa/instructions/MULHSU} writes bits 127..64 of the product to \texttt{dst}.
 
-For example, with \texttt{0xFFFFFFFFFFFFFFFF} in both \texttt{dst} and \texttt{src}, \BedrockRef{isa/instructions/MULHSU} multiplies $-1$ by $2^{64} -
-1$. The product is $-2^{64} + 1$, which is \texttt{0xFFFFFFFFFFFFFFFF0000000000000001}. \BedrockRef{isa/instructions/MULHSU} writes
-\texttt{0xFFFFFFFFFFFFFFFF}.
+For example, with \texttt{0xFFFFFFFFFFFFFFFF} in both \texttt{dst} and \texttt{src},
+\BedrockRef{isa/instructions/MULHSU} multiplies $-1$ by $2^{64} - 1$. The product is $-2^{64} + 1$, which is
+\texttt{0xFFFFFFFFFFFFFFFF0000000000000001}. \BedrockRef{isa/instructions/MULHSU} writes \texttt{0xFFFFFFFFFFFFFFFF}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/MULHSU} raises no event of its own for any value of its operands.

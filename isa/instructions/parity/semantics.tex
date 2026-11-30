@@ -1,14 +1,16 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/PARITY} reads \texttt{src} at the selected size of $n$ bits. The result is 1 when the number of 1 bits in the $n$ bits of
-\texttt{src} is odd, and 0 when that number is even. \texttt{src} 0 gives 0. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+\BedrockRef{isa/instructions/PARITY} reads \texttt{src} at the selected size of $n$ bits. The result is 1 when the
+number of 1 bits in the $n$ bits of \texttt{src} is odd, and 0 when that number is even. \texttt{src} 0 gives 0. An
+immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-\BedrockRef{isa/instructions/PARITY} writes the result to \texttt{dst} at the selected size and zero-extends it to 64 bits, as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
+\BedrockRef{isa/instructions/PARITY} writes the result to \texttt{dst} at the selected size and zero-extends it to 64
+bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, \texttt{PARITY.W} of a register that holds \texttt{0x0F01} writes 1, because \texttt{src} has five 1 bits. \texttt{PARITY.B}
-of the same register reads \texttt{0x01} and writes 1. \texttt{PARITY.B} of the \texttt{src} value \texttt{0xF0} writes 0.
+For example, \texttt{PARITY.W} of a register that holds \texttt{0x0F01} writes 1, because \texttt{src} has five 1 bits.
+\texttt{PARITY.B} of the same register reads \texttt{0x01} and writes 1. \texttt{PARITY.B} of the \texttt{src} value
+\texttt{0xF0} writes 0.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. \BedrockRef{isa/instructions/PARITY} does not write it.
@@ -27,4 +29,5 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/PARITY} writes no operand.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event,
+\BedrockRef{isa/instructions/PARITY} writes no operand.

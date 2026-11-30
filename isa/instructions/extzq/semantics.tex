@@ -10,14 +10,15 @@ EA operand that \BedrockRef{isa/instructions/EXTZQ} writes, so it is a memory op
 For example, \texttt{EXTZQ.L} of the \texttt{src} value \texttt{0x80000000} writes \texttt{0x0000000080000000}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. \BedrockRef{isa/instructions/EXTZQ} does not write it. A memory \texttt{dst} is one store of the result. \BedrockRef{isa/instructions/EXTZQ} does
-not read it. In a form where \texttt{src} and \texttt{dst} are both memory operands, \BedrockRef{isa/instructions/EXTZQ} reads \texttt{src} before it
-accesses \texttt{dst}, as the \nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/EXTZQ} does not write it. A memory \texttt{dst} is one
+store of the result. \BedrockRef{isa/instructions/EXTZQ} does not read it. In a form where \texttt{src} and \texttt{dst}
+are both memory operands, \BedrockRef{isa/instructions/EXTZQ} reads \texttt{src} before it accesses \texttt{dst}, as the
+\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
 
-A memory operand of \BedrockRef{isa/instructions/EXTZQ} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/EXTZQ} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
@@ -29,5 +30,6 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, \BedrockRef{isa/instructions/EXTZQ} writes no operand: the
-load of a memory \texttt{src} comes before the store, and a faulting store writes no byte.
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
+\BedrockRef{isa/instructions/EXTZQ} writes no operand: the load of a memory \texttt{src} comes before the store, and a
+faulting store writes no byte.

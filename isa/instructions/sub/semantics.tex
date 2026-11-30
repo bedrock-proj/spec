@@ -1,11 +1,11 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/SUB} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It subtracts \texttt{src} from \texttt{dst}
-modulo $2^{n}$ and writes the difference to \texttt{dst}. The subtraction does not select an interpretation of the
-operands, as the \nameref{bedrock-section:data_formats:integers} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives.
+\BedrockRef{isa/instructions/SUB} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It subtracts
+\texttt{src} from \texttt{dst} modulo $2^{n}$ and writes the difference to \texttt{dst}. The subtraction does not select
+an interpretation of the operands, as the \nameref{bedrock-section:data_formats:integers} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
 
-\BedrockRef{isa/instructions/SUB} extends an immediate \texttt{src} to the selected size before the subtraction. The Meaning of \texttt{src} in the
-field table of the form gives whether the immediate is signed or unsigned, and the
+\BedrockRef{isa/instructions/SUB} extends an immediate \texttt{src} to the selected size before the subtraction. The
+Meaning of \texttt{src} in the field table of the form gives whether the immediate is signed or unsigned, and the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives
 the extension.
 
@@ -13,19 +13,19 @@ A register \texttt{dst} receives the difference zero-extended to the width of th
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
-For example, \texttt{SUB.L} with the \texttt{dst} value \texttt{0x00000001} and the \texttt{src} value \texttt{0x00000002} writes
-\texttt{0xFFFFFFFF}. A register \texttt{dst} then holds \texttt{0x00000000FFFFFFFF}. \texttt{SUB.Q} with the signed 8-bit
-immediate \texttt{0xFF} subtracts $-1$, so it adds 1 to \texttt{dst}.
+For example, \texttt{SUB.L} with the \texttt{dst} value \texttt{0x00000001} and the \texttt{src} value
+\texttt{0x00000002} writes \texttt{0xFFFFFFFF}. A register \texttt{dst} then holds \texttt{0x00000000FFFFFFFF}.
+\texttt{SUB.Q} with the signed 8-bit immediate \texttt{0xFF} subtracts $-1$, so it adds 1 to \texttt{dst}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. \BedrockRef{isa/instructions/SUB} does not write it. A memory \texttt{dst} is one load and then one store of the
-result to the same bytes. The load and the store are two accesses, not an atomic read-modify-write operation as the
-\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
-defines it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/SUB} does not write it. A memory \texttt{dst} is one
+load and then one store of the result to the same bytes. The load and the store are two accesses, not an atomic
+read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/SUB} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/SUB} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 

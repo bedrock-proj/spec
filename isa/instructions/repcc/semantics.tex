@@ -10,16 +10,18 @@ state, as the \nameref{bedrock-section:repeated_scalar_execution:repeat-state} s
 \nameref{bedrock-section:repeated_scalar_execution:repeat-condition} sections of that chapter give how the repeat
 continues and ends.
 
-For example, \BedrockRef{isa/instructions/REPcc} with the condition \texttt{NE} and the \texttt{counter} \texttt{R3} is at \texttt{0x2000}, and
-\texttt{R3} holds 5. The \BedrockRef{isa/instructions/REPcc} is 3 bytes long, so \texttt{body} is at \texttt{0x2003}. \BedrockRef{isa/instructions/REPcc} writes a repeat state with
-that body, the counter register \texttt{R3}, the condition \texttt{NE} and the address \texttt{0x2000}.
-\BedrockRef{isa/registers/SPECIAL/PC} then holds \texttt{0x2003}.
+For example, \BedrockRef{isa/instructions/REPcc} with the condition \texttt{NE} and the \texttt{counter} \texttt{R3} is
+at \texttt{0x2000}, and \texttt{R3} holds 5. The \BedrockRef{isa/instructions/REPcc} is 3 bytes long, so \texttt{body}
+is at \texttt{0x2003}. \BedrockRef{isa/instructions/REPcc} writes a repeat state with that body, the counter register
+\texttt{R3}, the condition \texttt{NE} and the address \texttt{0x2000}. \BedrockRef{isa/registers/SPECIAL/PC} then holds
+\texttt{0x2003}.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/REPcc} raises the events that the \nameref{bedrock-section:repeated_scalar_execution:starting-a-repeat} section of the
+\BedrockRef{isa/instructions/REPcc} raises the events that the
+\nameref{bedrock-section:repeated_scalar_execution:starting-a-repeat} section of the
 \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives.
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} comes from a \texttt{body} that the
-\nameref{bedrock-section:repeated_scalar_execution:repeat-eligibility} section does not allow for \BedrockRef{isa/instructions/REPcc} with
-\texttt{cc}. \BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION} comes from a \texttt{body} that the current
-privilege does not allow. The \nameref{bedrock-section:repeated_scalar_execution:events-during-a-repeat} section gives
-the events of the iterations.
+\nameref{bedrock-section:repeated_scalar_execution:repeat-eligibility} section does not allow for
+\BedrockRef{isa/instructions/REPcc} with \texttt{cc}. \BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION} comes
+from a \texttt{body} that the current privilege does not allow. The
+\nameref{bedrock-section:repeated_scalar_execution:events-during-a-repeat} section gives the events of the iterations.

@@ -1,10 +1,12 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/PUSH} reads the complete value of \texttt{src} and writes it to stack memory as the value record. A \texttt{src} that
-selects a segment register gives the value of that register of the \BedrockRef{isa/registers/SEGMENT}.
+\BedrockRef{isa/instructions/PUSH} reads the complete value of \texttt{src} and writes it to stack memory as the value
+record. A \texttt{src} that selects a segment register gives the value of that register of the
+\BedrockRef{isa/registers/SEGMENT}.
 
 For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}, and \BedrockRef{isa/registers/SEGMENT/DS}
-holds \texttt{0x0000000000005200}. \BedrockRef{isa/instructions/PUSH} with the \texttt{src} \texttt{DS} writes \texttt{0x0000000000005200} to the bytes from
-\texttt{0x7FF8} through \texttt{0x7FFF}, and \texttt{SP} then holds \texttt{0x7FF8}.
+holds \texttt{0x0000000000005200}. \BedrockRef{isa/instructions/PUSH} with the \texttt{src} \texttt{DS} writes
+\texttt{0x0000000000005200} to the bytes from \texttt{0x7FF8} through \texttt{0x7FFF}, and \texttt{SP} then holds
+\texttt{0x7FF8}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The value record is one 8-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
@@ -21,8 +23,8 @@ Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} se
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/PUSH} raises no event of its own. A memory store of the record raises the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\BedrockRef{isa/instructions/PUSH} raises no event of its own. A memory store of the record raises the events of the
+checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/PUSH} changes neither
-\BedrockRef{isa/registers/SPECIAL/SP} nor stack memory.
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
+\BedrockRef{isa/instructions/PUSH} changes neither \BedrockRef{isa/registers/SPECIAL/SP} nor stack memory.

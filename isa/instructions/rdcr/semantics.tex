@@ -1,11 +1,13 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/RDCR} reads the control register that \texttt{src} selects and writes its 64-bit value to
-\texttt{dst}. Each reserved bit of the value is 0, as the \nameref{bedrock-section:control_registers:reserved-bits} section of the \nameref{bedrock-chapter:control_registers} chapter gives. The
-description of a control register gives the value that \BedrockRef{isa/instructions/RDCR} reads when it is not the value that the register holds.
+\texttt{dst}. Each reserved bit of the value is 0, as the \nameref{bedrock-section:control_registers:reserved-bits}
+section of the \nameref{bedrock-chapter:control_registers} chapter gives. The description of a control register gives
+the value that \BedrockRef{isa/instructions/RDCR} reads when it is not the value that the register holds.
 
 For example, \BedrockRef{isa/control_registers/ASCR} holds 7 in \BedrockRef{isa/control_registers/ASCR#ASID} and 1 in
-\BedrockRef{isa/control_registers/ASCR#AE}. \BedrockRef{isa/instructions/RDCR} with the \texttt{src} \texttt{0x0001}, the selector of \texttt{ASCR}, writes
-\texttt{0x0000000000070001} to \texttt{dst}.
+\BedrockRef{isa/control_registers/ASCR#AE}. \BedrockRef{isa/instructions/RDCR} with the \texttt{src} \texttt{0x0001},
+the selector of \texttt{ASCR}, writes \texttt{0x0000000000070001} to \texttt{dst}.
 
 \BedrockSemanticsItem{Events}
-When no control register has the selector \texttt{src}, \BedrockRef{isa/instructions/RDCR} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR} and does not change \texttt{dst}.
+When no control register has the selector \texttt{src}, \BedrockRef{isa/instructions/RDCR} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR} and does not change \texttt{dst}.

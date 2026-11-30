@@ -1,23 +1,24 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/MAXS} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits as signed integers. The result is the greater
-of the two values. When the two values are equal, the result is that value. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+\BedrockRef{isa/instructions/MAXS} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits as signed
+integers. The result is the greater of the two values. When the two values are equal, the result is that value. An
+immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-\BedrockRef{isa/instructions/MAXS} writes the result to \texttt{dst}, also when the result is the \texttt{dst} value. A register \texttt{dst} receives
-the result sign-extended to 64 bits.
+\BedrockRef{isa/instructions/MAXS} writes the result to \texttt{dst}, also when the result is the \texttt{dst} value. A
+register \texttt{dst} receives the result sign-extended to 64 bits.
 
 For example, \texttt{MAXS.B} of the \texttt{src} value \texttt{0xFE} ($-2$) and a register \texttt{dst} that holds
 \texttt{0x0000000000000080} ($-128$ at \texttt{B}) writes \texttt{0xFFFFFFFFFFFFFFFE} to the register.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. \BedrockRef{isa/instructions/MAXS} does not write it. A memory \texttt{dst} is one load and then one store of the
-result to the same bytes. The load and the store are two accesses, not an atomic read-modify-write operation as the
-\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
-defines it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/MAXS} does not write it. A memory \texttt{dst} is one
+load and then one store of the result to the same bytes. The load and the store are two accesses, not an atomic
+read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/MAXS} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/MAXS} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 

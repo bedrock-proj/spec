@@ -1,25 +1,27 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/MAXU} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits as unsigned integers. The result is the
-greater of the two values. When the two values are equal, the result is that value. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+\BedrockRef{isa/instructions/MAXU} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits as unsigned
+integers. The result is the greater of the two values. When the two values are equal, the result is that value. An
+immediate \texttt{src} that an EA form gives is extended to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-\BedrockRef{isa/instructions/MAXU} writes the result to \texttt{dst}, also when the result is the \texttt{dst} value. A register \texttt{dst} receives
-the result zero-extended to 64 bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
-\nameref{bedrock-chapter:data_formats} chapter gives.
+\BedrockRef{isa/instructions/MAXU} writes the result to \texttt{dst}, also when the result is the \texttt{dst} value. A
+register \texttt{dst} receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
 
 For example, \texttt{MAXU.B} of the \texttt{src} value \texttt{0x01} and a register \texttt{dst} that holds
-\texttt{0xFFFFFFFFFFFFFF80} gives the \texttt{dst} value \texttt{0x80} (128). \BedrockRef{isa/instructions/MAXU} writes \texttt{0x0000000000000080} to
-the register.
+\texttt{0xFFFFFFFFFFFFFF80} gives the \texttt{dst} value \texttt{0x80} (128). \BedrockRef{isa/instructions/MAXU} writes
+\texttt{0x0000000000000080} to the register.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. \BedrockRef{isa/instructions/MAXU} does not write it. A memory \texttt{dst} is one load and then one store of the
-result to the same bytes. The load and the store are two accesses, not an atomic read-modify-write operation as the
-\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
-defines it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/MAXU} does not write it. A memory \texttt{dst} is one
+load and then one store of the result to the same bytes. The load and the store are two accesses, not an atomic
+read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/MAXU} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/MAXU} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 

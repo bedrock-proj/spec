@@ -5,15 +5,15 @@
 
 The \BedrockRef{isa/instructions/REPcc} observed value is the selected bit as a \texttt{B} value, 0 or 1.
 
-For example, the \texttt{bit} value 64 selects bit 0. With \texttt{value} equal to \texttt{0x0000000000000001}, \BedrockRef{isa/instructions/BTEST}
-writes 0 to \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 1.
+For example, the \texttt{bit} value 64 selects bit 0. With \texttt{value} equal to \texttt{0x0000000000000001},
+\BedrockRef{isa/instructions/BTEST} writes 0 to \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 1.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{value} is one load. \BedrockRef{isa/instructions/BTEST} does not write it.
 
-A memory operand of \BedrockRef{isa/instructions/BTEST} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/BTEST} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 

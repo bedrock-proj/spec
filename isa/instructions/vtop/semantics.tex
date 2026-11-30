@@ -12,8 +12,9 @@ descriptor on which the walk continues must be a valid table pointer. A valid le
 an address that does not fit \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} or a failed
 walk makes the translation fail.
 
-\BedrockRef{isa/instructions/VTOP} reads no translated byte. It does not set the \BedrockRef{isa/PAGE_TABLE#TABLE.A} bit of a table pointer or the
-\BedrockRef{isa/PAGE_TABLE#LEAF.A} and \BedrockRef{isa/PAGE_TABLE#LEAF.D} bits of a leaf, and it does not change a TLB entry.
+\BedrockRef{isa/instructions/VTOP} reads no translated byte. It does not set the \BedrockRef{isa/PAGE_TABLE#TABLE.A} bit
+of a table pointer or the \BedrockRef{isa/PAGE_TABLE#LEAF.A} and \BedrockRef{isa/PAGE_TABLE#LEAF.D} bits of a leaf, and
+it does not change a TLB entry.
 
 For example, paging is disabled, and \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} is
 40. When \texttt{src} holds \texttt{0x000000FFFFFFFFFF}, \BedrockRef{isa/instructions/VTOP} writes

@@ -5,9 +5,9 @@
 the value at the reserved positions of \BedrockRef{isa/registers/STATE/FLAGS}. Software writes them as zero, which the
 term \BedrockRef{isa/terms/MUST_BE_ZERO} names.
 
-For example, \texttt{src} holds \texttt{0x000000000000FFF4}. \BedrockRef{isa/instructions/WRFLAGS} reads the value \texttt{0xFFF4} and ignores its
-bits at the reserved positions. It writes 1 to \BedrockRef{isa/registers/STATE/FLAGS#N} and 0 to
-\BedrockRef{isa/registers/STATE/FLAGS#Z}, \BedrockRef{isa/registers/STATE/FLAGS#C} and
+For example, \texttt{src} holds \texttt{0x000000000000FFF4}. \BedrockRef{isa/instructions/WRFLAGS} reads the value
+\texttt{0xFFF4} and ignores its bits at the reserved positions. It writes 1 to \BedrockRef{isa/registers/STATE/FLAGS#N}
+and 0 to \BedrockRef{isa/registers/STATE/FLAGS#Z}, \BedrockRef{isa/registers/STATE/FLAGS#C} and
 \BedrockRef{isa/registers/STATE/FLAGS#V}.
 
 \BedrockSemanticsItem{Events}

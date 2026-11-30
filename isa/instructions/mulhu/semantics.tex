@@ -4,7 +4,8 @@ them. The product is an unsigned 128-bit integer. \BedrockRef{isa/instructions/M
 to \texttt{dst}.
 
 For example, with \texttt{0xFFFFFFFFFFFFFFFF} in both \texttt{dst} and \texttt{src}, the product is $(2^{64} - 1)^2$,
-which is \texttt{0xFFFFFFFFFFFFFFFE0000000000000001}. \BedrockRef{isa/instructions/MULHU} writes \texttt{0xFFFFFFFFFFFFFFFE}.
+which is \texttt{0xFFFFFFFFFFFFFFFE0000000000000001}. \BedrockRef{isa/instructions/MULHU} writes
+\texttt{0xFFFFFFFFFFFFFFFE}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/MULHU} raises no event of its own for any value of its operands.

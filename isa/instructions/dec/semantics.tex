@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/DEC} reads \texttt{dst} at the selected size of $n$ bits. It subtracts 1 modulo $2^{n}$ and writes the difference to
-\texttt{dst}. For 0, \BedrockRef{isa/instructions/DEC} writes $2^{n} - 1$.
+\BedrockRef{isa/instructions/DEC} reads \texttt{dst} at the selected size of $n$ bits. It subtracts 1 modulo $2^{n}$ and
+writes the difference to \texttt{dst}. For 0, \BedrockRef{isa/instructions/DEC} writes $2^{n} - 1$.
 
 A register \texttt{dst} receives the difference zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -14,9 +14,9 @@ A memory \texttt{dst} is one load and then one store of the result to the same b
 accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
 section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/DEC} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/DEC} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 

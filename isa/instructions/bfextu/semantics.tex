@@ -1,16 +1,17 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/BFEXTU} reads \texttt{src} at the selected size of $n$ bits. The bit field of \texttt{src} has the position \texttt{lsb}
-and the width $\mathtt{width} + 1$, as the \nameref{bedrock-section:data_formats:bit-fields} section of the
-\nameref{bedrock-chapter:data_formats} chapter gives. \BedrockRef{isa/instructions/BFEXTU} does an unsigned extraction of the bit field: the result is
-the value of the bit field zero-extended to $n$ bits. \BedrockRef{isa/instructions/BFEXTU} writes the result to \texttt{dst} and zero-extends it to 64
-bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
+\BedrockRef{isa/instructions/BFEXTU} reads \texttt{src} at the selected size of $n$ bits. The bit field of \texttt{src}
+has the position \texttt{lsb} and the width $\mathtt{width} + 1$, as the
+\nameref{bedrock-section:data_formats:bit-fields} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+\BedrockRef{isa/instructions/BFEXTU} does an unsigned extraction of the bit field: the result is the value of the bit
+field zero-extended to $n$ bits. \BedrockRef{isa/instructions/BFEXTU} writes the result to \texttt{dst} and zero-extends
+it to 64 bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives.
 
 When \texttt{lsb} is 0 and \texttt{width} is $n - 1$, the bit field is the whole source and the result is the
 \texttt{src} value.
 
-For example, \texttt{BFEXTU.W} with \texttt{lsb} 4 and \texttt{width} 7 extracts bits 11..4 of \texttt{src}. For the \texttt{src}
-value \texttt{0xABCD}, the result is \texttt{0x00BC}, and \texttt{dst} holds \texttt{0x00000000000000BC}.
+For example, \texttt{BFEXTU.W} with \texttt{lsb} 4 and \texttt{width} 7 extracts bits 11..4 of \texttt{src}. For the
+\texttt{src} value \texttt{0xABCD}, the result is \texttt{0x00BC}, and \texttt{dst} holds \texttt{0x00000000000000BC}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/BFEXTU} raises no event of its own for any value of its operands.

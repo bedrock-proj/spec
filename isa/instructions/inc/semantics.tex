@@ -1,22 +1,22 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/INC} reads \texttt{dst} at the selected size of $n$ bits. It adds 1 modulo $2^{n}$ and writes the sum to \texttt{dst}.
-For $2^{n} - 1$, \BedrockRef{isa/instructions/INC} writes 0.
+\BedrockRef{isa/instructions/INC} reads \texttt{dst} at the selected size of $n$ bits. It adds 1 modulo $2^{n}$ and
+writes the sum to \texttt{dst}. For $2^{n} - 1$, \BedrockRef{isa/instructions/INC} writes 0.
 
 A register \texttt{dst} receives the sum zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
-For example, \texttt{INC.W} of \texttt{0x7FFF} writes \texttt{0x8000}, and \texttt{INC.W} of \texttt{0xFFFF} writes \texttt{0x0000}. A
-register \texttt{dst} then holds \texttt{0x0000000000008000} or \texttt{0x0000000000000000}.
+For example, \texttt{INC.W} of \texttt{0x7FFF} writes \texttt{0x8000}, and \texttt{INC.W} of \texttt{0xFFFF} writes
+\texttt{0x0000}. A register \texttt{dst} then holds \texttt{0x0000000000008000} or \texttt{0x0000000000000000}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{dst} is one load and then one store of the result to the same bytes. The load and the store are two
 accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
 section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/INC} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/INC} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 

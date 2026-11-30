@@ -1,10 +1,11 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/REVBIT} reads \texttt{dst} at the selected size of $n$ bits. For each $i$ from 0 through $n - 1$, bit $i$ of the result
-is bit $n - 1 - i$ of \texttt{dst}. \BedrockRef{isa/instructions/REVBIT} writes the result to \texttt{dst} and zero-extends it to 64 bits, as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
+\BedrockRef{isa/instructions/REVBIT} reads \texttt{dst} at the selected size of $n$ bits. For each $i$ from 0 through $n
+- 1$, bit $i$ of the result is bit $n - 1 - i$ of \texttt{dst}. \BedrockRef{isa/instructions/REVBIT} writes the result
+to \texttt{dst} and zero-extends it to 64 bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
-For example, \texttt{REVBIT.B} of \texttt{0x01} writes \texttt{0x80}. \texttt{REVBIT.W} of \texttt{0x1234} writes \texttt{0x2C48}.
+For example, \texttt{REVBIT.B} of \texttt{0x01} writes \texttt{0x80}. \texttt{REVBIT.W} of \texttt{0x1234} writes
+\texttt{0x2C48}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/REVBIT} raises no event of its own for any value of its operands.

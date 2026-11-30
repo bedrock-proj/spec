@@ -7,17 +7,17 @@ selected bit set to 1 and the other bits unchanged. It writes \texttt{dst} also 
 The old value of the selected bit is its value before the write. The \BedrockRef{isa/instructions/REPcc} observed value
 is this old value as a \texttt{B} value, 0 or 1.
 
-For example, the \texttt{bit} value 77 selects bit 13. With the \texttt{dst} value 0, \BedrockRef{isa/instructions/BSET} writes
-\texttt{0x0000000000002000} and writes 1 to \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 0.
+For example, the \texttt{bit} value 77 selects bit 13. With the \texttt{dst} value 0, \BedrockRef{isa/instructions/BSET}
+writes \texttt{0x0000000000002000} and writes 1 to \BedrockRef{isa/registers/STATE/FLAGS#Z}. The observed value is 0.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{dst} is one load and then one store of the result to the same bytes. The load and the store are two
 accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
 section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of \BedrockRef{isa/instructions/BSET} does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/BSET} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 

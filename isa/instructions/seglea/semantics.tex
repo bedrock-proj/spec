@@ -1,9 +1,10 @@
 \BedrockSemanticsItem{Effect}
-Let $a$ be the offset of \texttt{src}. For a memory \texttt{src}, $a$ is its effective address,
-calculated as the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter gives, and the segment is the segment that the
-calculation selects. The size suffix selects the index scale of that calculation. For a register \texttt{src}, $a$ is
-the value of the register, \BedrockRef{isa/registers/SEGMENT/DS} selects the segment, and the size suffix does not
-change the result. \BedrockRef{isa/instructions/SEGLEA} does not read memory.
+Let $a$ be the offset of \texttt{src}. For a memory \texttt{src}, $a$ is its effective address, calculated as the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives, and the segment is the segment that the calculation selects.
+The size suffix selects the index scale of that calculation. For a register \texttt{src}, $a$ is the value of the
+register, \BedrockRef{isa/registers/SEGMENT/DS} selects the segment, and the size suffix does not change the result.
+\BedrockRef{isa/instructions/SEGLEA} does not read memory.
 
 \BedrockRef{isa/instructions/SEGLEA} applies the segment pre-translation of the segment to the one offset $a$, as the
 \nameref{bedrock-section:address_translation:segment-pre-translation} section of the
@@ -14,10 +15,11 @@ address, and completes. The \BedrockRef{isa/instructions/REPcc} observed value i
 when it does not, as a \texttt{B} value.
 
 For example, \BedrockRef{isa/registers/SEGMENT/DS} holds \texttt{0x0000000000005200}, a translated window with a base of
-\texttt{0x4000} and a span of \texttt{0x1000}. \BedrockRef{isa/instructions/SEGLEA} with a register \texttt{src} that holds \texttt{0xFFF} writes the
-linear address \texttt{0x4FFF} to \texttt{dst}, and the \BedrockRef{isa/instructions/REPcc} observed value is 0. When \texttt{src} holds
-\texttt{0x1000}, the segment does not cover the offset. \BedrockRef{isa/instructions/SEGLEA} then does not change \texttt{dst}, and the observed value
-is 1.
+\texttt{0x4000} and a span of \texttt{0x1000}. \BedrockRef{isa/instructions/SEGLEA} with a register \texttt{src} that
+holds \texttt{0xFFF} writes the linear address \texttt{0x4FFF} to \texttt{dst}, and the
+\BedrockRef{isa/instructions/REPcc} observed value is 0. When \texttt{src} holds \texttt{0x1000}, the segment does not
+cover the offset. \BedrockRef{isa/instructions/SEGLEA} then does not change \texttt{dst}, and the observed value is 1.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/SEGLEA} raises no event of its own. A segment that does not cover the offset raises no event.
+\BedrockRef{isa/instructions/SEGLEA} raises no event of its own. A segment that does not cover the offset raises no
+event.
