@@ -3,6 +3,9 @@ SSAVE writes the \BedrockRef{isa/state_records/SUPERVISOR} at the offset that \t
 slot of the record receives the value that the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives for it. SSAVE does not change the registers that it
 saves.
 
+For example, \BedrockRef{isa/registers/STATE/STATUS} holds \texttt{0x0011}, and \BedrockRef{isa/registers/HIDDEN/DFA}
+holds 1. SSAVE writes \texttt{0x0000000000010011} to the record.
+
 \BedrockSemanticsItem{Memory Accesses}
 SSAVE writes the record as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record,
 and the check of every byte of the record before SSAVE writes a byte. The store has no memory order of its own.

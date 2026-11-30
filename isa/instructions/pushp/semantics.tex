@@ -3,6 +3,11 @@ PUSHP reads the register pair \texttt{src}, as the \nameref{bedrock-section:data
 \nameref{bedrock-chapter:data_formats} chapter gives, and writes it to stack memory as the \BedrockRef{isa/stack_records/PAIR}. The \texttt{FIRST} slot
 of the record holds the even register of the pair, and the \texttt{SECOND} slot holds the odd register.
 
+For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}, \texttt{R2} holds \texttt{0x2222222222222222}
+and \texttt{R3} holds \texttt{0x1111111111111111}. PUSHP with the \texttt{src} PAIR1 writes the \texttt{SECOND} slot,
+\texttt{0x1111111111111111}, at \texttt{0x7FF0} and the \texttt{FIRST} slot, \texttt{0x2222222222222222}, at
+\texttt{0x7FF8}. SP then holds \texttt{0x7FF0}.
+
 \BedrockSemanticsItem{Memory Accesses}
 The \BedrockRef{isa/stack_records/PAIR} is a 16-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the addresses of its slots, the checks before the store,

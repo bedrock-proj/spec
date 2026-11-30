@@ -4,5 +4,10 @@ FLAGS block gives the flags that WRFLAGS writes from that value. WRFLAGS ignores
 positions of \BedrockRef{isa/registers/STATE/FLAGS}. Software writes them as zero, which the term
 \BedrockRef{isa/terms/MUST_BE_ZERO} names.
 
+For example, \texttt{src} holds \texttt{0x000000000000FFF4}. WRFLAGS reads the value \texttt{0xFFF4} and ignores its
+bits at the reserved positions. It writes 1 to \BedrockRef{isa/registers/STATE/FLAGS#N} and 0 to
+\BedrockRef{isa/registers/STATE/FLAGS#Z}, \BedrockRef{isa/registers/STATE/FLAGS#C} and
+\BedrockRef{isa/registers/STATE/FLAGS#V}.
+
 \BedrockSemanticsItem{Events}
 WRFLAGS raises no event of its own.

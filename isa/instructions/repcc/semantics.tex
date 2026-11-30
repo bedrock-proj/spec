@@ -9,6 +9,11 @@ repeat, and \texttt{cc} is its condition. REP is REPcc with the condition T. REP
 \nameref{bedrock-section:repeated_scalar_execution:repeat-condition} sections of that chapter give how the repeat
 continues and ends.
 
+For example, REPcc with the condition \texttt{NE} and the \texttt{counter} \texttt{R3} is at \texttt{0x2000}, and
+\texttt{R3} holds 5. The REPcc is 3 bytes long, so \texttt{body} is at \texttt{0x2003}. REPcc writes a repeat state with
+that body, the counter register \texttt{R3}, the condition \texttt{NE} and the address \texttt{0x2000}.
+\BedrockRef{isa/registers/SPECIAL/PC} then holds \texttt{0x2003}.
+
 \BedrockSemanticsItem{Events}
 REPcc raises the events that the \nameref{bedrock-section:repeated_scalar_execution:starting-a-repeat} section of the
 \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives.

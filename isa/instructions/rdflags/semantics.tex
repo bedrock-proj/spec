@@ -1,5 +1,9 @@
 \BedrockSemanticsItem{Effect}
 RDFLAGS writes the 16-bit value of \BedrockRef{isa/registers/STATE/FLAGS}, zero-extended to 64 bits, to \texttt{dst}.
 
+For example, \BedrockRef{isa/registers/STATE/FLAGS#Z} and \BedrockRef{isa/registers/STATE/FLAGS#C} are 1, and
+\BedrockRef{isa/registers/STATE/FLAGS#N} and \BedrockRef{isa/registers/STATE/FLAGS#V} are 0. FLAGS then holds
+\texttt{0x000A}, and RDFLAGS writes \texttt{0x000000000000000A} to \texttt{dst}.
+
 \BedrockSemanticsItem{Events}
 RDFLAGS raises no event of its own.

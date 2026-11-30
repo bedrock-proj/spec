@@ -7,6 +7,12 @@ POP first checks the value: a reserved \BedrockRef{isa/registers/formats/SEGMENT
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
+For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}, and the record at \texttt{0x8000} holds
+\texttt{0x0000000000005200}. POP with the \texttt{dst} \BedrockRef{isa/registers/SEGMENT/SS} reads the record through
+the old SS. It writes \texttt{0x0000000000005200} to SS, and SP then holds \texttt{0x8008}. When the record holds
+\texttt{0x0000000000000100}, a reserved segment value, POP raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and SS and SP keep their values.
+
 \BedrockSemanticsItem{Memory Accesses}
 The value record is one 8-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the address of the record, the checks before the writes,

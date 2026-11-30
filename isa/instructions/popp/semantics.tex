@@ -4,6 +4,11 @@ POPP reads the \BedrockRef{isa/stack_records/PAIR} from stack memory and writes 
 gives. The even register of the pair receives the FIRST slot of the record, and the odd register receives the SECOND
 slot.
 
+For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}. The SECOND slot of the record at
+\texttt{0x8000} holds \texttt{0x1111111111111111}, and the FIRST slot at \texttt{0x8008} holds
+\texttt{0x2222222222222222}. POPP with the \texttt{dst} PAIR1 writes \texttt{0x2222222222222222} to \texttt{R2} and
+\texttt{0x1111111111111111} to \texttt{R3}. SP then holds \texttt{0x8010}.
+
 \BedrockSemanticsItem{Memory Accesses}
 The \BedrockRef{isa/stack_records/PAIR} is a 16-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the addresses of its slots, the checks before the writes,

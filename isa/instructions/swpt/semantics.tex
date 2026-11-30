@@ -5,5 +5,12 @@ the TLB change of a \BedrockRef{isa/instructions/WRCR} to ASCR. Then it invalida
 \BedrockRef{isa/terms/LOGICAL_PROCESSOR} that is not global and that belongs to the untagged context, as the \nameref{bedrock-section:address_translation:tlbs} section of the \nameref{bedrock-chapter:address_translation} chapter gives,
 and discards those translation results that are in progress. These changes form one page-table switch.
 
+For example, \texttt{src} holds \texttt{0x0000000000400005}: \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} is
+\texttt{0x100}, \BedrockRef{isa/control_registers/PTCR#TT} is \BedrockRef{isa/control_registers/PTCR/TT#LA45} and
+\BedrockRef{isa/control_registers/PTCR#PE} is 1. When
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} reports LA45, SWPT writes
+\texttt{0x0000000000400005} to PTCR and 0 to \BedrockRef{isa/control_registers/ASCR}. ASCR holds 0 also when it held
+\texttt{0x0000000000070001} before SWPT.
+
 \BedrockSemanticsItem{Events}
 SWPT raises the event of a failed check of the PTCR write, as the description of \BedrockRef{isa/control_registers/PTCR} gives. It then changes neither PTCR, ASCR nor a TLB entry.
