@@ -1,12 +1,36 @@
-ROR reads the destination and the source at the selected size of $n$ bits. The rotate count $k$ is the unsigned value of
-the source modulo $n$, which is the value of the low $\log_2 n$ bits of the source. Bit $i$ of the result is bit
-$(i + k) \bmod n$ of the destination. ROR by $k$ gives the same result as \BedrockRef{isa/instructions/ROL} by
-$(n - k) \bmod n$.
+\BedrockSemanticsItem{Effect}
+ROR reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. The rotate count $k$ is the unsigned value of
+\texttt{src} modulo $n$, which is the value of the low $\log_2 n$ bits of \texttt{src}. Bit $i$ of the result is bit $(i
++ k) \bmod n$ of \texttt{dst}. ROR by $k$ gives the same result as \BedrockRef{isa/instructions/ROL} by $(n - k) \bmod
+n$.
 
-ROR writes the result to the destination for every count, also when $k$ is 0 and the result is the
-destination value. A register destination receives the result zero-extended to 64 bits, as the
+ROR writes the result to \texttt{dst} for every count, also when $k$ is 0 and the result is the \texttt{dst} value. A
+register \texttt{dst} receives the result zero-extended to 64 bits, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
-For example, ROR.W of the destination \texttt{0x0001} by the count 1 gives \texttt{0x8000}. A register destination
-receives \texttt{0x0000000000008000}.
+For example, ROR.W of the \texttt{dst} value \texttt{0x0001} by the count 1 gives \texttt{0x8000}. A register
+\texttt{dst} receives \texttt{0x0000000000008000}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{dst} is one load and then one store of the result to the same bytes. The load and the store are two
+accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
+section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
+
+A memory operand of ROR does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+ROR raises no event of its own for any value of its operands.
+
+A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before ROR
+reads it, because ROR reads and writes it, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, ROR writes no operand: a
+faulting load comes before the store, and a faulting store writes no byte.

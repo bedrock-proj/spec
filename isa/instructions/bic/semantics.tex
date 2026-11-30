@@ -1,9 +1,13 @@
-BIC reads the destination and the source at the selected size of $n$ bits. Bit $i$ of the result, for each $i < n$, is 1
-when bit $i$ of the destination is 1 and bit $i$ of the source is 0. Otherwise, bit $i$ of the result is 0.
+\BedrockSemanticsItem{Effect}
+BIC reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. Bit $i$ of the result, for each $i < n$, is 1
+when bit $i$ of \texttt{dst} is 1 and bit $i$ of \texttt{src} is 0. Otherwise, bit $i$ of the result is 0.
 
-BIC writes the result to the destination register and zero-extends it to 64 bits, as the
+BIC writes the result to \texttt{dst} and zero-extends it to 64 bits, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
-For example, BIC.W of the source \texttt{0x00FF} and a destination that holds \texttt{0xFFFFFFFFFFFFABCD} writes
-\texttt{0x000000000000AB00} to the destination.
+For example, BIC.W of the \texttt{src} value \texttt{0x00FF} and a \texttt{dst} that holds \texttt{0xFFFFFFFFFFFFABCD}
+writes \texttt{0x000000000000AB00} to \texttt{dst}.
+
+\BedrockSemanticsItem{Events}
+BIC raises no event of its own for any value of its operands.

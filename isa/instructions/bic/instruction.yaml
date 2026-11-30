@@ -6,6 +6,9 @@ privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#BIC]
+operands:
+  src: 'The mask of the bits that BIC clears in $\mathtt{dst}$.'
+  dst: 'The value whose bits BIC clears, and the location that receives the result.'
 forms:
   # BIC.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
