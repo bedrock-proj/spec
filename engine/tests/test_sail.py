@@ -2194,3 +2194,78 @@ def test_the_tlb_context_of_invpage_is_the_asid_while_ae_is_1(make_tree: Any, as
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+_SYSCALL = _bytes("0", "0000101")
+_ERET = _bytes("0", "0000100")
+_STEP_STATE = """
+    val step_ready : unit -> unit
+    function step_ready() = {
+      ICAP = Mk_ICAP_value(sail_zeros(64));
+      interrupt_pending = [||];
+      interrupt_enabled = [||];
+      nmi_posted = false;
+      LKH = sail_zeros(64);
+      LKL = sail_zeros(64);
+      LANDING_PENDING = 0b0;
+      REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
+      CS = Mk_SEGMENT_value(0x0000000000003FFE);
+      UCTL = Mk_UCTL_value(sail_zeros(64))
+    }
+"""
+
+
+def test_syscall_enters_system_call_and_eret_returns_through_the_user_context_bank(make_tree: Any) -> None:
+    # The System Calls example through the step: SYSCALL at 0x400010 enters at EPC with UPC 0x400011, UINFO 3 and SP
+    # from SSP; ERET at EPC returns to 0x400011 with the saved FLAGS and SP.
+    tree = make_tree(["syscall", "eret"])
+    scenario = (
+        _ENTRY_STATE
+        + _STEP_STATE
+        + f"""
+        val scenario : unit -> (bool, bool)
+        function scenario() = {{
+          ready();
+          step_ready();
+          STATUS = Mk_STATUS_value(0x0000);
+          FLAGS = Mk_FLAGS_value(0x0005);
+          SP = 0x0000000000007000;
+          {_store(0x400010, _SYSCALL)}
+          {_store(0x1000, _ERET)}
+          PC = 0x0000000000400010;
+          step();
+          let entered = PC == 0x0000000000001000 & UPC == 0x0000000000400011 & UINFO.bits == 0x0000000000000003
+            & SP == 0x0000000000080000 & STATUS[EDEPTH] == 0x1 & STATUS[UO] == 0b1 & STATUS[PM] == 0b1;
+          FLAGS = Mk_FLAGS_value(0x0000);
+          step();
+          (entered, PC == 0x0000000000400011 & SP == 0x0000000000007000 & FLAGS.bits == 0x0005
+            & STATUS.bits == 0x0000 & UCTL[V] == 0b0)
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, true)"
+
+
+def test_eret_restores_a_nested_event_from_its_frame(make_tree: Any) -> None:
+    # ERET steps 3 to 6: a stacked return of a nested PAGE_NOT_PRESENT restores PC, SP, STATUS and the saved FLAGS.
+    tree = make_tree(["syscall", "eret"])
+    scenario = (
+        _ENTRY_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          ready();
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, EA = 0b1, EDEPTH = 0x1, UO = 0b1];
+          FLAGS = Mk_FLAGS_value(0x0003);
+          SP = 0x0000000000088000;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
+          FLAGS = Mk_FLAGS_value(0x0000);
+          ERET();
+          next_pc == 0x0000000000002000 & SP == 0x0000000000088000 & FLAGS.bits == 0x0003 & STATUS[EDEPTH] == 0x1
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
