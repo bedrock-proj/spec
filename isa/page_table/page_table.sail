@@ -72,6 +72,7 @@ function segment_span(segment) = {
 }
 
 // A segment value is valid when it is not reserved.
+$[sail_helper "Address Translation"]
 val valid_segment : SEGMENT_value -> bool
 function valid_segment(segment) = segment_mode_of(segment) != SEGMENT_RESERVED
 
@@ -429,6 +430,16 @@ function invalidate_asid(asid) = sail_tlbi(TLB_ASID(asid))
 $[sail_helper "Memory System"]
 val invalidate_page : bits(64) -> unit
 function invalidate_page(linear) = sail_tlbi(TLB_PAGE(linear, current_tlb_context()))
+
+// The locality of a prefetch hint: data that the program uses again, or data that it uses once.
+enum prefetch_locality = {PREFETCH_TEMPORAL, PREFETCH_NON_TEMPORAL}
+
+// A prefetch hint for the byte at a memory location. The implementation can fetch the data into its caches or ignore
+// the hint. The hint makes no access: it translates no address, raises no event and changes no register or memory
+// value.
+$[sail_helper "Memory System"]
+val prefetch : (prefetch_locality, address) -> unit
+function prefetch(_, _) = ()
 
 // The current translation of a linear address, as a query that accesses no translated byte, checks no permission and
 // changes no descriptor and no TLB entry: with paging enabled, the canonical check and then the walk; with paging

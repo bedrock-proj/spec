@@ -3,6 +3,13 @@
 // Shutdown: the logical processor executes no instruction until a platform reset.
 register shutdown : bool
 
+// The halted state: the logical processor fetches no instruction until it admits an NMI or a maskable interrupt.
+register halted : bool = false
+
+$[sail_helper "Events"]
+val enter_halted_state : unit -> unit
+function enter_halted_state() = halted = true
+
 // The stack pair that a user-origin entry loads.
 enum event_stack = {EVENT_STACK_SYSTEM_CALL, EVENT_STACK_INTERRUPT, EVENT_STACK_FAULT}
 
@@ -308,4 +315,17 @@ function event_return() = {
   if direct | outer then bank_return()
   else if STATUS[EA] == 0b1 then stacked_return()
   else raise_event(INVALID_CONTROL_TRANSITION)
+}
+
+// A warm reset, as the Reset section of the Events chapter gives: each register and control register takes its warm
+// reset value, which ends the repeat state, the interrupt file clears each pending and enable bit and the TLBs are
+// invalidated. Execution continues at the PC that the reset gives.
+$[sail_helper "Events"]
+val warm_reset : unit -> unit
+function warm_reset() = {
+  warm_reset_registers();
+  interrupt_pending = [||];
+  interrupt_enabled = [||];
+  invalidate_all();
+  set_next_pc(PC)
 }

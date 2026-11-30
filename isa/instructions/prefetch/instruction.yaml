@@ -1,6 +1,6 @@
 name: PREFETCH
 title: "Prefetch"
-description: Hints that EA will be read soon; faults only under the configured prefetch-fault policy.
+description: Hints that EA will be read soon.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

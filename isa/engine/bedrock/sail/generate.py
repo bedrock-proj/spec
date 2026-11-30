@@ -123,7 +123,7 @@ def declarations(spec: IsaSpec) -> str:
 
 def functions(spec: IsaSpec, root: Path) -> str:
     """The operand type and its read and write, the control-register write and read, the FLAGS writes, the stack
-    record writes, reads and releases and the state record saves.
+    record writes, reads and releases, the state record saves, reads and restores, and the warm reset of the registers.
     """
     lines = ["// Generated from the declarations. Do not edit.", ""]
     lines += _operands(spec, root)
@@ -137,6 +137,8 @@ def functions(spec: IsaSpec, root: Path) -> str:
     for entity in spec.registry:
         if isinstance(entity, StateRecord):
             lines += _state_record_save(spec, entity)
+            lines += _state_record_restore(spec, entity)
+    lines += _warm_reset(spec)
     return "\n".join(lines)
 
 
@@ -890,6 +892,146 @@ def _state_record_save(spec: IsaSpec, record: StateRecord) -> list[str]:
         f"  var value : bits({8 * size}) = sail_zeros({8 * size});",
         *writes,
         f"  physical_write({size}, translations, value)",
+        "}",
+        "",
+    ]
+
+
+def _bits_of(declaration: Register | ControlRegister, storage: str) -> str:
+    """The bits of a register's value: the register itself, or the bits of its bitfield."""
+    return declaration.name if _register_type(declaration, storage).startswith("bits(") else f"{declaration.name}.bits"
+
+
+def _typed(declaration: Register | ControlRegister, storage: str, value: str) -> str:
+    """value, a bit string as wide as the register, as a value of the register's type."""
+    kind = _register_type(declaration, storage)
+    return value if kind.startswith("bits(") else f"Mk_{kind}({value})"
+
+
+def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
+    """struct <UNIT>_<RECORD> of the state that the record holds: a member for each register of a register slot and for
+    each value field of a packed slot, named by the register or the field, of the register's type.
+    read_<UNIT>_<RECORD>(offset): the record at offset in the segment of state records, as the Record Access section of
+    the State Records chapter gives: the checks of every byte, aligned to the record, then the read; padding or a
+    reserved bit that is not 0 raises RESERVED_CONTROL_BITS.
+    restore_<UNIT>_<RECORD>(state): each register takes its member. The FLAGS write of the instruction writes the FLAGS
+    register (write_flags_<INSTRUCTION>), so the restore does not write it.
+    The model has no restore of a record with a presence field or a register of a width rule.
+    """
+    owner = spec.registry.get(spec.registry.origin(record.path))
+    assert owner is not None
+    name = f"{owner.identity}_{record.identity}"
+    placed, size = record.layout()
+    places = iter(placed)
+    members, reads, writes = [], [], []
+    used = 0
+    for slot in record.slots:
+        if isinstance(slot, RegisterSlot):
+            for register in slot.expand(spec.registry):
+                place = next(places)
+                group = _group(spec, register)
+                if not isinstance(group.width, int):
+                    return []
+                storage = f"bits({group.width})"
+                low = 8 * place.offset
+                fields = register.bit_layout.layout
+                held = (1 << group.width) - 1 & ~(fields.reserved_mask if fields is not None else 0)
+                used |= held << low
+                members.append(f"{register.name} : {_register_type(register, storage)}")
+                reads.append(
+                    f"{register.name} = {_typed(register, storage, f'value[{low + group.width - 1} .. {low}]')}"
+                )
+                if register.role is not RegisterRole.FLAGS:
+                    writes.append(f"  {register.name} = state.{register.name};")
+            continue
+        place = next(places)
+        pattern = slot.bit_patterns()[0]
+        low = 8 * place.offset
+        for letter, field in slot.fields.labelled():
+            if isinstance(field, PresenceField):
+                return []
+            state = field.state.get()
+            run = pattern.run(letter)
+            storage = _width_type(spec, _group(spec, state))[1]
+            used |= ((1 << run.width) - 1) << (low + run.lsb)
+            members.append(f"{field.name} : {_register_type(state, storage)}")
+            reads.append(f"{field.name} = {_typed(state, storage, f'value[{low + run.msb} .. {low + run.lsb}]')}")
+            if state.role is not RegisterRole.FLAGS:
+                writes.append(f"  {state.name} = state.{field.name};")
+    reserved = (1 << 8 * size) - 1 & ~used
+    check = []
+    if reserved:
+        test = f"(value & 0x{reserved:0{2 * size}X}) != sail_zeros({8 * size})"
+        check = [f"  if {test} then raise_event(RESERVED_CONTROL_BITS);"]
+    return [
+        f"struct {name} = {{{', '.join(members)}}}",
+        "",
+        HELPER.format(area="State Records"),
+        f"val read_{name} : bits(64) -> {name}",
+        f"function read_{name}(offset) = {{",
+        f"  let location : address = struct {{segment = ref {STATE_RECORD_SEGMENT}, offset = offset}};",
+        f"  let translations = translate_aligned(location, {size}, {record.align}, ACCESS_LOAD, user_domain());",
+        f"  let value : bits({8 * size}) = physical_read({size}, translations);",
+        *check,
+        f"  struct {{{', '.join(reads)}}}",
+        "}",
+        "",
+        HELPER.format(area="State Records"),
+        f"val restore_{name} : {name} -> unit",
+        f"function restore_{name}(state) = {{",
+        *writes,
+        "  ()",
+        "}",
+        "",
+    ]
+
+
+def _warm_reset(spec: IsaSpec) -> list[str]:
+    """warm_reset_registers(): each register and control register takes its warm reset value, as the Reset section of
+    the Events chapter gives: a number, or the value that another register held before the reset; a preserved register
+    keeps its value. The FLAGS write of the instruction writes the FLAGS register, so the reset does not write it.
+    """
+    sources, writes = [], []
+    for entity in spec.registry:
+        if isinstance(entity, Register):
+            if entity.role is RegisterRole.FLAGS:
+                continue
+            group = _group(spec, entity)
+            storage = _width_type(spec, group)[1]
+            bits = _group_bits(spec, group) if isinstance(group.width, int) else None
+        elif isinstance(entity, ControlRegister):
+            storage, bits = f"bits({ControlRegister.layout_bits})", ControlRegister.layout_bits
+        else:
+            continue
+        warm = entity.reset.warm
+        if warm == "preserve":
+            continue
+        if warm == "platform":
+            raise LoadError(f"{entity.path}: a warm reset has no platform value")
+        if isinstance(warm, int):
+            if warm == 0:
+                writes.append(f"  {entity.name} = {_typed(entity, storage, 'zeros()')};")
+                continue
+            if bits is None:
+                raise LoadError(f"{entity.path}: a register of a width rule has a warm reset value that is not 0")
+            writes.append(f"  {entity.name} = {_typed(entity, storage, f'get_slice_int({bits}, {warm}, 0)')};")
+            continue
+        source = warm.source.get()
+        if not isinstance(source, (Register, ControlRegister)):
+            raise LoadError(f"{entity.path}: the warm reset takes the value of {source.path}, which is not a register")
+        source_storage = (
+            _width_type(spec, _group(spec, source))[1]
+            if isinstance(source, Register)
+            else f"bits({ControlRegister.layout_bits})"
+        )
+        sources.append(f"  let before_{source.name} = {_bits_of(source, source_storage)};")
+        writes.append(f"  {entity.name} = {_typed(entity, storage, f'before_{source.name}')};")
+    return [
+        "val warm_reset_registers : unit -> unit",
+        "function warm_reset_registers() = {",
+        *dict.fromkeys(sources),
+        *writes,
+        "  ()",
         "}",
         "",
     ]

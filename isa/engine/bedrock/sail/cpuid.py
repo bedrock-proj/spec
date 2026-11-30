@@ -11,6 +11,9 @@ An extension's discovery leaf is the leaf that its availability bit gives (Exten
 with the indices that the extension declares and the results that its engine's Sail module gives
 (discovery_results(unit)). That module can also give the checks of an instruction that the execution makes after the
 privilege check (execute_checks(spec, instruction)).
+
+A leaf whose index predicates give the availability of registers (the counter IDs of RDPMC) has a read of the register
+of an index, read_<LEAF>(index).
 """
 
 from __future__ import annotations
@@ -32,6 +35,8 @@ from bedrock.cpuid.leaf.extension_directory import ExtensionDirectoryLeaf
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
+from bedrock.opcode_space.table import OpcodeSpaceTable
+from bedrock.register import Register
 from bedrock.unit import Unit
 from bedrock.value_set import ValueRange
 
@@ -288,7 +293,9 @@ def _header(leaf: _Leaf, leaves: list[_Leaf]) -> list[str]:
 
 
 def functions(spec: IsaSpec) -> list[str]:
-    """cpuid_result(selector): the result that CPUID gives for a query selector."""
+    """cpuid_result(selector): the result that CPUID gives for a query selector. Then the reads of the registers of
+    each leaf's indices.
+    """
     leaves = _leaves(spec)
     lines = [
         "// The result of the range at position n from its first index; 0 past its last listed result.",
@@ -344,4 +351,37 @@ def functions(spec: IsaSpec) -> list[str]:
         f"  _ => sail_zeros({RESULT_BITS}),",
         "}",
         "",
+        *_index_registers(spec),
     ]
+
+
+def _index_registers(spec: IsaSpec) -> list[str]:
+    """read_<LEAF>(index) for each leaf with an index whose predicate gives the availability of a register: the register
+    of the index. While the predicate is 0 the read raises the unavailable event of the decode, and an index of no such
+    register raises the reserved-value event of the decode.
+    """
+    (table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
+    unavailable, reserved = table.unavailable_event.get().identity, table.reserved_value_event.get().identity
+    leaves: dict[str, list[str]] = {}
+    for entity in spec.registry:
+        if not isinstance(entity, Register) or entity.availability is None:
+            continue
+        field = entity.availability.get()
+        index = spec.registry.get(field.path.split("#")[0])
+        assert isinstance(index, CpuidIndex) and isinstance(index.index, int)
+        value = entity.name if entity.bit_layout.layout is None else f"{entity.name}.bits"
+        leaves.setdefault(_owner(spec, index), []).append(
+            f"  0x{index.index:016X} => if {predicate(spec, field)} then {value} else raise_event({unavailable}),"
+        )
+    lines = []
+    for leaf, arms in leaves.items():
+        lines += [
+            HELPER,
+            f"val read_{leaf} : bits(64) -> bits(64)",
+            f"function read_{leaf}(index) = match index {{",
+            *arms,
+            f"  _ => raise_event({reserved}),",
+            "}",
+            "",
+        ]
+    return lines

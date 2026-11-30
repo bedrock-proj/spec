@@ -1,0 +1,4 @@
+\texttt{read\_PERFORMANCE\_COUNTERS(id)} is the value of the performance counter whose counter ID is \texttt{id}. When
+\texttt{PRESENT} of the index \texttt{id} of the \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf is 0, it raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}. When \texttt{id} is not the counter ID of a
+counter, it raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
