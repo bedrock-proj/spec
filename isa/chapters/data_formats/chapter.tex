@@ -100,7 +100,7 @@ value of the bit field is \texttt{0xBC}. The unsigned extraction gives \texttt{0
 gives \texttt{0xFFBC} ($-68$). The insertion of the source value \texttt{0x12} gives \texttt{0xA12D}. A bit-field
 instruction encodes this bit field with \texttt{lsb} 4 and \texttt{width} 7.
 
-\begin{BedrockListedFormatDiagram}{Bit Field with Position 4 and Width 8 in a \texttt{W} Value}
+\begin{BedrockListedFormatDiagram}{Bit Field with Position 4 and Width 8 in a W Value}
 \BedrockFormatRow{\texttt{0xABCD}}{%
 \BedrockFormatField{\texttt{A}}{4}
 \BedrockFormatFixed{\texttt{BC}}{8}
@@ -151,7 +151,7 @@ the bytes of that width.
 A value in memory is little-endian. For a value $V$ of $N$ bytes at address $A$, the byte at address $A + k$ holds
 $V[8k+7..8k]$, for each $k$ from $0$ to $N - 1$. The figure shows the byte order of a \texttt{Q} value $V$.
 
-\begin{BedrockListedByteOrderDiagram}{Little-Endian Byte Order for a \texttt{Q} Value}{byte}{address}{increasing addresses}{least significant byte first}{most significant byte last}
+\begin{BedrockListedByteOrderDiagram}{Little-Endian Byte Order for a Q Value}{byte}{address}{increasing addresses}{least significant byte first}{most significant byte last}
 \BedrockByteCell{$V[7..0]$}{A+0}
 \BedrockByteCell{$V[15..8]$}{A+1}
 \BedrockByteCell{$V[23..16]$}{A+2}
