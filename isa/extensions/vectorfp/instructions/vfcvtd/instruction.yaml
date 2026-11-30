@@ -27,6 +27,7 @@ forms:
     syntax_order: [govern, src, dst]
   # VFCVTD.{L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    operation: VFCVTD_FROM_INTEGER
     variants:
       - {encoding: "11111101111010011zz0ppppvvvvvwwwww"}
     fields:
