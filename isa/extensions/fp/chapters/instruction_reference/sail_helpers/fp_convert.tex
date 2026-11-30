@@ -1,6 +1,4 @@
 \texttt{fp\_convert(width, source)} converts the floating-point value \texttt{source} to the floating-point format of
 \texttt{width} bits. It applies the rules of the \nameref{bedrock-section:data_formats:floating-point-conversions}
-section of the \nameref{bedrock-chapter:data_formats} chapter and returns the converted value. The generated causes take
-effect by the rules of the \nameref{bedrock-section:data_formats:exception-causes} section of the
-\nameref{bedrock-chapter:data_formats} chapter. When the conversion generates a cause and does not raise an event, it
-also writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+section of the \nameref{bedrock-chapter:data_formats} chapter and returns the converted value and the causes that the
+conversion generates.

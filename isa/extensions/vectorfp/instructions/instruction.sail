@@ -2,20 +2,34 @@
 // the causes of all active elements together, as the Vector Floating-Point Elements section of the Data Formats
 // chapter gives.
 
+// The results of the active elements of a vector floating-point operation and their joined causes.
+struct fp_elements('n : Int, 'e : Int) = {
+  values : vector('n, bits('e)),
+  causes : fp_causes,
+}
+
+$[sail_helper "Vector Floating-Point"]
+val write_fp_elements : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (int('n), int('e), vector('n, bool), operand(VECTOR_width), fp_elements('n, 'e)) -> unit
+function write_fp_elements(count, size, active, destination, results) = {
+  let causes = fp_tested_causes(results.causes);
+  write_elements(count, size, active, destination, results.values);
+  fp_accrued_causes(causes)
+}
+
 $[sail_helper "Vector Floating-Point"]
 val element_square_roots : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
-  (vector('n, bool), vector('n, bits('e))) -> vector('n, bits('e))
+  (vector('n, bool), vector('n, bits('e))) -> fp_elements('n, 'e)
 function element_square_roots(active, sources) = {
   var results = sources;
   var causes = no_causes;
   foreach (index from 0 to length(sources) - 1)
     if active[index] then {
-      let root = fp_square_root(sources[index]);
+      let root = fp_sqrt(sources[index]);
       results[index] = root.value;
       causes = fp_join(causes, root.causes)
     };
-  fp_signal_causes(causes);
-  results
+  struct {values = results, causes = causes}
 }
 
 $[sail_helper "Vector Floating-Point"]
@@ -64,7 +78,7 @@ function float_conversions(width, source_width, active, sources, destinations) =
   foreach (index from 0 to length(sources) - 1)
     if active[index] then {
       let source : bits('m) = truncate(sources[index], source_width);
-      let converted = fp_converted(width, source);
+      let converted = fp_convert(width, source);
       results[index] = set_slice_bits(length(destinations[index]), width, destinations[index], 0, converted.value);
       causes = fp_join(causes, converted.causes)
     };

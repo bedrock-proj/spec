@@ -192,21 +192,47 @@ function fp_round_flushing(width, negative, magnitude, flush) = {
 val fp_round : forall 'n, 'n in {16, 32, 64}. (int('n), bool, real) -> fp_rounded('n)
 function fp_round(width, negative, magnitude) = fp_round_flushing(width, negative, magnitude, FSTATUS[FTZ] == 0b1)
 
-// The exception rules: an enabled generated cause raises FLOATING_POINT_EXCEPTION, and otherwise the causes accrue
-// in FFLAGS. The causes join the causes of the conversion of an FEA immediate source.
-val fp_signal_causes : fp_causes -> unit
-function fp_signal_causes(generated) = {
+// The exception rules before the write of a result: the generated causes join the causes of the conversion of an FEA
+// immediate source, and an enabled one raises FLOATING_POINT_EXCEPTION. The result is the joined causes.
+val fp_tested_causes : fp_causes -> fp_causes
+function fp_tested_causes(generated) = {
   let causes = fp_join(generated, fp_operand_causes);
   fp_operand_causes = no_causes;
   if (causes.NV & FSTATUS[NV_EN] == 0b1) | (causes.DZ & FSTATUS[DZ_EN] == 0b1) | (causes.OF & FSTATUS[OF_EN] == 0b1)
      | (causes.UF & FSTATUS[UF_EN] == 0b1) | (causes.NX & FSTATUS[NX_EN] == 0b1)
   then raise_event(FLOATING_POINT_EXCEPTION);
+  causes
+}
+
+// The exception rules after the write of a result: the causes accrue in FFLAGS.
+val fp_accrued_causes : fp_causes -> unit
+function fp_accrued_causes(causes) = {
   if causes.NV then FFLAGS[NV] = 0b1;
   if causes.DZ then FFLAGS[DZ] = 0b1;
   if causes.OF then FFLAGS[OF] = 0b1;
   if causes.UF then FFLAGS[UF] = 0b1;
   if causes.NX then FFLAGS[NX] = 0b1;
   if causes.NV | causes.DZ | causes.OF | causes.UF | causes.NX then FP_STATE_MODIFIED = 0b1
+}
+
+// The exception rules of an operation that writes no operand.
+val fp_signal_causes : fp_causes -> unit
+function fp_signal_causes(generated) = fp_accrued_causes(fp_tested_causes(generated))
+
+$[sail_helper "Floating-Point Results"]
+val write_fp : forall 'n, operand_width('n). (operand('n), fp_rounded('n)) -> unit
+function write_fp(destination, result) = {
+  let causes = fp_tested_causes(result.causes);
+  write(destination, result.value);
+  fp_accrued_causes(causes)
+}
+
+$[sail_helper "Floating-Point Results"]
+val write_fp_sign_extended : forall 'n, operand_width('n). (operand('n), fp_rounded('n)) -> unit
+function write_fp_sign_extended(destination, result) = {
+  let causes = fp_tested_causes(result.causes);
+  write_sign_extended(destination, result.value);
+  fp_accrued_causes(causes)
 }
 
 // The causes of the conversion of an FEA immediate source of an instruction that stops before its operation, such as a
@@ -251,8 +277,9 @@ function fp_converted_nan(width, source) = {
 
 // A floating-point source converted to the format of width and rounded once, as the Floating-Point Conversions section
 // gives.
-val fp_converted : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> fp_rounded('n)
-function fp_converted(width, source) = {
+$[sail_helper "Floating-Point Conversion"]
+val fp_convert : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> fp_rounded('n)
+function fp_convert(width, source) = {
   let x = fp_decode(source);
   let causes = {no_causes with NV = signaling_nan(x)};
   match x.class_of {
@@ -483,12 +510,8 @@ val fp_absolute : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
 function fp_absolute(value) = fp_signal(struct {value = [value with (length(value) - 1) = bitzero], causes = no_causes})
 
 $[sail_helper "Floating-Point Conversion"]
-val fp_convert : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> bits('n)
-function fp_convert(width, source) = fp_signal(fp_converted(width, source))
-
-$[sail_helper "Floating-Point Conversion"]
-val fp_from_integer : forall 'n, 'n in {16, 32, 64}. (int('n), int) -> bits('n)
-function fp_from_integer(width, value) = fp_signal(fp_exact(width, to_real(value), false))
+val fp_from_integer : forall 'n, 'n in {16, 32, 64}. (int('n), int) -> fp_rounded('n)
+function fp_from_integer(width, value) = fp_exact(width, to_real(value), false)
 
 // The source truncated toward zero to an integer of width bits, signed or unsigned, and its causes, before the exception
 // rules; an invalid conversion gives the result of the Floating-Point Conversions section.
@@ -510,20 +533,12 @@ function fp_truncated_integer(width, is_signed, source) = {
 }
 
 $[sail_helper "Floating-Point Conversion"]
-val fp_to_signed : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> bits('n)
-function fp_to_signed(width, source) = {
-  let converted = fp_truncated_integer(width, true, source);
-  fp_signal_causes(converted.causes);
-  converted.value
-}
+val fp_to_signed : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> fp_rounded('n)
+function fp_to_signed(width, source) = fp_truncated_integer(width, true, source)
 
 $[sail_helper "Floating-Point Conversion"]
-val fp_to_unsigned : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> bits('n)
-function fp_to_unsigned(width, source) = {
-  let converted = fp_truncated_integer(width, false, source);
-  fp_signal_causes(converted.causes);
-  converted.value
-}
+val fp_to_unsigned : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> fp_rounded('n)
+function fp_to_unsigned(width, source) = fp_truncated_integer(width, false, source)
 
 $[sail_helper "Floating-Point Results"]
 val fp_is_nan : forall 'n, 'n in {16, 32, 64}. bits('n) -> bool
@@ -611,8 +626,9 @@ function fp_finite_parts(value) = {
 
 // The square root of a value, rounded once, and its causes, before the exception rules. An inexact integer root
 // rounds as root + 1/2, which no rounding boundary of the format separates from the exact root.
-val fp_square_root : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
-function fp_square_root(value) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_sqrt : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
+function fp_sqrt(value) = {
   let width = length(value);
   let x = fp_decode(value);
   if is_nan(x) then struct {value = fp_nan_result([value]), causes = {no_causes with NV = signaling_nan(x)}}
@@ -761,10 +777,6 @@ function fp_greater(first, second) = {
 $[sail_helper "Floating-Point Arithmetic"]
 val fp_maximum : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
 function fp_maximum(first, second) = fp_signal(fp_greater(first, second))
-
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_sqrt : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
-function fp_sqrt(value) = fp_signal(fp_square_root(value))
 
 $[sail_helper "Floating-Point Arithmetic"]
 val fp_negate : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)

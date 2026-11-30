@@ -1317,3 +1317,38 @@ def test_pmov_raises_for_its_predicate_image_in_mmio(make_tree: Any, call: str) 
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "(UNSUPPORTED_MMIO_OPERATION, 0x1234, 0xAAAAAAAAAAAAAAAA)"
+
+
+@pytest.mark.parametrize(
+    ("leaf", "expected"),
+    [
+        # sqrt(2) of element 1 is inexact: the store writes the elements, and then FFLAGS.NX is 1.
+        ("0x000000000080002D", "(SINGLE_STEP, 0x0001, false)"),
+        # A read-only page: the store raises PAGE_PERMISSION_VIOLATION before the commit, so neither the memory nor
+        # FFLAGS changes.
+        ("0x0000000000800021", "(PAGE_PERMISSION_VIOLATION, 0x0000, true)"),
+    ],
+)
+def test_vfsqrt_writes_fflags_only_after_its_store(make_tree: Any, leaf: str, expected: str) -> None:
+    tree = make_tree(["vfsqrt"])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(16), bool)
+        function scenario() = {{
+          paged({leaf});
+          {VLEN_128}
+          {_FP_STATE}
+          FSTATUS = Mk_FSTATUS_value(0x0000);
+          V1 = {_vector("0x41100000_BF800000_40000000_40800000")};
+          P0 = {_predicate("0x0011")};
+          let raised : event = try {{
+            VFSQRT(32, PREDICATE(ref P0), VECTOR(ref V1),
+                   Memory(struct {{segment = ref DS, offset = 0x0000000000812340}}));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, FFLAGS.bits, emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708)
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected
