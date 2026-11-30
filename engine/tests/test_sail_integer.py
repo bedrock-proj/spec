@@ -19,9 +19,9 @@ _MEMORY = """
 _DATA = "Memory(struct {segment = ref DS, offset = 0x0000000000002000})"
 
 
-def _run(make_tree: Any, instruction: str, setup: str, call: str, result: str, result_type: str) -> str:
+def _run(shared_tree: Any, instruction: str, setup: str, call: str, result: str, result_type: str) -> str:
     """The value of result after setup and call in a tree with instruction, or the event that call raises."""
-    tree = make_tree([instruction])
+    tree = shared_tree([instruction])
     scenario = f"""
         val scenario : unit -> (event, {result_type})
         function scenario() = {{
@@ -47,20 +47,20 @@ def _registers(**values: str) -> str:
         (32, "0xFFFFFFFF80000000", "0xFFFFFFFF80000000"),
     ],
 )
-def test_abs_writes_the_sign_extended_absolute_value(make_tree: Any, size: int, dst: str, expected: str) -> None:
-    result = _run(make_tree, "abs", _registers(R1=dst), f"ABS({size}, GENERAL(ref R1))", "R1", "bits(64)")
+def test_abs_writes_the_sign_extended_absolute_value(shared_tree: Any, size: int, dst: str, expected: str) -> None:
+    result = _run(shared_tree, "abs", _registers(R1=dst), f"ABS({size}, GENERAL(ref R1))", "R1", "bits(64)")
     assert result == f"(SINGLE_STEP, {expected})"
 
 
-def test_neg_writes_the_zero_extended_negation(make_tree: Any) -> None:
+def test_neg_writes_the_zero_extended_negation(shared_tree: Any) -> None:
     # Data in Registers: NEG does not state that it sign-extends, so B -1 is 0xFF zero-extended.
-    result = _run(make_tree, "neg", _registers(R1="0xFFFFFFFFFFFFFF01"), "NEG(8, GENERAL(ref R1))", "R1", "bits(64)")
+    result = _run(shared_tree, "neg", _registers(R1="0xFFFFFFFFFFFFFF01"), "NEG(8, GENERAL(ref R1))", "R1", "bits(64)")
     assert result == "(SINGLE_STEP, 0x00000000000000FF)"
 
 
-def test_sub_writes_the_modular_difference(make_tree: Any) -> None:
+def test_sub_writes_the_modular_difference(shared_tree: Any) -> None:
     setup = _registers(R1="0x0000000000000002", R2="0xFFFFFFFF00000001")
-    result = _run(make_tree, "sub", setup, "SUB(32, GENERAL(ref R1), GENERAL(ref R2))", "R2", "bits(64)")
+    result = _run(shared_tree, "sub", setup, "SUB(32, GENERAL(ref R1), GENERAL(ref R2))", "R2", "bits(64)")
     assert result == "(SINGLE_STEP, 0x00000000FFFFFFFF)"
 
 
@@ -74,11 +74,16 @@ def test_sub_writes_the_modular_difference(make_tree: Any) -> None:
     ],
 )
 def test_sbb_subtracts_the_incoming_borrow_and_writes_the_flags_of_the_difference(
-    make_tree: Any, dst: str, src: str, flags: str, expected: str
+    shared_tree: Any, dst: str, src: str, flags: str, expected: str
 ) -> None:
     setup = f"FLAGS = Mk_FLAGS_value({flags}); " + _registers(R1=src, R2=dst)
     result = _run(
-        make_tree, "sbb", setup, "SBB(8, GENERAL(ref R1), GENERAL(ref R2))", "(R2, FLAGS.bits)", "(bits(64), bits(16))"
+        shared_tree,
+        "sbb",
+        setup,
+        "SBB(8, GENERAL(ref R1), GENERAL(ref R2))",
+        "(R2, FLAGS.bits)",
+        "(bits(64), bits(16))",
     )
     assert result == f"(SINGLE_STEP, ({expected}))"
 
@@ -91,10 +96,10 @@ def test_sbb_subtracts_the_incoming_borrow_and_writes_the_flags_of_the_differenc
     ],
 )
 def test_inc_and_dec_add_or_subtract_one_modulo_the_width(
-    make_tree: Any, instruction: str, dst: str, expected: str
+    shared_tree: Any, instruction: str, dst: str, expected: str
 ) -> None:
     result = _run(
-        make_tree, instruction, _registers(R1=dst), f"{instruction.upper()}(8, GENERAL(ref R1))", "R1", "bits(64)"
+        shared_tree, instruction, _registers(R1=dst), f"{instruction.upper()}(8, GENERAL(ref R1))", "R1", "bits(64)"
     )
     assert result == f"(SINGLE_STEP, {expected})"
 
@@ -112,10 +117,12 @@ def test_inc_and_dec_add_or_subtract_one_modulo_the_width(
         ("decf", "0x0000000000000080", "0x000000000000007F, 0x0001"),
     ],
 )
-def test_incf_and_decf_write_the_flags_of_the_result(make_tree: Any, instruction: str, dst: str, expected: str) -> None:
+def test_incf_and_decf_write_the_flags_of_the_result(
+    shared_tree: Any, instruction: str, dst: str, expected: str
+) -> None:
     setup = "FLAGS = Mk_FLAGS_value(0x0000); " + _registers(R1=dst)
     call = f"{instruction.upper()}(8, GENERAL(ref R1))"
-    result = _run(make_tree, instruction, setup, call, "(R1, FLAGS.bits)", "(bits(64), bits(16))")
+    result = _run(shared_tree, instruction, setup, call, "(R1, FLAGS.bits)", "(bits(64), bits(16))")
     assert result == f"(SINGLE_STEP, ({expected}))"
 
 
@@ -128,12 +135,12 @@ def test_incf_and_decf_write_the_flags_of_the_result(make_tree: Any, instruction
     ],
 )
 def test_cmp_writes_the_flags_of_the_difference_and_observes_it(
-    make_tree: Any, lhs: str, rhs: str, expected: str
+    shared_tree: Any, lhs: str, rhs: str, expected: str
 ) -> None:
     # The difference is the REPcc observed value; neither operand changes.
     setup = "FLAGS = Mk_FLAGS_value(0x0000); " + _registers(R1=rhs, R2=lhs)
     result = _run(
-        make_tree,
+        shared_tree,
         "cmp",
         setup,
         "CMP(8, GENERAL(ref R1), GENERAL(ref R2))",
@@ -152,9 +159,9 @@ def test_cmp_writes_the_flags_of_the_difference_and_observes_it(
         (16, "0x000000000000FFFF", "0x000000000000FFFF", "0x0000000000000001"),
     ],
 )
-def test_mul_writes_the_low_half_of_the_product(make_tree: Any, size: int, dst: str, src: str, expected: str) -> None:
+def test_mul_writes_the_low_half_of_the_product(shared_tree: Any, size: int, dst: str, src: str, expected: str) -> None:
     setup = _registers(R1=src, R2=dst)
-    result = _run(make_tree, "mul", setup, f"MUL({size}, GENERAL(ref R1), GENERAL(ref R2))", "R2", "bits(64)")
+    result = _run(shared_tree, "mul", setup, f"MUL({size}, GENERAL(ref R1), GENERAL(ref R2))", "R2", "bits(64)")
     assert result == f"(SINGLE_STEP, {expected})"
 
 
@@ -174,11 +181,11 @@ def test_mul_writes_the_low_half_of_the_product(make_tree: Any, size: int, dst: 
     ],
 )
 def test_a_multiply_high_writes_the_high_half_of_the_product(
-    make_tree: Any, instruction: str, dst: str, src: str, expected: str
+    shared_tree: Any, instruction: str, dst: str, src: str, expected: str
 ) -> None:
     setup = _registers(R1=src, R2=dst)
     call = f"{instruction.upper()}(GENERAL(ref R1), GENERAL(ref R2))"
-    result = _run(make_tree, instruction, setup, call, "R2", "bits(64)")
+    result = _run(shared_tree, instruction, setup, call, "R2", "bits(64)")
     assert result == f"(SINGLE_STEP, {expected})"
 
 
@@ -192,11 +199,11 @@ def test_a_multiply_high_writes_the_high_half_of_the_product(
     ],
 )
 def test_madd_and_msub_add_or_subtract_the_product_to_the_destination(
-    make_tree: Any, instruction: str, expected: str
+    shared_tree: Any, instruction: str, expected: str
 ) -> None:
     setup = _registers(R1="0x0000000000000003", R2="0x0000000000000004", R3="0xFFFFFFFFFFFFFF05")
     call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3))"
-    result = _run(make_tree, instruction, setup, call, "R3", "bits(64)")
+    result = _run(shared_tree, instruction, setup, call, "R3", "bits(64)")
     assert result == f"(SINGLE_STEP, {expected})"
 
 
@@ -219,11 +226,11 @@ def test_madd_and_msub_add_or_subtract_the_product_to_the_destination(
     ],
 )
 def test_a_division_writes_its_quotient_or_remainder_or_raises_its_event(
-    make_tree: Any, instruction: str, dividend: str, divisor: str, expected: str
+    shared_tree: Any, instruction: str, dividend: str, divisor: str, expected: str
 ) -> None:
     setup = _registers(R1=divisor, R2=dividend)
     call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2))"
-    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"({expected})"
+    assert _run(shared_tree, instruction, setup, call, "R2", "bits(64)") == f"({expected})"
 
 
 @pytest.mark.parametrize(
@@ -234,10 +241,10 @@ def test_a_division_writes_its_quotient_or_remainder_or_raises_its_event(
         ("0x0000000000000000", "(DIVIDE_BY_ZERO, (0x00000000000000F9, 0x1111111111111111))"),
     ],
 )
-def test_divmodu_writes_the_quotient_and_the_remainder(make_tree: Any, divisor: str, expected: str) -> None:
+def test_divmodu_writes_the_quotient_and_the_remainder(shared_tree: Any, divisor: str, expected: str) -> None:
     setup = _registers(R1=divisor, R2="0x00000000000000F9", R3="0x1111111111111111")
     call = "DIVMODU(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3))"
-    assert _run(make_tree, "divmodu", setup, call, "(R2, R3)", "(bits(64), bits(64))") == expected
+    assert _run(shared_tree, "divmodu", setup, call, "(R2, R3)", "(bits(64), bits(64))") == expected
 
 
 @pytest.mark.parametrize(
@@ -252,11 +259,11 @@ def test_divmodu_writes_the_quotient_and_the_remainder(make_tree: Any, divisor: 
     ],
 )
 def test_a_maximum_or_minimum_writes_the_greater_or_lesser_operand(
-    make_tree: Any, instruction: str, src: str, dst: str, expected: str
+    shared_tree: Any, instruction: str, src: str, dst: str, expected: str
 ) -> None:
     setup = _registers(R1=src, R2=dst)
     call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2))"
-    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+    assert _run(shared_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
 
 
 @pytest.mark.parametrize(
@@ -268,15 +275,15 @@ def test_a_maximum_or_minimum_writes_the_greater_or_lesser_operand(
         ("bic", "0x00000000000000F0"),
     ],
 )
-def test_a_logical_instruction_writes_the_bitwise_result(make_tree: Any, instruction: str, expected: str) -> None:
+def test_a_logical_instruction_writes_the_bitwise_result(shared_tree: Any, instruction: str, expected: str) -> None:
     # W destination 0xF0F0 and source 0xFF00; the register write zero-extends the result.
     setup = _registers(R1="0x000000000000FF00", R2="0xFFFFFFFFFFFFF0F0")
     call = f"{instruction.upper()}(16, GENERAL(ref R1), GENERAL(ref R2))"
-    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+    assert _run(shared_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
 
 
-def test_not_writes_the_complement(make_tree: Any) -> None:
-    result = _run(make_tree, "not", _registers(R1="0xFFFFFFFFFFFFF0F0"), "NOT(16, GENERAL(ref R1))", "R1", "bits(64)")
+def test_not_writes_the_complement(shared_tree: Any) -> None:
+    result = _run(shared_tree, "not", _registers(R1="0xFFFFFFFFFFFFF0F0"), "NOT(16, GENERAL(ref R1))", "R1", "bits(64)")
     assert result == "(SINGLE_STEP, 0x0000000000000F0F)"
 
 
@@ -296,11 +303,11 @@ def test_not_writes_the_complement(make_tree: Any) -> None:
     ],
 )
 def test_a_shift_or_rotate_moves_the_bits_by_the_count_modulo_the_width(
-    make_tree: Any, instruction: str, count: str, expected: str
+    shared_tree: Any, instruction: str, count: str, expected: str
 ) -> None:
     setup = _registers(R1=count, R2="0xFFFFFFFFFFFFFF81")
     call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2))"
-    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+    assert _run(shared_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
 
 
 @pytest.mark.parametrize(
@@ -312,10 +319,10 @@ def test_a_shift_or_rotate_moves_the_bits_by_the_count_modulo_the_width(
         ("0x0000000000002000", "0x0000000000002000, 0x0000, 0x0000000000000001"),
     ],
 )
-def test_bset_sets_the_selected_bit_and_writes_z_from_its_old_value(make_tree: Any, dst: str, expected: str) -> None:
+def test_bset_sets_the_selected_bit_and_writes_z_from_its_old_value(shared_tree: Any, dst: str, expected: str) -> None:
     setup = "FLAGS = Mk_FLAGS_value(0x0007); " + _registers(R1="0x000000000000004D", R2=dst)
     result = _run(
-        make_tree,
+        shared_tree,
         "bset",
         setup,
         "BSET(GENERAL(ref R1), GENERAL(ref R2))",
@@ -325,8 +332,8 @@ def test_bset_sets_the_selected_bit_and_writes_z_from_its_old_value(make_tree: A
     assert result == f"(SINGLE_STEP, ({expected}))"
 
 
-def test_clr_writes_zero(make_tree: Any) -> None:
-    result = _run(make_tree, "clr", _registers(R1="0xFFFFFFFFFFFFFFFF"), "CLR(32, GENERAL(ref R1))", "R1", "bits(64)")
+def test_clr_writes_zero(shared_tree: Any) -> None:
+    result = _run(shared_tree, "clr", _registers(R1="0xFFFFFFFFFFFFFFFF"), "CLR(32, GENERAL(ref R1))", "R1", "bits(64)")
     assert result == "(SINGLE_STEP, 0x0000000000000000)"
 
 
@@ -340,11 +347,11 @@ def test_clr_writes_zero(make_tree: Any) -> None:
     ],
 )
 def test_a_bit_field_instruction_gives_the_value_of_the_bit_fields_section(
-    make_tree: Any, instruction: str, src: str, dst: str, expected: str
+    shared_tree: Any, instruction: str, src: str, dst: str, expected: str
 ) -> None:
     setup = _registers(R1=src, R2=dst)
     call = f"{instruction.upper()}(16, Immediate(0x0004), Immediate(0x0007), GENERAL(ref R1), GENERAL(ref R2))"
-    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+    assert _run(shared_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
 
 
 @pytest.mark.parametrize(
@@ -363,15 +370,17 @@ def test_a_bit_field_instruction_gives_the_value_of_the_bit_fields_section(
         ("popcnt", "0xFFFFFFFFFFFFF0F1", "0x0000000000000005"),
     ],
 )
-def test_a_bit_count_counts_within_the_operand_size(make_tree: Any, instruction: str, src: str, expected: str) -> None:
+def test_a_bit_count_counts_within_the_operand_size(
+    shared_tree: Any, instruction: str, src: str, expected: str
+) -> None:
     setup = _registers(R1=src, R2="0xFFFFFFFFFFFFFFFF")
     call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2))"
-    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+    assert _run(shared_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
 
 
-def test_revbyte_reverses_the_bytes_of_the_size(make_tree: Any) -> None:
+def test_revbyte_reverses_the_bytes_of_the_size(shared_tree: Any) -> None:
     result = _run(
-        make_tree, "revbyte", _registers(R1="0xFFFFFFFF11223344"), "REVBYTE(32, GENERAL(ref R1))", "R1", "bits(64)"
+        shared_tree, "revbyte", _registers(R1="0xFFFFFFFF11223344"), "REVBYTE(32, GENERAL(ref R1))", "R1", "bits(64)"
     )
     assert result == "(SINGLE_STEP, 0x0000000044332211)"
 
@@ -385,10 +394,10 @@ def test_revbyte_reverses_the_bytes_of_the_size(make_tree: Any) -> None:
         ("0x10", "0x0000000000000000"),
     ],
 )
-def test_extract_writes_the_low_half_of_the_shifted_pair(make_tree: Any, count: str, expected: str) -> None:
+def test_extract_writes_the_low_half_of_the_shifted_pair(shared_tree: Any, count: str, expected: str) -> None:
     setup = _registers(R1="0xFFFFFFFFFFFFFFAB", R2="0xFFFFFFFFFFFFFFCD")
     call = f"EXTRACT(8, Immediate({count}), GENERAL(ref R1), GENERAL(ref R2))"
-    result = _run(make_tree, "extract", setup, call, "(R2, R1)", "(bits(64), bits(64))")
+    result = _run(shared_tree, "extract", setup, call, "(R2, R1)", "(bits(64), bits(64))")
     assert result == f"(SINGLE_STEP, ({expected}, 0xFFFFFFFFFFFFFFAB))"
 
 
@@ -405,20 +414,20 @@ def test_extract_writes_the_low_half_of_the_shifted_pair(make_tree: Any, count: 
     ],
 )
 def test_an_extension_writes_the_extended_source_to_the_destination_width(
-    make_tree: Any, instruction: str, size: int, src: str, expected: str
+    shared_tree: Any, instruction: str, size: int, src: str, expected: str
 ) -> None:
     setup = _MEMORY + f" let _ = emulator_write(64, 0x0000000000002000, 8, 0x1111111111111111); R1 = {src};"
     call = f"{instruction.upper()}({size}, GENERAL(ref R1), {_DATA})"
-    result = _run(make_tree, instruction, setup, call, "emulator_read(64, 0x0000000000002000, 8)", "bits(64)")
+    result = _run(shared_tree, instruction, setup, call, "emulator_read(64, 0x0000000000002000, 8)", "bits(64)")
     assert result == f"(SINGLE_STEP, {expected})"
 
 
-def test_crc32_updates_the_accumulator_with_the_source_bytes(make_tree: Any) -> None:
+def test_crc32_updates_the_accumulator_with_the_source_bytes(shared_tree: Any) -> None:
     # The CRC-32 of the ASCII string 123456789 is 0xCBF43926: the accumulator starts at 0xFFFFFFFF, CRC32.Q consumes
     # 12345678 and CRC32.B consumes 9, and the CRC is the complement of the accumulator.
     setup = _registers(R1="0x3837363534333231", R2="0x00000000FFFFFFFF", R3="0x0000000000000039")
     call = "CRC32(64, GENERAL(ref R1), GENERAL(ref R2)); CRC32(8, GENERAL(ref R3), GENERAL(ref R2))"
-    result = _run(make_tree, "crc32", setup, call, "(R2[63 .. 32], not(R2[31 .. 0]))", "(bits(32), bits(32))")
+    result = _run(shared_tree, "crc32", setup, call, "(R2[63 .. 32], not(R2[31 .. 0]))", "(bits(32), bits(32))")
     assert result == "(SINGLE_STEP, (0x00000000, 0xCBF43926))"
 
 
@@ -432,11 +441,11 @@ def test_crc32_updates_the_accumulator_with_the_source_bytes(make_tree: Any) -> 
     ],
 )
 def test_bndsii_writes_v_when_the_value_is_outside_the_inclusive_bounds(
-    make_tree: Any, value: str, expected: str
+    shared_tree: Any, value: str, expected: str
 ) -> None:
     setup = "FLAGS = Mk_FLAGS_value(0x000E); " + _registers(R1="0x00000000000000FE", R2=value, R3="0x0000000000000005")
     call = "BNDSII(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3))"
-    result = _run(make_tree, "bndsii", setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
+    result = _run(shared_tree, "bndsii", setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
     assert result == f"(SINGLE_STEP, ({expected}))"
 
 
@@ -450,9 +459,9 @@ def test_bndsii_writes_v_when_the_value_is_outside_the_inclusive_bounds(
     ],
 )
 def test_integer_and_gives_the_conjunction_with_z_and_n_and_clears_c_and_v(
-    make_tree: Any, expression: str, expected: str
+    shared_tree: Any, expression: str, expected: str
 ) -> None:
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = f"""
         val scenario : unit -> (bits(8), bits(1), bits(1), bits(1), bits(1))
         function scenario() = {{
@@ -463,10 +472,10 @@ def test_integer_and_gives_the_conjunction_with_z_and_n_and_clears_c_and_v(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_cmp_reads_rhs_before_lhs(make_tree: Any) -> None:
+def test_cmp_reads_rhs_before_lhs(shared_tree: Any) -> None:
     # Exception Order: an instruction accesses its operands in the order in which it declares them, and the form with
     # two EA operands declares rhs first. rhs misses the page table and lhs goes through a disabled segment.
-    tree = make_tree(["cmp"])
+    tree = shared_tree(["cmp"])
     scenario = (
         PAGED
         + """
@@ -493,10 +502,10 @@ def test_cmp_reads_rhs_before_lhs(make_tree: Any) -> None:
         ("0x0000000000000081", "0x0000000000000080", "0x0004, 0x0000000000000080"),
     ],
 )
-def test_test_writes_the_flags_of_the_and_and_observes_it(make_tree: Any, lhs: str, rhs: str, expected: str) -> None:
+def test_test_writes_the_flags_of_the_and_and_observes_it(shared_tree: Any, lhs: str, rhs: str, expected: str) -> None:
     setup = "FLAGS = Mk_FLAGS_value(0x0003); " + _registers(R1=rhs, R2=lhs)
     call = "TEST(8, GENERAL(ref R1), GENERAL(ref R2))"
-    result = _run(make_tree, "test", setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
+    result = _run(shared_tree, "test", setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
     assert result == f"(SINGLE_STEP, ({expected}))"
 
 
@@ -511,21 +520,21 @@ def test_test_writes_the_flags_of_the_and_and_observes_it(make_tree: Any, lhs: s
     ],
 )
 def test_bclr_and_bchg_write_the_selected_bit_and_z_from_its_old_value(
-    make_tree: Any, instruction: str, bit: str, dst: str, expected: str
+    shared_tree: Any, instruction: str, bit: str, dst: str, expected: str
 ) -> None:
     setup = "FLAGS = Mk_FLAGS_value(0x0007); " + _registers(R1=bit, R2=dst)
     call = f"{instruction.upper()}(GENERAL(ref R1), GENERAL(ref R2))"
     result = _run(
-        make_tree, instruction, setup, call, "(R2, FLAGS.bits, repeat_observed)", "(bits(64), bits(16), bits(64))"
+        shared_tree, instruction, setup, call, "(R2, FLAGS.bits, repeat_observed)", "(bits(64), bits(16), bits(64))"
     )
     assert result == f"(SINGLE_STEP, ({expected}))"
 
 
-def test_btest_writes_z_from_the_selected_bit_and_no_operand(make_tree: Any) -> None:
+def test_btest_writes_z_from_the_selected_bit_and_no_operand(shared_tree: Any) -> None:
     # Bit index 64 selects bit 0, which is 1: Z is 0, the observed value is 1 and the value is unchanged.
     setup = "FLAGS = Mk_FLAGS_value(0x0007); " + _registers(R1="0x0000000000000040", R2="0x0000000000000001")
     result = _run(
-        make_tree,
+        shared_tree,
         "btest",
         setup,
         "BTEST(GENERAL(ref R1), GENERAL(ref R2))",
@@ -556,21 +565,21 @@ def test_btest_writes_z_from_the_selected_bit_and_no_operand(make_tree: Any) -> 
     ],
 )
 def test_a_bounds_check_writes_v_when_the_value_is_outside_its_interval(
-    make_tree: Any, instruction: str, lo: str, hi: str, value: str, violation: str
+    shared_tree: Any, instruction: str, lo: str, hi: str, value: str, violation: str
 ) -> None:
     setup = "FLAGS = Mk_FLAGS_value(0x000E); " + _registers(
         R1=f"0x00000000000000{lo[2:]}", R2=f"0x00000000000000{value[2:]}", R3=f"0x00000000000000{hi[2:]}"
     )
     call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3))"
-    result = _run(make_tree, instruction, setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
+    result = _run(shared_tree, instruction, setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
     assert result == f"(SINGLE_STEP, (0x000{violation}, 0x000000000000000{violation}))"
 
 
-def test_crc32c_updates_the_accumulator_with_the_source_bytes(make_tree: Any) -> None:
+def test_crc32c_updates_the_accumulator_with_the_source_bytes(shared_tree: Any) -> None:
     # The CRC-32C of the ASCII string 123456789 is 0xE3069283, as for CRC32.
     setup = _registers(R1="0x3837363534333231", R2="0x00000000FFFFFFFF", R3="0x0000000000000039")
     call = "CRC32C(64, GENERAL(ref R1), GENERAL(ref R2)); CRC32C(8, GENERAL(ref R3), GENERAL(ref R2))"
-    result = _run(make_tree, "crc32c", setup, call, "(R2[63 .. 32], not(R2[31 .. 0]))", "(bits(32), bits(32))")
+    result = _run(shared_tree, "crc32c", setup, call, "(R2[63 .. 32], not(R2[31 .. 0]))", "(bits(32), bits(32))")
     assert result == "(SINGLE_STEP, (0x00000000, 0xE3069283))"
 
 
@@ -585,11 +594,11 @@ def test_crc32c_updates_the_accumulator_with_the_source_bytes(make_tree: Any) ->
     ],
 )
 def test_a_carryless_multiply_writes_a_half_of_the_polynomial_product(
-    make_tree: Any, instruction: str, size: str, dst: str, src: str, expected: str
+    shared_tree: Any, instruction: str, size: str, dst: str, src: str, expected: str
 ) -> None:
     setup = _registers(R1=src, R2=dst)
     call = f"{instruction.upper()}({size}GENERAL(ref R1), GENERAL(ref R2))"
-    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+    assert _run(shared_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
 
 
 @pytest.mark.parametrize(
@@ -602,11 +611,11 @@ def test_a_carryless_multiply_writes_a_half_of_the_polynomial_product(
     ],
 )
 def test_parity_writes_whether_the_count_of_1_bits_is_odd(
-    make_tree: Any, instruction: str, size: int, src: str, expected: str
+    shared_tree: Any, instruction: str, size: int, src: str, expected: str
 ) -> None:
     setup = _registers(R1=src, R2="0xFFFFFFFFFFFFFFFF")
     call = f"PARITY({size}, GENERAL(ref R1), GENERAL(ref R2))"
-    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+    assert _run(shared_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
 
 
 @pytest.mark.parametrize(
@@ -616,8 +625,8 @@ def test_parity_writes_whether_the_count_of_1_bits_is_odd(
         (16, "0x0000000000001234", "0x0000000000002C48"),
     ],
 )
-def test_revbit_reverses_the_bits_of_the_size(make_tree: Any, size: int, dst: str, expected: str) -> None:
-    result = _run(make_tree, "revbit", _registers(R1=dst), f"REVBIT({size}, GENERAL(ref R1))", "R1", "bits(64)")
+def test_revbit_reverses_the_bits_of_the_size(shared_tree: Any, size: int, dst: str, expected: str) -> None:
+    result = _run(shared_tree, "revbit", _registers(R1=dst), f"REVBIT({size}, GENERAL(ref R1))", "R1", "bits(64)")
     assert result == f"(SINGLE_STEP, {expected})"
 
 
@@ -665,18 +674,20 @@ _READ_MODIFY_WRITE = [
 
 @pytest.mark.parametrize(("instruction", "call"), _READ_MODIFY_WRITE)
 def test_a_memory_operand_that_is_read_and_written_raises_in_mmio_before_the_read(
-    make_tree: Any, instruction: str, call: str
+    shared_tree: Any, instruction: str, call: str
 ) -> None:
     # Physical Memory Classes and MMIO: the read and the write of the operand are a read-modify-write access, which
     # raises UNSUPPORTED_MMIO_OPERATION before the read. Neither memory nor R1 changes.
     result = _run(
-        make_tree, instruction, _DEVICE, call, "emulator_read(64, 0x0000000000002000, 8), R1", "bits(64), bits(64)"
+        shared_tree, instruction, _DEVICE, call, "emulator_read(64, 0x0000000000002000, 8), R1", "bits(64), bits(64)"
     )
     assert result == "(UNSUPPORTED_MMIO_OPERATION, 0x00000000000000F0, 0x0000000000000003)"
 
 
-def test_a_memory_operand_that_is_only_read_is_one_load_in_mmio(make_tree: Any) -> None:
+def test_a_memory_operand_that_is_only_read_is_one_load_in_mmio(shared_tree: Any) -> None:
     # A memory src of ADD.B is one load of 1 byte, which MMIO allows.
     call = f"ADD(8, {_DATA}, GENERAL(ref R1))"
-    result = _run(make_tree, "add", _DEVICE, call, "emulator_read(64, 0x0000000000002000, 8), R1", "bits(64), bits(64)")
+    result = _run(
+        shared_tree, "add", _DEVICE, call, "emulator_read(64, 0x0000000000002000, 8), R1", "bits(64), bits(64)"
+    )
     assert result == "(SINGLE_STEP, 0x00000000000000F0, 0x00000000000000F3)"

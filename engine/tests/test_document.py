@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import Tree
+from conftest import SPEC, Tree, once
 
 from bedrock.document import INSTRUCTION_REFERENCE, ea, reference, renderer, select
 from bedrock.document.instruction import chosen_instructions
@@ -21,6 +21,16 @@ from bedrock.stack_record.kind import STACK_RECORDS
 ADD = "isa/instructions/add/instruction.yaml"
 
 
+@pytest.fixture(scope="session")
+def reference_text(spec: Any, tmp_path_factory: pytest.TempPathFactory) -> str:
+    """The reference that the real spec writes, written once per test run."""
+
+    def build(output: Path) -> None:
+        write(reference(spec, SPEC), renderer(spec, SPEC), output)
+
+    return (once(tmp_path_factory, "reference", build) / "main.tex").read_text()
+
+
 def test_escape_and_label() -> None:
     assert escape("EVENT_CODE & 50%") == r"EVENT\_CODE \& 50\%"
     assert escape(r"finite $x$ with $|x| \le \pi/4$ & 5$") == r"finite $x$ with $|x| \le \pi/4$ \& 5\$"
@@ -28,7 +38,7 @@ def test_escape_and_label() -> None:
     assert label("isa/control_registers/UINFO#EVENT_CODE") == "bedrock:isa/control_registers/UINFO:EVENT_CODE"
 
 
-def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
+def test_the_reference_has_the_base_chapters(spec: Any, reference_text: str) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
     assert [files[0] for files in document.chapters[:18]] == [
@@ -59,7 +69,7 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     ]
     assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[17]
     assert ["isa/extensions/fptransa/chapters/common_model/chapter.tex"] in document.chapters
-    text = write(document, renderer(spec, root), tmp_path).read_text()
+    text = reference_text
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
     assert r"\BedrockAnchor{bedrock:isa/SIZE:B}\texttt{B} & Byte & 1 & None\\" in text
     assert r"\BedrockFormatField{extension}{56}" in text
@@ -217,9 +227,8 @@ def test_a_selected_group_writes_its_notation(make_tree: Any) -> None:
         tree.load()
 
 
-def test_a_shared_cpuid_requirement_shows_once(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_a_shared_cpuid_requirement_shows_once(spec: Any, reference_text: str) -> None:
+    text = reference_text
     pages = text.index(r"\subsection{FP Instructions}")
     page = text[text.index("{bedrock:isa/extensions/FP/instructions/FADD}", pages) :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
@@ -229,9 +238,8 @@ def test_a_shared_cpuid_requirement_shows_once(spec: Any, tmp_path: Path) -> Non
     assert page.count("Required CPUID") == len(spec.registry.get("isa/extensions/FP/instructions/FCVTD").forms)
 
 
-def test_the_repeat_field_names_what_repcc_observes(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_repeat_field_names_what_repcc_observes(reference_text: str) -> None:
+    text = reference_text
 
     def field(name: str) -> str:
         page = text[text.index(r"\begin{BedrockInstruction}{" + name + "}") :]
@@ -244,18 +252,16 @@ def test_the_repeat_field_names_what_repcc_observes(spec: Any, tmp_path: Path) -
     assert field("FADD") == r"\BedrockInstructionField{Repeat}{\texttt{REP} eligible}"
 
 
-def test_an_alias_has_its_own_syntax_line(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_an_alias_has_its_own_syntax_line(reference_text: str) -> None:
+    text = reference_text
     page = text[text.index(r"\begin{BedrockInstruction}{REPcc}") :]
     syntax = page[: page.index(r"\end{BedrockSyntax}")]
     assert r"\BedrockCodeLine{REPcc Rn, <instruction>}" in syntax
     assert r"\BedrockCodeLine{REP Rn, <instruction>}" in syntax
 
 
-def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, reference_text: str) -> None:
+    text = reference_text
     pages = text.index(r"\subsection{FPTRANSA Instructions}")
     page = text[text.index("{bedrock:isa/extensions/FPTRANSA/instructions/FSINA}", pages) :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
@@ -266,9 +272,8 @@ def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, tmp_path: P
     )
 
 
-def test_the_register_chapters(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_register_chapters(reference_text: str) -> None:
+    text = reference_text
     assert r"\subsection{General-Purpose Registers}\BedrockAnchor{bedrock:isa/registers/GENERAL}" in text
     general = r"{R0--R15}{0--15}{\texttt{0}}{General-purpose register $n$.}"
     assert general in text
@@ -288,9 +293,8 @@ def test_the_register_chapters(spec: Any, tmp_path: Path) -> None:
     assert r"\BedrockAnchor{bedrock:isa/registers/PERFORMANCE/CYCLE}" in text
 
 
-def test_the_cpuid_chapters(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_cpuid_chapters(reference_text: str) -> None:
+    text = reference_text
     leaf = (
         r"\BedrockLink{bedrock:isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS}{\texttt{PERFORMANCE\_COUNTERS}}"
     )
@@ -317,9 +321,8 @@ def test_a_name_too_wide_for_its_field_hangs_from_a_leader_line(spec: Any) -> No
     assert len(depths) == len(set(depths))
 
 
-def test_cpuid_fields_say_what_each_value_means(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_cpuid_fields_say_what_each_value_means(reference_text: str) -> None:
+    text = reference_text
     assert "abbreviates" not in text
     assert r"\BedrockFormatCallout{SPECFENCE}{1}" in text
     bf = r"{Bit-field extract and insert instructions.\newline 1: \BedrockLink{bedrock:isa/instructions/BFEXTS}"
@@ -330,9 +333,8 @@ def test_cpuid_fields_say_what_each_value_means(spec: Any, tmp_path: Path) -> No
     assert r"{UNIFIED}{Unified cache.}" in text
 
 
-def test_the_encoding_chapter(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_encoding_chapter(reference_text: str) -> None:
+    text = reference_text
     # Decode results in the order of U-201: the first condition that holds gives the event.
     results = text[text.index("\\subsection{Decode Results}") :]
     results = results[: results.index("\\end{enumerate}")]
@@ -366,9 +368,8 @@ def test_the_encoding_chapter(spec: Any, tmp_path: Path) -> None:
     assert r"Opcode space & 1 through 6\\" in text and r"Padding & 0 through 14\\" in text
 
 
-def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_effective_address_chapters(reference_text: str) -> None:
+    text = reference_text
     # The compact index links each encoding to the section of its form, and joins the values no form takes.
     gprdisp = r"\BedrockLink{bedrock:isa/EA/GPRDISP}{Register Displaced Memory}"
     assert r"\texttt{001rrrr} & 0x10--0x1F & \texttt{[Rn(r) + disp8s]} & " + gprdisp in text
@@ -397,10 +398,10 @@ def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
     assert r"\BedrockAnchor{bedrock:isa/EA/BASEPOSTINC}" not in vea
 
 
-def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
+def test_the_flags_chapter(spec: Any, reference_text: str) -> None:
     root = Path(__file__).resolve().parents[2]
     render = renderer(spec, root)
-    text = write(reference(spec, root), render, tmp_path).read_text()
+    text = reference_text
     chapter = "isa/chapters/flags/chapter.tex"
     # Manual Table 9-1: the 4-bit encoding, the name and the aliases of each condition.
     assert r"\texttt{0100} & \texttt{ULT} & \texttt{C} & " in text
@@ -419,9 +420,8 @@ def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
     assert "{bedrock:isa/instructions/Jcc}" in takers and "{bedrock:isa/instructions/JMP}" not in takers
 
 
-def test_the_address_translation_chapter(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_address_translation_chapter(reference_text: str) -> None:
+    text = reference_text
     # Manual 7.3-7.4: LA45 starts at L3 and sign-extends bit 44; LA56 starts at L4 and sign-extends bit 55.
     la45_row = r"\texttt{LA45} & \BedrockLink{bedrock:isa/control_registers/PTCR/TT:LA45}{\texttt{010}} & L3"
     assert la45_row + " & Bits 63..45 equal bit 44." in text
@@ -456,9 +456,8 @@ def test_the_address_translation_chapter(spec: Any, tmp_path: Path) -> None:
         assert len(anchors) == 1, path
 
 
-def test_the_memory_model_chapter(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_memory_model_chapter(reference_text: str) -> None:
+    text = reference_text
     # Manual Table 10-2: SEQCST is code 4.
     seqcst = label("isa/MEMORY_ORDER#SEQCST")
     assert rf"\BedrockAnchor{{{seqcst}}}\texttt{{4}} & \texttt{{SEQCST}}" in text
@@ -470,18 +469,16 @@ def test_the_memory_model_chapter(spec: Any, tmp_path: Path) -> None:
     assert "{\\texttt{ADD}}" not in atomics
 
 
-def test_the_privileged_execution_chapter(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_privileged_execution_chapter(reference_text: str) -> None:
+    text = reference_text
     # The list gives every instruction that runs only in supervisor mode.
     listed = text[text.index("each instruction in this list raises") : text.index("The Privilege field of each")]
     assert "{\\texttt{ERET}}" in listed and "{\\texttt{WRCR}}" in listed
     assert "{\\texttt{ADD}}" not in listed
 
 
-def test_a_caption_names_its_owner_by_the_kind_of_name(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_a_caption_names_its_owner_by_the_kind_of_name(reference_text: str) -> None:
+    text = reference_text
     # An architectural name comes before its kind, and a value table puts the field after it with a dot.
     assert "{PTCR Control Register Format}" in text and "{PTCR.TT Values}" in text
     assert r"{ADDRESS\_WIDTHS Leaf, TRANSLATION\_FORMATS Index Format}" in text
@@ -490,9 +487,8 @@ def test_a_caption_names_its_owner_by_the_kind_of_name(spec: Any, tmp_path: Path
     assert "{Bus Failure Error Code Format}" in text and "{LEAF Format}" not in text
 
 
-def test_a_reference_shows_an_owner_only_when_its_name_is_architectural(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_a_reference_shows_an_owner_only_when_its_name_is_architectural(reference_text: str) -> None:
+    text = reference_text
     pe, pfn = label("isa/control_registers/PTCR#PE"), label("isa/PAGE_TABLE#LEAF.PFN")
     assert rf"\BedrockLink{{{pe}}}{{\texttt{{PTCR.PE}}}}" in text
     assert rf"\BedrockLink{{{pfn}}}{{\texttt{{PFN}}}}" in text
@@ -509,9 +505,8 @@ def test_a_reference_in_the_owners_own_prose_shows_no_owner(spec: Any) -> None:
     assert render.expand(text, other) == rf"\BedrockLink{{{pe}}}{{\texttt{{PTCR.PE}}}}"
 
 
-def test_the_events_chapter(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_the_events_chapter(reference_text: str) -> None:
+    text = reference_text
     # Manual Table 14-2: the class value above the 24-bit selector; an extension's event names its extension.
     assert r"\texttt{0x0000007C} & \BedrockBreakableName{MACHINE\_CHECK}" in text
     assert r"\BedrockBreakableName{FLOATING\_POINT\_EXCEPTION} (FP)" in text
@@ -555,9 +550,8 @@ def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> Non
     assert r"\BedrockLink{bedrock:isa/registers/SEGMENT/SS}{\texttt{SS}}." in text
 
 
-def test_instruction_pages_show_no_implicit_operands_or_access_words(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_instruction_pages_show_no_implicit_operands_or_access_words(reference_text: str) -> None:
+    text = reference_text
     pages = re.findall(r"\\begin\{BedrockInstruction\}.*?\\end\{BedrockInstruction\}", text, re.DOTALL)
     assert len(pages) > 300
     pushp = next(page for page in pages if page.startswith(r"\begin{BedrockInstruction}{PUSHP"))
@@ -568,9 +562,8 @@ def test_instruction_pages_show_no_implicit_operands_or_access_words(spec: Any, 
         assert not re.search(r"\\BedrockInstructionConstraint\{[^}]*\}\{[^}]*\}\{[^}]*\}\{", page)
 
 
-def test_gather_and_scatter_syntax_shows_the_address_form(spec: Any, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+def test_gather_and_scatter_syntax_shows_the_address_form(reference_text: str) -> None:
+    text = reference_text
     assert r"\BedrockCodeLine{VGATHER.\{B|W|L|Q\} Pn, Pn, [Rn + Rn], Vn}" in text
     assert r"\BedrockCodeLine{VGATHER.L Pn, Pn, [Vn], Vn}" in text
     assert r"\BedrockCodeLine{VGATHER.\{B|W|L|Q\} Pn, Pn, [Rn + Vn * scale + <disp8s>], Vn}" in text
@@ -711,7 +704,7 @@ def test_a_generated_sail_type_shows_its_head_and_its_prose(make_tree: Any, tmp_
     document = select(reference(spec, tree.root), spec, [], {"ADD"})
     text = write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out").read_text()
     operand = _sail_entry(text, "operand")
-    assert re.findall(r"\\BedrockCodeLine\{([^\n]*)\}", operand) == [r"union operand (\textquotesingle{}n: Int)"]
+    assert re.findall(r"\\BedrockCodeLine\{([^\n]*)\}", operand) == [r"union operand(\textquotesingle{}n : Int)"]
     assert "The operand prose." in operand
 
 

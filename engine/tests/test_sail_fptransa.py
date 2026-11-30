@@ -47,8 +47,8 @@ def _execute(instruction: str, src: str, results: list[tuple[int, str]], fstatus
     """
 
 
-def _run(make_tree: Any, instruction: str, src: str, results: list[tuple[int, str]], fstatus: str) -> str:
-    tree = make_tree([instruction.lower()])
+def _run(shared_tree: Any, instruction: str, src: str, results: list[tuple[int, str]], fstatus: str) -> str:
+    tree = shared_tree([instruction.lower()])
     return tree.evaluate(_execute(instruction, src, results, fstatus), "scenario()")
 
 
@@ -126,10 +126,10 @@ def _step(result: str, fflags: str) -> str:
     ],
 )
 def test_a_special_value_of_the_contract_does_not_use_the_implementation(
-    make_tree: Any, instruction: str, src: str, fstatus: str, expected: str
+    shared_tree: Any, instruction: str, src: str, fstatus: str, expected: str
 ) -> None:
     # The scenario gives no implementation result, so a use of it would stop the model.
-    assert _run(make_tree, instruction, src, [], fstatus) == expected
+    assert _run(shared_tree, instruction, src, [], fstatus) == expected
 
 
 @pytest.mark.parametrize(
@@ -157,9 +157,9 @@ def test_a_special_value_of_the_contract_does_not_use_the_implementation(
     ],
 )
 def test_inside_the_domain_the_result_is_the_implementations(
-    make_tree: Any, instruction: str, contract: int, src: str, result: str
+    shared_tree: Any, instruction: str, contract: int, src: str, result: str
 ) -> None:
-    assert _run(make_tree, instruction, src, [(contract, result)], "0x0000") == _step(result, "0x0001")
+    assert _run(shared_tree, instruction, src, [(contract, result)], "0x0000") == _step(result, "0x0001")
 
 
 @pytest.mark.parametrize(
@@ -177,14 +177,14 @@ def test_inside_the_domain_the_result_is_the_implementations(
     ],
 )
 def test_a_result_equal_to_a_rational_reference_value_is_exact(
-    make_tree: Any, instruction: str, contract: int, src: str, result: str, expected: str
+    shared_tree: Any, instruction: str, contract: int, src: str, result: str, expected: str
 ) -> None:
-    assert _run(make_tree, instruction, src, [(contract, result)], "0x0000") == expected
+    assert _run(shared_tree, instruction, src, [(contract, result)], "0x0000") == expected
 
 
-def test_ftz_replaces_an_exact_tiny_result_with_zero(make_tree: Any) -> None:
+def test_ftz_replaces_an_exact_tiny_result_with_zero(shared_tree: Any) -> None:
     # With FSTATUS.FTZ 1, the exact tiny 2^-130 becomes +0 and generates UF and NX.
-    result = _run(make_tree, "FTWOTOXA", "0xC3020000", [(14, "0x00080000")], "0x0080")
+    result = _run(shared_tree, "FTWOTOXA", "0xC3020000", [(14, "0x00080000")], "0x0080")
     assert result == _step(POSITIVE_ZERO, "0x0003")
 
 
@@ -200,13 +200,13 @@ def test_ftz_replaces_an_exact_tiny_result_with_zero(make_tree: Any) -> None:
     ],
 )
 def test_an_overflowing_result_follows_the_rounding_rules(
-    make_tree: Any, instruction: str, contract: int, src: str, fstatus: str, expected: str
+    shared_tree: Any, instruction: str, contract: int, src: str, fstatus: str, expected: str
 ) -> None:
-    assert _run(make_tree, instruction, src, [(contract, POSITIVE_INFINITY)], fstatus) == expected
+    assert _run(shared_tree, instruction, src, [(contract, POSITIVE_INFINITY)], fstatus) == expected
 
 
-def test_fsinha_overflows_with_the_sign_of_its_source(make_tree: Any) -> None:
-    result = _run(make_tree, "FSINHA", "0xC2C80000", [(8, NEGATIVE_INFINITY)], "0x0000")
+def test_fsinha_overflows_with_the_sign_of_its_source(shared_tree: Any) -> None:
+    result = _run(shared_tree, "FSINHA", "0xC2C80000", [(8, NEGATIVE_INFINITY)], "0x0000")
     assert result == _step(NEGATIVE_INFINITY, "0x0005")
 
 
@@ -249,7 +249,7 @@ def _sincos(src: str, results: list[str], fstatus: str) -> str:
     ],
 )
 def test_fsincosa_writes_both_results_after_testing_their_causes_together(
-    make_tree: Any, src: str, results: list[str], fstatus: str, expected: str
+    shared_tree: Any, src: str, results: list[str], fstatus: str, expected: str
 ) -> None:
-    tree = make_tree(["fsincosa"])
+    tree = shared_tree(["fsincosa"])
     assert tree.evaluate(_sincos(src, results, fstatus), "scenario()") == expected

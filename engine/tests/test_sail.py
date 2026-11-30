@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -15,7 +14,6 @@ from sail_scenarios import (
     encoded,
     execute_in_mode,
     instruction_record,
-    reference_of,
     store,
 )
 
@@ -26,9 +24,9 @@ def _areas(reference: Any) -> Any:
     return {area.title: area for area in reference.areas(reference.operations.values())}
 
 
-def test_an_operation_is_the_function_body_and_its_helper_calls(make_tree: Any, tmp_path: Path) -> None:
-    tree = make_tree(["add"])
-    operation = reference_of(tree, tmp_path).operations["isa/instructions/ADD"]
+def test_an_operation_is_the_function_body_and_its_helper_calls(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
+    operation = tree.reference().operations["isa/instructions/ADD"]
     assert operation.body == "write(dst, read_for_update(dst) + read(src))"
     assert [(use.name, use.start, use.end) for use in operation.uses] == [
         ("write", 0, 5),
@@ -37,9 +35,9 @@ def test_an_operation_is_the_function_body_and_its_helper_calls(make_tree: Any, 
     ]
 
 
-def test_an_indented_body_keeps_its_relative_indentation(make_tree: Any, tmp_path: Path) -> None:
-    tree = make_tree(["vziplo"])
-    operation = reference_of(tree, tmp_path).operations["isa/extensions/VECTOR/instructions/VZIPLO"]
+def test_an_indented_body_keeps_its_relative_indentation(shared_tree: Any) -> None:
+    tree = shared_tree(["vziplo"])
+    operation = tree.reference().operations["isa/extensions/VECTOR/instructions/VZIPLO"]
     lines = operation.body.split("\n")
     assert lines[0] == "let count = element_count(size);"
     assert lines[7] == "  if active[2 * i] then result[2 * i] = first[i];"
@@ -47,56 +45,56 @@ def test_an_indented_body_keeps_its_relative_indentation(make_tree: Any, tmp_pat
         assert operation.body[use.start : use.end] == use.name
 
 
-def test_a_parameter_is_an_operand_of_the_instruction(make_tree: Any, tmp_path: Path) -> None:
+def test_a_parameter_is_an_operand_of_the_instruction(make_tree: Any) -> None:
     tree = make_tree(["add"])
     tree.replace("isa/instructions/add/instruction.sail", "src", "source")
     with pytest.raises(LoadError, match="names source, which is not an operand of the instruction"):
-        reference_of(tree, tmp_path)
+        tree.reference()
 
 
-def test_a_called_helper_has_an_entry(make_tree: Any, tmp_path: Path) -> None:
+def test_a_called_helper_has_an_entry(make_tree: Any) -> None:
     tree = make_tree(["jcc"])
     tree.replace("isa/condition_code.sail", '$[sail_helper "Conditions"]\n', "")
     with pytest.raises(LoadError, match="call condition_holds, which have no"):
-        reference_of(tree, tmp_path)
+        tree.reference()
 
 
-def test_a_called_library_function_has_an_entry(make_tree: Any, tmp_path: Path) -> None:
+def test_a_called_library_function_has_an_entry(make_tree: Any) -> None:
     # U-222: a function of the Sail library has no val in the model, so a body that calls it calls a function without
     # a Sail Helpers entry.
     tree = make_tree(["add"])
     tree.replace("isa/instructions/add/instruction.sail", "  write(", "  let _ = ediv_int(size, 2);\n  write(")
     with pytest.raises(LoadError, match="call ediv_int, which have no"):
-        reference_of(tree, tmp_path)
+        tree.reference()
 
 
-def test_a_marked_function_that_no_body_calls_is_not_shown(make_tree: Any, tmp_path: Path) -> None:
-    tree = make_tree(["add"])
-    reference = reference_of(tree, tmp_path)
+def test_a_marked_function_that_no_body_calls_is_not_shown(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
+    reference = tree.reference()
     shown = {entry.name for area in reference.areas(reference.operations.values()) for entry in area.entries}
     assert "condition_holds" not in shown and "read" in shown
 
 
-def test_a_helper_type_precedes_the_helpers_of_its_area(make_tree: Any, tmp_path: Path) -> None:
-    tree = make_tree(["jcc"])
-    entries = _areas(reference_of(tree, tmp_path))["Conditions"].entries
+def test_a_helper_type_precedes_the_helpers_of_its_area(shared_tree: Any) -> None:
+    tree = shared_tree(["jcc"])
+    entries = _areas(tree.reference())["Conditions"].entries
     assert [(entry.name, entry.is_type) for entry in entries] == [("CONDITION_CODE", True), ("condition_holds", False)]
     assert entries[1].declaration == "val condition_holds : CONDITION_CODE -> bool"
 
 
-def test_a_helper_has_prose_when_its_file_exists(make_tree: Any, tmp_path: Path) -> None:
+def test_a_helper_has_prose_when_its_file_exists(make_tree: Any) -> None:
     tree = make_tree(["jcc"])
     prose = "isa/chapters/instruction_reference/sail_helpers/zero_extend.tex"
     tree.write(prose, "The high bits are zero.\n")
     (tree.root / "isa/chapters/instruction_reference/sail_helpers/read.tex").unlink()
-    entries = [entry for area in _areas(reference_of(tree, tmp_path)).values() for entry in area.entries]
+    entries = [entry for area in _areas(tree.reference()).values() for entry in area.entries]
     found = {entry.name: entry.prose for entry in entries}
     assert (found["zero_extend"], found["read"]) == (prose, None)
 
 
-def test_the_areas_of_some_operations_hold_only_the_helpers_they_call(make_tree: Any, tmp_path: Path) -> None:
-    tree = make_tree(["jcc", "call"])
-    reference = reference_of(tree, tmp_path)
+def test_the_areas_of_some_operations_hold_only_the_helpers_they_call(shared_tree: Any) -> None:
+    tree = shared_tree(["jcc", "call"])
+    reference = tree.reference()
     areas = reference.areas([reference.operations["isa/instructions/Jcc"]])
     assert [(area.title, [entry.name for entry in area.entries]) for area in areas] == [
         ("Values", ["zero_extend"]),
@@ -106,19 +104,19 @@ def test_the_areas_of_some_operations_hold_only_the_helpers_they_call(make_tree:
     ]
 
 
-def test_two_enumerations_do_not_share_a_constructor(make_tree: Any, tmp_path: Path) -> None:
+def test_two_enumerations_do_not_share_a_constructor(make_tree: Any) -> None:
     tree = make_tree(["add"])
     # A row's constructor is qualified by its table, an event's is its name; the two can still meet.
     tree.replace(
         "isa/event/classes/exception/single_step/event.yaml", "name: SINGLE_STEP", "name: MEMORY_ORDER_RELAXED"
     )
     with pytest.raises(LoadError, match="Sail constructor MEMORY_ORDER_RELAXED is also in"):
-        reference_of(tree, tmp_path)
+        tree.reference()
 
 
-def test_a_write_to_a_read_only_control_register_names_no_control_register(make_tree: Any) -> None:
+def test_a_write_to_a_read_only_control_register_names_no_control_register(shared_tree: Any) -> None:
     # U-193: WRCR has no control register at the selector of ICAP, and the register keeps its value.
-    tree = make_tree(["wrcr"])
+    tree = shared_tree(["wrcr"])
     scenario = """
         val scenario : unit -> bool
         function scenario() = {
@@ -135,9 +133,9 @@ def test_a_write_to_a_read_only_control_register_names_no_control_register(make_
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_write_to_idata_through_bank_zero_names_no_control_register(make_tree: Any) -> None:
+def test_a_write_to_idata_through_bank_zero_names_no_control_register(shared_tree: Any) -> None:
     # U-193: IDATA is read-only while ISEL.BANK is zero.
-    tree = make_tree(["wrcr"])
+    tree = shared_tree(["wrcr"])
     scenario = """
         val scenario : unit -> event
         function scenario() = {
@@ -148,9 +146,9 @@ def test_a_write_to_idata_through_bank_zero_names_no_control_register(make_tree:
     assert tree.evaluate(scenario, "scenario()") == "INVALID_CONTROL_SELECTOR"
 
 
-def test_a_write_to_idata_with_the_bit_of_identity_zero_raises_reserved_control_bits(make_tree: Any) -> None:
+def test_a_write_to_idata_with_the_bit_of_identity_zero_raises_reserved_control_bits(shared_tree: Any) -> None:
     # U-215: the bit of identity zero is a reserved bit that the description of IDATA names.
-    tree = make_tree(["wrcr"])
+    tree = shared_tree(["wrcr"])
     scenario = """
         val scenario : unit -> event
         function scenario() = {
@@ -162,9 +160,9 @@ def test_a_write_to_idata_with_the_bit_of_identity_zero_raises_reserved_control_
     assert tree.evaluate(scenario, "scenario()") == "RESERVED_CONTROL_BITS"
 
 
-def test_the_flags_write_of_an_instruction_follows_its_flags_effects(make_tree: Any) -> None:
+def test_the_flags_write_of_an_instruction_follows_its_flags_effects(shared_tree: Any) -> None:
     # U-119: CMPXCHG declares Z computed and N, C and V zero; the body gives only the value of Z.
-    tree = make_tree(["cmpxchg"])
+    tree = shared_tree(["cmpxchg"])
     scenario = """
         val scenario : unit -> bits(16)
         function scenario() = {
@@ -176,9 +174,9 @@ def test_the_flags_write_of_an_instruction_follows_its_flags_effects(make_tree: 
     assert tree.evaluate(scenario, "scenario()") == "0x0008"
 
 
-def test_a_relative_jcc_moves_to_its_address_plus_the_displacement(make_tree: Any) -> None:
+def test_a_relative_jcc_moves_to_its_address_plus_the_displacement(shared_tree: Any) -> None:
     # U-221: the target of a relative form is the address of the Jcc instruction plus the displacement.
-    tree = make_tree(["jcc"])
+    tree = shared_tree(["jcc"])
     scenario = """
         val scenario : unit -> bits(64)
         function scenario() = {
@@ -191,9 +189,9 @@ def test_a_relative_jcc_moves_to_its_address_plus_the_displacement(make_tree: An
     assert tree.evaluate(scenario, "scenario()") == "0x0000000000001010"
 
 
-def test_vziplo_with_fewer_than_two_elements_raises_reserved_instruction_encoding(make_tree: Any) -> None:
+def test_vziplo_with_fewer_than_two_elements_raises_reserved_instruction_encoding(shared_tree: Any) -> None:
     # vector/interleave: with VLEN 64, Q elements are one, so VZIPLO.Q raises the event and keeps its destination.
-    tree = make_tree(["vziplo"])
+    tree = shared_tree(["vziplo"])
     scenario = """
         val scenario : unit -> bool
         function scenario() = {
@@ -212,9 +210,9 @@ def test_vziplo_with_fewer_than_two_elements_raises_reserved_instruction_encodin
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_vziplo_interleaves_the_lower_elements_of_its_inputs(make_tree: Any) -> None:
+def test_vziplo_interleaves_the_lower_elements_of_its_inputs(shared_tree: Any) -> None:
     # vector/interleave: with VLEN 128, VZIPLO.Q gives the lower element of the old destination, then that of Vn.
-    tree = make_tree(["vziplo"])
+    tree = shared_tree(["vziplo"])
     scenario = """
         val scenario : unit -> bits(128)
         function scenario() = {
@@ -230,9 +228,9 @@ def test_vziplo_interleaves_the_lower_elements_of_its_inputs(make_tree: Any) -> 
     assert tree.evaluate(scenario, "scenario()") == "0x00000000000000030000000000000001"
 
 
-def test_a_translated_window_adds_the_base_and_checks_the_span(make_tree: Any) -> None:
+def test_a_translated_window_adds_the_base_and_checks_the_span(shared_tree: Any) -> None:
     # The Segment Pre-Translation example: base 0x10000 and span 0x4000.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> (bits(64), event)
         function scenario() = {
@@ -292,9 +290,9 @@ def _segment_access(segment: str, offset: str, bytes_: int = 8) -> str:
     ],
 )
 def test_segment_pre_translation_checks_each_byte_modulo_2_64(
-    make_tree: Any, segment: str, offset: str, bytes_: int, linear: str
+    shared_tree: Any, segment: str, offset: str, bytes_: int, linear: str
 ) -> None:
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     assert tree.evaluate(_segment_access(segment, offset, bytes_), "scenario()") == linear
 
 
@@ -310,8 +308,8 @@ def test_segment_pre_translation_checks_each_byte_modulo_2_64(
         ("0xFFFFFFFFFFFFD501", "true"),  # an upward range past 2^64 - 1
     ],
 )
-def test_a_segment_value_is_valid_unless_it_is_reserved(make_tree: Any, value: str, valid: str) -> None:
-    tree = make_tree(["add"])
+def test_a_segment_value_is_valid_unless_it_is_reserved(shared_tree: Any, value: str, valid: str) -> None:
+    tree = shared_tree(["add"])
     assert tree.evaluate("", f"valid_segment(Mk_SEGMENT_value({value}))") == valid
 
 
@@ -328,9 +326,9 @@ def test_a_segment_value_is_valid_unless_it_is_reserved(make_tree: Any, value: s
     ],
 )
 def test_an_integer_addition_or_subtraction_computes_its_flags_from_the_exact_result(
-    make_tree: Any, bits: int, expression: str, expected: str
+    shared_tree: Any, bits: int, expression: str, expected: str
 ) -> None:
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = f"""
         val scenario : unit -> (bits({bits}), bits(1), bits(1), bits(1), bits(1))
         function scenario() = {{
@@ -351,9 +349,9 @@ def test_an_integer_addition_or_subtraction_computes_its_flags_from_the_exact_re
     ],
 )
 def test_a_bit_field_operation_gives_the_value_that_the_data_formats_chapter_gives(
-    make_tree: Any, expression: str, expected: str
+    shared_tree: Any, expression: str, expected: str
 ) -> None:
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = f"""
         val scenario : unit -> bits(16)
         function scenario() = {expression}
@@ -392,9 +390,9 @@ def _rdcr(setup: str, selector: str) -> str:
     ],
 )
 def test_rdcr_reads_the_control_register_at_the_selector(
-    make_tree: Any, setup: str, selector: str, expected: str
+    shared_tree: Any, setup: str, selector: str, expected: str
 ) -> None:
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     assert tree.evaluate(_rdcr(setup, selector), "scenario()") == expected
 
 
@@ -412,20 +410,20 @@ _INTERRUPT_FILE = (
         ("0b11", "0x0000000000000020"),  # bank three: the enable bit of identity 5
     ],
 )
-def test_idata_reads_the_word_that_its_bank_selects(make_tree: Any, bank: str, expected: str) -> None:
-    tree = make_tree(["add"])
+def test_idata_reads_the_word_that_its_bank_selects(shared_tree: Any, bank: str, expected: str) -> None:
+    tree = shared_tree(["add"])
     setup = f"{_INTERRUPT_FILE} ISEL = [Mk_ISEL_value(sail_zeros(64)) with BANK = {bank}];"
     assert tree.evaluate(_rdcr(setup, "0x0304"), "scenario()") == f"(SINGLE_STEP, {expected})"
 
 
-def test_itop_reads_the_lowest_eligible_identity(make_tree: Any) -> None:
+def test_itop_reads_the_lowest_eligible_identity(shared_tree: Any) -> None:
     # ITOP: identity 3 is pending but not enabled; identity 5 is pending and enabled.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     assert tree.evaluate(_rdcr(_INTERRUPT_FILE, "0x0302"), "scenario()") == "(SINGLE_STEP, 0x0000000000000005)"
 
 
-def test_wrcr_to_ecs_rejects_a_reserved_segment_value(make_tree: Any) -> None:
-    tree = make_tree(["add"])
+def test_wrcr_to_ecs_rejects_a_reserved_segment_value(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> (event, bits(64))
         function scenario() = {
@@ -454,9 +452,9 @@ def test_wrcr_to_ecs_rejects_a_reserved_segment_value(make_tree: Any) -> None:
     ],
 )
 def test_wrcr_to_an_event_stack_register_rejects_a_value_it_does_not_accept(
-    make_tree: Any, register: str, selector: str, value: str
+    shared_tree: Any, register: str, selector: str, value: str
 ) -> None:
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     kept = "Mk_SEGMENT_value(0x0000000000000001)" if register.endswith("SS") else "0x0000000000010000"
     read = f"{register}.bits" if register.endswith("SS") else register
     scenario = f"""
@@ -474,8 +472,8 @@ def test_wrcr_to_an_event_stack_register_rejects_a_value_it_does_not_accept(
     assert tree.evaluate(scenario, "scenario()") == f"(INVALID_CONTROL_VALUE, {kept_bits})"
 
 
-def test_wrcr_to_an_event_stack_top_takes_a_64_byte_aligned_value(make_tree: Any) -> None:
-    tree = make_tree(["add"])
+def test_wrcr_to_an_event_stack_top_takes_a_64_byte_aligned_value(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> bits(64)
         function scenario() = {
@@ -490,8 +488,8 @@ def test_wrcr_to_an_event_stack_top_takes_a_64_byte_aligned_value(make_tree: Any
     "value",
     ["0x0000000000001008", "0x0000010000000000"],  # not 16-byte aligned; at 2^40 past PABITS 40, not executable
 )
-def test_wrcr_to_epc_rejects_an_address_that_is_not_an_entry_address(make_tree: Any, value: str) -> None:
-    tree = make_tree(["add"])
+def test_wrcr_to_epc_rejects_an_address_that_is_not_an_entry_address(shared_tree: Any, value: str) -> None:
+    tree = shared_tree(["add"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -509,10 +507,10 @@ def test_wrcr_to_epc_rejects_an_address_that_is_not_an_entry_address(make_tree: 
     assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000001000)"
 
 
-def test_wrcr_to_epc_takes_a_noncanonical_offset_whose_linear_address_is_canonical(make_tree: Any) -> None:
+def test_wrcr_to_epc_takes_a_noncanonical_offset_whose_linear_address_is_canonical(shared_tree: Any) -> None:
     # A window ECS at base 2^63 with an unlimited span: offset 0x8000000000812340 is noncanonical, and its linear
     # address 0x812340 is canonical and maps through an L2 leaf with PFN 0x200 and AM RX.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> bits(64)
         function scenario() = {
@@ -556,23 +554,23 @@ def _wrcr(setup: str, selector: str, value: str, read: str) -> str:
         ("", "0x0000000100100000"),  # saved STATUS with PM set
     ],
 )
-def test_wrcr_that_sets_uctl_v_rejects_an_invalid_candidate_bank(make_tree: Any, setup: str, value: str) -> None:
-    tree = make_tree(["add"])
+def test_wrcr_that_sets_uctl_v_rejects_an_invalid_candidate_bank(shared_tree: Any, setup: str, value: str) -> None:
+    tree = shared_tree(["add"])
     scenario = _wrcr(f"UCTL = Mk_UCTL_value(sail_zeros(64)); {setup}", "0x010E", value, "UCTL.bits")
     assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000000000)"
 
 
-def test_wrcr_that_sets_uctl_v_takes_a_valid_candidate_bank(make_tree: Any) -> None:
-    tree = make_tree(["add"])
+def test_wrcr_that_sets_uctl_v_takes_a_valid_candidate_bank(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
     scenario = _wrcr("UCTL = Mk_UCTL_value(sail_zeros(64));", "0x010E", "0x0000000100000000", "UCTL.bits")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000100000000)"
 
 
 @pytest.mark.parametrize(("v", "expected"), [("0x0000000100000000", "INVALID_CONTROL_VALUE"), ("0x0", "SINGLE_STEP")])
 def test_wrcr_to_a_user_segment_checks_the_value_only_while_uctl_v_is_one(
-    make_tree: Any, v: str, expected: str
+    shared_tree: Any, v: str, expected: str
 ) -> None:
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = _wrcr(
         f"UCTL = Mk_UCTL_value(sail_zero_extend({v}, 64)); UXS = Mk_SEGMENT_value(sail_zeros(64));",
         "0x010D",
@@ -597,14 +595,14 @@ _VALID_ENTRY = (
         "ECS = Mk_SEGMENT_value(sail_zeros(64));",  # a disabled ECS, through which EPC cannot be fetched
     ],
 )
-def test_wrcr_that_sets_ecr_v_rejects_invalid_event_entry_state(make_tree: Any, setup: str) -> None:
-    tree = make_tree(["add"])
+def test_wrcr_that_sets_ecr_v_rejects_invalid_event_entry_state(shared_tree: Any, setup: str) -> None:
+    tree = shared_tree(["add"])
     scenario = _wrcr(f"{_VALID_ENTRY} {setup}", "0x0002", "0x0000000000000001", "ECR.bits")
     assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000000000)"
 
 
-def test_wrcr_that_sets_ecr_v_takes_valid_event_entry_state(make_tree: Any) -> None:
-    tree = make_tree(["add"])
+def test_wrcr_that_sets_ecr_v_takes_valid_event_entry_state(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
     scenario = _wrcr(_VALID_ENTRY, "0x0002", "0x0000000000000001", "ECR.bits")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001)"
 
@@ -613,16 +611,16 @@ def test_wrcr_that_sets_ecr_v_takes_valid_event_entry_state(make_tree: Any) -> N
     ("kept", "written"),
     [("0x0000000000000080", "0x0000000000000000"), ("0x0000000000000000", "0x0000000000000080")],
 )
-def test_wrcr_to_ecr_keeps_nmi_p(make_tree: Any, kept: str, written: str) -> None:
-    tree = make_tree(["add"])
+def test_wrcr_to_ecr_keeps_nmi_p(shared_tree: Any, kept: str, written: str) -> None:
+    tree = shared_tree(["add"])
     scenario = _wrcr(f"ECR = Mk_ECR_value({kept});", "0x0002", written, "ECR.bits")
     assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {kept})"
 
 
-def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> None:
+def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(shared_tree: Any) -> None:
     # The Paging example: an L2 leaf with PFN 0x200 maps 0x812345 to 0x812345; the walk sets A in the leaf.
     # The L3 root table is at 1048576 (0x100000); entry 1 of the L2 table at 0x104000 is at 1064968.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> (bits(64), bits(1))
         function scenario() = {
@@ -652,10 +650,10 @@ def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(make_tree: Any) -> N
     ],
 )
 def test_a_walk_ignores_sw_and_rejects_a_reserved_descriptor_bit(
-    make_tree: Any, pointer: str, leaf: str, result: str
+    shared_tree: Any, pointer: str, leaf: str, result: str
 ) -> None:
     # The LA45 walk of the Paging example, with the L3 table pointer and the L2 leaf changed.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = f"""
         val scenario : unit -> option(bits(64))
         function scenario() = {{
@@ -673,9 +671,9 @@ def test_a_walk_ignores_sw_and_rejects_a_reserved_descriptor_bit(
     assert tree.evaluate(scenario, "scenario()") == result
 
 
-def test_a_store_through_a_disabled_segment_writes_no_byte(make_tree: Any) -> None:
+def test_a_store_through_a_disabled_segment_writes_no_byte(shared_tree: Any) -> None:
     # U-236: every access through a disabled segment raises SEGMENT_BOUNDS_VIOLATION before it writes memory.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> (event, bits(64))
         function scenario() = {
@@ -693,9 +691,9 @@ def test_a_store_through_a_disabled_segment_writes_no_byte(make_tree: Any) -> No
     assert tree.evaluate(scenario, "scenario()") == "(SEGMENT_BOUNDS_VIOLATION, 0x0000000000000000)"
 
 
-def test_a_stack_record_that_leaves_the_segment_writes_no_byte(make_tree: Any) -> None:
+def test_a_stack_record_that_leaves_the_segment_writes_no_byte(shared_tree: Any) -> None:
     # Access Ranges: a store writes no byte before every byte passes its checks.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {
@@ -716,10 +714,10 @@ def test_a_stack_record_that_leaves_the_segment_writes_no_byte(make_tree: Any) -
     )
 
 
-def test_a_stack_record_read_takes_its_first_slot_from_sp_and_leaves_sp_until_its_release(make_tree: Any) -> None:
+def test_a_stack_record_read_takes_its_first_slot_from_sp_and_leaves_sp_until_its_release(shared_tree: Any) -> None:
     # Stack Memory: a record read of N bytes occupies SP to SP + N - 1, its first slot at the lowest address; SP holds
     # its value plus N only after the release.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> (bits(64), bits(64), bits(64), bits(64))
         function scenario() = {
@@ -740,9 +738,9 @@ def test_a_stack_record_read_takes_its_first_slot_from_sp_and_leaves_sp_until_it
     )
 
 
-def test_a_near_return_record_read_after_its_write_gives_its_pc_and_sp_before_the_write(make_tree: Any) -> None:
+def test_a_near_return_record_read_after_its_write_gives_its_pc_and_sp_before_the_write(shared_tree: Any) -> None:
     # generated-declarations: the read and the release of a record undo its write.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> (bits(64), bits(64))
         function scenario() = {
@@ -759,9 +757,9 @@ def test_a_near_return_record_read_after_its_write_gives_its_pc_and_sp_before_th
     assert tree.evaluate(scenario, "scenario()") == "(0x0000000000004005, 0x0000000000008000)"
 
 
-def test_a_register_pair_operand_holds_its_first_register_in_the_low_half(make_tree: Any) -> None:
+def test_a_register_pair_operand_holds_its_first_register_in_the_low_half(shared_tree: Any) -> None:
     # generated-declarations: a pair's value is the second register above the first; a write gives both registers.
-    tree = make_tree(["ldp"])
+    tree = shared_tree(["ldp"])
     scenario = """
         val scenario : unit -> (bits(64), bits(64), bits(128))
         function scenario() = {
@@ -775,9 +773,9 @@ def test_a_register_pair_operand_holds_its_first_register_in_the_low_half(make_t
     )
 
 
-def test_a_stack_record_read_that_leaves_the_segment_changes_no_sp(make_tree: Any) -> None:
+def test_a_stack_record_read_that_leaves_the_segment_changes_no_sp(shared_tree: Any) -> None:
     # Stack Memory: a fault before the commit changes none of the registers.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     scenario = """
         val scenario : unit -> (event, bits(64))
         function scenario() = {
@@ -792,9 +790,9 @@ def test_a_stack_record_read_that_leaves_the_segment_changes_no_sp(make_tree: An
     assert tree.evaluate(scenario, "scenario()") == "(SEGMENT_BOUNDS_VIOLATION, 0x0000000000003FFC)"
 
 
-def test_cmpxchg_writes_z_and_clears_n_c_and_v(make_tree: Any) -> None:
+def test_cmpxchg_writes_z_and_clears_n_c_and_v(shared_tree: Any) -> None:
     # U-119: CMPXCHG declares Z computed and N, C and V zero; equal values store desired.
-    tree = make_tree(["cmpxchg"])
+    tree = shared_tree(["cmpxchg"])
     scenario = """
         val scenario : unit -> (bits(16), bits(64), bits(64))
         function scenario() = {
@@ -825,9 +823,9 @@ def test_cmpxchg_writes_z_and_clears_n_c_and_v(make_tree: Any) -> None:
     ],
 )
 def test_adc_adds_the_incoming_carry_and_writes_the_flags_of_the_sum(
-    make_tree: Any, size: int, dst: str, src: str, carry: str, expected: str
+    shared_tree: Any, size: int, dst: str, src: str, carry: str, expected: str
 ) -> None:
-    tree = make_tree(["adc"])
+    tree = shared_tree(["adc"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(16))
         function scenario() = {{
@@ -857,9 +855,9 @@ def test_adc_adds_the_incoming_carry_and_writes_the_flags_of_the_sum(
     ],
 )
 def test_divmods_writes_the_truncated_quotient_and_the_remainder(
-    make_tree: Any, dividend: str, divisor: str, expected: str
+    shared_tree: Any, dividend: str, divisor: str, expected: str
 ) -> None:
-    tree = make_tree(["divmods"])
+    tree = shared_tree(["divmods"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -876,9 +874,9 @@ def test_divmods_writes_the_truncated_quotient_and_the_remainder(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_bfextu_writes_the_zero_extended_bit_field(make_tree: Any) -> None:
+def test_bfextu_writes_the_zero_extended_bit_field(shared_tree: Any) -> None:
     # Bit Fields: lsb 4 and width 7 encode the bit field of position 4 and width 8; in the W value 0xABCD it is 0xBC.
-    tree = make_tree(["bfextu"])
+    tree = shared_tree(["bfextu"])
     scenario = """
         val scenario : unit -> bits(64)
         function scenario() = {
@@ -900,8 +898,8 @@ def test_bfextu_writes_the_zero_extended_bit_field(make_tree: Any) -> None:
         ("0x0000000000002008", "(ALIGNMENT_FAULT, 0x0000000000000000, 0x0000000000000000)"),
     ],
 )
-def test_ldp_loads_an_aligned_16_byte_value_into_the_pair(make_tree: Any, offset: str, expected: str) -> None:
-    tree = make_tree(["ldp"])
+def test_ldp_loads_an_aligned_16_byte_value_into_the_pair(shared_tree: Any, offset: str, expected: str) -> None:
+    tree = shared_tree(["ldp"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -922,9 +920,9 @@ def test_ldp_loads_an_aligned_16_byte_value_into_the_pair(make_tree: Any, offset
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_a_misaligned_atomic_operand_raises_alignment_fault_and_writes_no_memory(make_tree: Any) -> None:
+def test_a_misaligned_atomic_operand_raises_alignment_fault_and_writes_no_memory(shared_tree: Any) -> None:
     # Alignment: the memory operand of an atomic read-modify-write instruction must be naturally aligned.
-    tree = make_tree(["cmpxchg"])
+    tree = shared_tree(["cmpxchg"])
     scenario = """
         val scenario : unit -> (event, bits(64))
         function scenario() = {
@@ -954,9 +952,9 @@ def test_a_misaligned_atomic_operand_raises_alignment_fault_and_writes_no_memory
         ("0x0000000000800021", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000005, 0x0000000000000003)"),
     ],
 )
-def test_fetchadd_returns_the_old_value_and_stores_the_sum(make_tree: Any, leaf: str, expected: str) -> None:
+def test_fetchadd_returns_the_old_value_and_stores_the_sum(shared_tree: Any, leaf: str, expected: str) -> None:
     # The LA45 mapping of the Paging example: an L2 leaf with PFN 0x200 maps 0x812340 to 0x812340.
-    tree = make_tree(["fetchadd"])
+    tree = shared_tree(["fetchadd"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -1004,9 +1002,9 @@ _LINK_STATE = """
     ],
 )
 def test_ret_takes_the_resident_continuation_or_the_near_return_record(
-    make_tree: Any, link: str, expected: str
+    shared_tree: Any, link: str, expected: str
 ) -> None:
-    tree = make_tree(["ret"])
+    tree = shared_tree(["ret"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(64), bits(64), bits(64))
         function scenario() = {{
@@ -1021,10 +1019,10 @@ def test_ret_takes_the_resident_continuation_or_the_near_return_record(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_fcall_installs_the_following_instruction_and_ret_returns_to_it(make_tree: Any) -> None:
+def test_fcall_installs_the_following_instruction_and_ret_returns_to_it(shared_tree: Any) -> None:
     # FCALL +0x10 at 0x3000, three bytes long: it decrements SP by 8, sets LPC to 0x3003 with A one and PA zero, and
     # moves to 0x3010; RET there returns to 0x3003 and restores SP.
-    tree = make_tree(["fcall", "ret"])
+    tree = shared_tree(["fcall", "ret"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(64), bits(64), bits(64), bits(64))
         function scenario() = {{
@@ -1042,8 +1040,8 @@ def test_fcall_installs_the_following_instruction_and_ret_returns_to_it(make_tre
     )
 
 
-def test_fcall_with_a_live_resident_continuation_raises_invalid_control_transition(make_tree: Any) -> None:
-    tree = make_tree(["fcall"])
+def test_fcall_with_a_live_resident_continuation_raises_invalid_control_transition(shared_tree: Any) -> None:
+    tree = shared_tree(["fcall"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -1114,10 +1112,10 @@ _DECODES = {
 
 
 @pytest.mark.parametrize("member", sorted(_DECODES))
-def test_decode_gives_the_form_and_the_operands_of_an_encoding(make_tree: Any, member: str) -> None:
+def test_decode_gives_the_form_and_the_operands_of_an_encoding(shared_tree: Any, member: str) -> None:
     # U-012: the decode of each representative encoding, generated from the encoding declarations.
     setup, record, arm = _DECODES[member]
-    tree = make_tree([member])
+    tree = shared_tree([member])
     scenario = f"""
         val scenario : unit -> bool
         function scenario() = {{
@@ -1128,9 +1126,9 @@ def test_decode_gives_the_form_and_the_operands_of_an_encoding(make_tree: Any, m
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_system_call_from_user_mode_saves_the_user_context_bank(make_tree: Any) -> None:
+def test_a_system_call_from_user_mode_saves_the_user_context_bank(shared_tree: Any) -> None:
     # The System Calls example: the entry writes UPC and UINFO, loads SSP and starts at EPC; ERET continues the program.
-    tree = make_tree(["syscall"])
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1155,9 +1153,9 @@ def test_a_system_call_from_user_mode_saves_the_user_context_bank(make_tree: Any
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_nested_entry_stores_a_frame_below_sp(make_tree: Any) -> None:
+def test_a_nested_entry_stores_a_frame_below_sp(shared_tree: Any) -> None:
     # The nested example: a PAGE frame of 96 bytes below SP, EDEPTH 2 and UO kept; ERET restores the handler.
-    tree = make_tree(["syscall"])
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1183,9 +1181,9 @@ def test_a_nested_entry_stores_a_frame_below_sp(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_an_entry_that_fails_its_checks_twice_shuts_down(make_tree: Any) -> None:
+def test_an_entry_that_fails_its_checks_twice_shuts_down(shared_tree: Any) -> None:
     # Delivery Failure and Shutdown: a misaligned EPC fails the entry and the delivery-failure entry; no state changes.
-    tree = make_tree(["syscall"])
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1206,9 +1204,9 @@ def test_an_entry_that_fails_its_checks_twice_shuts_down(make_tree: Any) -> None
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_user_origin_entry_exchanges_xs_through_uxs(make_tree: Any) -> None:
+def test_a_user_origin_entry_exchanges_xs_through_uxs(shared_tree: Any) -> None:
     # context-segment: a user-origin entry saves XS in UXS and loads EXS; the U-bank return restores XS from UXS.
-    tree = make_tree(["syscall"])
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1233,9 +1231,9 @@ def test_a_user_origin_entry_exchanges_xs_through_uxs(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_nested_entry_saves_xs_in_its_frame(make_tree: Any) -> None:
+def test_a_nested_entry_saves_xs_in_its_frame(shared_tree: Any) -> None:
     # context-segment: a supervisor-origin entry stores XS in SAVED_XS at +0x38 and loads EXS; ERET restores XS.
-    tree = make_tree(["syscall"])
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1261,8 +1259,8 @@ def test_a_nested_entry_saves_xs_in_its_frame(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_stacked_return_rejects_a_reserved_saved_xs(make_tree: Any) -> None:
-    tree = make_tree(["syscall"])
+def test_a_stacked_return_rejects_a_reserved_saved_xs(shared_tree: Any) -> None:
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1284,9 +1282,9 @@ def test_a_stacked_return_rejects_a_reserved_saved_xs(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "INVALID_CONTROL_TRANSITION"
 
 
-def test_an_entry_with_a_reserved_exs_fails_and_changes_nothing(make_tree: Any) -> None:
+def test_an_entry_with_a_reserved_exs_fails_and_changes_nothing(shared_tree: Any) -> None:
     # The entry check covers EXS; its delivery-failure entry fails the same check, so the processor shuts down.
-    tree = make_tree(["syscall"])
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1308,10 +1306,10 @@ def test_an_entry_with_a_reserved_exs_fails_and_changes_nothing(make_tree: Any) 
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_nested_entry_saves_landing_pending_in_its_frame(make_tree: Any) -> None:
+def test_a_nested_entry_saves_landing_pending_in_its_frame(shared_tree: Any) -> None:
     # cfi/landing-check: the entry saves LANDING_PENDING in FRAME_CONTROL and clears it; ERET restores it, so the first
     # fetch after the return makes the landing check.
-    tree = make_tree(["syscall"])
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1337,9 +1335,9 @@ def test_a_nested_entry_saves_landing_pending_in_its_frame(make_tree: Any) -> No
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_user_origin_entry_saves_landing_pending_in_uinfo(make_tree: Any) -> None:
+def test_a_user_origin_entry_saves_landing_pending_in_uinfo(shared_tree: Any) -> None:
     # cfi/landing-check: from user mode the entry saves LANDING_PENDING in UINFO; the U-bank return restores it.
-    tree = make_tree(["syscall"])
+    tree = shared_tree(["syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1363,9 +1361,9 @@ def test_a_user_origin_entry_saves_landing_pending_in_uinfo(make_tree: Any) -> N
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_write_of_an_f_register_sets_fp_state_modified(make_tree: Any) -> None:
+def test_a_write_of_an_f_register_sets_fp_state_modified(shared_tree: Any) -> None:
     # sail-model/generated-declarations: the write that FADD makes to an F register sets FP_STATE_MODIFIED.
-    tree = make_tree(["fadd"])
+    tree = shared_tree(["fadd"])
     scenario = """
         val scenario : unit -> bits(1)
         function scenario() = {
@@ -1380,9 +1378,9 @@ def test_a_write_of_an_f_register_sets_fp_state_modified(make_tree: Any) -> None
     assert tree.evaluate(scenario, "scenario()") == "0b1"
 
 
-def test_a_register_jcc_sets_landing_pending_while_the_key_is_nonzero(make_tree: Any) -> None:
+def test_a_register_jcc_sets_landing_pending_while_the_key_is_nonzero(shared_tree: Any) -> None:
     # cfi/landing-check: a taken register-form Jcc is an indirect control transfer.
-    tree = make_tree(["jcc", "cfiland"])
+    tree = shared_tree(["jcc", "cfiland"])
     scenario = """
         val scenario : unit -> (bits(64), bits(1))
         function scenario() = {
@@ -1407,10 +1405,10 @@ def test_a_register_jcc_sets_landing_pending_while_the_key_is_nonzero(make_tree:
     ],
     ids=["direct", "condition false", "key zero"],
 )
-def test_other_control_transfers_keep_landing_pending(make_tree: Any, key: str, flags: str, target: str) -> None:
+def test_other_control_transfers_keep_landing_pending(shared_tree: Any, key: str, flags: str, target: str) -> None:
     # cfi/landing-check: a direct transfer, a transfer whose condition is false and a transfer while the key is zero do
     # not change LANDING_PENDING.
-    tree = make_tree(["jcc", "cfiland"])
+    tree = shared_tree(["jcc", "cfiland"])
     scenario = f"""
         val scenario : unit -> bits(1)
         function scenario() = {{
@@ -1427,9 +1425,9 @@ def test_other_control_transfers_keep_landing_pending(make_tree: Any, key: str, 
     assert tree.evaluate(scenario, "scenario()") == "0b0"
 
 
-def test_a_landing_on_an_instruction_other_than_cfiland_raises_indirect_landing_violation(make_tree: Any) -> None:
+def test_a_landing_on_an_instruction_other_than_cfiland_raises_indirect_landing_violation(shared_tree: Any) -> None:
     # cfi/landing-check: with LANDING_PENDING 1, the fetch of ADD.Q R1, R2 raises the violation and clears the bit.
-    tree = make_tree(["add", "cfiland"])
+    tree = shared_tree(["add", "cfiland"])
     scenario = (
         FETCH_STATE
         + """
@@ -1447,9 +1445,9 @@ def test_a_landing_on_an_instruction_other_than_cfiland_raises_indirect_landing_
     assert tree.evaluate(scenario, "scenario()") == "(INDIRECT_LANDING_VIOLATION, 0b0)"
 
 
-def test_a_landing_on_cfiland_clears_landing_pending(make_tree: Any) -> None:
+def test_a_landing_on_cfiland_clears_landing_pending(shared_tree: Any) -> None:
     # cfi/landing-check: the fetch of CFILAND passes the landing check.
-    tree = make_tree(["add", "cfiland"])
+    tree = shared_tree(["add", "cfiland"])
     scenario = (
         FETCH_STATE
         + """
@@ -1466,10 +1464,10 @@ def test_a_landing_on_cfiland_clears_landing_pending(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_the_first_fetch_after_eret_makes_the_landing_check(make_tree: Any) -> None:
+def test_the_first_fetch_after_eret_makes_the_landing_check(shared_tree: Any) -> None:
     # cfi/landing-check: an event before the landing check saves LANDING_PENDING; after ERET the fetch at the
     # returned PC makes the check.
-    tree = make_tree(["add", "cfiland", "syscall"])
+    tree = shared_tree(["add", "cfiland", "syscall"])
     scenario = (
         ENTRY_STATE
         + """
@@ -1512,16 +1510,16 @@ _WRCR_ITHRESH = encoded("110010", "111011010100010001", bytes([0x01, 0x03]))  # 
     ],
 )
 def test_the_execution_checks_the_privilege_of_the_instruction(
-    make_tree: Any, instruction: bytes, mode: str, expected: str
+    shared_tree: Any, instruction: bytes, mode: str, expected: str
 ) -> None:
-    tree = make_tree(["wrcr"])
+    tree = shared_tree(["wrcr"])
     setup = "ITHRESH = Mk_ITHRESH_value(sail_zeros(64)); R1 = 0x0000000000000011;"
     assert tree.evaluate(execute_in_mode(instruction, mode, setup, "ITHRESH.bits"), "scenario()") == expected
 
 
-def test_a_decode_event_of_a_supervisor_instruction_comes_before_the_privilege_check(make_tree: Any) -> None:
+def test_a_decode_event_of_a_supervisor_instruction_comes_before_the_privilege_check(shared_tree: Any) -> None:
     # privilege-check: in user mode, INVDCACHE with the unassigned EA value 1011011 raises the decode event.
-    tree = make_tree(["invdcache"])
+    tree = shared_tree(["invdcache"])
     invdcache = encoded("110010", "11101000100" + "1011011")
     scenario = (
         FETCH_STATE
@@ -1611,17 +1609,17 @@ _ADD_R1_R5 = encoded("10", "00001" + "1" + "0001" + "0101")  # ADD.Q R1, R5
     ],
 )
 def test_rep_executes_its_body_as_many_times_as_the_counter_holds(
-    make_tree: Any, body: bytes, setup: str, steps: int, expected: str
+    shared_tree: Any, body: bytes, setup: str, steps: int, expected: str
 ) -> None:
-    tree = make_tree(["repcc", "add"])
+    tree = shared_tree(["repcc", "add"])
     scenario = _repeat(body, setup, steps, "(R5, R2, PC, REPEAT_CONTROL[ACTIVE])")
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_repne_ends_after_the_iteration_whose_observed_value_is_zero(make_tree: Any) -> None:
+def test_repne_ends_after_the_iteration_whose_observed_value_is_zero(shared_tree: Any) -> None:
     # Repeat Condition: ADD observes its destination. REPNE R2, ADD.Q R1, R5 with R1 = -1 and R5 = 2 writes 1, then 0;
     # Z of the second observed value is 1, so NE is false and the repeat ends with R2 14.
-    tree = make_tree(["repcc", "add"])
+    tree = shared_tree(["repcc", "add"])
     setup = "R1 = 0xFFFFFFFFFFFFFFFF; R2 = 0x0000000000000010; R5 = 0x0000000000000002;"
     scenario = _repeat(_ADD_R1_R5, setup, 3, "(R5, R2, PC, REPEAT_CONTROL[ACTIVE])", condition="0011")
     assert tree.evaluate(scenario, "scenario()") == (
@@ -1639,9 +1637,9 @@ def test_repne_ends_after_the_iteration_whose_observed_value_is_zero(make_tree: 
     ],
 )
 def test_the_start_of_a_repeat_checks_the_body_also_when_the_counter_is_zero(
-    make_tree: Any, body: bytes, mode: str, expected: str
+    shared_tree: Any, body: bytes, mode: str, expected: str
 ) -> None:
-    tree = make_tree(["repcc", "syscall", "movuc"])
+    tree = shared_tree(["repcc", "syscall", "movuc"])
     scenario = (
         FETCH_STATE
         + f"""
@@ -1660,10 +1658,10 @@ def test_the_start_of_a_repeat_checks_the_body_also_when_the_counter_is_zero(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_an_interrupt_between_two_iterations_saves_the_address_of_the_rep(make_tree: Any) -> None:
+def test_an_interrupt_between_two_iterations_saves_the_address_of_the_rep(shared_tree: Any) -> None:
     # Events During a Repeat: the boundary between two iterations admits an interrupt; the saved PC is the REP at
     # 0x3000, the counter holds its value after the first iteration, and the entry ends the repeat.
-    tree = make_tree(["repcc", "add"])
+    tree = shared_tree(["repcc", "add"])
     scenario = (
         ENTRY_STATE
         + f"""
@@ -1700,17 +1698,17 @@ def test_an_interrupt_between_two_iterations_saves_the_address_of_the_rep(make_t
     assert tree.evaluate(scenario, "scenario()") == "(0x0000000000003000, 0x0000000000000002, 0b0)"
 
 
-def test_the_execution_of_an_unprivileged_instruction_in_user_mode_raises_no_privilege_event(make_tree: Any) -> None:
-    tree = make_tree(["add"])
+def test_the_execution_of_an_unprivileged_instruction_in_user_mode_raises_no_privilege_event(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
     add = encoded("10", "00001100010010")  # ADD.Q R1, R2
     scenario = execute_in_mode(add, "0b0", "R1 = 0x0000000000000011; R2 = 0x0000000000000022;", "R2")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000033)"
 
 
-def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fetch_after_eret(make_tree: Any) -> None:
+def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fetch_after_eret(shared_tree: Any) -> None:
     # cfi/landing-check: an admitted interrupt at the boundary before the landing check saves LANDING_PENDING and clears
     # the pending bit of its identity; after ERET the fetch at the returned PC makes the check.
-    tree = make_tree(["add", "cfiland"])
+    tree = shared_tree(["add", "cfiland"])
     scenario = (
         ENTRY_STATE
         + f"""
@@ -1746,7 +1744,7 @@ def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fet
     assert tree.evaluate(scenario, "scenario()") == f"(0b0, 0b0, 0b1, 0x01000003, 0x{code:08X})"
 
 
-def test_the_step_executes_the_representative_instructions_in_order(make_tree: Any) -> None:
+def test_the_step_executes_the_representative_instructions_in_order(shared_tree: Any) -> None:
     # U-012: each step fetches, decodes and executes the instruction at PC and advances PC by its length, or moves to
     # the target of a taken transfer.
     program = [
@@ -1764,7 +1762,7 @@ def test_the_step_executes_the_representative_instructions_in_order(make_tree: A
         stores.append(store(address, data))
         address += len(data)
     stores.append(store(0x4000, encoded("110010", "111011110000000010", bytes([0x10, 0x00]))))  # CALL +0x10
-    tree = make_tree(["add", "cmpxchg", "wrcr", "fadd", "fmadd", "vziplo", "jcc", "call"])
+    tree = shared_tree(["add", "cmpxchg", "wrcr", "fadd", "fmadd", "vziplo", "jcc", "call"])
     newline = "\n          "
     scenario = f"""
         val scenario : unit -> bool
@@ -1826,11 +1824,11 @@ def test_the_step_executes_the_representative_instructions_in_order(make_tree: A
     ],
 )
 def test_a_step_of_a_relative_jcc_moves_pc_to_its_next_instruction(
-    make_tree: Any, flags: int, displacement: int, expected: int
+    shared_tree: Any, flags: int, displacement: int, expected: int
 ) -> None:
     # U-221, U-012: a relative Jcc executes through the step; PC takes the address that the instruction gives, also when
     # that address is its own.
-    tree = make_tree(["jcc"])
+    tree = shared_tree(["jcc"])
     jcc = encoded("10", "11" + "0010" + f"{displacement:08b}")
     scenario = f"""
         val scenario : unit -> bits(64)
@@ -1870,20 +1868,20 @@ def _cpuid(setup: str, selector: str) -> str:
     """
 
 
-def test_the_pabits_field_of_cpuid_is_the_pabits_parameter(make_tree: Any) -> None:
+def test_the_pabits_field_of_cpuid_is_the_pabits_parameter(shared_tree: Any) -> None:
     # implementation-defined-values: class 2, leaf 3 (ADDRESS_WIDTHS), index 1 (PARAMETERS) with pabits 40.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     assert tree.evaluate(_cpuid("pabits = 40;", "0x0000000200030001"), "scenario()") == "0x0000000000000028"
 
 
-def test_an_implementation_parameter_outside_its_range_is_rejected(make_tree: Any) -> None:
+def test_an_implementation_parameter_outside_its_range_is_rejected(shared_tree: Any) -> None:
     # implementation-defined-values: PABITS is from 32 through 56.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     with pytest.raises(AssertionError, match="Type error"):
         tree.evaluate(_cpuid("pabits = 57;", "0x0000000200030001"), "scenario()")
 
 
-def test_a_cpuid_field_names_a_parameter_that_the_model_declares(make_tree: Any, tmp_path: Path) -> None:
+def test_a_cpuid_field_names_a_parameter_that_the_model_declares(make_tree: Any) -> None:
     tree = make_tree(["add"])
     tree.replace(
         "isa/cpuid/classes/implementation/leaves/address_widths/indices/parameters/index.yaml",
@@ -1891,7 +1889,7 @@ def test_a_cpuid_field_names_a_parameter_that_the_model_declares(make_tree: Any,
         "parameter: physical_bits",
     )
     with pytest.raises(LoadError, match="PABITS: the parameter physical_bits is not a register"):
-        reference_of(tree, tmp_path)
+        tree.reference()
 
 
 @pytest.mark.parametrize(
@@ -1906,9 +1904,9 @@ def test_a_cpuid_field_names_a_parameter_that_the_model_declares(make_tree: Any,
         ("0x0000000300000000", "0x0000000000000000"),  # a class that no declaration gives
     ],
 )
-def test_cpuid_gives_the_header_and_the_results_of_a_leaf(make_tree: Any, selector: str, expected: str) -> None:
+def test_cpuid_gives_the_header_and_the_results_of_a_leaf(shared_tree: Any, selector: str, expected: str) -> None:
     # CPUID Feature Discovery chapter: Query Model section and the examples of the leaf descriptions.
-    tree = make_tree(["add"])
+    tree = shared_tree(["add"])
     setup = (
         "CPUID_CACHE_TOPOLOGY_DESCRIPTORS = [|0x0000000000000185, 0x000000000000018B|];"
         " CPUID_BASE_IDENTITY_VENDOR_NAME = [|0x006B636F72646542|];"
@@ -1922,10 +1920,10 @@ _FADD_D = instruction_record("110000", "101000101000010010")  # FADD.D F1, F2
 
 @pytest.mark.parametrize(("available", "expected"), [("0b0", "UNAVAILABLE_INSTRUCTION_EXTENSION"), ("0b1", "true")])
 def test_decode_raises_unavailable_instruction_extension_while_a_required_bit_is_0(
-    make_tree: Any, available: str, expected: str
+    shared_tree: Any, available: str, expected: str
 ) -> None:
     # generated-declarations: the FP availability bit decides whether FADD decodes.
-    tree = make_tree(["fadd"])
+    tree = shared_tree(["fadd"])
     scenario = f"""
         val scenario : unit -> string
         function scenario() = {{
@@ -1943,10 +1941,10 @@ def test_decode_raises_unavailable_instruction_extension_while_a_required_bit_is
     ("available", "expected"), [("0b0", "UNAVAILABLE_INSTRUCTION_EXTENSION"), ("0b1", "RESERVED_INSTRUCTION_ENCODING")]
 )
 def test_the_availability_check_comes_before_the_field_value_check(
-    make_tree: Any, available: str, expected: str
+    shared_tree: Any, available: str, expected: str
 ) -> None:
     # Decode Results section items 5 and 6: BFEXTU.B with lsb 4 and width 7, whose sum is not below 8.
-    tree = make_tree(["bfextu"])
+    tree = shared_tree(["bfextu"])
     record = instruction_record("110010", "111111000010" + "00" + "000100" + "000111" + "0001" + "0010")
     scenario = f"""
         val scenario : unit -> event
@@ -1959,7 +1957,7 @@ def test_the_availability_check_comes_before_the_field_value_check(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_two_forms_with_the_same_fixed_bits_require_the_same_cpuid_bits(make_tree: Any, tmp_path: Path) -> None:
+def test_two_forms_with_the_same_fixed_bits_require_the_same_cpuid_bits(make_tree: Any) -> None:
     # SET and SETcc share fixed bits; a CPUID bit that only SETcc requires leaves the decode undecided.
     tree = make_tree(["set", "setcc"])
     tree.replace(
@@ -1968,7 +1966,7 @@ def test_two_forms_with_the_same_fixed_bits_require_the_same_cpuid_bits(make_tre
         "privilege: unprivileged\nrequired_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#CRC]",
     )
     with pytest.raises(LoadError, match="match the same fixed bits and require other CPUID bits"):
-        reference_of(tree, tmp_path)
+        tree.reference()
 
 
 _FSINA_D = instruction_record("110001", "11111001111010100100010010")  # FSINA.D F1, F2
@@ -2017,16 +2015,14 @@ def test_an_approximate_instruction_whose_contract_is_absent_raises_invalid_oper
         ("invdcache", "isa/instructions/INVDCACHE", "maintain_cache(CACHE_INVALIDATE_DATA, address)"),
     ],
 )
-def test_a_memory_system_effect_is_one_named_event(
-    make_tree: Any, tmp_path: Path, member: str, path: str, body: str
-) -> None:
+def test_a_memory_system_effect_is_one_named_event(shared_tree: Any, member: str, path: str, body: str) -> None:
     # memory-system-effects: the body of a fence, a TLB invalidation and a cache maintenance is one event.
-    tree = make_tree([member])
-    assert reference_of(tree, tmp_path).operations[path].body == body
+    tree = shared_tree([member])
+    assert tree.reference().operations[path].body == body
 
 
-def test_rfence_changes_no_register_flag_or_memory_value(make_tree: Any) -> None:
-    tree = make_tree(["rfence"])
+def test_rfence_changes_no_register_flag_or_memory_value(shared_tree: Any) -> None:
+    tree = shared_tree(["rfence"])
     scenario = """
         val scenario : unit -> bool
         function scenario() = {
@@ -2041,9 +2037,9 @@ def test_rfence_changes_no_register_flag_or_memory_value(make_tree: Any) -> None
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_the_linear_address_of_invpage_is_the_segment_pre_translation_or_the_register(make_tree: Any) -> None:
+def test_the_linear_address_of_invpage_is_the_segment_pre_translation_or_the_register(shared_tree: Any) -> None:
     # memory-system-effects: the linear address of a memory source through a window of base 0x4000, and of a register.
-    tree = make_tree(["invpage"])
+    tree = shared_tree(["invpage"])
     scenario = """
         val scenario : unit -> (bits(64), bits(64))
         function scenario() = {
@@ -2064,10 +2060,10 @@ def test_the_linear_address_of_invpage_is_the_segment_pre_translation_or_the_reg
         ("0x0000000000800021", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000000)"),  # a read-only leaf
     ],
 )
-def test_invdcache_translates_its_address_before_the_event(make_tree: Any, leaf: str, expected: str) -> None:
+def test_invdcache_translates_its_address_before_the_event(shared_tree: Any, leaf: str, expected: str) -> None:
     # memory-system-effects: the translation checks of EA come before the cache-maintenance event, which names the
     # physical maintenance block; the memory value does not change.
-    tree = make_tree(["invdcache"])
+    tree = shared_tree(["invdcache"])
     scenario = (
         PAGED
         + f"""
@@ -2090,9 +2086,9 @@ def test_invdcache_translates_its_address_before_the_event(make_tree: Any, leaf:
 @pytest.mark.parametrize(
     ("ascr", "expected"), [("0x0000000000050001", "Some(0x0005)"), ("0x0000000000050000", "None(())")]
 )
-def test_the_tlb_context_of_invpage_is_the_asid_while_ae_is_1(make_tree: Any, ascr: str, expected: str) -> None:
+def test_the_tlb_context_of_invpage_is_the_asid_while_ae_is_1(shared_tree: Any, ascr: str, expected: str) -> None:
     # TLBs section: the ASID is part of the identity of an entry that is not global only while AE is 1.
-    tree = make_tree(["invpage"])
+    tree = shared_tree(["invpage"])
     scenario = f"""
         val scenario : unit -> option(bits(16))
         function scenario() = {{
@@ -2107,10 +2103,10 @@ _SYSCALL = encoded("0", "0000101")
 _ERET = encoded("0", "0000100")
 
 
-def test_syscall_enters_system_call_and_eret_returns_through_the_user_context_bank(make_tree: Any) -> None:
+def test_syscall_enters_system_call_and_eret_returns_through_the_user_context_bank(shared_tree: Any) -> None:
     # The System Calls example through the step: SYSCALL at 0x400010 enters at EPC with UPC 0x400011, UINFO 3 and SP
     # from SSP; ERET at EPC returns to 0x400011 with the saved FLAGS and SP.
-    tree = make_tree(["syscall", "eret"])
+    tree = shared_tree(["syscall", "eret"])
     scenario = (
         ENTRY_STATE
         + STEP_STATE
@@ -2138,9 +2134,9 @@ def test_syscall_enters_system_call_and_eret_returns_through_the_user_context_ba
     assert tree.evaluate(scenario, "scenario()") == "(true, true)"
 
 
-def test_eret_restores_a_nested_event_from_its_frame(make_tree: Any) -> None:
+def test_eret_restores_a_nested_event_from_its_frame(shared_tree: Any) -> None:
     # ERET steps 3 to 6: a stacked return of a nested PAGE_NOT_PRESENT restores PC, SP, STATUS and the saved FLAGS.
-    tree = make_tree(["syscall", "eret"])
+    tree = shared_tree(["syscall", "eret"])
     scenario = (
         ENTRY_STATE
         + """
@@ -2172,10 +2168,10 @@ def test_eret_restores_a_nested_event_from_its_frame(make_tree: Any) -> None:
     ],
 )
 def test_rdcr_reads_the_control_register_of_its_selector(
-    make_tree: Any, setup: str, selector: str, expected: str
+    shared_tree: Any, setup: str, selector: str, expected: str
 ) -> None:
     # generated-declarations: the reads of RDCR.
-    tree = make_tree(["rdcr", "wrcr"])
+    tree = shared_tree(["rdcr", "wrcr"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -2193,9 +2189,9 @@ def test_rdcr_reads_the_control_register_of_its_selector(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_cpuid_replaces_the_query_selector_with_its_result(make_tree: Any) -> None:
+def test_cpuid_replaces_the_query_selector_with_its_result(shared_tree: Any) -> None:
     # CPUID semantics with the ADDRESS_WIDTHS example: PABITS 40.
-    tree = make_tree(["cpuid"])
+    tree = shared_tree(["cpuid"])
     scenario = """
         val scenario : unit -> bits(64)
         function scenario() = {
@@ -2223,8 +2219,10 @@ def test_cpuid_replaces_the_query_selector_with_its_result(make_tree: Any) -> No
         ),
     ],
 )
-def test_tarm_arms_the_timer_or_posts_its_identity(make_tree: Any, deadline: str, identity: str, expected: str) -> None:
-    tree = make_tree(["tarm"])
+def test_tarm_arms_the_timer_or_posts_its_identity(
+    shared_tree: Any, deadline: str, identity: str, expected: str
+) -> None:
+    tree = shared_tree(["tarm"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64), bool)
         function scenario() = {{
@@ -2265,9 +2263,9 @@ def test_tarm_arms_the_timer_or_posts_its_identity(make_tree: Any, deadline: str
     ],
 )
 def test_vtop_gives_the_current_translation_without_changing_a_descriptor(
-    make_tree: Any, setup: str, source: str, expected: str
+    shared_tree: Any, setup: str, source: str, expected: str
 ) -> None:
-    tree = make_tree(["vtop"])
+    tree = shared_tree(["vtop"])
     scenario = (
         PAGED
         + f"""
@@ -2300,11 +2298,11 @@ _USER_RECORD = [
 
 
 @pytest.mark.parametrize(("address", "expected"), [(0x2000, "SINGLE_STEP"), (0x2004, "ALIGNMENT_FAULT")])
-def test_save_writes_the_base_user_state_record(make_tree: Any, address: int, expected: str) -> None:
+def test_save_writes_the_base_user_state_record(shared_tree: Any, address: int, expected: str) -> None:
     # State Records chapter: R0 through R15, GS0 through GS4, FLAGS, LPC and LPA from the lowest address, 192 bytes,
     # aligned to 8. SAVE R1 saves the address in the slot of R1; a misaligned record raises the event before any byte
     # is written.
-    tree = make_tree(["save"])
+    tree = shared_tree(["save"])
     saved = [int(value, 16) for _, value in _USER_RECORD]
     saved[1] = address
     if expected != "SINGLE_STEP":
@@ -2330,10 +2328,10 @@ def test_save_writes_the_base_user_state_record(make_tree: Any, address: int, ex
     assert tree.evaluate(scenario, "scenario()") == f"({expected}, true)"
 
 
-def test_syscall_in_supervisor_mode_stores_a_frame(make_tree: Any) -> None:
+def test_syscall_in_supervisor_mode_stores_a_frame(shared_tree: Any) -> None:
     # System Calls section: in supervisor mode, SYSCALL makes a supervisor-origin entry, which stores the BASIC frame
     # below SP with the saved PC after SYSCALL and does not change the user context bank.
-    tree = make_tree(["syscall", "eret"])
+    tree = shared_tree(["syscall", "eret"])
     scenario = (
         ENTRY_STATE
         + STEP_STATE
@@ -2369,9 +2367,9 @@ def test_syscall_in_supervisor_mode_stores_a_frame(make_tree: Any) -> None:
     ],
 )
 def test_a_payload_table_operand_allows_only_the_values_of_its_table(
-    make_tree: Any, constant: int, expected: str
+    shared_tree: Any, constant: int, expected: str
 ) -> None:
-    tree = make_tree(["fmovcr"])
+    tree = shared_tree(["fmovcr"])
     record = instruction_record("110001", "11101100100" + "0" + "00" + "0010", bytes([constant]))
     scenario = f"""
         val scenario : unit -> event

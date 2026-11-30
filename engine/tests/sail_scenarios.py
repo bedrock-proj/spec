@@ -1,17 +1,8 @@
 """Sail scenario helpers that the Sail model tests share: the bytes and record of an encoding, stores to physical
-memory, the state that a fetch, a step, an event entry or a paged access needs, and the Sail reference of a tree.
+memory, the state that a fetch, a step, an event entry or a paged access needs.
 """
 
 from __future__ import annotations
-
-from pathlib import Path
-from typing import Any
-
-from bedrock.document.sail import sail_reference
-
-
-def reference_of(tree: Any, tmp_path: Path) -> Any:
-    return sail_reference(tree.load(), tree.root, tmp_path / "sail")
 
 
 def instruction_record(framing: str, opcode: str, payload: bytes = b"") -> str:

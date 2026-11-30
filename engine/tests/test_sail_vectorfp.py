@@ -31,9 +31,9 @@ def _caught(call: str) -> str:
     return f"try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }}"
 
 
-def test_cfissave_and_cfisrestore_move_the_key_through_the_record(make_tree: Any) -> None:
+def test_cfissave_and_cfisrestore_move_the_key_through_the_record(shared_tree: Any) -> None:
     # CFI supervisor-state record: LKL in the slot at the record address, LKH in the next. CFISRESTORE replaces both.
-    tree = make_tree(["cfissave", "cfisrestore"])
+    tree = shared_tree(["cfissave", "cfisrestore"])
     scenario = f"""
         val scenario : unit -> (bits(64), bits(64), bits(64), bits(64))
         function scenario() = {{
@@ -51,9 +51,9 @@ def test_cfissave_and_cfisrestore_move_the_key_through_the_record(make_tree: Any
     )
 
 
-def test_cfisrestore_accepts_the_all_zero_key(make_tree: Any) -> None:
+def test_cfisrestore_accepts_the_all_zero_key(shared_tree: Any) -> None:
     # CFISRESTORE: the all-zero value is valid and disables CFI.
-    tree = make_tree(["cfisrestore"])
+    tree = shared_tree(["cfisrestore"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -84,9 +84,9 @@ def test_cfisrestore_accepts_the_all_zero_key(make_tree: Any) -> None:
     ],
 )
 def test_fpcall_installs_a_resident_continuation_that_pret_authenticates(
-    make_tree: Any, setup: str, expected: str
+    shared_tree: Any, setup: str, expected: str
 ) -> None:
-    tree = make_tree(["fpcall", "pret"])
+    tree = shared_tree(["fpcall", "pret"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64), bits(1))
         function scenario() = {{
@@ -141,8 +141,8 @@ def _long(between: str) -> str:
         ),
     ],
 )
-def test_plret_authenticates_the_record_that_plcall_writes(make_tree: Any, between: str, expected: str) -> None:
-    tree = make_tree(["plcall", "plret"])
+def test_plret_authenticates_the_record_that_plcall_writes(shared_tree: Any, between: str, expected: str) -> None:
+    tree = shared_tree(["plcall", "plret"])
     assert tree.evaluate(_long(between), "scenario()") == expected
 
 
@@ -153,9 +153,9 @@ def test_plret_authenticates_the_record_that_plcall_writes(make_tree: Any, betwe
         "PLRET()",
     ],
 )
-def test_the_long_protected_transfers_need_a_nonzero_key(make_tree: Any, call: str) -> None:
+def test_the_long_protected_transfers_need_a_nonzero_key(shared_tree: Any, call: str) -> None:
     # While the CFI key is zero, the event comes before any access to an operand or the stack.
-    tree = make_tree(["plcall", "plret"])
+    tree = shared_tree(["plcall", "plret"])
     scenario = f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
@@ -173,8 +173,8 @@ def test_the_long_protected_transfers_need_a_nonzero_key(make_tree: Any, call: s
     )
 
 
-def test_plret_with_a_resident_continuation_raises_invalid_control_transition(make_tree: Any) -> None:
-    tree = make_tree(["plret"])
+def test_plret_with_a_resident_continuation_raises_invalid_control_transition(shared_tree: Any) -> None:
+    tree = shared_tree(["plret"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -197,9 +197,9 @@ def test_plret_with_a_resident_continuation_raises_invalid_control_transition(ma
     ],
 )
 def test_wake_wakes_the_monitor_with_the_same_physical_start_address(
-    make_tree: Any, offset: str, expected: str
+    shared_tree: Any, offset: str, expected: str
 ) -> None:
-    tree = make_tree(["wait", "wake"])
+    tree = shared_tree(["wait", "wake"])
     scenario = (
         PAGED
         + f"""
@@ -250,8 +250,8 @@ def _run(tree: Any, call: str, setup: str, fstatus: str = "0x0000") -> str:
     return tree.evaluate(scenario, "scenario()")
 
 
-def test_vfcopysign_takes_the_magnitude_of_the_destination_and_the_sign_of_the_source(make_tree: Any) -> None:
-    tree = make_tree(["vfcopysign"])
+def test_vfcopysign_takes_the_magnitude_of_the_destination_and_the_sign_of_the_source(shared_tree: Any) -> None:
+    tree = shared_tree(["vfcopysign"])
     setup = f"""
           V1 = {_vector("0xC000000000000000_3FF0000000000000")};
           V2 = {_vector("0x0000000000000001_8000000000000000")};
@@ -262,8 +262,8 @@ def test_vfcopysign_takes_the_magnitude_of_the_destination_and_the_sign_of_the_s
     )
 
 
-def test_vfdup_writes_every_element_and_clears_the_bits_at_vlen_and_above(make_tree: Any) -> None:
-    tree = make_tree(["vfdup"])
+def test_vfdup_writes_every_element_and_clears_the_bits_at_vlen_and_above(shared_tree: Any) -> None:
+    tree = shared_tree(["vfdup"])
     scenario = f"""
         val scenario : unit -> bits(256)
         function scenario() = {{
@@ -288,8 +288,8 @@ def test_vfdup_writes_every_element_and_clears_the_bits_at_vlen_and_above(make_t
         ("0xFFFFFFFFFFFFFFFF", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0xFFFFFFFFFFFFFFFF)"),
     ],
 )
-def test_vfextract_copies_the_indexed_element(make_tree: Any, index: str, expected: str) -> None:
-    tree = make_tree(["vfextract"])
+def test_vfextract_copies_the_indexed_element(shared_tree: Any, index: str, expected: str) -> None:
+    tree = shared_tree(["vfextract"])
     scenario = f"""
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
@@ -313,8 +313,8 @@ def test_vfextract_copies_the_indexed_element(make_tree: Any, index: str, expect
         ("0x0000000000000002", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0xBFF00000000000003FF0000000000000, 0x0000)"),
     ],
 )
-def test_vfinsert_replaces_only_the_indexed_element(make_tree: Any, index: str, expected: str) -> None:
-    tree = make_tree(["vfinsert"])
+def test_vfinsert_replaces_only_the_indexed_element(shared_tree: Any, index: str, expected: str) -> None:
+    tree = shared_tree(["vfinsert"])
     setup = f"""
           F1 = 0x4000000000000000;
           R1 = {index};
@@ -323,10 +323,10 @@ def test_vfinsert_replaces_only_the_indexed_element(make_tree: Any, index: str, 
     assert _run(tree, "VFINSERT(64, FLOAT(ref F1), GENERAL(ref R1), VECTOR(ref V1))", setup) == expected
 
 
-def test_vfcvtd_converts_the_low_field_of_each_active_container(make_tree: Any) -> None:
+def test_vfcvtd_converts_the_low_field_of_each_active_container(shared_tree: Any) -> None:
     # 64-bit containers: the S field of container 0 is 1, which becomes the D 1; the signaling NaN of container 1 is
     # quieted with its payload at the top of the D field, and it generates NV. The other source bits are ignored.
-    tree = make_tree(["vfcvtd"])
+    tree = shared_tree(["vfcvtd"])
     setup = f"""
           V1 = {_vector("0xFFFFFFFFFFFFFFFF_FFFFFFFFFFFFFFFF")};
           V2 = {_vector("0xAAAAAAAA7F800001_AAAAAAAA3F800000")};
@@ -337,9 +337,9 @@ def test_vfcvtd_converts_the_low_field_of_each_active_container(make_tree: Any) 
     )
 
 
-def test_vfcvtd_from_integer_rounds_a_q_value_that_d_cannot_hold(make_tree: Any) -> None:
+def test_vfcvtd_from_integer_rounds_a_q_value_that_d_cannot_hold(shared_tree: Any) -> None:
     # -1 is exact. 2^53 + 1 is a tie between 2^53 and 2^53 + 2 and rounds to the even 2^53, with NX.
-    tree = make_tree(["vfcvtd"])
+    tree = shared_tree(["vfcvtd"])
     setup = f"""
           V1 = {_vector("0x0000000000000000_0000000000000000")};
           V2 = {_vector("0x0020000000000001_FFFFFFFFFFFFFFFF")};
@@ -349,10 +349,10 @@ def test_vfcvtd_from_integer_rounds_a_q_value_that_d_cannot_hold(make_tree: Any)
     assert _run(tree, call, setup) == "(SINGLE_STEP, 0x4340000000000000BFF0000000000000, 0x0001)"
 
 
-def test_vfcvth_replaces_the_low_field_and_keeps_the_rest_of_the_container(make_tree: Any) -> None:
+def test_vfcvth_replaces_the_low_field_and_keeps_the_rest_of_the_container(shared_tree: Any) -> None:
     # S sources: 32-bit containers, predicate bits 0 and 4. 1 becomes the H 1; 65536 overflows H to +inf with OF and
     # NX. The high halves of the active containers and the inactive containers keep 0xAAAA.
-    tree = make_tree(["vfcvth"])
+    tree = shared_tree(["vfcvth"])
     setup = f"""
           V1 = {_vector("0xAAAAAAAA_AAAAAAAA_AAAAAAAA_AAAAAAAA")};
           V2 = {_vector("0x40000000_40000000_47800000_3F800000")};
@@ -363,10 +363,10 @@ def test_vfcvth_replaces_the_low_field_and_keeps_the_rest_of_the_container(make_
     )
 
 
-def test_vfcvts_from_h_replaces_the_whole_32_bit_container(make_tree: Any) -> None:
+def test_vfcvts_from_h_replaces_the_whole_32_bit_container(shared_tree: Any) -> None:
     # The container of an H source and an S result is 32 bits: the S result fills it, and the source bits above the H
     # field are ignored.
-    tree = make_tree(["vfcvts"])
+    tree = shared_tree(["vfcvts"])
     setup = f"""
           V1 = {_vector("0x00000000_00000000_00000000_00000000")};
           V2 = {_vector("0x00000000_00000000_55554000_55553C00")};
@@ -387,9 +387,9 @@ def test_vfcvts_from_h_replaces_the_whole_32_bit_container(make_tree: Any) -> No
     ],
 )
 def test_the_integer_conversions_read_the_source_with_their_signedness(
-    make_tree: Any, function: str, expected: str
+    shared_tree: Any, function: str, expected: str
 ) -> None:
-    tree = make_tree(["vfcvts", "vfcvtus"])
+    tree = shared_tree(["vfcvts", "vfcvtus"])
     setup = f"""
           V1 = {_vector("0x00000000_00000000_00000000_00000000")};
           V2 = {_vector("0x00000000_00000000_00000003_FFFFFFFF")};
@@ -399,9 +399,9 @@ def test_the_integer_conversions_read_the_source_with_their_signedness(
     assert _run(tree, call, setup) == expected
 
 
-def test_vfcvtud_converts_an_unsigned_q_value(make_tree: Any) -> None:
+def test_vfcvtud_converts_an_unsigned_q_value(shared_tree: Any) -> None:
     # 2^64 - 1 rounds to 2^64 with NX.
-    tree = make_tree(["vfcvtud"])
+    tree = shared_tree(["vfcvtud"])
     setup = f"""
           V1 = {_vector("0x0000000000000000_0000000000000000")};
           V2 = {_vector("0x0000000000000800_FFFFFFFFFFFFFFFF")};
@@ -412,9 +412,9 @@ def test_vfcvtud_converts_an_unsigned_q_value(make_tree: Any) -> None:
     )
 
 
-def test_vfcvtuh_converts_an_unsigned_l_value_into_a_32_bit_container(make_tree: Any) -> None:
+def test_vfcvtuh_converts_an_unsigned_l_value_into_a_32_bit_container(shared_tree: Any) -> None:
     # 2048 is exact in H: 0x6800 in the low half of the container, whose high half keeps 0xAAAA.
-    tree = make_tree(["vfcvtuh"])
+    tree = shared_tree(["vfcvtuh"])
     setup = f"""
           V1 = {_vector("0xAAAAAAAA_AAAAAAAA_AAAAAAAA_AAAAAAAA")};
           V2 = {_vector("0x00000000_00000000_00000000_00000800")};
@@ -425,10 +425,10 @@ def test_vfcvtuh_converts_an_unsigned_l_value_into_a_32_bit_container(make_tree:
     )
 
 
-def test_vfmin_and_vfmax_select_by_the_rules_of_fmin_and_fmax(make_tree: Any) -> None:
+def test_vfmin_and_vfmax_select_by_the_rules_of_fmin_and_fmax(shared_tree: Any) -> None:
     # D elements of dst and src: (2.0, 1.0) and (quiet NaN, 3.0). FMIN and FMAX give the numeric operand when exactly
     # one operand is a NaN, and a quiet NaN generates no cause.
-    tree = make_tree(["vfmin", "vfmax"])
+    tree = shared_tree(["vfmin", "vfmax"])
     setup = f"""
           V1 = {_vector("0x7FF8000000000000_4000000000000000")};
           V2 = {_vector("0x4008000000000000_3FF0000000000000")};
@@ -442,8 +442,8 @@ def test_vfmin_and_vfmax_select_by_the_rules_of_fmin_and_fmax(make_tree: Any) ->
     )
 
 
-def test_vfmin_keeps_an_inactive_destination_element(make_tree: Any) -> None:
-    tree = make_tree(["vfmin"])
+def test_vfmin_keeps_an_inactive_destination_element(shared_tree: Any) -> None:
+    tree = shared_tree(["vfmin"])
     setup = f"""
           V1 = {_vector("0x7FF8000000000000_4000000000000000")};
           V2 = {_vector("0x4008000000000000_3FF0000000000000")};
@@ -463,8 +463,8 @@ def test_vfmin_keeps_an_inactive_destination_element(make_tree: Any) -> None:
         ("0x0008", "(FLOATING_POINT_EXCEPTION, 0x00000000000000003F80000040C00000, 0x0000)"),
     ],
 )
-def test_vfdiv_tests_the_causes_of_all_active_elements_together(make_tree: Any, fstatus: str, expected: str) -> None:
-    tree = make_tree(["vfdiv"])
+def test_vfdiv_tests_the_causes_of_all_active_elements_together(shared_tree: Any, fstatus: str, expected: str) -> None:
+    tree = shared_tree(["vfdiv"])
     setup = f"""
           V1 = {_vector("0x00000000_00000000_3F800000_40C00000")};
           V2 = {_vector("0x00000000_00000000_00000000_40000000")};
@@ -485,8 +485,8 @@ def test_vfdiv_tests_the_causes_of_all_active_elements_together(make_tree: Any, 
         ("VFREDMAX", "0x0000", "0xFFF0000000000000"),
     ],
 )
-def test_the_minimum_and_maximum_reductions(make_tree: Any, function: str, predicate: str, expected: str) -> None:
-    tree = make_tree(["vfredmin", "vfredmax"])
+def test_the_minimum_and_maximum_reductions(shared_tree: Any, function: str, predicate: str, expected: str) -> None:
+    tree = shared_tree(["vfredmin", "vfredmax"])
     scenario = f"""
         val scenario : unit -> bits(64)
         function scenario() = {{
@@ -513,8 +513,8 @@ def test_the_minimum_and_maximum_reductions(make_tree: Any, function: str, predi
         ("VFCEIL_IN_PLACE", "(SINGLE_STEP, 0x0000000000000000BF80000040400000, 0x0000)"),
     ],
 )
-def test_the_integral_roundings_of_each_active_element(make_tree: Any, function: str, expected: str) -> None:
-    tree = make_tree(["vfround", "vftrunc", "vffloor", "vfceil"])
+def test_the_integral_roundings_of_each_active_element(shared_tree: Any, function: str, expected: str) -> None:
+    tree = shared_tree(["vfround", "vftrunc", "vffloor", "vfceil"])
     setup = f"""
           V1 = {_vector("0x00000000_00000000_BFC00000_40200000")};
           P0 = {_predicate("0x0011")};
@@ -522,10 +522,10 @@ def test_the_integral_roundings_of_each_active_element(make_tree: Any, function:
     assert _run(tree, f"{function}(32, PREDICATE(ref P0), VECTOR(ref V1))", setup) == expected
 
 
-def test_vfclass_writes_the_class_bitmap_of_each_active_element(make_tree: Any) -> None:
+def test_vfclass_writes_the_class_bitmap_of_each_active_element(shared_tree: Any) -> None:
     # H elements: -0 sets NZERO (bit 3), and the signaling NaN 0x7C01 sets SNAN (bit 8) without NV. The inactive element
     # 2 keeps 0x1234.
-    tree = make_tree(["vfclass"])
+    tree = shared_tree(["vfclass"])
     setup = f"""
           V1 = {_vector("0x0000_0000_0000_0000_0000_1234_7C01_8000")};
           P0 = {_predicate("0x0005")};
@@ -545,8 +545,8 @@ def test_vfclass_writes_the_class_bitmap_of_each_active_element(make_tree: Any) 
         ("VFNMSUB", "0xC0A00000"),
     ],
 )
-def test_the_fused_operations_of_each_active_element(make_tree: Any, function: str, expected: str) -> None:
-    tree = make_tree(["vfmadd", "vfmsub", "vfnmadd", "vfnmsub"])
+def test_the_fused_operations_of_each_active_element(shared_tree: Any, function: str, expected: str) -> None:
+    tree = shared_tree(["vfmadd", "vfmsub", "vfnmadd", "vfnmsub"])
     setup = f"""
           V1 = {_vector("0x3F800000")};
           V2 = {_vector("0x40000000")};
@@ -574,8 +574,8 @@ def test_the_fused_operations_of_each_active_element(make_tree: Any, function: s
         ),
     ],
 )
-def test_the_conversions_to_an_l_integer(make_tree: Any, function: str, source: str, expected: str) -> None:
-    tree = make_tree(["vfcvtl", "vfcvtul"])
+def test_the_conversions_to_an_l_integer(shared_tree: Any, function: str, source: str, expected: str) -> None:
+    tree = shared_tree(["vfcvtl", "vfcvtul"])
     setup = f"""
           V1 = {_vector("0x00000000_00000000_00000000_00000000")};
           V2 = {_vector(source)};
@@ -593,8 +593,8 @@ def test_the_conversions_to_an_l_integer(make_tree: Any, function: str, source: 
         ("VFCVTUQ", "(SINGLE_STEP, 0xAAAAAAAAAAAAAAAA0000000000000006, 0x0000)"),
     ],
 )
-def test_the_conversions_from_h_to_a_q_integer(make_tree: Any, function: str, expected: str) -> None:
-    tree = make_tree(["vfcvtq", "vfcvtuq"])
+def test_the_conversions_from_h_to_a_q_integer(shared_tree: Any, function: str, expected: str) -> None:
+    tree = shared_tree(["vfcvtq", "vfcvtuq"])
     setup = f"""
           V1 = {_vector("0xAAAAAAAAAAAAAAAA_AAAAAAAAAAAAAAAA")};
           V2 = {_vector("0x0000000000000000_0000000000004600")};
