@@ -1,0 +1,7 @@
+\texttt{element\_square\_roots(active, sources)} returns the elements of \texttt{sources} with the square root of each
+element that \texttt{active} selects in place of that element. Each root is rounded once by the rules of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter. A signaling NaN generates NV, a value less than zero gives the default NaN and generates NV, and an inexact
+root generates NX. The causes of the selected elements take effect together, by the rules of the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter.

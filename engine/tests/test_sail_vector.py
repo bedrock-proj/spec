@@ -281,3 +281,75 @@ def test_the_index_forms_extend_the_index_element_as_their_table_row_gives(
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+_FP_STATE = """
+          FFLAGS = Mk_FFLAGS_value(0x0000);
+          FP_STATE_MODIFIED = 0b0;
+"""
+
+
+@pytest.mark.parametrize(
+    ("predicate", "fstatus", "expected"),
+    [
+        # Elements 0, 1 and 3 are active: 2, sqrt(2) rounded to 0x3FB504F3 with NX, and 3. Element 2 is inactive: it
+        # keeps -1 and generates no cause.
+        ("0x1011", "0x0000", "(SINGLE_STEP, 0x40400000BF8000003FB504F340000000, 0x0001)"),
+        # Element 2 active too: the root of -1 is the default NaN with NV, and the causes of the elements join.
+        ("0x1111", "0x0000", "(SINGLE_STEP, 0x404000007FC000003FB504F340000000, 0x0011)"),
+        # With NX_EN 1, the joined NX raises FLOATING_POINT_EXCEPTION: no element and no flag is written.
+        ("0x1011", "0x0001", "(FLOATING_POINT_EXCEPTION, 0x41100000BF8000004000000040800000, 0x0000)"),
+    ],
+)
+def test_vfsqrt_tests_the_joined_causes_of_its_active_elements(
+    make_tree: Any, predicate: str, fstatus: str, expected: str
+) -> None:
+    tree = make_tree(["vfsqrt"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(128), bits(16))
+        function scenario() = {{
+          {VLEN_128}
+          {_FP_STATE}
+          FSTATUS = Mk_FSTATUS_value({fstatus});
+          V1 = {_vector("0x41100000_BF800000_40000000_40800000")};
+          P0 = {_predicate(predicate)};
+          let raised : event = try {{
+            VFSQRT_IN_PLACE(32, PREDICATE(ref P0), VECTOR(ref V1));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, V1[127 .. 0], FFLAGS.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("predicate", "vector", "expected"),
+    [
+        # In element order from -0: -0 + 1 = 1, then 1 + 2^-24 twice, each a tie that rounds to 1 with NX. The sum of
+        # the two small elements first would give 0x3F800001.
+        ("0x1111", "0x00000000_33800000_33800000_3F800000", "(0x000000003F800000, 0x0001)"),
+        # No active element gives negative zero.
+        ("0x0000", "0x00000000_33800000_33800000_3F800000", "(0x0000000080000000, 0x0000)"),
+        # +infinity + -infinity is invalid: the default NaN and NV.
+        ("0x0011", "0x00000000_00000000_FF800000_7F800000", "(0x000000007FC00000, 0x0010)"),
+    ],
+)
+def test_vfredadd_adds_the_active_elements_in_element_order(
+    make_tree: Any, predicate: str, vector: str, expected: str
+) -> None:
+    tree = make_tree(["vfredadd"])
+    scenario = f"""
+        val scenario : unit -> (bits(64), bits(16))
+        function scenario() = {{
+          {VLEN_128}
+          {_FP_STATE}
+          FSTATUS = Mk_FSTATUS_value(0x0000);
+          F1 = 0xFFFFFFFFFFFFFFFF;
+          V1 = {_vector(vector)};
+          P0 = {_predicate(predicate)};
+          VFREDADD(32, PREDICATE(ref P0), VECTOR(ref V1), FLOAT(ref F1));
+          (F1, FFLAGS.bits)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected

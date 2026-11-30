@@ -246,21 +246,24 @@ val zero_sum_negative : (bool, bool) -> bool
 function zero_sum_negative(first, second) =
   if first == second then first else FSTATUS_RM_bits(FSTATUS[RM]) == FSTATUS_RM_TOWARD_NEGATIVE
 
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_add(first, second) = {
+// The rounded sum of two values and its causes, before the exception rules.
+val fp_sum : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_sum(first, second) = {
   let width = length(first);
   let x = fp_decode(first);
   let y = fp_decode(second);
   let invalid = x.class_of == FP_INFINITY & y.class_of == FP_INFINITY & x.negative != y.negative;
   let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y) | invalid};
-  let rounded : fp_rounded('n) =
-    if is_nan(x) | is_nan(y) | invalid then struct {value = fp_nan_result([first, second]), causes = causes}
-    else if x.class_of == FP_INFINITY then struct {value = first, causes = causes}
-    else if y.class_of == FP_INFINITY then struct {value = second, causes = causes}
-    else fp_exact(width, signed_value(x) + signed_value(y), zero_sum_negative(x.negative, y.negative));
-  fp_signal(rounded)
+  if is_nan(x) | is_nan(y) | invalid then struct {value = fp_nan_result([first, second]), causes = causes}
+  else if x.class_of == FP_INFINITY then struct {value = first, causes = causes}
+  else if y.class_of == FP_INFINITY then struct {value = second, causes = causes}
+  else fp_exact(width, signed_value(x) + signed_value(y), zero_sum_negative(x.negative, y.negative))
 }
+
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
+function fp_add(first, second) = fp_signal(fp_sum(first, second))
 
 $[sail_helper "Floating-Point Arithmetic"]
 val fp_multiply_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> bits('n)
@@ -419,4 +422,49 @@ function fp_inexact_result(value) = {
   if tiny & FSTATUS[FTZ] == 0b1 then
     struct {value = fp_encode(length(value), result.negative, 0, 0), causes = {no_causes with UF = true, NX = true}}
   else struct {value = value, causes = {no_causes with UF = tiny, NX = true}}
+}
+
+// The integer square root of a nonnegative integer: the greatest integer whose square is not greater than it.
+val integer_square_root : int -> int
+function integer_square_root(value) = {
+  var low : int = 0;
+  var high : int = value + 1;
+  while high - low > 1 do {
+    let middle = (low + high) / 2;
+    if middle * middle <= value then low = middle else high = middle
+  };
+  low
+}
+
+// The integer significand m and the exponent q of a finite value that is not zero after FSTATUS.DAZ, with a
+// magnitude of m * 2^q.
+val fp_finite_parts : forall 'n, 'n in {16, 32, 64}. bits('n) -> (int, int)
+function fp_finite_parts(value) = {
+  let width = length(value);
+  let t = trailing_significand_bits(width);
+  let trailing = unsigned(value) % pow2(t);
+  let biased = (unsigned(value) / pow2(t)) % (2 * bias(width) + 2);
+  if biased == 0 then (trailing, 1 - bias(width) - t) else (pow2(t) + trailing, biased - bias(width) - t)
+}
+
+// The square root of a value, rounded once, and its causes, before the exception rules. An inexact integer root
+// rounds as root + 1/2, which no rounding boundary of the format separates from the exact root.
+val fp_square_root : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
+function fp_square_root(value) = {
+  let width = length(value);
+  let x = fp_decode(value);
+  if is_nan(x) then struct {value = fp_nan_result([value]), causes = {no_causes with NV = signaling_nan(x)}}
+  else if x.class_of == FP_ZERO then struct {value = fp_operand_value(value, x), causes = no_causes}
+  else if x.negative then struct {value = fp_default_nan(width), causes = {no_causes with NV = true}}
+  else if x.class_of == FP_INFINITY then struct {value = value, causes = no_causes}
+  else {
+    let (significand, exponent) = fp_finite_parts(value);
+    let (even, half) : (int, int) =
+      if exponent % 2 == 0 then (significand, exponent / 2) else (2 * significand, (exponent - 1) / 2);
+    let extra = trailing_significand_bits(width) + 3;
+    let scaled = even * pow2(2 * extra);
+    let root = integer_square_root(scaled);
+    let bound = if root * root == scaled then to_real(root) else to_real(2 * root + 1) / to_real(2);
+    fp_round(width, false, bound * power_of_two(half - extra))
+  }
 }
