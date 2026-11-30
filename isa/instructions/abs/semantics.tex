@@ -1,26 +1,26 @@
 \BedrockSemanticsItem{Effect}
-ABS reads \texttt{dst} at the selected size of $n$ bits as a signed integer $x$. It writes $-x$ modulo $2^{n}$ to
-\texttt{dst} when $x$ is negative, and $x$ when $x$ is zero or positive. As an unsigned integer, the $n$-bit result is
-$|x|$ for every $x$. For the least signed value $x = -2^{n-1}$, the result is the value that ABS reads, which is
-negative as a signed integer.
+\BedrockRef{isa/instructions/ABS} reads \texttt{dst} at the selected size of $n$ bits as a signed integer $x$. It writes
+$-x$ modulo $2^{n}$ to \texttt{dst} when $x$ is negative, and $x$ when $x$ is zero or positive. As an unsigned integer,
+the $n$-bit result is $|x|$ for every $x$. For the least signed value $x = -2^{n-1}$, the result is the value that
+\BedrockRef{isa/instructions/ABS} reads, which is negative as a signed integer.
 
 A register \texttt{dst} receives the result sign-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. A memory \texttt{dst} receives the $n$-bit result.
 
-For example, ABS.L of \texttt{0xFFFFFFFE} ($-2$) writes \texttt{0x00000002}, and a register \texttt{dst} then holds
-\texttt{0x0000000000000002}. ABS.L of \texttt{0x80000000} ($-2^{31}$) writes \texttt{0x80000000}, and a register
-\texttt{dst} then holds \texttt{0xFFFFFFFF80000000}. ABS.B of a memory byte \texttt{0xFE} writes \texttt{0x02} to that
-byte.
+For example, \texttt{ABS.L} of \texttt{0xFFFFFFFE} ($-2$) writes \texttt{0x00000002}, and a register \texttt{dst} then
+holds \texttt{0x0000000000000002}. \texttt{ABS.L} of \texttt{0x80000000} ($-2^{31}$) writes \texttt{0x80000000}, and a
+register \texttt{dst} then holds \texttt{0xFFFFFFFF80000000}. \texttt{ABS.B} of a memory byte \texttt{0xFE} writes
+\texttt{0x02} to that byte.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{dst} is one load and then one store of the result to the same bytes. The load and the store are two
 accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
 section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of ABS does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/ABS} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
@@ -28,13 +28,14 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-ABS raises no event of its own for any value of its operands.
+\BedrockRef{isa/instructions/ABS} raises no event of its own for any value of its operands.
 
-A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before ABS
-reads it, because ABS reads and writes it, as the
+A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/instructions/ABS} reads it, because \BedrockRef{isa/instructions/ABS} reads and writes it, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, ABS writes no operand: a
-faulting load comes before the store, and a faulting store writes no byte.
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
+\BedrockRef{isa/instructions/ABS} writes no operand: a faulting load comes before the store, and a faulting store writes
+no byte.

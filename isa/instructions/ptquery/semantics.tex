@@ -19,10 +19,11 @@ descriptor, and the walk keeps the complete \BedrockRef{isa/PAGE_TABLE#TABLE.NEX
 A failure before \BedrockRef{isa/instructions/PTQUERY} reads the requested descriptor makes the query unsuccessful.
 
 A query of a level above the level where the walk of the format that \BedrockRef{isa/control_registers/PTCR#TT} selects
-starts is unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor. When \BedrockRef{isa/control_registers/PTCR#TT} holds a format that
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} does not report, every query is unsuccessful
-before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor. For example, with \BedrockRef{isa/control_registers/PTCR/TT#LA45}, an L4 query is
-unsuccessful.
+starts is unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor. When
+\BedrockRef{isa/control_registers/PTCR#TT} holds a format that
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} does not report, every query is
+unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor. For example, with
+\BedrockRef{isa/control_registers/PTCR/TT#LA45}, an \BedrockRef{isa/PAGE_TABLE#L4} query is unsuccessful.
 
 The walk ignores \BedrockRef{isa/control_registers/PTCR#PE}. It does not set the \BedrockRef{isa/PAGE_TABLE#LEAF.A} bit or the
 \BedrockRef{isa/PAGE_TABLE#LEAF.D} bit, and it does not change a TLB entry.

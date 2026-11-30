@@ -14,10 +14,11 @@ A register \texttt{dst} receives the sum zero-extended to the width of the regis
 gives. \BedrockRef{isa/instructions/ADD} reads both operands before it writes \texttt{dst}. When \texttt{src} and \texttt{dst} name the same
 register, \BedrockRef{isa/instructions/ADD} adds the value of that register to itself.
 
-For example, \texttt{R1} holds \texttt{0x1234567812345678}, and \texttt{ADD.B} adds the source \texttt{0x90} to \texttt{R1}.
-\BedrockRef{isa/instructions/ADD} reads the B value \texttt{0x78}. The exact sum \texttt{0x108} does not fit in 8 bits, so \BedrockRef{isa/instructions/ADD} writes \texttt{0x08},
-and \texttt{R1} holds \texttt{0x0000000000000008}. \texttt{ADD.Q} with the signed 16-bit immediate \texttt{0xFFF8} and the
-destination \BedrockRef{isa/registers/SPECIAL/SP} adds $-8$ to SP.
+For example, \texttt{R1} holds \texttt{0x1234567812345678}, and \texttt{ADD.B} adds the source \texttt{0x90} to
+\texttt{R1}. \BedrockRef{isa/instructions/ADD} reads the \texttt{B} value \texttt{0x78}. The exact sum \texttt{0x108}
+does not fit in 8 bits, so \BedrockRef{isa/instructions/ADD} writes \texttt{0x08}, and \texttt{R1} holds
+\texttt{0x0000000000000008}. \texttt{ADD.Q} with the signed 16-bit immediate \texttt{0xFFF8} and the destination
+\BedrockRef{isa/registers/SPECIAL/SP} adds $-8$ to \BedrockRef{isa/registers/SPECIAL/SP}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its $n/8$ bytes. A memory \texttt{dst} is one load of its $n/8$ bytes and then one

@@ -5,11 +5,12 @@
 \texttt{lo} is greater than or equal to \texttt{hi}, the interval is empty and the violation result is 1 for every
 value.
 
-The condition \texttt{VS} on the flags that \BedrockRef{isa/instructions/BNDUXI} writes is true when the violation result is 1. The \BedrockRef{isa/instructions/REPcc} observed
-value is the violation result as a B value, 0 or 1.
+The condition \texttt{VS} on the flags that \BedrockRef{isa/instructions/BNDUXI} writes is true when the violation
+result is 1. The \BedrockRef{isa/instructions/REPcc} observed value is the violation result as a \texttt{B} value, 0 or
+1.
 
-For example, a B check with \texttt{lo} = \texttt{0x02} and \texttt{hi} = \texttt{0xFE} (254) gives the violation result
-1 for the value \texttt{0x02} and 0 for the value \texttt{0xFE}.
+For example, a \texttt{B} check with \texttt{lo} = \texttt{0x02} and \texttt{hi} = \texttt{0xFE} (254) gives the
+violation result 1 for the value \texttt{0x02} and 0 for the value \texttt{0xFE}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{value} is one load. \BedrockRef{isa/instructions/BNDUXI} does not write it.
@@ -28,5 +29,5 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/BNDUXI} writes no operand and does
-not change FLAGS.
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event,
+\BedrockRef{isa/instructions/BNDUXI} writes no operand and does not change \BedrockRef{isa/registers/STATE/FLAGS}.

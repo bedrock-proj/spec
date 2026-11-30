@@ -1,10 +1,10 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/EXTZW} reads the B value of \texttt{src} and zero-extends it to W, as the
+\BedrockRef{isa/instructions/EXTZW} reads the \texttt{B} value of \texttt{src} and zero-extends it to \texttt{W}, as the
 \nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. Bits 7..0 of the result are \texttt{src}, and bits 15..8 are 0. \BedrockRef{isa/instructions/EXTZW} writes the W result to
-\texttt{dst}. \texttt{dst} is an EA operand that \BedrockRef{isa/instructions/EXTZW} writes, so it is a memory operand of 2 bytes, as the
-\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
-\nameref{bedrock-chapter:effective_address} chapter gives.
+chapter gives. Bits 7..0 of the result are \texttt{src}, and bits 15..8 are 0. \BedrockRef{isa/instructions/EXTZW}
+writes the \texttt{W} result to \texttt{dst}. \texttt{dst} is an EA operand that \BedrockRef{isa/instructions/EXTZW}
+writes, so it is a memory operand of 2 bytes, as the \nameref{bedrock-section:effective_address:profiles-and-operands}
+section of the \nameref{bedrock-chapter:effective_address} chapter gives.
 
 For example, \texttt{EXTZW.B} of the \texttt{src} value \texttt{0x80} writes \texttt{0x0080}: the byte \texttt{0x80} at the
 effective address $A$ and the byte \texttt{0x00} at $A + 1$.

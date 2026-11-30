@@ -1,9 +1,10 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/EXTSL} reads \texttt{src} at the selected size of $n$ bits, B or W, and sign-extends it to L, as the
-\nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. Bits $n-1..0$ of the result are \texttt{src}, and bits $31..n$ are copies of bit $n - 1$ of \texttt{src}.
-\BedrockRef{isa/instructions/EXTSL} writes the L result to \texttt{dst}. \texttt{dst} is an EA operand that \BedrockRef{isa/instructions/EXTSL} writes, so it is a memory operand of
-4 bytes, as the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\BedrockRef{isa/instructions/EXTSL} reads \texttt{src} at the selected size of $n$ bits, \texttt{B} or \texttt{W}, and
+sign-extends it to \texttt{L}, as the \nameref{bedrock-section:data_formats:extension-and-truncation} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. Bits $n-1..0$ of the result are \texttt{src}, and bits $31..n$ are
+copies of bit $n - 1$ of \texttt{src}. \BedrockRef{isa/instructions/EXTSL} writes the \texttt{L} result to \texttt{dst}.
+\texttt{dst} is an EA operand that \BedrockRef{isa/instructions/EXTSL} writes, so it is a memory operand of 4 bytes, as
+the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
 \nameref{bedrock-chapter:effective_address} chapter gives.
 
 For example, \texttt{EXTSL.W} of the \texttt{src} value \texttt{0x8001} writes \texttt{0xFFFF8001}, and \texttt{EXTSL.B} of the

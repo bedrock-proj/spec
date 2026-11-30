@@ -1,9 +1,10 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/EXTSQ} reads \texttt{src} at the selected size of $n$ bits, B, W or L, and sign-extends it to Q, as the
-\nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. Bits $n-1..0$ of the result are \texttt{src}, and bits $63..n$ are copies of bit $n - 1$ of \texttt{src}.
-\BedrockRef{isa/instructions/EXTSQ} writes the Q result to \texttt{dst}. A register \texttt{dst} receives all 64 bits of the result. A memory
-\texttt{dst} receives the 8 bytes of the result.
+\BedrockRef{isa/instructions/EXTSQ} reads \texttt{src} at the selected size of $n$ bits, \texttt{B}, \texttt{W} or
+\texttt{L}, and sign-extends it to \texttt{Q}, as the \nameref{bedrock-section:data_formats:extension-and-truncation}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. Bits $n-1..0$ of the result are \texttt{src}, and
+bits $63..n$ are copies of bit $n - 1$ of \texttt{src}. \BedrockRef{isa/instructions/EXTSQ} writes the \texttt{Q} result
+to \texttt{dst}. A register \texttt{dst} receives all 64 bits of the result. A memory \texttt{dst} receives the 8 bytes
+of the result.
 
 For example, \texttt{EXTSQ.L} of the \texttt{src} value \texttt{0x80000000} writes \texttt{0xFFFFFFFF80000000}, and \texttt{EXTSQ.B} of
 the \texttt{src} value \texttt{0x7F} writes \texttt{0x000000000000007F}.

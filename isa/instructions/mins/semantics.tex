@@ -7,8 +7,8 @@ of the two values. When the two values are equal, the result is that value. An i
 the result sign-extended to 64 bits.
 
 For example, \texttt{MINS.B} of the \texttt{src} value \texttt{0x7F} (127) and a register \texttt{dst} that holds
-\texttt{0x0000000000000080} ($-128$ at B) gives the \texttt{dst} value \texttt{0x80}. \BedrockRef{isa/instructions/MINS} writes
-\texttt{0xFFFFFFFFFFFFFF80} to the register.
+\texttt{0x0000000000000080} ($-128$ at \texttt{B}) gives the \texttt{dst} value \texttt{0x80}.
+\BedrockRef{isa/instructions/MINS} writes \texttt{0xFFFFFFFFFFFFFF80} to the register.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. \BedrockRef{isa/instructions/MINS} does not write it. A memory \texttt{dst} is one load and then one store of the

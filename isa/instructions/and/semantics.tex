@@ -1,27 +1,27 @@
 \BedrockSemanticsItem{Effect}
-AND reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. Bit $i$ of the result, for each $i < n$, is 1
-when bit $i$ of \texttt{dst} and bit $i$ of \texttt{src} are both 1. Otherwise, bit $i$ of the result is 0. AND extends
-an immediate \texttt{src} to the selected size, as the \nameref{bedrock-section:data_formats:immediates} section of the
+\BedrockRef{isa/instructions/AND} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. Bit $i$ of the
+result, for each $i < n$, is 1 when bit $i$ of \texttt{dst} and bit $i$ of \texttt{src} are both 1. Otherwise, bit $i$
+of the result is 0. \BedrockRef{isa/instructions/AND} extends an immediate \texttt{src} to the selected size, as the
+\nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+
+\BedrockRef{isa/instructions/AND} writes the result to \texttt{dst}. A register \texttt{dst} receives the result
+zero-extended to 64 bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives.
 
-AND writes the result to \texttt{dst}. A register \texttt{dst} receives the result zero-extended to 64 bits, as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
-
-For example, AND.B of the \texttt{src} value \texttt{0x3C} and a register \texttt{dst} that holds
-\texttt{0xFFFFFFFFFFFFFFA5} writes \texttt{0x0000000000000024} to the register. AND.Q with the signed 8-bit immediate
-\texttt{0xF0} uses the \texttt{src} value \texttt{0xFFFFFFFFFFFFFFF0}. Its result is \texttt{dst} with the low four bits
-0.
+For example, \texttt{AND.B} of the \texttt{src} value \texttt{0x3C} and a register \texttt{dst} that holds
+\texttt{0xFFFFFFFFFFFFFFA5} writes \texttt{0x0000000000000024} to the register. \texttt{AND.Q} with the signed 8-bit
+immediate \texttt{0xF0} uses the \texttt{src} value \texttt{0xFFFFFFFFFFFFFFF0}. Its result is \texttt{dst} with the low
+four bits 0.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load. AND does not write it. A memory \texttt{dst} is one load and then one store of the
-result to the same bytes. The load and the store are two accesses, not an atomic read-modify-write operation as the
-\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
-defines it.
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/AND} does not write it. A memory \texttt{dst} is one
+load and then one store of the result to the same bytes. The load and the store are two accesses, not an atomic
+read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it.
 
-A memory operand of AND does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
-\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+A memory operand of \BedrockRef{isa/instructions/AND} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
 their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
@@ -29,13 +29,14 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-AND raises no event of its own for any value of its operands.
+\BedrockRef{isa/instructions/AND} raises no event of its own for any value of its operands.
 
-A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before AND
-reads it, because AND reads and writes it, as the
+A memory \texttt{dst} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/instructions/AND} reads it, because \BedrockRef{isa/instructions/AND} reads and writes it, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, AND writes no operand: a
-faulting load comes before the store, and a faulting store writes no byte.
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
+\BedrockRef{isa/instructions/AND} writes no operand: a faulting load comes before the store, and a faulting store writes
+no byte.

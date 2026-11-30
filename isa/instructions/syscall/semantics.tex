@@ -1,10 +1,13 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/SYSCALL} changes no register, flag or memory value before its event. The
-\nameref{bedrock-section:privileged_execution:system-calls} section of the \nameref{bedrock-chapter:privileged_execution} chapter gives the entry of \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} from user mode and from supervisor
-mode. \BedrockRef{isa/instructions/ERET} returns from the handler. The saved PC of the event is the address of the
-instruction that follows \BedrockRef{isa/instructions/SYSCALL}.
+\nameref{bedrock-section:privileged_execution:system-calls} section of the
+\nameref{bedrock-chapter:privileged_execution} chapter gives the entry of
+\BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} from user mode and from supervisor mode.
+\BedrockRef{isa/instructions/ERET} returns from the handler. The saved \BedrockRef{isa/registers/SPECIAL/PC} of the
+event is the address of the instruction that follows \BedrockRef{isa/instructions/SYSCALL}.
 
-For example, \BedrockRef{isa/instructions/SYSCALL} is at \texttt{0x4000}. \BedrockRef{isa/instructions/SYSCALL} is 1 byte long, so the saved PC of the event is \texttt{0x4001}.
+For example, \BedrockRef{isa/instructions/SYSCALL} is at \texttt{0x4000}. \BedrockRef{isa/instructions/SYSCALL} is 1
+byte long, so the saved \BedrockRef{isa/registers/SPECIAL/PC} of the event is \texttt{0x4001}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/SYSCALL} raises \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} in user mode and in supervisor mode.
