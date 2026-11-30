@@ -8,9 +8,10 @@ index. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTQ} sets a flag
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128, \texttt{VFCVTQ.S} has two 64-bit containers, and \texttt{govern} has bit 0 set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTQ} reads the S
-value $-2.5$ (\texttt{0xC0200000}) from the low 4 bytes of container 0 of \texttt{src}, rounds it toward zero to $-2$.
-When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, it writes \texttt{0xFFFFFFFFFFFFFFFE} to container 0 of
+For example, with VLEN 128, \texttt{VFCVTQ.S} has two 64-bit containers, and \texttt{govern} has bit 0 set.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTQ} reads the S value $-2.5$ (\texttt{0xC0200000}) from the low 4
+bytes of container 0 of \texttt{src} and rounds it toward zero to $-2$. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, it writes \texttt{0xFFFFFFFFFFFFFFFE} to container 0 of
 \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}

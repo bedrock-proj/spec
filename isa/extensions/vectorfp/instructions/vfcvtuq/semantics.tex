@@ -8,10 +8,10 @@ index. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUQ} sets a fla
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128, \texttt{VFCVTUQ.H} has two 64-bit containers, and \texttt{govern} has bit 0 set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUQ} reads the H
-value 2.5 (\texttt{0x4100}) from the low 2 bytes of container 0 of \texttt{src}, rounds it toward zero to 2. When
-\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, it writes \texttt{0x0000000000000002} to container 0 of
-\texttt{dst}.
+For example, with VLEN 128, \texttt{VFCVTUQ.H} has two 64-bit containers, and \texttt{govern} has bit 0 set.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUQ} reads the H value 2.5 (\texttt{0x4100}) from the low 2 bytes
+of container 0 of \texttt{src} and rounds it toward zero to 2. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
+it writes \texttt{0x0000000000000002} to container 0 of \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
 The container count is VLEN divided by the container size.
