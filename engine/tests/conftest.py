@@ -29,6 +29,24 @@ def _kept(listing: Path, keep: Iterable[str]) -> None:
     listing.write_text("".join(f"- {name}\n" for name in names if name in keep))
 
 
+_INSTRUCTION_REF = re.compile(r"\\BedrockRef(?:\[[^\]]*\])?\{isa/(?:extensions/[^/{}]+/)?instructions/([A-Za-z0-9]+)\}")
+
+
+def _with_referenced(keep: set[str]) -> set[str]:
+    """keep and every instruction member that the prose of a kept member names, so the prose of a kept instruction
+    resolves.
+    """
+    pending = list(keep)
+    while pending:
+        name = pending.pop()
+        for prose in (SPEC / "isa").glob(f"**/instructions/{name}/*.tex"):
+            for found in _INSTRUCTION_REF.findall(prose.read_text()):
+                if found.lower() not in keep:
+                    keep.add(found.lower())
+                    pending.append(found.lower())
+    return keep
+
+
 class Tree:
     """A copy of the spec in root.
 
@@ -38,7 +56,7 @@ class Tree:
 
     def __init__(self, root: Path, instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> None:
         self.root = root
-        keep = set(instructions)
+        keep = _with_referenced(set(instructions))
         kept_extensions = None if extensions is None else set(extensions)
 
         def ignore(directory: str, names: list[str]) -> list[str]:
