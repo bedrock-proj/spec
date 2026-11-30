@@ -483,3 +483,139 @@ def test_cmp_reads_rhs_before_lhs(make_tree: Any) -> None:
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "PAGE_NOT_PRESENT"
+
+
+@pytest.mark.parametrize(
+    ("lhs", "rhs", "expected"),
+    [
+        # The AND 0x00 writes Z; the AND 0x80 writes N. C and V are 0 and the AND is the observed value.
+        ("0x000000000000000F", "0x00000000000000F0", "0x0008, 0x0000000000000000"),
+        ("0x0000000000000081", "0x0000000000000080", "0x0004, 0x0000000000000080"),
+    ],
+)
+def test_test_writes_the_flags_of_the_and_and_observes_it(make_tree: Any, lhs: str, rhs: str, expected: str) -> None:
+    setup = "FLAGS = Mk_FLAGS_value(0x0003); " + _registers(R1=rhs, R2=lhs)
+    call = "TEST(8, GENERAL(ref R1), GENERAL(ref R2))"
+    result = _run(make_tree, "test", setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
+    assert result == f"(SINGLE_STEP, ({expected}))"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "bit", "dst", "expected"),
+    [
+        # Bit index 77 selects bit 13: a set bit clears, Z is 0 and the observed value is the old 1.
+        ("bclr", "0x000000000000004D", "0xFFFFFFFFFFFFFFFF", "0xFFFFFFFFFFFFDFFF, 0x0000, 0x0000000000000001"),
+        # BCHG toggles bit 3 of 0x0F and then of 0x07.
+        ("bchg", "0x0000000000000003", "0x000000000000000F", "0x0000000000000007, 0x0000, 0x0000000000000001"),
+        ("bchg", "0x0000000000000003", "0x0000000000000007", "0x000000000000000F, 0x0008, 0x0000000000000000"),
+    ],
+)
+def test_bclr_and_bchg_write_the_selected_bit_and_z_from_its_old_value(
+    make_tree: Any, instruction: str, bit: str, dst: str, expected: str
+) -> None:
+    setup = "FLAGS = Mk_FLAGS_value(0x0007); " + _registers(R1=bit, R2=dst)
+    call = f"{instruction.upper()}(GENERAL(ref R1), GENERAL(ref R2))"
+    result = _run(
+        make_tree, instruction, setup, call, "(R2, FLAGS.bits, repeat_observed)", "(bits(64), bits(16), bits(64))"
+    )
+    assert result == f"(SINGLE_STEP, ({expected}))"
+
+
+def test_btest_writes_z_from_the_selected_bit_and_no_operand(make_tree: Any) -> None:
+    # Bit index 64 selects bit 0, which is 1: Z is 0, the observed value is 1 and the value is unchanged.
+    setup = "FLAGS = Mk_FLAGS_value(0x0007); " + _registers(R1="0x0000000000000040", R2="0x0000000000000001")
+    result = _run(
+        make_tree,
+        "btest",
+        setup,
+        "BTEST(GENERAL(ref R1), GENERAL(ref R2))",
+        "(R2, FLAGS.bits, repeat_observed)",
+        "(bits(64), bits(16), bits(64))",
+    )
+    assert result == "(SINGLE_STEP, (0x0000000000000001, 0x0000, 0x0000000000000001))"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "lo", "hi", "value", "violation"),
+    [
+        # B bounds -2 and 5, signed: the bound inside an inclusive end and outside an exclusive end.
+        ("bndsix", "0xFE", "0x05", "0xFE", "0"),
+        ("bndsix", "0xFE", "0x05", "0x05", "1"),
+        ("bndsxi", "0xFE", "0x05", "0xFE", "1"),
+        ("bndsxi", "0xFE", "0x05", "0x05", "0"),
+        ("bndsxx", "0xFE", "0x05", "0x00", "0"),
+        ("bndsxx", "0xFE", "0x05", "0x05", "1"),
+        # B bounds 2 and 254, unsigned: 0x80 and 0xFE lie inside, 0xFF does not.
+        ("bnduii", "0x02", "0xFE", "0xFE", "0"),
+        ("bnduii", "0x02", "0xFE", "0xFF", "1"),
+        ("bnduix", "0x02", "0xFE", "0xFE", "1"),
+        ("bnduxi", "0x02", "0xFE", "0x02", "1"),
+        ("bnduxx", "0x02", "0xFE", "0x80", "0"),
+        # An empty interval: lo greater than hi.
+        ("bnduii", "0x05", "0x02", "0x03", "1"),
+    ],
+)
+def test_a_bounds_check_writes_v_when_the_value_is_outside_its_interval(
+    make_tree: Any, instruction: str, lo: str, hi: str, value: str, violation: str
+) -> None:
+    setup = "FLAGS = Mk_FLAGS_value(0x000E); " + _registers(
+        R1=f"0x00000000000000{lo[2:]}", R2=f"0x00000000000000{value[2:]}", R3=f"0x00000000000000{hi[2:]}"
+    )
+    call = f"{instruction.upper()}(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3))"
+    result = _run(make_tree, instruction, setup, call, "(FLAGS.bits, repeat_observed)", "(bits(16), bits(64))")
+    assert result == f"(SINGLE_STEP, (0x000{violation}, 0x000000000000000{violation}))"
+
+
+def test_crc32c_updates_the_accumulator_with_the_source_bytes(make_tree: Any) -> None:
+    # The CRC-32C of the ASCII string 123456789 is 0xE3069283, as for CRC32.
+    setup = _registers(R1="0x3837363534333231", R2="0x00000000FFFFFFFF", R3="0x0000000000000039")
+    call = "CRC32C(64, GENERAL(ref R1), GENERAL(ref R2)); CRC32C(8, GENERAL(ref R3), GENERAL(ref R2))"
+    result = _run(make_tree, "crc32c", setup, call, "(R2[63 .. 32], not(R2[31 .. 0]))", "(bits(32), bits(32))")
+    assert result == "(SINGLE_STEP, (0x00000000, 0xE3069283))"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "size", "dst", "src", "expected"),
+    [
+        # (x + 1)(x + 1) = x^2 + 1; 0xFF times 0xFF is 0x5555, of which CLMUL.B writes the low byte.
+        ("clmul", "8, ", "0xFFFFFFFFFFFFFF03", "0x0000000000000003", "0x0000000000000005"),
+        ("clmul", "8, ", "0x00000000000000FF", "0x00000000000000FF", "0x0000000000000055"),
+        # (x^63 + 1)^2 = x^126 + 1: the high half is x^62.
+        ("clmulh", "", "0x8000000000000001", "0x8000000000000001", "0x4000000000000000"),
+    ],
+)
+def test_a_carryless_multiply_writes_a_half_of_the_polynomial_product(
+    make_tree: Any, instruction: str, size: str, dst: str, src: str, expected: str
+) -> None:
+    setup = _registers(R1=src, R2=dst)
+    call = f"{instruction.upper()}({size}GENERAL(ref R1), GENERAL(ref R2))"
+    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "size", "src", "expected"),
+    [
+        # 0x0F01 has five 1 bits; its B value 0x01 has one; 0xF0 has four.
+        ("parity", 16, "0x0000000000000F01", "0x0000000000000001"),
+        ("parity", 8, "0x0000000000000F01", "0x0000000000000001"),
+        ("parity", 8, "0x00000000000000F0", "0x0000000000000000"),
+    ],
+)
+def test_parity_writes_whether_the_count_of_1_bits_is_odd(
+    make_tree: Any, instruction: str, size: int, src: str, expected: str
+) -> None:
+    setup = _registers(R1=src, R2="0xFFFFFFFFFFFFFFFF")
+    call = f"PARITY({size}, GENERAL(ref R1), GENERAL(ref R2))"
+    assert _run(make_tree, instruction, setup, call, "R2", "bits(64)") == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("size", "dst", "expected"),
+    [
+        (8, "0xFFFFFFFFFFFFFF01", "0x0000000000000080"),
+        (16, "0x0000000000001234", "0x0000000000002C48"),
+    ],
+)
+def test_revbit_reverses_the_bits_of_the_size(make_tree: Any, size: int, dst: str, expected: str) -> None:
+    result = _run(make_tree, "revbit", _registers(R1=dst), f"REVBIT({size}, GENERAL(ref R1))", "R1", "bits(64)")
+    assert result == f"(SINGLE_STEP, {expected})"
