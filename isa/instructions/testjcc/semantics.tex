@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
-TESTJcc computes the bitwise AND of \texttt{lhs} and \texttt{rhs} at the selected size. It finds the values of Z, N, C
-and V that \BedrockRef{isa/instructions/TEST} writes for the same operands, and it tests the condition that \texttt{cc}
+TESTJcc computes the bitwise AND of \texttt{lhs} and \texttt{rhs} at the selected size. It finds the values of \texttt{Z}, \texttt{N}, \texttt{C}
+and \texttt{V} that \BedrockRef{isa/instructions/TEST} writes for the same operands, and it tests the condition that \texttt{cc}
 selects on these values, as the \nameref{bedrock-section:flags:conditions} section of the
 \nameref{bedrock-chapter:flags} chapter gives. TESTJcc writes neither the result of the AND nor
 \BedrockRef{isa/registers/STATE/FLAGS}, and it does not read \BedrockRef{isa/registers/STATE/FLAGS}.
@@ -14,8 +14,8 @@ next instruction. TESTJcc is a direct control transfer and does not change
 
 For example, TESTJcc with the condition \texttt{EQ} is at \texttt{0x1000}, and its displacement is $-\texttt{0x20}$.
 \texttt{lhs} holds \texttt{0x00000000000001F0}, and \texttt{rhs} holds \texttt{0x000000000000010F}. At the size Q, the
-AND is \texttt{0x100}, Z is 0 and \texttt{EQ} is false, so execution continues at the next instruction. At the size B,
-the AND of \texttt{0xF0} and \texttt{0x0F} is 0, Z is 1 and \texttt{EQ} is true, so TESTJcc writes \texttt{0x0FE0} to
+AND is \texttt{0x100}, \texttt{Z} is 0 and \texttt{EQ} is false, so execution continues at the next instruction. At the size B,
+the AND of \texttt{0xF0} and \texttt{0x0F} is 0, \texttt{Z} is 1 and \texttt{EQ} is true, so TESTJcc writes \texttt{0x0FE0} to
 \BedrockRef{isa/registers/SPECIAL/PC}.
 
 \BedrockSemanticsItem{Events}

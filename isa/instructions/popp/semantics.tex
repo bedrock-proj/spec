@@ -1,13 +1,13 @@
 \BedrockSemanticsItem{Effect}
 POPP reads the \BedrockRef{isa/stack_records/PAIR} from stack memory and writes it to the register pair \texttt{dst}, as the
 \nameref{bedrock-section:data_formats:register-pairs} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The even register of the pair receives the FIRST slot of the record, and the odd register receives the SECOND
-slot.
+gives. The even register of the pair receives the \texttt{FIRST} slot of the record, and the odd register receives the
+\texttt{SECOND} slot.
 
-For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}. The SECOND slot of the record at
-\texttt{0x8000} holds \texttt{0x1111111111111111}, and the FIRST slot at \texttt{0x8008} holds
-\texttt{0x2222222222222222}. POPP with the \texttt{dst} PAIR1 writes \texttt{0x2222222222222222} to \texttt{R2} and
-\texttt{0x1111111111111111} to \texttt{R3}. SP then holds \texttt{0x8010}.
+For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}. The \texttt{SECOND} slot of the record at
+\texttt{0x8000} holds \texttt{0x1111111111111111}, and the \texttt{FIRST} slot at \texttt{0x8008} holds
+\texttt{0x2222222222222222}. POPP with the \texttt{dst} \texttt{PAIR1} writes \texttt{0x2222222222222222} to \texttt{R2} and
+\texttt{0x1111111111111111} to \texttt{R3}. \texttt{SP} then holds \texttt{0x8010}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The \BedrockRef{isa/stack_records/PAIR} is a 16-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the

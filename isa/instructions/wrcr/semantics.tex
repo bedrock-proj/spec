@@ -24,7 +24,7 @@ When WRCR raises an event, the register and every selector, bank, cache and tran
 For example, WRCR with the \texttt{dst} \texttt{0x0003} raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR} for every value, because no control register has that
 selector. WRCR to \BedrockRef{isa/control_registers/PTCR} with the value \texttt{0x8000000000000000} raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, because bit 63 of PTCR is reserved. The TT value
-\texttt{0b000} of that value is not in the value table of TT either, but WRCR tests the reserved bits first. With the
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, because bit 63 of \texttt{PTCR} is reserved. The \texttt{TT} value
+\texttt{0b000} of that value is not in the value table of \texttt{TT} either, but WRCR tests the reserved bits first. With the
 value \texttt{0x0000000000000001}, the value of \BedrockRef{isa/control_registers/PTCR#TT} is \texttt{0b000}, which the
-value table of TT does not give, and WRCR raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+value table of \texttt{TT} does not give, and WRCR raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.

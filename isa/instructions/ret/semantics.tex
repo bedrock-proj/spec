@@ -6,17 +6,17 @@ It adds 8 to \BedrockRef{isa/registers/SPECIAL/SP} when \BedrockRef{isa/register
 field of \BedrockRef{isa/registers/LINK/LPA}. RET does not authenticate \BedrockRef{isa/registers/LINK/LPA#PA} and does
 not access stack memory on this path.
 
-When \BedrockRef{isa/registers/LINK/LPA#A} is 0, RET reads the near return record from stack memory and writes its PC
+When \BedrockRef{isa/registers/LINK/LPA#A} is 0, RET reads the near return record from stack memory and writes its \texttt{PC}
 slot to \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. \BedrockRef{isa/registers/LINK/LPC} and
 \BedrockRef{isa/registers/LINK/LPA} do not change on this path.
 
-For example, \BedrockRef{isa/registers/LINK/LPA} holds \texttt{0x8000000000000000}, so A is 1 and PA is 0.
+For example, \BedrockRef{isa/registers/LINK/LPA} holds \texttt{0x8000000000000000}, so \texttt{A} is 1 and \texttt{PA} is 0.
 \BedrockRef{isa/registers/LINK/LPC} holds \texttt{0x0000000000401000}, and \BedrockRef{isa/registers/SPECIAL/SP} holds
-\texttt{0x7FF0}. RET writes \texttt{0x401000} to \BedrockRef{isa/registers/SPECIAL/PC}. SP then holds \texttt{0x7FF8},
-and LPC and LPA hold 0. When LPA holds \texttt{0x8000000000001234} instead, PA is not 0, and SP holds \texttt{0x8000}
-after RET. When LPA holds 0 and the near return record at \texttt{0x7FF0} holds \texttt{0x0000000000401000}, RET writes
-\texttt{0x401000} to PC, and SP then holds \texttt{0x7FF8}.
+\texttt{0x7FF0}. RET writes \texttt{0x401000} to \BedrockRef{isa/registers/SPECIAL/PC}. \texttt{SP} then holds \texttt{0x7FF8},
+and \texttt{LPC} and \texttt{LPA} hold 0. When \texttt{LPA} holds \texttt{0x8000000000001234} instead, \texttt{PA} is not 0, and \texttt{SP} holds \texttt{0x8000}
+after RET. When \texttt{LPA} holds 0 and the near return record at \texttt{0x7FF0} holds \texttt{0x0000000000401000}, RET writes
+\texttt{0x401000} to \texttt{PC}, and \texttt{SP} then holds \texttt{0x7FF8}.
 
 \BedrockSemanticsItem{Memory Accesses}
 When \BedrockRef{isa/registers/LINK/LPA#A} is 0, the near return record is one 8-byte load. The
