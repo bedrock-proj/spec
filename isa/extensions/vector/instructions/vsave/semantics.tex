@@ -1,7 +1,9 @@
 \BedrockSemanticsItem{Effect}
 VSAVE writes the vector user state to the \BedrockRef{isa/extensions/VECTOR/state_records/USER} at the address that
 \texttt{record} holds. The \nameref{bedrock-section:state_records:vector-user-state-record} section gives the slots of
-the record and its presence bitmap. VSAVE does not change the vector user state.
+the record and its presence bitmap. VSAVE sets and clears the bits of the presence bitmap as the
+\nameref{bedrock-section:state_records:presence-bitmap} section of the \nameref{bedrock-chapter:state_records} chapter
+gives for a save instruction. VSAVE does not change the vector user state.
 
 \BedrockSemanticsItem{Memory Accesses}
 VSAVE writes the record in the segment DS at the address that \texttt{record} holds before the first access, as the
