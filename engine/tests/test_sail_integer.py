@@ -619,3 +619,31 @@ def test_parity_writes_whether_the_count_of_1_bits_is_odd(
 def test_revbit_reverses_the_bits_of_the_size(make_tree: Any, size: int, dst: str, expected: str) -> None:
     result = _run(make_tree, "revbit", _registers(R1=dst), f"REVBIT({size}, GENERAL(ref R1))", "R1", "bits(64)")
     assert result == f"(SINGLE_STEP, {expected})"
+
+
+# Physical addresses 0x2000 up to 0x3000 are device addresses, so an access to _DATA without paging is an MMIO access.
+_DEVICE = (
+    _MEMORY
+    + """
+          platform_device_base = 0x0000000000002000;
+          platform_device_limit = 0x0000000000003000;
+          let _ = emulator_write(64, 0x0000000000002000, 8, 0x00000000000000F0);
+          R1 = 0x0000000000000003;"""
+)
+
+
+@pytest.mark.parametrize(
+    ("call", "expected"),
+    [
+        # Physical Memory Classes and MMIO: a memory dst is read and then written, a read-modify-write access, which
+        # raises UNSUPPORTED_MMIO_OPERATION before the read. Neither memory nor R1 changes.
+        (f"ADD(8, GENERAL(ref R1), {_DATA})", "(UNSUPPORTED_MMIO_OPERATION, 0x00000000000000F0, 0x0000000000000003)"),
+        # A memory src is one load of 1 byte, which MMIO allows.
+        (f"ADD(8, {_DATA}, GENERAL(ref R1))", "(SINGLE_STEP, 0x00000000000000F0, 0x00000000000000F3)"),
+    ],
+)
+def test_add_reads_and_writes_a_memory_dst_as_one_read_modify_write_access(
+    make_tree: Any, call: str, expected: str
+) -> None:
+    result = _run(make_tree, "add", _DEVICE, call, "emulator_read(64, 0x0000000000002000, 8), R1", "bits(64), bits(64)")
+    assert result == expected

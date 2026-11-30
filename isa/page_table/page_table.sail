@@ -312,16 +312,29 @@ val device : bits(64) -> bool
 function device(physical) =
   unsigned(platform_device_base) <= unsigned(physical) & unsigned(physical) < unsigned(platform_device_limit)
 
-// The translation of each byte of an access of the given kind, after every check of the access. The list holds the
-// last byte first.
-val translate_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
-function translate_access(location, bytes, kind, user) = {
+// The linear address of an access, after the segment range and wraparound check and the canonical check of each byte.
+val checked_linear : forall 'k, 'k > 0. (address, int('k)) -> bits(64)
+function checked_linear(location, bytes) = {
   let linear = segment_linear_address(location, bytes);
   if PTCR[PE] == 0b1 then
     foreach (byte from 0 to bytes - 1)
       if not(canonical(linear_byte(linear, byte))) then raise_event(NONCANONICAL_ADDRESS);
+  linear
+}
+
+// The translation of each byte of an access of the given kind at a checked linear address. The list holds the last
+// byte first.
+val translate_bytes : forall 'k, 'k > 0. (bits(64), int('k), access_kind, bool) -> list(translation)
+function translate_bytes(linear, bytes, kind, user) = {
   var found : list(translation) = [||];
   foreach (byte from 0 to bytes - 1) found = translate_byte(linear_byte(linear, byte), kind, user) :: found;
+  found
+}
+
+// The physical memory class check of the translated bytes of an access: a normal-class leaf to a device address raises
+// MEMORY_TYPE_FAULT. The result is true for an MMIO access.
+val mmio_access : list(translation) -> bool
+function mmio_access(found) = {
   var mmio : bool = false;
   var normal_to_device : bool = false;
   var rest = found;
@@ -336,10 +349,29 @@ function translate_access(location, bytes, kind, user) = {
     }
   };
   if normal_to_device then raise_event(MEMORY_TYPE_FAULT);
+  mmio
+}
+
+// The translation of each byte of an access of the given kind, after every check of the access. The list holds the
+// last byte first.
+val translate_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
+function translate_access(location, bytes, kind, user) = {
+  let found = translate_bytes(checked_linear(location, bytes), bytes, kind, user);
+  let mmio = mmio_access(found);
   if mmio & ((kind != ACCESS_LOAD & kind != ACCESS_STORE) | not(bytes == 1 | bytes == 2 | bytes == 4 | bytes == 8))
   then raise_event(UNSUPPORTED_MMIO_OPERATION);
   let aligned = unsigned(location.offset) % bytes == 0;
   if mmio & not(aligned) then raise_event(MMIO_ALIGNMENT_FAULT);
+  found
+}
+
+// The translation of an access that MMIO does not allow, after every check of the access: the read of an operand that
+// its instruction also writes, and the access of an element of a vector instruction. An MMIO access raises
+// UNSUPPORTED_MMIO_OPERATION after the physical memory class check.
+val translate_without_mmio : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
+function translate_without_mmio(location, bytes, kind, user) = {
+  let found = translate_bytes(checked_linear(location, bytes), bytes, kind, user);
+  if mmio_access(found) then raise_event(UNSUPPORTED_MMIO_OPERATION);
   found
 }
 
@@ -413,6 +445,14 @@ function read_aligned_memory(width, location) = {
   let bytes = width / 8;
   assert(8 * bytes == width);
   physical_read(bytes, translate_aligned(location, bytes, bytes, ACCESS_LOAD, user_domain()))
+}
+
+// The read of a memory operand that its instruction also writes.
+val read_memory_for_update : forall 'n, operand_width('n). (implicit('n), address) -> bits('n)
+function read_memory_for_update(width, location) = {
+  let bytes = width / 8;
+  assert(8 * bytes == width);
+  physical_read(bytes, translate_without_mmio(location, bytes, ACCESS_LOAD, user_domain()))
 }
 
 val write_memory : forall 'n, operand_width('n). (address, bits('n)) -> unit

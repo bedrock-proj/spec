@@ -668,7 +668,8 @@ def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tre
     ).read_text()
     add, fsub = _entry(text, "ADD"), _entry(text, "FSUB")
     line = (
-        r"\BedrockCodeLine{\BedrockLink{bedrock:sail/write}{write}(dst, \BedrockLink{bedrock:sail/read}{read}(dst) + "
+        r"\BedrockCodeLine{\BedrockLink{bedrock:sail/write}{write}(dst, "
+        r"\BedrockLink{bedrock:sail/read_for_update}{read\_for\_update}(dst) + "
         r"\BedrockLink{bedrock:sail/read}{read}(src))}"
     )
     assert add.index(r"\BedrockInstructionField{Summary}") < add.index(line) < add.index(r"\begin{BedrockSyntax}")
@@ -686,6 +687,7 @@ def test_the_sail_helpers_of_a_preview_are_the_ones_its_instructions_call(make_t
         r"operand\_width",
         "operand",
         "read",
+        r"read\_for\_update",
         "write",
     ]
 

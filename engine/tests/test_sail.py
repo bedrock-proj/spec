@@ -29,11 +29,11 @@ def _areas(reference: Any) -> Any:
 def test_an_operation_is_the_function_body_and_its_helper_calls(make_tree: Any, tmp_path: Path) -> None:
     tree = make_tree(["add"])
     operation = reference_of(tree, tmp_path).operations["isa/instructions/ADD"]
-    assert operation.body == "write(dst, read(dst) + read(src))"
+    assert operation.body == "write(dst, read_for_update(dst) + read(src))"
     assert [(use.name, use.start, use.end) for use in operation.uses] == [
         ("write", 0, 5),
-        ("read", 11, 15),
-        ("read", 23, 27),
+        ("read_for_update", 11, 26),
+        ("read", 34, 38),
     ]
 
 
