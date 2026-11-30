@@ -12,9 +12,10 @@ the \nameref{bedrock-section:instruction_execution:control-transfers} section of
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
-For example, \BedrockRef{isa/instructions/FCALL} with the register \texttt{target} \texttt{R3} is 3 bytes long and is at the address
-\texttt{0x401000}. \texttt{R3} holds \texttt{0x0000000000402000}, and \BedrockRef{isa/registers/SPECIAL/SP} holds
-\texttt{0x7FF0}. \BedrockRef{isa/instructions/FCALL} writes \texttt{0x7FE8} to SP, \texttt{0x401003} to \BedrockRef{isa/registers/LINK/LPC}, 1 to
+For example, \BedrockRef{isa/instructions/FCALL} with the register \texttt{target} \texttt{R3} is 3 bytes long and is at
+the address \texttt{0x401000}. \texttt{R3} holds \texttt{0x0000000000402000}, and \BedrockRef{isa/registers/SPECIAL/SP}
+holds \texttt{0x7FF0}. \BedrockRef{isa/instructions/FCALL} writes \texttt{0x7FE8} to
+\BedrockRef{isa/registers/SPECIAL/SP}, \texttt{0x401003} to \BedrockRef{isa/registers/LINK/LPC}, 1 to
 \BedrockRef{isa/registers/LINK/LPA#A}, 0 to \BedrockRef{isa/registers/LINK/LPA#PA} and \texttt{0x402000} to
 \BedrockRef{isa/registers/SPECIAL/PC}. The bytes at \texttt{0x7FE8} through \texttt{0x7FEF} do not change.
 

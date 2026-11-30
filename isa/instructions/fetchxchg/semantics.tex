@@ -4,9 +4,10 @@ It writes the value that it read to \texttt{value}, zero-extended to the width o
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives. \BedrockRef{isa/instructions/FETCHXCHG} reads \texttt{value} before it writes the register.
 
-For example, the B value at \texttt{memory} is \texttt{0x80}, and \texttt{value} is \texttt{R1}, which holds
-\texttt{0x0000000000001234}. \texttt{FETCHXCHG.B} reads the B value \texttt{0x34} of \texttt{R1}. \BedrockRef{isa/instructions/FETCHXCHG} writes \texttt{0x34}
-to \texttt{memory}, and \texttt{R1} holds \texttt{0x0000000000000080}.
+For example, the \texttt{B} value at \texttt{memory} is \texttt{0x80}, and \texttt{value} is \texttt{R1}, which holds
+\texttt{0x0000000000001234}. \texttt{FETCHXCHG.B} reads the \texttt{B} value \texttt{0x34} of \texttt{R1}.
+\BedrockRef{isa/instructions/FETCHXCHG} writes \texttt{0x34} to \texttt{memory}, and \texttt{R1} holds
+\texttt{0x0000000000000080}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The read of \texttt{memory}, the write of \texttt{memory} and the write of \texttt{value} are one atomic

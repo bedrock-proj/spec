@@ -2,22 +2,25 @@
 \BedrockRef{isa/instructions/LJMP} is a long jump: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS} and
 \BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/instructions/LJMP} saves no return address.
 
-\BedrockRef{isa/instructions/LJMP} reads \texttt{target} as a Q value with the value of \BedrockRef{isa/registers/SEGMENT/CS} before the instruction.
-A memory \texttt{target} gives the offset from memory, and a register or immediate \texttt{target} gives it directly.
-\BedrockRef{isa/instructions/LJMP} then reads the complete \texttt{segment} register as the new value of \BedrockRef{isa/registers/SEGMENT/CS}. A
-reserved \BedrockRef{isa/registers/formats/SEGMENT} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \BedrockRef{isa/instructions/LJMP} then changes neither
-\BedrockRef{isa/registers/SEGMENT/CS} nor \BedrockRef{isa/registers/SPECIAL/PC}. Otherwise \BedrockRef{isa/instructions/LJMP} writes the new value to
+\BedrockRef{isa/instructions/LJMP} reads \texttt{target} as a \texttt{Q} value with the value of
+\BedrockRef{isa/registers/SEGMENT/CS} before the instruction. A memory \texttt{target} gives the offset from memory, and
+a register or immediate \texttt{target} gives it directly. \BedrockRef{isa/instructions/LJMP} then reads the complete
+\texttt{segment} register as the new value of \BedrockRef{isa/registers/SEGMENT/CS}. A reserved
+\BedrockRef{isa/registers/formats/SEGMENT} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and
+\BedrockRef{isa/instructions/LJMP} then changes neither \BedrockRef{isa/registers/SEGMENT/CS} nor
+\BedrockRef{isa/registers/SPECIAL/PC}. Otherwise \BedrockRef{isa/instructions/LJMP} writes the new value to
 \BedrockRef{isa/registers/SEGMENT/CS} and the offset to \BedrockRef{isa/registers/SPECIAL/PC} together, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 For example, \texttt{segment} is \texttt{R1}, which holds the valid \BedrockRef{isa/registers/formats/SEGMENT}
-\texttt{0x3FFE}, and \texttt{target} is \texttt{R2}, which holds \texttt{0x1000}. \BedrockRef{isa/instructions/LJMP} writes \texttt{0x3FFE} to
-\BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x1000} to \BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1}
-holds \texttt{0x101}, whose \BedrockRef{isa/registers/formats/SEGMENT#E} is 1,
-\BedrockRef{isa/registers/formats/SEGMENT#M} is 0 and \BedrockRef{isa/registers/formats/SEGMENT#B} is 1, the value is
-reserved. \BedrockRef{isa/instructions/LJMP} then raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and CS and PC do not change.
+\texttt{0x3FFE}, and \texttt{target} is \texttt{R2}, which holds \texttt{0x1000}. \BedrockRef{isa/instructions/LJMP}
+writes \texttt{0x3FFE} to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x1000} to
+\BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds \texttt{0x101}, whose
+\BedrockRef{isa/registers/formats/SEGMENT#E} is 1, \BedrockRef{isa/registers/formats/SEGMENT#M} is 0 and
+\BedrockRef{isa/registers/formats/SEGMENT#B} is 1, the value is reserved. \BedrockRef{isa/instructions/LJMP} then raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \BedrockRef{isa/registers/SEGMENT/CS} and
+\BedrockRef{isa/registers/SPECIAL/PC} do not change.
 
 \BedrockRef{isa/instructions/LJMP} is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets

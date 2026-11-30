@@ -4,10 +4,10 @@
 uses the data once. An implementation can keep the data out of its caches or ignore the hint. The hint does not change
 the value that later loads of the bytes return.
 
-For example, \texttt{MOVNT.L} with the \texttt{src} \texttt{R2}, which holds \texttt{0xFFFFFFFF80000000}, writes the L value
-\texttt{0x80000000} to \texttt{dst}. The bytes at \texttt{dst} are \texttt{0x00}, \texttt{0x00}, \texttt{0x00} and
-\texttt{0x80}, in increasing address order. A later load of these bytes returns these values, whether the implementation
-follows the hint or ignores it.
+For example, \texttt{MOVNT.L} with the \texttt{src} \texttt{R2}, which holds \texttt{0xFFFFFFFF80000000}, writes the
+\texttt{L} value \texttt{0x80000000} to \texttt{dst}. The bytes at \texttt{dst} are \texttt{0x00}, \texttt{0x00},
+\texttt{0x00} and \texttt{0x80}, in increasing address order. A later load of these bytes returns these values, whether
+the implementation follows the hint or ignores it.
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/instructions/MOVNT} writes \texttt{dst} with one store. The store has no memory order of its own, and the

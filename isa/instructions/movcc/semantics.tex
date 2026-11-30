@@ -9,8 +9,9 @@ gives. When the condition is false, \BedrockRef{isa/instructions/MOVcc} reads ne
 
 For example, \texttt{MOVcc.L} with the condition \texttt{ULT} has the \texttt{src} \texttt{R2}, which holds
 \texttt{0xFFFFFFFF00000001}, and the \texttt{dst} \texttt{R1}, which holds \texttt{0x123456789ABCDEF0}. When
-\BedrockRef{isa/registers/STATE/FLAGS#C} is 1, \BedrockRef{isa/instructions/MOVcc} writes \texttt{0x0000000000000001} to \texttt{R1}. When C is 0, all
-64 bits of \texttt{R1} keep \texttt{0x123456789ABCDEF0}.
+\BedrockRef{isa/registers/STATE/FLAGS#C} is 1, \BedrockRef{isa/instructions/MOVcc} writes \texttt{0x0000000000000001} to
+\texttt{R1}. When \BedrockRef{isa/registers/STATE/FLAGS#C} is 0, all 64 bits of \texttt{R1} keep
+\texttt{0x123456789ABCDEF0}.
 
 \BedrockSemanticsItem{Memory Accesses}
 When the condition is true, a memory \texttt{src} is one load, and a memory \texttt{dst} is one store, of the selected
