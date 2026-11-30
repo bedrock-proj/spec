@@ -307,6 +307,23 @@ def test_a_rule_for_each_computed_flag_loads(tree: Tree) -> None:
     assert add.flags.rules == {"Z": "1 when the result is 0"}
 
 
+@pytest.mark.parametrize(
+    "flags",
+    [
+        "flags: {write: {Z: copied, N: copied, C: copied, V: copied}",  # copied flags without a source
+        "flags: {write: {Z: zero, N: zero, C: zero, V: zero}, source: the record",  # a source without a copied flag
+    ],
+)
+def test_flags_source_is_there_exactly_when_a_flag_is_copied(tree: Tree, flags: str) -> None:
+    tree.instruction(
+        "add",
+        HEADER.replace("flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}", flags)
+        + register_form(),
+    )
+    with pytest.raises(LoadError, match="flags source is the value of the copied flags"):
+        tree.load()
+
+
 def test_flags_read_names_only_fields_of_the_flags_register(tree: Tree) -> None:
     tree.instruction("add", HEADER.replace("flags: {", "flags: {read: [C, X], ") + register_form())
     with pytest.raises(LoadError, match="flags read names \\['C', 'X'\\]"):

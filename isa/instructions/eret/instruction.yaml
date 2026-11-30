@@ -4,12 +4,8 @@ description: Return through a staged user context or from an architectural event
 prose: [semantics]
 privilege: supervisor
 flags:
-  write: {Z: computed, N: computed, C: computed, V: computed}
-  rules:
-    Z: 'The Z field of the saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
-    N: 'The N field of the saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
-    C: 'The C field of the saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
-    V: 'The V field of the saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
+  write: {Z: copied, N: copied, C: copied, V: copied}
+  source: 'The saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
 implicit:
   pc: {kind: register, register: isa/registers/SPECIAL/PC}
   sp: {kind: register, register: isa/registers/SPECIAL/SP}

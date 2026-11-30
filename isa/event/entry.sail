@@ -244,12 +244,12 @@ function deliver(d) = {
 }
 
 // The U-bank return: restore the user context from the user context bank. The result is the saved FLAGS value.
-val bank_return : unit -> FLAGS_value
+val bank_return : unit -> bits(16)
 function bank_return() = {
   let saved = Mk_STATUS_value(UCTL[STATUS]);
   if not(valid_segment(UCS) & valid_segment(UDS) & valid_segment(USS) & valid_segment(UXS) & valid_user_status(saved))
   then raise_event(INVALID_CONTROL_TRANSITION);
-  let flags = Mk_FLAGS_value(UCTL[FLAGS]);
+  let flags = UCTL[FLAGS];
   set_next_pc(UPC);
   SP = USP;
   CS = UCS;
@@ -264,7 +264,7 @@ function bank_return() = {
 }
 
 // The stacked return: restore the context from the event frame at SS:SP. The result is the saved FLAGS value.
-val stacked_return : unit -> FLAGS_value
+val stacked_return : unit -> bits(16)
 function stacked_return() = {
   let location : address = struct {segment = ref SS, offset = SP};
   let control = Mk_FRAME_FRAME_CONTROL(read_memory(location));
@@ -284,7 +284,7 @@ function stacked_return() = {
   let xs = Mk_SEGMENT_value(header.SAVED_XS);
   if not(valid_segment(cs) & valid_segment(ds) & valid_segment(ss) & valid_segment(xs))
   then raise_event(INVALID_CONTROL_TRANSITION);
-  let flags = Mk_FLAGS_value(control[FLAGS]);
+  let flags = control[FLAGS];
   set_next_pc(header.SAVED_PC);
   SP = header.SAVED_SP;
   CS = cs;
@@ -300,7 +300,7 @@ function stacked_return() = {
 // ERET: the return source, then the U-bank return or the stacked return. The result is the saved FLAGS value, which
 // the FLAGS write of ERET takes.
 $[sail_helper "Events"]
-val event_return : unit -> FLAGS_value
+val event_return : unit -> bits(16)
 function event_return() = {
   let bank = UCTL[V] == 0b1;
   let direct = STATUS[PM] == 0b1 & STATUS[EA] == 0b0 & STATUS[EDEPTH] == 0x0 & STATUS[UO] == 0b0 & bank;

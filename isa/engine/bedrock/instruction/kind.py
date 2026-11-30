@@ -65,7 +65,8 @@ def _flags_fields(context: LoadContext) -> list[str]:
 
 def _check_flags(instruction: Instruction, fields: list[str]) -> None:
     """write gives every FLAGS field an effect, all changed or all unchanged; rules has a line for each computed field
-    and no other; read names FLAGS fields or a condition operand of every form.
+    and no other; source is there when a field is copied and only then; read names FLAGS fields or a condition operand
+    of every form.
     """
     write = instruction.flags.write
     if sorted(write) != sorted(fields):
@@ -82,6 +83,9 @@ def _check_flags(instruction: Instruction, fields: list[str]) -> None:
             f"{instruction.path}: flags rules names {sorted(instruction.flags.rules)}; each computed flag {computed}"
             " has one rule and no other flag has one"
         )
+    copied = [flag for flag, effect in write.items() if effect == FlagEffect.COPIED]
+    if bool(copied) != (instruction.flags.source is not None):
+        raise LoadError(f"{instruction.path}: flags source is the value of the copied flags {copied}, and only of them")
     read = instruction.flags.read
     if isinstance(read, ConditionRead):
         for index, form in enumerate(instruction.forms):

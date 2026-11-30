@@ -54,6 +54,7 @@ FLAG_MARKS = {
     FlagEffect.ONE: Mark("1", "writes 1"),
     FlagEffect.UNCHANGED: Mark("--", "unchanged"),
     FlagEffect.COMPUTED: Mark("*", "writes the value its line below gives"),
+    FlagEffect.COPIED: Mark("=", "writes the field of the same name of the value its line below gives"),
 }
 
 
@@ -64,10 +65,12 @@ def flag_block[E: Enum](
     marks: Mapping[E, Mark],
     unchanged: E,
     lines: Mapping[str, str],
+    copied: tuple[E, str | None] | None = None,
 ) -> str:
     """The effect of an instruction on a flags register: each field with the mark of its effect, a legend line for
-    the marks the table shows, in the order of marks, and each line of lines in field order. An instruction that
-    leaves every field unchanged shows "Not affected." instead of the table.
+    the marks the table shows, in the order of marks, and each line of lines in field order. The fields of the copied
+    effect share one line, the source, at the place of the first of them. An instruction that leaves every field
+    unchanged shows "Not affected." instead of the table.
     """
     if all(effect == unchanged for effect in write.values()):
         return render.template("flag_block.tex.j2", register=register, fields=None)
@@ -77,8 +80,21 @@ def flag_block[E: Enum](
         register=register,
         fields=[(name, marks[effect].symbol) for name, effect in write.items()],
         legend=[marks[effect] for effect in marks if effect in shown],
-        lines=[(name, lines[name]) for name in write if name in lines],
+        lines=_flag_lines(write, lines, copied),
     )
+
+
+def _flag_lines[E: Enum](
+    write: Mapping[str, E], lines: Mapping[str, str], copied: tuple[E, str | None] | None
+) -> list[tuple[str, str]]:
+    shared = [name for name, effect in write.items() if copied is not None and effect == copied[0]]
+    found = []
+    for name in write:
+        if name in lines:
+            found.append((name, lines[name]))
+        elif shared and name == shared[0] and copied is not None and copied[1] is not None:
+            found.append((", ".join(shared), copied[1]))
+    return found
 
 
 def every_instruction(spec: IsaSpec) -> list[Instruction]:
@@ -194,7 +210,13 @@ def entry(
             text for section in sections if not section.in_fields and (text := section.render(render, instruction))
         ],
         flags=flag_block(
-            render, "FLAGS", instruction.flags.write, FLAG_MARKS, FlagEffect.UNCHANGED, instruction.flags.rules
+            render,
+            "FLAGS",
+            instruction.flags.write,
+            FLAG_MARKS,
+            FlagEffect.UNCHANGED,
+            instruction.flags.rules,
+            (FlagEffect.COPIED, instruction.flags.source),
         ),
         # The Operation block: the body of the instruction's Sail function, when it has an instruction.sail.
         operation=None

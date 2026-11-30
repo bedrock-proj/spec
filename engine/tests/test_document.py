@@ -707,6 +707,18 @@ def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, t
     assert r"\BedrockInstructionField{FLAGS}{Not affected.}" in add and "BedrockFlagBlock" not in add
 
 
+def test_copied_flags_share_the_line_of_their_source(make_tree: Any, tmp_path: Path) -> None:
+    # ERET copies every field of the saved FLAGS value: one mark and one line for all the fields.
+    tree: Tree = make_tree(["eret"])
+    spec = tree.load()
+    text = write(
+        reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+    ).read_text()
+    eret = _entry(text, "ERET")
+    assert re.findall(r"\\BedrockFlagLegendItem\{([^}]*)\}", eret) == ["="]
+    assert re.findall(r"\\BedrockFlagLine\{([^}]*)\}", eret) == ["Z, N, C, V"]
+
+
 def test_the_fflags_block_follows_the_flags_block(make_tree: Any, tmp_path: Path) -> None:
     # U-205: an instruction that declares fflags has an FFLAGS block of the same form under its FLAGS block.
     tree: Tree = make_tree(["fadd"])

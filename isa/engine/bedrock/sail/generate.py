@@ -766,27 +766,36 @@ def _event_hooks(spec: IsaSpec, root: Path) -> list[str]:
 
 
 def _flags_writes(spec: IsaSpec) -> list[str]:
-    """write_flags_<INSTRUCTION>(...) for each instruction that writes FLAGS: each zero or one field takes 0 or 1, and
-    each computed field takes its argument, in the order of the fields.
+    """write_flags_<INSTRUCTION>(...) for each instruction that writes FLAGS: each zero or one field takes 0 or 1, each
+    copied field takes the field of the same name of the first argument, a value of the FLAGS layout, and each computed
+    field takes its argument, in the order of the fields.
     """
     (flags,) = [
         entity for entity in spec.registry if isinstance(entity, Register) and entity.role is RegisterRole.FLAGS
     ]
     fixed = {FlagEffect.ZERO: "0b0", FlagEffect.ONE: "0b1"}
+    layout = flags.bit_layout.layout
+    assert layout is not None
+    runs = {field.name: layout.run(letter) for letter, field in flags.bit_layout.fields.labelled()}
     lines = []
     for entity in spec.registry:
         if not isinstance(entity, Instruction) or not entity.flags.writes:
             continue
         computed = [field for field, effect in entity.flags.write.items() if effect is FlagEffect.COMPUTED]
-        parameters = [field.lower() for field in computed]
+        copied = any(effect is FlagEffect.COPIED for effect in entity.flags.write.values())
+        parameters = ["value"] * copied + [field.lower() for field in computed]
+        values = {
+            FlagEffect.COPIED: lambda field: f"value[{runs[field].msb} .. {runs[field].lsb}]",
+            FlagEffect.COMPUTED: lambda field: field.lower(),
+        }
         sets = [
-            f"  {flags.name}[{field}] = {field.lower() if effect is FlagEffect.COMPUTED else fixed[effect]};"
+            f"  {flags.name}[{field}] = {values[effect](field) if effect in values else fixed[effect]};"
             for field, effect in entity.flags.write.items()
         ]
-        argument = ", ".join(["bits(1)"] * len(computed)) or "unit"
+        argument = ", ".join([f"bits({layout.width})"] * copied + ["bits(1)"] * len(computed)) or "unit"
         lines += [
             HELPER.format(area="Flags"),
-            f"val write_flags_{entity.identity} : {f'({argument})' if len(computed) > 1 else argument} -> unit",
+            f"val write_flags_{entity.identity} : {f'({argument})' if len(parameters) > 1 else argument} -> unit",
             f"function write_flags_{entity.identity}({', '.join(parameters)}) = {{",
             *sets,
             "}",
