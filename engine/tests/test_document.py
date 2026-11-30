@@ -410,7 +410,8 @@ def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
     readers = text[text.index("These instructions read FLAGS:") : text.index(r"\subsubsection{Flags of an Integer")]
     assert "{bedrock:isa/instructions/ADC}" in readers and "{bedrock:isa/instructions/Jcc}" in readers
     assert "{bedrock:isa/instructions/CMPJcc}" not in readers
-    assert r"\BedrockInstructionField{FLAGS Read}{\texttt{C}}" in text
+    # U-240: the Operation shows what an instruction reads of FLAGS and FFLAGS; the page has no read field.
+    assert "FLAGS Read" not in text and "FFLAGS Read" not in text
     takers = text[text.index("These instructions have a condition operand:") :][:3000]
     assert "{bedrock:isa/extensions/FP/instructions/FMOVcc}" in takers
     assert "{bedrock:isa/instructions/Jcc}" in takers and "{bedrock:isa/instructions/JMP}" not in takers

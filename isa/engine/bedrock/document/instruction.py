@@ -13,9 +13,8 @@ from bedrock.document.sail import Operation, SailReference, code, helper_label
 from bedrock.ea.form import EaForm
 from bedrock.errors import LoadError
 from bedrock.generator.document import Render
-from bedrock.generator.latex import escape
 from bedrock.instruction import Instruction
-from bedrock.instruction.flags import ConditionRead, FlagEffect
+from bedrock.instruction.flags import FlagEffect
 from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.instruction.operand import Operand
@@ -197,23 +196,12 @@ def entry(
         flags=flag_block(
             render, "FLAGS", instruction.flags.write, FLAG_MARKS, FlagEffect.UNCHANGED, instruction.flags.rules
         ),
-        flags_read=flags_read(instruction),
         # The Operation block: the body of the instruction's Sail function, when it has an instruction.sail.
         operation=None
         if operation is None
         else code(operation.body, [(use.start, use.end, helper_label(use.name)) for use in operation.uses]),
         prose=render.prose(instruction),
     )
-
-
-def flags_read(instruction: Instruction) -> str | None:
-    """The FLAGS fields the instruction reads, or the condition operand whose condition gives them, as TeX."""
-    read = instruction.flags.read
-    if read is None:
-        return None
-    if isinstance(read, ConditionRead):
-        return rf"The flags that \texttt{{{escape(read.condition)}}} tests"
-    return ", ".join(rf"\texttt{{{escape(name)}}}" for name in read)
 
 
 def form_view(instruction: Instruction, form: Form, index: int) -> dict[str, Any]:

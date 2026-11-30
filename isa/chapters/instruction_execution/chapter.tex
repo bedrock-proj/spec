@@ -21,10 +21,10 @@ not write stack memory.
 
 These accesses are not implicit operands:
 \begin{itemize}
-\item The access to \BedrockRef{isa/registers/STATE/FLAGS}. The FLAGS Read field and the FLAGS block of the
-instruction page give it, as the \nameref{bedrock-chapter:flags} chapter describes.
-\item The access to \BedrockRef{isa/registers/STATE/FFLAGS}. The FFLAGS Read field and the FFLAGS block of the
-instruction page give it, as the \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter describes.
+\item The access to \BedrockRef{isa/registers/STATE/FLAGS}. The Operation and the FLAGS block of the instruction page
+give it, as the \nameref{bedrock-chapter:flags} chapter describes.
+\item The access to \BedrockRef{isa/registers/STATE/FFLAGS}. The Operation and the FFLAGS block of the instruction
+page give it, as the \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter describes.
 \item The segment register and the PC term of an EA operand. The \nameref{bedrock-chapter:effective_address} chapter gives them.
 \item The read of \BedrockRef{isa/registers/STATE/STATUS#PM} for the privilege check. The \nameref{bedrock-chapter:privileged_execution} chapter
 gives it.

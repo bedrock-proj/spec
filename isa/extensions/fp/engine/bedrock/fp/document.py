@@ -13,7 +13,6 @@ from bedrock.fp.fflags import FFlagEffect, FFlags
 from bedrock.fp.float_format import FloatFormat
 from bedrock.generator import Fragment
 from bedrock.generator.document import Render
-from bedrock.generator.latex import escape
 from bedrock.instruction import Instruction
 from bedrock.size import Size
 from bedrock.size.table import SizeTable
@@ -100,19 +99,13 @@ MARKS = {
 
 
 def fflags(render: Render, instruction: Instruction) -> str | None:
-    """The FFLAGS block of an instruction that declares fflags, and the fields it reads besides accruing."""
+    """The FFLAGS block of an instruction that declares fflags."""
     declared: FFlags | None = getattr(instruction, "fflags", None)
     if declared is None:
         return None
-    parts = [
-        flag_block(
-            render, "FFLAGS", declared.write, MARKS, FFlagEffect.UNCHANGED, {**declared.causes, **declared.rules}
-        )
-    ]
-    if declared.read is not None:
-        read = ", ".join(rf"\texttt{{{escape(name)}}}" for name in declared.read)
-        parts.append(rf"\BedrockInstructionField{{FFLAGS Read}}{{{read}}}")
-    return "\n".join(parts)
+    return flag_block(
+        render, "FFLAGS", declared.write, MARKS, FFlagEffect.UNCHANGED, {**declared.causes, **declared.rules}
+    )
 
 
 INSTRUCTION_SECTIONS = (InstructionSection(fflags, in_fields=True),)

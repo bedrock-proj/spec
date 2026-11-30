@@ -16,9 +16,6 @@
 <% endif %>
 \BedrockInstructionField{Repeat}{<% if instruction.repeat is none %>Not repeat eligible<% elif instruction.repeat.repcc_observes is not none %>REP and REPcc eligible; REPcc observes <% if instruction.repeat.repcc_observes.name is defined %>\texttt{<< instruction.repeat.repcc_observes.name|tex >>}<% else %>a computed value<% endif %><% elif instruction.repeat.rep %>REP eligible<% else %>Not repeat eligible<% endif %>}
 << flags >>
-<% if flags_read %>
-\BedrockInstructionField{FLAGS Read}{<< flags_read >>}
-<% endif %>
 <% for text in fields %>
 << text >>
 <% endfor %>
