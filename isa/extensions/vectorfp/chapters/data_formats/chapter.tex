@@ -14,7 +14,9 @@ bit in \BedrockRef{isa/registers/STATE/FSTATUS} once:
 \BedrockRef{isa/registers/STATE/FFLAGS}.
 \end{itemize}
 
-For example, an instruction on four active S elements finds NX in element 0 and OF and NX in element 2. Its set of
-causes is OF and NX. If \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} is 1, the instruction raises the event and
-writes none of the four elements. Otherwise, it writes the four elements and sets OF and NX in
-\BedrockRef{isa/registers/STATE/FFLAGS}.
+For example, an instruction on four active \texttt{S} elements finds \BedrockRef{isa/registers/STATE/FFLAGS#NX} in
+element 0 and \BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX} in element 2.
+Its set of causes is \BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. If
+\BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} is 1, the instruction raises the event and writes none of the four
+elements. Otherwise, it writes the four elements and sets \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX} in \BedrockRef{isa/registers/STATE/FFLAGS}.

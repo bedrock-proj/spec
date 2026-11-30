@@ -11,9 +11,10 @@ made with the earlier key. \BedrockRef{isa/instructions/CLRLINK} does not change
 A protected continuation carries a PA. The PA is a nonzero 63-bit value that the implementation computes from the key,
 the continuation, the value of \BedrockRef{isa/registers/SEGMENT/SS} and the value of
 \BedrockRef{isa/registers/SPECIAL/SP} after the instruction allocates the continuation on the stack, and the domain of
-the continuation. The continuation of a near return is its PC, and that of a long return is its PC and CS. Near returns
-and long returns are two separate domains. The implementation defines the construction and the serialization of these
-inputs. A construction accepts a chosen forgery with a probability not greater than $1 / (2^{63} - 1)$ for each
-independent attempt, and it gives the same PA on every processor and after every suspend and resume of the same
-architectural context. A protected return authenticates a continuation when its PA is equal to the PA of its
-continuation with the current key, SS and SP.
+the continuation. The continuation of a near return is its \BedrockRef{isa/registers/SPECIAL/PC}, and that of a long
+return is its \BedrockRef{isa/registers/SPECIAL/PC} and \BedrockRef{isa/registers/SEGMENT/CS}. Near returns and long
+returns are two separate domains. The implementation defines the construction and the serialization of these inputs. A
+construction accepts a chosen forgery with a probability not greater than $1 / (2^{63} - 1)$ for each independent
+attempt, and it gives the same PA on every processor and after every suspend and resume of the same architectural
+context. A protected return authenticates a continuation when its PA is equal to the PA of its continuation with the
+current key, \BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP}.

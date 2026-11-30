@@ -1,6 +1,9 @@
 \subsection{VECTORFP Discovery}\label{bedrock-section:cpuid:vectorfp-discovery}
 
-Software checks \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTORFP}, \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTOR} and \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP} before it uses
-VECTORFP. The leaf holds only the common header, because VECTORFP has no other discovery results.
+Software checks \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTORFP},
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTOR} and
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP} before it uses
+\BedrockRef{isa/extensions/VECTORFP}. \BedrockRef{isa/extensions/VECTORFP} has no other discovery results, and its leaf
+holds only the common header.
 
 \BedrockFragment{isa/extensions/VECTORFP}{discovery}

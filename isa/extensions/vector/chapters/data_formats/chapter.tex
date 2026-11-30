@@ -13,15 +13,16 @@ The size of a vector instruction is its element size. For an element size of $B$
 register as a sequence of $\mathrm{VLEN} / 8B$ elements. This number is the element count. Each element has an index,
 from 0 through the element count minus 1. Element $i$ is bytes $iB$ through $iB + B - 1$ of the register.
 
-For example, with VLEN 128 and the size L, the element count is 4. Element 1 is bytes 4 through 7, which are bits 63..32
-of the register.
+For example, with VLEN 128 and the size \texttt{L}, the element count is 4. Element 1 is bytes 4 through 7, which are
+bits 63..32 of the register.
 
 \subsubsection{Element Sizes}\label{bedrock-section:data_formats:element-sizes}
 
-An integer vector instruction of \BedrockRef{isa/extensions/VECTOR} takes the sizes B, W, L and Q. A floating-point
-vector instruction of \BedrockRef{isa/extensions/VECTORFP} takes the sizes H, S and D. A vector instruction that does
-not read or write elements as floating-point values takes the sizes B, W, L and Q, also for elements that hold
-floating-point values. The Restrictions of an instruction form give the sizes that its size operand takes.
+An integer vector instruction of \BedrockRef{isa/extensions/VECTOR} takes the sizes \texttt{B}, \texttt{W}, \texttt{L}
+and \texttt{Q}. A floating-point vector instruction of \BedrockRef{isa/extensions/VECTORFP} takes the sizes \texttt{H},
+\texttt{S} and \texttt{D}. A vector instruction that does not read or write elements as floating-point values takes the
+sizes \texttt{B}, \texttt{W}, \texttt{L} and \texttt{Q}, also for elements that hold floating-point values. The
+Restrictions of an instruction form give the sizes that its size operand takes.
 
 \subsubsection{Element Values}\label{bedrock-section:data_formats:element-values}
 
@@ -29,8 +30,8 @@ An element holds a value of its size. The instruction reads the element by the r
 integer, as bits or as a floating-point value. An operation on one element gives the result for that element only. A
 carry, a borrow or a shift out of an element does not change another element.
 
-For example, an L addition of the elements \texttt{0xFFFFFFFF} and 1 gives 0 in that element. The element above it
-does not change.
+For example, an \texttt{L} addition of the elements \texttt{0xFFFFFFFF} and 1 gives 0 in that element. The element above
+it does not change.
 
 \subsubsection{Element Order}\label{bedrock-section:data_formats:element-order}
 
@@ -45,7 +46,7 @@ A vector register in memory has the byte order of an integer value. Byte $k$ of 
 where $A$ is the address of the operand. So element $i$ of $B$ bytes is at address $A + iB$, and its bytes are in the
 byte order of an integer value of $B$ bytes.
 
-For example, with VLEN 128 and the size W, element 3 of a vector at address \texttt{0x2000} is at addresses
+For example, with VLEN 128 and the size \texttt{W}, element 3 of a vector at address \texttt{0x2000} is at addresses
 \texttt{0x2006} and \texttt{0x2007}. The low byte of the element is at \texttt{0x2006}.
 
 An access to a vector in memory accesses only the elements that it reads or writes, and it is one access of the
@@ -57,11 +58,11 @@ element.
 The source elements and the destination elements of an instruction can have different sizes. The size operand of such
 an instruction selects the source size, and the mnemonic gives the destination size.
 
-Each element of such an operation is a container of the larger of the two sizes. The containers have the indices and
-the places of elements of that size. An active container reads the source value from its low bytes of the source size.
-It writes the result to its low bytes of the destination size and keeps its other bytes. For example,
-\BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} with the size B has 8-byte containers. It reads byte 0 of each
-container and writes all 8 bytes.
+Each element of such an operation is a container of the larger of the two sizes. The containers have the indices and the
+places of elements of that size. An active container reads the source value from its low bytes of the source size. It
+writes the result to its low bytes of the destination size and keeps its other bytes. For example,
+\BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} with the size \texttt{B} has 8-byte containers. It reads byte 0
+of each container and writes all 8 bytes.
 
 \subsubsection{Predicates}\label{bedrock-section:data_formats:predicates}
 
@@ -76,9 +77,9 @@ other bits of the predicate do not govern an element of that size. An element is
 and inactive when its governing bit is 0. For a width-changing instruction, the element size here is the size of its
 containers.
 
-For example, with the size W, bits 0, 2, 4 and so on govern elements 0, 1, 2 and so on. A predicate with bits 0 and 4
-set and all other bits clear makes elements 0 and 2 active for the size W. For the size L, the same predicate makes
-elements 0 and 1 active. For the size B, it makes elements 0 and 4 active.
+For example, with the size \texttt{W}, bits 0, 2, 4 and so on govern elements 0, 1, 2 and so on. A predicate with bits 0
+and 4 set and all other bits clear makes elements 0 and 2 active for the size \texttt{W}. For the size \texttt{L}, the
+same predicate makes elements 0 and 1 active. For the size \texttt{B}, it makes elements 0 and 4 active.
 
 Unless its description states another effect, an instruction that has a governing predicate operand does the following
 for an inactive element:

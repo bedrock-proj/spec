@@ -1,4 +1,6 @@
-An EA form with a segment field selects a segment register explicitly. SP-relative and PC-relative forms have no
-segment field, because SP-relative forms always use SS and PC-relative forms always use CS. Instruction fetch also uses
-CS. \BedrockRef{isa/instructions/RDSEG} and \BedrockRef{isa/instructions/PUSH} can read the current value of CS. A
-control transfer that changes the segment updates CS and PC together.
+An EA form with a segment field selects a segment register explicitly. SP-relative and PC-relative forms have no segment
+field. An SP-relative form always uses \BedrockRef{isa/registers/SEGMENT/SS}, and a PC-relative form always uses
+\BedrockRef{isa/registers/SEGMENT/CS}. Instruction fetch also uses \BedrockRef{isa/registers/SEGMENT/CS}.
+\BedrockRef{isa/instructions/RDSEG} and \BedrockRef{isa/instructions/PUSH} can read the current value of
+\BedrockRef{isa/registers/SEGMENT/CS}. A control transfer that changes the segment updates
+\BedrockRef{isa/registers/SEGMENT/CS} and \BedrockRef{isa/registers/SPECIAL/PC} together.

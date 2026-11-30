@@ -1,8 +1,9 @@
 \texttt{fp\_round\_integral(source)} rounds \texttt{source} to an integral value in the direction of
-\BedrockRef{isa/registers/STATE/FSTATUS#RM}. A finite result keeps the sign of \texttt{source}, so a source that rounds
-to zero gives a zero of its sign. An infinity or a zero gives itself, and a NaN gives the NaN that the rules of the
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}. A finite result keeps the sign of \texttt{source}. A source that rounds to
+zero gives a zero of its sign. An infinity or a zero gives itself, and a NaN gives the NaN that the rules of the
 \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter select.
-A signaling NaN generates NV, and a result that is not equal to \texttt{source} generates NX. The generated causes take
-effect by the rules of the \nameref{bedrock-section:data_formats:exception-causes} section of the
-\nameref{bedrock-chapter:data_formats} chapter. When the operation generates a cause and does not raise an event, it
-also writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+A signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}, and a result that is not equal to \texttt{source}
+generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The generated causes take effect by the rules of the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter.
+When the operation generates a cause and does not raise an event, it also writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.

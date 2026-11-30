@@ -10,9 +10,9 @@ of continuation bytes \texttt{0x7F} and a final byte that is not \texttt{0x7F}. 
 number minus 1. Bits 6..0 hold the final byte without its parity bit. The value 0 means that the implementation does
 not report a vendor, as for a noncommercial implementation.
 
-\BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#IMPLEMENTATION_ID} is the number of the microarchitecture. The vendor of
-\BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#VENDOR_ID} assigns it, so two vendors can use the same number for different
-microarchitectures.
+\BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#IMPLEMENTATION_ID} is the number of the microarchitecture. The
+vendor of \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#VENDOR_ID} assigns it. Two vendors can use the same
+number for different microarchitectures.
 
 For example, the JEP106 code of twelve continuation bytes and the final byte \texttt{0x8A} gives
 \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#VENDOR_ID} $12 \times 2^{7} + \texttt{0x0A} = \texttt{0x060A}$.

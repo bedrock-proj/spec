@@ -1,6 +1,8 @@
-Warm and cold reset preserve ICAP. ICAP is read-only. \BedrockRef{isa/instructions/WRCR} has no control register at the selector of ICAP, so a \BedrockRef{isa/instructions/WRCR} to that selector
-raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
+Warm and cold reset preserve \BedrockRef{isa/control_registers/ICAP}. \BedrockRef{isa/control_registers/ICAP} is
+read-only. \BedrockRef{isa/instructions/WRCR} has no control register at the selector of
+\BedrockRef{isa/control_registers/ICAP}. A \BedrockRef{isa/instructions/WRCR} to that selector raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
 
 The interrupt file of each \BedrockRef[logical processor]{isa/terms/LOGICAL_PROCESSOR} holds identities 1 through
-\BedrockRef{isa/control_registers/ICAP#MAX_ID}. Identity zero is reserved. Posting zero or an identity above \BedrockRef{isa/control_registers/ICAP#MAX_ID}
-has no effect.
+\BedrockRef{isa/control_registers/ICAP#MAX_ID}. Identity zero is reserved. Posting zero or an identity above
+\BedrockRef{isa/control_registers/ICAP#MAX_ID} has no effect.

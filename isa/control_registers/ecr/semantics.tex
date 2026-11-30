@@ -1,19 +1,24 @@
-\BedrockRef{isa/instructions/WRCR} to ECR takes \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} and \BedrockRef{isa/control_registers/ECR#V} from
-the source value. It keeps the current value of \BedrockRef{isa/control_registers/ECR#NMI_P}, because the hardware
-manages that bit.
+\BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/ECR} takes
+\BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} and \BedrockRef{isa/control_registers/ECR#V} from the source value. It
+ignores the source bit of \BedrockRef{isa/control_registers/ECR#NMI_P} and keeps its current value. Only the processor
+sets or clears \BedrockRef{isa/control_registers/ECR#NMI_P}.
 
-When a \BedrockRef{isa/instructions/WRCR} changes \BedrockRef{isa/control_registers/ECR#V} from zero to one, the processor first validates EPC, ECS,
-EDS, EXS, \BedrockRef{isa/control_registers/SSS}, \BedrockRef{isa/control_registers/ISS},
-\BedrockRef{isa/control_registers/FSS} and \BedrockRef{isa/control_registers/DSS} with the checks that a \BedrockRef{isa/instructions/WRCR} to each of
-these registers makes. If this validation fails, the \BedrockRef{isa/instructions/WRCR} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change ECR. Otherwise it replaces the
-writable fields of ECR in one step.
+When a \BedrockRef{isa/instructions/WRCR} changes \BedrockRef{isa/control_registers/ECR#V} from zero to one, the
+processor first validates \BedrockRef{isa/control_registers/EPC}, \BedrockRef{isa/control_registers/ECS},
+\BedrockRef{isa/control_registers/EDS}, \BedrockRef{isa/control_registers/EXS}, \BedrockRef{isa/control_registers/SSS},
+\BedrockRef{isa/control_registers/ISS}, \BedrockRef{isa/control_registers/FSS} and
+\BedrockRef{isa/control_registers/DSS} with the checks that a \BedrockRef{isa/instructions/WRCR} to each of these
+registers makes. If this validation fails, the \BedrockRef{isa/instructions/WRCR} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change
+\BedrockRef{isa/control_registers/ECR}. Otherwise it replaces the writable fields of
+\BedrockRef{isa/control_registers/ECR} in one step.
 
 \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} limits the admission of maskable interrupts. The processor admits a
 maskable interrupt only when the current event depth is less than this value. A value of zero blocks all maskable
 interrupts.
 
-An NMI that arrives while \BedrockRef{isa/control_registers/ECR#V} is zero or
-\BedrockRef{isa/registers/STATE/STATUS#NI} is one sets \BedrockRef{isa/control_registers/ECR#NMI_P}. More NMIs in
-that state coalesce into the same bit. When the entry of the pending NMI commits, the hardware clears
-\BedrockRef{isa/control_registers/ECR#NMI_P} in the same transition.
+An \BedrockRef{isa/event/classes/NMI} that arrives while \BedrockRef{isa/control_registers/ECR#V} is zero or
+\BedrockRef{isa/registers/STATE/STATUS#NI} is one sets \BedrockRef{isa/control_registers/ECR#NMI_P}. Each further
+\BedrockRef{isa/event/classes/NMI} in that state coalesces into the same bit. When the entry of the pending
+\BedrockRef{isa/event/classes/NMI} commits, the hardware clears \BedrockRef{isa/control_registers/ECR#NMI_P} in the same
+transition.

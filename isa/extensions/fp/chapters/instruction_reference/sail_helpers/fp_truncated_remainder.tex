@@ -1,6 +1,9 @@
-\texttt{fp\_truncated\_remainder(dividend, divisor)} returns $\mathtt{dividend} - q \times \mathtt{divisor}$, with $q$ the quotient truncated toward zero and exact intermediate arithmetic. A zero result has the sign of \texttt{dividend}. It applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
-\nameref{bedrock-chapter:data_formats} chapter, with \texttt{dividend} before \texttt{divisor} in operand order. It returns the rounded result.
-An infinite dividend or a zero divisor gives the default NaN and generates NV. An infinite divisor with a finite dividend gives the dividend. The generated causes take effect by the rules of the
-\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter.
-When the operation generates a cause and does not raise an event, it also writes 1 to
-\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+\texttt{fp\_truncated\_remainder(dividend, divisor)} returns $\mathtt{dividend} - q \times \mathtt{divisor}$, with $q$
+the quotient truncated toward zero and exact intermediate arithmetic. A zero result has the sign of \texttt{dividend}.
+It applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter, with \texttt{dividend} before \texttt{divisor} in operand order. It
+returns the rounded result. An infinite dividend or a zero divisor gives the default NaN and generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. An infinite divisor with a finite dividend gives the dividend. The generated
+causes take effect by the rules of the \nameref{bedrock-section:data_formats:exception-causes} section of the
+\nameref{bedrock-chapter:data_formats} chapter. When the operation generates a cause and does not raise an event, it
+also writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.

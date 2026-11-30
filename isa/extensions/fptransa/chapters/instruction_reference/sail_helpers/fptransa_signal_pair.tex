@@ -1,4 +1,4 @@
-\texttt{fptransa\_signal\_pair(first, second)} tests the causes of both results together, as \texttt{fp\_signal} tests the
-causes of one result, and then returns the two values. If an enabled cause of either result raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}, FFLAGS does not change and the
-instruction writes neither value.
+\texttt{fptransa\_signal\_pair(first, second)} tests the causes of both results together, as \texttt{fp\_signal} tests
+the causes of one result, and then returns the two values. If an enabled cause of either result raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}, \BedrockRef{isa/registers/STATE/FFLAGS} does not
+change and the instruction writes neither value.
