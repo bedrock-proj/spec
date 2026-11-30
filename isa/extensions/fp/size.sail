@@ -241,13 +241,6 @@ $[sail_helper "Floating-Point Results"]
 val fp_discard_operand_causes : unit -> unit
 function fp_discard_operand_causes() = fp_operand_causes = no_causes
 
-$[sail_helper "Floating-Point Results"]
-val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
-function fp_signal(rounded) = {
-  fp_signal_causes(rounded.causes);
-  rounded.value
-}
-
 // The signed real value of a finite operand.
 val signed_value : fp_operand -> real
 function signed_value(operand) = if operand.negative then to_real(0) - operand.magnitude else operand.magnitude
@@ -298,8 +291,9 @@ function zero_sum_negative(first, second) =
   if first == second then first else FSTATUS_RM_bits(FSTATUS[RM]) == FSTATUS_RM_TOWARD_NEGATIVE
 
 // The rounded sum of two values and its causes, before the exception rules.
-val fp_sum : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
-function fp_sum(first, second) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_add : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_add(first, second) = {
   let width = length(first);
   let x = fp_decode(first);
   let y = fp_decode(second);
@@ -311,18 +305,14 @@ function fp_sum(first, second) = {
   else fp_exact(width, signed_value(x) + signed_value(y), zero_sum_negative(x.negative, y.negative))
 }
 
-
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_add(first, second) = fp_signal(fp_sum(first, second))
-
 // The encoding of an infinity of the format of width.
 val fp_infinity : forall 'n, 'n in {16, 32, 64}. (int('n), bool) -> bits('n)
 function fp_infinity(width, negative) = fp_encode(width, negative, 2 * bias(width) + 1, 0)
 
 // The rounded difference first - second and its causes, before the exception rules.
-val fp_difference : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
-function fp_difference(first, second) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_subtract : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_subtract(first, second) = {
   let width = length(first);
   let x = fp_decode(first);
   let y = fp_decode(second);
@@ -335,8 +325,9 @@ function fp_difference(first, second) = {
 }
 
 // The rounded product of two values and its causes, before the exception rules.
-val fp_product : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
-function fp_product(first, second) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_multiply : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_multiply(first, second) = {
   let width = length(first);
   let x = fp_decode(first);
   let y = fp_decode(second);
@@ -350,8 +341,9 @@ function fp_product(first, second) = {
 }
 
 // The rounded quotient dividend / divisor and its causes, before the exception rules.
-val fp_quotient : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
-function fp_quotient(dividend, divisor) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_divide : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_divide(dividend, divisor) = {
   let width = length(dividend);
   let x = fp_decode(dividend);
   let y = fp_decode(divisor);
@@ -397,32 +389,20 @@ function fp_fused(addend, first, second, negate_product, negate_addend) = {
 }
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_multiply_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> bits('n)
-function fp_multiply_add(addend, first, second) = fp_signal(fp_fused(addend, first, second, false, false))
+val fp_multiply_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> fp_rounded('n)
+function fp_multiply_add(addend, first, second) = fp_fused(addend, first, second, false, false)
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_multiply_subtract : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> bits('n)
-function fp_multiply_subtract(addend, first, second) = fp_signal(fp_fused(addend, first, second, false, true))
+val fp_multiply_subtract : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> fp_rounded('n)
+function fp_multiply_subtract(addend, first, second) = fp_fused(addend, first, second, false, true)
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_negated_multiply_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> bits('n)
-function fp_negated_multiply_add(addend, first, second) = fp_signal(fp_fused(addend, first, second, true, true))
+val fp_negated_multiply_add : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> fp_rounded('n)
+function fp_negated_multiply_add(addend, first, second) = fp_fused(addend, first, second, true, true)
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_negated_multiply_subtract : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> bits('n)
-function fp_negated_multiply_subtract(addend, first, second) = fp_signal(fp_fused(addend, first, second, true, false))
-
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_subtract : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_subtract(first, second) = fp_signal(fp_difference(first, second))
-
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_multiply : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_multiply(first, second) = fp_signal(fp_product(first, second))
-
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_divide : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_divide(dividend, divisor) = fp_signal(fp_quotient(dividend, divisor))
+val fp_negated_multiply_subtract : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> fp_rounded('n)
+function fp_negated_multiply_subtract(addend, first, second) = fp_fused(addend, first, second, true, false)
 
 // The value of an operand that an operation gives as its result: a zero of its sign when it is a zero after
 // FSTATUS.DAZ, and otherwise its encoding.
@@ -468,8 +448,9 @@ function fp_compare_bounds(value, low, high) = {
 }
 
 // The lesser numeric operand, with first before second in operand order, and its causes, before the exception rules.
-val fp_lesser : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
-function fp_lesser(first, second) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_minimum : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_minimum(first, second) = {
   let x = fp_decode(first);
   let y = fp_decode(second);
   let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y)};
@@ -484,11 +465,7 @@ function fp_lesser(first, second) = {
 }
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_minimum : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_minimum(first, second) = fp_signal(fp_lesser(first, second))
-
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_round_integral : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
+val fp_round_integral : forall 'n, 'n in {32, 64}. bits('n) -> fp_rounded('n)
 function fp_round_integral(source) = {
   let x = fp_decode(source);
   let rounded : fp_rounded('n) =
@@ -502,12 +479,12 @@ function fp_round_integral(source) = {
         {value with causes = {value.causes with NX = not(exact)}}
       }
     } else struct {value = fp_operand_value(source, x), causes = no_causes};
-  fp_signal(rounded)
+  rounded
 }
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_absolute : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
-function fp_absolute(value) = fp_signal(struct {value = [value with (length(value) - 1) = bitzero], causes = no_causes})
+val fp_absolute : forall 'n, 'n in {32, 64}. bits('n) -> fp_rounded('n)
+function fp_absolute(value) = struct {value = [value with (length(value) - 1) = bitzero], causes = no_causes}
 
 $[sail_helper "Floating-Point Conversion"]
 val fp_from_integer : forall 'n, 'n in {16, 32, 64}. (int('n), int) -> fp_rounded('n)
@@ -671,18 +648,19 @@ function fp_remainder_with(mode, dividend, divisor) = {
 }
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_truncated_remainder : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_truncated_remainder(dividend, divisor) = fp_signal(fp_remainder_with(FSTATUS_RM_TOWARD_ZERO, dividend, divisor))
+val fp_truncated_remainder : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_truncated_remainder(dividend, divisor) = fp_remainder_with(FSTATUS_RM_TOWARD_ZERO, dividend, divisor)
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_remainder : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_remainder(dividend, divisor) = fp_signal(fp_remainder_with(FSTATUS_RM_NEAREST_EVEN, dividend, divisor))
+val fp_remainder : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_remainder(dividend, divisor) = fp_remainder_with(FSTATUS_RM_NEAREST_EVEN, dividend, divisor)
 
 // The value of first * 2^k, with k the second value truncated toward zero, rounded once, and its causes, before the
 // exception rules. A k beyond 4 * bias + 2t from zero gives the rounded result of the bound, which is the same: an
 // overflow above it, and below it a magnitude smaller than half of the smallest subnormal value.
-val fp_scaled : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
-function fp_scaled(value, power) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_scale : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_scale(value, power) = {
   let width = length(value);
   let x = fp_decode(value);
   let s = fp_decode(power);
@@ -702,13 +680,10 @@ function fp_scaled(value, power) = {
   }
 }
 
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_scale : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_scale(value, power) = fp_signal(fp_scaled(value, power))
-
 // The exponent of a value as a value of its format, and its causes, before the exception rules.
-val fp_exponent_value : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
-function fp_exponent_value(value) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_exponent : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
+function fp_exponent(value) = {
   let width = length(value);
   let x = fp_decode(value);
   match x.class_of {
@@ -720,14 +695,11 @@ function fp_exponent_value(value) = {
   }
 }
 
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_exponent : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
-function fp_exponent(value) = fp_signal(fp_exponent_value(value))
-
 // The significand of a value normalized to a magnitude from 1 up to 2, with its sign, and its causes, before the
 // exception rules.
-val fp_significand_value : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
-function fp_significand_value(value) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_significand : forall 'n, 'n in {16, 32, 64}. bits('n) -> fp_rounded('n)
+function fp_significand(value) = {
   let width = length(value);
   let x = fp_decode(value);
   if is_nan(x) then fp_propagated_nan(value)
@@ -735,14 +707,11 @@ function fp_significand_value(value) = {
   else fp_round(width, x.negative, x.magnitude / power_of_two(binary_exponent(x.magnitude)))
 }
 
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_significand : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
-function fp_significand(value) = fp_signal(fp_significand_value(value))
-
 // A value rounded to an integral value in the direction mode, and its causes, before the exception rules. An inexact
 // result generates no NX.
-val fp_integral : forall 'n, 'n in {16, 32, 64}. (FSTATUS_RM, bits('n)) -> fp_rounded('n)
-function fp_integral(mode, value) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_round_integral_toward : forall 'n, 'n in {16, 32, 64}. (FSTATUS_RM, bits('n)) -> fp_rounded('n)
+function fp_round_integral_toward(mode, value) = {
   let width = length(value);
   let x = fp_decode(value);
   if is_nan(x) then fp_propagated_nan(value)
@@ -754,13 +723,10 @@ function fp_integral(mode, value) = {
   }
 }
 
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_round_integral_toward : forall 'n, 'n in {32, 64}. (FSTATUS_RM, bits('n)) -> bits('n)
-function fp_round_integral_toward(mode, value) = fp_signal(fp_integral(mode, value))
-
 // The greater numeric operand, with first before second in operand order, and its causes, before the exception rules.
-val fp_greater : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
-function fp_greater(first, second) = {
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_maximum : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_maximum(first, second) = {
   let x = fp_decode(first);
   let y = fp_decode(second);
   let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y)};
@@ -775,20 +741,17 @@ function fp_greater(first, second) = {
 }
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_maximum : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_maximum(first, second) = fp_signal(fp_greater(first, second))
-
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_negate : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
+val fp_negate : forall 'n, 'n in {32, 64}. bits('n) -> fp_rounded('n)
 function fp_negate(value) = {
   let sign = if value[length(value) - 1] == bitone then bitzero else bitone;
-  fp_signal(struct {value = [value with (length(value) - 1) = sign], causes = no_causes})
+  struct {value = [value with (length(value) - 1) = sign], causes = no_causes}
 }
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_copy : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
-function fp_copy(value) = fp_signal(struct {value = value, causes = no_causes})
+val fp_copy : forall 'n, 'n in {32, 64}. bits('n) -> fp_rounded('n)
+function fp_copy(value) = struct {value = value, causes = no_causes}
 
 $[sail_helper "Floating-Point Arithmetic"]
-val fp_with_sign : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_with_sign(magnitude, sign) = [magnitude with (length(magnitude) - 1) = sign[length(sign) - 1]]
+val fp_with_sign : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_with_sign(magnitude, sign) =
+  struct {value = [magnitude with (length(magnitude) - 1) = sign[length(sign) - 1]], causes = no_causes}

@@ -6,5 +6,5 @@ function VFCVTUS(size, govern, src, dst) = {
   let active = predicate_elements(count, container, read(govern));
   let sources = read_elements(count, container, active, src);
   let destinations = read_elements(count, container, active, dst);
-  write_elements(count, container, active, dst, integer_conversions(32, size, false, active, sources, destinations))
+  write_fp_elements(count, container, active, dst, integer_conversions(32, size, false, active, sources, destinations))
 }

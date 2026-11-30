@@ -6,5 +6,5 @@ function FTANA(size, src, dst) = {
     else if fp_is_infinite(x) | fp_magnitude(x) > quarter_pi() then fp_invalid(size)
     else if fp_is_zero(x) then fp_unchanged(x)
     else fp_inexact_result(fptransa_approximation(3, x));
-  write(dst, fp_signal(result))
+  write_fp(dst, result)
 }

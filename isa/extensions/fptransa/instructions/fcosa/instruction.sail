@@ -6,5 +6,5 @@ function FCOSA(size, src, dst) = {
     else if fp_is_infinite(x) | fp_magnitude(x) > quarter_pi() then fp_invalid(size)
     else if fp_is_zero(x) then fptransa_exact(size, false, 1.0)
     else fp_inexact_result(fptransa_approximation(2, x));
-  write(dst, fp_signal(result))
+  write_fp(dst, result)
 }

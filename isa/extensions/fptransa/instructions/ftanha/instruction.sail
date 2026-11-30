@@ -6,5 +6,5 @@ function FTANHA(size, src, dst) = {
     else if fp_is_infinite(x) then fptransa_exact(size, x[size - 1] == bitone, 1.0)
     else if fp_is_zero(x) then fp_unchanged(x)
     else fp_inexact_result(fptransa_approximation(10, x));
-  write(dst, fp_signal(result))
+  write_fp(dst, result)
 }

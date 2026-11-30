@@ -6,5 +6,5 @@ function VFMSUB(size, govern, lhs, rhs, dst) = {
   let addends = read_elements(count, size, active, dst);
   let firsts = read_elements(count, size, active, lhs);
   let seconds = read_elements(count, size, active, rhs);
-  write_elements(count, size, active, dst, element_fused(active, addends, firsts, seconds, false, true))
+  write_fp_elements(count, size, active, dst, element_fused(active, addends, firsts, seconds, false, true))
 }

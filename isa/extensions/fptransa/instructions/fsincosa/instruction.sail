@@ -9,7 +9,5 @@ function FSINCOSA(size, src, sin, cos) = {
       let (sine, cosine) = fptransa_approximation_pair(4, x);
       (fp_inexact_result(sine), fp_inexact_result(cosine))
     };
-  let (sine_value, cosine_value) = fptransa_signal_pair(sine, cosine);
-  write(sin, sine_value);
-  write(cos, cosine_value)
+  write_fp_pair(sin, sine, cos, cosine)
 }

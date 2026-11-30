@@ -3,5 +3,5 @@ val VFREDADD : forall 'e, 'e in {16, 32, 64}.
 function VFREDADD(size, govern, src, dst) = {
   let count = element_count(size);
   let active = predicate_elements(count, size, read(govern));
-  write(dst, ordered_sum(active, read_elements(count, size, active, src)))
+  write_fp(dst, ordered_sum(active, read_elements(count, size, active, src)))
 }

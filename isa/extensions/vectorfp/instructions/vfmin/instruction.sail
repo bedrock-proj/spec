@@ -5,5 +5,5 @@ function VFMIN(size, govern, src, dst) = {
   let active = predicate_elements(count, size, read(govern));
   let firsts = read_elements(count, size, active, dst);
   let seconds = read_elements(count, size, active, src);
-  write_elements(count, size, active, dst, element_minimums(active, firsts, seconds))
+  write_fp_elements(count, size, active, dst, element_minimums(active, firsts, seconds))
 }

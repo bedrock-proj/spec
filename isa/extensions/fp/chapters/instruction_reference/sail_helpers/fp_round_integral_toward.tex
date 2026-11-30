@@ -3,7 +3,5 @@
 holds. A result of zero has the sign of \texttt{value}. A zero or an infinity gives itself. An inexact result generates
 no \BedrockRef{isa/registers/STATE/FFLAGS#NX}. It applies the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter to \texttt{value} for its NaN and \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} rules. The generated causes take
-effect by the rules of the \nameref{bedrock-section:data_formats:exception-causes} section of the
-\nameref{bedrock-chapter:data_formats} chapter. When the operation generates a cause and does not raise an event, it
-also writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+chapter to \texttt{value} for its NaN and \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} rules. It also returns the causes
+that the operation generates.
