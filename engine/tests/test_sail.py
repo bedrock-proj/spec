@@ -2433,3 +2433,30 @@ def test_save_writes_the_base_user_state_record(make_tree: Any, address: int, ex
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == f"({expected}, true)"
+
+
+def test_syscall_in_supervisor_mode_stores_a_frame(make_tree: Any) -> None:
+    # System Calls section: in supervisor mode, SYSCALL makes a supervisor-origin entry, which stores the BASIC frame
+    # below SP with the saved PC after SYSCALL and does not change the user context bank.
+    tree = make_tree(["syscall", "eret"])
+    scenario = (
+        _ENTRY_STATE
+        + _STEP_STATE
+        + f"""
+        val scenario : unit -> bool
+        function scenario() = {{
+          ready();
+          step_ready();
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+          UPC = 0x0000000000000777;
+          SP = 0x0000000000088000;
+          {_store(0x2000, _SYSCALL)}
+          PC = 0x0000000000002000;
+          step();
+          let header = FRAME_of_bits(emulator_read(64, SP, 64));
+          PC == 0x0000000000001000 & UPC == 0x0000000000000777 & UCTL[V] == 0b0 & SP == 0x0000000000087FC0
+          & header.SAVED_PC == 0x0000000000002001 & STATUS[EDEPTH] == 0x1
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"

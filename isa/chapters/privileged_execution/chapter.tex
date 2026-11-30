@@ -183,10 +183,16 @@ writes.
 
 \subsection{System Calls}\label{bedrock-section:privileged_execution:system-calls}
 
-\BedrockRef{isa/instructions/SYSCALL} raises \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL}.
-\BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} is a user-origin event, and its frame type has no payload slot. Its
-entry saves the user context bank, loads \BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP}
-from \BedrockRef{isa/control_registers/SSS} and \BedrockRef{isa/control_registers/SSP}, and does not access memory.
+\BedrockRef{isa/instructions/SYSCALL} raises \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} in user mode and in
+supervisor mode. The frame type of \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} has no payload slot. The mode
+selects the entry:
+\begin{itemize}
+\item In user mode, the entry is a user-origin entry. It saves the user context bank, loads
+\BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP} from \BedrockRef{isa/control_registers/SSS}
+and \BedrockRef{isa/control_registers/SSP}, and does not access memory.
+\item In supervisor mode, the entry is a supervisor-origin or nested entry. It stores the frame below the current
+\BedrockRef{isa/registers/SPECIAL/SP} and does not change the user context bank.
+\end{itemize}
 
 For example, a user program executes \BedrockRef{isa/instructions/SYSCALL} at \texttt{0x400010}. The entry writes
 \texttt{0x400011} to \BedrockRef{isa/control_registers/UPC} and \texttt{0x00000003} to

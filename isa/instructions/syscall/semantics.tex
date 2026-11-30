@@ -1,6 +1,6 @@
-SYSCALL raises the explicit synchronous \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} event. SYSCALL is valid
-only in user mode when no architectural event is active. The \nameref{bedrock-section:privileged_execution:system-calls} section of the \nameref{bedrock-chapter:privileged_execution} chapter
-gives the entry of SYSTEM\_CALL.
+SYSCALL raises the explicit synchronous \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} event in user mode and
+in supervisor mode. The \nameref{bedrock-section:privileged_execution:system-calls} section of the
+\nameref{bedrock-chapter:privileged_execution} chapter gives the entry of SYSTEM\_CALL from each mode.
 
-\BedrockRef{isa/instructions/ERET} returns from the handler. To restart the one-byte SYSCALL instruction, software
-subtracts one from \BedrockRef{isa/control_registers/UPC} before ERET.
+\BedrockRef{isa/instructions/ERET} returns from the handler. To restart the one-byte SYSCALL instruction after a
+user-origin entry, software subtracts one from \BedrockRef{isa/control_registers/UPC} before ERET.
