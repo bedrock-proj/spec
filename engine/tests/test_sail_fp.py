@@ -355,3 +355,336 @@ def test_fclass_sets_the_bit_of_the_class_of_src(
     setup = f"FSTATUS = Mk_FSTATUS_value({fstatus}); F1 = {src}; R2 = 0xFFFFFFFFFFFFFFFF;"
     scenario = _execute("FCLASS_FORM0", f"size = {size}, src = ref F1, dst = ref R2", setup, "R2")
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def _s(value: str) -> str:
+    """An F register holding the S encoding value."""
+    return f"0x00000000{value[2:]}"
+
+
+def _src_dst(clause: str, dst: str, src: str, fstatus: str = "0x0000", size: int = 32) -> str:
+    """A scenario that executes the register form clause with src in F1 and dst in F2 and gives the event or
+    SINGLE_STEP, F2 and FFLAGS.
+    """
+    setup = f"FSTATUS = Mk_FSTATUS_value({fstatus}); F1 = {src}; F2 = {dst};"
+    return _execute(clause, f"size = {size}, src = ref F1, dst = ref F2", setup, "F2")
+
+
+@pytest.mark.parametrize(
+    ("instruction", "clause", "dst", "src", "fstatus", "expected"),
+    [
+        # FSUB writes dst - src: 3 - 1 is 2.
+        ("fsub", "FSUB_FORM0", "0x40400000", "0x3F800000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
+        # Infinities of the same sign give the default NaN and NV.
+        ("fsub", "FSUB_FORM0", "0x7F800000", "0x7F800000", "0x0000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        # x - x is +0, and -0 in the direction TOWARD_NEGATIVE.
+        ("fsub", "FSUB_FORM0", "0x3F800000", "0x3F800000", "0x0000", "(SINGLE_STEP, 0x0000000000000000, 0x0000)"),
+        ("fsub", "FSUB_FORM0", "0x3F800000", "0x3F800000", "0x0040", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+        # FMUL: 1.5 x 2 is 3; 0 x infinity gives the default NaN and NV; -2 x +0 is -0.
+        ("fmul", "FMUL_FORM0", "0x3FC00000", "0x40000000", "0x0000", "(SINGLE_STEP, 0x0000000040400000, 0x0000)"),
+        ("fmul", "FMUL_FORM0", "0x00000000", "0x7F800000", "0x0000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        ("fmul", "FMUL_FORM0", "0xC0000000", "0x00000000", "0x0000", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+        # 2^127 x 4 overflows: +infinity, OF and NX.
+        ("fmul", "FMUL_FORM0", "0x7F000000", "0x40800000", "0x0000", "(SINGLE_STEP, 0x000000007F800000, 0x0005)"),
+        # FDIV writes dst / src: 1 / 3 rounds to 0x3EAAAAAB and generates NX.
+        ("fdiv", "FDIV_FORM0", "0x3F800000", "0x40400000", "0x0000", "(SINGLE_STEP, 0x000000003EAAAAAB, 0x0001)"),
+        # A finite nonzero dst divided by a zero is an infinity with DZ; -1 / +0 is -infinity.
+        ("fdiv", "FDIV_FORM0", "0xBF800000", "0x00000000", "0x0000", "(SINGLE_STEP, 0x00000000FF800000, 0x0008)"),
+        # 0 / 0 and infinity / infinity give the default NaN and NV.
+        ("fdiv", "FDIV_FORM0", "0x00000000", "0x80000000", "0x0000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        ("fdiv", "FDIV_FORM0", "0xFF800000", "0x7F800000", "0x0000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        # FMAX selects the greater numeric operand, the numeric one of a NaN and a number, and +0 of +0 and -0.
+        ("fmax", "FMAX_FORM0", "0x3F800000", "0x40000000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
+        ("fmax", "FMAX_FORM0", "0x7FC00000", "0x3F800000", "0x0000", "(SINGLE_STEP, 0x000000003F800000, 0x0000)"),
+        ("fmax", "FMAX_FORM0", "0x80000000", "0x00000000", "0x0000", "(SINGLE_STEP, 0x0000000000000000, 0x0000)"),
+        # When both are NaNs, the NaN Results rules select dst quieted; a signaling NaN generates NV.
+        ("fmax", "FMAX_FORM0", "0x7F800002", "0x7FC00003", "0x0000", "(SINGLE_STEP, 0x000000007FC00002, 0x0010)"),
+    ],
+)
+def test_the_arithmetic_of_dst_and_src(
+    make_tree: Any, instruction: str, clause: str, dst: str, src: str, fstatus: str, expected: str
+) -> None:
+    tree = make_tree([instruction])
+    assert tree.evaluate(_src_dst(clause, _s(dst), _s(src), fstatus), "scenario()") == expected
+
+
+def test_fdiv_divides_in_d(make_tree: Any) -> None:
+    # 1 / 3 in D rounds to 0x3FD5555555555555 and generates NX.
+    tree = make_tree(["fdiv"])
+    scenario = _src_dst("FDIV_FORM0", "0x3FF0000000000000", "0x4008000000000000", size=64)
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x3FD5555555555555, 0x0001)"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "clause", "dst", "src", "expected"),
+    [
+        # FMOD truncates the quotient: 5.5 mod 2 is 1.5 and -5.5 mod 2 is -1.5.
+        ("fmod", "FMOD_FORM1", "0x40B00000", "0x40000000", "(SINGLE_STEP, 0x000000003FC00000, 0x0000)"),
+        ("fmod", "FMOD_FORM1", "0xC0B00000", "0x40000000", "(SINGLE_STEP, 0x00000000BFC00000, 0x0000)"),
+        # A zero result has the sign of dst: -4 mod 2 is -0.
+        ("fmod", "FMOD_FORM1", "0xC0800000", "0x40000000", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+        # An infinite dst or a zero src gives the default NaN and NV; an infinite src with a finite dst gives dst.
+        ("fmod", "FMOD_FORM1", "0x7F800000", "0x40000000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        ("fmod", "FMOD_FORM1", "0x3F800000", "0x00000000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        ("fmod", "FMOD_FORM1", "0x3F800000", "0xFF800000", "(SINGLE_STEP, 0x000000003F800000, 0x0000)"),
+        # FREM rounds the quotient to the nearest integer: 5.5 / 2 = 2.75 gives q = 3 and the remainder -0.5.
+        ("frem", "FREM_FORM1", "0x40B00000", "0x40000000", "(SINGLE_STEP, 0x00000000BF000000, 0x0000)"),
+        # Ties go to even: 5 / 2 = 2.5 gives q = 2 and 1; 7 / 2 = 3.5 gives q = 4 and -1.
+        ("frem", "FREM_FORM1", "0x40A00000", "0x40000000", "(SINGLE_STEP, 0x000000003F800000, 0x0000)"),
+        ("frem", "FREM_FORM1", "0x40E00000", "0x40000000", "(SINGLE_STEP, 0x00000000BF800000, 0x0000)"),
+        # FSCALE: 3 x 2^trunc(-2.5) is 0.75.
+        ("fscale", "FSCALE_FORM1", "0x40400000", "0xC0200000", "(SINGLE_STEP, 0x000000003F400000, 0x0000)"),
+        # A source of +infinity with a zero dst gives the default NaN and NV; -infinity with a finite dst gives a zero
+        # of the sign of dst.
+        ("fscale", "FSCALE_FORM1", "0x00000000", "0x7F800000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        ("fscale", "FSCALE_FORM1", "0xC0000000", "0xFF800000", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+        # 1 x 2^(10^30) overflows: +infinity, OF and NX. 1 x 2^(-10^30) underflows to +0: UF and NX.
+        ("fscale", "FSCALE_FORM1", "0x3F800000", "0x7149F2CA", "(SINGLE_STEP, 0x000000007F800000, 0x0005)"),
+        ("fscale", "FSCALE_FORM1", "0x3F800000", "0xF149F2CA", "(SINGLE_STEP, 0x0000000000000000, 0x0003)"),
+    ],
+)
+def test_the_remainders_and_the_scale_of_dst(
+    make_tree: Any, instruction: str, clause: str, dst: str, src: str, expected: str
+) -> None:
+    tree = make_tree([instruction])
+    assert tree.evaluate(_src_dst(clause, _s(dst), _s(src)), "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("instruction", "clause", "src", "fstatus", "expected"),
+    [
+        # FSQRT: the root of 4 is 2; of 2 it rounds to 0x3FB504F3 with NX; of -0 it is -0.
+        ("fsqrt", "FSQRT_FORM0", "0x40800000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
+        ("fsqrt", "FSQRT_FORM0", "0x40000000", "0x0000", "(SINGLE_STEP, 0x000000003FB504F3, 0x0001)"),
+        ("fsqrt", "FSQRT_FORM0", "0x80000000", "0x0000", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+        # A source less than zero gives the default NaN and NV.
+        ("fsqrt", "FSQRT_FORM0", "0xBF800000", "0x0000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        # FGETEXP: the S subnormal 2^-130 gives -130, 8 gives 3, a zero gives -infinity with DZ and -infinity gives
+        # +infinity.
+        ("fgetexp", "FGETEXP_FORM1", "0x00080000", "0x0000", "(SINGLE_STEP, 0x00000000C3020000, 0x0000)"),
+        ("fgetexp", "FGETEXP_FORM1", "0x41000000", "0x0000", "(SINGLE_STEP, 0x0000000040400000, 0x0000)"),
+        ("fgetexp", "FGETEXP_FORM1", "0x80000000", "0x0000", "(SINGLE_STEP, 0x00000000FF800000, 0x0008)"),
+        ("fgetexp", "FGETEXP_FORM1", "0xFF800000", "0x0000", "(SINGLE_STEP, 0x000000007F800000, 0x0000)"),
+        # With FSTATUS.DAZ 1, the subnormal is a zero after the DAZ step.
+        ("fgetexp", "FGETEXP_FORM1", "0x00080000", "0x0100", "(SINGLE_STEP, 0x00000000FF800000, 0x0008)"),
+        # FGETMAN: the S subnormal 3 x 2^-130 gives 1.5; -12 gives -1.5; an infinity gives itself.
+        ("fgetman", "FGETMAN_FORM1", "0x00180000", "0x0000", "(SINGLE_STEP, 0x000000003FC00000, 0x0000)"),
+        ("fgetman", "FGETMAN_FORM1", "0xC1400000", "0x0000", "(SINGLE_STEP, 0x00000000BFC00000, 0x0000)"),
+        ("fgetman", "FGETMAN_FORM1", "0xFF800000", "0x0000", "(SINGLE_STEP, 0x00000000FF800000, 0x0000)"),
+        # The integral roundings generate no NX: FCEIL 1.25 is 2 and -0.5 is -0; FFLOOR -1.25 is -2.
+        ("fceil", "FCEIL_FORM0", "0x3FA00000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
+        ("fceil", "FCEIL_FORM0", "0xBF000000", "0x0000", "(SINGLE_STEP, 0x0000000080000000, 0x0000)"),
+        ("ffloor", "FFLOOR_FORM0", "0xBFA00000", "0x0000", "(SINGLE_STEP, 0x00000000C0000000, 0x0000)"),
+        # FTRUNC and FINTRZ round toward zero: -1.75 is -1 and 2.5 is 2.
+        ("ftrunc", "FTRUNC_FORM0", "0xBFE00000", "0x0000", "(SINGLE_STEP, 0x00000000BF800000, 0x0000)"),
+        ("fintrz", "FINTRZ_FORM1", "0x40200000", "0x0000", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
+        # FROUND rounds to the nearest, ties to even, in every FSTATUS.RM: 2.5 is 2 and 3.5 is 4.
+        ("fround", "FROUND_FORM0", "0x40200000", "0x0060", "(SINGLE_STEP, 0x0000000040000000, 0x0000)"),
+        ("fround", "FROUND_FORM0", "0x40600000", "0x0000", "(SINGLE_STEP, 0x0000000040800000, 0x0000)"),
+        # A signaling NaN gives itself quieted and NV.
+        ("fceil", "FCEIL_FORM0", "0x7F800001", "0x0000", "(SINGLE_STEP, 0x000000007FC00001, 0x0010)"),
+        # FNEG complements the sign bit; a signaling NaN keeps its kind and generates no cause.
+        ("fneg", "FNEG_FORM0", "0x3F800000", "0x0000", "(SINGLE_STEP, 0x00000000BF800000, 0x0000)"),
+        ("fneg", "FNEG_FORM0", "0x7F800001", "0x0000", "(SINGLE_STEP, 0x00000000FF800001, 0x0000)"),
+        # FMOV copies the encoding: a signaling NaN, or a subnormal with FSTATUS.DAZ 1, keeps its bits.
+        ("fmov", "FMOV_FORM0", "0x7F800001", "0x0000", "(SINGLE_STEP, 0x000000007F800001, 0x0000)"),
+        ("fmov", "FMOV_FORM0", "0x00080000", "0x0100", "(SINGLE_STEP, 0x0000000000080000, 0x0000)"),
+    ],
+)
+def test_the_operations_of_src(
+    make_tree: Any, instruction: str, clause: str, src: str, fstatus: str, expected: str
+) -> None:
+    tree = make_tree([instruction])
+    scenario = _src_dst(clause, "0x0000000000000000", _s(src), fstatus)
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("instruction", "dst", "expected"),
+    [
+        # With lhs 2 and rhs 3: FMADD gives 6 + dst, FMSUB 6 - dst, FNMADD -6 - dst, FNMSUB dst - 6.
+        ("fmadd", "0x3F800000", "(SINGLE_STEP, 0x0000000040E00000, 0x0000)"),
+        ("fmsub", "0x3F800000", "(SINGLE_STEP, 0x0000000040A00000, 0x0000)"),
+        ("fnmadd", "0x3F800000", "(SINGLE_STEP, 0x00000000C0E00000, 0x0000)"),
+        ("fnmsub", "0x3F800000", "(SINGLE_STEP, 0x00000000C0A00000, 0x0000)"),
+        # An exact zero: 6 - 6 is +0.
+        ("fmsub", "0x40C00000", "(SINGLE_STEP, 0x0000000000000000, 0x0000)"),
+        # An infinite dst gives an infinity of the sign that the instruction gives it: FMSUB 6 - (+infinity).
+        ("fmsub", "0x7F800000", "(SINGLE_STEP, 0x00000000FF800000, 0x0000)"),
+    ],
+)
+def test_the_fused_operations_round_once(make_tree: Any, instruction: str, dst: str, expected: str) -> None:
+    tree = make_tree([instruction])
+    clause = f"{instruction.upper()}_FORM0"
+    setup = f"F1 = {_s('0x40000000')}; F3 = {_s('0x40400000')}; F2 = {_s(dst)};"
+    scenario = _execute(clause, "size = 32, lhs = ref F1, rhs = ref F3, dst = ref F2", setup, "F2")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("instruction", "lhs", "dst", "expected"),
+    [
+        # FMSUB: (+infinity x 1) - (+infinity) is invalid; FNMADD: -(+infinity x 1) - (-infinity) is invalid;
+        # FNMSUB: dst - (+infinity x 1) with dst +infinity is invalid. Each gives the default NaN and NV.
+        ("fmsub", "0x7F800000", "0x7F800000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        ("fnmadd", "0x7F800000", "0xFF800000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        ("fnmsub", "0x7F800000", "0x7F800000", "(SINGLE_STEP, 0x000000007FC00000, 0x0010)"),
+        # FNMADD with infinities of the same sign is not invalid: -(+infinity) - (+infinity) is -infinity.
+        ("fnmadd", "0x7F800000", "0x7F800000", "(SINGLE_STEP, 0x00000000FF800000, 0x0000)"),
+    ],
+)
+def test_the_fused_operations_with_infinities(
+    make_tree: Any, instruction: str, lhs: str, dst: str, expected: str
+) -> None:
+    tree = make_tree([instruction])
+    clause = f"{instruction.upper()}_FORM0"
+    setup = f"F1 = {_s(lhs)}; F3 = {_s('0x3F800000')}; F2 = {_s(dst)};"
+    scenario = _execute(clause, "size = 32, lhs = ref F1, rhs = ref F3, dst = ref F2", setup, "F2")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_fcopysign_gives_magnitude_the_sign_of_sign(make_tree: Any) -> None:
+    tree = make_tree(["fcopysign"])
+    setup = f"F1 = {_s('0x80000000')}; F2 = {_s('0x3FC00000')}; F3 = sail_zeros(64);"
+    scenario = _execute("FCOPYSIGN_FORM0", "size = 32, sign = ref F1, magnitude = ref F2, dst = ref F3", setup, "F3")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x00000000BFC00000, 0x0000)"
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        # FTEST writes the flags of the relation of src to +0: less sets N and C, zero sets Z, a NaN sets V.
+        ("0xBF800000", "(SINGLE_STEP, 0x0000000000000006, 0x0000)"),
+        ("0x80000000", "(SINGLE_STEP, 0x0000000000000008, 0x0000)"),
+        ("0x3F800000", "(SINGLE_STEP, 0x0000000000000000, 0x0000)"),
+        # A signaling NaN generates NV.
+        ("0x7F800001", "(SINGLE_STEP, 0x0000000000000001, 0x0010)"),
+    ],
+)
+def test_ftest_writes_the_flags_of_src_against_zero(make_tree: Any, src: str, expected: str) -> None:
+    tree = make_tree(["ftest"])
+    setup = f"FLAGS = Mk_FLAGS_value(0x000F); F1 = {_s(src)};"
+    scenario = _execute("FTEST_FORM1", "size = 32, src = ref F1", setup, "sail_zero_extend(FLAGS.bits, 64)")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("instruction", "value", "hi", "expected"),
+    [
+        # With lo 1: FBNDII [1, 2] holds 1 and 2; Z, N and C are 0 and V is 0 inside.
+        ("fbndii", "0x3F800000", "0x40000000", "0x0000000000000000"),
+        ("fbndii", "0x40000000", "0x40000000", "0x0000000000000000"),
+        ("fbndii", "0x40200000", "0x40000000", "0x0000000000000001"),
+        # FBNDIX [1, 2) does not hold 2; FBNDXI (1, 2] does not hold 1; FBNDXX (1, 2) holds 1.5.
+        ("fbndix", "0x40000000", "0x40000000", "0x0000000000000001"),
+        ("fbndxi", "0x3F800000", "0x40000000", "0x0000000000000001"),
+        ("fbndxx", "0x3FC00000", "0x40000000", "0x0000000000000000"),
+        # A NaN bound sets V.
+        ("fbndii", "0x3FC00000", "0x7FC00000", "0x0000000000000001"),
+    ],
+)
+def test_the_fbnd_instructions_set_v_outside_their_interval(
+    make_tree: Any, instruction: str, value: str, hi: str, expected: str
+) -> None:
+    tree = make_tree([instruction])
+    setup = f"FLAGS = Mk_FLAGS_value(0x000F); F1 = {_s('0x3F800000')}; F2 = {_s(value)}; F3 = {_s(hi)};"
+    flags = "sail_zero_extend(FLAGS.bits, 64)"
+    fields = "size = 32, lo = ref F1, value = ref F2, hi = ref F3"
+    scenario = _execute(f"{instruction.upper()}_FORM0", fields, setup, flags)
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected}, 0x0000)"
+
+
+def test_fclr_writes_positive_zero_to_all_64_bits(make_tree: Any) -> None:
+    tree = make_tree(["fclr"])
+    scenario = _execute("FCLR_FORM0", "dst = ref F2", "F2 = 0xFFFFFFFFFFFFFFFF;", "F2")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000000, 0x0000)"
+
+
+def test_fxchg_exchanges_all_64_bits(make_tree: Any) -> None:
+    tree = make_tree(["fxchg"])
+    setup = "F1 = 0x1111111111111111; F2 = 0x2222222222222222;"
+    # F1 then holds 0x2222... and F2 0x1111...: the low halves of F1 and F2 joined are 0x2222222211111111.
+    scenario = _execute("FXCHG_FORM0", "first = ref F1, second = ref F2", setup, "F1[31 .. 0] @ F2[31 .. 0]")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x2222222211111111, 0x0000)"
+
+
+@pytest.mark.parametrize(
+    ("instruction", "setup", "expected"),
+    [
+        # RDFFLAGS and RDFSTATUS zero-extend the register to the destination.
+        ("rdfflags", "FFLAGS = Mk_FFLAGS_value(0x0011);", "(SINGLE_STEP, 0x0000000000000011, 0x0011)"),
+        ("rdfstatus", "FSTATUS = Mk_FSTATUS_value(0x0123);", "(SINGLE_STEP, 0x0000000000000123, 0x0000)"),
+    ],
+)
+def test_the_reads_of_fp_status(make_tree: Any, instruction: str, setup: str, expected: str) -> None:
+    tree = make_tree([instruction])
+    scenario = _execute(f"{instruction.upper()}_FORM0", "dst = ref R1", f"{setup} R1 = 0xFFFFFFFFFFFFFFFF;", "R1")
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("instruction", "register", "expected"),
+    [
+        # WRFFLAGS and WRFSTATUS write the fields of the register from the low 16 bits of src, and reserved bits
+        # stay 0. Each sets FP_STATE_MODIFIED.
+        ("wrfflags", "FFLAGS", "(SINGLE_STEP, 0x000000000000001F, 0b1)"),
+        ("wrfstatus", "FSTATUS", "(SINGLE_STEP, 0x00000000000003FF, 0b1)"),
+    ],
+)
+def test_the_writes_of_fp_status(make_tree: Any, instruction: str, register: str, expected: str) -> None:
+    tree = make_tree([instruction])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(1))
+        function scenario() = {{
+          {FP_STATE}
+          R1 = 0xFFFFFFFFFFFFFFFF;
+          let raised : event = try {{
+            execute({instruction.upper()}_FORM0(struct {{src = ref R1}})); SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, sail_zero_extend({register}.bits, 64), FP_STATE_MODIFIED)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+_STACK = """
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          SS = Mk_SEGMENT_value(0x0000000000003FFE);
+          LKH = sail_zeros(64);
+          LKL = sail_zeros(64);
+          SP = 0x0000000000001000;
+"""
+
+
+def test_fpushp_writes_the_second_register_at_the_lower_address(make_tree: Any) -> None:
+    # Stack Memory example: the pair (F2, F3) at SP 0x1000; F3 goes to 0x0FF0 and F2 to 0x0FF8.
+    tree = make_tree(["fpushp"])
+    scenario = f"""
+        val scenario : unit -> (bits(64), bits(64), bits(64))
+        function scenario() = {{
+          {_STACK}
+          F2 = 0x2222222222222222; F3 = 0x3333333333333333;
+          FPUSHP(FLOAT_PAIR((ref F2, ref F3)));
+          (SP, emulator_read(64, 0x0000000000000FF0, 8), emulator_read(64, 0x0000000000000FF8, 8))
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(0x0000000000000FF0, 0x3333333333333333, 0x2222222222222222)"
+
+
+def test_fpopp_takes_the_second_register_from_sp(make_tree: Any) -> None:
+    tree = make_tree(["fpopp"])
+    scenario = f"""
+        val scenario : unit -> (bits(64), bits(64), bits(64), bits(1))
+        function scenario() = {{
+          {_STACK}
+          {FP_STATE}
+          let _ = emulator_write(64, 0x0000000000001000, 8, 0x3333333333333333);
+          let _ = emulator_write(64, 0x0000000000001008, 8, 0x2222222222222222);
+          FPOPP(FLOAT_PAIR((ref F2, ref F3)));
+          (F2, F3, SP, FP_STATE_MODIFIED)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == (
+        "(0x2222222222222222, 0x3333333333333333, 0x0000000000001010, 0b1)"
+    )
