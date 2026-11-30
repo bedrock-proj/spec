@@ -741,9 +741,9 @@ def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, t
 
 
 def test_copied_flags_share_the_line_of_their_source(make_tree: Any, tmp_path: Path) -> None:
-    # ERET copies every field of the saved FLAGS value: one mark and one line for all the fields;
-    # its prose links AFENCE.
-    tree: Tree = make_tree(["eret", "afence"])
+    # ERET copies every field of the saved FLAGS value: one mark and one line for all the fields.
+    tree: Tree = make_tree(["eret"])
+    tree.write("isa/instructions/eret/semantics.tex", "ERET returns from an event.\n")
     spec = tree.load()
     text = write(
         reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
@@ -821,13 +821,19 @@ def test_the_fmovcr_page_shows_its_constants_where_its_prose_places_them(make_tr
     # U-209: the FMOVCR page has the constant table, its value is a formula in the U-210 symbols and the Name column
     # stays; the prose of FMOVCR places the table.
     tree: Tree = make_tree(["fmovcr"])
+    tree.write(
+        "isa/extensions/fp/instructions/fmovcr/semantics.tex",
+        "Before the table.\n"
+        "\\BedrockFragment{isa/extensions/FP/instructions/FMOVCR/CONSTANT}{constants}\n"
+        "After the table.\n",
+    )
     spec = tree.load()
     document = select(reference(spec, tree.root), spec, [], {"FMOVCR"})
     fmovcr = _entry(write(document, renderer(spec, tree.root, {"FMOVCR"}), tmp_path / "out").read_text(), "FMOVCR")
     row = r"\texttt{0x10} & \texttt{PI} & $\pi$ & \texttt{0x40490FDB} & \texttt{0x400921FB54442D18}\\"
     assert row in fmovcr
     assert r"\texttt{EPSILON} & $\varepsilon$ &" in fmovcr
-    assert fmovcr.index("representable value nearest to it") < fmovcr.index(row)
+    assert fmovcr.index("Before the table.") < fmovcr.index(row) < fmovcr.index("After the table.")
 
 
 def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_tree: Any, tmp_path: Path) -> None:
