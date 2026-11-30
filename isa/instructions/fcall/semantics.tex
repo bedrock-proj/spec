@@ -1,9 +1,44 @@
-FCALL executes in this order:
-\begin{enumerate}
-\item A live resident continuation raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before
-any access to the target.
-\item FCALL reads the target operand.
-\item FCALL decrements SP by 8. It installs the address of the following instruction in
-\BedrockRef{isa/registers/LINK/LPC}, with \BedrockRef{isa/registers/LINK/LPA#A} one and
-\BedrockRef{isa/registers/LINK/LPA#PA} zero. It writes the target to PC.
-\end{enumerate}
+\BedrockSemanticsItem{Effect}
+FCALL requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no resident continuation of the
+\BedrockRef{isa/registers/LINK} is active. FCALL then reads \texttt{target}. With a relative \texttt{target}, the target
+address is the address of the FCALL instruction plus the displacement, modulo $2^{64}$. A register or EA \texttt{target}
+gives a 64-bit address.
+
+FCALL subtracts 8 from \BedrockRef{isa/registers/SPECIAL/SP}. It writes the address of the instruction that follows
+FCALL to \BedrockRef{isa/registers/LINK/LPC}, 1 to \BedrockRef{isa/registers/LINK/LPA#A} and 0 to
+\BedrockRef{isa/registers/LINK/LPA#PA}. It then writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as
+the \nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. FCALL writes no stack memory, as the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. A \BedrockRef{isa/instructions/RET} with
+\BedrockRef{isa/registers/LINK/LPA#A} 1 returns to the address in \BedrockRef{isa/registers/LINK/LPC}.
+
+A register or EA \texttt{target} makes FCALL an indirect control transfer. The
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{target} is one load of 8 bytes. FCALL makes no other memory access. The access does not have to be
+naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of
+the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+When \BedrockRef{isa/registers/LINK/LPA#A} is 1, FCALL raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses \texttt{target}. A memory
+\texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for
+the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, FCALL changes neither
+\BedrockRef{isa/registers/SPECIAL/PC}, \BedrockRef{isa/registers/SPECIAL/SP}, \BedrockRef{isa/registers/LINK/LPC} nor
+\BedrockRef{isa/registers/LINK/LPA}.
+
+The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
+new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.

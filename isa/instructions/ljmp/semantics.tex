@@ -1,13 +1,40 @@
-LJMP is a long jump, which is a control transfer that changes the segment. LJMP commits the new CS and the new PC
-as one architectural control-transfer step.
+\BedrockSemanticsItem{Effect}
+LJMP is a long jump: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS} and
+\BedrockRef{isa/registers/SPECIAL/PC}. LJMP saves no return address.
 
-The \texttt{segment} operand supplies the new CS value. LJMP reads the complete register. LJMP interprets the target EA at Q width. A memory operand
-supplies the address of a 64-bit offset. A register operand or an immediate operand supplies the offset directly.
+LJMP reads \texttt{target} as a Q value with the value of \BedrockRef{isa/registers/SEGMENT/CS} before the instruction.
+A memory \texttt{target} gives the offset from memory, and a register or immediate \texttt{target} gives it directly.
+LJMP then reads the complete \texttt{segment} register as the new value of \BedrockRef{isa/registers/SEGMENT/CS}. A
+reserved \BedrockRef{isa/registers/formats/SEGMENT} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. LJMP writes the new value to
+\BedrockRef{isa/registers/SEGMENT/CS} and the offset to \BedrockRef{isa/registers/SPECIAL/PC} together, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
 
-LJMP executes in this order:
-\begin{enumerate}
-\item LJMP evaluates the target operand completely in the old architectural context.
-\item LJMP validates the complete new CS value. An invalid value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
-\item LJMP commits the new CS and the new PC together as one control transfer.
-\end{enumerate}
-When the operand evaluation or the CS validation faults, CS and PC do not change.
+LJMP is an indirect control transfer. The \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of
+the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{target} is one load of 8 bytes. The access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of
+the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+LJMP raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when the value of \texttt{segment} is a
+reserved \BedrockRef{isa/registers/formats/SEGMENT}, after the load of a memory \texttt{target}. A memory
+\texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for
+the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, LJMP changes neither
+\BedrockRef{isa/registers/SEGMENT/CS} nor \BedrockRef{isa/registers/SPECIAL/PC}. LJMP also changes neither of them when
+it raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+
+The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
+new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.

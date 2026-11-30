@@ -6,6 +6,9 @@ privilege: unprivileged
 flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   pc: {kind: register, register: isa/registers/SPECIAL/PC}
+operands:
+  cc: 'The condition that selects whether Jcc transfers control.'
+  target: 'The address that Jcc transfers control to when the condition is true.'
 forms:
   # Jcc imm8s(i)
   - opcode_space: isa/OPCODE_SPACE#SHORT

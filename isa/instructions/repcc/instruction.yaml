@@ -9,6 +9,10 @@ implicit:
   pc: {kind: register, register: isa/registers/SPECIAL/PC}
   repeat_pc: {kind: register, register: isa/registers/INTERNAL/REPEAT_PC}
   repeat_control: {kind: register, register: isa/registers/INTERNAL/REPEAT_CONTROL}
+operands:
+  cc: 'The condition that the repeat tests after each iteration.'
+  counter: 'The register that holds the number of iterations that remain.'
+  body: 'The instruction that the repeat executes in each iteration.'
 forms:
   # REPcc Rn(r), (<instruction>)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

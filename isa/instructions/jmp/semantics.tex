@@ -1,4 +1,36 @@
-JMP transfers control to the target.
+\BedrockSemanticsItem{Effect}
+JMP writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. JMP saves no return address.
 
-In the EA forms and the register forms, JMP.L reads the low 32 bits of the target from the register or memory
-operand. It zero-extends them to a 64-bit near target. JMP.Q uses the complete 64-bit target.
+With a relative \texttt{target}, the target address is the address of the JMP instruction plus the displacement, modulo
+$2^{64}$. With a register or EA \texttt{target}, JMP reads \texttt{target} at the selected size and zero-extends the
+value to 64 bits. For example, JMP.L with a \texttt{target} register that holds \texttt{0xFFFFFFFF80001000} transfers
+control to \texttt{0x0000000080001000}.
+
+A register or EA \texttt{target} makes JMP an indirect control transfer. The
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{target} is one load of 4 bytes for JMP.L and of 8 bytes for JMP.Q. The access does not have to be
+naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of
+the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+JMP raises no event of its own. A memory \texttt{target} raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, JMP changes no state.
+
+The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
+new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.

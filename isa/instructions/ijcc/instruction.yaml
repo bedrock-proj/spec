@@ -6,6 +6,11 @@ privilege: unprivileged
 flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   pc: {kind: register, register: isa/registers/SPECIAL/PC}
+operands:
+  cc: 'The condition that IJcc tests in addition to the index.'
+  index: 'The index that IJcc increments.'
+  bound: 'The value that IJcc compares with the incremented index.'
+  target: 'The address that IJcc transfers control to.'
 forms:
   # IJcc Rn(i), Rn(b), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

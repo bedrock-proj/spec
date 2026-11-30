@@ -1,3 +1,7 @@
-SETF replaces the complete architectural integer \BedrockRef{isa/registers/STATE/FLAGS} value with the encoded bitmap.
-The assembler may provide symbolic bitmap names such as \texttt{Z}, \texttt{N}, \texttt{C} and \texttt{V}, and
-combinations of them with \textbar{}.
+\BedrockSemanticsItem{Effect}
+SETF reads \texttt{flags\_bitmap} as a value in the layout of \BedrockRef{isa/registers/STATE/FLAGS}. The FLAGS block
+gives the flags that SETF writes from that value. SETF ignores the bits of the value at the reserved positions of
+\BedrockRef{isa/registers/STATE/FLAGS}.
+
+\BedrockSemanticsItem{Events}
+SETF raises no event of its own.

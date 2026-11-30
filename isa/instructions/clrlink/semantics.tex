@@ -1,4 +1,8 @@
-CLRLINK sets \BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA} to zero as one atomic
-change. It abandons the resident continuation and does not authenticate it or return through it. CLRLINK is
-idempotent and performs no memory access. \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and
+\BedrockSemanticsItem{Effect}
+CLRLINK writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to every field of \BedrockRef{isa/registers/LINK/LPA}. After
+CLRLINK, no resident continuation of the \BedrockRef{isa/registers/LINK} is active. CLRLINK does not authenticate or
+return through the continuation that was active. \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} do not change.
+
+\BedrockSemanticsItem{Events}
+CLRLINK raises no event of its own.

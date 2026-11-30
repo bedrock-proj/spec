@@ -5,6 +5,10 @@ prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  cc: 'The condition that selects whether MOVcc copies.'
+  src: 'The value that MOVcc copies when the condition is true.'
+  dst: 'The location that receives the value when the condition is true.'
 forms:
   # MOVcc.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

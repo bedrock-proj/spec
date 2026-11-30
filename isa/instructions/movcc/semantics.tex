@@ -1,2 +1,28 @@
-When the condition is true, the destination is an Rn register and the size is less than Q, the destination
-receives the selected source bits zero-extended to 64 bits.
+\BedrockSemanticsItem{Effect}
+MOVcc tests the condition that \texttt{cc} selects on \BedrockRef{isa/registers/STATE/FLAGS}, as the
+\nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter gives. When the
+condition is true, MOVcc reads \texttt{src} at the selected size and writes the value to \texttt{dst}. A register
+\texttt{dst} receives the value zero-extended to the width of the register, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. When the condition is false, MOVcc reads neither operand and writes nothing.
+
+\BedrockSemanticsItem{Memory Accesses}
+When the condition is true, a memory \texttt{src} is one load, and a memory \texttt{dst} is one store, of the selected
+size. When the condition is false, MOVcc makes no memory access. An access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of
+the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+MOVcc raises no event of its own. A false condition stops MOVcc before it accesses an operand, as the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives, so a memory operand raises no event then. When the
+condition is true, a memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, MOVcc changes no state. A
+faulting store writes no byte.

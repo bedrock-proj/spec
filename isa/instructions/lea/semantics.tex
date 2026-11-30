@@ -1,0 +1,17 @@
+\BedrockSemanticsItem{Effect}
+For an EA \texttt{src}, LEA writes the offset of the effective address that the
+\nameref{bedrock-chapter:effective_address} chapter calculates for \texttt{src}. LEA adds no segment base, translates no
+address and reads no memory. An immediate \texttt{src} gives the offset directly. For a register \texttt{src}, LEA
+writes the value of the register.
+
+LEA writes the low bits of the offset or the value, at the selected size, to \texttt{dst}. \texttt{dst} receives them
+zero-extended to the width of the register, as the \nameref{bedrock-section:data_formats:data-in-registers} section of
+the \nameref{bedrock-chapter:data_formats} chapter gives. For example, LEA.W with an offset of
+\texttt{0x0000000000012345} writes \texttt{0x0000000000002345} to \texttt{dst}.
+
+An EA form with an autoupdate changes its base register as the \nameref{bedrock-chapter:effective_address} chapter
+gives. When \texttt{dst} is that register, it holds the value that LEA writes.
+
+\BedrockSemanticsItem{Events}
+LEA raises no event of its own. LEA makes no memory access, so the checks of the
+\nameref{bedrock-chapter:address_translation} chapter do not apply to \texttt{src}.
