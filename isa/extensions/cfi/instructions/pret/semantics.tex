@@ -21,6 +21,8 @@ When \BedrockRef{isa/registers/LINK/LPA#A} is 0, PRET reads the record from stac
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. When \BedrockRef{isa/registers/LINK/LPA#A} is 1, PRET
 makes no memory access.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
 
 \BedrockSemanticsItem{Events}
 PRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while the key is zero and
