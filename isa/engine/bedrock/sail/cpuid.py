@@ -31,6 +31,7 @@ from bedrock.cpuid.leaf import CpuidLeaf, InformationLeaf
 from bedrock.cpuid.leaf.extension_directory import ExtensionDirectoryLeaf
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
+from bedrock.instruction.operand import Operand
 from bedrock.isa import IsaSpec
 from bedrock.unit import Unit
 from bedrock.value_set import ValueRange
@@ -115,6 +116,18 @@ def execute_checks(spec: IsaSpec, instruction: Instruction) -> list[str]:
     """The Sail statements that the extensions' Sail modules give for an instruction."""
     checks = [getattr(module, "execute_checks", None) for module in _modules(spec)]
     return [line for check in checks if check is not None for line in check(spec, instruction)]
+
+
+def operand_argument(spec: IsaSpec, operand: Operand, ops: str) -> str | None:
+    """The Sail argument that an extension's Sail module gives for an operand of an extension's own kind, from the
+    struct ops of the decoded operands; None when no module gives one.
+    """
+    for module in _modules(spec):
+        given = getattr(module, "operand_argument", None)
+        argument = given(spec, operand, ops) if given is not None else None
+        if argument is not None:
+            return argument
+    return None
 
 
 def _declared_result(owner: str, index: CpuidIndex) -> _Result:

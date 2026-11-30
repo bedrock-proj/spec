@@ -176,3 +176,108 @@ def test_ploop_builds_the_next_predicate_chunk(make_tree: Any, remaining: str, o
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def _gather(setup: str, address: str, govern: str, completion: str, times: int) -> str:
+    """A scenario that makes setup and executes VGATHER.Q with the address times, as the step repeats it while PC
+    stays at it, and gives the last event or SINGLE_STEP, the low 128 bits of V1, the low 16 bits of P1 and next_pc.
+    """
+    calls = "\n".join(
+        "            next_pc = 0x0000000000003008;\n"
+        f"            VGATHER(64, PREDICATE(ref P0), PREDICATE(ref P1), {address}, VECTOR(ref V1));"
+        for _ in range(times)
+    )
+    return (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(128), bits(16), bits(64))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {VLEN_128}
+          {setup}
+          PC = 0x0000000000003000;
+          V1 = {_vector("0x00000000_00000000_00000000_00000000")};
+          P0 = {_predicate(govern)};
+          P1 = {_predicate(completion)};
+          let raised : event = try {{
+{calls}
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, V1[127 .. 0], P1[15 .. 0], next_pc)
+        }}
+    """
+    )
+
+
+_STRIDE = "struct {base = Some(GENERAL(ref R1)), stride = Some(GENERAL(ref R2)), index = None(), scaled = false,"
+_STRIDE += " displacement = sail_zeros(64)} : element_address"
+_TWO_VALUES = """
+          let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0x1111111111111111);
+          let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x2222222222222222);
+          R2 = 0x0000000000000008;
+"""
+
+
+@pytest.mark.parametrize(
+    ("times", "expected"),
+    [
+        # One execution completes the pending element with the least index; another is pending, so PC stays.
+        (1, "(SINGLE_STEP, 0x00000000000000001111111111111111, 0x0001, 0x0000000000003000)"),
+        # The next execution completes the last pending element, and the instruction completes.
+        (2, "(SINGLE_STEP, 0x22222222222222221111111111111111, 0x0101, 0x0000000000003008)"),
+        # With every governed element complete, an execution accesses no memory and completes.
+        (3, "(SINGLE_STEP, 0x22222222222222221111111111111111, 0x0101, 0x0000000000003008)"),
+    ],
+)
+def test_vgather_completes_one_pending_element_per_execution(make_tree: Any, times: int, expected: str) -> None:
+    # Gather and Scatter Addresses: element i of [base + stride] is at base + i * stride.
+    tree = make_tree(["vgather"])
+    scenario = _gather(f"{_TWO_VALUES} R1 = 0x0000000000FFFFF0;", _STRIDE, "0x0101", "0x0000", times)
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_vgather_keeps_its_completed_elements_after_a_fault(make_tree: Any) -> None:
+    # A fault commits no destination value and no completion bit for its element, but the normalized completion
+    # predicate and element 0, completed before, stay; a retry attempts only element 1.
+    tree = make_tree(["vgather"])
+    scenario = _gather(f"{_TWO_VALUES} R1 = 0x0000000000FFFFF8;", _STRIDE, "0x0101", "0x0000", 2)
+    expected = "(PAGE_NOT_PRESENT, 0x00000000000000002222222222222222, 0x0001, 0x0000000000003008)"
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_vgather_clears_the_completion_bits_that_the_governing_predicate_does_not_select(make_tree: Any) -> None:
+    # Ps AND G: the completion bit of element 1 and the bits between significant positions clear, and element 0
+    # still counts as complete, so no element is pending.
+    tree = make_tree(["vgather"])
+    scenario = _gather(f"{_TWO_VALUES} R1 = 0x0000000000FFFFF0;", _STRIDE, "0x0001", "0xFFFF", 1)
+    assert tree.evaluate(scenario, "scenario()") == (
+        "(SINGLE_STEP, 0x00000000000000000000000000000000, 0x0001, 0x0000000000003008)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("index", "scaled", "expected"),
+    [
+        # With the size W, [base + index] sign-extends the index element 0xFFF8: 0x2000 + (-8).
+        ("Some(VECTOR(ref V2))", "false", "0x0000000000001FF8"),
+        # [base + index * scale] zero-extends it and multiplies it by E = 2: 0x2000 + 0x1FFF0.
+        ("Some(VECTOR(ref V2))", "true", "0x0000000000021FF0"),
+    ],
+)
+def test_the_index_forms_extend_the_index_element_as_their_table_row_gives(
+    make_tree: Any, index: str, scaled: str, expected: str
+) -> None:
+    tree = make_tree(["vgather"])
+    scenario = f"""
+        val scenario : unit -> bits(64)
+        function scenario() = {{
+          {VLEN_128}
+          R1 = 0x0000000000002000;
+          V2 = {_vector("0x00000000_00000000_00000000_0000FFF8")};
+          let address : element_address =
+            struct {{base = Some(GENERAL(ref R1)), stride = None(), index = {index}, scaled = {scaled},
+                     displacement = sail_zeros(64)}};
+          element_address_of(address, 16, 0).offset
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected

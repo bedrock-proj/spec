@@ -72,3 +72,61 @@ function elements_between(count, first, last) = {
   foreach (index from 0 to count - 1) active[index] = first <= index & index < last;
   active
 }
+
+// The per-element address operand of a gather or scatter: a base register, then a stride register or an index vector
+// whose element the address scales by the element size or not, and a displacement, as the Gather and Scatter
+// Addresses section of the Effective Addresses chapter gives.
+struct element_address = {
+  base : option(operand(64)),
+  stride : option(operand(64)),
+  index : option(operand(VECTOR_width)),
+  scaled : bool,
+  displacement : bits(64),
+}
+
+// The address of element index of the address operand for an element size of size bits.
+val element_address_of : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int) -> address
+function element_address_of(address, size, index) = {
+  let base : int = match address.base {
+    Some(general) => as_unsigned(read(general) : bits(64)),
+    None() => 0,
+  };
+  let offset : int = match (address.stride, address.index) {
+    (Some(stride), _) => base + index * as_signed(read(stride) : bits(64)),
+    (None(), Some(vector)) => {
+      let element : bits('e) = slice(read(vector) : bits(VECTOR_width), index * size, size);
+      match address.base {
+        None() => as_unsigned(element),
+        Some(_) => if address.scaled then base + as_unsigned(element) * (size / 8) else base + as_signed(element),
+      }
+    },
+    (None(), None()) => base,
+  };
+  struct {segment = ref DS, offset = integer_bits(offset + as_unsigned(address.displacement))}
+}
+
+$[sail_helper "Gather and Scatter"]
+val read_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int) -> bits('e)
+function read_element_at(address, size, index) = read_memory(element_address_of(address, size, index))
+
+$[sail_helper "Gather and Scatter"]
+val any_element : forall 'n, 'n >= 1. vector('n, bool) -> bool
+function any_element(elements) = {
+  var found : bool = false;
+  foreach (index from 0 to length(elements) - 1) if elements[index] then found = true;
+  found
+}
+
+$[sail_helper "Gather and Scatter"]
+val select_pending_element : forall 'n, 'n >= 1. vector('n, bool) -> {'i, 0 <= 'i & 'i < 'n. int('i)}
+function select_pending_element(pending) = {
+  var selected : range(0, 'n - 1) = 0;
+  var found : bool = false;
+  foreach (index from 0 to length(pending) - 1)
+    if pending[index] & not(found) then {
+      selected = index;
+      found = true
+    };
+  assert(found, "a gather or scatter selects an element only while one is pending");
+  selected
+}
