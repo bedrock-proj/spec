@@ -33,3 +33,8 @@ function identity_set(identity, bit, identities) = {
   let others = identity_without(identity, identities);
   if bit == bitone then identity :: others else others
 }
+
+// A post of an interrupt identity to the interrupt file: it sets the pending bit of the identity.
+$[sail_helper "Events"]
+val post_interrupt : bits(24) -> unit
+function post_interrupt(identity) = interrupt_pending = identity_set(identity, bitone, interrupt_pending)

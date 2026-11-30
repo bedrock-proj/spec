@@ -1,0 +1,5 @@
+\texttt{read\_control\_register(selector)} is the value of the control register that the selector selects. Each reserved
+bit of the value is 0, as the \nameref{bedrock-section:control_registers:reserved-bits} section of the
+\nameref{bedrock-chapter:control_registers} chapter gives. The description of a register gives the value of a read
+when it is not the value that the register holds. When no control register has the selector, it raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.

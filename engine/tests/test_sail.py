@@ -2269,3 +2269,123 @@ def test_eret_restores_a_nested_event_from_its_frame(make_tree: Any) -> None:
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+@pytest.mark.parametrize(
+    ("setup", "selector", "expected"),
+    [
+        ("", "0xFFFF", "(INVALID_CONTROL_SELECTOR, 0x0000000000000022)"),  # an unassigned selector
+        # WRCR writes PTCR, then RDCR reads it.
+        ("write_control_register(0x0000, 0x0000000000100005);", "0x0000", "(SINGLE_STEP, 0x0000000000100005)"),
+    ],
+)
+def test_rdcr_reads_the_control_register_of_its_selector(
+    make_tree: Any, setup: str, selector: str, expected: str
+) -> None:
+    # generated-declarations: the reads of RDCR.
+    tree = make_tree(["rdcr", "wrcr"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          {setup}
+          R2 = 0x0000000000000022;
+          let raised : event = try {{ RDCR({selector}, GENERAL(ref R2)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, R2)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_cpuid_replaces_the_query_selector_with_its_result(make_tree: Any) -> None:
+    # CPUID semantics with the ADDRESS_WIDTHS example: PABITS 40.
+    tree = make_tree(["cpuid"])
+    scenario = """
+        val scenario : unit -> bits(64)
+        function scenario() = {
+          pabits = 40;
+          R1 = 0x0000000200030001;
+          CPUID(GENERAL(ref R1));
+          R1
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x0000000000000028"
+
+
+@pytest.mark.parametrize(
+    ("deadline", "identity", "expected"),
+    [
+        # Time examples with T = 0xFFFFFFFFFFFFFF00: the distance 0x200 arms the timer.
+        ("0x0000000000000100", "0x0000000000000005", "(SINGLE_STEP, 0x0000000000000100, 0x000000000000000B, false)"),
+        # The distance -0x100 posts the identity, and the timer stays disarmed.
+        ("0xFFFFFFFFFFFFFE00", "0x0000000000000005", "(SINGLE_STEP, 0x0000000000000000, 0x0000000000000000, true)"),
+        # An identity outside 1 through MAX_ID changes no timer state.
+        (
+            "0x0000000000000100",
+            "0x0000000000000011",
+            "(INVALID_CONTROL_VALUE, 0x0000000000000000, 0x0000000000000000, false)",
+        ),
+    ],
+)
+def test_tarm_arms_the_timer_or_posts_its_identity(make_tree: Any, deadline: str, identity: str, expected: str) -> None:
+    tree = make_tree(["tarm"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64), bool)
+        function scenario() = {{
+          ICAP = Mk_ICAP_value(0x0000000000000010);
+          TIMEBASE = 0xFFFFFFFFFFFFFF00;
+          DEADLINE = sail_zeros(64);
+          DEADLINE_CONTROL = Mk_DEADLINE_CONTROL_value(sail_zeros(64));
+          interrupt_pending = [||];
+          R1 = {deadline};
+          R2 = {identity};
+          let raised : event = try {{ TARM(GENERAL(ref R1), GENERAL(ref R2)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          (raised, DEADLINE, DEADLINE_CONTROL.bits, identity_in(0x000005, interrupt_pending))
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("setup", "source", "expected"),
+    [
+        # The Paging example: 0x812345 translates to 0x812345, Z is 1 and the walk leaves A clear.
+        ("paged(0x000000000080002D);", "0x0000000000812345", "(0x0000000000812345, 0x0008, 0b0)"),
+        # A leaf that is not present: the result is 0 and Z is 0.
+        ("paged(0x0000000000000000);", "0x0000000000812345", "(0x0000000000000000, 0x0000, 0b0)"),
+        # A noncanonical address of LA45.
+        ("paged(0x000000000080002D);", "0x0000400000000000", "(0x0000000000000000, 0x0000, 0b0)"),
+        # Paging disabled: an address below 2^40, then one that is not.
+        (
+            "pabits = 40; PTCR = Mk_PTCR_value(sail_zeros(64));",
+            "0x000000FFFFFFFFFF",
+            "(0x000000FFFFFFFFFF, 0x0008, 0b0)",
+        ),
+        (
+            "pabits = 40; PTCR = Mk_PTCR_value(sail_zeros(64));",
+            "0x0000010000000000",
+            "(0x0000000000000000, 0x0000, 0b0)",
+        ),
+    ],
+)
+def test_vtop_gives_the_current_translation_without_changing_a_descriptor(
+    make_tree: Any, setup: str, source: str, expected: str
+) -> None:
+    tree = make_tree(["vtop"])
+    scenario = (
+        _PAGED
+        + f"""
+        val scenario : unit -> (bits(64), bits(16), bits(1))
+        function scenario() = {{
+          descriptor_write(1064968, sail_zeros(64));
+          {setup}
+          FLAGS = Mk_FLAGS_value(0x000E);
+          R1 = {source};
+          R2 = 0x0000000000000022;
+          VTOP(GENERAL(ref R1), GENERAL(ref R2));
+          (R2, FLAGS.bits, Mk_PAGE_TABLE_LEAF(descriptor_read(1064968))[A])
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected

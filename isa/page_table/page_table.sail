@@ -187,9 +187,10 @@ val table_bytes : PAGE_TABLE_LEVEL -> int
 function table_bytes(level) = 8 * pow2(PAGE_TABLE_index_bits(level))
 
 // The walk of one linear address, from the root level of the paging format that PTCR.TT selects. At each level it
-// checks the descriptor for presence, structure and the accumulated permissions, then sets A.
-val walk : (bits(64), access_kind, bool) -> translation
-function walk(linear, kind, user) = {
+// checks the descriptor for presence and structure. For an access of a kind, in the user domain or not, it then checks
+// the accumulated permissions and sets A. A query (None) checks no permission and writes no descriptor.
+val walk : (bits(64), option((access_kind, bool))) -> translation
+function walk(linear, access) = {
   var level = PAGE_TABLE_root(paging_format());
   var table = unsigned(PTCR[ROOT_PAGE]) * pow2(14);
   var granted : permissions = struct {read = true, write = true, execute = true, user = true};
@@ -217,8 +218,13 @@ function walk(linear, kind, user) = {
         execute = granted.execute & pointer[X] == 0b1,
         user = granted.user & pointer[U] == 0b1,
       };
-      if not(permits(granted, kind, user)) then raise_event(PAGE_PERMISSION_VIOLATION);
-      descriptor_write(entry, [pointer with A = 0b1].bits);
+      match access {
+        Some((kind, user)) => {
+          if not(permits(granted, kind, user)) then raise_event(PAGE_PERMISSION_VIOLATION);
+          descriptor_write(entry, [pointer with A = 0b1].bits)
+        },
+        None() => (),
+      };
       table = next;
       match below {
         Some(lower) => level = lower,
@@ -236,8 +242,13 @@ function walk(linear, kind, user) = {
         execute = granted.execute & own.execute,
         user = granted.user & own.user,
       };
-      if not(permits(granted, kind, user)) then raise_event(PAGE_PERMISSION_VIOLATION);
-      descriptor_write(entry, [leaf with A = 0b1].bits);
+      match access {
+        Some((kind, user)) => {
+          if not(permits(granted, kind, user)) then raise_event(PAGE_PERMISSION_VIOLATION);
+          descriptor_write(entry, [leaf with A = 0b1].bits)
+        },
+        None() => (),
+      };
       result = Some(struct {
         physical = get_slice_int(64, frame + unsigned(linear) % pow2(lsb), 0),
         paged = true,
@@ -254,7 +265,7 @@ function walk(linear, kind, user) = {
 
 val translate_byte : (bits(64), access_kind, bool) -> translation
 function translate_byte(linear, kind, user) = {
-  if PTCR[PE] == 0b1 then walk(linear, kind, user)
+  if PTCR[PE] == 0b1 then walk(linear, Some((kind, user)))
   else {
     if not(representable(unsigned(linear))) then raise_event(PHYSICAL_ADDRESS_FAULT);
     struct {physical = linear, paged = false, mmio_class = false, leaf = 0}
@@ -418,3 +429,17 @@ function invalidate_asid(asid) = sail_tlbi(TLB_ASID(asid))
 $[sail_helper "Memory System"]
 val invalidate_page : bits(64) -> unit
 function invalidate_page(linear) = sail_tlbi(TLB_PAGE(linear, current_tlb_context()))
+
+// The current translation of a linear address, as a query that accesses no translated byte, checks no permission and
+// changes no descriptor and no TLB entry: with paging enabled, the canonical check and then the walk; with paging
+// disabled, the PABITS check. A failed check gives None.
+$[sail_helper "Address Translation"]
+val query_translation : bits(64) -> option(bits(64))
+function query_translation(linear) =
+  try {
+    if PTCR[PE] == 0b1 then (if canonical(linear) then Some(walk(linear, None()).physical) else None())
+    else if representable(unsigned(linear)) then Some(linear)
+    else None()
+  } catch {
+    Event(_) => None(),
+  }
