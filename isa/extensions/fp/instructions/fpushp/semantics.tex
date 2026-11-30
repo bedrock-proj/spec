@@ -5,7 +5,8 @@ FPUSHP reads the pair of F registers \texttt{src}, as the \nameref{bedrock-secti
 FPUSHP copies the 64 bits of each register and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. It generates no cause.
 
 \BedrockSemanticsItem{Memory Accesses}
-FPUSHP makes the stack accesses that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives for a pair record. The accesses use the stack segment, have no memory order of their own, and have the alignment and checks that the same section gives.
+FPUSHP writes the 16-byte pair record with one store. It makes the stack accesses that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives for a pair record. The accesses use the stack segment, have no memory order of their own, and have the alignment and checks that the same section gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free.
 
 \BedrockSemanticsItem{Events}
 FPUSHP raises no event of its own. A stack access raises the events of the checks that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter and the \nameref{bedrock-chapter:address_translation} chapter give. When an access raises an event, FPUSHP changes neither SP, the stack nor a register.

@@ -146,9 +146,10 @@ struct fp_rounded('n : Int) = {
 }
 
 // A nonzero exact result rounded once to the format: overflow from the rounding with an unbounded exponent range,
-// tininess after rounding, and FSTATUS.FTZ, which gives a zero of the same sign for every tiny result (U-207).
-val fp_round : forall 'n, 'n in {16, 32, 64}. (int('n), bool, real) -> fp_rounded('n)
-function fp_round(width, negative, magnitude) = {
+// tininess after rounding, and, when flush is true, the FSTATUS.FTZ replacement of every tiny result by a zero of the
+// same sign (U-207).
+val fp_round_flushing : forall 'n, 'n in {16, 32, 64}. (int('n), bool, real, bool) -> fp_rounded('n)
+function fp_round_flushing(width, negative, magnitude, flush) = {
   let t = trailing_significand_bits(width);
   let e_min = 1 - bias(width);
   let e_max = bias(width);
@@ -180,12 +181,16 @@ function fp_round(width, negative, magnitude) = {
     };
     if significand < pow2(t) then biased = 0;
     let trailing = significand % pow2(t);
-    if tiny & FSTATUS[FTZ] == 0b1 then
+    if tiny & flush then
       struct {value = fp_encode(width, negative, 0, 0), causes = {no_causes with UF = true, NX = true}}
     else
       struct {value = fp_encode(width, negative, biased, trailing), causes = {no_causes with UF = tiny & inexact, NX = inexact}}
   }
 }
+
+// A nonzero exact result rounded once to the format, with FSTATUS.FTZ.
+val fp_round : forall 'n, 'n in {16, 32, 64}. (int('n), bool, real) -> fp_rounded('n)
+function fp_round(width, negative, magnitude) = fp_round_flushing(width, negative, magnitude, FSTATUS[FTZ] == 0b1)
 
 // The exception rules: an enabled generated cause raises FLOATING_POINT_EXCEPTION, and otherwise the causes accrue
 // in FFLAGS. The causes join the causes of the conversion of an FEA immediate source.
@@ -408,16 +413,31 @@ function fp_less(x, y) =
 // The IEEE 754 comparison relation of a value to another.
 enum fp_relation = {FP_GREATER, FP_EQUAL, FP_LESS, FP_UNORDERED}
 
+// The relation of one decoded operand to another.
+val fp_relation_of : (fp_operand, fp_operand) -> fp_relation
+function fp_relation_of(x, y) =
+  if is_nan(x) | is_nan(y) then FP_UNORDERED
+  else if fp_less(x, y) then FP_LESS
+  else if fp_less(y, x) then FP_GREATER
+  else FP_EQUAL
+
 $[sail_helper "Floating-Point Comparison"]
 val fp_compare : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> fp_relation
 function fp_compare(first, second) = {
   let x = fp_decode(first);
   let y = fp_decode(second);
   fp_signal_causes({no_causes with NV = signaling_nan(x) | signaling_nan(y)});
-  if is_nan(x) | is_nan(y) then FP_UNORDERED
-  else if fp_less(x, y) then FP_LESS
-  else if fp_less(y, x) then FP_GREATER
-  else FP_EQUAL
+  fp_relation_of(x, y)
+}
+
+$[sail_helper "Floating-Point Comparison"]
+val fp_compare_bounds : forall 'n, 'n in {32, 64}. (bits('n), bits('n), bits('n)) -> (fp_relation, fp_relation)
+function fp_compare_bounds(value, low, high) = {
+  let v = fp_decode(value);
+  let l = fp_decode(low);
+  let h = fp_decode(high);
+  fp_signal_causes({no_causes with NV = signaling_nan(v) | signaling_nan(l) | signaling_nan(h)});
+  (fp_relation_of(v, l), fp_relation_of(v, h))
 }
 
 // The lesser numeric operand, with first before second in operand order, and its causes, before the exception rules.
@@ -627,7 +647,10 @@ function fp_remainder_with(mode, dividend, divisor) = {
     let quotient = signed_value(x) / signed_value(y);
     let magnitude = round_significand_toward(mode, false, abs_real(quotient));
     let q = if quotient < to_real(0) then 0 - magnitude else magnitude;
-    fp_exact(width, signed_value(x) - to_real(q) * signed_value(y), x.negative)
+    // The remainder is exact and representable, so FSTATUS.FTZ does not replace it (Floating-Point Operations step 8).
+    let r = signed_value(x) - to_real(q) * signed_value(y);
+    if r == to_real(0) then struct {value = fp_encode(width, x.negative, 0, 0), causes = no_causes}
+    else fp_round_flushing(width, r < to_real(0), abs_real(r), false)
   }
 }
 

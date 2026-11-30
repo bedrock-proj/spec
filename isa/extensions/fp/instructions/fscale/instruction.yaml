@@ -16,7 +16,7 @@ implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
 operands:
-  src: 'The power of two $s$, truncated toward zero.'
+  src: 'The exponent $s$ of the power of two, truncated toward zero.'
   dst: 'The value $x$ that FSCALE scales, and the register that receives the result.'
 forms:
   # FSCALE.{S|D}(z) <ea>(e), Fn(d)
