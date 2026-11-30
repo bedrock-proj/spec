@@ -5,7 +5,7 @@ function VTRUNCB(size, govern, src, dst) = {
   let active = predicate_elements(count, size, read(govern));
   let sources = vector_elements(count, size, read(src));
   var result = vector_elements(count, size, read(dst));
-  let low : bits('e) = sail_mask(size, sail_ones(8));
+  let low : bits('e) = integer_bits(255);
   foreach (i from 0 to count - 1)
     if active[i] then result[i] = (result[i] & not(low)) | (sources[i] & low);
   write(dst, vector_value(result))

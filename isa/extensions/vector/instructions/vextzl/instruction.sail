@@ -5,6 +5,6 @@ function VEXTZL(size, govern, src, dst) = {
   let active = predicate_elements(count, 32, read(govern));
   let sources = vector_elements(count, 32, read(src));
   var result = vector_elements(count, 32, read(dst));
-  foreach (i from 0 to count - 1) if active[i] then result[i] = sail_mask(32, sail_mask(size, sources[i]));
+  foreach (i from 0 to count - 1) if active[i] then result[i] = integer_bits(as_unsigned(container_value(size, sources[i])));
   write(dst, vector_value(result))
 }

@@ -57,6 +57,10 @@ function read_counts(count, size, active, source) = match source {
 }
 
 $[sail_helper "Vector Elements"]
+val container_value : forall 'c 'e, 'c in {8, 16, 32, 64} & 'e in {8, 16, 32, 64}. (int('e), bits('c)) -> bits('e)
+function container_value(size, container) = sail_mask(size, container)
+
+$[sail_helper "Vector Elements"]
 val vlen_value : bits(VECTOR_width) -> bits(VECTOR_width)
 function vlen_value(value) = vector_value(vector_elements(element_count(64), 64, value))
 

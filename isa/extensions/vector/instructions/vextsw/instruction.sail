@@ -5,6 +5,6 @@ function VEXTSW(size, govern, src, dst) = {
   let active = predicate_elements(count, 16, read(govern));
   let sources = vector_elements(count, 16, read(src));
   var result = vector_elements(count, 16, read(dst));
-  foreach (i from 0 to count - 1) if active[i] then result[i] = get_slice_int(16, as_signed(sail_mask(size, sources[i])), 0);
+  foreach (i from 0 to count - 1) if active[i] then result[i] = integer_bits(as_signed(container_value(size, sources[i])));
   write(dst, vector_value(result))
 }

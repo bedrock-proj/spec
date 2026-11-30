@@ -3,7 +3,7 @@ val PLAST : forall 'e, 'e in {8, 16, 32, 64}.
 function PLAST(size, src, dst) = {
   let count = element_count(size);
   let elements = predicate_elements(count, size, read(src));
-  var index : bits(64) = sail_ones(64);
+  var index : bits(64) = not(zeros());
   foreach (i from 0 to count - 1) if elements[i] then index = integer_bits(i);
   write(dst, index)
 }

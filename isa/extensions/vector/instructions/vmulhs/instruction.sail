@@ -6,6 +6,9 @@ function VMULHS(size, govern, src, dst) = {
   let first = read_elements(count, size, active, dst);
   let second = read_elements(count, size, active, src);
   var result = first;
-  foreach (i from 0 to count - 1) if active[i] then result[i] = get_slice_int(size, as_signed(first[i]) * as_signed(second[i]), size);
+  foreach (i from 0 to count - 1) if active[i] then {
+    let product : bits(2 * 'e) = integer_bits(as_signed(first[i]) * as_signed(second[i]));
+    result[i] = product[2 * size - 1 .. size]
+  };
   write_elements(count, size, active, dst, result)
 }

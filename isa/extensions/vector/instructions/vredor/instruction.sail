@@ -4,7 +4,7 @@ function VREDOR(size, govern, src, dst) = {
   let count = element_count(size);
   let active = predicate_elements(count, size, read(govern));
   let elements = read_elements(count, size, active, src);
-  var result : bits('e) = sail_zeros(size);
+  var result : bits('e) = zeros();
   foreach (i from 0 to count - 1) if active[i] then result = result | elements[i];
   write(dst, zero_extend(result))
 }
