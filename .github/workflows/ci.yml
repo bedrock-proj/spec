@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OCAML_VERSION: 5.4.1
+  SAIL_VERSION: 0.20.2
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e . --group lint
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: lint-imports
+
+  sail:
+    runs-on: ubuntu-24.04
+    steps:
+      - id: opam
+        uses: actions/cache@v6
+        with:
+          path: ~/.opam
+          key: opam-${{ runner.os }}-${{ runner.arch }}-ocaml-${{ env.OCAML_VERSION }}-sail-${{ env.SAIL_VERSION }}
+      - if: steps.opam.outputs.cache-hit != 'true'
+        env:
+          OPAMCONFIRMLEVEL: unsafe-yes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y opam libgmp-dev pkg-config zlib1g-dev
+          opam init --bare --disable-sandboxing --yes
+          opam switch create sail "ocaml-base-compiler.$OCAML_VERSION" --yes
+          opam install --switch sail --yes "sail.$SAIL_VERSION"
+          "$HOME/.opam/sail/bin/sail" --version
+
+  test:
+    needs: sail
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/.opam
+          key: opam-${{ runner.os }}-${{ runner.arch }}-ocaml-${{ env.OCAML_VERSION }}-sail-${{ env.SAIL_VERSION }}
+          fail-on-cache-miss: true
+      - name: Put Sail and z3 on PATH
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z3 libgmp-dev
+          echo "$HOME/.opam/sail/bin" >> "$GITHUB_PATH"
+          echo "OPAM_SWITCH_PREFIX=$HOME/.opam/sail" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e . --group test
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/z3-memo
+          key: z3-memo-test-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: z3-memo-test-
+      - run: python -m pytest
+        env:
+          BEDROCK_Z3_MEMO_DIR: ${{ runner.temp }}/z3-memo
+
+  document:
+    needs: sail
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/.opam
+          key: opam-${{ runner.os }}-${{ runner.arch }}-ocaml-${{ env.OCAML_VERSION }}-sail-${{ env.SAIL_VERSION }}
+          fail-on-cache-miss: true
+      - name: Put Sail and z3 on PATH
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z3 libgmp-dev
+          echo "$HOME/.opam/sail/bin" >> "$GITHUB_PATH"
+          echo "OPAM_SWITCH_PREFIX=$HOME/.opam/sail" >> "$GITHUB_ENV"
+      - uses: zauguin/install-texlive@v4
+        with:
+          package_file: .github/texlive-packages.txt
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e .
+      # Sail keeps the z3 results of the reference's type check in sail_smt_cache, in the spec root.
+      - uses: actions/cache@v6
+        with:
+          path: sail_smt_cache
+          key: z3-memo-document-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: z3-memo-document-
+      - run: python -m bedrock.document . build/doc
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reference
+          path: build/doc/main.pdf
