@@ -8,6 +8,10 @@ fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX:
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The vector register that holds the element.'
+  index: 'The general register that holds the unsigned index of the element.'
+  dst: 'The F register that receives the element.'
 forms:
   # VFEXTRACT.{H|S|D}(z) Vn(v), Rn(r), Fn(s)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

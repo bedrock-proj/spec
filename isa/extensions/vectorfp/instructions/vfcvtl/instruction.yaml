@@ -14,6 +14,10 @@ implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The vector register whose floating-point values VFCVTL converts.'
+  dst: 'The vector register that receives the signed integers.'
 forms:
   # VFCVTL.{H|S|D}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

@@ -1,13 +1,47 @@
-VFSQRT rounds each result according to the floating-point environment.
+\BedrockSemanticsItem{Effect}
+For each active element, VFSQRT computes the square root of the element, rounded once in the direction of
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}. In the form VFSQRT \texttt{Pn, Vn}, VFSQRT reads the elements of
+\texttt{dst} and writes the results back to them. In the other forms, it reads the elements of \texttt{src} and writes
+the results to \texttt{dst}. When VFSQRT sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it
+writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-Each form reads and writes the elements as follows:
-\begin{description}
-\item[Register form] VFSQRT reads each active destination element and overwrites it with the result.
-\item[Memory-source form] VFSQRT reads each active memory element and writes the result to the corresponding destination
-element.
-\item[Memory-destination form] VFSQRT computes the square root of each active element of the source register and writes
-the result to the corresponding memory element.
-\end{description}
-In the register form and the memory-source form, an inactive destination element keeps its previous value. In the
-memory-destination form, an inactive memory element keeps its previous value, so the destination transaction is a
-element-wise read-modify-write.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
+element size is H, S or D, and an element holds a value of that floating-point format.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
+the \nameref{bedrock-chapter:data_formats} chapter. A signaling NaN generates NV. A value less than zero, other than
+negative zero, gives the default NaN and generates NV. The square root of negative zero is negative zero. An inexact
+root generates NX. Each active element has its own operands, result and causes, as the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
+cause. VFSQRT joins the causes of all active elements into one set and tests the set against
+\BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.
+Element $i$ is at the address of the operand plus $i$ times the element size in bytes, as the
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each access checks every element that it
+accesses before it reads or writes any element. The accesses use the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+VFSQRT raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
+enable bit set. VFSQRT then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
+operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
+access of each element that it accesses. When an access raises an event, VFSQRT changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

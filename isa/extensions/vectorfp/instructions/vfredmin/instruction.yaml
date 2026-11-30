@@ -12,6 +12,10 @@ implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFREDMIN combines.'
+  dst: 'The F register that receives the result.'
 forms:
   # VFREDMIN.{H|S|D}(z) Pn(p), Vn(v), Fn(r)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

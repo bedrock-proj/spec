@@ -1,2 +1,18 @@
-VFDUP writes the selected H, S or D value from the source F register to every destination element of the selected width. It
-replaces the whole destination vector value.
+\BedrockSemanticsItem{Effect}
+VFDUP reads the H, S or D value of \texttt{src}, as \texttt{size} selects, and writes it to every element of
+\texttt{dst}. It copies the bits of the value: a NaN keeps its payload and a signaling NaN stays signaling. A write of a
+vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. VFDUP writes every element of \texttt{dst}.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+VFDUP copies bits. It applies no step of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
+the \nameref{bedrock-chapter:data_formats} chapter, generates no cause and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}.
+
+\BedrockSemanticsItem{Events}
+VFDUP raises no event of its own.
