@@ -6,6 +6,10 @@ successful write commits the candidate value and every side effect that the targ
 selected register or the subsystem that owns it gives its writable fields, its ignored fields, the conditions on its
 value and its transitions, and its commit effects.
 
+For example, \texttt{src} holds \texttt{0x0000000000070001}. WRCR with the \texttt{dst} \texttt{0x0001}, the selector of
+\BedrockRef{isa/control_registers/ASCR}, writes 7 to \BedrockRef{isa/control_registers/ASCR#ASID} and 1 to
+\BedrockRef{isa/control_registers/ASCR#AE}. \texttt{ASCR} then holds \texttt{0x0000000000070001}.
+
 \BedrockSemanticsItem{Events}
 WRCR tests these cases in this order, and in the first case that applies it raises the event of the case:
 \begin{enumerate}
