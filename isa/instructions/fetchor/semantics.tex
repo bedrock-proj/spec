@@ -4,10 +4,10 @@ It writes the value that it read to \texttt{value}, zero-extended to the width o
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives. \BedrockRef{isa/instructions/FETCHOR} reads \texttt{value} before it writes the register.
 
-For example, the B value at \texttt{memory} is \texttt{0xF0}, and \texttt{value} is \texttt{R1}, which holds
-\texttt{0x000000000000013C}. \texttt{FETCHOR.B} reads the B value \texttt{0x3C} of \texttt{R1}. The bitwise OR of \texttt{0xF0}
-and \texttt{0x3C} is \texttt{0xFC}, so \BedrockRef{isa/instructions/FETCHOR} writes \texttt{0xFC} to \texttt{memory}, and \texttt{R1} holds
-\texttt{0x00000000000000F0}.
+For example, the \texttt{B} value at \texttt{memory} is \texttt{0xF0}, and \texttt{value} is \texttt{R1}, which holds
+\texttt{0x000000000000013C}. \texttt{FETCHOR.B} reads the \texttt{B} value \texttt{0x3C} of \texttt{R1}. The bitwise OR
+of \texttt{0xF0} and \texttt{0x3C} is \texttt{0xFC}, so \BedrockRef{isa/instructions/FETCHOR} writes \texttt{0xFC} to
+\texttt{memory}, and \texttt{R1} holds \texttt{0x00000000000000F0}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The read of \texttt{memory}, the write of \texttt{memory} and the write of \texttt{value} are one atomic

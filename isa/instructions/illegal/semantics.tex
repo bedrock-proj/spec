@@ -2,4 +2,6 @@
 \BedrockRef{isa/instructions/ILLEGAL} changes no register, flag or memory value.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/ILLEGAL} raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_ILLEGAL_INSTRUCTION} at the current instruction boundary. It does not retire, so the saved PC of the event is the address of \BedrockRef{isa/instructions/ILLEGAL}.
+\BedrockRef{isa/instructions/ILLEGAL} raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_ILLEGAL_INSTRUCTION} at
+the current instruction boundary. It does not retire. The saved PC of the event is the address of
+\BedrockRef{isa/instructions/ILLEGAL}.

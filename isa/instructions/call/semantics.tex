@@ -6,15 +6,18 @@ gives a 64-bit address.
 
 \BedrockRef{isa/instructions/CALL} writes the 8-byte near return record to stack memory at the addresses that the
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. SP then holds its value before \BedrockRef{isa/instructions/CALL} minus 8. The PC slot
-of the record holds the address of the instruction that follows \BedrockRef{isa/instructions/CALL}. \BedrockRef{isa/instructions/CALL} then writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. \BedrockRef{isa/registers/SPECIAL/SP} then holds its
+value before \BedrockRef{isa/instructions/CALL} minus 8. The \BedrockRef{isa/stack_records/NEAR_RETURN#PC} slot of the
+record holds the address of the instruction that follows \BedrockRef{isa/instructions/CALL}.
+\BedrockRef{isa/instructions/CALL} then writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
-For example, \BedrockRef{isa/instructions/CALL} with the register \texttt{target} \texttt{R3} is 3 bytes long and is at the address \texttt{0x401000}.
-\texttt{R3} holds \texttt{0x0000000000402000}, and \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x7FF0}. \BedrockRef{isa/instructions/CALL}
-writes \texttt{0x401003} to the PC slot at \texttt{0x7FE8}. SP then holds \texttt{0x7FE8}, and
-\BedrockRef{isa/registers/SPECIAL/PC} holds \texttt{0x402000}.
+For example, \BedrockRef{isa/instructions/CALL} with the register \texttt{target} \texttt{R3} is 3 bytes long and is at
+the address \texttt{0x401000}. \texttt{R3} holds \texttt{0x0000000000402000}, and \BedrockRef{isa/registers/SPECIAL/SP}
+holds \texttt{0x7FF0}. \BedrockRef{isa/instructions/CALL} writes \texttt{0x401003} to the
+\BedrockRef{isa/stack_records/NEAR_RETURN#PC} slot at \texttt{0x7FE8}. \BedrockRef{isa/registers/SPECIAL/SP} then holds
+\texttt{0x7FE8}, and \BedrockRef{isa/registers/SPECIAL/PC} holds \texttt{0x402000}.
 
 A register or EA \texttt{target} makes \BedrockRef{isa/instructions/CALL} an indirect control transfer. The
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the

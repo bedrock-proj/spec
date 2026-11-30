@@ -4,10 +4,10 @@ It writes the value that it read to \texttt{value}, zero-extended to the width o
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives. \BedrockRef{isa/instructions/FETCHMINU} reads \texttt{value} before it writes the register.
 
-For example, the B value at \texttt{memory} is \texttt{0x80}, and \texttt{value} is \texttt{R1}, which holds
-\texttt{0x000000000000017F}. \texttt{FETCHMINU.B} reads the B value \texttt{0x7F} of \texttt{R1}. As unsigned integers,
-\texttt{0x80} is 128 and \texttt{0x7F} is 127, so \BedrockRef{isa/instructions/FETCHMINU} writes \texttt{0x7F} to \texttt{memory}, and \texttt{R1}
-holds \texttt{0x0000000000000080}.
+For example, the \texttt{B} value at \texttt{memory} is \texttt{0x80}, and \texttt{value} is \texttt{R1}, which holds
+\texttt{0x000000000000017F}. \texttt{FETCHMINU.B} reads the \texttt{B} value \texttt{0x7F} of \texttt{R1}. As unsigned
+integers, \texttt{0x80} is 128 and \texttt{0x7F} is 127, so \BedrockRef{isa/instructions/FETCHMINU} writes \texttt{0x7F}
+to \texttt{memory}, and \texttt{R1} holds \texttt{0x0000000000000080}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The read of \texttt{memory}, the write of \texttt{memory} and the write of \texttt{value} are one atomic

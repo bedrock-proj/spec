@@ -8,13 +8,14 @@ that \BedrockRef{isa/instructions/CMPXCHGP} read.
 
 For example, \texttt{expected} is the pair of \texttt{R0} and \texttt{R1}. \texttt{R0} holds
 \texttt{0x0000000000000001}, and \texttt{R1} holds \texttt{0x0000000000000000}. The 16 bytes at \texttt{memory} hold the
-Q value \texttt{0x0000000000000001} at the effective address and the Q value \texttt{0x0000000000000002} 8 bytes above
-it. The low 64 bits are equal, but the high 64 bits are not, so the comparison fails. \texttt{memory} does not change,
-\texttt{R0} holds \texttt{0x0000000000000001}, and \texttt{R1} holds \texttt{0x0000000000000002}.
+\texttt{Q} value \texttt{0x0000000000000001} at the effective address and the \texttt{Q} value
+\texttt{0x0000000000000002} 8 bytes above it. The low 64 bits are equal, but the high 64 bits are not, so the comparison
+fails. \texttt{memory} does not change, \texttt{R0} holds \texttt{0x0000000000000001}, and \texttt{R1} holds
+\texttt{0x0000000000000002}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The read of \texttt{memory}, the comparison, the write of a successful comparison, the update of \texttt{expected} and
-the update of FLAGS are one atomic read-modify-write operation, as the
+the update of \BedrockRef{isa/registers/STATE/FLAGS} are one atomic read-modify-write operation, as the
 \nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
 gives. The effective address of \texttt{memory} must be a multiple of 16. The memory order that \texttt{order} selects
 applies to the whole operation for both outcomes of the comparison, with the rules that
@@ -26,5 +27,7 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 \BedrockSemanticsItem{Events}
 A \texttt{memory} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. An effective
 address of \texttt{memory} that is not a multiple of 16 raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}.
-The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
-the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the access raises an event, \BedrockRef{isa/instructions/CMPXCHGP} changes neither \texttt{memory}, \texttt{expected} nor FLAGS.
+The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in the
+order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter.
+When the access raises an event, \BedrockRef{isa/instructions/CMPXCHGP} changes neither \texttt{memory},
+\texttt{expected} nor \BedrockRef{isa/registers/STATE/FLAGS}.

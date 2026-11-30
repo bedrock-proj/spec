@@ -5,7 +5,7 @@ width of the register as the \nameref{bedrock-section:data_formats:data-in-regis
 chapter gives.
 
 For example, the bytes at \texttt{memory} are \texttt{0xF0} and then \texttt{0xDE}, and \texttt{dst} is \texttt{R1}.
-\texttt{MOVACQ.W} reads the W value \texttt{0xDEF0} and writes \texttt{0x000000000000DEF0} to \texttt{R1}.
+\texttt{MOVACQ.W} reads the \texttt{W} value \texttt{0xDEF0} and writes \texttt{0x000000000000DEF0} to \texttt{R1}.
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/instructions/MOVACQ} reads \texttt{memory} with one load that has the ordering of \BedrockRef{isa/MEMORY_ORDER#ACQUIRE}: later
