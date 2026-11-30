@@ -1,7 +1,39 @@
-When \BedrockRef{isa/registers/LINK/LPA#A} is one, RET writes \BedrockRef{isa/registers/LINK/LPC} to PC. It does not
-authenticate \BedrockRef{isa/registers/LINK/LPA#PA}. RET increments SP by 8 when PA is zero and by 16 when PA is not
-zero. It clears LPC and LPA.
+\BedrockSemanticsItem{Effect}
+When \BedrockRef{isa/registers/LINK/LPA#A} is 1, RET returns through the resident continuation of the
+\BedrockRef{isa/registers/LINK}. It writes \BedrockRef{isa/registers/LINK/LPC} to \BedrockRef{isa/registers/SPECIAL/PC}.
+It adds 8 to \BedrockRef{isa/registers/SPECIAL/SP} when \BedrockRef{isa/registers/LINK/LPA#PA} is 0, and 16 when
+\BedrockRef{isa/registers/LINK/LPA#PA} is not 0. It then writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to every
+field of \BedrockRef{isa/registers/LINK/LPA}. RET does not authenticate \BedrockRef{isa/registers/LINK/LPA#PA} and does
+not access stack memory on this path.
 
-When LPA.A is zero, RET reads the near return record from stack memory and writes the continuation PC of the record to
-PC. RET does not change LPC and LPA on this path. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives
-the stack access of RET.
+When \BedrockRef{isa/registers/LINK/LPA#A} is 0, RET reads the near return record from stack memory and writes its PC
+slot to \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. \BedrockRef{isa/registers/LINK/LPC} and
+\BedrockRef{isa/registers/LINK/LPA} do not change on this path.
+
+\BedrockSemanticsItem{Memory Accesses}
+When \BedrockRef{isa/registers/LINK/LPA#A} is 0, the near return record is one 8-byte load. The
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the address of the record, the checks before the writes,
+the increment of \BedrockRef{isa/registers/SPECIAL/SP} by 8 and the commit of the writes. When
+\BedrockRef{isa/registers/LINK/LPA#A} is 1, RET makes no memory access. The access does not have to be naturally
+aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} selects, as the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+\BedrockSemanticsItem{Events}
+RET raises no event of its own. A memory load of the record raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, RET changes neither
+\BedrockRef{isa/registers/SPECIAL/PC} nor \BedrockRef{isa/registers/SPECIAL/SP}.
+
+The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
+new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.

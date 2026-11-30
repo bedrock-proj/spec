@@ -1,10 +1,44 @@
-CALL executes in this order:
-\begin{enumerate}
-\item CALL requires \BedrockRef{isa/registers/LINK/LPA#A} to be zero. If it is one, CALL raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to the target or the stack.
-\item CALL reads the target operand. A memory EA operand supplies the address of a 64-bit target in memory. A
-register operand supplies the target value. In a relative form, the target is the address of the CALL instruction
-plus the sign-extended displacement, in bytes.
-\item CALL writes the near return record to stack memory and the target to PC.
-\end{enumerate}
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of CALL.
+\BedrockSemanticsItem{Effect}
+CALL requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no resident continuation of the
+\BedrockRef{isa/registers/LINK} is active. CALL then reads \texttt{target}. With a relative \texttt{target}, the target
+address is the address of the CALL instruction plus the displacement, modulo $2^{64}$. A register or EA \texttt{target}
+gives a 64-bit address.
+
+CALL writes the near return record to stack memory. The PC slot of the record holds the address of the instruction that
+follows CALL. CALL then writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+A register or EA \texttt{target} makes CALL an indirect control transfer. The
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+\BedrockSemanticsItem{Memory Accesses}
+The near return record is one 8-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of
+the \nameref{bedrock-chapter:instruction_execution} chapter gives the address of the record, the checks before the
+store, the decrement of \BedrockRef{isa/registers/SPECIAL/SP} by 8 and the commit of the store with the other writes. A
+memory \texttt{target} is one load of 8 bytes before the store. An access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of
+the \nameref{bedrock-chapter:effective_address} chapter selects. Each stack access uses the segment that
+\BedrockRef{isa/registers/SEGMENT/SS} selects, as the \nameref{bedrock-section:instruction_execution:stack-memory}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+\BedrockSemanticsItem{Events}
+When \BedrockRef{isa/registers/LINK/LPA#A} is 1, CALL raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses \texttt{target} or stack memory.
+A memory \texttt{target} or the store of the record raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, CALL changes neither
+\BedrockRef{isa/registers/SPECIAL/PC}, \BedrockRef{isa/registers/SPECIAL/SP} nor stack memory.
+
+The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
+new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.

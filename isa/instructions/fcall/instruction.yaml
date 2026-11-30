@@ -9,6 +9,8 @@ implicit:
   sp: {kind: register, register: isa/registers/SPECIAL/SP}
   lpc: {kind: register, register: isa/registers/LINK/LPC}
   lpa: {kind: register, register: isa/registers/LINK/LPA}
+operands:
+  target: 'The address that FCALL calls.'
 forms:
   # FCALL <imm16s>
   # FCALL <imm32s>

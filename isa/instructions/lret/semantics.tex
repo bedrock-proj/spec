@@ -1,10 +1,44 @@
-LRET is a long return, which is a control transfer that changes the segment.
+\BedrockSemanticsItem{Effect}
+LRET is a long return: a control transfer that writes \BedrockRef{isa/registers/SEGMENT/CS} and
+\BedrockRef{isa/registers/SPECIAL/PC}. LRET requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no
+resident continuation of the \BedrockRef{isa/registers/LINK} is active.
 
-LRET executes in this order:
+LRET reads the long return record from stack memory. A reserved \BedrockRef{isa/registers/formats/SEGMENT} in the CS
+slot of the record raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. LRET writes the CS slot to
+\BedrockRef{isa/registers/SEGMENT/CS} and the PC slot to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+\BedrockSemanticsItem{Memory Accesses}
+The long return record is a 16-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of
+the \nameref{bedrock-chapter:instruction_execution} chapter gives the addresses of its slots, the checks before the
+writes, the increment of \BedrockRef{isa/registers/SPECIAL/SP} by 16 and the commit of the writes. The access does not
+have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
+
+Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} selects, as the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+\BedrockSemanticsItem{Events}
+LRET raises these events of its own, in this order:
 \begin{enumerate}
-\item LRET requires \BedrockRef{isa/registers/LINK/LPA#A} to be zero. If it is one, LRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to the stack.
-\item LRET reads the long return record from stack memory. It validates the complete CS value of the record. An
-invalid value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
-\item LRET writes the CS value of the record to CS and the \BedrockRef{isa/terms/continuation} PC of the record to PC.
+\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when \BedrockRef{isa/registers/LINK/LPA#A} is
+1, before LRET accesses stack memory.
+\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when the CS slot of the record is a reserved
+\BedrockRef{isa/registers/formats/SEGMENT}, after the load of the record.
 \end{enumerate}
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of LRET.
+A memory load of the record raises the events of the checks that the \nameref{bedrock-chapter:address_translation}
+chapter gives for the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, LRET
+changes neither \BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SPECIAL/PC} nor
+\BedrockRef{isa/registers/SPECIAL/SP}. LRET also changes none of them when it raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+
+The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
+new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.

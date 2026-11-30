@@ -1,2 +1,17 @@
-REP and REPcc repeat the instruction that follows them while the counter is not zero and, for REPcc, the condition is
-true. REP is REPcc with condition T. The \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the rules of the repeat.
+\BedrockSemanticsItem{Effect}
+REPcc starts a repeat of the instruction that follows it, which is \texttt{body}. \texttt{counter} is the counter of the
+repeat, and \texttt{cc} is its condition. REP is REPcc with the condition T. The
+\nameref{bedrock-section:repeated_scalar_execution:starting-a-repeat} section of the
+\nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the steps of the start, also for a \texttt{counter} of
+0. The \nameref{bedrock-section:repeated_scalar_execution:iterations} and
+\nameref{bedrock-section:repeated_scalar_execution:repeat-condition} sections of that chapter give how the repeat
+continues and ends.
+
+\BedrockSemanticsItem{Events}
+REPcc raises the events that the \nameref{bedrock-section:repeated_scalar_execution:starting-a-repeat} section of the
+\nameref{bedrock-chapter:repeated_scalar_execution} chapter gives.
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} comes from a \texttt{body} that the
+\nameref{bedrock-section:repeated_scalar_execution:repeat-eligibility} section does not allow for REPcc with
+\texttt{cc}. \BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION} comes from a \texttt{body} that the current
+privilege does not allow. The \nameref{bedrock-section:repeated_scalar_execution:events-during-a-repeat} section gives
+the events of the iterations.
