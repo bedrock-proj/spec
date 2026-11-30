@@ -1,7 +1,9 @@
 \BedrockSemanticsItem{Effect}
 AFENCE is a fence on the \BedrockRef{isa/terms/LOGICAL_PROCESSOR} that executes it. The table of the \nameref{bedrock-section:memory_model:fences} section of the \nameref{bedrock-chapter:memory_model} chapter gives the
-access pairs that AFENCE orders, and the same section gives the cumulativity of AFENCE. AFENCE makes no memory access
-and changes no register or flag.
+access pairs that AFENCE orders, and the same section gives the cumulativity of AFENCE. Every AFENCE is in the global order of the
+\nameref{bedrock-section:memory_model:global-sequentially-consistent-order} section of that chapter. AFENCE completes
+every earlier pending \texttt{WRITE\_COMBINING} store, as the \nameref{bedrock-section:memory_model:cache-policies} section of the \nameref{bedrock-chapter:memory_model} chapter gives. AFENCE makes no memory access and
+changes no register or flag.
 
 \BedrockSemanticsItem{Events}
 AFENCE raises no event of its own.

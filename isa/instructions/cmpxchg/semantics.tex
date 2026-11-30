@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
 CMPXCHG reads the value at \texttt{memory} at the selected size and compares it with the original value of
-\texttt{expected}. When they are equal, the comparison succeeds and CMPXCHG writes \texttt{desired} to \texttt{memory}.
+\texttt{expected} at the same size. When they are equal, the comparison succeeds and CMPXCHG writes \texttt{desired} to \texttt{memory}.
 Otherwise the comparison fails and \texttt{memory} does not change. In both cases \texttt{expected} receives the value
 that CMPXCHG read, zero-extended to the width of the register as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter

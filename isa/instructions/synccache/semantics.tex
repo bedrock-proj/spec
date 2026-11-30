@@ -3,7 +3,7 @@ SYNCCACHE calculates the effective address of \texttt{address}. The address sele
 as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model} chapter gives. SYNCCACHE makes the checks of a one-byte load at the address, without an alignment check, before the
 operation. It writes the dirty data of the block into normal-memory coherence throughout the coherence domain. It invalidates the
 instruction-cache state, the decoded state and the prefetch state of the block on the executing
-\BedrockRef{isa/terms/LOGICAL_PROCESSOR}. Then it serializes later instruction fetch. SYNCCACHE does not read or write the bytes of the block.
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR}. Then it serializes later instruction fetch. SYNCCACHE does not read or write the bytes of the block. Before its cache operation, SYNCCACHE completes the pending \texttt{WRITE\_COMBINING} stores to its block, as the \nameref{bedrock-section:memory_model:cache-policies} section of the \nameref{bedrock-chapter:memory_model} chapter gives. The program-order rules and the fences of the \nameref{bedrock-chapter:memory_model} chapter order SYNCCACHE as a write to every byte of its block, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
 
 \BedrockSemanticsItem{Events}
 A failed check of the one-byte load raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
