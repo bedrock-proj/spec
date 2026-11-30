@@ -1,6 +1,6 @@
 name: PUSHP
 title: "Push Register Pair"
-description: Pushes one canonical Rn register pair selected by an inline pair index.
+description: Pushes one Rn register pair selected by an inline pair index.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

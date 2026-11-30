@@ -1,5 +1,5 @@
 \BedrockSemanticsItem{Effect}
-WRBKDCACHE calculates the effective address of \texttt{address}. The address selects the cache-maintenance block of that byte,
+WRBKDCACHE calculates the effective address of \texttt{address}. The effective address uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter selects. The address selects the cache-maintenance block of that byte,
 as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model} chapter gives. WRBKDCACHE makes the checks of a one-byte load at the address, without an alignment check, before the
 operation. It writes the dirty bytes of each copy of the block in a data cache or a unified cache in the coherence domain into
 normal-memory coherence, and it keeps each copy. WRBKDCACHE retires only after the operation on the whole block is

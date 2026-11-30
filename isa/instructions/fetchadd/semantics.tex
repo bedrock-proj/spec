@@ -1,5 +1,5 @@
 \BedrockSemanticsItem{Effect}
-FETCHADD reads the value at \texttt{memory} at the selected size of $n$ bits. It writes the sum of that value and \texttt{value}, modulo $2^{n}$ to \texttt{memory}.
+FETCHADD reads the value at \texttt{memory} at the selected size of $n$ bits. It writes to \texttt{memory} the sum of that value and \texttt{value}, modulo $2^{n}$.
 It writes the value that it read to \texttt{value}, zero-extended to the width of the register as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives. FETCHADD reads \texttt{value} before it writes the register.

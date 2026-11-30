@@ -1,10 +1,10 @@
 \BedrockSemanticsItem{Effect}
 PUSHP reads the register pair \texttt{src}, as the \nameref{bedrock-section:data_formats:register-pairs} section of the
-\nameref{bedrock-chapter:data_formats} chapter gives, and writes it to stack memory as the pair record. The FIRST slot
-of the record holds the even register of the pair, and the SECOND slot holds the odd register.
+\nameref{bedrock-chapter:data_formats} chapter gives, and writes it to stack memory as the \BedrockRef{isa/stack_records/PAIR}. The \texttt{FIRST} slot
+of the record holds the even register of the pair, and the \texttt{SECOND} slot holds the odd register.
 
 \BedrockSemanticsItem{Memory Accesses}
-The pair record is a 16-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
+The \BedrockRef{isa/stack_records/PAIR} is a 16-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the addresses of its slots, the checks before the store,
 the decrement of \BedrockRef{isa/registers/SPECIAL/SP} by 16 and the commit of the store with the write of
 \BedrockRef{isa/registers/SPECIAL/SP}. The access does not have to be naturally aligned, as the
@@ -18,6 +18,11 @@ Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} se
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 \BedrockSemanticsItem{Events}
+A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, because an
+MMIO access is allowed only as one load or one store of 1, 2, 4 or 8 bytes, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+
 PUSHP raises no event of its own. A memory store of the record raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the

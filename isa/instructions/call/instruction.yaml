@@ -10,7 +10,7 @@ implicit:
   lpa: {kind: register, register: isa/registers/LINK/LPA}
   stack: {kind: stack, access: write, record: isa/stack_records/NEAR_RETURN}
 operands:
-  target: 'The address that CALL calls.'
+  target: 'Gives the address that CALL calls.'
 forms:
   # CALL <imm16s>
   # CALL <imm32s>

@@ -1,7 +1,6 @@
 \BedrockSemanticsItem{Effect}
-PUSH reads the complete value of \texttt{src} and writes it to stack memory as the value record. \texttt{src} is
-\BedrockRef{isa/registers/SEGMENT/CS}, a general-purpose register, or the segment register that the SREG field selects
-by its encoding in the \BedrockRef{isa/registers/SEGMENT}.
+PUSH reads the complete value of \texttt{src} and writes it to stack memory as the value record. A \texttt{src} that
+selects a segment register gives the value of that register of the \BedrockRef{isa/registers/SEGMENT}.
 
 \BedrockSemanticsItem{Memory Accesses}
 The value record is one 8-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the

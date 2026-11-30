@@ -1,5 +1,5 @@
 \BedrockSemanticsItem{Effect}
-FETCHMAXU reads the value at \texttt{memory} at the selected size of $n$ bits. It writes the greater of that value and \texttt{value}, as unsigned $n$-bit integers to \texttt{memory}.
+FETCHMAXU reads the value at \texttt{memory} at the selected size of $n$ bits. It writes to \texttt{memory} the greater of that value and \texttt{value}, as unsigned $n$-bit integers.
 It writes the value that it read to \texttt{value}, zero-extended to the width of the register as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives. FETCHMAXU reads \texttt{value} before it writes the register.

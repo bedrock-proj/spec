@@ -6,8 +6,8 @@ A register \texttt{dst} receives the difference zero-extended to the width of th
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
-For example, DEC.B of \texttt{0x00} writes \texttt{0xFF}, and a register \texttt{dst} then holds
-\texttt{0x00000000000000FF}. DEC.B of \texttt{0x80} writes \texttt{0x7F}.
+For example, DEC.L of \texttt{0x00000000} writes \texttt{0xFFFFFFFF}, and a register \texttt{dst} then holds
+\texttt{0x00000000FFFFFFFF}. DEC.B of a memory byte \texttt{0x80} writes \texttt{0x7F} to that byte.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{dst} is one load and then one store of the result to the same bytes. The load and the store are two

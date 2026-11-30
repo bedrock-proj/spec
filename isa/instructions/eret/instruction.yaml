@@ -12,6 +12,7 @@ implicit:
   cs: {kind: register, register: isa/registers/SEGMENT/CS}
   ds: {kind: register, register: isa/registers/SEGMENT/DS}
   ss: {kind: register, register: isa/registers/SEGMENT/SS}
+  xs: {kind: register, register: isa/registers/SEGMENT/XS}
   status: {kind: register, register: isa/registers/STATE/STATUS}
   dfa: {kind: register, register: isa/registers/HIDDEN/DFA}
   uctl: {kind: register, register: isa/control_registers/UCTL}
@@ -21,6 +22,7 @@ implicit:
   ucs: {kind: register, register: isa/control_registers/UCS}
   uds: {kind: register, register: isa/control_registers/UDS}
   uss: {kind: register, register: isa/control_registers/USS}
+  uxs: {kind: register, register: isa/control_registers/UXS}
   ecr: {kind: register, register: isa/control_registers/ECR}
   stack: {kind: stack, access: read, record: isa/event/FRAME}
 forms:

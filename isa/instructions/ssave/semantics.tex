@@ -5,9 +5,17 @@ saves.
 
 \BedrockSemanticsItem{Memory Accesses}
 SSAVE writes the record as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record,
-and the check of every byte of the record before SSAVE writes a byte. The writes have no memory order of their own.
+and the check of every byte of the record before SSAVE writes a byte. The store has no memory order of its own.
+
+SSAVE writes the whole record with one store, and the \nameref{bedrock-chapter:state_records} chapter gives the size of
+the record. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses. In MMIO, a record of a size other than 1, 2,
+4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 \BedrockSemanticsItem{Events}
-A record address that is not a multiple of the alignment of the record raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}.
+A record address that is not a multiple of the alignment of the record raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} comes after the other checks of the access,
+in the order that the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
 The writes also raise the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. When SSAVE raises an event,
 it writes no byte of the record.

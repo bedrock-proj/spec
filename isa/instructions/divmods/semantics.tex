@@ -27,8 +27,7 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 \BedrockSemanticsItem{Events}
 When $s$ is 0, DIVMODS raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When $d$ is $-2^{n-1}$ and $s$ is
 $-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer. DIVMODS then raises
-\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. Every other dividend and nonzero divisor give a
-quotient in that range. When DIVMODS raises one of these events, it writes neither \texttt{quotient} nor
+\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When DIVMODS raises one of these events, it writes neither \texttt{quotient} nor
 \texttt{remainder}.
 
 DIVMODS tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before

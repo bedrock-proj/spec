@@ -11,8 +11,8 @@ PTQUERY walks the page table in this order:
 \item Starting at the root that \BedrockRef{isa/control_registers/PTCR} gives, PTQUERY reads one 64-bit descriptor for each
 level. Each descriptor before the requested level must be a valid table pointer. A valid leaf at an earlier level stops
 the walk before the requested level.
-\item PTQUERY stops after it reads the requested level. A structurally malformed descriptor or a valid leaf ends the
-query at that level.
+\item PTQUERY stops after it reads the descriptor of the requested level, whether that descriptor is a valid table
+pointer, a valid leaf or neither.
 \item PTQUERY gives the raw descriptor of the requested level. The check of a table pointer uses the level of that
 descriptor, and the walk keeps the complete \BedrockRef{isa/PAGE_TABLE#TABLE.NEXT_TABLE} value.
 \end{enumerate}

@@ -2,7 +2,8 @@
 Let $a$ be the offset of \texttt{src}. For a memory \texttt{src}, $a$ is its effective address,
 calculated as the \nameref{bedrock-section:effective_address:address-calculation} section of the \nameref{bedrock-chapter:effective_address} chapter gives, and the segment is the segment that the
 calculation selects. The size suffix selects the index scale of that calculation. For a register \texttt{src}, $a$ is
-the value of the register and \BedrockRef{isa/registers/SEGMENT/DS} selects the segment. SEGLEA does not read memory.
+the value of the register, \BedrockRef{isa/registers/SEGMENT/DS} selects the segment, and the size suffix does not
+change the result. SEGLEA does not read memory.
 
 SEGLEA applies the segment pre-translation of the segment to the one offset $a$, as the
 \nameref{bedrock-section:address_translation:segment-pre-translation} section of the \nameref{bedrock-chapter:address_translation} chapter gives. When the segment covers $a$, SEGLEA writes the linear

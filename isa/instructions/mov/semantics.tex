@@ -1,7 +1,8 @@
 \BedrockSemanticsItem{Effect}
 MOV reads \texttt{src} at the selected size and writes the value to \texttt{dst}. A register \texttt{dst} receives the
 value zero-extended to the width of the register, as the \nameref{bedrock-section:data_formats:data-in-registers}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+\nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store, of the selected size. When both operands are

@@ -4,7 +4,8 @@ MOVcc tests the condition that \texttt{cc} selects on \BedrockRef{isa/registers/
 condition is true, MOVcc reads \texttt{src} at the selected size and writes the value to \texttt{dst}. A register
 \texttt{dst} receives the value zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. When the condition is false, MOVcc reads neither operand and writes nothing.
+gives. When the condition is false, MOVcc reads neither operand and writes neither operand. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+\nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Memory Accesses}
 When the condition is true, a memory \texttt{src} is one load, and a memory \texttt{dst} is one store, of the selected

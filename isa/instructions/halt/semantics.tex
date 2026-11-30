@@ -7,8 +7,7 @@ the continuation as its saved PC before it enters the halted state.
 Otherwise, the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR} enters the halted state and stops instruction fetch. When an NMI or a maskable interrupt
 later becomes admissible, the logical processor delivers it with the continuation as its saved PC, and the halted state
 ends. A pending NMI or maskable interrupt that is not admissible does not end the halted state. The delivery comes
-before the continuation executes. Only the executing logical processor enters the halted
-state.
+before the continuation executes.
 
 \BedrockSemanticsItem{Events}
 HALT raises no event of its own.

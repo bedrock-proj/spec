@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
 CLS reads \texttt{src} at the selected size of $n$ bits. The count $k$ is the number of consecutive 1 bits of
-\texttt{src} from bit $n - 1$ down to the first 0 bit. Bit $n - 1$ is part of the count. The count is from 0 through
+\texttt{src} from bit $n - 1$ down to the first 0 bit. The count is from 0 through
 $n$. It is 0 when bit $n - 1$ of \texttt{src} is 0, and it is $n$ when all $n$ bits of \texttt{src} are 1. The count is
 the count that \BedrockRef{isa/instructions/CLZ} gives for the bitwise complement of \texttt{src} at the same size.
 

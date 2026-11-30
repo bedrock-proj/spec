@@ -3,6 +3,9 @@ DIVS reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$,
 size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$, where $\operatorname{trunc}(x)$ is $x$
 rounded toward zero to an integer. DIVS writes $q$ to \texttt{dst} and sign-extends it to 64 bits.
 
+For example, DIVS.B with the \texttt{dst} value \texttt{0xF9} ($-7$) and the \texttt{src} value \texttt{0x02} computes
+$\operatorname{trunc}(-3.5) = -3$ and writes \texttt{0xFFFFFFFFFFFFFFFD}.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. DIVS does not write it.
 
@@ -18,8 +21,7 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 \BedrockSemanticsItem{Events}
 When $s$ is 0, DIVS raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When $d$ is $-2^{n-1}$ and $s$ is
 $-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer. DIVS then raises
-\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. Every other dividend and nonzero divisor give a
-quotient in that range. When DIVS raises one of these events, it does not write \texttt{dst}.
+\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When DIVS raises one of these events, it does not write \texttt{dst}.
 
 DIVS tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before these
 two events in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
@@ -29,7 +31,5 @@ A memory operand raises the events of the checks that the \nameref{bedrock-chapt
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, DIVS writes no operand.
 
-For example, DIVS.B with the \texttt{dst} value \texttt{0xF9} ($-7$) and the \texttt{src} value \texttt{0x02} computes
-$\operatorname{trunc}(-3.5) = -3$ and writes \texttt{0xFFFFFFFFFFFFFFFD}. DIVS.B with the \texttt{dst} value
-\texttt{0x80} ($-128$) and the \texttt{src} value \texttt{0xFF} ($-1$) raises
-\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}.
+For example, DIVS.B with the \texttt{dst} value \texttt{0x80} ($-128$) and the \texttt{src} value \texttt{0xFF} ($-1$)
+raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}.
