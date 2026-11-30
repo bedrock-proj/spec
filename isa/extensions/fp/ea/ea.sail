@@ -5,8 +5,8 @@ function ea_float_immediate(width, ea) = {
   assert(width == 32 | width == 64, "a floating-point immediate is a source of an S or D operation");
   let converted : fp_rounded('n) =
     if ea.payload_bits == width then struct {value = ea.payload[width - 1 .. 0], causes = no_causes}
-    else if ea.payload_bits == 32 then fp_convert(width, ea.payload[31 .. 0])
-    else fp_convert(width, ea.payload[63 .. 0]);
+    else if ea.payload_bits == 32 then fp_converted(width, ea.payload[31 .. 0])
+    else fp_converted(width, ea.payload[63 .. 0]);
   fp_operand_causes = converted.causes;
   Immediate(converted.value)
 }

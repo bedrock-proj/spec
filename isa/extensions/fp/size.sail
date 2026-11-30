@@ -170,10 +170,10 @@ function fp_round(width, negative, magnitude) = {
 }
 
 // The exception rules: an enabled generated cause raises FLOATING_POINT_EXCEPTION, and otherwise the causes accrue
-// in FFLAGS.
-val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
-function fp_signal(rounded) = {
-  let causes = fp_join(rounded.causes, fp_operand_causes);
+// in FFLAGS. The causes join the causes of the conversion of an FEA immediate source.
+val fp_signal_causes : fp_causes -> unit
+function fp_signal_causes(generated) = {
+  let causes = fp_join(generated, fp_operand_causes);
   fp_operand_causes = no_causes;
   if (causes.NV & FSTATUS[NV_EN] == 0b1) | (causes.DZ & FSTATUS[DZ_EN] == 0b1) | (causes.OF & FSTATUS[OF_EN] == 0b1)
      | (causes.UF & FSTATUS[UF_EN] == 0b1) | (causes.NX & FSTATUS[NX_EN] == 0b1)
@@ -183,7 +183,13 @@ function fp_signal(rounded) = {
   if causes.OF then FFLAGS[OF] = 0b1;
   if causes.UF then FFLAGS[UF] = 0b1;
   if causes.NX then FFLAGS[NX] = 0b1;
-  if causes.NV | causes.DZ | causes.OF | causes.UF | causes.NX then FP_STATE_MODIFIED = 0b1;
+  if causes.NV | causes.DZ | causes.OF | causes.UF | causes.NX then FP_STATE_MODIFIED = 0b1
+}
+
+// The result of an operation after the exception rules.
+val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
+function fp_signal(rounded) = {
+  fp_signal_causes(rounded.causes);
   rounded.value
 }
 
@@ -216,8 +222,8 @@ function fp_converted_nan(width, source) = {
 
 // A floating-point source converted to the format of width and rounded once, as the Floating-Point Conversions section
 // gives.
-val fp_convert : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> fp_rounded('n)
-function fp_convert(width, source) = {
+val fp_converted : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> fp_rounded('n)
+function fp_converted(width, source) = {
   let x = fp_decode(source);
   let causes = {no_causes with NV = signaling_nan(x)};
   match x.class_of {
@@ -277,4 +283,30 @@ function fp_multiply_add(addend, first, second) = {
         zero_sum_negative(product_negative, z.negative),
       );
   fp_signal(rounded)
+}
+
+$[sail_helper "Floating-Point Conversion"]
+val fp_convert : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> bits('n)
+function fp_convert(width, source) = fp_signal(fp_converted(width, source))
+
+$[sail_helper "Floating-Point Conversion"]
+val fp_from_integer : forall 'n, 'n in {16, 32, 64}. (int('n), int) -> bits('n)
+function fp_from_integer(width, value) = fp_signal(fp_exact(width, to_real(value), false))
+
+$[sail_helper "Floating-Point Conversion"]
+val fp_to_signed : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> bits('n)
+function fp_to_signed(width, source) = {
+  let x = fp_decode(source);
+  let least = 0 - pow2(width - 1);
+  let greatest = pow2(width - 1) - 1;
+  let truncated : int =
+    if x.class_of != FP_FINITE then 0 else if x.negative then 0 - floor(x.magnitude) else floor(x.magnitude);
+  let invalid = {no_causes with NV = true};
+  let (value, causes) : (int, fp_causes) =
+    if is_nan(x) then (0, invalid)
+    else if (x.class_of == FP_INFINITY & x.negative) | truncated < least then (least, invalid)
+    else if x.class_of == FP_INFINITY | truncated > greatest then (greatest, invalid)
+    else (truncated, {no_causes with NX = to_real(truncated) != signed_value(x)});
+  fp_signal_causes(causes);
+  get_slice_int(width, value, 0)
 }

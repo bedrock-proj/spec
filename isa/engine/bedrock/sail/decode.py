@@ -57,6 +57,7 @@ from bedrock.sail.generate import (
     _table_type,
     _width_type,
     beside,
+    form_function,
 )
 
 # The EA chapter's segment of a memory form without a segment field: SS for an SP base, CS for a PC base, else DS.
@@ -731,9 +732,11 @@ class _Execute:
         for entity in self.spec.registry:
             if isinstance(entity, Instruction):
                 file = self.root / beside(entity, INSTRUCTION_FILE)
-                signature = _signature(file.read_text(), entity.identity) if file.is_file() else None
+                text = file.read_text() if file.is_file() else None
                 for number, form in enumerate(entity.forms):
-                    arms += self.form_arm(entity, number, form, signature)
+                    name = form_function(entity, form)
+                    signature = _signature(text, name) if text is not None else None
+                    arms += self.form_arm(entity, number, form, name, signature)
         return [
             *self.ea_lines(),
             "val execute : instruction -> unit",
@@ -825,7 +828,7 @@ class _Execute:
         ]
 
     def form_arm(
-        self, instruction: Instruction, number: int, form: Form, signature: list[tuple[str, str]] | None
+        self, instruction: Instruction, number: int, form: Form, name: str, signature: list[tuple[str, str]] | None
     ) -> list[str]:
         clause = f"{instruction.identity}_FORM{number}"
         operands = {operand.name: operand for operand in form.operands()}
@@ -848,12 +851,12 @@ class _Execute:
         if missing and width is None:
             return [f'  {unused} => assert(false, "{clause} gives no operand {", ".join(missing)}"),']
         if not sizes:
-            return [f"  {pattern} => {{", *self.call(instruction, form, operands, signature, width), "  },"]
+            return [f"  {pattern} => {{", *self.call(instruction, form, name, operands, signature, width), "  },"]
         size = sizes[0]
         arms = []
         for row in size.table.get().rows:
             bits = row.target.bytes * 8
-            arms += [f"    {bits} => {{", *self.call(instruction, form, operands, signature, bits), "    },"]
+            arms += [f"    {bits} => {{", *self.call(instruction, form, name, operands, signature, bits), "    },"]
         reserved = self.decode.events["reserved"]
         return [f"  {pattern} => match ops.{size.name} {{", *arms, f"    _ => raise_event({reserved}),", "  },"]
 
@@ -861,6 +864,7 @@ class _Execute:
         self,
         instruction: Instruction,
         form: Form,
+        name: str,
         operands: dict[str, Operand],
         signature: list[tuple[str, str]],
         size: int | None,
@@ -895,7 +899,7 @@ class _Execute:
             observed.append(f"      if repeating() then repeat_observe(read({values[observes.name]} : {typed}));")
         return [
             *lines,
-            f"      try {instruction.identity}({', '.join(values.values())}) catch {{",
+            f"      try {name}({', '.join(values.values())}) catch {{",
             f"        raised => {{ ea_restore({latest}); throw(raised) }}",
             "      };",
             *observed,

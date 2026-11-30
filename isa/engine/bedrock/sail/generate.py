@@ -29,6 +29,7 @@ from bedrock.event.saved_pc import SavedPc
 from bedrock.format.formatted import FormattedLayoutMixin
 from bedrock.instruction import Instruction
 from bedrock.instruction.flags import FlagEffect
+from bedrock.instruction.form import Form
 from bedrock.instruction.operand.fixed_register import FixedRegisterOperand
 from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.group.register_pair import RegisterPairOperand
@@ -83,6 +84,16 @@ _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 def beside(declaration: Entity, name: str) -> str:
     """The file name in the directory of a declaration's own file, relative to the spec root."""
     return str(PurePosixPath(declaration.source_file).with_name(name))
+
+
+def form_function(instruction: Instruction, form: Form) -> str:
+    """The Sail function that a form of the instruction calls: the one that the form names, else the instruction's."""
+    return form.operation or instruction.identity
+
+
+def instruction_functions(instruction: Instruction) -> list[str]:
+    """The Sail functions that the forms of the instruction call, in form order."""
+    return list(dict.fromkeys(form_function(instruction, form) for form in instruction.forms))
 
 
 def sail_instructions(spec: IsaSpec, root: Path) -> list[Instruction]:

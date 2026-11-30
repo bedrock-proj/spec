@@ -199,7 +199,7 @@ floating-point format or an integer of a size, signed or unsigned. A conversion 
 applies the steps of the floating-point operations with these changes:
 \begin{itemize}
 \item A conversion from an integer reads the exact value of the integer. It rounds that value to the destination
-format by the rounding rules, and it can overflow.
+format by the rounding rules, and it can overflow. The integer 0 gives positive zero.
 \item A conversion from one floating-point format to another rounds to the destination format by the rounding rules. A
 NaN source gives a NaN result by the NaN rules. The NaN result has the sign of the source. Its payload is the payload of
 the source, aligned at the most significant payload bit. A wider destination adds 0 bits below the source payload, and a

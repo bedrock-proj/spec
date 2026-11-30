@@ -39,6 +39,9 @@
 <% if form.requirements %>
 \BedrockInstructionField{Required CPUID}{<< form.requirements|join(", ")|tex >>}
 <% endif %>
+<% if form.operation %>
+\BedrockInstructionField{Operation}{\texttt{<< form.operation|tex >>}}
+<% endif %>
 <% include "encoding_diagrams.tex.j2" %>
 <% if form.operands %>
 \begin{BedrockReferenceTable}{}{L{0.50in}L{1.10in}L{3.80in}}{\textbf{Field} & \textbf{Operand} & \textbf{Meaning}}
