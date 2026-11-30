@@ -215,3 +215,211 @@ def test_wake_wakes_the_monitor_with_the_same_physical_start_address(
     """
     )
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+# VLEN 128: MAX_VLEN 128 and VSTATUS.VLEN 1. H has 8 elements, S 4 and D 2; a predicate element of E bytes is bit E*i.
+_VECTOR_STATE = """
+          max_vlen_log2_quadwords = 1;
+          VSTATUS = Mk_VSTATUS_value(0x0001);
+          VECTOR_STATE_MODIFIED = 0b0;
+          FFLAGS = Mk_FFLAGS_value(0x0000);
+          FP_STATE_MODIFIED = 0b0;
+"""
+
+
+def _vector(value: str) -> str:
+    return f"sail_zero_extend({value}, sizeof(VECTOR_width))"
+
+
+def _predicate(value: str) -> str:
+    return f"sail_zero_extend({value}, sizeof(PREDICATE_width))"
+
+
+def _run(tree: Any, call: str, setup: str, fstatus: str = "0x0000") -> str:
+    """Makes setup, executes call, and gives the event or SINGLE_STEP, the low 128 bits of V1 and FFLAGS."""
+    scenario = f"""
+        val scenario : unit -> (event, bits(128), bits(16))
+        function scenario() = {{
+          {_VECTOR_STATE}
+          FSTATUS = Mk_FSTATUS_value({fstatus});
+          {setup}
+          let raised : event = {_caught(call)};
+          (raised, V1[127 .. 0], FFLAGS.bits)
+        }}
+    """
+    return tree.evaluate(scenario, "scenario()")
+
+
+def test_vfcopysign_takes_the_magnitude_of_the_destination_and_the_sign_of_the_source(make_tree: Any) -> None:
+    tree = make_tree(["vfcopysign"])
+    setup = f"""
+          V1 = {_vector("0xC000000000000000_3FF0000000000000")};
+          V2 = {_vector("0x0000000000000001_8000000000000000")};
+          P0 = {_predicate("0x0101")};
+    """
+    assert _run(tree, "VFCOPYSIGN(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0x4000000000000000BFF0000000000000, 0x0000)"
+    )
+
+
+def test_vfdup_writes_every_element_and_clears_the_bits_at_vlen_and_above(make_tree: Any) -> None:
+    tree = make_tree(["vfdup"])
+    scenario = f"""
+        val scenario : unit -> bits(256)
+        function scenario() = {{
+          {_VECTOR_STATE}
+          F1 = 0xFFFFFFFFFFFF3C00;
+          V1 = {_vector("0x00000001_00000000_00000000_00000000_00000000_00000000_00000000_00000000")};
+          VFDUP(16, FLOAT(ref F1), VECTOR(ref V1));
+          V1[255 .. 0]
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "0x" + "0" * 32 + "3C00" * 8
+
+
+@pytest.mark.parametrize(
+    ("index", "expected"),
+    [
+        # The S element at index 2.
+        ("0x0000000000000002", "(SINGLE_STEP, 0x0000000040400000)"),
+        # An index not less than the element count, 4: the event, and F1 keeps its value.
+        ("0x0000000000000004", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0xFFFFFFFFFFFFFFFF)"),
+        # The index is an unsigned Q value: all ones is out of range.
+        ("0xFFFFFFFFFFFFFFFF", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0xFFFFFFFFFFFFFFFF)"),
+    ],
+)
+def test_vfextract_copies_the_indexed_element(make_tree: Any, index: str, expected: str) -> None:
+    tree = make_tree(["vfextract"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          {_VECTOR_STATE}
+          F1 = 0xFFFFFFFFFFFFFFFF;
+          R1 = {index};
+          V2 = {_vector("0x40800000_40400000_40000000_3F800000")};
+          let raised : event = {_caught("VFEXTRACT(32, VECTOR(ref V2), GENERAL(ref R1), FLOAT(ref F1))")};
+          (raised, F1)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("index", "expected"),
+    [
+        # Only the D element at index 1 changes.
+        ("0x0000000000000001", "(SINGLE_STEP, 0x40000000000000003FF0000000000000, 0x0000)"),
+        # Index 2 is out of range: the event, and V1 keeps its value.
+        ("0x0000000000000002", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0xBFF00000000000003FF0000000000000, 0x0000)"),
+    ],
+)
+def test_vfinsert_replaces_only_the_indexed_element(make_tree: Any, index: str, expected: str) -> None:
+    tree = make_tree(["vfinsert"])
+    setup = f"""
+          F1 = 0x4000000000000000;
+          R1 = {index};
+          V1 = {_vector("0xBFF0000000000000_3FF0000000000000")};
+    """
+    assert _run(tree, "VFINSERT(64, FLOAT(ref F1), GENERAL(ref R1), VECTOR(ref V1))", setup) == expected
+
+
+def test_vfcvtd_converts_the_low_field_of_each_active_container(make_tree: Any) -> None:
+    # 64-bit containers: the S field of container 0 is 1, which becomes the D 1; the signaling NaN of container 1 is
+    # quieted with its payload at the top of the D field, and it generates NV. The other source bits are ignored.
+    tree = make_tree(["vfcvtd"])
+    setup = f"""
+          V1 = {_vector("0xFFFFFFFFFFFFFFFF_FFFFFFFFFFFFFFFF")};
+          V2 = {_vector("0xAAAAAAAA7F800001_AAAAAAAA3F800000")};
+          P0 = {_predicate("0x0101")};
+    """
+    assert _run(tree, "VFCVTD(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0x7FF80000200000003FF0000000000000, 0x0010)"
+    )
+
+
+def test_vfcvtd_from_integer_rounds_a_q_value_that_d_cannot_hold(make_tree: Any) -> None:
+    # -1 is exact. 2^53 + 1 is a tie between 2^53 and 2^53 + 2 and rounds to the even 2^53, with NX.
+    tree = make_tree(["vfcvtd"])
+    setup = f"""
+          V1 = {_vector("0x0000000000000000_0000000000000000")};
+          V2 = {_vector("0x0020000000000001_FFFFFFFFFFFFFFFF")};
+          P0 = {_predicate("0x0101")};
+    """
+    call = "VFCVTD_FROM_INTEGER(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup) == "(SINGLE_STEP, 0x4340000000000000BFF0000000000000, 0x0001)"
+
+
+def test_vfcvth_replaces_the_low_field_and_keeps_the_rest_of_the_container(make_tree: Any) -> None:
+    # S sources: 32-bit containers, predicate bits 0 and 4. 1 becomes the H 1; 65536 overflows H to +inf with OF and
+    # NX. The high halves of the active containers and the inactive containers keep 0xAAAA.
+    tree = make_tree(["vfcvth"])
+    setup = f"""
+          V1 = {_vector("0xAAAAAAAA_AAAAAAAA_AAAAAAAA_AAAAAAAA")};
+          V2 = {_vector("0x40000000_40000000_47800000_3F800000")};
+          P0 = {_predicate("0x0011")};
+    """
+    assert _run(tree, "VFCVTH(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0xAAAAAAAAAAAAAAAAAAAA7C00AAAA3C00, 0x0005)"
+    )
+
+
+def test_vfcvts_from_h_replaces_the_whole_32_bit_container(make_tree: Any) -> None:
+    # The container of an H source and an S result is 32 bits: the S result fills it, and the source bits above the H
+    # field are ignored.
+    tree = make_tree(["vfcvts"])
+    setup = f"""
+          V1 = {_vector("0x00000000_00000000_00000000_00000000")};
+          V2 = {_vector("0x00000000_00000000_55554000_55553C00")};
+          P0 = {_predicate("0x0011")};
+    """
+    assert _run(tree, "VFCVTS(16, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0x0000000000000000400000003F800000, 0x0000)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("function", "expected"),
+    [
+        # Unsigned: 2^32 - 1 rounds to 2^32 with NX, and 3 is exact.
+        ("VFCVTUS", "(SINGLE_STEP, 0x0000000000000000404000004F800000, 0x0001)"),
+        # Signed: the same bits are -1, which is exact.
+        ("VFCVTS_FROM_INTEGER", "(SINGLE_STEP, 0x000000000000000040400000BF800000, 0x0000)"),
+    ],
+)
+def test_the_integer_conversions_read_the_source_with_their_signedness(
+    make_tree: Any, function: str, expected: str
+) -> None:
+    tree = make_tree(["vfcvts", "vfcvtus"])
+    setup = f"""
+          V1 = {_vector("0x00000000_00000000_00000000_00000000")};
+          V2 = {_vector("0x00000000_00000000_00000003_FFFFFFFF")};
+          P0 = {_predicate("0x0011")};
+    """
+    call = f"{function}(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup) == expected
+
+
+def test_vfcvtud_converts_an_unsigned_q_value(make_tree: Any) -> None:
+    # 2^64 - 1 rounds to 2^64 with NX.
+    tree = make_tree(["vfcvtud"])
+    setup = f"""
+          V1 = {_vector("0x0000000000000000_0000000000000000")};
+          V2 = {_vector("0x0000000000000800_FFFFFFFFFFFFFFFF")};
+          P0 = {_predicate("0x0101")};
+    """
+    assert _run(tree, "VFCVTUD(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0x40A000000000000043F0000000000000, 0x0001)"
+    )
+
+
+def test_vfcvtuh_converts_an_unsigned_l_value_into_a_32_bit_container(make_tree: Any) -> None:
+    # 2048 is exact in H: 0x6800 in the low half of the container, whose high half keeps 0xAAAA.
+    tree = make_tree(["vfcvtuh"])
+    setup = f"""
+          V1 = {_vector("0xAAAAAAAA_AAAAAAAA_AAAAAAAA_AAAAAAAA")};
+          V2 = {_vector("0x00000000_00000000_00000000_00000800")};
+          P0 = {_predicate("0x0001")};
+    """
+    assert _run(tree, "VFCVTUH(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0xAAAAAAAAAAAAAAAAAAAAAAAAAAAA6800, 0x0000)"
+    )
