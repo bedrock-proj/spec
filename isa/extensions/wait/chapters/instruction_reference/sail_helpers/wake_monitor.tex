@@ -1,0 +1,3 @@
+\texttt{wake\_monitor(location)} resolves the physical address of the first byte at \texttt{location} with the checks
+of a one-byte load. It does not read the memory. When the monitor of the logical processor is armed at that physical
+address, it wakes the waiter, and the monitor is no longer armed.
