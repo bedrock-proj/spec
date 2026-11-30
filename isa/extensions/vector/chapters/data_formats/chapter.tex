@@ -48,6 +48,10 @@ byte order of an integer value of $B$ bytes.
 For example, with VLEN 128 and the size W, element 3 of a vector at address \texttt{0x2000} is at addresses
 \texttt{0x2006} and \texttt{0x2007}. The low byte of the element is at \texttt{0x2006}.
 
+An access to a vector in memory accesses only the elements that it reads or writes, and it is one access of the
+instruction. Every element that it accesses passes the checks of the access before the access reads or writes any
+element.
+
 \subsubsection{Width-Changing Elements}\label{bedrock-section:data_formats:width-changing-elements}
 
 The source elements and the destination elements of an instruction can have different sizes. The size operand of such

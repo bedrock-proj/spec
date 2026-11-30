@@ -1,0 +1,6 @@
+\texttt{write\_elements(count, size, active, destination, elements)} writes each element of \texttt{elements} that
+\texttt{active} selects to the element of \texttt{size} bits with the same index in the vector operand
+\texttt{destination}. A register keeps every other element and gets 0 in its bits at VLEN and above, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. Memory is accessed only at the selected elements, at the addresses that \texttt{read\_elements} uses. Every
+accessed element passes the checks of a store before the write writes any of them.
