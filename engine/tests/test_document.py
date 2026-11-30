@@ -687,6 +687,39 @@ def test_the_sail_helpers_of_a_preview_are_the_ones_its_instructions_call(make_t
     ]
 
 
+HELPER_PROSE = "isa/chapters/instruction_reference/sail_helpers/{name}.tex"
+
+
+def _sail_entry(text: str, name: str) -> str:
+    start = text.index(rf"\BedrockSailEntry{{}}{{{name}}}")
+    end = text.find(r"\BedrockSailEntry", start + 1)
+    return text[start : end if end >= 0 else len(text)]
+
+
+def test_a_generated_sail_type_shows_its_head_and_its_prose(make_tree: Any, tmp_path: Path) -> None:
+    # The members of a type that the model generates from the declarations repeat those declarations (enum event
+    # listed every event of the Events chapter): its entry shows the head of its definition and its prose.
+    tree: Tree = make_tree(["add"])
+    tree.write(HELPER_PROSE.format(name="operand"), "The operand prose.\n")
+    tree.write(HELPER_PROSE.format(name="operand_width"), "The width prose.\n")
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, [], {"ADD"})
+    text = write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out").read_text()
+    operand = _sail_entry(text, "operand")
+    assert re.findall(r"\\BedrockCodeLine\{([^\n]*)\}", operand) == [r"union operand (\textquotesingle{}n: Int)"]
+    assert "The operand prose." in operand
+
+
+def test_a_generated_sail_type_needs_its_prose(make_tree: Any, tmp_path: Path) -> None:
+    tree: Tree = make_tree(["add"])
+    tree.write(HELPER_PROSE.format(name="operand_width"), "The width prose.\n")
+    (tree.root / HELPER_PROSE.format(name="operand")).unlink(missing_ok=True)
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, [], {"ADD"})
+    with pytest.raises(LoadError, match="the generated Sail type operand needs its prose"):
+        write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out")
+
+
 def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, tmp_path: Path) -> None:
     # U-205: the legend line under the table names the marks the table shows, and each * flag has its rule line.
     tree: Tree = make_tree(["add", "cmp", "btest"])
