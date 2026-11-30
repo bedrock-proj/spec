@@ -9,7 +9,7 @@ Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} does t
 \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
 \item Otherwise \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects one pending element $i$ and loads the value at the address of element $i$. When the load succeeds, it writes the value to element $i$ of \texttt{dst} and 1 to the governing bit of element $i$ in \texttt{completion}. It commits the element and that bit together, at an element-completion boundary.
 \item When an element is still pending, \BedrockRef{isa/registers/SPECIAL/PC} stays at this
-\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}, so the next execution continues with the remaining elements.
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}. The next execution continues with the remaining elements.
 \end{enumerate}
 The architecture does not specify which pending element \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects. \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} changes no other element of \texttt{dst}.
 
@@ -56,5 +56,5 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 When the load raises an event, the element stays pending, its bit in \texttt{completion} stays 0 and \texttt{dst} does
-not change. The change of \texttt{completion} that step 1 made stays, so an execution again at the saved PC does not
-load an element that is already loaded.
+not change. The change of \texttt{completion} that step 1 made stays. An execution again at the saved PC does not load
+an element that is already loaded.

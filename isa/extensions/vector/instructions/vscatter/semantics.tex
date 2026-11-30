@@ -13,7 +13,7 @@ Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} does 
 element $i$. When the store succeeds, it writes 1 to the governing bit of element $i$ in \texttt{completion}. It commits
 the store and that bit together, at an element-completion boundary.
 \item When an element is still pending, \BedrockRef{isa/registers/SPECIAL/PC} stays at this
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}, so the next execution continues with the remaining elements.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}. The next execution continues with the remaining elements.
 \end{enumerate}
 The architecture does not specify which pending element \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} selects. When the stores of two elements overlap in
 memory, the final value of each overlapping byte is unspecified.
@@ -61,7 +61,7 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 When the store raises an event before the store becomes irrevocable, the element stays pending and its bit in
-\texttt{completion} stays 0. The change of \texttt{completion} that step 1 made stays, so an execution again at the
-saved PC does not store an element that is already stored. When a failure occurs after the store becomes irrevocable,
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} sets the bit of the element in \texttt{completion}, and the failure raises an imprecise
-\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK} at a later boundary.
+\texttt{completion} stays 0. The change of \texttt{completion} that step 1 made stays. An execution again at the saved
+PC does not store an element that is already stored. When a failure occurs after the store becomes irrevocable,
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} sets the bit of the element in \texttt{completion}, and the
+failure raises an imprecise \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK} at a later boundary.

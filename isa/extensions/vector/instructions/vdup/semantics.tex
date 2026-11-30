@@ -1,7 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VDUP} reads \texttt{src} at the element size and writes that value to every element of \texttt{dst}. A register
-\texttt{src} gives its low bits of the element size. An immediate \texttt{src} has the element size, so \BedrockRef{isa/extensions/VECTOR/instructions/VDUP} uses all of
-its bits. A write of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+\BedrockRef{isa/extensions/VECTOR/instructions/VDUP} reads \texttt{src} at the element size and writes that value to
+every element of \texttt{dst}. A register \texttt{src} gives its low bits of the element size. An immediate \texttt{src}
+has the element size, and \BedrockRef{isa/extensions/VECTOR/instructions/VDUP} uses all of its bits. A write of a vector
+or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, with VLEN 128, \texttt{R1} holds \texttt{0x0000000012345678}. \texttt{VDUP.W} with the source \texttt{R1}
 reads the \texttt{W} value \texttt{0x5678} and writes it to each of the 8 elements of \texttt{dst}.
