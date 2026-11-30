@@ -827,3 +827,34 @@ def test_the_meaning_of_an_operand_is_its_kind_then_its_role(make_tree: Any, tmp
     assert r"\texttt{lhs} & Rn register. The minuend, $\mathtt{rhs}$ is subtracted from it.\\" in cmp
     assert len(re.findall(r"\\texttt\{rhs\} & [^\\]*The subtrahend\.", cmp)) == 4
     assert r"\texttt{size} & Operation size: L or Q\\" in cmp
+
+
+def test_prose_draws_a_format_that_no_register_uses(make_tree: Any, tmp_path: Path) -> None:
+    # A value that instructions produce, such as the class bitmap of FCLASS, is a format drawn where prose calls it.
+    tree: Tree = make_tree(["cmp"])
+    tree.append("isa/registers/formats/format.yaml", "probe")
+    tree.write(
+        "isa/registers/formats/probe/format.yaml",
+        """\
+        identifier: PROBE
+        name: "probe value"
+        description: "Two flags."
+        layout: "AB"
+        fields:
+          A: {name: HIGH, description: "The high flag."}
+          B: {name: LOW, description: "The low flag."}
+        """,
+    )
+    tree.write(
+        "isa/instructions/cmp/semantics.tex",
+        "CMP writes no value.\n\\BedrockFragment{isa/registers/formats/PROBE}{layout}\n",
+    )
+    spec = tree.load()
+    cmp = _entry(
+        write(
+            reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+        ).read_text(),
+        "CMP",
+    )
+    assert r"\begin{BedrockListedFormatDiagram}{Probe Value Format}" in cmp
+    assert r"\BedrockFieldRow{" + label("isa/registers/formats/PROBE#HIGH") + "}{HIGH}{1}{The high flag.}" in cmp

@@ -101,12 +101,21 @@ def _group(render: Render, group: RegisterGroup, owner: str | None, owners: dict
     )
 
 
+def format_layout(render: Render, shared: Format) -> str:
+    """A format's diagram and field table, anchored where they are drawn: in the register chapter for a format that
+    registers use, or where prose calls them for a value that instructions produce.
+    """
+    assert shared.layout is not None
+    return render_layout(render, named(shared, "Value"), shared.layout, dict(shared.fields.labelled()))
+
+
 def _format(render: Render, shared: Format) -> str:
-    layout = None
-    if shared.layout is not None:
-        layout = render_layout(render, named(shared, "Value"), shared.layout, dict(shared.fields.labelled()))
     return render.template(
-        "register_format.tex.j2", format=shared, title=title(shared.name), layout=layout, prose=render.prose(shared)
+        "register_format.tex.j2",
+        format=shared,
+        title=title(shared.name),
+        layout=format_layout(render, shared),
+        prose=render.prose(shared),
     )
 
 
