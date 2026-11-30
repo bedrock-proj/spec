@@ -805,3 +805,25 @@ def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_
     assert r"{SAVED\_LANDING\_PENDING}{13}{Prior LANDING\_PENDING state. (CFI)}" in text
     assert r"{FRAME\_TYPE}{11..8}{Payload layout code; it does not classify the event.}" in text
     assert "Extension}" not in text.split(r"\section{Events}")[1]
+
+
+def test_the_meaning_of_an_operand_is_its_kind_then_its_role(make_tree: Any, tmp_path: Path) -> None:
+    # 2026-11-30 "근데 왜 아직도 설명 부실한 곳이 있지": a Field table row says what the operand does in the
+    # instruction after its kind, in every form; the size operand shows its kind alone.
+    tree: Tree = make_tree(["cmp"])
+    tree.replace(
+        "isa/instructions/cmp/instruction.yaml",
+        "forms:\n",
+        "operands:\n  lhs: 'The minuend, $\\mathtt{rhs}$ is subtracted from it.'\n  rhs: The subtrahend.\nforms:\n",
+        1,
+    )
+    spec = tree.load()
+    cmp = _entry(
+        write(
+            reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+        ).read_text(),
+        "CMP",
+    )
+    assert r"\texttt{lhs} & Rn register. The minuend, $\mathtt{rhs}$ is subtracted from it.\\" in cmp
+    assert len(re.findall(r"\\texttt\{rhs\} & [^\\]*The subtrahend\.", cmp)) == 4
+    assert r"\texttt{size} & Operation size: L or Q\\" in cmp

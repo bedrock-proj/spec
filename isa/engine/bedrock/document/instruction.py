@@ -235,9 +235,9 @@ def form_view(instruction: Instruction, form: Form, index: int) -> dict[str, Any
         "syntax": syntax(instruction, form, where),
         "rows": rows,
         "abbreviations": abbreviations,
-        "operands": [operand_line(letter, operand) for letter, operand in form.fields.labelled()]
-        + [operand_line("", operand) for operand in form.payload]
-        + [operand_line("", operand) for operand in form.fixed],
+        "operands": [operand_line(instruction, letter, operand) for letter, operand in form.fields.labelled()]
+        + [operand_line(instruction, "", operand) for operand in form.payload]
+        + [operand_line(instruction, "", operand) for operand in form.fixed],
         "constraints": [line for operand in form.operands() if (line := constraint(operand, where)) is not None],
         "overlaps": [(overlap.operands[0].name, overlap.operands[1].name) for overlap in form.overlaps],
         "sums": [(limit.operands[0].name, limit.operands[1].name) for limit in form.sums],
@@ -279,8 +279,10 @@ def bit_rows(
     return diagram_rows(form.opcode_space.get().framing.text + variant.encoding.text, abbreviations)
 
 
-def operand_line(letter: str, operand: Operand) -> tuple[str, str, str]:
-    return letter, operand.name, operand.summary()
+def operand_line(instruction: Instruction, letter: str, operand: Operand) -> tuple[str, str, str]:
+    """The operand's Field table row: its letter, its name and its kind followed by its role in the instruction."""
+    role = instruction.role(operand)
+    return letter, operand.name, operand.summary() + (f". {role}" if role is not None else "")
 
 
 def constraint(operand: Operand, where: str) -> tuple[str, str, str] | None:
