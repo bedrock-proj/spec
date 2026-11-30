@@ -13,13 +13,16 @@ them.
 For example, \BedrockRef{isa/registers/STATE/FLAGS#Z} is 0, and \texttt{cc} is \texttt{EQ}. The condition is false, so
 FMOVcc leaves \texttt{dst} unchanged. An immediate \texttt{src} whose conversion generates NX then sets no flag in
 \BedrockRef{isa/registers/STATE/FFLAGS}. When \texttt{cc} is \texttt{T}, the form without a size copies all 64 bits of
-\texttt{src}: with the \texttt{src} value \texttt{0x7FF0000000000001}, a D signaling NaN, \texttt{dst} receives
-\texttt{0x7FF0000000000001}, and FMOVcc generates no NV.
+\texttt{src}: with the \texttt{src} value \texttt{0x7FF0000000000001}, \texttt{dst} receives
+\texttt{0x7FF0000000000001}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 FMOVcc copies bits and does not apply the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and
 its kind, and a subnormal value stays subnormal when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1. Only the
 conversion of an immediate \texttt{src} can generate a cause.
+
+For example, the condition is true and \texttt{src} holds the D signaling NaN \texttt{0x7FF0000000000001}. FMOVcc
+writes \texttt{0x7FF0000000000001} to \texttt{dst} and generates no NV.
 
 \BedrockSemanticsItem{Memory Accesses}
 When the condition is true, a memory \texttt{src} is one load and a memory \texttt{dst} is one store. The access
