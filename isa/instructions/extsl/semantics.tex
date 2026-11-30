@@ -1,13 +1,30 @@
-EXTSL reads the source at the selected size of $n$ bits, B or W, and sign-extends it to L, as the
+\BedrockSemanticsItem{Effect}
+EXTSL reads \texttt{src} at the selected size of $n$ bits, B or W, and sign-extends it to L, as the
 \nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. Bits $n-1..0$ of the result are the source, and bits $31..n$ are copies of bit $n - 1$ of the source.
-EXTSL writes the L result to the destination. The destination is an EA operand that EXTSL writes, so it is a memory
-operand of 4 bytes, as the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+chapter gives. Bits $n-1..0$ of the result are \texttt{src}, and bits $31..n$ are copies of bit $n - 1$ of \texttt{src}.
+EXTSL writes the L result to \texttt{dst}. \texttt{dst} is an EA operand that EXTSL writes, so it is a memory operand of
+4 bytes, as the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
 \nameref{bedrock-chapter:effective_address} chapter gives.
 
-In the form with two EA operands, both operands can be in memory, as the
-\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives.
+For example, EXTSL.W of the \texttt{src} value \texttt{0x8001} writes \texttt{0xFFFF8001}, and EXTSL.B of the
+\texttt{src} value \texttt{0x80} writes \texttt{0xFFFFFF80}.
 
-For example, EXTSL.W of the source \texttt{0x8001} writes \texttt{0xFFFF8001}, and EXTSL.B of the source \texttt{0x80}
-writes \texttt{0xFFFFFF80}.
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. EXTSL does not write it. A memory \texttt{dst} is one store of the result. EXTSL does
+not read it. In a form where \texttt{src} and \texttt{dst} are both memory operands, EXTSL reads \texttt{src} before it
+accesses \texttt{dst}, as the \nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+A memory operand of EXTSL does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+EXTSL raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event, EXTSL writes no operand: the
+load of a memory \texttt{src} comes before the store, and a faulting store writes no byte.

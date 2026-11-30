@@ -1,3 +1,4 @@
+\BedrockSemanticsItem{Effect}
 CMP reads \texttt{lhs} and \texttt{rhs} at the selected size and subtracts \texttt{rhs} from \texttt{lhs}. It writes the
 difference to neither operand. A condition on the flags that CMP writes gives the relation of \texttt{lhs} to
 \texttt{rhs} as unsigned or signed integers, as the \nameref{bedrock-section:flags:conditions} section of the
@@ -5,6 +6,22 @@ difference to neither operand. A condition on the flags that CMP writes gives th
 
 The difference is the REPcc observed value.
 
-In the form with two EA operands, both operands can be in memory, as the
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{lhs} and a memory \texttt{rhs} are one load each. CMP does not write them. In a form where \texttt{rhs}
+and \texttt{lhs} are both memory operands, CMP reads \texttt{rhs} before it accesses \texttt{lhs}, as the
 \nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+A memory operand of CMP does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+CMP raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, CMP writes no operand and does not
+change FLAGS.

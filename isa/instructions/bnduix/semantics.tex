@@ -1,11 +1,29 @@
+\BedrockSemanticsItem{Effect}
 BNDUIX reads \texttt{lo}, \texttt{value} and \texttt{hi} at the selected size as unsigned integers. It compares
 \texttt{value} with the interval $[\mathtt{lo}, \mathtt{hi})$, which holds each integer $x$ with $\mathtt{lo} \le x <
 \mathtt{hi}$. The violation result is the value that BNDUIX writes to \BedrockRef{isa/registers/STATE/FLAGS#V}. When
 \texttt{lo} is greater than or equal to \texttt{hi}, the interval is empty and the violation result is 1 for every
-value. A value outside the interval raises no event.
+value.
 
 The condition \texttt{VS} on the flags that BNDUIX writes is true when the violation result is 1. The REPcc observed
 value is the violation result as a B value, 0 or 1.
 
 For example, a B check with \texttt{lo} = \texttt{0x02} and \texttt{hi} = \texttt{0xFE} (254) gives the violation result
 0 for the value \texttt{0x02} and 1 for the value \texttt{0xFE}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{value} is one load. BNDUIX does not write it.
+
+A memory operand of BNDUIX does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+BNDUIX raises no event of its own for any value of its operands, also when \texttt{value} is outside the interval.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, BNDUIX writes no operand and does
+not change FLAGS.
