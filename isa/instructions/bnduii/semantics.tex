@@ -1,2 +1,11 @@
-BNDUII compares the operands as unsigned integers and treats both bounds as inclusive. The REPcc observed value is the violation result, as a B-sized 0
-or 1.
+BNDUII reads \texttt{lo}, \texttt{value} and \texttt{hi} at the selected size as unsigned integers. It compares
+\texttt{value} with the interval $[\mathtt{lo}, \mathtt{hi}]$, which holds each integer $x$ with $\mathtt{lo} \le x \le
+\mathtt{hi}$. The violation result is the value that BNDUII writes to \BedrockRef{isa/registers/STATE/FLAGS#V}. When
+\texttt{lo} is greater than \texttt{hi}, the interval is empty and the violation result is 1 for every value. A value
+outside the interval raises no event.
+
+The condition \texttt{VS} on the flags that BNDUII writes is true when the violation result is 1. The REPcc observed
+value is the violation result as a B value, 0 or 1.
+
+For example, a B check with \texttt{lo} = \texttt{0x02} and \texttt{hi} = \texttt{0xFE} (254) gives the violation result
+0 for the values \texttt{0x80} and \texttt{0xFE}, and 1 for the value \texttt{0xFF}.

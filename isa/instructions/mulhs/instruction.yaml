@@ -1,6 +1,7 @@
 name: MULHS
 title: "Signed Multiply High"
 description: Writes the high half of the signed 64-bit source-by-destination product.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

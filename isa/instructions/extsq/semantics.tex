@@ -1,3 +1,12 @@
-EXTSQ sign-extends the source from the instruction size to quad size. The low source-size bytes of the source are
-copied into the result, and the source sign bit fills the remaining high bits. A register destination receives the
-complete 64-bit result. An EA destination receives all eight result bytes.
+EXTSQ reads the source at the selected size of $n$ bits, B, W or L, and sign-extends it to Q, as the
+\nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. Bits $n-1..0$ of the result are the source, and bits $63..n$ are copies of bit $n - 1$ of the source.
+EXTSQ writes the Q result to the destination. A register destination receives all 64 bits of the result. A memory
+destination receives the 8 bytes of the result.
+
+In the form with two EA operands, both operands can be in memory, as the
+\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+For example, EXTSQ.L of the source \texttt{0x80000000} writes \texttt{0xFFFFFFFF80000000}, and EXTSQ.B of the source
+\texttt{0x7F} writes \texttt{0x000000000000007F}.

@@ -1,1 +1,9 @@
-CTZ counts the trailing zero bits within the selected operand size. A zero operand gives the operand width in bits.
+CTZ reads the source at the selected size of $n$ bits. The count $k$ is the number of consecutive 0 bits of the source
+from bit 0 up to the first 1 bit. The count is from 0 through $n$. It is $n$ when the source is 0, and it is 0 when bit
+0 of the source is 1. For a source other than 0, the least significant 1 bit of the source is bit $k$.
+
+CTZ writes the count to the destination at the selected size and zero-extends it to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+For example, CTZ.L of the source \texttt{0x00000100} writes 8. CTZ.B of the source 0 writes 8.

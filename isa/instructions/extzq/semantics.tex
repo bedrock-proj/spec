@@ -1,5 +1,12 @@
-EXTZQ zero-extends the source from the instruction size to quad size and stores the eight-byte result to an EA
-destination. The low source-size bytes of the source are copied into the result, and zeros fill the remaining high
-bits. EXTZQ has no register destination form. \BedrockRef[MOV.B]{isa/instructions/MOV},
-\BedrockRef[MOV.W]{isa/instructions/MOV} and \BedrockRef[MOV.L]{isa/instructions/MOV} give a zero-extended register
-result.
+EXTZQ reads the source at the selected size of $n$ bits, B, W or L, and zero-extends it to Q, as the
+\nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. Bits $n-1..0$ of the result are the source, and bits $63..n$ are 0. EXTZQ writes the Q result to the
+destination. The destination is an EA operand that EXTZQ writes, so it is a memory operand of 8 bytes, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives.
+
+In the form with two EA operands, both operands can be in memory, as the
+\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+For example, EXTZQ.L of the source \texttt{0x80000000} writes \texttt{0x0000000080000000}.

@@ -1,0 +1,7 @@
+MUL reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and multiplies them. It writes the low $n$ bits
+of the $2n$-bit product to \texttt{dst} and zero-extends them to 64 bits. The low $n$ bits of the product are the same
+when both operands are unsigned integers and when both operands are signed integers.
+
+For example, MUL.W with the \texttt{dst} value \texttt{0xFFFF} and the \texttt{src} value \texttt{0x0003} writes
+\texttt{0x000000000000FFFD}. As unsigned integers, the product is $65535 \times 3 = 196605$ (\texttt{0x2FFFD}). As
+signed integers, the product is $-1 \times 3 = -3$. Both products have the low 16 bits \texttt{0xFFFD}.

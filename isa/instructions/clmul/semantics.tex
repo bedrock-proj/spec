@@ -1,7 +1,12 @@
-CLMUL treats each operand as a polynomial over \(\operatorname{GF}(2)\). Bit \(i\) of the operand is the coefficient of
-\(x^i\). For an operand width of \(n\) bits, the double-width product is
+CLMUL reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It treats each value as a polynomial over
+$\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$, and multiplies the two polynomials. The product
+is the $2n$-bit value
 \[
-  P = \bigoplus_{i=0}^{n-1} s_i (d \ll i) .
+  P = \bigoplus_{i=0}^{n-1} \mathtt{src}_i \cdot (\mathtt{dst} \ll i) ,
 \]
-Addition in this expression is exclusive-or, so no carry propagates between bit positions. CLMUL writes the low \(n\)
-bits of \(P\) to the destination.
+in which $\mathtt{src}_i$ is bit $i$ of \texttt{src}, \texttt{dst} is zero-extended to $2n$ bits before the shift, and
+$\bigoplus$ is XOR. CLMUL writes $P[n-1..0]$ to \texttt{dst} and zero-extends it to 64 bits.
+
+For example, CLMUL.B with the \texttt{dst} value \texttt{0x03} and the \texttt{src} value \texttt{0x03} writes
+\texttt{0x0000000000000005}, because $(x + 1)(x + 1) = x^2 + 1$. With the \texttt{dst} value \texttt{0xFF} and the
+\texttt{src} value \texttt{0xFF}, $P$ is \texttt{0x5555} and CLMUL.B writes \texttt{0x0000000000000055}.

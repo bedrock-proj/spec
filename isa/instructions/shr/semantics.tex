@@ -1,7 +1,12 @@
-SHR shifts the selected-width destination value right by the effective count. It fills the vacated high bits with zeros
-and writes the result to the destination. The effective count is the count operand modulo the selected width: modulo 8
-for B, 16 for W, 32 for L and 64 for Q.
+SHR reads the destination and the source at the selected size of $n$ bits. The shift count $k$ is the unsigned value of
+the source modulo $n$, which is the value of the low $\log_2 n$ bits of the source. Bit $i$ of the result is bit $i + k$
+of the destination for each $i < n - k$, and 0 for each $i \geq n - k$. As an unsigned integer, the result is the
+unsigned value of the destination divided by $2^{k}$ and rounded down.
 
-When the effective count is zero, the selected-width result equals the original selected-width value. SHR still writes
-the destination. An Rn destination receives the result zero-extended to 64 bits when the size is not Q. A memory
-destination receives the same selected bytes again.
+SHR writes the result to the destination for every count, also when $k$ is 0 and the result is the
+destination value. A register destination receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+For example, SHR.B of the destination \texttt{0x80} by the count 7 writes \texttt{0x01}. SHR.B by the count 8 writes
+\texttt{0x80} unchanged, because $8 \bmod 8 = 0$.

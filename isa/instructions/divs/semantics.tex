@@ -1,10 +1,17 @@
-DIVS interprets both operands as signed integers at the selected width. Let \(n\) be the selected operand width,
-\(d\) the two's-complement dividend and \(s\) the two's-complement divisor. DIVS computes
-\[
-  q = \operatorname{trunc}(d/s),
-  \qquad r = d - qs .
-\]
-A nonzero remainder therefore has the sign of the dividend. The destination supplies the dividend and receives \(q\).
-When the size is smaller than Q, DIVS sign-extends the quotient to 64 bits.
+DIVS reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as signed integers at the selected
+size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$, where $\operatorname{trunc}(x)$ is $x$
+rounded toward zero to an integer. DIVS writes $q$ to \texttt{dst} and sign-extends it to 64 bits.
 
-A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. The most negative value divided by \(-1\) raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. In both cases no destination changes.
+When $s$ is 0, DIVS raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When $d$ is $-2^{n-1}$ and $s$ is
+$-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer. DIVS then raises
+\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. Every other dividend and nonzero divisor give a
+quotient in that range. When DIVS raises one of these events, it does not write \texttt{dst}.
+
+DIVS tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before these
+two events in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter.
+
+For example, DIVS.B with the \texttt{dst} value \texttt{0xF9} ($-7$) and the \texttt{src} value \texttt{0x02} computes
+$\operatorname{trunc}(-3.5) = -3$ and writes \texttt{0xFFFFFFFFFFFFFFFD}. DIVS.B with the \texttt{dst} value
+\texttt{0x80} ($-128$) and the \texttt{src} value \texttt{0xFF} ($-1$) raises
+\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}.

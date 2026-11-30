@@ -1,1 +1,13 @@
-TEST computes the bitwise AND of the two operands at the selected width and does not write the result. The temporary result is the REPcc observed value.
+TEST reads \texttt{lhs} and \texttt{rhs} at the selected size of $n$ bits and computes their bitwise AND. Bit $i$ of the
+AND, for each $i < n$, is 1 when bit $i$ of \texttt{lhs} and bit $i$ of \texttt{rhs} are both 1. Otherwise, bit $i$ of
+the AND is 0. TEST writes the AND to neither operand.
+
+The condition \texttt{EQ} on the flags that TEST writes is true when no bit position holds 1 in both \texttt{lhs} and
+\texttt{rhs}. The condition \texttt{NE} is true when at least one bit position holds 1 in both operands. The condition
+\texttt{MI} is true when bit $n - 1$ is 1 in both operands.
+
+The AND is the REPcc observed value. Its width is the selected size.
+
+For example, TEST.B with \texttt{lhs} = \texttt{0x0F} and \texttt{rhs} = \texttt{0xF0} computes the AND \texttt{0x00},
+and \texttt{EQ} is true. TEST.B with \texttt{lhs} = \texttt{0x81} and \texttt{rhs} = \texttt{0x80} computes the AND
+\texttt{0x80}, and \texttt{NE} and \texttt{MI} are true.

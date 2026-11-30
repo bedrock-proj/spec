@@ -1,2 +1,10 @@
-CMP subtracts \texttt{rhs} from \texttt{lhs} at the selected width and writes the difference to neither operand. The
-temporary difference is the REPcc observed value.
+CMP reads \texttt{lhs} and \texttt{rhs} at the selected size and subtracts \texttt{rhs} from \texttt{lhs}. It writes the
+difference to neither operand. A condition on the flags that CMP writes gives the relation of \texttt{lhs} to
+\texttt{rhs} as unsigned or signed integers, as the \nameref{bedrock-section:flags:conditions} section of the
+\nameref{bedrock-chapter:flags} chapter gives.
+
+The difference is the REPcc observed value.
+
+In the form with two EA operands, both operands can be in memory, as the
+\nameref{bedrock-section:instruction_execution:instructions-with-two-memory-operands} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

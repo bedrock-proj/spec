@@ -1,7 +1,12 @@
-SHL shifts the selected-width destination value left by the effective count. It fills the vacated low bits with zeros
-and writes the result to the destination. The effective count is the count operand modulo the selected width: modulo 8
-for B, 16 for W, 32 for L and 64 for Q.
+SHL reads the destination and the source at the selected size of $n$ bits. The shift count $k$ is the unsigned value of
+the source modulo $n$, which is the value of the low $\log_2 n$ bits of the source. Bit $i$ of the result is bit $i - k$
+of the destination for each $i \geq k$, and 0 for each $i < k$. As an unsigned integer, the result is the unsigned
+value of the destination times $2^{k}$, modulo $2^{n}$.
 
-When the effective count is zero, the selected-width result equals the original selected-width value. SHL still writes
-the destination. An Rn destination receives the result zero-extended to 64 bits when the size is not Q. A memory
-destination receives the same selected bytes again.
+SHL writes the result to the destination for every count, also when $k$ is 0 and the result is the
+destination value. A register destination receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+For example, SHL.W of the destination \texttt{0x8001} by the count 1 writes \texttt{0x0002}. The count 17 gives the same
+result, because $17 \bmod 16 = 1$. SHL.B by the count 8 writes the destination value unchanged.

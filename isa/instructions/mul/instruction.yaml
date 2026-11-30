@@ -1,6 +1,7 @@
 name: MUL
 title: "Multiply Low"
 description: Multiplies the destination by the source and keeps the low half.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

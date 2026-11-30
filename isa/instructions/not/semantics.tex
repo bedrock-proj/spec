@@ -1,0 +1,12 @@
+NOT reads the destination at the selected size of $n$ bits. Bit $i$ of the result, for each $i < n$, is 1 when bit $i$
+of the destination is 0. Otherwise, bit $i$ of the result is 0.
+
+NOT writes the result to the destination. A register destination receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. For a memory destination, NOT reads the destination with a load and writes the result with a store. The load and
+the store are two accesses, not an atomic read-modify-write operation as the
+\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
+defines it.
+
+For example, NOT.B of a register destination that holds \texttt{0xFFFFFFFFFFFFFF0F} writes \texttt{0x00000000000000F0}
+to the register.

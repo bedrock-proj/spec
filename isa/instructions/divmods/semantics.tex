@@ -1,12 +1,22 @@
-Before the operation, the quotient register holds the signed dividend and the source supplies the signed divisor. Let
-\(n\) be the selected operand width, \(d\) the two's-complement dividend and \(s\) the two's-complement divisor.
-DIVMODS computes
-\[
-  q = \operatorname{trunc}(d/s),
-  \qquad r = d - qs .
-\]
-The quotient is truncated toward zero, so a nonzero remainder has the sign of the dividend. The result satisfies
-dividend = quotient \(\times\) divisor + remainder. On success, the quotient register receives \(q\) and the separate
-remainder register receives \(r\). When the size is smaller than Q, DIVMODS sign-extends each result to 64 bits.
+DIVMODS reads \texttt{quotient} as the dividend $d$ and \texttt{src} as the divisor $s$, both as signed integers at the
+selected size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$, where $\operatorname{trunc}(x)$ is
+$x$ rounded toward zero to an integer, and the remainder $r = d - qs$. DIVMODS writes $q$ to \texttt{quotient} and $r$
+to \texttt{remainder}, and sign-extends each of them to 64 bits. The results satisfy $d = qs + r$ and $|r| < |s|$, and a
+nonzero remainder has the sign of $d$.
 
-A zero divisor raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. The most negative value divided by \(-1\) raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. In both cases no destination changes.
+DIVMODS reads both operands before it writes a register. When \texttt{src} names the same register as \texttt{quotient}
+or \texttt{remainder}, the divisor is the value of the register before the write.
+
+When $s$ is 0, DIVMODS raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When $d$ is $-2^{n-1}$ and $s$ is
+$-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer. DIVMODS then raises
+\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. Every other dividend and nonzero divisor give a
+quotient in that range. When DIVMODS raises one of these events, it writes neither \texttt{quotient} nor
+\texttt{remainder}.
+
+DIVMODS tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before
+these two events in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter.
+
+For example, DIVMODS.B with the \texttt{src} value \texttt{0x02} and the \texttt{quotient} value \texttt{0xF9} ($-7$)
+computes $q = -3$ and $r = -1$. It writes \texttt{0xFFFFFFFFFFFFFFFD} to \texttt{quotient} and
+\texttt{0xFFFFFFFFFFFFFFFF} to \texttt{remainder}.

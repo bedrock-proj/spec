@@ -1,0 +1,13 @@
+REVBYTE reads the destination at the selected size of $N$ bytes. Byte $k$ of a value is its bits $8k+7..8k$. For each
+$k$ from 0 through $N - 1$, byte $k$ of the result is byte $N - 1 - k$ of the destination. REVBYTE writes the result to
+the destination.
+
+A register destination receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. For a memory destination at the effective address $A$, REVBYTE reads and writes the $N$ bytes at $A$ through
+$A + N - 1$. A value in memory is little-endian, as the
+\nameref{bedrock-section:data_formats:data-in-memory} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The byte at $A + k$ after REVBYTE is thus the byte that was at $A + N - 1 - k$.
+
+For example, REVBYTE.L of \texttt{0x12345678} writes \texttt{0x78563412}. REVBYTE.W of a register that holds
+\texttt{0x00000000ABCD1234} writes \texttt{0x3412}, and the register then holds \texttt{0x0000000000003412}.

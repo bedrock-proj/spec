@@ -1,0 +1,15 @@
+XOR reads the destination and the source at the selected size of $n$ bits. Bit $i$ of the result, for each $i < n$, is 1
+when bit $i$ of the destination and bit $i$ of the source differ. Otherwise, bit $i$ of the result is 0. XOR extends an
+immediate source to the selected size, as the \nameref{bedrock-section:data_formats:immediates} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
+
+XOR writes the result to the destination. A register destination receives the result zero-extended to 64 bits, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. For a memory destination, XOR reads the destination with a load and writes the result with a store. The load and
+the store are two accesses, not an atomic read-modify-write operation as the
+\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
+defines it.
+
+For example, XOR.L of the source \texttt{0xFFFF0000} and a register destination that holds \texttt{0x0123456712345678}
+writes \texttt{0x00000000EDCB5678} to the register. When the source and the destination are the same register, each bit
+of the result is 0, and XOR writes 0 to all 64 bits of the register.
