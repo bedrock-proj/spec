@@ -119,7 +119,7 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
     # The chapter prose links to these instructions, so the whole document needs them.
     linked = ["eret", "reset", "rdseg", "push", "rdflags", "wrflags", "rdstatus", "wrstatus", "fcall", "clrlink"]
     linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake", "illegal"]
-    linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter", "fneg", "fmadd", "vextzq"]
+    linked += ["lea", "seglea", "repcc", "ldp", "vgather", "vscatter", "vmov", "fneg", "fmadd", "vextzq"]
     linked += [
         "cmp",
         "test",
@@ -668,7 +668,8 @@ def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tre
     ).read_text()
     add, fsub = _entry(text, "ADD"), _entry(text, "FSUB")
     line = (
-        r"\BedrockCodeLine{\BedrockLink{bedrock:sail/write}{write}(dst, \BedrockLink{bedrock:sail/read}{read}(dst) + "
+        r"\BedrockCodeLine{\BedrockLink{bedrock:sail/write}{write}(dst, "
+        r"\BedrockLink{bedrock:sail/read_for_update}{read\_for\_update}(dst) + "
         r"\BedrockLink{bedrock:sail/read}{read}(src))}"
     )
     assert add.index(r"\BedrockInstructionField{Summary}") < add.index(line) < add.index(r"\begin{BedrockSyntax}")
@@ -686,6 +687,7 @@ def test_the_sail_helpers_of_a_preview_are_the_ones_its_instructions_call(make_t
         r"operand\_width",
         "operand",
         "read",
+        r"read\_for\_update",
         "write",
     ]
 

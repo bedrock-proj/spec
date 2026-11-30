@@ -3,4 +3,6 @@ vector operand \texttt{source}. For a register, they are the elements of its val
 $i$ is the value of \texttt{size} bits at the address of the operand plus $i \times \texttt{size} / 8$, as the
 \nameref{bedrock-section:data_formats:vector-data-in-memory} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives. The read accesses only the elements that \texttt{active} selects, and an element that it does not
-access is 0. Every accessed element passes the checks of a load before the read reads any of them.
+access is 0. The read checks every accessed element before it reads any of them, as the
+\nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
