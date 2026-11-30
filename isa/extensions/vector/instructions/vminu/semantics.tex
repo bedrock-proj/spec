@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
-For each active element, VMINU computes the smaller of the two elements as unsigned integers of the element size; the
-result is the bits of that element, where the first operand is the element of \texttt{dst} and the second operand is the
-element of \texttt{src} with the same index. It writes the result to that element of \texttt{dst}. VMINU reads both
+For each active element, VMINU compares the two elements as unsigned integers of the element size, where the first
+operand is the element of \texttt{dst} and the second operand is the element of \texttt{src} with the same index. The
+result is the bits of the smaller element. It writes the result to that element of \texttt{dst}. VMINU reads both
 operands before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -13,6 +13,11 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
 the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
 result of each element depends only on the two elements with its index.
+
+For example, with VLEN 64 and the size W, \texttt{govern} has bits 0, 2 and 4 set. Elements 0, 1 and 2 are active.
+\texttt{dst} holds the elements \texttt{0x8000}, \texttt{0x0001}, \texttt{0x0005} and \texttt{0x1234}. \texttt{src}
+holds \texttt{0x7FFF}, \texttt{0xFFFF}, \texttt{0x0005} and 0. VMINU writes \texttt{0x7FFF}, \texttt{0x0001},
+\texttt{0x0005} and \texttt{0x1234}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and

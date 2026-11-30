@@ -13,6 +13,11 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
 result of each element depends only on the two elements with its index.
 
+For example, with VLEN 128 and the size L, \texttt{govern} has bits 0 and 8 set. Elements 0 and 2 are active.
+\texttt{dst} holds the elements \texttt{0xFFFF0000}, \texttt{0x11111111}, \texttt{0x00FF00FF} and \texttt{0x22222222}.
+\texttt{src} holds \texttt{0x0F0F0F0F} in every element. VXOR writes \texttt{0xF0F00F0F}, \texttt{0x11111111},
+\texttt{0x0FF00FF0} and \texttt{0x22222222}.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and
 then one store of the results to the same elements. Element $i$ is at the address of the operand plus $i$ times the

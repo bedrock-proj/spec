@@ -2,6 +2,9 @@
 PCOUNT counts the predicate elements of \texttt{src} that are 1 and writes the count to \texttt{dst}. The bits of
 \texttt{src} that are not governing bits for the element size are not counted.
 
+For example, with VLEN 128, \texttt{src} has bits 1, 4 and 10 set. For the size W, predicate elements 2 and 5 are 1, and
+PCOUNT.W writes 2. Bit 1 is not a governing bit for the size W. For the size B, PCOUNT.B writes 3.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

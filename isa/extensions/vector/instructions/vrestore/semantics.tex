@@ -6,6 +6,16 @@ and the \nameref{bedrock-section:state_records:vector-user-state-record} section
 one commit. It then writes 0 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} when every bit of the presence
 bitmap is clear, and 1 when any bit is set.
 
+The slot of \BedrockRef{isa/registers/STATE/VSTATUS} has no bit in the presence bitmap, and VRESTORE always writes the
+value of that slot to \texttt{VSTATUS}.
+
+For example, the presence bit of \texttt{V3} is the only set bit of the record. VRESTORE writes the value of the slot of
+\texttt{V3} to \texttt{V3} and the value of the slot of \texttt{VSTATUS} to \texttt{VSTATUS}. \texttt{V0} through
+\texttt{V2}, \texttt{V4} through \texttt{V31} and \texttt{P0} through \texttt{P15} receive 0, and
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 1 after the commit. When every bit of the presence bitmap is
+clear, \texttt{V0} through \texttt{V31} and \texttt{P0} through \texttt{P15} receive 0, \texttt{VSTATUS} receives the
+value of its slot, and \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} is 0 after the commit.
+
 \BedrockSemanticsItem{Memory Accesses}
 VRESTORE reads the record in the segment DS at the address that \texttt{record} holds before the first access, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter

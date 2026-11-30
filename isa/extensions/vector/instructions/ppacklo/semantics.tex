@@ -5,6 +5,10 @@ result, for half that size, is predicate element $i$ of \texttt{src} for $i$ les
 result to \texttt{dst} and 0 to every bit that is not a governing bit for half the element size. A write of a vector or
 predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128 and the size W, \texttt{src} holds \texttt{0x4411}. $C$ is 8, and predicate elements 0, 2, 5
+and 7 of \texttt{src} are 1. PPACKLO writes \texttt{0x00A5} to \texttt{dst}, so predicate elements 0, 2, 5 and 7 for the
+size B are 1, and predicate elements 8 through 15 are 0.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
