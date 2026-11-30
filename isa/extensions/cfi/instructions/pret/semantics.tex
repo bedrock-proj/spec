@@ -41,8 +41,7 @@ with other accesses.
 \BedrockSemanticsItem{Events}
 PRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while the key is zero and
 \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when the authentication fails. The read of the
-record raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. The 16-byte load of the record in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, because an
-MMIO access is allowed only as one load or one store of 1, 2, 4 or 8 bytes, as the
+record raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. The 16-byte load of the record in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. PRET
 authenticates before it changes state, so when an event is raised, PRET changes no state. The fetch at the new \texttt{PC} checks

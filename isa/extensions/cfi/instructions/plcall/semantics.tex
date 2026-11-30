@@ -42,8 +42,7 @@ with other accesses.
 PLCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item, and
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} for a reserved new \texttt{CS} value. The load of a memory
 \texttt{target} and the write of the record raise the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives. The 24-byte store of the record in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, because an
-MMIO access is allowed only as one load or one store of 1, 2, 4 or 8 bytes, as the
+\nameref{bedrock-chapter:address_translation} chapter gives. The 24-byte store of the record in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an event is raised, PLCALL writes no byte of the
 record and changes no register. The fetch at the new \texttt{PC} checks it, as the
