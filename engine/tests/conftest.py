@@ -76,8 +76,9 @@ def once(tmp_path_factory: pytest.TempPathFactory, name: str, build: Callable[[P
     return directory
 
 
-def _kept(listing: Path, keep: Iterable[str]) -> None:
-    names = [line[2:] for line in listing.read_text().splitlines() if line.startswith("- ")]
+def _kept(listing: Path, source: Path, keep: Iterable[str]) -> None:
+    """Writes into listing the members of the listing source that keep names."""
+    names = [line[2:] for line in source.read_text().splitlines() if line.startswith("- ")]
     listing.write_text("".join(f"- {name}\n" for name in names if name in keep))
 
 
@@ -106,33 +107,52 @@ def _with_referenced(keep: set[str]) -> set[str]:
     return keep
 
 
-def _copy_spec(root: Path, instructions: Iterable[str], extensions: Iterable[str] | None) -> None:
-    """Copies the spec into root. instructions names the instruction member directories kept in every unit, beside
-    the files of each instructions directory; extensions names the extension directories kept (None keeps all of them).
+def _link_spec(root: Path, source: Path, instructions: Iterable[str], extensions: Iterable[str] | None) -> None:
+    """Makes root/isa a tree of links into source, an isa directory of the spec. instructions names the instruction
+    member directories kept in every unit, beside the files of each instructions directory; extensions names the
+    extension directories kept (None keeps all of them). Each listing of kept members is a file of the tree's own.
     """
     keep = _with_referenced(set(instructions))
     kept_extensions = None if extensions is None else set(extensions)
 
+    def members(target: Path, source: Path) -> None:
+        target.mkdir()
+        for entry in source.iterdir():
+            if entry.name == "instruction.yaml":
+                _kept(target / entry.name, entry, keep)
+            elif not entry.is_dir() or entry.name in keep:
+                (target / entry.name).symlink_to(entry)
+
+    def unit(target: Path, source: Path, skipped: tuple[str, ...] = ()) -> None:
+        target.mkdir(parents=True)
+        for entry in source.iterdir():
+            if entry.name == "instructions":
+                members(target / entry.name, entry)
+            elif entry.name not in skipped:
+                (target / entry.name).symlink_to(entry)
+
+    unit(root / "isa", source, ("engine", "__pycache__", "extensions"))
+    (root / "isa/extensions").mkdir()
+    for entry in (source / "extensions").iterdir():
+        if entry.name == "extension.yaml" and kept_extensions is not None:
+            _kept(root / "isa/extensions" / entry.name, entry, kept_extensions)
+        elif not entry.is_dir():
+            (root / "isa/extensions" / entry.name).symlink_to(entry)
+        elif kept_extensions is None or entry.name in kept_extensions:
+            unit(root / "isa/extensions" / entry.name, entry)
+
+
+def _copy_spec(root: Path) -> None:
+    """Copies the isa directory of the spec into root, without its engine and Python caches."""
+
     def ignore(directory: str, names: list[str]) -> list[str]:
-        here = Path(directory)
-        if here == SPEC / "isa":
-            return ["engine", "__pycache__"]
-        if here.name == "instructions" and (
-            here.parent == SPEC / "isa" or here.parent.parent == SPEC / "isa/extensions"
-        ):
-            return [name for name in names if (here / name).is_dir() and name not in keep]
-        if here == SPEC / "isa/extensions" and kept_extensions is not None:
-            return [name for name in names if name != "extension.yaml" and name not in kept_extensions]
-        return [name for name in names if name == "__pycache__"]
+        return (
+            ["engine", "__pycache__"]
+            if Path(directory) == SPEC / "isa"
+            else shutil.ignore_patterns("__pycache__")(directory, names)
+        )
 
     shutil.copytree(SPEC / "isa", root / "isa", ignore=ignore)
-    for listing in [
-        root / "isa/instructions/instruction.yaml",
-        *root.glob("isa/extensions/*/instructions/instruction.yaml"),
-    ]:
-        _kept(listing, keep)
-    if kept_extensions is not None:
-        _kept(root / "isa/extensions/extension.yaml", kept_extensions)
 
 
 class SpecTree:
@@ -180,13 +200,15 @@ class SpecTree:
 
 
 class Tree(SpecTree):
-    """A copy of the spec in root that a test changes (see _copy_spec for instructions and extensions)."""
+    """A copy of the spec in root that a test changes (see _link_spec for instructions and extensions)."""
 
     def __init__(
         self, root: Path, z3_memo: Path, instructions: Iterable[str] = (), extensions: Iterable[str] | None = None
     ) -> None:
         super().__init__(root, z3_memo)
-        _copy_spec(root, instructions, extensions)
+        with TemporaryDirectory() as links:
+            _link_spec(Path(links), SPEC / "isa", instructions, extensions)
+            shutil.copytree(Path(links, "isa"), root / "isa", ignore=shutil.ignore_patterns("__pycache__"))
 
     def write(self, relative: str, body: str) -> None:
         path = self.root / relative
@@ -215,8 +237,8 @@ class Tree(SpecTree):
 
 
 class SharedTree(SpecTree):
-    """A copy of the spec that every test of a run reads and none changes: its isa directory is read-only and its
-    Sail model was generated once, into files. Each worker loads it and makes its Sail reference once.
+    """A tree of links into the run's read-only copy of the spec, which every test of a run reads and none changes.
+    Its Sail model was generated once, into files. Each worker loads it and makes its Sail reference once.
     """
 
     def __init__(self, root: Path, z3_memo: Path, files: list[Path]) -> None:
@@ -244,11 +266,15 @@ class SharedTree(SpecTree):
         return self._reference
 
 
-def _read_only(directory: Path) -> None:
+def _read_only(directory: Path, directories: bool = True) -> None:
+    """Takes the write permission from every file under directory, and from its directories when directories holds,
+    leaving the targets of links alone. pytest cannot remove a read-only directory that holds links.
+    """
     for here, _, files in os.walk(directory):
-        for name in [*files, "."]:
+        for name in [*files, *(["."] if directories else [])]:
             path = Path(here, name)
-            path.chmod(path.stat().st_mode & ~0o222)
+            if not path.is_symlink():
+                path.chmod(path.stat().st_mode & ~0o222)
 
 
 def _z3_memo(tmp_path_factory: pytest.TempPathFactory) -> Path:
@@ -270,14 +296,21 @@ def shared_tree(tmp_path_factory: pytest.TempPathFactory) -> Callable[..., Share
     trees: dict[tuple[tuple[str, ...], tuple[str, ...] | None], SharedTree] = {}
     z3_memo = _z3_memo(tmp_path_factory)
 
+    def copy(directory: Path) -> None:
+        _copy_spec(directory)
+        _read_only(directory / "isa")
+
+    spec_copy = once(tmp_path_factory, "spec", copy) / "isa"
+
     def make(instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> SharedTree:
         key = (tuple(sorted(set(instructions))), None if extensions is None else tuple(sorted(set(extensions))))
         if key not in trees:
 
             def build(directory: Path) -> None:
-                files = Tree(directory / "tree", z3_memo, *key).model_files(directory / "model")
+                _link_spec(directory / "tree", spec_copy, *key)
+                files = SpecTree(directory / "tree", z3_memo).model_files(directory / "model")
                 (directory / "files").write_text("".join(f"{file}\n" for file in files))
-                _read_only(directory / "tree/isa")
+                _read_only(directory / "tree/isa", directories=False)
 
             name = "tree-" + hashlib.sha256(repr(key).encode()).hexdigest()[:16]
             directory = once(tmp_path_factory, name, build)
