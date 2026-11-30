@@ -13,3 +13,25 @@ function predicate_elements(count, size, value) = {
 // A committed write of a Pn register sets VECTOR_STATE_MODIFIED.
 val written_PREDICATE : unit -> unit
 function written_PREDICATE() = VECTOR_STATE_MODIFIED = 0b1
+
+$[sail_helper "Predicates"]
+val read_predicate_memory : address -> bits(PREDICATE_width)
+function read_predicate_memory(location) = match vlen() {
+  64 => sail_zero_extend(read_memory(8, location), sizeof(PREDICATE_width)),
+  128 => sail_zero_extend(read_memory(16, location), sizeof(PREDICATE_width)),
+  256 => sail_zero_extend(read_memory(32, location), sizeof(PREDICATE_width)),
+  512 => sail_zero_extend(read_memory(64, location), sizeof(PREDICATE_width)),
+  1024 => sail_zero_extend(read_memory(128, location), sizeof(PREDICATE_width)),
+  2048 => read_memory(256, location),
+}
+
+$[sail_helper "Predicates"]
+val write_predicate_memory : (address, bits(PREDICATE_width)) -> unit
+function write_predicate_memory(location, value) = match vlen() {
+  64 => write_memory(location, value[7 .. 0]),
+  128 => write_memory(location, value[15 .. 0]),
+  256 => write_memory(location, value[31 .. 0]),
+  512 => write_memory(location, value[63 .. 0]),
+  1024 => write_memory(location, value[127 .. 0]),
+  2048 => write_memory(location, value),
+}

@@ -9,6 +9,7 @@ implicit:
 forms:
   # PMOV <ea>(e), Pn(p)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
+    operation: PMOV_LOAD
     variants:
       - {encoding: "1111111000000011000000000000000ppppeeeeeee"}
     fields:
@@ -19,6 +20,7 @@ forms:
     syntax_order: [src, dst]
   # PMOV Pn(p), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
+    operation: PMOV_STORE
     variants:
       - {encoding: "1111111000000011000000000000001ppppeeeeeee"}
     fields:

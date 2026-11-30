@@ -571,12 +571,17 @@ def _group_type(spec: IsaSpec, group: RegisterGroup) -> str:
 
 
 def _operand_width(spec: IsaSpec) -> list[str]:
-    """operand_width('n): the widths of an operand, in bits: every size, the bits of each register group and twice the
-    bits of each group that a register pair operand selects from. Every group counts, so the Sail of a unit can read
-    an operand of its group whether or not an instruction of the model selects from it.
+    """operand_width('n): the widths of an operand, in bits: every size, the bits of each register group, every width
+    that the width rule of a group gives when an instruction executes, and twice the bits of each group that a register
+    pair operand selects from. Every group counts, so the Sail of a unit can read an operand of its group whether or
+    not an instruction of the model selects from it.
     """
     widths = {entity.bytes * 8 for entity in spec.registry if isinstance(entity, Size)}
     widths |= {_group_bits(spec, group) for group in spec.registry if isinstance(group, RegisterGroup)}
+    for group in spec.registry:
+        if isinstance(group, RegisterGroup) and isinstance(group.width, str) and group.width in spec.width_rules:
+            rule = spec.width_rules[group.width]
+            widths |= {rule.bits(value) for value in rule.values}
     widths |= {2 * _group_bits(spec, group) for group in _pair_groups(spec)}
     return [f"type operand_width('n : Int) -> Bool = 'n in {{{', '.join(map(str, sorted(widths)))}}}", ""]
 

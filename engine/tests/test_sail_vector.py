@@ -1118,3 +1118,43 @@ def test_vmovz_zeroes_the_inactive_elements(make_tree: Any) -> None:
         "VMOVZ(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))",
     )
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x8000000000000000FFFFFFFE00000005)"
+
+def _pmov(clause: str, setup: str, result: str) -> str:
+    """A scenario that executes PMOV form clause with the postincrement EA [R3]+ at 0xFFFFF0 and P1, at VLEN 128, and
+    gives the event or SINGLE_STEP, result and R3.
+    """
+    return (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {VLEN_128}
+          R3 = 0x0000000000FFFFF0;
+          let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xAAAAAAAAAAAA1234);
+          {setup}
+          let ea = EA_decode(0b1110100, 0x009C, sail_zeros(64));
+          let raised : event = try {{
+            execute({clause}(struct {{src = {"ea" if clause.endswith("0") else "ref P1"},
+              dst = {"ref P1" if clause.endswith("0") else "ea"}}}));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, {result}, R3)
+        }}
+    """
+    )
+
+
+def test_pmov_loads_vlen_over_64_bytes_and_advances_the_base_by_them(make_tree: Any) -> None:
+    # PMOV: at VLEN 128 the predicate is 16 bits, 2 bytes of memory. The bits at VLEN/8 and above become 0, and the
+    # postincrement adds the transfer size, 2, to R3.
+    tree = make_tree(["pmov"])
+    scenario = _pmov("PMOV_FORM0", f"P1 = {_predicate('0xFFFFFFFF')};", "P1[63 .. 0]")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000001234, 0x0000000000FFFFF2)"
+
+
+def test_pmov_stores_the_low_vlen_over_8_bits_of_the_predicate(make_tree: Any) -> None:
+    tree = make_tree(["pmov"])
+    scenario = _pmov("PMOV_FORM1", f"P1 = {_predicate('0xFFFF5678')};", "emulator_read(64, 0x0000000000FFFFF0, 8)")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0xAAAAAAAAAAAA5678, 0x0000000000FFFFF2)"
+

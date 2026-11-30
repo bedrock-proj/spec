@@ -26,3 +26,7 @@ class WidthRule(ABC):
     @abstractmethod
     def symbol_value(self, value: int) -> int:
         """The value of the symbol for an implementation value."""
+
+    @abstractmethod
+    def sail_bits(self) -> str:
+        """The Sail expression of the width in bits that the rule gives when the instruction executes."""
