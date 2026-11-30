@@ -1,0 +1,16 @@
+\BedrockSemanticsItem{Effect}
+MOVNT reads \texttt{src} at the selected size and writes it to \texttt{dst}. The store carries a hint that the program
+uses the data once. An implementation can keep the data out of its caches or ignore the hint. The hint does not change
+the value that later loads of the bytes return.
+
+\BedrockSemanticsItem{Memory Accesses}
+MOVNT writes \texttt{dst} with one store. The store has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it as any other store. A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when an access is tear-free.
+
+\BedrockSemanticsItem{Events}
+MOVNT raises no event of its own, and the hint raises no event. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
+the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the store raises an event, MOVNT writes no
+byte.

@@ -1,2 +1,14 @@
-The store has release ordering. Earlier memory operations by the same \BedrockRef{isa/terms/LOGICAL_PROCESSOR} are ordered before it. MOVREL does not
-impose acquire ordering or global sequentially consistent ordering.
+\BedrockSemanticsItem{Effect}
+MOVREL reads \texttt{src} at the selected size and writes it to \texttt{memory}.
+
+\BedrockSemanticsItem{Memory Accesses}
+MOVREL writes \texttt{memory} with one store that has the ordering of \BedrockRef{isa/MEMORY_ORDER#RELEASE}: earlier
+memory operations of the same \BedrockRef{isa/terms/LOGICAL_PROCESSOR} are ordered before the store. The store has no
+acquire ordering and no place in the global sequentially consistent order. A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when an access is tear-free.
+
+\BedrockSemanticsItem{Events}
+MOVREL raises no event of its own. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
+the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the store raises an event, MOVREL writes no byte.

@@ -8,6 +8,11 @@ flags:
   write: {Z: computed, N: zero, C: zero, V: zero}
   rules:
     Z: '1 when the 16-byte memory value equals the original $\mathtt{expected}$ pair and the instruction stores the $\mathtt{desired}$ pair; otherwise 0.'
+operands:
+  order: 'The memory order of the operation.'
+  expected: 'The 128-bit value that CMPXCHGP compares with memory, and the register pair that receives the value that it reads.'
+  desired: 'The 128-bit value that CMPXCHGP stores when the comparison succeeds.'
+  memory: 'The 16-byte location that CMPXCHGP reads, compares and conditionally writes.'
 forms:
   # CMPXCHGP/order(o) PAIRn(x), PAIRn(d), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

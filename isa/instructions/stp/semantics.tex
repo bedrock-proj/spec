@@ -1,3 +1,15 @@
-STP stores the selected canonical register pair as one naturally aligned 16-byte memory value. The even register
-supplies bits 63 through 0. The odd register that follows it supplies bits 127 through 64. The two halves form one compound store. An
-alignment fault or a memory-access fault before the store exposes no partial write.
+\BedrockSemanticsItem{Effect}
+STP reads the register pair \texttt{src} as one 128-bit value, as the
+\nameref{bedrock-section:data_formats:register-pairs} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives, and writes that value to \texttt{memory}.
+
+\BedrockSemanticsItem{Memory Accesses}
+STP writes \texttt{memory} with one 16-byte store. The effective address of \texttt{memory} must be a multiple of 16.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free. The store has no memory order of its
+own.
+
+\BedrockSemanticsItem{Events}
+An effective address of \texttt{memory} that is not a multiple of 16 raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
+the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the store raises an event, STP writes no byte.

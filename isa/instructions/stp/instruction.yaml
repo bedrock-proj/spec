@@ -5,6 +5,9 @@ prose: [semantics]
 privilege: unprivileged
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#LDSTP]
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  src: 'The register pair that STP stores.'
+  memory: 'The 16-byte location that receives the pair.'
 forms:
   # STP PAIRn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
