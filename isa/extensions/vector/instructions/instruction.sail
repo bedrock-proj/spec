@@ -49,6 +49,14 @@ function write_elements(count, size, active, destination, elements) = match dest
 }
 
 $[sail_helper "Vector Elements"]
+val read_counts : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}.
+  (int('n), int('e), vector('n, bool), operand(VECTOR_width)) -> vector('n, bits('e))
+function read_counts(count, size, active, source) = match source {
+  Immediate(value) => vector_init(sail_mask(size, value)),
+  _ => read_elements(count, size, active, source),
+}
+
+$[sail_helper "Vector Elements"]
 val vlen_value : bits(VECTOR_width) -> bits(VECTOR_width)
 function vlen_value(value) = vector_value(vector_elements(element_count(64), 64, value))
 

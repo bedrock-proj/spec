@@ -717,3 +717,147 @@ def test_a_predicate_zip_with_one_element_raises_and_writes_nothing(make_tree: A
         "sail_zero_extend(P3[31 .. 0], 64)",
     )
     assert tree.evaluate(scenario, "scenario()") == "(RESERVED_INSTRUCTION_ENCODING, 0x00000000000000FF)"
+
+
+def _element_scenario(setup: str, call: str) -> str:
+    """A scenario at VLEN 128 that makes setup, executes call and gives the event or SINGLE_STEP and the low 128 bits
+    of V1.
+    """
+    return f"""
+        val scenario : unit -> (event, bits(128))
+        function scenario() = {{
+          {VLEN_128}
+          {setup}
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, V1[127 .. 0])
+        }}
+    """
+
+
+# For the size L, the governing bits 0, 4 and 12 make elements 0, 1 and 3 active; element 2 keeps 0x12345678.
+_ACTIVE = _predicate("0x1011")
+# Elements 3 through 0 of the old destination and of the source.
+_DST = _vector("0x80000000_12345678_FFFFFFFE_00000005")
+_SRC = _vector("0x80000001_11111111_00000002_00000003")
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("vor", "0x80000001_12345678_FFFFFFFE_00000007"),
+        ("vxor", "0x00000001_12345678_FFFFFFFC_00000006"),
+        # The high half: -2 * 2 = -4, and -2^31 * (2^31 + 1) is 0xBFFFFFFF_80000000 when the source is unsigned.
+        ("vmulhs", "0x3FFFFFFF_12345678_FFFFFFFF_00000000"),
+        ("vmulhu", "0x40000000_12345678_00000001_00000000"),
+        ("vmulhsu", "0xBFFFFFFF_12345678_FFFFFFFF_00000000"),
+        # 0xFFFFFFFE is -2 signed and the greatest value unsigned.
+        ("vmaxs", "0x80000001_12345678_00000002_00000005"),
+        ("vmaxu", "0x80000001_12345678_FFFFFFFE_00000005"),
+        ("vmins", "0x80000000_12345678_FFFFFFFE_00000003"),
+        ("vminu", "0x80000000_12345678_00000002_00000003"),
+    ],
+)
+def test_the_binary_element_operations_combine_the_active_elements(make_tree: Any, name: str, expected: str) -> None:
+    tree = make_tree([name])
+    scenario = _element_scenario(
+        f"P0 = {_ACTIVE}; V1 = {_DST}; V2 = {_SRC};",
+        f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected.replace('_', '')})"
+
+
+@pytest.mark.parametrize(
+    ("name", "count", "expected"),
+    [
+        # The counts 3, 0x22 and 0x41: the low six bits modulo 32 give 3, 2 and 1.
+        ("vshl", "VECTOR(ref V2)", "0x00000000_12345678_FFFFFFF8_00000028"),
+        ("vshr", "VECTOR(ref V2)", "0x40000000_12345678_3FFFFFFF_00000000"),
+        ("vsar", "VECTOR(ref V2)", "0xC0000000_12345678_FFFFFFFF_00000000"),
+        ("vrol", "VECTOR(ref V2)", "0x00000001_12345678_FFFFFFFB_00000028"),
+        ("vror", "VECTOR(ref V2)", "0x40000000_12345678_BFFFFFFF_A0000000"),
+        # An immediate count applies to every active element.
+        ("vshl", "Immediate(sail_zero_extend(0x04, sizeof(VECTOR_width)))", "0x00000000_12345678_FFFFFFE0_00000050"),
+    ],
+)
+def test_the_shifts_take_each_count_modulo_the_element_width(
+    make_tree: Any, name: str, count: str, expected: str
+) -> None:
+    tree = make_tree([name])
+    counts = _vector("0x00000041_11111111_00000022_00000003")
+    scenario = _element_scenario(
+        f"P0 = {_ACTIVE}; V1 = {_DST}; V2 = {counts};",
+        f"{name.upper()}(32, PREDICATE(ref P0), {count}, VECTOR(ref V1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected.replace('_', '')})"
+
+
+@pytest.mark.parametrize(
+    ("name", "old", "expected"),
+    [
+        ("vnot", _DST, "0x7FFFFFFF_12345678_00000001_FFFFFFFA"),
+        ("vcls", _DST, "0x00000001_12345678_0000001F_00000000"),
+        ("vclz", _DST, "0x00000000_12345678_00000000_0000001D"),
+        # An element with every bit zero counts the element width.
+        ("vclz", _vector("0x80000000_12345678_FFFFFFFE_00000000"), "0x00000000_12345678_00000000_00000020"),
+        ("vcts", _DST, "0x00000000_12345678_00000000_00000001"),
+        ("vctz", _DST, "0x0000001F_12345678_00000001_00000000"),
+        ("vpopcnt", _DST, "0x00000001_12345678_0000001F_00000002"),
+        ("vrevbyte", _DST, "0x00000080_12345678_FEFFFFFF_05000000"),
+    ],
+)
+def test_the_unary_element_operations_replace_the_active_elements(
+    make_tree: Any, name: str, old: str, expected: str
+) -> None:
+    tree = make_tree([name])
+    scenario = _element_scenario(
+        f"P0 = {_ACTIVE}; V1 = {old};", f"{name.upper()}_IN_PLACE(32, PREDICATE(ref P0), VECTOR(ref V1))"
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected.replace('_', '')})"
+
+
+def test_a_unary_operation_with_a_memory_source_writes_the_register(make_tree: Any) -> None:
+    # VNOT.L with the source at 0xFFFFF0: elements 0, 1 and 3 of V1 take the complemented memory elements.
+    tree = make_tree(["vnot"])
+    scenario = PAGED + _element_scenario(
+        "paged(0x000000000080002D);"
+        " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);"
+        " let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);"
+        f" P0 = {_ACTIVE}; V1 = {_SRC};"
+        " let memory : address = struct {segment = ref DS, offset = 0x0000000000FFFFF0};",
+        "VNOT(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x7FFFFFFF1111111100000001FFFFFFFA)"
+
+
+def test_a_memory_destination_rewrites_only_the_active_elements(make_tree: Any) -> None:
+    # VXOR.L to memory: elements 0, 1 and 3 are read, combined with the source and written back; element 2 keeps its
+    # bytes.
+    tree = make_tree(["vxor"])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {VLEN_128}
+          let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);
+          let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);
+          P0 = {_ACTIVE};
+          V2 = {_SRC};
+          let memory : address = struct {{segment = ref DS, offset = 0x0000000000FFFFF0}};
+          let raised : event = try {{
+            VXOR(32, PREDICATE(ref P0), VECTOR(ref V2), Memory(memory));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, emulator_read(64, 0x0000000000FFFFF0, 8), emulator_read(64, 0x0000000000FFFFF8, 8))
+        }}
+    """
+    )
+    expected = "(SINGLE_STEP, 0xFFFFFFFC00000006, 0x0000000112345678)"
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_vclr_clears_the_destination(make_tree: Any) -> None:
+    tree = make_tree(["vclr"])
+    scenario = _element_scenario(f"V1 = {_vector('0xFFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF')};", "VCLR(VECTOR(ref V1))")
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x" + "0" * 32 + ")"

@@ -9,6 +9,7 @@ implicit:
 forms:
   # VREVBYTE.{W|L|Q}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: VREVBYTE_IN_PLACE
     variants:
       - {encoding: "11111010000101zz0ppppvvvvv"}
     fields:
