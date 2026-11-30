@@ -1,8 +1,13 @@
 name: FETCHAND
 title: "Atomic Fetch And"
 description: Atomically ANDs the value with memory and returns the old memory value in the value register.
+prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  order: 'The memory order of the operation.'
+  value: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
+  memory: 'The location that FETCHAND reads and replaces.'
 forms:
   # FETCHAND.{B|W|L|Q}(z)/order(o) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
