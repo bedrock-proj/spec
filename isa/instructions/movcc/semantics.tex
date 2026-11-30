@@ -25,11 +25,12 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/MOVcc} raises no event of its own. A false condition stops \BedrockRef{isa/instructions/MOVcc} before it accesses an operand, as the
+\BedrockRef{isa/instructions/MOVcc} raises no event of its own. A false condition stops
+\BedrockRef{isa/instructions/MOVcc} before it accesses an operand, as the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives, so a memory operand raises no event then. When the
-condition is true, a memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When the condition is false, a memory operand raises no
+event. When the condition is true, a memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event, \BedrockRef{isa/instructions/MOVcc} changes no state. A
-faulting store writes no byte.
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
+\BedrockRef{isa/instructions/MOVcc} changes no state. A faulting store writes no byte.
