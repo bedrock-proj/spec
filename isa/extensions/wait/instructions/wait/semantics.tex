@@ -14,6 +14,8 @@ operations of the same logical processor are ordered after it. The access uses t
 \nameref{bedrock-chapter:effective_address} chapter selects. The access does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An
 ordinary store to the location does not have to end the wait.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
 
 \BedrockSemanticsItem{Events}
 WAIT raises no event of its own. The load raises the events of the checks that the

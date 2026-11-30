@@ -8,6 +8,8 @@ CFISRESTORE reads the record in the segment DS at the address that \texttt{recor
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
 gives. The address must be a multiple of the alignment of the record. CFISRESTORE makes all of its checks before it
 changes state.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
 
 \BedrockSemanticsItem{Events}
 An address that is not a multiple of the alignment of the record raises
