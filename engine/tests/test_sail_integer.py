@@ -632,18 +632,51 @@ _DEVICE = (
 )
 
 
-@pytest.mark.parametrize(
-    ("call", "expected"),
-    [
-        # Physical Memory Classes and MMIO: a memory dst is read and then written, a read-modify-write access, which
-        # raises UNSUPPORTED_MMIO_OPERATION before the read. Neither memory nor R1 changes.
-        (f"ADD(8, GENERAL(ref R1), {_DATA})", "(UNSUPPORTED_MMIO_OPERATION, 0x00000000000000F0, 0x0000000000000003)"),
-        # A memory src is one load of 1 byte, which MMIO allows.
-        (f"ADD(8, {_DATA}, GENERAL(ref R1))", "(SINGLE_STEP, 0x00000000000000F0, 0x00000000000000F3)"),
-    ],
-)
-def test_add_reads_and_writes_a_memory_dst_as_one_read_modify_write_access(
-    make_tree: Any, call: str, expected: str
+# The instructions that read a memory operand and write it again, with a call that gives that operand _DATA and R1 the
+# other operand.
+_READ_MODIFY_WRITE = [
+    *((name.lower(), f"{name}(8, {_DATA})") for name in ["ABS", "DEC", "INC", "NEG", "NOT"]),
+    ("revbyte", f"REVBYTE(16, {_DATA})"),
+    *(
+        (name.lower(), f"{name}(8, GENERAL(ref R1), {_DATA})")
+        for name in [
+            "ADD",
+            "ADC",
+            "AND",
+            "MAXS",
+            "MAXU",
+            "MINS",
+            "MINU",
+            "OR",
+            "ROL",
+            "ROR",
+            "SAR",
+            "SBB",
+            "SHL",
+            "SHR",
+            "SUB",
+            "XOR",
+        ]
+    ),
+    *((name.lower(), f"{name}(GENERAL(ref R1), {_DATA})") for name in ["BCHG", "BCLR", "BSET"]),
+    ("xchg", f"XCHG(8, {_DATA}, GENERAL(ref R1))"),
+]
+
+
+@pytest.mark.parametrize(("instruction", "call"), _READ_MODIFY_WRITE)
+def test_a_memory_operand_that_is_read_and_written_raises_in_mmio_before_the_read(
+    make_tree: Any, instruction: str, call: str
 ) -> None:
+    # Physical Memory Classes and MMIO: the read and the write of the operand are a read-modify-write access, which
+    # raises UNSUPPORTED_MMIO_OPERATION before the read. Neither memory nor R1 changes.
+    result = _run(
+        make_tree, instruction, _DEVICE, call, "emulator_read(64, 0x0000000000002000, 8), R1", "bits(64), bits(64)"
+    )
+    assert result == "(UNSUPPORTED_MMIO_OPERATION, 0x00000000000000F0, 0x0000000000000003)"
+
+
+def test_a_memory_operand_that_is_only_read_is_one_load_in_mmio(make_tree: Any) -> None:
+    # A memory src of ADD.B is one load of 1 byte, which MMIO allows.
+    call = f"ADD(8, {_DATA}, GENERAL(ref R1))"
     result = _run(make_tree, "add", _DEVICE, call, "emulator_read(64, 0x0000000000002000, 8), R1", "bits(64), bits(64)")
-    assert result == expected
+    assert result == "(SINGLE_STEP, 0x00000000000000F0, 0x00000000000000F3)"
