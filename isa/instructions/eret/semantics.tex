@@ -31,11 +31,11 @@ A stacked return restores the context from the event frame at SS:SP. ERET reads
 and \texttt{FRAME\_SIZE} name a frame type of the \nameref{bedrock-section:events:frame-types-and-payloads} section of the
 \nameref{bedrock-chapter:events} chapter, that its saved \texttt{EDEPTH} plus 1 equals the current
 \BedrockRef{isa/registers/STATE/STATUS#EDEPTH}, and that its saved \texttt{UO} equals the current
-\BedrockRef{isa/registers/STATE/STATUS#UO}. ERET then reads the complete frame and checks that
-\BedrockRef{isa/event/FRAME#SAVED_CS}, \BedrockRef{isa/event/FRAME#SAVED_DS}, \BedrockRef{isa/event/FRAME#SAVED_SS} and
-\BedrockRef{isa/event/FRAME#SAVED_XS} each hold a valid \BedrockRef{isa/registers/formats/SEGMENT}. It then writes, in
-one commit, \BedrockRef{isa/event/FRAME#SAVED_PC} to PC, \BedrockRef{isa/event/FRAME#SAVED_SP} to SP, the four saved
-segment values to CS, DS, SS and XS, \BedrockRef{isa/event/FRAME#FRAME_CONTROL.STATUS} to STATUS and
+\BedrockRef{isa/registers/STATE/STATUS#UO}. ERET then reads the complete frame and checks that the
+\texttt{SAVED\_CS}, \texttt{SAVED\_DS}, \texttt{SAVED\_SS} and \texttt{SAVED\_XS} slots of the
+\BedrockRef{isa/event/FRAME} each hold a valid \BedrockRef{isa/registers/formats/SEGMENT}. It then writes, in one commit,
+\texttt{SAVED\_PC} to \texttt{PC}, \texttt{SAVED\_SP} to \texttt{SP}, the four saved segment values to \texttt{CS},
+\texttt{DS}, \texttt{SS} and \texttt{XS}, \BedrockRef{isa/event/FRAME#FRAME_CONTROL.STATUS} to STATUS and
 \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_DFA} to the current \BedrockRef{isa/registers/HIDDEN/DFA}.
 
 The \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
