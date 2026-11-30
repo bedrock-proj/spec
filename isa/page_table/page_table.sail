@@ -443,3 +443,10 @@ function query_translation(linear) =
   } catch {
     Event(_) => None(),
   }
+
+// The check of a value that an instruction writes to a segment register: a value that is not a valid segment value
+// raises INVALID_CONTROL_VALUE.
+$[sail_helper "Address Translation"]
+val require_valid_segment : bits(64) -> unit
+function require_valid_segment(value) =
+  if not(valid_segment(Mk_SEGMENT_value(value))) then raise_event(INVALID_CONTROL_VALUE)
