@@ -4,6 +4,9 @@ defines it, and writes its complement to \texttt{dst}. The complement covers all
 governing bits of any element size included. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 64 and MAX\_VLEN 128, \texttt{dst} holds \texttt{0x0F}. PNOT writes \texttt{0xF0} to bits 7..0 of
+\texttt{dst}, and bits 15..8 receive 0.
+
 \BedrockSemanticsItem{Elements}
 PNOT has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter

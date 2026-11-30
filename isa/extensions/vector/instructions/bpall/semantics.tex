@@ -10,6 +10,10 @@ signed displacement. An EA \texttt{target} gives the new PC as its control-targe
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the write of the PC.
 
+For example, with VLEN 128, \texttt{src} has bits 0, 4, 8 and 12 set. BPALL.L transfers control. For the size W,
+predicate element 1 is bit 2, which is 0, so BPALL.W does not transfer control, and the PC moves to the next
+instruction.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

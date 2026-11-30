@@ -15,6 +15,10 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
 result of each element depends only on the element with its index.
 
+For example, with VLEN 64 and the size W, \texttt{govern} has bits 0, 2 and 4 set. Elements 0, 1 and 2 are active.
+\texttt{src} holds the elements \texttt{0xFFFF}, \texttt{0xFFFE}, \texttt{0x7FFF} and \texttt{0x00FF}. \texttt{dst}
+holds \texttt{0x1234} in every element. VCLS writes 16, 15, 0 and \texttt{0x1234}.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.
 Element $i$ is at the address of the operand plus $i$ times the element size in bytes, as the

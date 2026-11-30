@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
 BPANY transfers control when at least one bit of the packed predicate value of \texttt{src} is 1. Otherwise the PC moves
 to the next instruction, and BPANY does not read \texttt{target}. Only the VLEN/8 bits of the packed predicate value
-take part; the bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new PC as the
+take part. The bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new PC as the
 address of this instruction plus its signed displacement. An EA \texttt{target} gives the new PC as its control-target
 value, as the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
 \nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the Q value that a memory form reads. A transfer to an EA target is an indirect transfer, which the
@@ -9,6 +9,10 @@ value, as the \nameref{bedrock-section:effective_address:profiles-and-operands} 
 \nameref{bedrock-chapter:instruction_execution} chapter checks. The
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the write of the PC.
+
+For example, with VLEN 64 and MAX\_VLEN 128, BPANY transfers control when \texttt{src} holds \texttt{0x0002}. When
+\texttt{src} holds \texttt{0x0100}, the only set bit is bit 8, which is at VLEN/8, and the PC moves to the next
+instruction.
 
 \BedrockSemanticsItem{Elements}
 BPANY has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

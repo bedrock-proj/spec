@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
 BPNONE transfers control when every bit of the packed predicate value of \texttt{src} is 0. Otherwise the PC moves to
 the next instruction, and BPNONE does not read \texttt{target}. Only the VLEN/8 bits of the packed predicate value take
-part; the bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new PC as the address of
+part. The bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new PC as the address of
 this instruction plus its signed displacement. An EA \texttt{target} gives the new PC as its control-target value, as
 the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
 \nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the Q value that a memory form reads. A transfer to an EA target is an indirect transfer, which the
@@ -9,6 +9,10 @@ the \nameref{bedrock-section:effective_address:profiles-and-operands} section of
 \nameref{bedrock-chapter:instruction_execution} chapter checks. The
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the write of the PC.
+
+For example, with VLEN 64 and MAX\_VLEN 128, BPNONE transfers control when \texttt{src} holds \texttt{0x0100}, because
+the only set bit is bit 8, which is at VLEN/8. When \texttt{src} holds \texttt{0x0002}, the PC moves to the next
+instruction.
 
 \BedrockSemanticsItem{Elements}
 BPNONE has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as

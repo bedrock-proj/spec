@@ -6,6 +6,11 @@ predicate elements are all 0. PSLIDEUP writes the result to \texttt{dst}, and 0 
 for the element size. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 128 and the size L, \texttt{dst} has bits 0, 4 and 12 set, so predicate elements 0, 1 and 3 are
+1. With a \texttt{count} of 1, PSLIDEUP writes a predicate with bits 4 and 8 set. Predicate elements 1 and 2 are 1, and
+predicate element 3 of the old \texttt{dst} moves out of the predicate. With a \texttt{count} of 4, every bit of
+\texttt{dst} is 0.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

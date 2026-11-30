@@ -3,6 +3,10 @@ PFIRST writes to \texttt{dst} the least index $i$ for which predicate element $i
 predicate element is 1, \texttt{dst} receives \texttt{0xFFFFFFFFFFFFFFFF}. PFIRST reads only the governing bits of
 \texttt{src} for the element size.
 
+For example, with VLEN 128, \texttt{src} has bits 1 and 4 set. For the size W, only predicate element 2 is 1, and
+PFIRST.W writes 2. For the size B, predicate elements 1 and 4 are 1, and PFIRST.B writes 1. When \texttt{src} has only
+bit 1 set, no predicate element for the size W is 1, and PFIRST.W writes \texttt{0xFFFFFFFFFFFFFFFF}.
+
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the

@@ -12,6 +12,12 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 \nameref{bedrock-section:data_formats:predicates} section gives. An inactive element gives 0 in the result, and VTESTNZ
 does not access its memory and raises no event for it.
 
+For example, with VLEN 128 and the size L, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
+element 3 is inactive. \texttt{lhs} holds the elements \texttt{0x0000000F}, \texttt{0x000000F0}, \texttt{0x000000FF} and
+0. \texttt{rhs} holds \texttt{0x000000F0}, \texttt{0x000000F0}, 0 and 0. The AND is 0 for elements 0, 2 and 3 and
+\texttt{0x000000F0} for element 1. VTESTNZ writes a predicate with only bit 4 set. Element 3 gives 0 because it is
+inactive.
+
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{rhs} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
 the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
