@@ -50,6 +50,7 @@ from bedrock.sail.generate import (
     HELPER,
     INSTRUCTION_FILE,
     RELATIVE_BITS,
+    _declared,
     _group,
     _group_type,
     _register_type,
@@ -62,6 +63,8 @@ from bedrock.sail.generate import (
 _SEGMENT_OF_BASE = {"isa/registers/SPECIAL/SP": "SS", "isa/registers/SPECIAL/PC": "CS"}
 _DEFAULT_SEGMENT = "DS"
 _UPDATE = {None: "EA_UPDATE_NONE", Update.POST_INC: "EA_UPDATE_POST_INC", Update.PRE_DEC: "EA_UPDATE_PRE_DEC"}
+# Beside a profile's declaration: the value function ea_<kind> of each form kind of the profile that gives a value.
+EA_FILE = "ea.sail"
 
 
 def decode(spec: IsaSpec) -> str:
@@ -742,12 +745,12 @@ class _Execute:
 
     def ea_lines(self) -> list[str]:
         profiles = self.decode.profiles()
-        immediate = [
-            self.decode.form_name(form)
+        valued = {
+            self.decode.form_name(form): f"ea_{form.kind}"
             for profile in profiles
-            for form in profile.all_forms
-            if form.kind == "immediate"
-        ]
+            for form in profile.forms
+            if f"ea_{form.kind}" in _declared(self.root / beside(profile, EA_FILE))
+        }
         general = self.decode.register_type(self.decode.general())
         changes = f"list(({general}, bits(64)))"
 
@@ -758,11 +761,12 @@ class _Execute:
             ]
 
         return [
-            "// An immediate form of an EA operand.",
-            "val ea_immediate : ea_form -> bool",
-            "function ea_immediate(form) = match form {",
-            *(f"  {name} => true," for name in dict.fromkeys(immediate)),
-            "  _ => false,",
+            "// The value of an EA operand at the width of its use: the value that ea_<kind> beside the profile of its",
+            "// form gives, or else the memory at its address.",
+            "val ea_value : forall 'n, 'n >= 0. (implicit('n), effective_address, address) -> operand('n)",
+            "function ea_value(width, ea, location) = match ea.form {",
+            *(f"  {name} => {function}(ea)," for name, function in valued.items()),
+            "  _ => Memory(location),",
             "}",
             "",
             "// The value of an immediate operand at the width of its use.",
@@ -929,7 +933,7 @@ class _Execute:
             if kind == "address":
                 return f"({location})"
             if kind.startswith("operand("):
-                return f"(if ea_immediate({value}.form) then immediate({value}.payload) else Memory({location}))"
+                return f"ea_value({value}, ({location}))"
         if kind.startswith("operand("):
             if isinstance(operand, RegisterPairOperand):
                 return f"{operand.group.get().identity}_PAIR({value})"

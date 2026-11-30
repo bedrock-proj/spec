@@ -23,6 +23,20 @@ struct fp_causes = {
 
 let no_causes : fp_causes = struct {NV = false, DZ = false, OF = false, UF = false, NX = false}
 
+// The causes of the conversion of an FEA immediate source of the executing instruction. The operation joins them with
+// its own causes and tests and commits them together (FEA Profile section).
+register fp_operand_causes : fp_causes = no_causes
+
+val fp_join : (fp_causes, fp_causes) -> fp_causes
+function fp_join(first, second) =
+  struct {
+    NV = first.NV | second.NV,
+    DZ = first.DZ | second.DZ,
+    OF = first.OF | second.OF,
+    UF = first.UF | second.UF,
+    NX = first.NX | second.NX,
+  }
+
 // The width t of the trailing significand field of each IEEE 754 binary interchange format of an FP size.
 val trailing_significand_bits : forall 'n, 'n in {16, 32, 64}. int('n) -> int
 function trailing_significand_bits(width) = if width == 16 then 10 else if width == 32 then 23 else 52
@@ -159,7 +173,8 @@ function fp_round(width, negative, magnitude) = {
 // in FFLAGS.
 val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
 function fp_signal(rounded) = {
-  let causes = rounded.causes;
+  let causes = fp_join(rounded.causes, fp_operand_causes);
+  fp_operand_causes = no_causes;
   if (causes.NV & FSTATUS[NV_EN] == 0b1) | (causes.DZ & FSTATUS[DZ_EN] == 0b1) | (causes.OF & FSTATUS[OF_EN] == 0b1)
      | (causes.UF & FSTATUS[UF_EN] == 0b1) | (causes.NX & FSTATUS[NX_EN] == 0b1)
   then raise_event(FLOATING_POINT_EXCEPTION);
@@ -181,6 +196,38 @@ val fp_exact : forall 'n, 'n in {16, 32, 64}. (int('n), real, bool) -> fp_rounde
 function fp_exact(width, exact, zero_negative) =
   if exact == to_real(0) then struct {value = fp_encode(width, zero_negative, 0, 0), causes = no_causes}
   else fp_round(width, exact < to_real(0), abs_real(exact))
+
+// The NaN of a conversion of the NaN source to the format of width: the default NaN with FSTATUS.DN 1, and otherwise the
+// source quieted, with its sign and its payload aligned at the most significant bit of the trailing significand field.
+val fp_converted_nan : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> bits('n)
+function fp_converted_nan(width, source) = {
+  let quiet_bit = trailing_significand_bits(width) - 1;
+  let source_bits = trailing_significand_bits(length(source));
+  let payload = unsigned(source) % pow2(source_bits);
+  let aligned =
+    if source_bits <= trailing_significand_bits(width) then payload * pow2(trailing_significand_bits(width) - source_bits)
+    else payload / pow2(source_bits - trailing_significand_bits(width));
+  if FSTATUS[DN] == 0b1 then fp_encode(width, false, 2 * bias(width) + 1, pow2(quiet_bit))
+  else {
+    let quiet = if (aligned / pow2(quiet_bit)) % 2 == 1 then aligned else aligned + pow2(quiet_bit);
+    fp_encode(width, fp_decode(source).negative, 2 * bias(width) + 1, quiet)
+  }
+}
+
+// A floating-point source converted to the format of width and rounded once, as the Floating-Point Conversions section
+// gives.
+val fp_convert : forall 'm 'n, 'm in {16, 32, 64} & 'n in {16, 32, 64}. (int('n), bits('m)) -> fp_rounded('n)
+function fp_convert(width, source) = {
+  let x = fp_decode(source);
+  let causes = {no_causes with NV = signaling_nan(x)};
+  match x.class_of {
+    FP_QUIET_NAN => struct {value = fp_converted_nan(width, source), causes = causes},
+    FP_SIGNALING_NAN => struct {value = fp_converted_nan(width, source), causes = causes},
+    FP_INFINITY => struct {value = fp_encode(width, x.negative, 2 * bias(width) + 1, 0), causes = causes},
+    FP_ZERO => struct {value = fp_encode(width, x.negative, 0, 0), causes = causes},
+    FP_FINITE => fp_round(width, x.negative, x.magnitude),
+  }
+}
 
 // The sign of an exact zero sum of two values of these signs: their sign when they agree, and otherwise negative only
 // in the direction TOWARD_NEGATIVE.
