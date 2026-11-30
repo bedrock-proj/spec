@@ -14,11 +14,12 @@ gives. The governing bits of \texttt{govern} select the active elements, as the
 the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
 result of each element depends only on the two elements with its index.
 
-For example, with VLEN 64 and the size W, \texttt{govern} has bits 0, 2, 4 and 6 set, and all four elements are active.
-\texttt{dst} holds the elements \texttt{0x7FFF}, \texttt{0x8000}, \texttt{0xFFFF} and \texttt{0x0100}. \texttt{src}
-holds \texttt{0x7FFF}, \texttt{0x8000}, \texttt{0x0002} and \texttt{0x0100}. The products are \texttt{0x3FFF0001},
-\texttt{0x40000000}, \texttt{0xFFFFFFFE} and \texttt{0x00010000}, and \BedrockRef{isa/extensions/VECTOR/instructions/VMULHS} writes \texttt{0x3FFF}, \texttt{0x4000},
-\texttt{0xFFFF} and \texttt{0x0001}.
+For example, with VLEN 64 and the size \texttt{W}, \texttt{govern} has bits 0, 2, 4 and 6 set, and all four elements are
+active. \texttt{dst} holds the elements \texttt{0x7FFF}, \texttt{0x8000}, \texttt{0xFFFF} and \texttt{0x0100}.
+\texttt{src} holds \texttt{0x7FFF}, \texttt{0x8000}, \texttt{0x0002} and \texttt{0x0100}. The products are
+\texttt{0x3FFF0001}, \texttt{0x40000000}, \texttt{0xFFFFFFFE} and \texttt{0x00010000}, and
+\BedrockRef{isa/extensions/VECTOR/instructions/VMULHS} writes \texttt{0x3FFF}, \texttt{0x4000}, \texttt{0xFFFF} and
+\texttt{0x0001}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and

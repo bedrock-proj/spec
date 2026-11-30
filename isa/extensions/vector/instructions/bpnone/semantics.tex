@@ -1,18 +1,21 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} transfers control when every bit of the packed predicate value of \texttt{src} is 0. Otherwise the PC moves to
-the next instruction, and \BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} does not read \texttt{target}. Only the VLEN/8 bits of the packed predicate value take
-part. The bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new PC as the address of
-this instruction plus its signed displacement. An EA \texttt{target} gives the new PC as its control-target value, as
-the \nameref{bedrock-section:effective_address:profiles-and-operands} section of the
-\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the Q value that a memory form reads. A transfer to an EA target is an indirect transfer, which the
+\BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} transfers control when every bit of the packed predicate value of
+\texttt{src} is 0. Otherwise \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction, and
+\BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} does not read \texttt{target}. Only the VLEN/8 bits of the packed
+predicate value take part. The bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new
+\BedrockRef{isa/registers/SPECIAL/PC} as the address of this instruction plus its signed displacement. An EA
+\texttt{target} gives the new \BedrockRef{isa/registers/SPECIAL/PC} as its control-target value, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the \texttt{Q} value that a memory form
+reads. A transfer to an EA target is an indirect transfer, which the
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks. The
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives the write of the PC.
+\nameref{bedrock-chapter:instruction_execution} chapter gives the write of \BedrockRef{isa/registers/SPECIAL/PC}.
 
-For example, with VLEN 64 and MAX\_VLEN 128, \BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} transfers control when \texttt{src} holds \texttt{0x0100}, because
-the only set bit is bit 8, which is at VLEN/8. When \texttt{src} holds \texttt{0x0002}, the PC moves to the next
-instruction.
+For example, with VLEN 64 and MAX\_VLEN 128, \BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} transfers control
+when \texttt{src} holds \texttt{0x0100}, because the only set bit is bit 8, which is at VLEN/8. When \texttt{src} holds
+\texttt{0x0002}, \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
 
 \BedrockSemanticsItem{Elements}
 \BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} has no element size and no governing predicate. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as
@@ -29,8 +32,9 @@ gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment}
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} raises no event of its own. The load of a memory \texttt{target} raises the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives, and when it raises an event, the PC does not change. The
-fetch at the new PC checks it, and a fault of that fetch is an exception of the instruction at the new PC, as the
-\nameref{bedrock-section:instruction_execution:control-transfers} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives.
+\BedrockRef{isa/extensions/VECTOR/instructions/BPNONE} raises no event of its own. The load of a memory \texttt{target}
+raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, and when it raises
+an event, \BedrockRef{isa/registers/SPECIAL/PC} does not change. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and a fault of that fetch is an exception of the instruction at the new
+\BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers} section
+of the \nameref{bedrock-chapter:instruction_execution} chapter gives.

@@ -2,20 +2,24 @@
 \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} reads \texttt{remaining} as an unsigned integer $r$ and \texttt{offset} as an unsigned integer $f$. Let $N$ be the
 element count for the element size \texttt{size}.
 
-When $r$ is 0, \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} transfers control to \texttt{target} and writes neither \texttt{predicate},
-\texttt{remaining} nor \texttt{offset}. \texttt{target}
-gives the new PC as its control-target value, as the \nameref{bedrock-section:effective_address:profiles-and-operands}
-section of the \nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the Q value that a memory form reads. That transfer is an indirect transfer, which the
+When $r$ is 0, \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} transfers control to \texttt{target} and writes
+neither \texttt{predicate}, \texttt{remaining} nor \texttt{offset}. \texttt{target} gives the new
+\BedrockRef{isa/registers/SPECIAL/PC} as its control-target value, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the \texttt{Q} value that a memory form
+reads. That transfer is an indirect transfer, which the
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks.
 
-When $r$ is not 0 and $f$ is less than $N$, let $s$ be the smaller of $r$ and $N - f$. \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} writes to
-\texttt{predicate} a predicate whose predicate elements $f$ through $f + s - 1$ are 1, and 0 elsewhere. It writes $r -
-s$ to \texttt{remaining} and 0 to \texttt{offset}, and the PC moves to the next instruction. A write of a vector
-or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+When $r$ is not 0 and $f$ is less than $N$, let $s$ be the smaller of $r$ and $N - f$.
+\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} writes to \texttt{predicate} a predicate whose predicate elements
+$f$ through $f + s - 1$ are 1, and 0 elsewhere. It writes $r - s$ to \texttt{remaining} and 0 to \texttt{offset}, and
+\BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction. A write of a vector or predicate register writes 1
+to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128 and the size L, $N$ is 4. With $r = 6$ and $f = 1$, $s$ is 3: \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} sets predicate elements
-1, 2 and 3, writes 3 to \texttt{remaining} and 0 to \texttt{offset}.
+For example, with VLEN 128 and the size \texttt{L}, $N$ is 4. With $r = 6$ and $f = 1$, $s$ is 3:
+\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} sets predicate elements 1, 2 and 3, writes 3 to \texttt{remaining}
+and 0 to \texttt{offset}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
@@ -37,6 +41,7 @@ order of their own, and the \nameref{bedrock-chapter:memory_model} chapter order
 When $r$ is not 0 and $f$ is not less than $N$, \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} raises
 \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LOOP_OFFSET_OUT_OF_RANGE} and changes no state. The load of a memory
 \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives,
-and when it raises an event, the PC does not change. The fetch at the new PC checks it, as the
+and when it raises an event, \BedrockRef{isa/registers/SPECIAL/PC} does not change. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.

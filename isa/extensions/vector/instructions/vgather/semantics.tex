@@ -5,21 +5,26 @@
 Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} does these steps:
 \begin{enumerate}
 \item It replaces \texttt{completion} with the governing bits of \texttt{completion} that are also governing bits of \texttt{govern}, and writes 0 to every other bit of \texttt{completion}. A governed element whose bit in \texttt{completion} is 0 after this step is pending.
-\item When no element is pending, \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} ends, and the PC moves to the next instruction.
+\item When no element is pending, \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} ends, and
+\BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
 \item Otherwise \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects one pending element $i$ and loads the value at the address of element $i$. When the load succeeds, it writes the value to element $i$ of \texttt{dst} and 1 to the governing bit of element $i$ in \texttt{completion}. It commits the element and that bit together, at an element-completion boundary.
-\item When an element is still pending, the PC stays at this \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}, so the next execution continues with the remaining elements.
+\item When an element is still pending, \BedrockRef{isa/registers/SPECIAL/PC} stays at this
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}, so the next execution continues with the remaining elements.
 \end{enumerate}
 The architecture does not specify which pending element \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects. \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} changes no other element of \texttt{dst}.
 
-For example, with VLEN 128 and the size L, \texttt{govern} has bits 0 and 8 set and \texttt{completion} has bits 0 and 4
-set. Step 1 leaves bit 0 set in \texttt{completion}: element 0 is loaded, element 2 is pending, and the bit of element 1
-is cleared because element 1 is not governed. \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} loads the L value at the address of element 2. When that value is
-\texttt{0x12345678}, \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} writes \texttt{0x12345678} to element 2 of \texttt{dst} and sets bit 8 of
-\texttt{completion}. Elements 0, 1 and 3 of \texttt{dst} do not change, and the PC moves to the next instruction.
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0 and 8 set and \texttt{completion} has
+bits 0 and 4 set. Step 1 leaves bit 0 set in \texttt{completion}: element 0 is loaded, element 2 is pending, and the bit
+of element 1 is cleared because element 1 is not governed. \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} loads
+the \texttt{L} value at the address of element 2. When that value is \texttt{0x12345678},
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} writes \texttt{0x12345678} to element 2 of \texttt{dst} and sets
+bit 8 of \texttt{completion}. Elements 0, 1 and 3 of \texttt{dst} do not change, and
+\BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
 
 An element-completion boundary is not an instruction retirement and not a debug-trace boundary. An asynchronous event
-can enter between two executions of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}. Each execution reads VLEN again. A write of a vector or predicate
-register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+can enter between two executions of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}. Each execution reads
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} again. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count is VLEN divided by the element size, and
@@ -30,8 +35,9 @@ at the same size record the loaded elements, as the \nameref{bedrock-section:dat
 \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} does not access the memory of an element that is not governed and raises no event for it.
 
 \BedrockSemanticsItem{Memory Accesses}
-Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} makes at most one load, of one element. The load reads the element size in bytes at the
-address of the element. The access uses the segment DS and the offset that the
+Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} makes at most one load, of one element. The
+load reads the element size in bytes at the address of the element. The access uses the segment
+\BedrockRef{isa/registers/SEGMENT/DS} and the offset that the
 \nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section of the
 \nameref{bedrock-chapter:effective_address} chapter gives for the address form. The load does not have to be naturally
 aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats}
