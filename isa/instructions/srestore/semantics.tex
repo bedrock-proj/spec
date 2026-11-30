@@ -10,6 +10,12 @@ the checks of the \nameref{bedrock-section:state_records:record-access} section 
 \end{itemize}
 SRESTORE then gives STATUS and DFA the values of the record, in one commit.
 
+For example, the record holds \texttt{0x0000000000000051}. Its STATUS value is \texttt{0x0051}, in which
+\BedrockRef{isa/registers/STATE/STATUS#PM}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and
+\BedrockRef{isa/registers/STATE/STATUS#EA} are 1, and its DFA value is 0. SRESTORE gives STATUS the value
+\texttt{0x0051} and DFA the value 0. When the record holds \texttt{0x0000000000000050}, EA is 0 and EDEPTH is 1, so
+SRESTORE raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and changes no state.
+
 \BedrockSemanticsItem{Memory Accesses}
 SRESTORE reads the record as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record,
 the checks of its bytes before any change of state, and the check of its reserved bits. The load has no memory order of its own.

@@ -5,5 +5,9 @@ TRACE to that stream. Otherwise TRACE does nothing. The trace stream is not
 \BedrockRef{isa/registers/STATE/STATUS#RF} does not suppress the marker. The trace stream of TRACE is different from the
 trace that \BedrockRef{isa/registers/STATE/STATUS#TF} enables and from the \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} event.
 
+For example, TRACE with the \texttt{marker} \texttt{0x00A5} is at \texttt{0x3000}. When the implementation trace stream
+is enabled, TRACE appends \texttt{0x00A5} and \texttt{0x3000} to the stream. When the stream is not enabled, TRACE does
+nothing.
+
 \BedrockSemanticsItem{Events}
 TRACE raises no event of its own.

@@ -4,5 +4,7 @@ SYSCALL changes no register, flag or memory value before its event. The
 mode. \BedrockRef{isa/instructions/ERET} returns from the handler. The saved PC of the event is the address of the
 instruction that follows SYSCALL.
 
+For example, SYSCALL is at \texttt{0x4000}. SYSCALL is 1 byte long, so the saved PC of the event is \texttt{0x4001}.
+
 \BedrockSemanticsItem{Events}
 SYSCALL raises \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} in user mode and in supervisor mode.

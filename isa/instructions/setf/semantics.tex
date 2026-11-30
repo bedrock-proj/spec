@@ -2,5 +2,9 @@
 SETF reads \texttt{flags\_bitmap} as a value in the layout of \BedrockRef{isa/registers/STATE/FLAGS}. The FLAGS block
 gives the flags that SETF writes from that value.
 
+For example, SETF with the \texttt{flags\_bitmap} \texttt{0b1001} writes 1 to \BedrockRef{isa/registers/STATE/FLAGS#Z}
+and \BedrockRef{isa/registers/STATE/FLAGS#V}, and 0 to \BedrockRef{isa/registers/STATE/FLAGS#N} and
+\BedrockRef{isa/registers/STATE/FLAGS#C}.
+
 \BedrockSemanticsItem{Events}
 SETF raises no event of its own.

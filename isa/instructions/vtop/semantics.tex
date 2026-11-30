@@ -13,5 +13,9 @@ address that does not fit PABITS or a failed walk makes the translation fail.
 VTOP reads no translated byte. It does not set the \BedrockRef{isa/PAGE_TABLE#TABLE.A} bit of a table pointer or the
 \BedrockRef{isa/PAGE_TABLE#LEAF.A} and \BedrockRef{isa/PAGE_TABLE#LEAF.D} bits of a leaf, and it does not change a TLB entry.
 
+For example, paging is disabled, and PABITS is 40. When \texttt{src} holds \texttt{0x000000FFFFFFFFFF}, VTOP writes
+\texttt{0x000000FFFFFFFFFF} to \texttt{dst}. When \texttt{src} holds \texttt{0x0000010000000000}, the address does not
+fit PABITS, and VTOP writes 0 to \texttt{dst}.
+
 \BedrockSemanticsItem{Events}
 VTOP raises no event of its own. A failed translation raises no event.

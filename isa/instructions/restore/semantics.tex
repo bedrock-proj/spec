@@ -4,6 +4,12 @@ record and then gives each register of the record the value that the record hold
 checks of the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter, RESTORE checks that each GS value of the record is a valid
 \BedrockRef{isa/registers/formats/SEGMENT}.
 
+For example, \texttt{R1} holds \texttt{0x2000}. The record at \texttt{0x2000} holds \texttt{0x3000} in the slot of
+\texttt{R1} and \texttt{0x0000000000005200} in the slot of \texttt{GS2}. RESTORE with the \texttt{record} \texttt{R1}
+reads that record, and \texttt{R1} then holds \texttt{0x3000}. When the slot of \texttt{GS2} holds
+\texttt{0x0000000000000100}, a reserved segment value, RESTORE raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{R1} keeps \texttt{0x2000}.
+
 \BedrockSemanticsItem{Memory Accesses}
 RESTORE reads the record as the \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record,
 the checks of its bytes before any change of state, and the check of its reserved bits. The load has no memory order of its own.
