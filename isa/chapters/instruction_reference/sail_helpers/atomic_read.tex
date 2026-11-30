@@ -1,0 +1,4 @@
+\texttt{atomic\_read(location, order)} is the read of an atomic read-modify-write operation with the memory order
+\texttt{order}, as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives. It makes the checks of the read and of the write, and it returns
+the value at \texttt{location}. The location must be naturally aligned.

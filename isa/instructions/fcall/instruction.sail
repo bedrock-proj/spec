@@ -7,7 +7,8 @@ function FCALL(target) = {
   };
   SP = SP - 0x0000000000000008;
   LPC = next_instruction_address();
-  LPA = [Mk_LPA_value(sail_zeros(64)) with A = 0b1];
+  LPA[A] = 0b1;
+  LPA[PA] = zeros();
   set_next_pc(destination);
   if indirect then indirect_transfer()
 }

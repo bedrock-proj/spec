@@ -11,6 +11,7 @@ register next_pc : bits(64)
 
 // The privilege check of an instruction of a privilege, as the Privilege Modes section of the Privileged Execution
 // chapter gives: a supervisor instruction in user mode raises PRIVILEGE_VIOLATION.
+$[sail_helper "Instructions"]
 val require_privilege : privilege -> unit
 function require_privilege(required) = match required {
   PRIVILEGE_SUPERVISOR => if STATUS[PM] == 0b0 then raise_event(PRIVILEGE_VIOLATION),
@@ -48,10 +49,8 @@ function fetch_instruction() = {
 }
 
 // The repeat state beside REPEAT_CONTROL and REPEAT_PC, as the Repeat State section of the Repeated Scalar Execution
-// chapter gives: the body that the start of the repeat decoded, its encoded length and the operand of the counter
-// register. While a repeat is in progress, execute records the observed value of each iteration and its width in bits.
-register repeat_body : option(instruction) = None()
-register repeat_body_bytes : int
+// chapter gives: the body that the start of the repeat decoded and the operand of the counter register. While a repeat is in progress, execute records the observed value of each iteration and its width in bits.
+register repeat_body : option(fetched_instruction) = None()
 register repeat_counter : option(operand(64)) = None()
 register repeat_observed : bits(64)
 register repeat_observed_bits : range(1, 64) = 64
@@ -66,11 +65,10 @@ function repeat_observe(value) = {
   repeat_observed_bits = length(value)
 }
 
-// The body of a repeat: the instruction at address, fetched and decoded by the rules of an instruction fetch, and its
-// encoded length.
+// The body of a repeat: the instruction at address, fetched and decoded by the rules of an instruction fetch.
 $[sail_helper "Repeat"]
-val fetch_body : bits(64) -> (instruction, int)
+val fetch_body : bits(64) -> fetched_instruction
 function fetch_body(address) = {
   let (record, length) = fetch_record(address);
-  (decode(record), length)
+  struct {decoded = decode(record), bytes = length}
 }

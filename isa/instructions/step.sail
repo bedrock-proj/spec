@@ -38,12 +38,12 @@ function execute_next() = {
 // Execution chapter give: the body, the decrement of the counter, whose writes by the body have no effect, and the test
 // of the condition on the flags of the observed value, as one commit step. An event of the iteration saves the address
 // of the REP or REPcc.
-val iterate : (instruction, operand(64)) -> unit
+val iterate : (fetched_instruction, operand(64)) -> unit
 function iterate(body, counter) = {
   let before = read(counter);
-  instruction_bytes = repeat_body_bytes;
+  instruction_bytes = body.bytes;
   try {
-    execute(body);
+    execute(body.decoded);
     let remaining = before - 0x0000000000000001;
     write(counter, remaining);
     let z = flag_bit(repeat_observed == sail_zeros(64));

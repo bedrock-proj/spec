@@ -44,6 +44,7 @@ from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
 from bedrock.register.group import RegisterGroup
 from bedrock.sail.generate import (
+    HELPER,
     INSTRUCTION_FILE,
     RELATIVE_BITS,
     _group,
@@ -605,8 +606,9 @@ class _Decode:
         ]
 
     def property_lines(self) -> list[str]:
-        """privilege_of(decoded): the Privilege of the decoded instruction. repeat_allowed(body, rep): whether the
-        Repeat field of the body allows it for REP (rep true) or for REPcc with another condition.
+        """fetched_instruction: a decoded instruction and its encoded length. privilege_of(fetched): the Privilege of
+        the instruction. repeat_allowed(body, rep): whether the Repeat field of the body allows it for REP (rep true) or
+        for REPcc with another condition.
         """
         privileges, repeats = [], []
         for entity in self.spec.registry:
@@ -619,13 +621,18 @@ class _Decode:
                 privileges.append(f"  {pattern} => PRIVILEGE_{entity.privilege.name},")
                 repeats.append(f"  {pattern} => {allowed},")
         return [
-            "val privilege_of : instruction -> privilege",
-            "function privilege_of(decoded) = match decoded {",
+            "// A decoded instruction and its encoded length in bytes.",
+            "struct fetched_instruction = {decoded : instruction, bytes : int}",
+            "",
+            HELPER.format(area="Instructions"),
+            "val privilege_of : fetched_instruction -> privilege",
+            "function privilege_of(fetched) = match fetched.decoded {",
             *privileges,
             "}",
             "",
-            "val repeat_allowed : (instruction, bool) -> bool",
-            "function repeat_allowed(body, rep) = match body {",
+            HELPER.format(area="Repeat"),
+            "val repeat_allowed : (fetched_instruction, bool) -> bool",
+            "function repeat_allowed(body, rep) = match body.decoded {",
             *repeats,
             "}",
             "",

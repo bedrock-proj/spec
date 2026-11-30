@@ -40,6 +40,16 @@ function integer_subtract(x, y, borrow) = {
   integer_flags(length(x), difference, signed(x) - signed(y) - unsigned(borrow), difference < 0)
 }
 
+// The least value of a signed integer of n bits.
+$[sail_helper "Integer Arithmetic"]
+val signed_minimum : forall 'n, 'n in {8, 16, 32, 64}. int('n) -> int
+function signed_minimum(width) = 0 - pow2(width - 1)
+
+// The quotient of dividend and divisor, truncated toward zero.
+$[sail_helper "Integer Arithmetic"]
+val truncated_quotient : (int, int) -> int
+function truncated_quotient(dividend, divisor) = tdiv_int(dividend, divisor)
+
 // The value of the bit field V[position + width - 1 .. position], zero-extended or sign-extended to the size of V.
 $[sail_helper "Bit Fields"]
 val bitfield_unsigned : forall 'n, 'n in {8, 16, 32, 64}. (bits('n), int, int) -> bits('n)
