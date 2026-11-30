@@ -5,6 +5,10 @@ prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: quotient}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  src: 'The divisor.'
+  quotient: 'The dividend, and the location that receives the quotient.'
+  remainder: 'Receives the remainder.'
 forms:
   # DIVMODS.{B|W|L|Q}(z) <ea>(e), Rn(q), Rn(r)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

@@ -5,6 +5,9 @@ prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  src: 'The divisor.'
+  dst: 'The dividend, and the location that receives the remainder.'
 forms:
   # MODU.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
