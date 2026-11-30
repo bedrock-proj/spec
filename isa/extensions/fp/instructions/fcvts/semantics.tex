@@ -57,5 +57,6 @@ enable bit set to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
 
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for the access. A load of a memory \texttt{src} comes before the conversion, and when it raises an event, FCVTS changes
-no state. FCVTS sets the FFLAGS flags of its causes before it stores a memory \texttt{dst}. When that store raises an
-event, the flags stay set and the memory does not change.
+no state. When the store of a memory \texttt{dst} raises an event, FCVTS changes neither the memory nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.
