@@ -204,6 +204,12 @@ function fp_signal_causes(generated) = {
   if causes.NV | causes.DZ | causes.OF | causes.UF | causes.NX then FP_STATE_MODIFIED = 0b1
 }
 
+// The causes of the conversion of an FEA immediate source of an instruction that stops before its operation, such as a
+// conditional move whose condition is false: they take no effect.
+$[sail_helper "Floating-Point Results"]
+val fp_discard_operand_causes : unit -> unit
+function fp_discard_operand_causes() = fp_operand_causes = no_causes
+
 $[sail_helper "Floating-Point Results"]
 val fp_signal : forall 'n, 'n in {16, 32, 64}. fp_rounded('n) -> bits('n)
 function fp_signal(rounded) = {
@@ -414,9 +420,9 @@ function fp_compare(first, second) = {
   else FP_EQUAL
 }
 
-$[sail_helper "Floating-Point Arithmetic"]
-val fp_minimum : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
-function fp_minimum(first, second) = {
+// The lesser numeric operand, with first before second in operand order, and its causes, before the exception rules.
+val fp_lesser : forall 'n, 'n in {16, 32, 64}. (bits('n), bits('n)) -> fp_rounded('n)
+function fp_lesser(first, second) = {
   let x = fp_decode(first);
   let y = fp_decode(second);
   let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y)};
@@ -427,8 +433,12 @@ function fp_minimum(first, second) = {
     else if fp_less(y, x) then fp_operand_value(second, y)
     else if x.negative then fp_operand_value(first, x)
     else fp_operand_value(second, y);
-  fp_signal(struct {value = value, causes = causes})
+  struct {value = value, causes = causes}
 }
+
+$[sail_helper "Floating-Point Arithmetic"]
+val fp_minimum : forall 'n, 'n in {32, 64}. (bits('n), bits('n)) -> bits('n)
+function fp_minimum(first, second) = fp_signal(fp_lesser(first, second))
 
 $[sail_helper "Floating-Point Arithmetic"]
 val fp_round_integral : forall 'n, 'n in {32, 64}. bits('n) -> bits('n)
@@ -460,12 +470,14 @@ $[sail_helper "Floating-Point Conversion"]
 val fp_from_integer : forall 'n, 'n in {16, 32, 64}. (int('n), int) -> bits('n)
 function fp_from_integer(width, value) = fp_signal(fp_exact(width, to_real(value), false))
 
-$[sail_helper "Floating-Point Conversion"]
-val fp_to_signed : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> bits('n)
-function fp_to_signed(width, source) = {
+// The source truncated toward zero to an integer of width bits, signed or unsigned, and its causes, before the exception
+// rules; an invalid conversion gives the result of the Floating-Point Conversions section.
+val fp_truncated_integer : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}.
+  (int('n), bool, bits('m)) -> fp_rounded('n)
+function fp_truncated_integer(width, is_signed, source) = {
   let x = fp_decode(source);
-  let least = 0 - pow2(width - 1);
-  let greatest = pow2(width - 1) - 1;
+  let least : int = if is_signed then 0 - pow2(width - 1) else 0;
+  let greatest : int = if is_signed then pow2(width - 1) - 1 else pow2(width) - 1;
   let truncated : int =
     if x.class_of != FP_FINITE then 0 else if x.negative then 0 - floor(x.magnitude) else floor(x.magnitude);
   let invalid = {no_causes with NV = true};
@@ -474,8 +486,23 @@ function fp_to_signed(width, source) = {
     else if (x.class_of == FP_INFINITY & x.negative) | truncated < least then (least, invalid)
     else if x.class_of == FP_INFINITY | truncated > greatest then (greatest, invalid)
     else (truncated, {no_causes with NX = to_real(truncated) != signed_value(x)});
-  fp_signal_causes(causes);
-  get_slice_int(width, value, 0)
+  struct {value = get_slice_int(width, value, 0), causes = causes}
+}
+
+$[sail_helper "Floating-Point Conversion"]
+val fp_to_signed : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> bits('n)
+function fp_to_signed(width, source) = {
+  let converted = fp_truncated_integer(width, true, source);
+  fp_signal_causes(converted.causes);
+  converted.value
+}
+
+$[sail_helper "Floating-Point Conversion"]
+val fp_to_unsigned : forall 'm 'n, 'm in {16, 32, 64} & 'n in {8, 16, 32, 64}. (int('n), bits('m)) -> bits('n)
+function fp_to_unsigned(width, source) = {
+  let converted = fp_truncated_integer(width, false, source);
+  fp_signal_causes(converted.causes);
+  converted.value
 }
 
 $[sail_helper "Floating-Point Results"]

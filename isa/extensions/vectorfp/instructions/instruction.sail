@@ -90,3 +90,164 @@ function integer_conversions(width, source_width, is_signed, active, sources, de
   fp_signal_causes(causes);
   results
 }
+
+// The lesser of each selected pair of elements, first before second in operand order, by the rules of FMIN.
+$[sail_helper "Vector Floating-Point"]
+val element_minimums : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e)), vector('n, bits('e))) -> vector('n, bits('e))
+function element_minimums(active, firsts, seconds) = {
+  var results = firsts;
+  var causes = no_causes;
+  foreach (index from 0 to length(firsts) - 1)
+    if active[index] then {
+      let selected = fp_lesser(firsts[index], seconds[index]);
+      results[index] = selected.value;
+      causes = fp_join(causes, selected.causes)
+    };
+  fp_signal_causes(causes);
+  results
+}
+
+// The greater of each selected pair of elements, first before second in operand order, by the rules of FMAX.
+$[sail_helper "Vector Floating-Point"]
+val element_maximums : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e)), vector('n, bits('e))) -> vector('n, bits('e))
+function element_maximums(active, firsts, seconds) = {
+  var results = firsts;
+  var causes = no_causes;
+  foreach (index from 0 to length(firsts) - 1)
+    if active[index] then {
+      let selected = fp_greater(firsts[index], seconds[index]);
+      results[index] = selected.value;
+      causes = fp_join(causes, selected.causes)
+    };
+  fp_signal_causes(causes);
+  results
+}
+
+$[sail_helper "Vector Floating-Point"]
+val element_quotients : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e)), vector('n, bits('e))) -> vector('n, bits('e))
+function element_quotients(active, dividends, divisors) = {
+  var results = dividends;
+  var causes = no_causes;
+  foreach (index from 0 to length(dividends) - 1)
+    if active[index] then {
+      let quotient = fp_quotient(dividends[index], divisors[index]);
+      results[index] = quotient.value;
+      causes = fp_join(causes, quotient.causes)
+    };
+  fp_signal_causes(causes);
+  results
+}
+
+// The fused (+/- first * second) +/- addend of each selected element, rounded once, as fp_fused gives.
+$[sail_helper "Vector Floating-Point"]
+val element_fused : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e)), vector('n, bits('e)), vector('n, bits('e)), bool, bool) ->
+  vector('n, bits('e))
+function element_fused(active, addends, firsts, seconds, negate_product, negate_addend) = {
+  var results = addends;
+  var causes = no_causes;
+  foreach (index from 0 to length(addends) - 1)
+    if active[index] then {
+      let fused = fp_fused(addends[index], firsts[index], seconds[index], negate_product, negate_addend);
+      results[index] = fused.value;
+      causes = fp_join(causes, fused.causes)
+    };
+  fp_signal_causes(causes);
+  results
+}
+
+// Each selected element rounded to an integral value in the direction mode. An inexact result generates no NX.
+$[sail_helper "Vector Floating-Point"]
+val element_integrals : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (FSTATUS_RM, vector('n, bool), vector('n, bits('e))) -> vector('n, bits('e))
+function element_integrals(mode, active, sources) = {
+  var results = sources;
+  var causes = no_causes;
+  foreach (index from 0 to length(sources) - 1)
+    if active[index] then {
+      let integral = fp_integral(mode, sources[index]);
+      results[index] = integral.value;
+      causes = fp_join(causes, integral.causes)
+    };
+  fp_signal_causes(causes);
+  results
+}
+
+// The class bitmap of each selected element, zero-extended to the element width. It generates no cause.
+$[sail_helper "Vector Floating-Point"]
+val element_class_bitmaps : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e))) -> vector('n, bits('e))
+function element_class_bitmaps(active, sources) = {
+  var results = sources;
+  foreach (index from 0 to length(sources) - 1)
+    if active[index] then results[index] = zero_extend(length(sources[index]), fp_class_bitmap(sources[index]));
+  results
+}
+
+// The selected elements reduced in element order by the rules of FMIN: the reduction starts with the first selected
+// element and takes the lesser of the result so far and each selected element, that first element included. With no
+// selected element the result is positive infinity.
+$[sail_helper "Vector Floating-Point"]
+val ordered_minimum : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}. (vector('n, bool), vector('n, bits('e))) -> bits('e)
+function ordered_minimum(active, elements) = {
+  var result : bits('e) = fp_infinity(length(elements[0]), false);
+  var started : bool = false;
+  var causes = no_causes;
+  foreach (index from 0 to length(elements) - 1)
+    if active[index] then {
+      if not(started) then {
+        result = elements[index];
+        started = true
+      };
+      let selected = fp_lesser(result, elements[index]);
+      result = selected.value;
+      causes = fp_join(causes, selected.causes)
+    };
+  fp_signal_causes(causes);
+  result
+}
+
+// The selected elements reduced in element order by the rules of FMAX, as ordered_minimum reduces them by FMIN. With
+// no selected element the result is negative infinity.
+$[sail_helper "Vector Floating-Point"]
+val ordered_maximum : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}. (vector('n, bool), vector('n, bits('e))) -> bits('e)
+function ordered_maximum(active, elements) = {
+  var result : bits('e) = fp_infinity(length(elements[0]), true);
+  var started : bool = false;
+  var causes = no_causes;
+  foreach (index from 0 to length(elements) - 1)
+    if active[index] then {
+      if not(started) then {
+        result = elements[index];
+        started = true
+      };
+      let selected = fp_greater(result, elements[index]);
+      result = selected.value;
+      causes = fp_join(causes, selected.causes)
+    };
+  fp_signal_causes(causes);
+  result
+}
+
+// Each selected source element of source_width bits converted toward zero to an integer of width bits, signed or
+// unsigned, in the low bits of its destination container. The other bits of the container keep their values.
+$[sail_helper "Vector Floating-Point"]
+val to_integer_conversions : forall 'n 'c 'm 'd,
+  'n >= 1 & 'c in {16, 32, 64} & 'm in {16, 32, 64} & 'd in {32, 64} & 'm <= 'c & 'd <= 'c.
+  (int('d), int('m), bool, vector('n, bool), vector('n, bits('c)), vector('n, bits('c))) -> vector('n, bits('c))
+function to_integer_conversions(width, source_width, is_signed, active, sources, destinations) = {
+  var results = destinations;
+  var causes = no_causes;
+  foreach (index from 0 to length(sources) - 1)
+    if active[index] then {
+      let source : bits('m) = truncate(sources[index], source_width);
+      let converted : fp_rounded('d) = fp_truncated_integer(width, is_signed, source);
+      results[index] = set_slice_bits(length(destinations[index]), width, destinations[index], 0, converted.value);
+      causes = fp_join(causes, converted.causes)
+    };
+  fp_signal_causes(causes);
+  results
+}

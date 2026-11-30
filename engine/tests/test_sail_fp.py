@@ -688,3 +688,124 @@ def test_fpopp_takes_the_second_register_from_sp(make_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == (
         "(0x2222222222222222, 0x3333333333333333, 0x0000000000001010, 0b1)"
     )
+
+
+def _direct(call: str, setup: str, result: str) -> str:
+    """Makes setup, calls the function of a form and gives the event or SINGLE_STEP, result and FFLAGS."""
+    return f"""
+        val scenario : unit -> (event, bits(64), bits(16))
+        function scenario() = {{
+          {FP_STATE}
+          {setup}
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, {result}, FFLAGS.bits)
+        }}
+    """
+
+
+@pytest.mark.parametrize(
+    ("instruction", "call", "setup", "result", "expected"),
+    [
+        # H 1.0 converts to D 1.0 exactly.
+        (
+            "fcvtd",
+            "FCVTD_FROM_FLOAT(16, FLOAT(ref F1), FLOAT(ref F2))",
+            "F1 = 0x0000000000003C00;",
+            "F2",
+            "(SINGLE_STEP, 0x3FF0000000000000, 0x0000)",
+        ),
+        # H -5.0 converts to the signed W -5, sign-extended in R2.
+        (
+            "fcvth",
+            "FCVTH_TO_INTEGER(16, FLOAT(ref F1), GENERAL(ref R2))",
+            "F1 = 0x000000000000C500;",
+            "R2",
+            "(SINGLE_STEP, 0xFFFFFFFFFFFFFFFB, 0x0000)",
+        ),
+        # S 2^32 is above the unsigned L range: the greatest value 0xFFFFFFFF with NV, zero-extended in R2.
+        (
+            "fcvtus",
+            "FCVTUS_TO_INTEGER(32, FLOAT(ref F1), GENERAL(ref R2))",
+            "F1 = 0x000000004F800000;",
+            "R2",
+            "(SINGLE_STEP, 0x00000000FFFFFFFF, 0x0010)",
+        ),
+        # S -1.0 is below the unsigned range: 0 with NV.
+        (
+            "fcvtus",
+            "FCVTUS_TO_INTEGER(32, FLOAT(ref F1), GENERAL(ref R2))",
+            "F1 = 0x00000000BF800000;",
+            "R2",
+            "(SINGLE_STEP, 0x0000000000000000, 0x0010)",
+        ),
+        # The unsigned Q 2^64 - 1 rounds to D 2^64 with NX.
+        (
+            "fcvtud",
+            "FCVTUD_FROM_INTEGER(64, GENERAL(ref R1), FLOAT(ref F2))",
+            "R1 = 0xFFFFFFFFFFFFFFFF;",
+            "F2",
+            "(SINGLE_STEP, 0x43F0000000000000, 0x0001)",
+        ),
+        # The unsigned B 255 converts to H 255 exactly.
+        (
+            "fcvtuh",
+            "FCVTUH_FROM_INTEGER(8, GENERAL(ref R1), FLOAT(ref F2))",
+            "R1 = 0x00000000000000FF;",
+            "F2",
+            "(SINGLE_STEP, 0x0000000000005BF8, 0x0000)",
+        ),
+    ],
+)
+def test_the_conversions_of_the_other_fp_formats(
+    make_tree: Any, instruction: str, call: str, setup: str, result: str, expected: str
+) -> None:
+    tree = make_tree([instruction])
+    assert tree.evaluate(
+        _direct(call, setup + " R2 = 0xAAAAAAAAAAAAAAAA; F2 = sail_zeros(64);", result), "scenario()"
+    ) == (expected)
+
+
+@pytest.mark.parametrize(
+    ("condition", "expected"),
+    [
+        # A true condition copies the immediate and commits the causes of its conversion.
+        ("CONDITION_CODE_T", "(SINGLE_STEP, 0x000000003F800000, 0x0001, false)"),
+        # A false condition stops FMOVcc: F2 keeps its value and the causes of the conversion take no effect.
+        ("CONDITION_CODE_F", "(SINGLE_STEP, 0x0000000000000000, 0x0000, false)"),
+    ],
+)
+def test_fmovcc_takes_the_causes_of_an_fea_immediate_only_when_it_moves(
+    make_tree: Any, condition: str, expected: str
+) -> None:
+    tree = make_tree(["fmovcc"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(16), bool)
+        function scenario() = {{
+          {FP_STATE}
+          F2 = sail_zeros(64);
+          fp_operand_causes = {{no_causes with NX = true}};
+          let raised : event = try {{
+            FMOVcc(32, {condition}, Immediate(0x3F800000), FLOAT(ref F2));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, F2, FFLAGS.bits, fp_operand_causes.NX)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_fmovcc_copies_the_whole_register_only_when_the_condition_holds(make_tree: Any) -> None:
+    tree = make_tree(["fmovcc"])
+    setup = "F1 = 0x0123456789ABCDEF; F2 = sail_zeros(64);"
+    assert (
+        tree.evaluate(
+            _direct("FMOVcc_REGISTER(CONDITION_CODE_T, FLOAT(ref F1), FLOAT(ref F2))", setup, "F2"), "scenario()"
+        )
+        == "(SINGLE_STEP, 0x0123456789ABCDEF, 0x0000)"
+    )
+    assert (
+        tree.evaluate(
+            _direct("FMOVcc_REGISTER(CONDITION_CODE_F, FLOAT(ref F1), FLOAT(ref F2))", setup, "F2"), "scenario()"
+        )
+        == "(SINGLE_STEP, 0x0000000000000000, 0x0000)"
+    )

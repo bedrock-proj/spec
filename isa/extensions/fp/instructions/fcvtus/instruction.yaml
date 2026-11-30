@@ -19,6 +19,7 @@ operands:
 forms:
   # FCVTUS.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUS_TO_INTEGER
     variants:
       - {encoding: "1111101110101000zzssssdddd"}
     fields:
@@ -29,6 +30,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUS_FROM_INTEGER
     variants:
       - {encoding: "1111101110101001zzssssdddd"}
     fields:
@@ -39,6 +41,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUS_FROM_INTEGER
     variants:
       - {encoding: "1111101100110zzddddeeeeeee"}
     fields:
@@ -49,6 +52,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUS_TO_INTEGER
     variants:
       - {encoding: "1111101100111zzsssseeeeeee"}
     fields:
