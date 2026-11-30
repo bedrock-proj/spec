@@ -238,9 +238,10 @@ def test_the_repeat_field_names_what_repcc_observes(spec: Any, tmp_path: Path) -
         page = page[: page.index(r"\end{BedrockInstruction}")]
         return page[page.index(r"\BedrockInstructionField{Repeat}") :].split("\n", 1)[0]
 
-    assert r"REPcc observes \texttt{dst}" in field("INCF")
-    assert "REPcc observes a computed value" in field("CMP")
-    assert field("FADD") == r"\BedrockInstructionField{Repeat}{REP eligible}"
+    assert r"\texttt{REP} and \BedrockLink{bedrock:isa/instructions/REPcc}{\texttt{REPcc}} eligible" in field("INCF")
+    assert r"{\texttt{REPcc}} observes \texttt{dst}" in field("INCF")
+    assert r"{\texttt{REPcc}} observes a computed value" in field("CMP")
+    assert field("FADD") == r"\BedrockInstructionField{Repeat}{\texttt{REP} eligible}"
 
 
 def test_an_alias_has_its_own_syntax_line(spec: Any, tmp_path: Path) -> None:

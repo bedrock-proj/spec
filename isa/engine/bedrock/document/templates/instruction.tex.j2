@@ -14,7 +14,7 @@
 <% if requirements %>
 \BedrockInstructionField{Required CPUID}{<< requirements|join(", ")|tex >>}
 <% endif %>
-\BedrockInstructionField{Repeat}{<% if instruction.repeat is none %>Not repeat eligible<% elif instruction.repeat.repcc_observes is not none %>REP and REPcc eligible; REPcc observes <% if instruction.repeat.repcc_observes.name is defined %>\texttt{<< instruction.repeat.repcc_observes.name|tex >>}<% else %>a computed value<% endif %><% elif instruction.repeat.rep %>REP eligible<% else %>Not repeat eligible<% endif %>}
+\BedrockInstructionField{Repeat}{<% if instruction.repeat is none %>Not repeat eligible<% elif instruction.repeat.repcc_observes is not none %>\texttt{REP} and \BedrockLink{<< "isa/instructions/REPcc"|label >>}{\texttt{REPcc}} eligible; \BedrockLink{<< "isa/instructions/REPcc"|label >>}{\texttt{REPcc}} observes <% if instruction.repeat.repcc_observes.name is defined %>\texttt{<< instruction.repeat.repcc_observes.name|tex >>}<% else %>a computed value<% endif %><% elif instruction.repeat.rep %>\texttt{REP} eligible<% else %>Not repeat eligible<% endif %>}
 << flags >>
 <% for text in fields %>
 << text >>
