@@ -16,18 +16,19 @@ the instruction does not access its memory, raises no event for it and keeps the
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
-the \nameref{bedrock-chapter:data_formats} chapter. The rounding direction is fixed, so a discarded fraction generates
-no NX, as the \nameref{bedrock-section:data_formats:exception-causes} section gives. A signaling NaN generates NV. Each
-active element has its own operands, result and causes, as the
+the \nameref{bedrock-chapter:data_formats} chapter. A discarded fraction generates no
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}, as the \nameref{bedrock-section:data_formats:exception-causes} section gives
+for a rounding in a fixed direction. A signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. Each active
+element has its own operands, result and causes, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
-cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFFLOOR} joins the causes of all active elements into one set and tests the set against
-\BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFFLOOR} joins the causes of all active elements into one set
+and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
 
-For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4, 8 and 12 set. All four elements are active.
-The elements of \texttt{src} are $-0.5$ (\texttt{0xBF000000}), 0.75 (\texttt{0x3F400000}), $-0$ (\texttt{0x80000000})
-and $+\infty$ (\texttt{0x7F800000}). \BedrockRef{isa/extensions/VECTORFP/instructions/VFFLOOR} writes $-1$ (\texttt{0xBF800000}), $+0$ (\texttt{0x00000000}), $-0$
-(\texttt{0x80000000}) and $+\infty$ (\texttt{0x7F800000}). It generates no cause, also for the first two results, which
-differ from their elements.
+For example, with VLEN 128 and the size \texttt{S}, \texttt{govern} has bits 0, 4, 8 and 12 set. All four elements are
+active. The elements of \texttt{src} are $-0.5$ (\texttt{0xBF000000}), 0.75 (\texttt{0x3F400000}), $-0$
+(\texttt{0x80000000}) and $+\infty$ (\texttt{0x7F800000}). \BedrockRef{isa/extensions/VECTORFP/instructions/VFFLOOR}
+writes $-1$ (\texttt{0xBF800000}), $+0$ (\texttt{0x00000000}), $-0$ (\texttt{0x80000000}) and $+\infty$
+(\texttt{0x7F800000}). It generates no cause, also for the first two results, which differ from their elements.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.

@@ -16,20 +16,23 @@ the instruction does not access its memory, raises no event for it and keeps the
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
-the \nameref{bedrock-chapter:data_formats} chapter. A signaling NaN generates NV. A value less than zero, other than
-negative zero, gives the default NaN and generates NV. The square root of negative zero is negative zero. An inexact
-root generates NX. Each active element has its own operands, result and causes, as the
-\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
-cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} joins the causes of all active elements into one set and tests the set against
-\BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+the \nameref{bedrock-chapter:data_formats} chapter. A signaling NaN generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. A value less than zero, other than negative zero, gives the default NaN and
+generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. The square root of negative zero is negative zero. An inexact root
+generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. Each active element has its own operands, result and causes, as
+the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates
+no cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} joins the causes of all active elements into one set
+and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
 
-For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
-element 3 is inactive. The elements of \texttt{src} are 4 (\texttt{0x40800000}), 2 (\texttt{0x40000000}), $-0$
-(\texttt{0x80000000}) and $-1$ (\texttt{0xBF800000}). When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+For example, with VLEN 128 and the size \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
+active, and element 3 is inactive. The elements of \texttt{src} are 4 (\texttt{0x40800000}), 2 (\texttt{0x40000000}),
+$-0$ (\texttt{0x80000000}) and $-1$ (\texttt{0xBF800000}). When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \texttt{NEAREST\_EVEN}, the results of elements 0, 1 and 2 are 2 (\texttt{0x40000000}) with no cause,
-\texttt{0x3FB504F3} with NX, and $-0$ with no cause. The value $-1$ of the inactive element 3 generates no NV. The
-joined set is NX. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} writes the three results, keeps
-element 3 of \texttt{dst} and sets NX in \BedrockRef{isa/registers/STATE/FFLAGS}.
+\texttt{0x3FB504F3} with \BedrockRef{isa/registers/STATE/FFLAGS#NX}, and $-0$ with no cause. The value $-1$ of the
+inactive element 3 generates no \BedrockRef{isa/registers/STATE/FFLAGS#NV}. The joined set is
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} writes the three results, keeps element 3 of \texttt{dst} and
+sets \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.

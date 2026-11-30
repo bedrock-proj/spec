@@ -18,17 +18,19 @@ the instruction does not access its memory, raises no event for it and keeps the
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
 the \nameref{bedrock-chapter:data_formats} chapter, with the element of \texttt{dst} first in operand order. When
 exactly one operand is a NaN, the result is the other operand. Of positive zero and negative zero, the result is
-negative zero. A signaling NaN generates NV. Each active element has its own operands, result and causes, as the
-\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
-cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} joins the causes of all active elements into one set and tests the set against
-\BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+negative zero. A signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. Each active element has its own
+operands, result and causes, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
+An inactive element generates no cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} joins the causes of all
+active elements into one set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of
+that section.
 
-For example, with VLEN 128 and the size S, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are active, and
-element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are the signaling NaN \texttt{0x7F800001}, $-0$
+For example, with VLEN 128 and the size \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
+active, and element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are the signaling NaN \texttt{0x7F800001}, $-0$
 (\texttt{0x80000000}) and 1 (\texttt{0x3F800000}). The elements of \texttt{src} with the same indices are $-3$
-(\texttt{0xC0400000}), $+0$ (\texttt{0x00000000}) and the quiet NaN \texttt{0x7FC00000}. The results are $-3$ with NV,
-$-0$ and 1. The joined set is NV. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} writes the three
-results, keeps element 3 of \texttt{dst} and sets NV in \BedrockRef{isa/registers/STATE/FFLAGS}.
+(\texttt{0xC0400000}), $+0$ (\texttt{0x00000000}) and the quiet NaN \texttt{0x7FC00000}. The results are $-3$ with
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}, $-0$ and 1. The joined set is \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
+When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} writes
+the three results, keeps element 3 of \texttt{dst} and sets \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and
@@ -47,15 +49,21 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} raises \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} then writes no element and does not change \BedrockRef{isa/registers/STATE/FFLAGS}. A memory
-operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
-access of each element that it accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} accesses memory, as the
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} then writes no element and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an
+access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} accesses memory, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. A memory \texttt{dst} in MMIO raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} reads it, because \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} reads and
-writes it, as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} changes neither
-\texttt{dst} nor \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter
-gives for a fault before the commit.
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory \texttt{dst} in MMIO, which
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} reads and writes, raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} reads it, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMIN} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

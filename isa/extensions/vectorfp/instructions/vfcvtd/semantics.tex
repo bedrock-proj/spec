@@ -1,17 +1,21 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTD} converts each active source value to the D format. The suffix H or S selects a floating-point source of that format, and the suffix L or Q selects a signed integer source of that size. Each element is a container of the larger of
-the source size and 64 bits, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
-\nameref{bedrock-chapter:data_formats} chapter gives. For each active container, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTD} reads the source value from the
-low bytes of the source size of the container of \texttt{src} and writes the D result to the low 64 bits of the
-container of \texttt{dst} with the same index.  When \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTD} sets a
-flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTD} converts each active source value to the \texttt{D} format. The
+suffix \texttt{H} or \texttt{S} selects a floating-point source of that format, and the suffix \texttt{L} or \texttt{Q}
+selects a signed integer source of that size. Each element is a container of the larger of the source size and 64 bits,
+as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTD} reads the source value from the low bytes of the source size of
+the container of \texttt{src} and writes the \texttt{D} result to the low 64 bits of the container of \texttt{dst} with
+the same index. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTD} sets a flag in
+\BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128, \texttt{VFCVTD.L} has two 64-bit containers, and \texttt{govern} has bit 0 set. Container 0 of
-\texttt{src} holds \texttt{0x00000005FFFFFFFF}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTD} reads the signed integer $-1$ from its low 4 bytes and writes
-$-1$ (\texttt{0xBFF0000000000000}) to container 0 of \texttt{dst}. \texttt{VFCVTD.Q} converts the integer $2^{53} + 1$
-(\texttt{0x0020000000000001}) to $2^{53}$ (\texttt{0x4340000000000000}) and generates NX when
+For example, with VLEN 128, \texttt{VFCVTD.L} has two 64-bit containers, and \texttt{govern} has bit 0 set. Container 0
+of \texttt{src} holds \texttt{0x00000005FFFFFFFF}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTD} reads the
+signed integer $-1$ from its low 4 bytes and writes $-1$ (\texttt{0xBFF0000000000000}) to container 0 of \texttt{dst}.
+\texttt{VFCVTD.Q} converts the integer $2^{53} + 1$ (\texttt{0x0020000000000001}) to $2^{53}$
+(\texttt{0x4340000000000000}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX} when
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}.
 
 \BedrockSemanticsItem{Elements}
