@@ -1,8 +1,10 @@
 Each implemented identity has one pending bit and one enable bit. Warm and cold reset clear every pending and enable
-bit. \BedrockRef{isa/control_registers/ISEL#BANK} selects how IDATA reads and writes the selected word:
+bit. \BedrockRef{isa/control_registers/ISEL#BANK} selects how \BedrockRef{isa/control_registers/IDATA} reads and writes
+the selected word:
 \begin{itemize}
-\item Bank zero reads the pending bits. It is read-only, so \BedrockRef{isa/instructions/WRCR} has no control register at the IDATA selector
-while bank zero is selected. A \BedrockRef{isa/instructions/WRCR} to IDATA in this state raises
+\item Bank zero reads the pending bits. It is read-only, so \BedrockRef{isa/instructions/WRCR} has no control register
+at the \BedrockRef{isa/control_registers/IDATA} selector while bank zero is selected. A
+\BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/IDATA} in this state raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
 \item Bank one reads as zero. A write sets each pending bit whose source bit is one.
 \item Bank two reads as zero. A write clears each pending bit whose source bit is one.

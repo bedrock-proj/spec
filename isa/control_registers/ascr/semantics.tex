@@ -1,11 +1,12 @@
-The reset value of ASCR is zero.
+The reset value of \BedrockRef{isa/control_registers/ASCR} is zero.
 
-A successful \BedrockRef{isa/instructions/WRCR} to ASCR validates the complete register value. Then it commits that value in one step, together
-with the TLB change that the changed \BedrockRef{isa/control_registers/ASCR#ASID} or
-\BedrockRef{isa/control_registers/ASCR#AE} field selects.
+A successful \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/ASCR} validates the complete
+register value. Then it commits that value in one step, together with the TLB change that the changed
+\BedrockRef{isa/control_registers/ASCR#ASID} or \BedrockRef{isa/control_registers/ASCR#AE} field selects.
 
 While \BedrockRef{isa/control_registers/ASCR#AE} is one, system software binds each
 \BedrockRef{isa/control_registers/ASCR#ASID} to one \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} and one
-\BedrockRef{isa/control_registers/PTCR#TT}. Before it reuses an ASID for a different PTCR value, it completes the
-required shootdown. While \BedrockRef{isa/control_registers/ASCR#AE} is zero, a change of
-\BedrockRef{isa/control_registers/PTCR} invalidates the current untagged context.
+\BedrockRef{isa/control_registers/PTCR#TT}. Before it reuses an ASID for a different
+\BedrockRef{isa/control_registers/PTCR} value, it completes the required shootdown. While
+\BedrockRef{isa/control_registers/ASCR#AE} is zero, a change of \BedrockRef{isa/control_registers/PTCR} invalidates the
+current untagged context.

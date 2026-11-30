@@ -1,4 +1,6 @@
-ISS and ISP have a reset value of zero. \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/ISS} accepts a complete valid segment
-value. \BedrockRef{isa/instructions/WRCR} to ISP accepts a complete 64-bit stack top that is aligned to 64 bytes. A write that breaks these
-requirements raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. A
-successful write replaces the selected register in one step.
+\BedrockRef{isa/control_registers/ISS} and \BedrockRef{isa/control_registers/ISP} have a reset value of zero.
+\BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/ISS} accepts a complete valid segment value.
+\BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/ISP} accepts a complete 64-bit stack top that is
+aligned to 64 bytes. A write that breaks these requirements raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. A successful write
+replaces the selected register in one step.

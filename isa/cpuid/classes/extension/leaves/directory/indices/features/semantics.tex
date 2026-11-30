@@ -1,6 +1,8 @@
 For example, \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP} is bit 0 of index 1, so the
-discovery leaf of FP is $64 \times (1 - 1) + 0 + 1 = 1$. \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#CFI}
-is bit 5 of index 1, so the discovery leaf of CFI is 6. A result with
+discovery leaf of \BedrockRef{isa/extensions/FP} is $64 \times (1 - 1) + 0 + 1 = 1$.
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#CFI} is bit 5 of index 1, so the discovery leaf of
+\BedrockRef{isa/extensions/CFI} is 6. A result with
 \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTORFP} set also has
 \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTOR} and
-\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP} set, because VECTORFP depends on both.
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP} set, because
+\BedrockRef{isa/extensions/VECTORFP} depends on both.

@@ -1,6 +1,7 @@
-\texttt{fp\_exponent(value)} returns $\lfloor \log_2 |\mathtt{value}| \rfloor$ as a value of the format of its size. A zero gives $-\infty$ and generates DZ, and an infinity gives $+\infty$. It applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
-\nameref{bedrock-chapter:data_formats} chapter, with \texttt{value} as its operand. It returns the rounded result.
-The generated causes take effect by the rules of the
-\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter.
-When the operation generates a cause and does not raise an event, it also writes 1 to
-\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+\texttt{fp\_exponent(value)} returns $\lfloor \log_2 |\mathtt{value}| \rfloor$ as a value of the format of its size. A
+zero gives $-\infty$ and generates \BedrockRef{isa/registers/STATE/FFLAGS#DZ}, and an infinity gives $+\infty$. It
+applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter, with \texttt{value} as its operand. It returns the rounded result. The
+generated causes take effect by the rules of the \nameref{bedrock-section:data_formats:exception-causes} section of the
+\nameref{bedrock-chapter:data_formats} chapter. When the operation generates a cause and does not raise an event, it
+also writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
