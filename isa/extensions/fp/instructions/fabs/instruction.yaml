@@ -1,6 +1,7 @@
 name: FABS
 title: "Floating-Point Absolute Value"
 description: Clears the selected floating-point source sign and writes its magnitude.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -11,6 +12,9 @@ fflags:
     OF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.'
     UF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
     NX: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.'
+operands:
+  src: 'The value that FABS takes the magnitude of.'
+  dst: 'Receives the result.'
 forms:
   # FABS.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

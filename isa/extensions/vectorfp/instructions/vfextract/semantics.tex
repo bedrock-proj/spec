@@ -1,6 +1,30 @@
-VFEXTRACT reads the scalar index as an unsigned Q value and selects the element at that index of the source vector register. It
-copies the H, S or D value of that element to the destination F register.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} reads \texttt{index} as an unsigned 64-bit integer $j$. When
+$j$ is less than the element count, it writes element $j$ of \texttt{src} to \texttt{dst} as an \texttt{H}, \texttt{S}
+or \texttt{D} value, as \texttt{size} selects. The \BedrockRef{isa/extensions/FP/registers/FLOAT} gives the bits of
+\texttt{dst} that hold the value. A write of \texttt{dst} writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
-If the index is equal to or greater than the element count at the selected width, VFEXTRACT raises
-\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}. The faulting instruction commits no scalar
-result.
+For example, with VLEN 128 and the size \texttt{D}, the element count is 2. When \texttt{index} holds 1 and element 1 of
+\texttt{src} is the signaling NaN \texttt{0x7FF0000000000001},
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} writes \texttt{0x7FF0000000000001} to \texttt{dst}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} copies bits. It applies no step of the
+\nameref{bedrock-section:data_formats:floating-point-operations}
+section of the \nameref{bedrock-chapter:data_formats} chapter, generates no cause and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}.
+
+\BedrockSemanticsItem{Events}
+An index $j$ that is not less than the element count raises
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} then changes no state.
+
+For example, with VLEN 128 and the size \texttt{D}, the index 2 raises the event. The index \texttt{0xFFFFFFFFFFFFFFFF}
+also raises it, because \BedrockRef{isa/extensions/VECTORFP/instructions/VFEXTRACT} reads it as $2^{64} - 1$.

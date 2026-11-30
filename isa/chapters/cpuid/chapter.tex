@@ -1,26 +1,26 @@
 \section{CPUID Feature Discovery}\label{bedrock-chapter:cpuid}
 
-\BedrockRef{isa/instructions/CPUID} reads a query selector from one Rn register and writes the selected 64-bit result
-to the same register.
+\BedrockRef{isa/instructions/CPUID} reads a query selector from one \texttt{Rn} register and writes the selected 64-bit
+result to the same register.
 
 \subsection{Query Model}\label{bedrock-section:cpuid:query-model}
 
 A query selector names a discovery class, a leaf in that class and a result index in that leaf.
 \BedrockFragment{isa/cpuid/classes}{selector}
 
-CPUID is unprivileged. A result applies only to the logical processor that returned it. The results of a logical
-processor stay the same until that logical processor is reset.
+\BedrockRef{isa/instructions/CPUID} is unprivileged. A result applies only to the logical processor that returned it.
+The results of a logical processor stay the same until that logical processor is reset.
 
 Index 0 of every leaf is the header of that leaf, and the results of the leaf start at index 1. In classes
 \texttt{0x00000000} through \texttt{0x00000002}, the header holds these fields:
 \begin{itemize}
-\item MAX\_CLASS, MAX\_LEAF and MAX\_INDEX in leaf 0 of class \texttt{0x00000000}.
-\item MAX\_LEAF and MAX\_INDEX in leaf 0 of classes \texttt{0x00000001} and \texttt{0x00000002}.
-\item MAX\_INDEX in each leaf from leaf 1 up.
+\item \texttt{MAX\_CLASS}, \texttt{MAX\_LEAF} and \texttt{MAX\_INDEX} in leaf 0 of class \texttt{0x00000000}.
+\item \texttt{MAX\_LEAF} and \texttt{MAX\_INDEX} in leaf 0 of classes \texttt{0x00000001} and \texttt{0x00000002}.
+\item \texttt{MAX\_INDEX} in each leaf from leaf 1 up.
 \end{itemize}
-The other bits of a header are reserved. A class can leave leaves unused below its MAX\_LEAF, and a leaf can leave
-indices unused below its MAX\_INDEX. CPUID returns zero for a class, leaf or index that the implementation does not
-recognize. Software ignores reserved result bits.
+The other bits of a header are reserved. A class can leave leaves unused below its \texttt{MAX\_LEAF}, and a leaf can
+leave indices unused below its \texttt{MAX\_INDEX}. \BedrockRef{isa/instructions/CPUID} returns zero for a class, leaf
+or index that the implementation does not recognize. Software ignores reserved result bits.
 
 \subsection{Feature Predicates}\label{bedrock-section:cpuid:feature-predicates}
 
@@ -52,6 +52,6 @@ define only in these classes.
 \BedrockFragment{isa/cpuid/classes}{directory}
 
 The Indexes column gives the indices that this specification defines in each leaf. For a leaf with a range of indices,
-the MAX\_INDEX that the implementation reports can be smaller than the end of the range.
+the \texttt{MAX\_INDEX} that the implementation reports can be smaller than the end of the range.
 
 \BedrockFragment{isa/cpuid/classes}{leaves}

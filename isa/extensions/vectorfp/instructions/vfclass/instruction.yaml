@@ -7,9 +7,14 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFCLASS classifies, in the forms that have it.'
+  dst: 'The location that receives the class bitmaps, and in the form VFCLASS \texttt{Pn, Vn} also the elements that VFCLASS classifies.'
 forms:
   # VFCLASS.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: VFCLASS_IN_PLACE
     variants:
       - {encoding: "11111010001000zz0ppppvvvvv"}
     fields:

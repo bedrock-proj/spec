@@ -6,6 +6,11 @@ privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#BF]
+operands:
+  lsb: 'The position of the lowest bit of the bit field.'
+  width: 'The width of the bit field minus 1.'
+  src: 'The value that holds the bit field.'
+  dst: 'Receives the extracted bit field.'
 forms:
   # BFEXTU.{B|W|L|Q}(z) imm6(l), imm6(w), Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

@@ -391,3 +391,33 @@ def test_added_forms_follow_the_adding_unit(make_tree: Any) -> None:
     tree.append("isa/extensions/vector/instructions/instruction.yaml", "add")
     with pytest.raises(LoadError, match="belongs to FP, which VECTOR does not depend on"):
         tree.load()
+
+
+def roles(entries: str) -> str:
+    """HEADER with the operand roles entries (YAML flow map body) before forms."""
+    return HEADER.replace("forms:\n", f"operands: {{{entries}}}\nforms:\n")
+
+
+def test_roles_cover_every_operand_but_the_size(tree: Tree) -> None:
+    tree.instruction("add", roles("src: The addend.") + register_form())
+    with pytest.raises(LoadError, match="operands gives no role to dst"):
+        tree.load()
+
+
+def test_a_role_names_an_operand_of_a_form(tree: Tree) -> None:
+    tree.instruction("add", roles("src: The addend., dst: The sum., carry: The carry.") + register_form())
+    with pytest.raises(LoadError, match="operands gives a role to carry, which no form has"):
+        tree.load()
+
+
+def test_the_size_operand_takes_no_role(tree: Tree) -> None:
+    tree.instruction("add", roles("src: The addend., dst: The sum., size: The size.") + register_form())
+    with pytest.raises(LoadError, match="operands gives a role to size, which sets the size"):
+        tree.load()
+
+
+def test_every_instruction_gives_its_operands_roles(tree: Tree) -> None:
+    tree.write("isa/instructions/add/instruction.yaml", "name: ADD\ntitle: test\n" + HEADER + register_form())
+    tree.append("isa/instructions/instruction.yaml", "add")
+    with pytest.raises(LoadError, match="operands gives no role to dst, src"):
+        tree.load()

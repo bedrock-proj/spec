@@ -6,6 +6,10 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  src: 'The vector register that holds the element.'
+  index: 'The general register that holds the unsigned index of the element.'
+  dst: 'The general register that receives the element.'
 forms:
   # VEXTRACT.{B|W|L|Q}(z) Vn(v), Rn(r), Rn(s)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

@@ -1,10 +1,58 @@
-CALL executes in this order:
-\begin{enumerate}
-\item CALL requires \BedrockRef{isa/registers/LINK/LPA#A} to be zero. If it is one, CALL raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to the target or the stack.
-\item CALL reads the target operand. A memory EA operand supplies the address of a 64-bit target in memory. A
-register operand supplies the target value. In a relative form, the target is the address of the CALL instruction
-plus the sign-extended displacement, in bytes.
-\item CALL writes the near return record to stack memory and the target to PC.
-\end{enumerate}
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of CALL.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/CALL} requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no resident
+continuation of the
+\BedrockRef{isa/registers/LINK} is active. \BedrockRef{isa/instructions/CALL} then reads \texttt{target}. With a
+relative \texttt{target}, the target
+address is the address of the \BedrockRef{isa/instructions/CALL} instruction plus the displacement, modulo $2^{64}$. A
+register or EA \texttt{target}
+gives a 64-bit address.
+
+\BedrockRef{isa/instructions/CALL} writes the 8-byte near return record to stack memory at the addresses that the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. \BedrockRef{isa/registers/SPECIAL/SP} then holds its
+value before \BedrockRef{isa/instructions/CALL} minus 8. The \BedrockRef{isa/stack_records/NEAR_RETURN#PC} slot of the
+record holds the address of the instruction that follows \BedrockRef{isa/instructions/CALL}.
+\BedrockRef{isa/instructions/CALL} then writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+For example, \BedrockRef{isa/instructions/CALL} with the register \texttt{target} \texttt{R3} is 3 bytes long and is at
+the address \texttt{0x401000}. \texttt{R3} holds \texttt{0x0000000000402000}, and \BedrockRef{isa/registers/SPECIAL/SP}
+holds \texttt{0x7FF0}. \BedrockRef{isa/instructions/CALL} writes \texttt{0x401003} to the
+\BedrockRef{isa/stack_records/NEAR_RETURN#PC} slot at \texttt{0x7FE8}. \BedrockRef{isa/registers/SPECIAL/SP} then holds
+\texttt{0x7FE8}, and \BedrockRef{isa/registers/SPECIAL/PC} holds \texttt{0x402000}.
+
+A register or EA \texttt{target} makes \BedrockRef{isa/instructions/CALL} an indirect control transfer. The
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+
+\BedrockSemanticsItem{Memory Accesses}
+The near return record is one 8-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of
+the \nameref{bedrock-chapter:instruction_execution} chapter gives the checks before the store and the commit of the
+store with the other writes. A
+memory \texttt{target} is one load of 8 bytes before the store. An access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of
+the \nameref{bedrock-chapter:effective_address} chapter selects. Each stack access uses the segment that
+\BedrockRef{isa/registers/SEGMENT/SS} selects, as the \nameref{bedrock-section:instruction_execution:stack-memory}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+
+\BedrockSemanticsItem{Events}
+When \BedrockRef{isa/registers/LINK/LPA#A} is 1, \BedrockRef{isa/instructions/CALL} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses \texttt{target} or stack memory.
+A memory \texttt{target} or the store of the record raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
+\BedrockRef{isa/instructions/CALL} changes neither
+\BedrockRef{isa/registers/SPECIAL/PC}, \BedrockRef{isa/registers/SPECIAL/SP} nor stack memory.
+
+The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
+new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.

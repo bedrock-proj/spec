@@ -14,6 +14,10 @@ implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The vector register whose source values VFCVTD converts.'
+  dst: 'The vector register that receives the D results.'
 forms:
   # VFCVTD.{H|S}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
@@ -27,6 +31,7 @@ forms:
     syntax_order: [govern, src, dst]
   # VFCVTD.{L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    operation: VFCVTD_FROM_INTEGER
     variants:
       - {encoding: "11111101111010011zz0ppppvvvvvwwwww"}
     fields:

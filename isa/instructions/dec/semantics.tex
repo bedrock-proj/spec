@@ -1,12 +1,37 @@
-DEC reads \texttt{dst} at the selected size of $n$ bits. It subtracts 1 modulo $2^{n}$ and writes the difference to
-\texttt{dst}. For 0, DEC writes $2^{n} - 1$. DEC raises no event for any value.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/DEC} reads \texttt{dst} at the selected size of $n$ bits. It subtracts 1 modulo $2^{n}$ and
+writes the difference to \texttt{dst}. For 0, \BedrockRef{isa/instructions/DEC} writes $2^{n} - 1$.
 
-A register destination receives the difference zero-extended to the width of the register, as the
+A register \texttt{dst} receives the difference zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. For a memory destination, DEC reads the value with a load and writes the difference with a store. The load and
-the store are two accesses, not an atomic read-modify-write operation as the
-\nameref{bedrock-section:memory_model:atomic-operations} section of the \nameref{bedrock-chapter:memory_model} chapter
-defines it.
+gives.
 
-For example, DEC.B of \texttt{0x00} writes \texttt{0xFF}, and a register destination then holds
-\texttt{0x00000000000000FF}. DEC.B of \texttt{0x80} writes \texttt{0x7F}.
+For example, \texttt{DEC.L} of \texttt{0x00000000} writes \texttt{0xFFFFFFFF}, and a register \texttt{dst} then holds
+\texttt{0x00000000FFFFFFFF}. \texttt{DEC.B} of a memory byte \texttt{0x80} writes \texttt{0x7F} to that byte.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{dst} is one load and then one store of the result to the same bytes. The load and the store are two
+accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
+section of the \nameref{bedrock-chapter:memory_model} chapter defines it.
+
+A memory operand of \BedrockRef{isa/instructions/DEC} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/DEC} raises no event of its own for any value of its operands.
+
+A memory \texttt{dst} in MMIO, which \BedrockRef{isa/instructions/DEC} reads and writes, raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/DEC} reads it,
+as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
+\BedrockRef{isa/instructions/DEC} writes no operand: a faulting load comes before the store, and a faulting store writes
+no byte.

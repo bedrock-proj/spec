@@ -5,6 +5,10 @@ prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#ATOMIC]
+operands:
+  order: 'The memory order of the operation.'
+  value: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
+  memory: 'The location that FETCHMINS reads and replaces.'
 forms:
   # FETCHMINS.{B|W|L|Q}(z)/order(o) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

@@ -11,6 +11,9 @@ flags:
     N: 'Bit $n - 1$ of $\mathtt{lhs} - \mathtt{rhs}$, for an operation size of $n$ bits.'
     C: '1 when the unsigned value of $\mathtt{lhs} - \mathtt{rhs}$ is less than 0, for an operation size of $n$ bits; otherwise 0. A 1 is a borrow.'
     V: '1 when the signed value of $\mathtt{lhs} - \mathtt{rhs}$ is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.'
+operands:
+  rhs: 'The value that CMP subtracts from $\mathtt{lhs}$.'
+  lhs: 'The value that CMP subtracts $\mathtt{rhs}$ from.'
 forms:
   # CMP.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT

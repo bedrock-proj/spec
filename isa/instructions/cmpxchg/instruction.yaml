@@ -7,6 +7,11 @@ flags:
   write: {Z: computed, N: zero, C: zero, V: zero}
   rules:
     Z: '1 when the memory value equals the original value of $\mathtt{expected}$ and the instruction stores $\mathtt{desired}$; otherwise 0.'
+operands:
+  order: 'The memory order of the operation.'
+  expected: 'The value that CMPXCHG compares with memory, and the register that receives the value that it reads.'
+  desired: 'The value that CMPXCHG stores when the comparison succeeds.'
+  memory: 'The location that CMPXCHG reads, compares and conditionally writes.'
 forms:
   # CMPXCHG.{B|W|L|Q}(z)/order(o) Rn(x), Rn(d), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

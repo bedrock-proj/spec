@@ -1,11 +1,34 @@
-BNDUXI reads \texttt{lo}, \texttt{value} and \texttt{hi} at the selected size as unsigned integers. It compares
-\texttt{value} with the interval $(\mathtt{lo}, \mathtt{hi}]$, which holds each integer $x$ with $\mathtt{lo} < x \le
-\mathtt{hi}$. The violation result is the value that BNDUXI writes to \BedrockRef{isa/registers/STATE/FLAGS#V}. When
-\texttt{lo} is greater than or equal to \texttt{hi}, the interval is empty and the violation result is 1 for every
-value. A value outside the interval raises no event.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/BNDUXI} reads \texttt{lo}, \texttt{value} and \texttt{hi} at the selected size as unsigned
+integers. It compares \texttt{value} with the interval $(\mathtt{lo}, \mathtt{hi}]$, which holds each integer $x$ with
+$\mathtt{lo} < x \le \mathtt{hi}$. The violation result is the value that \BedrockRef{isa/instructions/BNDUXI} writes to
+\BedrockRef{isa/registers/STATE/FLAGS#V}. When \texttt{lo} is greater than or equal to \texttt{hi}, the interval is
+empty and the violation result is 1 for every value.
 
-The condition \texttt{VS} on the flags that BNDUXI writes is true when the violation result is 1. The REPcc observed
-value is the violation result as a B value, 0 or 1.
+The condition \texttt{VS} on the flags that \BedrockRef{isa/instructions/BNDUXI} writes is true when the violation
+result is 1. The \BedrockRef{isa/instructions/REPcc} observed value is the violation result as a \texttt{B} value, 0 or
+1.
 
-For example, a B check with \texttt{lo} = \texttt{0x02} and \texttt{hi} = \texttt{0xFE} (254) gives the violation result
-1 for the value \texttt{0x02} and 0 for the value \texttt{0xFE}.
+For example, a \texttt{B} check with \texttt{lo} = \texttt{0x02} and \texttt{hi} = \texttt{0xFE} (254) gives the
+violation result 1 for the value \texttt{0x02} and 0 for the value \texttt{0xFE}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{value} is one load. \BedrockRef{isa/instructions/BNDUXI} does not write it.
+
+A memory operand of \BedrockRef{isa/instructions/BNDUXI} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/BNDUXI} raises no event of its own for any value of its operands, also when \texttt{value}
+is outside the interval.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event,
+\BedrockRef{isa/instructions/BNDUXI} writes no operand and does not change \BedrockRef{isa/registers/STATE/FLAGS}.

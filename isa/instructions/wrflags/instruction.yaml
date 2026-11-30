@@ -6,6 +6,8 @@ privilege: unprivileged
 flags:
   write: {Z: copied, N: copied, C: copied, V: copied}
   source: 'The value of $\mathtt{src}$ in the layout of FLAGS.'
+operands:
+  src: 'The value that WRFLAGS writes to FLAGS.'
 forms:
   # WRFLAGS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

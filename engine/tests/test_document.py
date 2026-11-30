@@ -88,8 +88,8 @@ def test_the_reference_has_the_base_chapters(spec: Any, tmp_path: Path) -> None:
     forms = sum(len(instruction.forms) for unit in units for instruction in unit.content(INSTRUCTIONS))
     assert text.count(r"\begin{BedrockInstructionForm}") == forms
     assert r"\texttt{z} & \texttt{size} & Operation size: B, W, L or Q\\" in text
-    assert r"\texttt{e} & \texttt{dst} & <ea> (EA), its value\\" in text
-    assert r"\texttt{i} & \texttt{pt\_level} & Enumerated value\\" in text
+    assert r"\texttt{e} & \texttt{dst} & <ea> (EA), its value. " in text
+    assert r"\texttt{i} & \texttt{pt\_level} & Enumerated value. " in text
     assert "isa/registers/GENERAL}" not in text.replace("bedrock:isa/registers/GENERAL}", "")
     imm16 = text.index(r"\begin{BedrockBitDiagram}{Format: ADD.Q <imm16s>, SP}")
     assert text[imm16 : text.index(r"\end{BedrockBitDiagram}", imm16)].count(r"\BedrockByteRowLabels{0}{3}") == 1
@@ -176,7 +176,6 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
         "ftrunc",
         "ffloor",
         "fceil",
-        "fintrz",
         "fint",
     ]
     tree: Tree = make_tree(["add", *linked])
@@ -239,9 +238,10 @@ def test_the_repeat_field_names_what_repcc_observes(spec: Any, tmp_path: Path) -
         page = page[: page.index(r"\end{BedrockInstruction}")]
         return page[page.index(r"\BedrockInstructionField{Repeat}") :].split("\n", 1)[0]
 
-    assert r"REPcc observes \texttt{dst}" in field("INCF")
-    assert "REPcc observes a computed value" in field("CMP")
-    assert field("FADD") == r"\BedrockInstructionField{Repeat}{REP eligible}"
+    assert r"\texttt{REP} and \BedrockLink{bedrock:isa/instructions/REPcc}{\texttt{REPcc}} eligible" in field("INCF")
+    assert r"{\texttt{REPcc}} observes \texttt{dst}" in field("INCF")
+    assert r"{\texttt{REPcc}} observes a computed value" in field("CMP")
+    assert field("FADD") == r"\BedrockInstructionField{Repeat}{\texttt{REP} eligible}"
 
 
 def test_an_alias_has_its_own_syntax_line(spec: Any, tmp_path: Path) -> None:
@@ -399,20 +399,22 @@ def test_the_effective_address_chapters(spec: Any, tmp_path: Path) -> None:
 
 def test_the_flags_chapter(spec: Any, tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[2]
-    text = write(reference(spec, root), renderer(spec, root), tmp_path).read_text()
+    render = renderer(spec, root)
+    text = write(reference(spec, root), render, tmp_path).read_text()
+    chapter = "isa/chapters/flags/chapter.tex"
     # Manual Table 9-1: the 4-bit encoding, the name and the aliases of each condition.
     assert r"\texttt{0100} & \texttt{ULT} & \texttt{C} & " in text
     # Writers and condition takers come from every unit; ADD leaves FLAGS unchanged (manual 9.2).
-    writers = text[text.index("These instructions write FLAGS:") : text.index(r"\subsubsection{Flags of an Integer")]
+    writers = render.fragment("isa/instructions", "flag_writers", chapter)
     assert r"{bedrock:isa/extensions/FP/instructions/FCMP}" in writers and "{bedrock:isa/instructions/CMP}" in writers
     assert "{bedrock:isa/instructions/ADD}" not in writers
     # ADC reads C and Jcc reads the flags of its condition; CMPJcc tests flags it computes and does not read FLAGS.
-    readers = text[text.index("These instructions read FLAGS:") : text.index(r"\subsubsection{Flags of an Integer")]
+    readers = render.fragment("isa/instructions", "flag_readers", chapter)
     assert "{bedrock:isa/instructions/ADC}" in readers and "{bedrock:isa/instructions/Jcc}" in readers
     assert "{bedrock:isa/instructions/CMPJcc}" not in readers
     # U-240: the Operation shows what an instruction reads of FLAGS and FFLAGS; the page has no read field.
     assert "FLAGS Read" not in text and "FFLAGS Read" not in text
-    takers = text[text.index("These instructions have a condition operand:") :][:3000]
+    takers = render.fragment("isa/CONDITION_CODE", "consumers", chapter)
     assert "{bedrock:isa/extensions/FP/instructions/FMOVcc}" in takers
     assert "{bedrock:isa/instructions/Jcc}" in takers and "{bedrock:isa/instructions/JMP}" not in takers
 
@@ -659,6 +661,7 @@ def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tre
     # U-203, U-221, U-222: the Operation block of an instruction with an instruction.sail is its function body, after
     # the Summary, and each helper name in it links to the helper's entry. An instruction without one has no block.
     tree: Tree = make_tree(["add", "fsub"])
+    (tree.root / "isa/extensions/fp/instructions/fsub/instruction.sail").unlink()
     spec = tree.load()
     text = write(
         reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
@@ -687,6 +690,39 @@ def test_the_sail_helpers_of_a_preview_are_the_ones_its_instructions_call(make_t
     ]
 
 
+HELPER_PROSE = "isa/chapters/instruction_reference/sail_helpers/{name}.tex"
+
+
+def _sail_entry(text: str, name: str) -> str:
+    start = text.index(rf"\BedrockSailEntry{{}}{{{name}}}")
+    end = text.find(r"\BedrockSailEntry", start + 1)
+    return text[start : end if end >= 0 else len(text)]
+
+
+def test_a_generated_sail_type_shows_its_head_and_its_prose(make_tree: Any, tmp_path: Path) -> None:
+    # The members of a type that the model generates from the declarations repeat those declarations (enum event
+    # listed every event of the Events chapter): its entry shows the head of its definition and its prose.
+    tree: Tree = make_tree(["add"])
+    tree.write(HELPER_PROSE.format(name="operand"), "The operand prose.\n")
+    tree.write(HELPER_PROSE.format(name="operand_width"), "The width prose.\n")
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, [], {"ADD"})
+    text = write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out").read_text()
+    operand = _sail_entry(text, "operand")
+    assert re.findall(r"\\BedrockCodeLine\{([^\n]*)\}", operand) == [r"union operand (\textquotesingle{}n: Int)"]
+    assert "The operand prose." in operand
+
+
+def test_a_generated_sail_type_needs_its_prose(make_tree: Any, tmp_path: Path) -> None:
+    tree: Tree = make_tree(["add"])
+    tree.write(HELPER_PROSE.format(name="operand_width"), "The width prose.\n")
+    (tree.root / HELPER_PROSE.format(name="operand")).unlink(missing_ok=True)
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, [], {"ADD"})
+    with pytest.raises(LoadError, match="the generated Sail type operand needs its prose"):
+        write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out")
+
+
 def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, tmp_path: Path) -> None:
     # U-205: the legend line under the table names the marks the table shows, and each * flag has its rule line.
     tree: Tree = make_tree(["add", "cmp", "btest"])
@@ -710,6 +746,7 @@ def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, t
 def test_copied_flags_share_the_line_of_their_source(make_tree: Any, tmp_path: Path) -> None:
     # ERET copies every field of the saved FLAGS value: one mark and one line for all the fields.
     tree: Tree = make_tree(["eret"])
+    tree.write("isa/instructions/eret/semantics.tex", "ERET returns from an event.\n")
     spec = tree.load()
     text = write(
         reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
@@ -742,7 +779,7 @@ def test_the_fflags_block_follows_the_flags_block(make_tree: Any, tmp_path: Path
         "FADD",
     )
     assert fadd.index(r"\BedrockInstructionField{FLAGS}{Not affected.}") < fadd.index(r"\BedrockFlagBlock{FFLAGS}")
-    assert re.findall(r"\\BedrockFlagLegendItem\{((?:[^{}]|\{\})*)\}", fadd) == ["-{}-", "+"]
+    assert re.findall(r"\\BedrockFlagLegendItem\{([^}]*)\}", fadd) == ["–", "+"]
     assert re.findall(r"\\BedrockFlagLine\{([^}]*)\}\{([^}]*)\}", fadd) == [
         ("NV", "invalid operation"),
         ("OF", "overflow"),
@@ -787,13 +824,19 @@ def test_the_fmovcr_page_shows_its_constants_where_its_prose_places_them(make_tr
     # U-209: the FMOVCR page has the constant table, its value is a formula in the U-210 symbols and the Name column
     # stays; the prose of FMOVCR places the table.
     tree: Tree = make_tree(["fmovcr"])
+    tree.write(
+        "isa/extensions/fp/instructions/fmovcr/semantics.tex",
+        "Before the table.\n"
+        "\\BedrockFragment{isa/extensions/FP/instructions/FMOVCR/CONSTANT}{constants}\n"
+        "After the table.\n",
+    )
     spec = tree.load()
     document = select(reference(spec, tree.root), spec, [], {"FMOVCR"})
     fmovcr = _entry(write(document, renderer(spec, tree.root, {"FMOVCR"}), tmp_path / "out").read_text(), "FMOVCR")
     row = r"\texttt{0x10} & \texttt{PI} & $\pi$ & \texttt{0x40490FDB} & \texttt{0x400921FB54442D18}\\"
     assert row in fmovcr
     assert r"\texttt{EPSILON} & $\varepsilon$ &" in fmovcr
-    assert fmovcr.index("encoding is the representable value nearest to it") < fmovcr.index(row)
+    assert fmovcr.index("Before the table.") < fmovcr.index(row) < fmovcr.index("After the table.")
 
 
 def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_tree: Any, tmp_path: Path) -> None:
@@ -805,3 +848,60 @@ def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_
     assert r"{SAVED\_LANDING\_PENDING}{13}{Prior LANDING\_PENDING state. (CFI)}" in text
     assert r"{FRAME\_TYPE}{11..8}{Payload layout code; it does not classify the event.}" in text
     assert "Extension}" not in text.split(r"\section{Events}")[1]
+
+
+def test_the_meaning_of_an_operand_is_its_kind_then_its_role(make_tree: Any, tmp_path: Path) -> None:
+    # 2026-11-30 "근데 왜 아직도 설명 부실한 곳이 있지": a Field table row says what the operand does in the
+    # instruction after its kind, in every form; the size operand shows its kind alone.
+    tree: Tree = make_tree(["cmp"])
+    yaml = tree.root / "isa/instructions/cmp/instruction.yaml"
+    yaml.write_text(
+        re.sub(
+            r"^operands:\n(?:  .*\n)+",
+            "operands:\n  lhs: 'The minuend, $\\\\mathtt{rhs}$ is subtracted from it.'\n  rhs: The subtrahend.\n",
+            yaml.read_text(),
+            count=1,
+            flags=re.M,
+        )
+    )
+    spec = tree.load()
+    cmp = _entry(
+        write(
+            reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+        ).read_text(),
+        "CMP",
+    )
+    assert r"\texttt{lhs} & Rn register. The minuend, $\mathtt{rhs}$ is subtracted from it.\\" in cmp
+    assert len(re.findall(r"\\texttt\{rhs\} & [^\\]*The subtrahend\.", cmp)) == 4
+    assert r"\texttt{size} & Operation size: L or Q\\" in cmp
+
+
+def test_prose_draws_a_format_that_no_register_uses(make_tree: Any, tmp_path: Path) -> None:
+    # A value that instructions produce, such as the class bitmap of FCLASS, is a format drawn where prose calls it.
+    tree: Tree = make_tree(["cmp"])
+    tree.append("isa/registers/formats/format.yaml", "probe")
+    tree.write(
+        "isa/registers/formats/probe/format.yaml",
+        """\
+        identifier: PROBE
+        name: "probe value"
+        description: "Two flags."
+        layout: "AB"
+        fields:
+          A: {name: HIGH, description: "The high flag."}
+          B: {name: LOW, description: "The low flag."}
+        """,
+    )
+    tree.write(
+        "isa/instructions/cmp/semantics.tex",
+        "CMP writes no value.\n\\BedrockFragment{isa/registers/formats/PROBE}{layout}\n",
+    )
+    spec = tree.load()
+    cmp = _entry(
+        write(
+            reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
+        ).read_text(),
+        "CMP",
+    )
+    assert r"\begin{BedrockListedFormatDiagram}{Probe Value Format}" in cmp
+    assert r"\BedrockFieldRow{" + label("isa/registers/formats/PROBE#HIGH") + "}{HIGH}{1}{The high flag.}" in cmp

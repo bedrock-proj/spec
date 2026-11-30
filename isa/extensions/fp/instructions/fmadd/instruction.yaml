@@ -1,6 +1,7 @@
 name: FMADD
 title: "Floating-Point Fused Multiply Add"
 description: Computes the source product plus the old destination as one fused operation and rounds once.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -14,6 +15,10 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  lhs: 'The first factor of the product.'
+  rhs: 'The second factor of the product.'
+  dst: 'The term that the operation adds to or subtracts from the product, and the register that receives the result.'
 forms:
   # FMADD.{S|D}(z) Fn(l), Fn(r), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

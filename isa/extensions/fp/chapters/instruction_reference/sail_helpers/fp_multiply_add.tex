@@ -1,7 +1,8 @@
 \texttt{fp\_multiply\_add(addend, first, second)} computes $\mathtt{first} \times \mathtt{second} + \mathtt{addend}$ in
 the floating-point format of their size and rounds the result once. It applies the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter, with \texttt{addend}, \texttt{first} and \texttt{second} in operand order. It returns the rounded result. The generated causes take effect by the rules of the
+chapter, with \texttt{addend}, \texttt{first} and \texttt{second} in operand order. It returns the rounded result. The
+generated causes take effect by the rules of the
 \nameref{bedrock-section:data_formats:exception-causes} section of the
 \nameref{bedrock-chapter:data_formats} chapter. When the operation generates a cause and does not
 raise an event, it also writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.

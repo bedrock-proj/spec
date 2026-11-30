@@ -1,9 +1,31 @@
-CTZ reads the source at the selected size of $n$ bits. The count $k$ is the number of consecutive 0 bits of the source
-from bit 0 up to the first 1 bit. The count is from 0 through $n$. It is $n$ when the source is 0, and it is 0 when bit
-0 of the source is 1. For a source other than 0, the least significant 1 bit of the source is bit $k$.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/CTZ} reads \texttt{src} at the selected size of $n$ bits. The count $k$ is the number of
+consecutive 0 bits of \texttt{src} from bit 0 up to the first 1 bit. The count is from 0 through $n$. It is $n$ when
+\texttt{src} is 0, and it is 0 when bit 0 of \texttt{src} is 1.
 
-CTZ writes the count to the destination at the selected size and zero-extends it to 64 bits, as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
+\BedrockRef{isa/instructions/CTZ} writes the count to \texttt{dst} at the selected size and zero-extends it to 64 bits,
+as the \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives.
 
-For example, CTZ.L of the source \texttt{0x00000100} writes 8. CTZ.B of the source 0 writes 8.
+For example, \texttt{CTZ.L} of the \texttt{src} value \texttt{0x00000100} writes 8. \texttt{CTZ.B} of the \texttt{src}
+value 0 writes 8.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/CTZ} does not write it.
+
+A memory operand of \BedrockRef{isa/instructions/CTZ} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/CTZ} raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/CTZ}
+writes no operand.

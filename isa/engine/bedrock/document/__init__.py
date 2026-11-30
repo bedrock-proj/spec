@@ -35,6 +35,7 @@ from bedrock.document.sail import SailReference, sail_reference
 from bedrock.ea.profile import EaProfile
 from bedrock.event.frame import EventFrame
 from bedrock.event.kind import ERROR_CODES, EVENT_CLASSES, FRAME_TYPES
+from bedrock.format import Format
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import ANCHOR, Document, Render
@@ -76,6 +77,7 @@ FRAGMENTS = (
     Fragment(PageTable, "walks", page_table.walks),
     Fragment(PageTable, "descriptors", page_table.descriptors),
     Fragment(TriggerSlot, "words", debug.words),
+    Fragment(Format, "layout", register.format_layout),
 )
 
 TEMPLATES = Path(__file__).parent / "templates"

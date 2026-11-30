@@ -5,6 +5,10 @@ prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  high: 'The high half of the $2n$-bit value that EXTRACT shifts.'
+  dst: 'The low half of that value, and the location that receives the result.'
+  count: 'The number of bits that EXTRACT shifts the $2n$-bit value right by.'
 forms:
   # EXTRACT.{B|W|L|Q}(z) imm7(i), Rn(h), Rn(l)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

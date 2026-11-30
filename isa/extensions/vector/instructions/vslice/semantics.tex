@@ -1,3 +1,27 @@
-VSLICE numbers the elements of the old destination, followed by the elements of Vn, as one sequence. For each active
-destination element, VSLICE selects the sequence element whose index is the index of the destination element plus the unsigned count. A
-sequence index beyond both vectors produces zero. In each inactive element, the destination keeps its old value.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} reads the elements of the old \texttt{dst} followed by the
+elements of \texttt{src} as one sequence, with indices
+from 0. For each active element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes the element of that
+sequence with the index $i + k$ to element $i$ of
+\texttt{dst}, where $k$ is \texttt{count} as an unsigned integer. An index past the end of the sequence gives 0.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE}
+reads both registers before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as
+that section gives.
+
+For example, with VLEN 128 and the size \texttt{L}, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$ and
+$a_3$, and \texttt{src} holds $b_0$, $b_1$, $b_2$ and $b_3$. The sequence is $a_0$, $a_1$, $a_2$, $a_3$, $b_0$, $b_1$,
+$b_2$ and $b_3$. \texttt{govern} has bits 0, 4 and 8 set, and \texttt{count} is 6.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes $b_2$ and $b_3$ to elements 0 and 1. The index 8 of
+element 2 is past the end of the sequence, so \BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes 0 to element
+2. Element 3 is inactive and keeps $a_3$.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} raises no event of its own.

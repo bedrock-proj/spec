@@ -6,6 +6,8 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   timebase: {kind: register, register: isa/registers/INTERNAL/TIMEBASE}
+operands:
+  dst: 'Receives the value of the timebase.'
 forms:
   # RDTIME Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

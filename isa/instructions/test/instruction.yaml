@@ -9,6 +9,9 @@ flags:
   rules:
     Z: '1 when the low $n$ bits of the bitwise AND of $\mathtt{lhs}$ and $\mathtt{rhs}$ are all 0, for an operation size of $n$ bits; otherwise 0.'
     N: 'Bit $n - 1$ of the bitwise AND of $\mathtt{lhs}$ and $\mathtt{rhs}$, for an operation size of $n$ bits.'
+operands:
+  rhs: 'The value that TEST ANDs with $\mathtt{lhs}$.'
+  lhs: 'The value that TEST ANDs with $\mathtt{rhs}$.'
 forms:
   # TEST.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT

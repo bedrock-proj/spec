@@ -1,4 +1,25 @@
-INVDCACHE computes and translates the address EA. It does not read an operand value from that address. The
-address selects one maintenance block of the size that CPUID reports. INVDCACHE discards each copy of that block in a
-data cache or a unified cache in the coherence domain, and it does not write back modified data. INVDCACHE retires
-after the invalidation of the block is complete.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/INVDCACHE} calculates the effective address of \texttt{address}. The effective address uses
+the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. The address selects the
+cache-maintenance block of that byte, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of
+the \nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/INVDCACHE} makes
+the checks of a one-byte store at the address, without an alignment check, before the operation. It discards each copy
+of the block in a data cache or a unified cache in the coherence domain, and it does not write back modified data.
+\BedrockRef{isa/instructions/INVDCACHE} retires only after the operation on the whole block is complete. The
+program-order rules and the fences of
+the \nameref{bedrock-chapter:memory_model} chapter order \BedrockRef{isa/instructions/INVDCACHE} as a write to every
+byte of its block, as the
+\nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of that chapter gives. It does not read or write
+the bytes of the
+block.
+
+For example, \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports
+64, and the effective address of \texttt{address} translates to the physical address \texttt{0x12345}.
+\BedrockRef{isa/instructions/INVDCACHE}
+operates on the block from \texttt{0x12340} through \texttt{0x1237F}. It discards each copy of that block in a data
+cache or a unified cache and does not write back its modified bytes.
+
+\BedrockSemanticsItem{Events}
+A failed check of the one-byte store raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
+gives, and the operation does not occur.

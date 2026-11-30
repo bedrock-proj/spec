@@ -5,6 +5,8 @@ prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 fflags: {read: [NV, DZ, OF, UF, NX], write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
+operands:
+  dst: 'The general register that receives the value of FFLAGS.'
 forms:
   # RDFFLAGS Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

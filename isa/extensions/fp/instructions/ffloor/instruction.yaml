@@ -15,6 +15,9 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FFLOOR rounds.'
+  dst: 'Receives the integral value.'
 forms:
   # FFLOOR.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

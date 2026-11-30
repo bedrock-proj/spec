@@ -1,6 +1,7 @@
 name: FTANA
 title: "Approximate Floating-Point Tangent"
 description: 'Approximates tangent in radians over the reduced interval $[-\pi/4, \pi/4]$.'
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -27,6 +28,9 @@ accuracy_contract:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
 forms:
   # FTANA.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

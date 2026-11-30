@@ -1,10 +1,16 @@
-MADD reads \texttt{lhs}, \texttt{rhs} and \texttt{dst} at the selected size of $n$ bits. It multiplies \texttt{lhs} by
-\texttt{rhs} and adds \texttt{dst} to the product. MADD writes the low $n$ bits of the sum, $(\mathtt{dst} +
-\mathtt{lhs} \times \mathtt{rhs}) \bmod 2^{n}$, to \texttt{dst} and zero-extends them to 64 bits. These $n$ bits are the
-same when the operands are unsigned integers and when they are signed integers.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/MADD} reads \texttt{lhs}, \texttt{rhs} and \texttt{dst} at the selected size of $n$ bits.
+It multiplies \texttt{lhs} by \texttt{rhs} and adds \texttt{dst} to the product. \BedrockRef{isa/instructions/MADD}
+writes the low $n$ bits of the sum, $(\mathtt{dst} + \mathtt{lhs} \times \mathtt{rhs}) \bmod 2^{n}$, to \texttt{dst} and
+zero-extends them to 64 bits. These $n$ bits are the same when the operands are unsigned integers and when they are
+signed integers.
 
-MADD reads all three operands before it writes \texttt{dst}. When \texttt{lhs} or \texttt{rhs} names the same register
-as \texttt{dst}, that operand is the value of the register before the write.
+\BedrockRef{isa/instructions/MADD} reads all three operands before it writes \texttt{dst}. When \texttt{lhs} or
+\texttt{rhs} names the same register as \texttt{dst}, that operand is the value of the register before the write.
 
-For example, MADD.B with \texttt{lhs} = \texttt{0x0F}, \texttt{rhs} = \texttt{0x11} and \texttt{dst} = \texttt{0x02}
-computes $2 + 15 \times 17 = 257$. MADD writes the low 8 bits, \texttt{0x01}, as \texttt{0x0000000000000001}.
+For example, \texttt{MADD.B} with \texttt{lhs} = \texttt{0x0F}, \texttt{rhs} = \texttt{0x11} and \texttt{dst} =
+\texttt{0x02} computes $2 + 15 \times 17 = 257$. \BedrockRef{isa/instructions/MADD} writes the low 8 bits,
+\texttt{0x01}, as \texttt{0x0000000000000001}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/MADD} raises no event of its own for any value of its operands.

@@ -6,13 +6,14 @@ The register \BedrockRef{isa/registers/STATE/FLAGS} holds four integer flags: \B
 \BedrockRef{isa/registers/STATE/FLAGS#N}, \BedrockRef{isa/registers/STATE/FLAGS#C} and
 \BedrockRef{isa/registers/STATE/FLAGS#V}. A condition reads these four flags.
 
-An instruction writes all four flags or none of them. An instruction that writes no flag leaves FLAGS unchanged.
+An instruction writes all four flags or none of them. An instruction that writes no flag leaves
+\BedrockRef{isa/registers/STATE/FLAGS} unchanged.
 
-These instructions write FLAGS:
+These instructions write \BedrockRef{isa/registers/STATE/FLAGS}:
 \BedrockFragment{isa/instructions}{flag_writers}
 
-An instruction that tests a condition on FLAGS reads the flags that the selected condition tests.
-These instructions read FLAGS:
+An instruction that tests a condition on \BedrockRef{isa/registers/STATE/FLAGS} reads the flags that the selected
+condition tests. These instructions read \BedrockRef{isa/registers/STATE/FLAGS}:
 \BedrockFragment{isa/instructions}{flag_readers}
 
 \subsubsection{Flags of an Integer Result}\label{bedrock-section:flags:flags-of-an-integer-result}
@@ -22,23 +23,30 @@ the difference of the operands, and of the carry or the borrow that comes in, wi
 value is the low $n$ bits of the exact result. An instruction that computes its flags from an integer addition or
 subtraction writes them as follows:
 \begin{itemize}
-\item Z is 1 when all $n$ bits of the result value are 0. Otherwise, Z is 0.
-\item N is bit $n - 1$ of the result value.
-\item For an addition, C is 1 when the exact unsigned sum is $2^{n}$ or more. For a subtraction, C is 1 when the exact
-unsigned difference is less than 0. Otherwise, C is 0. For a subtraction, a C of 1 is a borrow.
-\item V is 1 when the exact signed result is less than $-2^{n-1}$ or more than $2^{n-1} - 1$. Otherwise, V is 0.
+\item \BedrockRef{isa/registers/STATE/FLAGS#Z} is 1 when all $n$ bits of the result value are 0. Otherwise,
+\BedrockRef{isa/registers/STATE/FLAGS#Z} is 0.
+\item \BedrockRef{isa/registers/STATE/FLAGS#N} is bit $n - 1$ of the result value.
+\item For an addition, \BedrockRef{isa/registers/STATE/FLAGS#C} is 1 when the exact unsigned sum is $2^{n}$ or more. For
+a subtraction, \BedrockRef{isa/registers/STATE/FLAGS#C} is 1 when the exact unsigned difference is less than 0.
+Otherwise, \BedrockRef{isa/registers/STATE/FLAGS#C} is 0. For a subtraction, a \BedrockRef{isa/registers/STATE/FLAGS#C}
+of 1 is a borrow.
+\item \BedrockRef{isa/registers/STATE/FLAGS#V} is 1 when the exact signed result is less than $-2^{n-1}$ or more than
+$2^{n-1} - 1$. Otherwise, \BedrockRef{isa/registers/STATE/FLAGS#V} is 0.
 \end{itemize}
 For an instruction that does not add or subtract, the description of the instruction gives the value of each computed
 flag.
 
-For example, \BedrockRef{isa/instructions/CMP} subtracts its operand \texttt{rhs} from its operand \texttt{lhs}. A B
-comparison with \texttt{lhs} = \texttt{0x01} and \texttt{rhs} = \texttt{0x02} gives the result value \texttt{0xFF}. Z is 0 because the result
-value is not zero. N is 1 because bit 7 of \texttt{0xFF} is 1. C is 1 because $1 - 2$ is less than 0. V is 0 because
-the signed result $-1$ is in range.
+For example, \BedrockRef{isa/instructions/CMP} subtracts its operand \texttt{rhs} from its operand \texttt{lhs}. A
+\texttt{B} comparison with \texttt{lhs} = \texttt{0x01} and \texttt{rhs} = \texttt{0x02} gives the result value
+\texttt{0xFF}. \BedrockRef{isa/registers/STATE/FLAGS#Z} is 0 because the result value is not zero.
+\BedrockRef{isa/registers/STATE/FLAGS#N} is 1 because bit 7 of \texttt{0xFF} is 1.
+\BedrockRef{isa/registers/STATE/FLAGS#C} is 1 because $1 - 2$ is less than 0. \BedrockRef{isa/registers/STATE/FLAGS#V}
+is 0 because the signed result $-1$ is in range.
 
-A B comparison with \texttt{lhs} = \texttt{0x80} and \texttt{rhs} = \texttt{0x01} gives the result value \texttt{0x7F}.
-Z is 0 and N is 0. C is 0 because $128 - 1$ is not less than 0. V is 1 because the signed result $-128 - 1 = -129$ is
-less than $-128$.
+A \texttt{B} comparison with \texttt{lhs} = \texttt{0x80} and \texttt{rhs} = \texttt{0x01} gives the result value
+\texttt{0x7F}. \BedrockRef{isa/registers/STATE/FLAGS#Z} is 0 and \BedrockRef{isa/registers/STATE/FLAGS#N} is 0.
+\BedrockRef{isa/registers/STATE/FLAGS#C} is 0 because $128 - 1$ is not less than 0.
+\BedrockRef{isa/registers/STATE/FLAGS#V} is 1 because the signed result $-128 - 1 = -129$ is less than $-128$.
 
 \subsection{Conditions}\label{bedrock-section:flags:conditions}
 
@@ -49,19 +57,31 @@ true.
 \BedrockFragment{isa/CONDITION_CODE}{conditions}
 
 In assembly syntax, the name or an alias of the condition replaces \texttt{cc} in the mnemonic. For example,
-\BedrockRef{isa/instructions/SETcc} with the condition EQ is \texttt{SETEQ}, and its alias Z gives \texttt{SETZ}.
+\BedrockRef{isa/instructions/SETcc} with the condition \BedrockRef{isa/CONDITION_CODE#EQ} is \texttt{SETEQ}, and its
+alias \texttt{Z} gives \texttt{SETZ}.
 
-The unsigned conditions ULT, UGE, ULE and UGT and the signed conditions LT, GE, LE and GT give the relation of
-\texttt{lhs} to \texttt{rhs} after a subtraction of \texttt{rhs} from \texttt{lhs}. EQ and NE give equality for both
+The unsigned conditions \BedrockRef{isa/CONDITION_CODE#ULT}, \BedrockRef{isa/CONDITION_CODE#UGE},
+\BedrockRef{isa/CONDITION_CODE#ULE} and \BedrockRef{isa/CONDITION_CODE#UGT} and the signed conditions
+\BedrockRef{isa/CONDITION_CODE#LT}, \BedrockRef{isa/CONDITION_CODE#GE}, \BedrockRef{isa/CONDITION_CODE#LE} and
+\BedrockRef{isa/CONDITION_CODE#GT} give the relation of \texttt{lhs} to \texttt{rhs} after a subtraction of \texttt{rhs}
+from \texttt{lhs}. \BedrockRef{isa/CONDITION_CODE#EQ} and \BedrockRef{isa/CONDITION_CODE#NE} give equality for both
 interpretations.
 
-For example, the first comparison of the previous example writes Z = 0, N = 1, C = 1 and V = 0. The conditions T, NE,
-ULT, MI, VC, ULE, LT and LE are true. \texttt{lhs} = \texttt{0x01} is less than \texttt{rhs} = \texttt{0x02} in both
-interpretations.
+For example, the first comparison of the previous example writes \BedrockRef{isa/registers/STATE/FLAGS#Z} = 0,
+\BedrockRef{isa/registers/STATE/FLAGS#N} = 1, \BedrockRef{isa/registers/STATE/FLAGS#C} = 1 and
+\BedrockRef{isa/registers/STATE/FLAGS#V} = 0. The conditions \BedrockRef{isa/CONDITION_CODE#T},
+\BedrockRef{isa/CONDITION_CODE#NE}, \BedrockRef{isa/CONDITION_CODE#ULT}, \BedrockRef{isa/CONDITION_CODE#MI},
+\BedrockRef{isa/CONDITION_CODE#VC}, \BedrockRef{isa/CONDITION_CODE#ULE}, \BedrockRef{isa/CONDITION_CODE#LT} and
+\BedrockRef{isa/CONDITION_CODE#LE} are true. \texttt{lhs} = \texttt{0x01} is less than \texttt{rhs} = \texttt{0x02} in
+both interpretations.
 
-The second comparison writes Z = 0, N = 0, C = 0 and V = 1. As signed values, \texttt{lhs} is $-128$ and \texttt{rhs} is
-1. LT is true because N differs from V, although N is 0. As unsigned values, \texttt{lhs} is 128 and \texttt{rhs} is
-1. UGT is true because C and Z are 0.
+The second comparison writes \BedrockRef{isa/registers/STATE/FLAGS#Z} = 0, \BedrockRef{isa/registers/STATE/FLAGS#N} = 0,
+\BedrockRef{isa/registers/STATE/FLAGS#C} = 0 and \BedrockRef{isa/registers/STATE/FLAGS#V} = 1. As signed values,
+\texttt{lhs} is $-128$ and \texttt{rhs} is 1. \BedrockRef{isa/CONDITION_CODE#LT} is true because
+\BedrockRef{isa/registers/STATE/FLAGS#N} differs from \BedrockRef{isa/registers/STATE/FLAGS#V}, although
+\BedrockRef{isa/registers/STATE/FLAGS#N} is 0. As unsigned values, \texttt{lhs} is 128 and \texttt{rhs} is 1.
+\BedrockRef{isa/CONDITION_CODE#UGT} is true because \BedrockRef{isa/registers/STATE/FLAGS#C} and
+\BedrockRef{isa/registers/STATE/FLAGS#Z} are 0.
 
 \subsection{Instructions with a Condition}\label{bedrock-section:flags:instructions-with-a-condition}
 
@@ -70,9 +90,9 @@ These instructions have a condition operand:
 
 A form can leave out conditions. The Restrictions of the form give the conditions that its condition operand takes.
 
-An instruction with a condition operand tests the condition on the four flags of FLAGS. FLAGS then holds the values
-that the last instruction before it in program order wrote to FLAGS. These instructions test the condition on other
-values:
+An instruction with a condition operand tests the condition on the four flags of \BedrockRef{isa/registers/STATE/FLAGS}.
+\BedrockRef{isa/registers/STATE/FLAGS} then holds the values that the last instruction before it in program order wrote
+to \BedrockRef{isa/registers/STATE/FLAGS}. These instructions test the condition on other values:
 \begin{itemize}
 \item \BedrockRef{isa/instructions/CMPJcc} tests the flags that \BedrockRef{isa/instructions/CMP} computes for its two
 operands.
@@ -81,5 +101,5 @@ two operands.
 \item \BedrockRef{isa/instructions/REPcc} tests flags that it makes from the value that the repeated instruction gives.
 \end{itemize}
 
-An instruction with a condition operand does not write FLAGS. The description of the instruction gives the action that
-the condition controls and what the instruction does when the condition is false.
+An instruction with a condition operand does not write \BedrockRef{isa/registers/STATE/FLAGS}. The description of the
+instruction gives the action that the condition controls and what the instruction does when the condition is false.

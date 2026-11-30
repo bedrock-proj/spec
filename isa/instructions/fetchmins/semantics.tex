@@ -1,1 +1,31 @@
-The memory order that the encoding selects applies to the whole operation.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/FETCHMINS} reads the value at \texttt{memory} at the selected size of $n$ bits. It writes
+to \texttt{memory} the smaller of that value and \texttt{value}, as signed $n$-bit integers.
+It writes the value that it read to \texttt{value}, zero-extended to the width of the register as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. \BedrockRef{isa/instructions/FETCHMINS} reads \texttt{value} before it writes the register.
+
+For example, the \texttt{B} value at \texttt{memory} is \texttt{0x80}, and \texttt{value} is \texttt{R1}, which holds
+\texttt{0x000000000000017F}. \texttt{FETCHMINS.B} reads the \texttt{B} value \texttt{0x7F} of \texttt{R1}. As signed
+integers, \texttt{0x80} is $-128$ and \texttt{0x7F} is 127, so \BedrockRef{isa/instructions/FETCHMINS} writes
+\texttt{0x80} to \texttt{memory}, and \texttt{R1} holds \texttt{0x0000000000000080}.
+
+\BedrockSemanticsItem{Memory Accesses}
+The read of \texttt{memory}, the write of \texttt{memory} and the write of \texttt{value} are one atomic
+read-modify-write operation, as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/FETCHMINS} writes \texttt{memory}
+also when the new value is equal to
+the value that it read. The effective address of \texttt{memory} must be a multiple of the selected size in bytes. The
+memory order that \texttt{order} selects applies to the whole operation, as the same section gives.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+A \texttt{memory} in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. An effective
+address of \texttt{memory} that is not a multiple of the selected size in bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The access also raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. The
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter gives the order
+of these events. When the access raises an event, \BedrockRef{isa/instructions/FETCHMINS} changes neither
+\texttt{memory} nor \texttt{value}.

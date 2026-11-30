@@ -1,0 +1,13 @@
+\texttt{fptransa\_rounded\_rational(contract, source, reference)} returns the result that the implementation gives for
+the nonzero \texttt{source} in the domain of the accuracy contract whose ID is \texttt{contract}, with its causes.
+\texttt{reference} is the reference value when it is a rational number, and \texttt{None()} otherwise.
+
+The implementation gives an infinity when the result overflows. The result is then the overflow result of the
+\nameref{bedrock-section:data_formats:rounding} section for the sign of that infinity, and the causes are
+\BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+
+Otherwise the implementation gives a finite result with the error bound that \texttt{fptransa\_approximation} gives. The
+result is exact when \texttt{reference} is a value and the result equals it. An exact result generates no cause, unless
+it is tiny and \texttt{FSTATUS.FTZ} is 1: the result is then a zero of its sign, and the causes are
+\BedrockRef{isa/registers/STATE/FFLAGS#UF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. An inexact result has the
+causes that \texttt{fp\_inexact\_result} gives.

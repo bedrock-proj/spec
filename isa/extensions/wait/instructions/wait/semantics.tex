@@ -1,7 +1,32 @@
-WAIT reads the memory operand at the selected width with acquire ordering. The comparison read and the arming of the
-monitor are indivisible. If the value differs from the expected register value, WAIT returns without blocking. If the
-values are equal, the logical processor may block until a matching \BedrockRef{isa/extensions/WAIT/instructions/WAKE} or
-a spurious return. Software therefore checks the condition again after every return.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} reads the value at \texttt{memory} at the selected size and compares
+it with the low bits of the selected size of \texttt{expected}. When the values are equal,
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} arms the monitor of the logical processor at the physical address of
+the first byte of \texttt{memory}, and the logical processor can then block until a
+\BedrockRef{isa/extensions/WAIT/instructions/WAKE} at that physical address wakes it or until a spurious return. When
+the values differ, \BedrockRef{isa/extensions/WAIT/instructions/WAIT} does not block and does not change the monitor.
+The monitor stays armed after \BedrockRef{isa/extensions/WAIT/instructions/WAIT} returns, until a
+\BedrockRef{isa/extensions/WAIT/instructions/WAKE} at its physical address disarms it. The read, the comparison and the
+arming of the monitor are indivisible. \BedrockRef{isa/extensions/WAIT/instructions/WAIT} changes no register and no
+memory value. A return from \BedrockRef{isa/extensions/WAIT/instructions/WAIT} does not mean that the value changed.
 
-The resolved physical start address of the memory operand identifies the monitor. WAIT does not modify the memory value
-or the expected register. Ordinary stores are not required to make WAIT return.
+For example, \texttt{expected} is \texttt{R1}, which holds \texttt{0xFFFFFFFF00000005}, and the first byte of
+\texttt{memory} has the physical address \texttt{0x45000}. When the \texttt{L} value at \texttt{memory} is 5,
+\texttt{WAIT.L} compares \texttt{0x00000005} with 5, arms the monitor at \texttt{0x45000}, and the logical processor can
+block. When the \texttt{L} value is 6, \texttt{WAIT.L} returns without blocking, and the monitor keeps its earlier
+state.
+
+\BedrockSemanticsItem{Memory Accesses}
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} reads \texttt{memory} with one load that has the ordering of
+\BedrockRef{isa/MEMORY_ORDER#ACQUIRE}: later memory operations of the same logical processor are ordered after it. The
+access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. The access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An
+ordinary store to the location does not have to end the wait. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} raises no event of its own. The load raises the events of the checks
+that the \nameref{bedrock-chapter:address_translation} chapter gives for the access. When the load raises an event,
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} arms no monitor and changes no state.

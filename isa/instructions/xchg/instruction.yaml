@@ -5,6 +5,9 @@ prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  first: 'One of the two values that XCHG exchanges.'
+  second: 'The other of the two values that XCHG exchanges.'
 forms:
   # XCHG.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT

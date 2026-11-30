@@ -1,0 +1,8 @@
+\texttt{fp\_significand(value)} returns $\mathtt{value} \times 2^{-\lfloor \log_2 |\mathtt{value}| \rfloor}$, a value
+with the sign of \texttt{value} and a magnitude from 1 up to 2. A zero or an infinity gives itself. It applies the steps
+of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter, with \texttt{value} as its operand. It returns the rounded result.
+The generated causes take effect by the rules of the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter.
+When the operation generates a cause and does not raise an event, it also writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.

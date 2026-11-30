@@ -1,11 +1,32 @@
-CLS reads the source at the selected size of $n$ bits. The count $k$ is the number of consecutive 1 bits of the source
-from bit $n - 1$ down to the first 0 bit. Bit $n - 1$ is part of the count. The count is from 0 through $n$. It is 0
-when bit $n - 1$ of the source is 0, and it is $n$ when all $n$ bits of the source are 1. The count is the count that
-\BedrockRef{isa/instructions/CLZ} gives for the bitwise complement of the source at the same size.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/CLS} reads \texttt{src} at the selected size of $n$ bits. The count $k$ is the number of
+consecutive 1 bits of \texttt{src} from bit $n - 1$ down to the first 0 bit. The count is from 0 through $n$. It is 0
+when bit $n - 1$ of \texttt{src} is 0, and it is $n$ when all $n$ bits of \texttt{src} are 1. The count is the count
+that \BedrockRef{isa/instructions/CLZ} gives for the bitwise complement of \texttt{src} at the same size.
 
-CLS writes the count to the destination at the selected size and zero-extends it to 64 bits, as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
+\BedrockRef{isa/instructions/CLS} writes the count to \texttt{dst} at the selected size and zero-extends it to 64 bits,
+as the \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives.
 
-For example, CLS.B of the source \texttt{0xE5} writes 3. CLS.W of the source \texttt{0x7FFF} writes 0, and CLS.L of the
-source \texttt{0xFFFFFFFF} writes 32.
+For example, \texttt{CLS.B} of the \texttt{src} value \texttt{0xE5} writes 3. \texttt{CLS.W} of the \texttt{src} value
+\texttt{0x7FFF} writes 0, and \texttt{CLS.L} of the \texttt{src} value \texttt{0xFFFFFFFF} writes 32.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/CLS} does not write it.
+
+A memory operand of \BedrockRef{isa/instructions/CLS} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/CLS} raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, \BedrockRef{isa/instructions/CLS}
+writes no operand.

@@ -56,17 +56,20 @@ origin of the event gives.
 \end{itemize}
 Event entry does not change the \BedrockRef[general-purpose registers]{isa/registers/GENERAL}.
 
-The saved PC is the address at which the interrupted context continues after a return. For an exception, the Saved PC
-column of the event-code table in the \nameref{bedrock-chapter:events} chapter gives the saved PC:
+The saved \BedrockRef{isa/registers/SPECIAL/PC} is the address at which the interrupted context continues after a
+return. For an exception, the Saved PC column of the event-code table in the \nameref{bedrock-chapter:events} chapter
+gives the saved \BedrockRef{isa/registers/SPECIAL/PC}:
 \begin{description}
 \item[Instruction] The address of the instruction that caused the exception. The instruction makes no change, except a
 change that its description gives.
 \item[Next instruction] The address of the instruction that follows the instruction that caused the exception.
-\item[Failed event] The saved PC of the event whose delivery failed.
-\item[Error code] The error code of the event gives the saved PC.
+\item[Failed event] The saved \BedrockRef{isa/registers/SPECIAL/PC} of the event whose delivery failed.
+\item[Error code] The error code of the event gives the saved \BedrockRef{isa/registers/SPECIAL/PC}.
 \end{description}
-For an interrupt or an NMI, the saved PC is the address of the next instruction that the interrupted context executes.
-The \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the saved PC of an event during a repeat.
+For an interrupt or an \BedrockRef{isa/event/classes/NMI}, the saved \BedrockRef{isa/registers/SPECIAL/PC} is the
+address of the next instruction that the interrupted context executes. The
+\nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the saved \BedrockRef{isa/registers/SPECIAL/PC} of an
+event during a repeat.
 
 Before an entry changes any state, the processor checks \BedrockRef{isa/control_registers/EPC},
 \BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS},
@@ -80,7 +83,7 @@ event.
 A user-origin entry saves the interrupted context in the user context bank. The description of
 \BedrockRef{isa/control_registers/UCTL} gives the registers of the bank. The entry writes them as follows:
 \begin{itemize}
-\item \BedrockRef{isa/control_registers/UPC} receives the saved PC.
+\item \BedrockRef{isa/control_registers/UPC} receives the saved \BedrockRef{isa/registers/SPECIAL/PC}.
 \item \BedrockRef{isa/control_registers/USP} receives \BedrockRef{isa/registers/SPECIAL/SP}.
 \item \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS},
 \BedrockRef{isa/control_registers/USS} and \BedrockRef{isa/control_registers/UXS} receive
@@ -95,7 +98,8 @@ and \BedrockRef{isa/registers/SEGMENT/XS}.
 When the frame type of the event has payload slots, the entry stores the payload below the top of the selected stack.
 \BedrockRef{isa/registers/SPECIAL/SP} is then the top of the stack minus the size of the payload. When the frame type
 has no payload slot, the entry does not access memory, and \BedrockRef{isa/registers/SPECIAL/SP} is the top of the
-stack. The \nameref{bedrock-section:events:frame-types-and-payloads} section of the \nameref{bedrock-chapter:events} chapter gives the size of the payload.
+stack. The \nameref{bedrock-section:events:frame-types-and-payloads} section of the \nameref{bedrock-chapter:events}
+chapter gives the size of the payload.
 
 A user-origin entry sets \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and \BedrockRef{isa/registers/STATE/STATUS#UO}
 to 1.
@@ -104,7 +108,8 @@ to 1.
 
 A supervisor-origin or nested entry stores a complete event frame. It subtracts the size of the frame from
 \BedrockRef{isa/registers/SPECIAL/SP}, and it stores the frame at the new \BedrockRef{isa/registers/SPECIAL/SP}. The
-\nameref{bedrock-section:events:event-frames} section of the \nameref{bedrock-chapter:events} chapter gives the frame. The entry does not change the user context bank.
+\nameref{bedrock-section:events:event-frames} section of the \nameref{bedrock-chapter:events} chapter gives the frame.
+The entry does not change the user context bank.
 
 A supervisor-origin or nested entry adds 1 to \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and keeps
 \BedrockRef{isa/registers/STATE/STATUS#UO}.
@@ -126,7 +131,7 @@ configured stack pair. The event selects the pair:
 \item \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} selects \BedrockRef{isa/control_registers/SSS} and
 \BedrockRef{isa/control_registers/SSP}.
 \item A maskable interrupt selects \BedrockRef{isa/control_registers/ISS} and \BedrockRef{isa/control_registers/ISP}.
-\item Any other exception and an NMI select \BedrockRef{isa/control_registers/FSS} and
+\item Any other exception and an \BedrockRef{isa/event/classes/NMI} select \BedrockRef{isa/control_registers/FSS} and
 \BedrockRef{isa/control_registers/FSP}.
 \end{itemize}
 \item A supervisor-origin or nested entry keeps \BedrockRef{isa/registers/SEGMENT/SS} and uses the current
@@ -188,7 +193,8 @@ supervisor mode. The frame type of \BedrockRef{isa/event/classes/EXCEPTION/SYSTE
 selects the entry:
 \begin{itemize}
 \item In user mode, the entry is a user-origin entry. It saves the user context bank, loads
-\BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP} from \BedrockRef{isa/control_registers/SSS}
+\BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP} from
+\BedrockRef{isa/control_registers/SSS}
 and \BedrockRef{isa/control_registers/SSP}, and does not access memory.
 \item In supervisor mode, the entry is a supervisor-origin or nested entry. It stores the frame below the current
 \BedrockRef{isa/registers/SPECIAL/SP} and does not change the user context bank.

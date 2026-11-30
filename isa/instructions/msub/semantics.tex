@@ -1,10 +1,16 @@
-MSUB reads \texttt{lhs}, \texttt{rhs} and \texttt{dst} at the selected size of $n$ bits. It multiplies \texttt{lhs} by
-\texttt{rhs} and subtracts the product from \texttt{dst}. MSUB writes the low $n$ bits of the difference, $(\mathtt{dst}
-- \mathtt{lhs} \times \mathtt{rhs}) \bmod 2^{n}$, to \texttt{dst} and zero-extends them to 64 bits. These $n$ bits are
-the same when the operands are unsigned integers and when they are signed integers.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/MSUB} reads \texttt{lhs}, \texttt{rhs} and \texttt{dst} at the selected size of $n$ bits.
+It multiplies \texttt{lhs} by \texttt{rhs} and subtracts the product from \texttt{dst}.
+\BedrockRef{isa/instructions/MSUB} writes the low $n$ bits of the difference, $(\mathtt{dst} - \mathtt{lhs} \times
+\mathtt{rhs}) \bmod 2^{n}$, to \texttt{dst} and zero-extends them to 64 bits. These $n$ bits are the same when the
+operands are unsigned integers and when they are signed integers.
 
-MSUB reads all three operands before it writes \texttt{dst}. When \texttt{lhs} or \texttt{rhs} names the same register
-as \texttt{dst}, that operand is the value of the register before the write.
+\BedrockRef{isa/instructions/MSUB} reads all three operands before it writes \texttt{dst}. When \texttt{lhs} or
+\texttt{rhs} names the same register as \texttt{dst}, that operand is the value of the register before the write.
 
-For example, MSUB.B with \texttt{lhs} = \texttt{0x03}, \texttt{rhs} = \texttt{0x04} and \texttt{dst} = \texttt{0x05}
-computes $5 - 3 \times 4 = -7$. MSUB writes the low 8 bits, \texttt{0xF9}, as \texttt{0x00000000000000F9}.
+For example, \texttt{MSUB.B} with \texttt{lhs} = \texttt{0x03}, \texttt{rhs} = \texttt{0x04} and \texttt{dst} =
+\texttt{0x05} computes $5 - 3 \times 4 = -7$. \BedrockRef{isa/instructions/MSUB} writes the low 8 bits, \texttt{0xF9},
+as \texttt{0x00000000000000F9}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/MSUB} raises no event of its own for any value of its operands.

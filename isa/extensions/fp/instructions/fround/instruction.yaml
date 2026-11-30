@@ -1,6 +1,7 @@
 name: FROUND
 title: "Floating-Point Round"
 description: Rounds a floating-point source to a nearest-even integral value independently of FSTATUS.RM.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -14,6 +15,9 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FROUND rounds.'
+  dst: 'Receives the integral value.'
 forms:
   # FROUND.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

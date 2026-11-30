@@ -1,6 +1,16 @@
-RDFSTATUS zero-extends the architectural 16-bit \BedrockRef{isa/registers/STATE/FSTATUS} register to 64 bits. It writes
-the result to the destination register.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} reads \BedrockRef{isa/registers/STATE/FSTATUS} and writes its
+value to \texttt{dst}, zero-extended to 64 bits. It changes no other state.
 
-FSTATUS holds the enable bits for the \BedrockRef[floating-point exception
-conditions]{isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION}, the rounding mode and the bits that control NaN
-and subnormal handling. \BedrockRef{isa/registers/STATE/FFLAGS} holds the accrued floating-point exception flags.
+For example, \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} and \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} are 1,
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_ZERO}, and all other fields of
+\BedrockRef{isa/registers/STATE/FSTATUS} are 0. \BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} writes
+\texttt{0x0000000000000130} to \texttt{dst}.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+\BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} does not apply the steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter and generates no cause.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/FP/instructions/RDFSTATUS} raises no event of its own.

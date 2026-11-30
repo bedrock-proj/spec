@@ -20,7 +20,6 @@
 - fgetexp
 - fgetman
 - fint
-- fintrz
 - fmadd
 - fmax
 - fmin

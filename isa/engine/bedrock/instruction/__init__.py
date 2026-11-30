@@ -43,6 +43,8 @@ class Instruction(Entity, AttachmentOwnerMixin):
         default_factory=lambda: Collection((), ())
     )
     forms: Collection[Slot, Form] = Field(default_factory=lambda: Collection((), ()))
+    # The role in this instruction of each operand of its forms, by name; an operand that sets the size has none.
+    operands: dict[str, Annotated[str, Field(min_length=1)]] = {}
     required_cpuid: list[Ref[CpuidField]] = []
     operand_tables: list[AttachedFile] = []
 
@@ -105,6 +107,7 @@ class Instruction(Entity, AttachmentOwnerMixin):
                 raise ValueError(
                     f"form {index}: {ComputedResult.WRITTEN} is not an operand name; repcc_observes uses it"
                 )
+        self._check_roles()
         for index, form in enumerate(self.forms):
             own = {operand.name for operand in form.operands()} | {operand.name for operand in form.implicit}
             if clash := sorted(own & {operand.name for operand in self.implicit}):
@@ -120,3 +123,19 @@ class Instruction(Entity, AttachmentOwnerMixin):
                 if index == 0:
                     observed.bind(operand)
         return self
+
+    def _check_roles(self) -> None:
+        """Each operand of the forms has a role in operands, except an operand that sets the size."""
+        shown = {operand.name: operand for form in self.forms for operand in form.operands()}
+        for name in self.operands:
+            if name not in shown:
+                raise ValueError(f"operands gives a role to {name}, which no form has")
+            if shown[name].sets_size:
+                raise ValueError(f"operands gives a role to {name}, which sets the size; its kind is its role")
+        missing = sorted(name for name, operand in shown.items() if not operand.sets_size and name not in self.operands)
+        if missing:
+            raise ValueError(f"operands gives no role to {', '.join(missing)}")
+
+    def role(self, operand: Operand) -> str | None:
+        """The role of a form's operand in this instruction, as its Field table row says it after the kind."""
+        return self.operands.get(operand.name)

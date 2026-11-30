@@ -1,6 +1,29 @@
-PTRNHI takes the significant predicate elements at odd positions, at the selected size, from each source. For each
-selected source position in increasing order, the matching even result element receives the value from \texttt{left}.
-The next odd result element receives the value from \texttt{right}. PTRNHI writes the complete destination predicate value and clears every bit outside its significant positions.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/PTRNHI} forms its result from the predicate elements of \texttt{lhs} and
+\texttt{rhs} for the element size \texttt{size}:
+predicate element $2k$ of the result is predicate element $2k + 1$ of \texttt{lhs}, and predicate element $2k + 1$ is
+predicate element $2k + 1$ of \texttt{rhs}. \BedrockRef{isa/extensions/VECTOR/instructions/PTRNHI} writes the result to
+\texttt{dst}, and 0 to every bit that is not a
+governing bit for the element size. It reads both sources before it writes \texttt{dst}. A write of a vector or
+predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-If the element count of the size is less than 2, PTRNHI raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no register.
+For example, with VLEN 128 and the size \texttt{L}, the element count is 4, and bits 0, 4, 8 and 12 are the governing
+bits. \texttt{lhs} holds the packed predicate value \texttt{0x1103}, so its predicate elements are 1, 0, 1 and 1. Bit 1
+of \texttt{lhs} is not a governing bit and takes no part. \texttt{rhs} holds \texttt{0x0110}, so its predicate elements
+are 0, 1, 1 and 0. \BedrockRef{isa/extensions/VECTOR/instructions/PTRNHI} forms the predicate elements 0, 1, 1 and 0 and
+writes \texttt{0x0110} to \texttt{dst}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, and
+\BedrockRef{isa/extensions/VECTOR/instructions/PTRNHI}
+then changes no state.
+
+For example, with VLEN 64 and the size \texttt{Q}, the element count is 1, and
+\BedrockRef{isa/extensions/VECTOR/instructions/PTRNHI} raises
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.

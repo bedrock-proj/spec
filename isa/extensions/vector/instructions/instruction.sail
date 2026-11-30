@@ -49,6 +49,18 @@ function write_elements(count, size, active, destination, elements) = match dest
 }
 
 $[sail_helper "Vector Elements"]
+val read_counts : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}.
+  (int('n), int('e), vector('n, bool), operand(VECTOR_width)) -> vector('n, bits('e))
+function read_counts(count, size, active, source) = match source {
+  Immediate(value) => vector_init(sail_mask(size, value)),
+  _ => read_elements(count, size, active, source),
+}
+
+$[sail_helper "Vector Elements"]
+val container_value : forall 'c 'e, 'c in {8, 16, 32, 64} & 'e in {8, 16, 32, 64}. (int('e), bits('c)) -> bits('e)
+function container_value(size, container) = sail_mask(size, container)
+
+$[sail_helper "Vector Elements"]
 val vlen_value : bits(VECTOR_width) -> bits(VECTOR_width)
 function vlen_value(value) = vector_value(vector_elements(element_count(64), 64, value))
 
@@ -108,6 +120,11 @@ function element_address_of(address, size, index) = {
 $[sail_helper "Gather and Scatter"]
 val read_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int) -> bits('e)
 function read_element_at(address, size, index) = read_memory(element_address_of(address, size, index))
+
+$[sail_helper "Gather and Scatter"]
+val write_element_at : forall 'e, 'e in {8, 16, 32, 64}. (element_address, int('e), int, bits('e)) -> unit
+function write_element_at(address, size, index, value) =
+  write_memory(element_address_of(address, size, index), value)
 
 $[sail_helper "Gather and Scatter"]
 val any_element : forall 'n, 'n >= 1. vector('n, bool) -> bool

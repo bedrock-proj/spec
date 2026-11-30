@@ -6,6 +6,10 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  count: 'The shift amount of each element: an immediate for every element, or the element with the same index.'
+  dst: 'The elements that VROL rotates, and the location that receives the results.'
 forms:
   # VROL.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

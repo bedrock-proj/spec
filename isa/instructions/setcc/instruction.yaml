@@ -1,9 +1,13 @@
 name: SETcc
 title: "Set Conditional"
 description: Writes one or zero to the destination according to the encoded condition.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  cc: 'The condition that SETcc tests.'
+  dst: 'The register that receives 1 when the condition is true and 0 when it is false.'
 forms:
   # SETcc Rn(r)
   - opcode_space: isa/OPCODE_SPACE#SHORT

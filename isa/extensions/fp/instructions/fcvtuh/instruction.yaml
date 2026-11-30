@@ -1,6 +1,7 @@
 name: FCVTUH
 title: "Convert Unsigned and Half Precision"
 description: Converts between H and unsigned B/W/L/Q integers.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -14,9 +15,13 @@ required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FCVTUH converts.'
+  dst: 'Receives the converted value.'
 forms:
   # FCVTUH.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUH_TO_INTEGER
     variants:
       - {encoding: "1111101110110000zzssssdddd"}
     fields:
@@ -27,6 +32,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUH_FROM_INTEGER
     variants:
       - {encoding: "1111101110110001zzssssdddd"}
     fields:
@@ -37,6 +43,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUH_FROM_INTEGER
     variants:
       - {encoding: "1111101101000zzddddeeeeeee"}
     fields:
@@ -47,6 +54,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUH.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUH_TO_INTEGER
     variants:
       - {encoding: "1111101101001zzsssseeeeeee"}
     fields:

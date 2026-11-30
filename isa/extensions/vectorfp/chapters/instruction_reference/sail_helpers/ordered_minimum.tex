@@ -1,0 +1,7 @@
+\texttt{ordered\_minimum(active, elements)} reduces the elements that \texttt{active} selects in element order. The
+result starts as the first selected element. For each selected element in turn, that first element included, the
+result becomes the lesser of the result and the element, as \BedrockRef{isa/extensions/FP/instructions/FMIN} selects
+it with the result first in operand order. With no selected element the result is positive infinity. The causes of the
+selected elements take effect together, by the rules of the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter.

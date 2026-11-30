@@ -12,9 +12,9 @@ exponent $e_{\min}$,
   \end{cases}
 \]
 The measured error is $|a - y| / \mathrm{ulp}_F(y)$. The bound applies only to finite reference values
-within the selected format's finite range; NaN, infinity and overflow follow the instruction's
+within the selected format's finite range. NaN, infinity and overflow follow the instruction's
 special-value rules.
 
-Every present accuracy contract guarantees at most 4 ULP for both the S and D formats, corresponding to at
-least 21 and 50 worst-case relative precision bits respectively for nonzero normal results. CPUID may
-advertise a smaller certified bound.
+Every present accuracy contract guarantees at most 4 ULP for both the \texttt{S} and \texttt{D} formats. CPUID may
+advertise a
+smaller certified bound.

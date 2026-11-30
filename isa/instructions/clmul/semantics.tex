@@ -1,12 +1,34 @@
-CLMUL reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It treats each value as a polynomial over
-$\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$, and multiplies the two polynomials. The product
-is the $2n$-bit value
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/CLMUL} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It treats each
+value as a polynomial over $\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$, and multiplies the two
+polynomials. The product is the $2n$-bit value
 \[
   P = \bigoplus_{i=0}^{n-1} \mathtt{src}_i \cdot (\mathtt{dst} \ll i) ,
 \]
 in which $\mathtt{src}_i$ is bit $i$ of \texttt{src}, \texttt{dst} is zero-extended to $2n$ bits before the shift, and
-$\bigoplus$ is XOR. CLMUL writes $P[n-1..0]$ to \texttt{dst} and zero-extends it to 64 bits.
+$\bigoplus$ is XOR. \BedrockRef{isa/instructions/CLMUL} writes $P[n-1..0]$ to \texttt{dst} and zero-extends it to 64
+bits.
 
-For example, CLMUL.B with the \texttt{dst} value \texttt{0x03} and the \texttt{src} value \texttt{0x03} writes
+For example, \texttt{CLMUL.B} with the \texttt{dst} value \texttt{0x03} and the \texttt{src} value \texttt{0x03} writes
 \texttt{0x0000000000000005}, because $(x + 1)(x + 1) = x^2 + 1$. With the \texttt{dst} value \texttt{0xFF} and the
-\texttt{src} value \texttt{0xFF}, $P$ is \texttt{0x5555} and CLMUL.B writes \texttt{0x0000000000000055}.
+\texttt{src} value \texttt{0xFF}, $P$ is \texttt{0x5555} and \texttt{CLMUL.B} writes \texttt{0x0000000000000055}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/CLMUL} does not write it.
+
+A memory operand of \BedrockRef{isa/instructions/CLMUL} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/CLMUL} raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event,
+\BedrockRef{isa/instructions/CLMUL} writes no operand.

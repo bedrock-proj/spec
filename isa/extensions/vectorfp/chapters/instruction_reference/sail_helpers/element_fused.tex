@@ -1,0 +1,11 @@
+\texttt{element\_fused(active, addends, firsts, seconds, negate\_product, negate\_addend)} returns the elements of
+\texttt{addends} with, in place of each element that \texttt{active} selects, the product of the elements of
+\texttt{firsts} and \texttt{seconds} at that position plus that element of \texttt{addends}. \texttt{negate\_product}
+negates the product and \texttt{negate\_addend} negates the addend. The whole expression is rounded once by the
+rules of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats}
+chapter, with the addend first in operand order, as
+\BedrockRef{isa/extensions/FP/instructions/FMADD} gives it. The causes of the selected elements take effect together, by
+the rules of the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter.

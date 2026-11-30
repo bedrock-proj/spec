@@ -5,7 +5,9 @@ prose: [semantics]
 privilege: unprivileged
 flags:
   write: {Z: copied, N: copied, C: copied, V: copied}
-  source: 'The value of $\mathtt{flags_bitmap}$ in the layout of FLAGS.'
+  source: 'The value of $\mathtt{flags\_bitmap}$ in the layout of FLAGS.'
+operands:
+  flags_bitmap: 'The value that SETF writes to FLAGS.'
 forms:
   # SETF flags_bitmap(m)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

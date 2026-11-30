@@ -1,6 +1,14 @@
-WRSEG validates a 64-bit segment-register value from the source register. It writes the value to the selected
-\BedrockRef[segment register]{isa/registers/SEGMENT}.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/WRSEG} reads the 64-bit value of \texttt{src}, checks that it is a valid
+\BedrockRef{isa/registers/formats/SEGMENT}, and writes it to the segment register \texttt{dst}.
+\BedrockRef{isa/instructions/WRSEG} checks the complete value before it changes the
+\BedrockRef{isa/terms/ARCHITECTURAL_STATE}.
 
-WRSEG validates the complete source value before the \BedrockRef{isa/terms/ARCHITECTURAL_STATE} changes. An invalid
-value raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. When validation fails, the selected segment
-register stays unchanged.
+For example, \texttt{src} holds \texttt{0x0000000000005200}, a translated window, and
+\BedrockRef{isa/instructions/WRSEG} writes that value to \texttt{dst}. When \texttt{src} holds
+\texttt{0x0000000000000100}, the value is a reserved segment value. \BedrockRef{isa/instructions/WRSEG} then raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{dst} keeps its value.
+
+\BedrockSemanticsItem{Events}
+A value of \texttt{src} that is not a valid segment value raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{dst} does not change.

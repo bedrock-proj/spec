@@ -1,2 +1,17 @@
-At the selected element size, PTRUE places one significant predicate position at the start of each element.
-PTRUE writes a new destination value with these positions set and every position between them clear.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/PTRUE} writes a predicate to \texttt{dst} whose predicate elements are
+all 1 for the element size \texttt{size}. Every
+other bit of \texttt{dst} is 0. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+For example, with VLEN 128, \texttt{PTRUE.L} sets bits 0, 4, 8 and 12 of \texttt{dst}, and \texttt{PTRUE.B} sets all 16
+bits.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/PTRUE} raises no event of its own.

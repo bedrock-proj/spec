@@ -2355,3 +2355,34 @@ def test_syscall_in_supervisor_mode_stores_a_frame(make_tree: Any) -> None:
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+@pytest.mark.parametrize(
+    ("constant", "expected"),
+    [
+        # FMOVCR.S F2 with the ID 0x10, PI in the constant table.
+        (0x10, "SINGLE_STEP"),
+        # Decode Results item 6: an ID that the table does not give is a value that the operand does not allow, also
+        # one whose low six bits are the ID of a constant (0x41 is not NEG_ZERO).
+        (0x0A, "RESERVED_INSTRUCTION_ENCODING"),
+        (0x41, "RESERVED_INSTRUCTION_ENCODING"),
+    ],
+)
+def test_a_payload_table_operand_allows_only_the_values_of_its_table(
+    make_tree: Any, constant: int, expected: str
+) -> None:
+    tree = make_tree(["fmovcr"])
+    record = instruction_record("110001", "11101100100" + "0" + "00" + "0010", bytes([constant]))
+    scenario = f"""
+        val scenario : unit -> event
+        function scenario() = {{
+          {ALL_EXTENSIONS}
+          try {{
+            match decode({record}) {{
+              FMOVCR_FORM0(o) => if o.fconst_id == FMOVCR_CONSTANT_PI then SINGLE_STEP else INVALID_OPCODE,
+              _ => INVALID_OPCODE,
+            }}
+          }} catch {{ Event(raised) => raised }}
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected

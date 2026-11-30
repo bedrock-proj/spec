@@ -22,7 +22,7 @@
 << bar(walk.linear, 0, "linear address") >>
 \node[bedrockFlowOperation,minimum height=0.20in,font=\scriptsize] (canonical) at (<< num(walk.sign.center) >>,<< num(g.canonical_y) >>) {canonical check};
 \draw[bedrockWalkField] (<< num(walk.sign.center) >>,0) -- (canonical.north);
-\node[bedrockFlowMemory,minimum width=<< g.table_width >>in,minimum height=0.20in,font=\scriptsize] (root) at (<< num(g.table_x) >>,<< num(g.root_y) >>) {PTCR.ROOT\_PAGE};
+\node[bedrockFlowMemory,minimum width=<< g.table_width >>in,minimum height=0.20in,font=\scriptsize] (root) at (<< num(g.table_x) >>,<< num(g.root_y) >>) {\texttt{PTCR.ROOT\_PAGE}};
 <% for step in walk.steps %>
 <% set n = loop.index0 %>
 \node[bedrockWalkBox,minimum width=<< g.table_width >>in] (t<< n >>) at (<< num(g.table_x) >>,<< num(step.y) >>) {<< size(step.level.table_bytes) >> << step.level.name|tex >> table object};

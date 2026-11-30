@@ -26,3 +26,12 @@ function monitored_read(width, location) = {
 $[sail_helper "Wait"]
 val arm_monitor : bits(64) -> unit
 function arm_monitor(physical) = wait_monitor = Some(physical)
+
+// WAKE resolves the physical start address of its operand as a load would, without an access to the memory, and wakes
+// the waiter whose armed monitor has that address: the monitor of the logical processor is disarmed.
+$[sail_helper "Wait"]
+val wake_monitor : address -> unit
+function wake_monitor(location) = {
+  let physical = start_physical(translate_access(location, 1, ACCESS_LOAD, user_domain()));
+  if wait_monitor == Some(physical) then wait_monitor = None()
+}

@@ -1,7 +1,10 @@
-Until SPECFENCE retires, no architecturally younger instruction may issue an operation that is externally observable or
-transiently data-dependent. When SPECFENCE retires, no architecturally older conditional control transfer or faulting
-instruction may remain unresolved.
+\BedrockSemanticsItem{Effect}
+Until \BedrockRef{isa/instructions/SPECFENCE} retires, no architecturally younger instruction issues an operation that
+is externally observable or transiently data-dependent. When \BedrockRef{isa/instructions/SPECFENCE} retires, no
+architecturally older conditional control transfer or faulting instruction remains unresolved.
+\BedrockRef{isa/instructions/SPECFENCE} does not order memory accesses as the
+\nameref{bedrock-section:memory_model:fences} section of the \nameref{bedrock-chapter:memory_model} chapter defines
+fences. It makes no memory access and changes no register, flag or memory value.
 
-SPECFENCE changes no register, flag or memory value. It is not a memory-ordering fence. Programs that need architectural
-memory ordering use \BedrockRef{isa/instructions/RFENCE}, \BedrockRef{isa/instructions/WFENCE} or
-\BedrockRef{isa/instructions/AFENCE}.
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/SPECFENCE} raises no event of its own.

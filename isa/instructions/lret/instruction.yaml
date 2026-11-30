@@ -1,6 +1,6 @@
 name: LRET
 title: "Long Return"
-description: Pops a long return frame and atomically restores CS:PC.
+description: Pops a long return record and atomically restores CS:PC.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

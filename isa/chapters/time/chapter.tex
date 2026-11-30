@@ -47,7 +47,8 @@ A post sets the pending bit of the identity. The enable bit of the identity,
 \BedrockRef{isa/control_registers/ECR#V} and \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} do not prevent the post.
 They decide only when the processor admits the interrupt.
 
-For example, when the timer expires while the enable bit of its identity is 0, the pending bit of the identity becomes 1.
+For example, when the timer expires while the enable bit of its identity is 0, the pending bit of the identity becomes
+1.
 A logical processor in the halted state stays in it, because the interrupt is not admissible. The identity stays
 pending.
 
@@ -75,7 +76,8 @@ deadline does not post. When the replaced deadline expires first, it posts its i
 
 \subsection{Reset}\label{bedrock-section:time:reset}
 
-A warm reset keeps the value of the timebase. A cold reset sets the timebase to 0 and starts a new epoch. Timebase values
+A warm reset keeps the value of the timebase. A cold reset sets the timebase to 0 and starts a new epoch. Timebase
+values
 from two different epochs have no defined order.
 
 Warm reset and cold reset disarm the deadline timer. The reset of the timer does not change the interrupt file. The

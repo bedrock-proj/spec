@@ -1,7 +1,8 @@
 \subsection{WAIT Discovery}\label{bedrock-section:cpuid:wait-discovery}
 
-Software checks \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#WAIT} before it runs \BedrockRef{isa/extensions/WAIT/instructions/WAIT} or
-\BedrockRef{isa/extensions/WAIT/instructions/WAKE}. WAIT has no parameters that differ between implementations, so the
-leaf holds only the common header.
+Software checks \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#WAIT} before it runs
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} or \BedrockRef{isa/extensions/WAIT/instructions/WAKE}.
+\BedrockRef{isa/extensions/WAIT} has no parameters that differ between implementations, and its leaf holds only the
+common header.
 
 \BedrockFragment{isa/extensions/WAIT}{discovery}

@@ -1,8 +1,13 @@
 name: FETCHXOR
 title: "Atomic Fetch Xor"
 description: Atomically XORs the value with memory and returns the old memory value in the value register.
+prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  order: 'The memory order of the operation.'
+  value: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
+  memory: 'The location that FETCHXOR reads and replaces.'
 forms:
   # FETCHXOR.{B|W|L|Q}(z)/order(o) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

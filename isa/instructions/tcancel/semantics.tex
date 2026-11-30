@@ -1,3 +1,8 @@
-TCANCEL atomically disarms the deadline timer of the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR}. When the timer
-is already disarmed, TCANCEL is a valid no-op. TCANCEL does not clear or claim any pending identity in the interrupt
-file. It does not order memory operations.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/TCANCEL} disarms the deadline timer of the executing
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR} in one step. When the timer is already disarmed,
+\BedrockRef{isa/instructions/TCANCEL} changes nothing. \BedrockRef{isa/instructions/TCANCEL} does not clear or claim a
+pending identity in the interrupt file. It makes no memory access and does not order memory accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/TCANCEL} raises no event of its own.

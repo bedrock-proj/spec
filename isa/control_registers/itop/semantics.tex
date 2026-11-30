@@ -1,3 +1,5 @@
-ITOP is read-only. WRCR has no control register at the selector of ITOP, so a WRCR to that selector
-raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}. An identity is eligible when its pending and enable bits are both set and it passes
-\BedrockRef{isa/control_registers/ITHRESH#THRESHOLD}. Lower identity numbers have higher priority.
+\BedrockRef{isa/control_registers/ITOP} is read-only. \BedrockRef{isa/instructions/WRCR} has no control register at the
+selector of \BedrockRef{isa/control_registers/ITOP}. A \BedrockRef{isa/instructions/WRCR} to that selector raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}. An identity is eligible when its pending and enable
+bits are both set and it passes \BedrockRef{isa/control_registers/ITHRESH#THRESHOLD}. Lower identity numbers have higher
+priority.

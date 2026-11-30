@@ -1,0 +1,13 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/SETcc} tests the condition that \texttt{cc} selects on
+\BedrockRef{isa/registers/STATE/FLAGS}, as the \nameref{bedrock-section:flags:conditions} section of the
+\nameref{bedrock-chapter:flags} chapter gives. It writes 1 to \texttt{dst} when the condition is true and 0 when it is
+false, as a 64-bit value.
+
+For example, \BedrockRef{isa/registers/STATE/FLAGS#Z} and \BedrockRef{isa/registers/STATE/FLAGS#C} are 1, and
+\BedrockRef{isa/registers/STATE/FLAGS#N} and \BedrockRef{isa/registers/STATE/FLAGS#V} are 0.
+\BedrockRef{isa/instructions/SETcc} with the condition \texttt{ULE} writes \texttt{0x0000000000000001} to \texttt{dst}.
+\BedrockRef{isa/instructions/SETcc} with the condition \texttt{GT} writes \texttt{0x0000000000000000}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/SETcc} raises no event of its own.

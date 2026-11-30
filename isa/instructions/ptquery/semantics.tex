@@ -1,29 +1,39 @@
-PTQUERY reads the raw descriptor that a linear address and a requested page-table level select. When PTQUERY
-cannot read the requested entry, it returns zero.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/PTQUERY} reads the raw descriptor that the linear address of \texttt{src} and the level
+\texttt{pt\_level} select, and writes it to \texttt{dst}. When \BedrockRef{isa/instructions/PTQUERY} cannot read the
+requested descriptor, it writes 0 to \texttt{dst}. A register \texttt{src} holds the linear address. For a memory
+\texttt{src}, the linear address is the result of the segment pre-translation of the byte at its effective address, as
+the \nameref{bedrock-section:address_translation:segment-pre-translation} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. The effective address uses the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. \BedrockRef{isa/instructions/PTQUERY} does not read the
+source memory.
 
-PTQUERY reports a query of a level above the level where the walk of the format that
-\BedrockRef{isa/control_registers/PTCR#TT} selects starts as unsuccessful before it reads a PTE. For example, with
-\BedrockRef{isa/control_registers/PTCR/TT#LA45}, an L4 query is unsuccessful. When
-\BedrockRef{isa/control_registers/PTCR#TT} holds a format that
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} does not report, no geometry is
-selected. PTQUERY then reports each query as unsuccessful before it reads a PTE.
-
-PTQUERY executes in this order:
+\BedrockRef{isa/instructions/PTQUERY} walks the page table in this order:
 \begin{enumerate}
-\item PTQUERY computes the linear address without reading the source memory. A source register holds the linear
-address. A source memory operand gives the segment pre-translation of its byte, and a segment-bound failure raises
-\BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION}. A noncanonical address makes the query
-unsuccessful.
-\item Starting at the \BedrockRef{isa/control_registers/PTCR} root, PTQUERY reads one 64-bit PTE per level. Each
-entry before the requested level must be a valid table pointer. A valid leaf at an earlier level stops the traversal
-to a lower requested level.
-\item PTQUERY stops after it reads the requested level. A structurally malformed entry or a valid leaf ends the query
-at that level.
-\item PTQUERY returns the raw PTE of the requested level. The table-pointer validity check uses the current source level. The traversal
-keeps the complete \BedrockRef{isa/PAGE_TABLE#TABLE.NEXT_TABLE} value.
+\item A noncanonical linear address makes the query unsuccessful.
+\item Starting at the root that \BedrockRef{isa/control_registers/PTCR} gives, \BedrockRef{isa/instructions/PTQUERY}
+reads one 64-bit descriptor for each level. Each descriptor before the requested level must be a valid table pointer. A
+valid leaf at an earlier level stops the walk before the requested level.
+\item \BedrockRef{isa/instructions/PTQUERY} stops after it reads the descriptor of the requested level, whether that
+descriptor is a valid table pointer, a valid leaf or neither.
+\item \BedrockRef{isa/instructions/PTQUERY} gives the raw descriptor of the requested level. The check of a table
+pointer uses the level of that descriptor, and the walk keeps the complete \BedrockRef{isa/PAGE_TABLE#TABLE.NEXT_TABLE}
+value.
 \end{enumerate}
-A failure before PTQUERY reads the requested entry returns zero.
+A failure before \BedrockRef{isa/instructions/PTQUERY} reads the requested descriptor makes the query unsuccessful.
 
-The walk ignores \BedrockRef{isa/control_registers/PTCR#PE}. It does not set the
-\BedrockRef[A]{isa/PAGE_TABLE#LEAF.A} bit or the \BedrockRef[D]{isa/PAGE_TABLE#LEAF.D} bit, and it does not modify
-a TLB. A walk failure does not raise an \texttt{ADDRESS\_TRANSLATION} family event.
+A query of a level above the level where the walk of the format that \BedrockRef{isa/control_registers/PTCR#TT} selects
+starts is unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor. When
+\BedrockRef{isa/control_registers/PTCR#TT} holds a format that
+\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} does not report, every query is
+unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor. For example, with
+\BedrockRef{isa/control_registers/PTCR/TT#LA45}, an \BedrockRef{isa/PAGE_TABLE#L4} query is unsuccessful.
+
+The walk ignores \BedrockRef{isa/control_registers/PTCR#PE}. It does not set the \BedrockRef{isa/PAGE_TABLE#LEAF.A} bit
+or the \BedrockRef{isa/PAGE_TABLE#LEAF.D} bit, and it does not change a TLB entry.
+
+\BedrockSemanticsItem{Events}
+For a memory \texttt{src}, a segment pre-translation that does not cover the byte raises
+\BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION}, and \BedrockRef{isa/instructions/PTQUERY} changes no
+state. A failure of the walk raises no event.

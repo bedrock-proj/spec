@@ -97,8 +97,12 @@
 \newcommand{\BedrockInstructionDescriptionHeading}[1]{%
   \par\Needspace{0.80in}%
   \subsection*{#1}}
+% #1 an item of Detailed Semantics: Effect, Elements, Floating-Point Behavior, Memory Accesses or Events.
+\newcommand{\BedrockSemanticsItem}[1]{%
+  \par\Needspace{0.70in}\vspace{4pt}%
+  {\normalsize\bfseries #1\par}\vspace{3pt}}
 % Code: every space is one character wide, also after punctuation.
-\newenvironment{BedrockCode}{\par\begingroup\small\ttfamily\frenchspacing\raggedright}{\par\endgroup}
+\newenvironment{BedrockCode}{\par\begingroup\small\ttfamily\frenchspacing\raggedright\setlength{\parskip}{0pt}}{\par\endgroup}
 \newcommand{\BedrockCodeLine}[1]{\noindent #1\par}
 % An entry of the Sail Helpers section: #1 its link label (empty for a helper type) and #2 its name. Its declaration
 % follows in a BedrockCode block.

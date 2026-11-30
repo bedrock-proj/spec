@@ -1,3 +1,26 @@
-VTRUNCB copies the low B field of each selected W, L or Q source container into the low B field of the corresponding
-destination container. For an active container, the destination bytes above that field keep their previous values. An
-inactive container keeps its complete previous destination value.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCB} treats \texttt{src} and \texttt{dst} as containers of the size
+\texttt{size}, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCB} writes the value of the size \texttt{B} in the low bytes of the
+container of \texttt{src} to the low bytes of the container of \texttt{dst} with the same index. The other bytes of that
+container of \texttt{dst} keep their values. \BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCB} reads \texttt{src}
+before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as
+that section gives.
+
+For example, with VLEN 64 and the size \texttt{W}, there are 4 containers. \texttt{govern} has bits 0, 2 and 4 set, so
+containers 0, 1 and 2 are active and container 3 is inactive. \texttt{src} holds the containers \texttt{0x1234},
+\texttt{0xABCD}, \texttt{0x00FF} and \texttt{0x5678}, and \texttt{dst} holds \texttt{0xAAAA} in every container.
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCB} writes \texttt{0xAA34}, \texttt{0xAACD} and \texttt{0xAAFF} to
+containers 0, 1 and 2. Container 3 keeps \texttt{0xAAAA}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/VTRUNCB} raises no event of its own.

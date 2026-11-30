@@ -123,7 +123,7 @@ These rules apply to each byte of an access separately.
 
 \subsection{Cache Policies}\label{bedrock-section:memory_model:cache-policies}
 
-\BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} of a leaf selects the cache policy of an access to normal memory. Every policy
+\BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} of a leaf selects the cache policy of an access to normal memory. Every policy
 uses the same coherence order, multi-copy atomicity, access atomicity, atomic operations and fences. A policy changes
 only how caches keep copies of the bytes and how stores combine. The policies are:
 \begin{description}
@@ -138,11 +138,11 @@ a copy. A store can combine with adjacent byte writes before it enters coherence
 write and the program order of the writes to each byte. Caches keep no copy.
 \end{description}
 
-Two mappings of one physical byte with different CP values use the same coherence order of that byte. A load, an
-instruction fetch or an atomic operation through either mapping observes the same physical value under the ordering
-rules.
+Two mappings of one physical byte with different \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} values use the same coherence
+order of that byte. A load, an instruction fetch or an atomic operation through either mapping observes the same
+physical value under the ordering rules.
 
-These instructions complete the pending WRITE\_COMBINING stores:
+These instructions complete the pending \BedrockRef{isa/PAGE_TABLE/CP#WRITE_COMBINING} stores:
 \begin{itemize}
 \item \BedrockRef{isa/instructions/WFENCE} and \BedrockRef{isa/instructions/AFENCE} complete every earlier pending
 store.
@@ -152,7 +152,8 @@ store.
 
 \subsection{Access Atomicity and Alignment}\label{bedrock-section:memory_model:access-atomicity-and-alignment}
 
-The \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives natural alignment and the accesses that must be naturally
+The \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives
+natural alignment and the accesses that must be naturally
 aligned.
 
 A load or a store to normal memory is tear-free when all of its bytes lie in one access-atomicity granule.
@@ -175,10 +176,10 @@ A cache-maintenance block is a range of physical addresses. Its size $G$ is the 
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports. A
 cache-maintenance instruction computes and translates its effective address, and it does not read memory at that
 address. For the physical address $A$ of the result, it operates on the block from $\lfloor A / G \rfloor G$ through
-$\lfloor A / G \rfloor G + G - 1$. The block lies in one page, because $G$ divides the size of every leaf. Before the
-cache operation, the processor makes the checks of a one-byte access at the effective address, without the alignment
-check. The access is a store for \BedrockRef{isa/instructions/INVDCACHE} and a load for the other cache-maintenance
-instructions. A fault leaves the block unchanged.
+$\lfloor A / G \rfloor G + G - 1$. The size $G$ divides the size of every leaf, and the block lies in one page. Before
+the cache operation, the processor makes the checks of a one-byte access at the effective address, without the
+alignment check. The access is a store for \BedrockRef{isa/instructions/INVDCACHE} and a load for the other
+cache-maintenance instructions. A fault leaves the block unchanged.
 
 The descriptions of \BedrockRef{isa/instructions/FLSHDCACHE}, \BedrockRef{isa/instructions/INVDCACHE},
 \BedrockRef{isa/instructions/WRBKDCACHE}, \BedrockRef{isa/instructions/INVICACHE} and
@@ -201,7 +202,7 @@ changed bytes.
 \end{enumerate}
 To execute changed bytes on the logical processor that stored them, software executes
 \BedrockRef{isa/instructions/SYNCCACHE} for each block that holds changed bytes and then branches to the changed bytes.
-Both sequences apply at every CP value of the mappings of the changed bytes.
+Both sequences apply at every \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} value of the mappings of the changed bytes.
 
 \subsection{Atomic Operations}\label{bedrock-section:memory_model:atomic-operations}
 

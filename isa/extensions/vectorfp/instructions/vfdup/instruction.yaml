@@ -8,6 +8,9 @@ fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX:
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  src: 'The F register whose value VFDUP writes to every element.'
+  dst: 'The vector register that receives the elements.'
 forms:
   # VFDUP.{H|S|D}(z) Fn(r), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG

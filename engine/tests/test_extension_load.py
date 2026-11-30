@@ -8,7 +8,7 @@ import textwrap
 from typing import Any
 
 import pytest
-from conftest import SPEC, Tree
+from conftest import SPEC, Tree, with_placeholder_roles
 
 from bedrock.errors import LoadError
 from bedrock.instruction.kind import INSTRUCTIONS
@@ -88,7 +88,7 @@ def extension(
         tree.write(f"{directory}/instructions/instruction.yaml", "- only\n")
         tree.write(
             f"{directory}/instructions/only/instruction.yaml",
-            "name: ONLY\ntitle: test\n" + textwrap.dedent(instruction),
+            "name: ONLY\ntitle: test\n" + with_placeholder_roles(textwrap.dedent(instruction)),
         )
     tree.append("isa/extensions/extension.yaml", name)
 

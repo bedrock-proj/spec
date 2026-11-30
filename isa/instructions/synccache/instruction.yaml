@@ -4,6 +4,8 @@ description: Synchronize one cache-maintenance block for local instruction fetch
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  address: 'A byte of the cache-maintenance block that SYNCCACHE operates on. SYNCCACHE uses only its address.'
 forms:
   # SYNCCACHE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

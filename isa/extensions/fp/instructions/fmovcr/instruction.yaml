@@ -9,6 +9,9 @@ fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX:
 operand_tables: [constant]
 implicit:
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  dst: 'The F register that receives the constant.'
+  fconst_id: 'The ID of the constant that FMOVCR writes.'
 forms:
   # FMOVCR.{S|D}(z) <fconst_id>, Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

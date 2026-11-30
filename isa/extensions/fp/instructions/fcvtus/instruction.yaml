@@ -1,6 +1,7 @@
 name: FCVTUS
 title: "Convert Unsigned and Single Precision"
 description: Converts between S and unsigned B/W/L/Q integers.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -12,9 +13,13 @@ fflags:
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  src: 'The value that FCVTUS converts.'
+  dst: 'Receives the converted value.'
 forms:
   # FCVTUS.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUS_TO_INTEGER
     variants:
       - {encoding: "1111101110101000zzssssdddd"}
     fields:
@@ -25,6 +30,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUS_FROM_INTEGER
     variants:
       - {encoding: "1111101110101001zzssssdddd"}
     fields:
@@ -35,6 +41,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUS_FROM_INTEGER
     variants:
       - {encoding: "1111101100110zzddddeeeeeee"}
     fields:
@@ -45,6 +52,7 @@ forms:
     syntax_order: [src, dst]
   # FCVTUS.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FCVTUS_TO_INTEGER
     variants:
       - {encoding: "1111101100111zzsssseeeeeee"}
     fields:

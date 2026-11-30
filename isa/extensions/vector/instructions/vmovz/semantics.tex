@@ -1,3 +1,44 @@
-The governing predicate selects the contiguous memory elements that VMOVZ reads. Each active element receives its
-corresponding memory element. Each inactive element receives zero. The resulting elements replace the destination vector
-value at the selected width.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} writes each active element of \texttt{src} to the element of
+\texttt{dst} with the same index, and 0 to each
+inactive element of \texttt{dst}. It writes every element of \texttt{dst}. A write of a vector or predicate register
+writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. \BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ}
+does not access the memory of an inactive element
+and raises no event for it, and it writes 0 to that element of \texttt{dst} instead of keeping it.
+
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0 and 8 set, so elements 0 and 2 are
+active. When \texttt{src} holds the elements \texttt{0x11111111}, \texttt{0x22222222}, \texttt{0x33333333} and
+\texttt{0x44444444} and \texttt{dst} holds \texttt{0xAAAAAAAA} in every element,
+\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} writes \texttt{0x11111111}, \texttt{0x00000000},
+\texttt{0x33333333} and \texttt{0x00000000} to \texttt{dst}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
+the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
+access checks every element that it accesses before it reads or writes any element. The accesses use the segment that
+the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} raises no event of its own. A memory operand raises the events of
+the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an
+access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} accesses memory, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an
+access raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VMOVZ} changes no state.

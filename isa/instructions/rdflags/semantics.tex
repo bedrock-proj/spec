@@ -1,2 +1,10 @@
-RDFLAGS zero-extends the architectural 16-bit \BedrockRef{isa/registers/STATE/FLAGS} register to 64 bits. It writes the
-result to the destination register.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/RDFLAGS} writes the 16-bit value of \BedrockRef{isa/registers/STATE/FLAGS}, zero-extended
+to 64 bits, to \texttt{dst}.
+
+For example, \BedrockRef{isa/registers/STATE/FLAGS#Z} and \BedrockRef{isa/registers/STATE/FLAGS#C} are 1, and
+\BedrockRef{isa/registers/STATE/FLAGS#N} and \BedrockRef{isa/registers/STATE/FLAGS#V} are 0. \texttt{FLAGS} then holds
+\texttt{0x000A}, and \BedrockRef{isa/instructions/RDFLAGS} writes \texttt{0x000000000000000A} to \texttt{dst}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/RDFLAGS} raises no event of its own.

@@ -12,6 +12,9 @@ flags:
     N: 'Bit $n - 1$ of $\mathtt{dst} - \mathtt{src}$ minus the incoming C, for an operation size of $n$ bits.'
     C: '1 when the unsigned value of $\mathtt{dst} - \mathtt{src}$ minus the incoming C is less than 0, for an operation size of $n$ bits; otherwise 0. A 1 is a borrow.'
     V: '1 when the signed value of $\mathtt{dst} - \mathtt{src}$ minus the incoming C is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.'
+operands:
+  src: 'The value that SBB subtracts from $\mathtt{dst}$ with the incoming borrow.'
+  dst: 'The minuend, and the location that receives the difference.'
 forms:
   # SBB.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

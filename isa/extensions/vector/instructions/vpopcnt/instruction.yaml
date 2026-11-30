@@ -6,9 +6,14 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VPOPCNT reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form VPOPCNT \texttt{Pn, Vn} also the elements that VPOPCNT reads.'
 forms:
   # VPOPCNT.{B|W|L|Q}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: VPOPCNT_IN_PLACE
     variants:
       - {encoding: "11111010000100zz1ppppvvvvv"}
     fields:

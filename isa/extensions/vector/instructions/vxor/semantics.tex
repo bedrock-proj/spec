@@ -1,8 +1,53 @@
-The register form computes the selected-width bitwise exclusive OR of each active source element and the corresponding old
-destination element. It writes the result to the destination. The memory-source form computes the XOR of each active memory
-element and the corresponding old destination element. In both forms, an inactive destination element keeps its previous
-value.
+\BedrockSemanticsItem{Effect}
+For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VXOR} computes the bitwise exclusive OR of the
+two elements, where the first operand is the
+element of \texttt{dst} and the second operand is the element of \texttt{src} with the same index. It writes the result
+to that element of \texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VXOR} reads both operands before it
+writes \texttt{dst}. A write of a vector or
+predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-The memory-destination form reads each active destination element and computes its selected-width bitwise exclusive OR
-with the corresponding element of the source register. It writes the result back to the same element. An inactive memory
-element stays unchanged.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
+the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
+result of each element depends only on the two elements with its index.
+
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0 and 8 set. Elements 0 and 2 are active.
+\texttt{dst} holds the elements \texttt{0xFFFF0000}, \texttt{0x11111111}, \texttt{0x00FF00FF} and \texttt{0x22222222}.
+\texttt{src} holds \texttt{0x0F0F0F0F} in every element. \BedrockRef{isa/extensions/VECTOR/instructions/VXOR} writes
+\texttt{0xF0F00F0F}, \texttt{0x11111111}, \texttt{0x0FF00FF0} and \texttt{0x22222222}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and
+then one store of the results to the same elements. Element $i$ is at the address of the operand plus $i$ times the
+element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each access
+checks every element that it accesses before it reads or writes any element. The load and the store of \texttt{dst} are
+two accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
+section of the \nameref{bedrock-chapter:memory_model} chapter defines it. The accesses use the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/VXOR} raises no event of its own. A memory operand raises the events of
+the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it
+accesses. In MMIO, an access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VXOR} accesses memory, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory \texttt{dst} in MMIO, which
+\BedrockRef{isa/extensions/VECTOR/instructions/VXOR} reads and writes, raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VXOR} reads it, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event,
+\BedrockRef{isa/extensions/VECTOR/instructions/VXOR} changes no state. When the store of \texttt{dst} raises an event,
+no element of the memory changes.

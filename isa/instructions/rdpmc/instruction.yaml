@@ -4,6 +4,9 @@ description: Read the 64-bit performance counter selected by a constant counter 
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  counter_id: 'The counter ID of the performance counter that RDPMC reads.'
+  dst: 'Receives the 64-bit value of the counter.'
 forms:
   # RDPMC <imm16>, Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

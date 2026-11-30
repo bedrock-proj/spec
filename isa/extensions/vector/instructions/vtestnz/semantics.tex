@@ -1,7 +1,46 @@
-At the selected B, W, L or Q width, VTESTNZ computes the bitwise AND of each left-hand Vn element and the corresponding
-right-hand element. The register form reads the right-hand element from the corresponding Vn element. The memory form reads
-it from the corresponding element of the complete vector-length VEA source.
+\BedrockSemanticsItem{Effect}
+For each element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VTESTNZ} computes the bitwise AND of element $i$ of
+\texttt{lhs} and element $i$ of \texttt{rhs}.
+Predicate element $i$ of the result is 1 when element $i$ is active and the AND is not 0, and 0 otherwise.
+\BedrockRef{isa/extensions/VECTOR/instructions/VTESTNZ}
+writes the result to \texttt{dst}, and 0 to every bit that is not a governing bit for the element size. A write of a
+vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-The complete result value replaces the destination predicate. VTESTNZ sets the bit at the significant predicate position
-of an element only when the governing bit of the element is set and the element result is nonzero. Every other predicate
-bit is clear.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element gives 0 in the result, and
+\BedrockRef{isa/extensions/VECTOR/instructions/VTESTNZ}
+does not access its memory and raises no event for it.
+
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
+active, and element 3 is inactive. \texttt{lhs} holds the elements \texttt{0x0000000F}, \texttt{0x000000F0},
+\texttt{0x000000FF} and 0. \texttt{rhs} holds \texttt{0x000000F0}, \texttt{0x000000F0}, 0 and 0. The AND is 0 for
+elements 0, 2 and 3 and \texttt{0x000000F0} for element 1. \BedrockRef{isa/extensions/VECTOR/instructions/VTESTNZ}
+writes a predicate with only bit 4 set. Element 3 gives 0 because it is inactive.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{rhs} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
+the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
+access checks every element that it accesses before it reads or writes any element. The accesses use the segment that
+the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/VTESTNZ} raises no event of its own. A memory operand raises the events
+of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. In MMIO, an
+access of a memory operand that is not one load or one store of 1, 2, 4 or 8 bytes raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTOR/instructions/VTESTNZ} accesses memory, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an
+access raises an event, \BedrockRef{isa/extensions/VECTOR/instructions/VTESTNZ} changes no state.

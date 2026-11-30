@@ -38,6 +38,7 @@ from bedrock.isa import IsaSpec
 from bedrock.page_table import LevelFieldKind, PageTable
 from bedrock.register import Register, RegisterRole
 from bedrock.register.group import RegisterGroup
+from bedrock.register.width import WidthRule
 from bedrock.sail import cpuid
 from bedrock.size import Size
 from bedrock.slot_record.field import PresenceField
@@ -129,6 +130,7 @@ def declarations(spec: IsaSpec) -> str:
             lines += _page_table(spec, entity, constructors)
     lines += _operand_width(spec)
     lines += cpuid.declarations(spec)
+    lines += cpuid.extension_declarations(spec, lambda table: _table_type(spec, table))
     return "\n".join(lines)
 
 
@@ -570,12 +572,17 @@ def _group_type(spec: IsaSpec, group: RegisterGroup) -> str:
 
 
 def _operand_width(spec: IsaSpec) -> list[str]:
-    """operand_width('n): the widths of an operand, in bits: every size, the bits of each register group and twice the
-    bits of each group that a register pair operand selects from. Every group counts, so the Sail of a unit can read
-    an operand of its group whether or not an instruction of the model selects from it.
+    """operand_width('n): the widths of an operand, in bits: every size, the bits of each register group, every width
+    that the width rule of a group gives when an instruction executes, and twice the bits of each group that a register
+    pair operand selects from. Every group counts, so the Sail of a unit can read an operand of its group whether or
+    not an instruction of the model selects from it.
     """
     widths = {entity.bytes * 8 for entity in spec.registry if isinstance(entity, Size)}
     widths |= {_group_bits(spec, group) for group in spec.registry if isinstance(group, RegisterGroup)}
+    for group in spec.registry:
+        if isinstance(group, RegisterGroup) and isinstance(group.width, str) and group.width in spec.width_rules:
+            rule = spec.width_rules[group.width]
+            widths |= {rule.bits(value) for value in rule.values}
     widths |= {2 * _group_bits(spec, group) for group in _pair_groups(spec)}
     return [f"type operand_width('n : Int) -> Bool = 'n in {{{', '.join(map(str, sorted(widths)))}}}", ""]
 
@@ -857,60 +864,107 @@ def _stack_record_read(record: StackRecord) -> list[str]:
     ]
 
 
+def _record_rule(spec: IsaSpec, record: StateRecord) -> WidthRule | None:
+    """The width rule of the registers of a record that have one, or None when every register has a fixed width. The
+    record's layout follows the implementation value that the rule reads, so all such registers share one value.
+    """
+    names = {
+        group.width
+        for slot in record.slots
+        if isinstance(slot, RegisterSlot)
+        for register in slot.expand(spec.registry)
+        if isinstance((group := _group(spec, register)).width, str)
+    }
+    rules = [spec.width_rules[name] for name in sorted(names)]
+    if len({rule.sail_value() for rule in rules}) > 1:
+        raise LoadError(f"{record.path}: its width rules read different implementation values")
+    return rules[0] if rules else None
+
+
+def _record_presence(record: StateRecord) -> dict[str, tuple[str, int]]:
+    """For each slot unit that a presence field names: the struct member of that field and the unit's bit in it."""
+    names = [unit.name for unit in record.units]
+    found = {}
+    for slot in record.slots:
+        if isinstance(slot, RegisterSlot):
+            continue
+        for _, field in slot.fields.labelled():
+            if isinstance(field, PresenceField):
+                spanned = names[names.index(field.slots.start) : names.index(field.slots.end) + 1]
+                found.update({name: (f"{slot.name}_{field.name}", bit) for bit, name in enumerate(spanned)})
+    return found
+
+
+def _by_value(rule: WidthRule | None, body: Callable[[int], list[str]]) -> list[str]:
+    """The lines of body for the implementation value that rule reads when the model runs, or body(0) without a rule."""
+    if rule is None:
+        return body(0)
+    values = list(rule.values)
+    lines = []
+    for index, value in enumerate(values):
+        test = f"if {rule.sail_value()} == {value} then {{"
+        head = test if index == 0 else "} else {" if index == len(values) - 1 else f"}} else {test}"
+        lines += [f"  {head}", *(f"  {line}" for line in body(value))]
+    return [*lines, "  }"]
+
+
 def _state_record_save(spec: IsaSpec, record: StateRecord) -> list[str]:
     """save_<UNIT>_<RECORD>(offset): the record at offset in the segment of state records, as the Record Access section
     of the State Records chapter gives: the checks of every byte, aligned to the record, then the write of each slot
     from the lowest address. A register slot holds its register zero-extended, a packed slot the value of the register
-    of each value field, and padding and reserved bits are 0. The model has no save of a record with a presence field
-    or a register of a width rule; its function stops the model.
+    of each value field, and padding and reserved bits are 0. A record with a presence bitmap also takes present, the
+    value of every presence bit (Presence Bitmap section). A record with registers of a width rule has the layout of the
+    implementation value that the rule reads.
     """
     owner = spec.registry.get(spec.registry.origin(record.path))
     assert owner is not None
     name = f"save_{owner.identity}_{record.identity}"
-    placed, size = record.layout()
-    places = iter(placed)
-    writes, missing = [], []
-    for slot in record.slots:
-        if isinstance(slot, RegisterSlot):
-            for register in slot.expand(spec.registry):
-                place = next(places)
-                group = _group(spec, register)
-                if not isinstance(group.width, int):
-                    missing.append(f"{register.name} has the width rule {group.width}")
-                    continue
-                value = (
-                    register.name
-                    if _register_type(register, f"bits({group.width})").startswith("bits(")
-                    else (f"{register.name}.bits")
-                )
-                low = 8 * place.offset
-                writes.append(
-                    f"  value[{low + 8 * place.size - 1} .. {low}] = sail_zero_extend({value}, {8 * place.size});"
-                )
-            continue
-        place = next(places)
-        pattern = slot.bit_patterns()[0]
-        for letter, field in slot.fields.labelled():
-            if isinstance(field, PresenceField):
-                missing.append(f"{slot.name} has the presence field {field.name}")
+    rule = _record_rule(spec, record)
+    presence = _record_presence(record)
+
+    def body(value: int) -> list[str]:
+        placed, size = record.layout(value)
+        places = iter(placed)
+        writes = []
+        for slot in record.slots:
+            if isinstance(slot, RegisterSlot):
+                for register in slot.expand(spec.registry):
+                    place = next(places)
+                    group = _group(spec, register)
+                    held = _bits_of(register, _width_type(spec, group)[1])
+                    if not isinstance(group.width, int):
+                        held = f"{held}[{spec.width_rules[group.width].bits(value) - 1} .. 0]"
+                    low = 8 * place.offset
+                    writes.append(
+                        f"  value[{low + 8 * place.size - 1} .. {low}] = sail_zero_extend({held}, {8 * place.size});"
+                    )
                 continue
-            state = field.state.get()
-            run = pattern.run(letter)
-            storage = _width_type(spec, _group(spec, state))[1]
-            value = state.name if _register_type(state, storage).startswith("bits(") else f"{state.name}.bits"
+            place = next(places)
+            pattern = slot.bit_patterns()[0]
             low = 8 * place.offset
-            writes.append(f"  value[{low + run.msb} .. {low + run.lsb}] = sail_zero_extend({value}, {run.width});")
-    head = [HELPER.format(area="State Records"), f"val {name} : bits(64) -> unit"]
-    if missing:
-        return [*head, f'function {name}(_) = assert(false, "{record.path}: no save, because {missing[0]}")', ""]
+            for letter, field in slot.fields.labelled():
+                run = pattern.run(letter)
+                bits = f"value[{low + run.msb} .. {low + run.lsb}]"
+                if isinstance(field, PresenceField):
+                    writes.append(f"  {bits} = if present then sail_ones({run.width}) else sail_zeros({run.width});")
+                    continue
+                state = field.state.get()
+                held = _bits_of(state, _width_type(spec, _group(spec, state))[1])
+                writes.append(f"  {bits} = sail_zero_extend({held}, {run.width});")
+        return [
+            f"  let location : address = struct {{segment = ref {STATE_RECORD_SEGMENT}, offset = offset}};",
+            f"  let translations = translate_aligned(location, {size}, {record.align}, ACCESS_STORE, user_domain());",
+            f"  var value : bits({8 * size}) = sail_zeros({8 * size});",
+            *writes,
+            f"  physical_write({size}, translations, value)",
+        ]
+
+    takes, parameters = ("(bits(64), bool)", "offset, present") if presence else ("bits(64)", "offset")
     return [
-        *head,
-        f"function {name}(offset) = {{",
-        f"  let location : address = struct {{segment = ref {STATE_RECORD_SEGMENT}, offset = offset}};",
-        f"  let translations = translate_aligned(location, {size}, {record.align}, ACCESS_STORE, user_domain());",
-        f"  var value : bits({8 * size}) = sail_zeros({8 * size});",
-        *writes,
-        f"  physical_write({size}, translations, value)",
+        HELPER.format(area="State Records"),
+        f"val {name} : {takes} -> unit",
+        f"function {name}({parameters}) = {{",
+        *_by_value(rule, body),
         "}",
         "",
     ]
@@ -929,70 +983,122 @@ def _typed(declaration: Register | ControlRegister, storage: str, value: str) ->
 
 def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
     """struct <UNIT>_<RECORD> of the state that the record holds: a member for each register of a register slot and for
-    each value field of a packed slot, named by the register or the field, of the register's type.
+    each value field of a packed slot, named by the register or the field, of the register's type, and a member for
+    each presence field, named <SLOT>_<FIELD>.
     read_<UNIT>_<RECORD>(offset): the record at offset in the segment of state records, as the Record Access section of
-    the State Records chapter gives: the checks of every byte, aligned to the record, then the read; padding or a
-    reserved bit that is not 0 raises RESERVED_CONTROL_BITS.
+    the State Records chapter gives: the checks of every byte, aligned to the record, then the read; padding, a
+    reserved bit of a slot or a reserved bit of a register that a slot holds that is not 0 raises
+    RESERVED_CONTROL_BITS. A unit whose presence bit is clear is not read, and its
+    register takes the initial value 0 (Presence Bitmap section).
     restore_<UNIT>_<RECORD>(state): each register takes its member. The FLAGS write of the instruction writes the FLAGS
-    register (write_flags_<INSTRUCTION>), so the restore does not write it.
-    The model has no restore of a record with a presence field or a register of a width rule.
+    register (write_flags_<INSTRUCTION>), and the body writes the hidden state that records a modified owner, so the
+    restore writes neither.
     """
     owner = spec.registry.get(spec.registry.origin(record.path))
     assert owner is not None
     name = f"{owner.identity}_{record.identity}"
-    placed, size = record.layout()
-    places = iter(placed)
-    members, reads, writes = [], [], []
-    used = 0
+    rule = _record_rule(spec, record)
+    presence = _record_presence(record)
+    members, writes = [], []
     for slot in record.slots:
         if isinstance(slot, RegisterSlot):
             for register in slot.expand(spec.registry):
-                place = next(places)
-                group = _group(spec, register)
-                if not isinstance(group.width, int):
-                    return []
-                storage = f"bits({group.width})"
-                low = 8 * place.offset
-                fields = register.bit_layout.layout
-                held = (1 << group.width) - 1 & ~(fields.reserved_mask if fields is not None else 0)
-                used |= held << low
+                storage = _width_type(spec, _group(spec, register))[1]
                 members.append(f"{register.name} : {_register_type(register, storage)}")
-                reads.append(
-                    f"{register.name} = {_typed(register, storage, f'value[{low + group.width - 1} .. {low}]')}"
-                )
                 if register.role is not RegisterRole.FLAGS:
                     writes.append(f"  {register.name} = state.{register.name};")
             continue
-        place = next(places)
         pattern = slot.bit_patterns()[0]
-        low = 8 * place.offset
         for letter, field in slot.fields.labelled():
             if isinstance(field, PresenceField):
-                return []
+                members.append(f"{slot.name}_{field.name} : bits({pattern.run(letter).width})")
+                continue
             state = field.state.get()
-            run = pattern.run(letter)
             storage = _width_type(spec, _group(spec, state))[1]
-            used |= ((1 << run.width) - 1) << (low + run.lsb)
             members.append(f"{field.name} : {_register_type(state, storage)}")
-            reads.append(f"{field.name} = {_typed(state, storage, f'value[{low + run.msb} .. {low + run.lsb}]')}")
             if state.role is not RegisterRole.FLAGS:
                 writes.append(f"  {state.name} = state.{field.name};")
-    reserved = (1 << 8 * size) - 1 & ~used
-    check = []
-    if reserved:
-        test = f"(value & 0x{reserved:0{2 * size}X}) != sail_zeros({8 * size})"
-        check = [f"  if {test} then raise_event(RESERVED_CONTROL_BITS);"]
+
+    def body(value: int) -> list[str]:
+        placed, size = record.layout(value)
+        places = iter(placed)
+        reads, starts, checks = [], {}, []
+        used = 0
+        # The presence fields first: a register's read needs the bit of its unit.
+        for slot, place in zip(record.slots, _slot_places(spec, record, placed), strict=True):
+            if isinstance(slot, RegisterSlot):
+                continue
+            pattern = slot.bit_patterns()[0]
+            for letter, field in slot.fields.labelled():
+                if isinstance(field, PresenceField):
+                    starts[f"{slot.name}_{field.name}"] = 8 * place.offset + pattern.run(letter).lsb
+        for slot in record.slots:
+            if not isinstance(slot, RegisterSlot):
+                place = next(places)
+                pattern = slot.bit_patterns()[0]
+                low = 8 * place.offset
+                for letter, field in slot.fields.labelled():
+                    run = pattern.run(letter)
+                    bits = f"value[{low + run.msb} .. {low + run.lsb}]"
+                    if isinstance(field, PresenceField):
+                        used |= ((1 << run.width) - 1) << (low + run.lsb)
+                        reads.append(f"{slot.name}_{field.name} = {bits}")
+                        continue
+                    state = field.state.get()
+                    # A reserved bit of the register that the field holds holds no register value.
+                    layout = state.bit_layout.layout
+                    held = (1 << run.width) - 1 & ~(layout.reserved_mask if layout is not None else 0)
+                    used |= held << (low + run.lsb)
+                    reads.append(f"{field.name} = {_typed(state, _width_type(spec, _group(spec, state))[1], bits)}")
+                continue
+            for register in slot.expand(spec.registry):
+                place = next(places)
+                group = _group(spec, register)
+                storage = _width_type(spec, group)[1]
+                low = 8 * place.offset
+                if isinstance(group.width, int):
+                    width = group.width
+                    layout = register.bit_layout.layout
+                    held = (1 << width) - 1 & ~(layout.reserved_mask if layout is not None else 0)
+                    saved = f"value[{low + width - 1} .. {low}]"
+                    zeros = f"sail_zeros({width})"
+                else:
+                    width = spec.width_rules[group.width].bits(value)
+                    held = (1 << width) - 1
+                    saved = f"sail_zero_extend(value[{low + width - 1} .. {low}], sizeof({group.identity}_width))"
+                    zeros = f"sail_zeros(sizeof({group.identity}_width))"
+                typed = _typed(register, storage, saved)
+                if register.name not in presence:
+                    used |= held << low
+                    reads.append(f"{register.name} = {typed}")
+                    continue
+                member, bit = presence[register.name]
+                unit_bits = 8 * place.size
+                used |= ((1 << unit_bits) - 1) << low
+                present = f"value[{starts[member] + bit}] == bitone"
+                if reserved := (1 << unit_bits) - 1 & ~held:
+                    unit = f"value[{low + unit_bits - 1} .. {low}]"
+                    test = f"({unit} & 0x{reserved:0{unit_bits // 4}X}) != sail_zeros({unit_bits})"
+                    checks.append(f"  if {present} & {test} then raise_event(RESERVED_CONTROL_BITS);")
+                reads.append(f"{register.name} = if {present} then {typed} else {_typed(register, storage, zeros)}")
+        if reserved := (1 << 8 * size) - 1 & ~used:
+            test = f"(value & 0x{reserved:0{2 * size}X}) != sail_zeros({8 * size})"
+            checks.insert(0, f"  if {test} then raise_event(RESERVED_CONTROL_BITS);")
+        return [
+            f"  let location : address = struct {{segment = ref {STATE_RECORD_SEGMENT}, offset = offset}};",
+            f"  let translations = translate_aligned(location, {size}, {record.align}, ACCESS_LOAD, user_domain());",
+            f"  let value : bits({8 * size}) = physical_read({size}, translations);",
+            *checks,
+            f"  struct {{{', '.join(reads)}}}",
+        ]
+
     return [
         f"struct {name} = {{{', '.join(members)}}}",
         "",
         HELPER.format(area="State Records"),
         f"val read_{name} : bits(64) -> {name}",
         f"function read_{name}(offset) = {{",
-        f"  let location : address = struct {{segment = ref {STATE_RECORD_SEGMENT}, offset = offset}};",
-        f"  let translations = translate_aligned(location, {size}, {record.align}, ACCESS_LOAD, user_domain());",
-        f"  let value : bits({8 * size}) = physical_read({size}, translations);",
-        *check,
-        f"  struct {{{', '.join(reads)}}}",
+        *_by_value(rule, body),
         "}",
         "",
         HELPER.format(area="State Records"),
@@ -1003,6 +1109,17 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
         "}",
         "",
     ]
+
+
+def _slot_places(spec: IsaSpec, record: StateRecord, placed: list[Any]) -> list[Any]:
+    """The place of each slot of a record: the place of its first unit."""
+    places = iter(placed)
+    found = []
+    for slot in record.slots:
+        count = len(slot.expand(spec.registry)) if isinstance(slot, RegisterSlot) else 1
+        units = [next(places) for _ in range(count)]
+        found.append(units[0])
+    return found
 
 
 def _warm_reset(spec: IsaSpec) -> list[str]:

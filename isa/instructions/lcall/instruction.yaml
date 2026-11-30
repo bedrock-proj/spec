@@ -1,6 +1,6 @@
 name: LCALL
 title: "Long Call"
-description: Pushes a long return frame and atomically transfers control to a new CS:PC pair.
+description: Pushes a long return record and atomically transfers control to a new CS:PC pair.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -10,6 +10,9 @@ implicit:
   sp: {kind: register, register: isa/registers/SPECIAL/SP}
   lpa: {kind: register, register: isa/registers/LINK/LPA}
   stack: {kind: stack, access: write, record: isa/stack_records/LONG_RETURN}
+operands:
+  segment: 'The register that holds the new value of CS.'
+  target: 'The offset that LCALL calls in the new code segment.'
 forms:
   # LCALL Rn(r), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG

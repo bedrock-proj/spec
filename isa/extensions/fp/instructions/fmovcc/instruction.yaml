@@ -1,6 +1,7 @@
 name: FMOVcc
 title: "Floating-Point Conditional Move"
 description: Copies a floating-point source only when the encoded integer condition is true.
+prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
 flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -11,9 +12,14 @@ fflags:
     OF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.'
     UF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
     NX: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.'
+operands:
+  cc: 'The condition on FLAGS that selects whether FMOVcc copies.'
+  src: 'The value that FMOVcc copies.'
+  dst: 'The location that receives the copy when the condition is true.'
 forms:
   # FMOVcc Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: FMOVcc_REGISTER
     variants:
       - {encoding: "11111000101000ccccssssdddd"}
     fields:

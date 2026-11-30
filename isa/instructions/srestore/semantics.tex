@@ -1,11 +1,47 @@
-SRESTORE reads the \BedrockRef{isa/state_records/SUPERVISOR} at the address that Rn holds. It checks the saved
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/SRESTORE} reads the \BedrockRef{isa/state_records/SUPERVISOR} at the offset that
+\texttt{record} holds. Besides the checks of the \nameref{bedrock-section:state_records:record-access} section of the
+\nameref{bedrock-chapter:state_records} chapter, \BedrockRef{isa/instructions/SRESTORE} checks the saved
 \BedrockRef{isa/registers/STATE/STATUS} and \BedrockRef{isa/registers/HIDDEN/DFA} values:
 \begin{itemize}
 \item \BedrockRef{isa/registers/STATE/STATUS#PM} is 1.
 \item When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
-\BedrockRef{isa/registers/STATE/STATUS#UO} and DFA are 0.
+\BedrockRef{isa/registers/STATE/STATUS#UO} and \texttt{DFA} are 0.
 \item When \BedrockRef{isa/registers/STATE/STATUS#UO} is 1, \BedrockRef{isa/control_registers/UCTL#V} is 1.
 \end{itemize}
-A value that breaks a rule raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. Then SRESTORE replaces
-STATUS and DFA with the values of the record. The \nameref{bedrock-chapter:state_records} chapter gives the record and
-the rules of its access.
+\BedrockRef{isa/instructions/SRESTORE} then gives \texttt{STATUS} and \texttt{DFA} the values of the record, in one
+commit.
+
+For example, the record holds \texttt{0x0000000000000051}. Its \texttt{STATUS} value is \texttt{0x0051}, in which
+\BedrockRef{isa/registers/STATE/STATUS#PM}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and
+\BedrockRef{isa/registers/STATE/STATUS#EA} are 1, and its \texttt{DFA} value is 0.
+\BedrockRef{isa/instructions/SRESTORE} gives \texttt{STATUS} the value \texttt{0x0051} and \texttt{DFA} the value 0.
+When the record holds \texttt{0x0000000000000050}, \texttt{EA} is 0 and \texttt{EDEPTH} is 1, so
+\BedrockRef{isa/instructions/SRESTORE} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and changes
+no state.
+
+\BedrockSemanticsItem{Memory Accesses}
+\BedrockRef{isa/instructions/SRESTORE} reads the record as the \nameref{bedrock-section:state_records:record-access}
+section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record, the
+checks of its bytes before any change of state, and the check of its reserved bits. The load has no memory order of its
+own.
+
+\BedrockRef{isa/instructions/SRESTORE} reads the whole record with one load, and the
+\nameref{bedrock-chapter:state_records} chapter gives the size of the record. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses. In MMIO, a record of a size other than 1,
+2, 4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+
+\BedrockSemanticsItem{Events}
+A record address that is not a multiple of the alignment of the record raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} comes
+after the other checks of the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS} comes before
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. A bit of the record that holds no register value and is
+not 0 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. A saved value that breaks a rule above
+raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. The reads also raise the events of the checks
+that the \nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/instructions/SRESTORE} raises
+an event, it changes no state.

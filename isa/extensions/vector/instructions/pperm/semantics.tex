@@ -1,3 +1,24 @@
-PPERM reads an unsigned index from each element of the index vector at the selected size. Each index selects the
-significant predicate position of the old destination whose element index equals that index. An index outside the
-element range produces zero. PPERM writes the complete destination predicate value and clears every bit outside its significant positions.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/PPERM} reads the predicate elements of \texttt{dst} and the elements of
+\texttt{index} at the element size \texttt{size}.
+For each element $i$, it reads element $i$ of \texttt{index} as an unsigned integer $j$. Predicate element $i$ of the
+result is predicate element $j$ of the old \texttt{dst} when $j$ is less than the element count, and 0 otherwise.
+\BedrockRef{isa/extensions/VECTOR/instructions/PPERM}
+writes the result to \texttt{dst}, and 0 to every bit that is not a governing bit for the element size. A write of a
+vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+For example, with VLEN 128 and the size \texttt{L}, \texttt{dst} has bits 0 and 8 set, so predicate elements 0 and 2 are
+1. The elements of \texttt{index} are 2, 2, 0 and 4. Predicate elements 0, 1 and 2 of the result are predicate elements
+2, 2 and 0 of the old \texttt{dst}, which are 1. The index 4 is not less than the element count 4, so predicate element
+3 is 0. \BedrockRef{isa/extensions/VECTOR/instructions/PPERM} writes a predicate with bits 0, 4 and 8 set.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. \BedrockRef{isa/extensions/VECTOR/instructions/PPERM} reads every element of \texttt{index} and every predicate
+element of \texttt{dst} before it writes
+\texttt{dst}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/PPERM} raises no event of its own.

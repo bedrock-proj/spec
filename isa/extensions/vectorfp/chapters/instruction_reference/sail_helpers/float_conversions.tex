@@ -1,0 +1,9 @@
+\texttt{float\_conversions(width, source\_width, active, sources, destinations)} returns the containers of
+\texttt{destinations}. In each container that \texttt{active} selects, the low \texttt{width} bits become the low
+\texttt{source\_width} bits of the corresponding container of \texttt{sources}, converted to the floating-point format
+of
+\texttt{width} and rounded once. The other bits of the container keep their values. The conversion follows the rules of
+the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter. The causes of the selected containers take effect together, by the rules
+of the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter.

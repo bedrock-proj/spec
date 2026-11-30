@@ -1,3 +1,23 @@
-For each active destination element whose index is at least the unsigned count, VSLIDEUP reads the old destination element at
-the index minus that count. VSLIDEUP writes zero to an active element with a lower index. In each inactive element, the
-destination keeps its old value.
+\BedrockSemanticsItem{Effect}
+For each active element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEUP} writes to element $i$ of
+\texttt{dst} the element $i - k$ of the old
+\texttt{dst} when $i$ is at least $k$, and 0 otherwise, where $k$ is \texttt{count} as an unsigned integer.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEUP} reads every element of \texttt{dst} before it
+writes any of them. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the active elements, as the
+\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element of \texttt{dst} keeps its value, as
+that section gives.
+
+For example, with VLEN 128 and the size \texttt{L}, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$ and
+$a_3$. \texttt{govern} has bits 0, 4 and 8 set, and \texttt{count} is 1.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEUP} writes 0 to element 0, because 0 is less than 1. It writes
+$a_0$ and $a_1$ to elements 1 and 2. Element 3 is inactive and keeps $a_3$.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEUP} raises no event of its own.

@@ -1,5 +1,38 @@
-The pair index $k$ selects F$2k$ as the first register and F$(2k+1)$ as the second register. The eight pairs are
-(F0, F1), (F2, F3), (F4, F5), (F6, F7), (F8, F9), (F10, F11), (F12, F13) and (F14, F15). All eight pair indices are
-valid.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/FP/instructions/FPOPP} reads the pair record at the top of the stack and writes its first and
+second registers to the pair of F registers \texttt{dst}, as the \nameref{bedrock-section:data_formats:register-pairs}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives for a pair index. The
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives the record, the slot of each register and the update of
+\BedrockRef{isa/registers/SPECIAL/SP}. The writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of FPOPP.
+The even register of the pair receives the \BedrockRef{isa/stack_records/PAIR#FIRST} slot of the record, and the odd
+register receives the \BedrockRef{isa/stack_records/PAIR#SECOND} slot.
+
+For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x1000}, and
+\BedrockRef{isa/extensions/FP/instructions/FPOPP} writes the pair \texttt{FPAIR2}, which is
+(\BedrockRef{isa/extensions/FP/registers/FLOAT/F4}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F5}).
+\BedrockRef{isa/extensions/FP/instructions/FPOPP} writes the 64 bits at
+\texttt{0x1000} to \BedrockRef{isa/extensions/FP/registers/FLOAT/F5} and the 64 bits at \texttt{0x1008} to
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F4}. When \BedrockRef{isa/extensions/FP/instructions/FPOPP} commits,
+\BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x1010}.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+\BedrockRef{isa/extensions/FP/instructions/FPOPP} copies the 64 bits of each register and does not apply the steps of
+the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter. It generates no cause.
+
+\BedrockSemanticsItem{Memory Accesses}
+\BedrockRef{isa/extensions/FP/instructions/FPOPP} reads the 16-byte pair record with one load. It makes the stack
+accesses that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives for a pair record. The accesses use the stack segment,
+have no memory order of their own, and have the alignment and checks that the same section gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/FP/instructions/FPOPP} raises no event of its own. A stack access raises the events of the
+checks that the \nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter and the \nameref{bedrock-chapter:address_translation} chapter
+give. When an access raises an event, \BedrockRef{isa/extensions/FP/instructions/FPOPP} changes neither
+\BedrockRef{isa/registers/SPECIAL/SP}, the stack nor a register.

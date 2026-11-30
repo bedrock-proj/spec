@@ -15,11 +15,11 @@ The significand of a value is a binary number with one bit before the binary poi
 In this chapter, $1.T$ is the significand with the bit 1 before the point, and $0.T$ is the significand with the bit 0
 before the point.
 
-A normal value is $(-1)^{S} \times 2^{E - \mathrm{bias}} \times 1.T$. The number $E - \mathrm{bias}$ is its exponent.
-To encode a nonzero number as a normal value is to write it as $1.T \times 2^{x}$, with $1 \leq 1.T < 2$, and then to
-store $E = x + \mathrm{bias}$. For example, the table encodes 178.125 in the S format, with $\mathrm{bias} = 127$.
+A normal value is $(-1)^{S} \times 2^{E - \mathrm{bias}} \times 1.T$. The number $E - \mathrm{bias}$ is its exponent. To
+encode a nonzero number as a normal value is to write it as $1.T \times 2^{x}$, with $1 \leq 1.T < 2$, and then to store
+$E = x + \mathrm{bias}$. For example, the table encodes 178.125 in the \texttt{S} format, with $\mathrm{bias} = 127$.
 
-\begin{BedrockReferenceTable}{Encoding of 178.125 in S}{L{2.00in}L{3.40in}}{\textbf{Step} & \textbf{Value}}
+\begin{BedrockReferenceTable}{Encoding of 178.125 in \texttt{S}}{L{2.00in}L{3.40in}}{\textbf{Step} & \textbf{Value}}
   Binary number & $10110010.001$\\
   Significand and exponent & $1.0110010001 \times 2^{7}$\\
   Biased exponent & $7 + 127 = 134$, binary \texttt{10000110}\\
@@ -50,8 +50,8 @@ A zero has a sign. Positive zero ($S = 0$) and negative zero ($S = 1$) have the 
 
 A subnormal value has the exponent $e_{\min}$ of the smallest normal value and a significand less than 1. The smallest
 positive subnormal value is $\varepsilon \times 2^{e_{\min}}$, and the largest is $(1 - \varepsilon) \times
-2^{e_{\min}}$. For example, in the S format, $2^{-130}$ is $0.0001 \times 2^{-126}$. Its encoding has $E = 0$ and only
-bit 19 of $T$ set, which is \texttt{0x00080000}.
+2^{e_{\min}}$. For example, in the \texttt{S} format, $2^{-130}$ is $0.0001 \times 2^{-126}$. Its encoding has $E = 0$
+and only bit 19 of $T$ set, which is \texttt{0x00080000}.
 
 Positive infinity is greater than every finite value, and negative infinity is less than every finite value.
 
@@ -61,8 +61,8 @@ A NaN is a quiet NaN or a signaling NaN. Bit $t - 1$ of $T$, its most significan
 of $T$ of a NaN are its payload.
 
 To quiet a signaling NaN is to set bit $t - 1$ of its $T$. The quieted NaN keeps the sign and the payload. For example,
-the S signaling NaN \texttt{0x7F800001} quieted is \texttt{0x7FC00001}. An operation never gives a signaling NaN as its
-result.
+the \texttt{S} signaling NaN \texttt{0x7F800001} quieted is \texttt{0x7FC00001}. An operation never gives a signaling
+NaN as its result.
 
 The default NaN of a format is the quiet NaN with $S = 0$ and every payload bit 0. The table gives the encoding of the
 default NaN and of the values at the ends of each class, in each format.
@@ -74,7 +74,7 @@ The \BedrockRef{isa/extensions/FP/registers/FLOAT} gives the bits of a register 
 operation of a floating-point size reads only these bits of each register operand and ignores the bits above them.
 
 A floating-point value in memory has the byte order of an integer value of the same size. An access to it reads or
-writes exactly the bytes of its size. For example, the S value \texttt{0x43322000} at address $A$ is the byte
+writes exactly the bytes of its size. For example, the \texttt{S} value \texttt{0x43322000} at address $A$ is the byte
 \texttt{0x00} at $A$, \texttt{0x20} at $A + 1$, \texttt{0x32} at $A + 2$ and \texttt{0x43} at $A + 3$.
 
 \subsection{Floating-Point Operations}\label{bedrock-section:data_formats:floating-point-operations}
@@ -91,18 +91,21 @@ sign.
 \item If the result is a NaN, select it by the NaN rules.
 \item Round a numeric result to the format of the destination, by the rounding rules.
 \item Find overflow and tininess from the rounded result.
-\item If \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1 and the rounded result is tiny, replace it with a zero of
-the same sign. This generates UF and NX. An operation whose result is one of its operands does not apply this step.
-An operation whose exact result is always representable in the destination format also does not apply it.
+\item If \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1 and the rounded result is tiny, replace it with a zero of the
+same sign. This generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. An
+operation whose result is one of its operands does not apply this step. An operation whose exact result is always
+representable in the destination format also does not apply it.
 \item Test the generated causes against their enable bits.
 \item Commit the result by the exception rules.
 \end{enumerate}
 
 \subsubsection{NaN Results}\label{bedrock-section:data_formats:nan-results}
 
-The operands of an operation are in operand order. The destination operand is first when the operation reads it, and
-the other source operands follow it in the order of the assembler syntax. For example, the operand order of
-\texttt{FADD.S F1, F2} is F2, F1, and the operand order of \texttt{FMADD.S F1, F2, F3} is F3, F1, F2.
+The operands of an operation are in operand order. The destination operand is first when the operation reads it, and the
+other source operands follow it in the order of the assembler syntax. For example, the operand order of \texttt{FADD.S
+F1, F2} is \BedrockRef{isa/extensions/FP/registers/FLOAT/F2}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F1}, and the
+operand order of \texttt{FMADD.S F1, F2, F3} is \BedrockRef{isa/extensions/FP/registers/FLOAT/F3},
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F1}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F2}.
 
 An operation whose result is a NaN selects that NaN as follows:
 \begin{enumerate}
@@ -111,8 +114,8 @@ An operation whose result is a NaN selects that NaN as follows:
 \end{enumerate}
 If \BedrockRef{isa/registers/STATE/FSTATUS#DN} is 1, the result is always the default NaN.
 
-A signaling NaN operand generates NV. A quiet NaN operand does not generate NV unless the operation is invalid for that
-operand.
+A signaling NaN operand generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. A quiet NaN operand does not generate
+\BedrockRef{isa/registers/STATE/FFLAGS#NV} unless the operation is invalid for that operand.
 
 \subsubsection{Rounding}\label{bedrock-section:data_formats:rounding}
 
@@ -123,19 +126,22 @@ range and precision and rounds only the final result.
 Unless the description of the instruction names a fixed direction, the rounding direction is the value of
 \BedrockRef{isa/registers/STATE/FSTATUS#RM}. The value of the field selects one of these directions:
 \begin{itemize}
-\item \texttt{NEAREST\_EVEN} selects the representable value nearest to the exact result. If two representable values are
+\item \texttt{NEAREST\_EVEN} selects the representable value nearest to the exact result. If two representable values
+are
 equally near, it selects the one whose least significant bit of $T$ is 0.
 \item \texttt{TOWARD\_ZERO} selects the nearest representable value whose magnitude is not greater than the magnitude of
 the exact result.
 \item \texttt{TOWARD\_NEGATIVE} selects the nearest representable value that is not greater than the exact result.
 \item \texttt{TOWARD\_POSITIVE} selects the nearest representable value that is not less than the exact result.
 \end{itemize}
-A rounded result that is not equal to the exact result is inexact.
+A rounded result that is not equal to the exact result is inexact. When an exact result that is not zero rounds to zero,
+the zero has
+the sign of the exact result.
 
-For example, the exact results $1 + 2^{-24}$ and $-(1 + 2^{-24})$ lie halfway between two S values. The table gives the
-S result of each in each direction. Each result is inexact.
+For example, the exact results $1 + 2^{-24}$ and $-(1 + 2^{-24})$ lie halfway between two \texttt{S} values. The table
+gives the \texttt{S} result of each in each direction. Each result is inexact.
 
-\begin{BedrockReferenceTable}{Rounding of $\pm(1 + 2^{-24})$ to S}{L{1.60in}L{1.90in}L{1.90in}}{\textbf{Direction} & \textbf{$1 + 2^{-24}$} & \textbf{$-(1 + 2^{-24})$}}
+\begin{BedrockReferenceTable}{Rounding of $\pm(1 + 2^{-24})$ to \texttt{S}}{L{1.60in}L{1.90in}L{1.90in}}{\textbf{Direction} & \textbf{$1 + 2^{-24}$} & \textbf{$-(1 + 2^{-24})$}}
   \texttt{NEAREST\_EVEN} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800000} ($-1$)\\
   \texttt{TOWARD\_ZERO} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800000} ($-1$)\\
   \texttt{TOWARD\_NEGATIVE} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800001} ($-1 - 2^{-23}$)\\
@@ -145,8 +151,9 @@ S result of each in each direction. Each result is inexact.
 \subsubsection{Overflow and Tininess}\label{bedrock-section:data_formats:overflow-and-tininess}
 
 The operation rounds with an unbounded exponent range and then compares the rounded value with the finite range of the
-format. A rounded value whose magnitude is greater than the largest finite value overflows. An overflow generates OF
-and NX. The table gives the result of an overflow for each direction and sign.
+format. A rounded value whose magnitude is greater than the largest finite value overflows. An overflow generates
+\BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The table gives the result of
+an overflow for each direction and sign.
 
 \begin{BedrockReferenceTable}{Overflow Results}{L{1.40in}L{2.00in}L{2.00in}}{\textbf{Direction} & \textbf{Positive result} & \textbf{Negative result}}
   \texttt{NEAREST\_EVEN} & $+\infty$ & $-\infty$\\
@@ -155,29 +162,35 @@ and NX. The table gives the result of an overflow for each direction and sign.
   \texttt{TOWARD\_POSITIVE} & $+\infty$ & negative largest finite value\\
 \end{BedrockReferenceTable}
 
-A rounded value that is not zero and whose magnitude is less than $2^{e_{\min}}$ is tiny. A tiny result that is also inexact
-generates UF. The operation then gives the subnormal value or zero that the rounding gives.
+A rounded value that is not zero and whose magnitude is less than $2^{e_{\min}}$ is tiny. A tiny result that is also
+inexact generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}. The operation then gives the subnormal value or zero that
+the rounding gives.
 
 \subsubsection{Exception Causes}\label{bedrock-section:data_formats:exception-causes}
 
 An operation generates the causes in the table. Each cause has a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and an
 enable bit in \BedrockRef{isa/registers/STATE/FSTATUS}.
 
-A rounding to an integral value in a fixed direction does not generate NX when it discards a fraction. These
-instructions round in a fixed direction: \BedrockRef{isa/extensions/FP/instructions/FROUND},
-\BedrockRef{isa/extensions/FP/instructions/FTRUNC}, \BedrockRef{isa/extensions/FP/instructions/FFLOOR},
-\BedrockRef{isa/extensions/FP/instructions/FCEIL}, \BedrockRef{isa/extensions/FP/instructions/FINTRZ} and their vector
-forms. \BedrockRef{isa/extensions/FP/instructions/FINT} rounds in the direction of FSTATUS.RM and generates NX when its
-result is not equal to its source.
+A rounding to an integral value in a fixed direction does not generate \BedrockRef{isa/registers/STATE/FFLAGS#NX} when
+it discards a fraction. These instructions round in a fixed direction:
+\BedrockRef{isa/extensions/FP/instructions/FROUND}, \BedrockRef{isa/extensions/FP/instructions/FTRUNC},
+\BedrockRef{isa/extensions/FP/instructions/FFLOOR}, \BedrockRef{isa/extensions/FP/instructions/FCEIL} and their vector
+forms. \BedrockRef{isa/extensions/FP/instructions/FINT} rounds in the direction of
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX} when its result is
+not equal to its source.
 
 \begin{BedrockReferenceTable}{Floating-Point Exception Causes}{L{0.60in}L{4.80in}}{\textbf{Cause} & \textbf{Generated when}}
-  NV & an operand is a signaling NaN, the operation has no defined numeric result, or a conversion to an integer is
-  invalid. Operations with no defined numeric result include $\infty - \infty$, $0 \times \infty$, $0 / 0$,
-  $\infty / \infty$ and the square root of a negative value that is not zero\\
-  DZ & a finite value that is not zero is divided by zero\\
-  OF & the rounded result overflows\\
-  UF & the rounded result is tiny and inexact, or FTZ replaces a tiny result with zero\\
-  NX & the rounded result is inexact, a valid conversion changes the exact value, or OF or FTZ generates NX\\
+  \BedrockRef{isa/registers/STATE/FFLAGS#NV} & an operand is a signaling NaN, the operation has no defined numeric
+  result, or a conversion to an integer is invalid. Operations with no defined numeric result include
+  $\infty - \infty$, $0 \times \infty$, $0 / 0$, $\infty / \infty$ and the square root of a negative value that is not
+  zero\\
+  \BedrockRef{isa/registers/STATE/FFLAGS#DZ} & a finite value that is not zero is divided by zero\\
+  \BedrockRef{isa/registers/STATE/FFLAGS#OF} & the rounded result overflows\\
+  \BedrockRef{isa/registers/STATE/FFLAGS#UF} & the rounded result is tiny and inexact, or
+  \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero\\
+  \BedrockRef{isa/registers/STATE/FFLAGS#NX} & the rounded result is inexact, a valid conversion changes the exact
+  value, or \BedrockRef{isa/registers/STATE/FFLAGS#OF} or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} generates
+  \BedrockRef{isa/registers/STATE/FFLAGS#NX}\\
 \end{BedrockReferenceTable}
 
 After the operation finds its causes, it tests each generated cause against its enable bit in
@@ -203,17 +216,19 @@ format by the rounding rules, and it can overflow. The integer 0 gives positive 
 \item A conversion from one floating-point format to another rounds to the destination format by the rounding rules. A
 NaN source gives a NaN result by the NaN rules. The NaN result has the sign of the source. Its payload is the payload of
 the source, aligned at the most significant payload bit. A wider destination adds 0 bits below the source payload, and a
-narrower destination discards the low bits of the source payload. For example, the S signaling NaN
-\texttt{0x7F800001} converted to D gives \texttt{0x7FF8000020000000}.
+narrower destination discards the low bits of the source payload. For example, the \texttt{S} signaling NaN
+\texttt{0x7F800001} converted to \texttt{D} gives \texttt{0x7FF8000020000000}.
 \item A conversion from a floating-point format to an integer replaces steps 5 through 8 with the integer rules below.
 \end{itemize}
-A conversion generates only NV, OF, UF and NX. It never generates DZ.
+A conversion generates only \BedrockRef{isa/registers/STATE/FFLAGS#NV}, \BedrockRef{isa/registers/STATE/FFLAGS#OF},
+\BedrockRef{isa/registers/STATE/FFLAGS#UF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. It never generates
+\BedrockRef{isa/registers/STATE/FFLAGS#DZ}.
 
 A conversion to an integer truncates the source value toward zero. It does not use
 \BedrockRef{isa/registers/STATE/FSTATUS#RM}. The conversion is invalid if the source is a NaN or an infinity, or if the
-truncated value is outside the range of the destination integer. An invalid conversion generates NV and no other cause,
-and it gives the result in the table. A valid conversion gives the truncated value. It generates NX if the truncation
-changes the value.
+truncated value is outside the range of the destination integer. An invalid conversion generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NV} and no other cause, and it gives the result in the table. A valid conversion
+gives the truncated value. It generates \BedrockRef{isa/registers/STATE/FFLAGS#NX} if the truncation changes the value.
 
 \begin{BedrockReferenceTable}{Results of Invalid Conversions to an Integer}{L{2.40in}L{1.50in}L{1.50in}}{\textbf{Source} & \textbf{Signed result} & \textbf{Unsigned result}}
   NaN & $0$ & $0$\\
@@ -225,12 +240,14 @@ A conversion reads an integer source in a general register from the low bits of 
 result to a general register sign-extended, and an unsigned integer result zero-extended. An integer in memory has the
 bytes of its size.
 
-For example, a conversion of S values to a signed L integer gives these results:
+For example, a conversion of \texttt{S} values to a signed \texttt{L} integer gives these results:
 \begin{itemize}
-\item $3.75$ gives 3 and generates NX.
-\item $-3.75$ gives $-3$ (\texttt{0xFFFFFFFD}) and generates NX.
-\item $3 \times 10^{10}$ is greater than the range. It gives \texttt{0x7FFFFFFF} and generates NV.
-\item A NaN gives 0 and generates NV.
+\item $3.75$ gives 3 and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+\item $-3.75$ gives $-3$ (\texttt{0xFFFFFFFD}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+\item $3 \times 10^{10}$ is greater than the range. It gives \texttt{0x7FFFFFFF} and generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}.
+\item A NaN gives 0 and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 \end{itemize}
-A conversion of the S value $-1.0$ to an unsigned L integer gives 0 and generates NV. A conversion of $-0.75$ to an
-unsigned L integer truncates it to zero. This conversion is valid, gives 0 and generates NX.
+A conversion of the \texttt{S} value $-1.0$ to an unsigned \texttt{L} integer gives 0 and generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. A conversion of $-0.75$ to an unsigned \texttt{L} integer truncates it to
+zero. This conversion is valid, gives 0 and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.

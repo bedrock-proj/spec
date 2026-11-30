@@ -1,3 +1,23 @@
-PSLIDEDN moves the significant predicate positions at the selected size toward lower element indices by the
-unsigned immediate count. The vacated positions at the high end become zero. A count equal to or greater than the
-architectural element count clears every significant position. PSLIDEDN writes the complete destination predicate value and clears every bit outside its significant positions.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/PSLIDEDN} moves the predicate elements of \texttt{dst} toward lesser
+indices by $k$ positions, where $k$ is
+\texttt{count} as an unsigned integer. Predicate element $i$ of the result is predicate element $i + k$ of the old
+\texttt{dst} when $i + k$ is less than the element count, and 0 otherwise. A $k$ that is at least the element count
+gives a predicate whose predicate elements are all 0. \BedrockRef{isa/extensions/VECTOR/instructions/PSLIDEDN} writes
+the result to \texttt{dst}, and 0 to every bit
+that is not a governing bit for the element size. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+For example, with VLEN 128 and the size \texttt{L}, \texttt{dst} has bits 0, 4 and 12 set, so predicate elements 0, 1
+and 3 are 1. With a \texttt{count} of 1, \BedrockRef{isa/extensions/VECTOR/instructions/PSLIDEDN} writes a predicate
+with bits 0 and 8 set. Predicate elements 0 and 2 are 1, and predicate element 0 of the old \texttt{dst} moves out of
+the predicate. With a \texttt{count} of 4, every bit of \texttt{dst} is 0.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/PSLIDEDN} raises no event of its own.

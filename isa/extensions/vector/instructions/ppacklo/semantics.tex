@@ -1,4 +1,21 @@
-PPACKLO reads the significant predicate positions for the selected source element width. It copies them in element
-order to the lower half of the significant destination positions for elements of half that width. PPACKLO writes the
-complete destination predicate value. It clears the upper half of the significant destination positions and every bit
-outside the significant positions.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} reads the predicate elements of \texttt{src} for the element
+size \texttt{size}. Predicate element $i$ of the
+result, for half that size, is predicate element $i$ of \texttt{src} for $i$ less than the source element count $C$, and
+0 for the others. \BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} writes the
+result to \texttt{dst} and 0 to every bit that is not a governing bit for half the element size. A write of a vector or
+predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+For example, with VLEN 128 and the size \texttt{W}, \texttt{src} holds \texttt{0x4411}. $C$ is 8, and predicate elements
+0, 2, 5 and 7 of \texttt{src} are 1. \BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} writes \texttt{0x00A5} to
+\texttt{dst}, so predicate elements 0, 2, 5 and 7 for the size \texttt{B} are 1, and predicate elements 8 through 15 are
+0.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} raises no event of its own.

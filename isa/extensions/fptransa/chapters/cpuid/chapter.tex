@@ -1,6 +1,8 @@
 \subsection{FPTRANSA Discovery}\label{bedrock-section:cpuid:fptransa-discovery}
 
-\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FPTRANSA} requires \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP}. It shows that at least one approximate transcendental
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FPTRANSA} requires
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP}. It shows that at least one approximate
+transcendental
 contract can be available. The result of the accuracy contract of each instruction shows whether that instruction is
 available.
 
@@ -18,15 +20,18 @@ and \texttt{0x0400}. Both fields of a present contract are from \texttt{0x0001} 
 bound is the worst case over every input in the contract domain. It applies to every execution on the logical processor
 that returned it, until reset.
 
-Software first checks FP and FPTRANSA in the optional-extension directory. Then it reads the contract ID of the
-instruction that it wants to use. It uses the instruction only when all of these are true:
+Software first checks \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP} and
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FPTRANSA} in the optional-extension directory. Then
+it reads the contract ID of the instruction that it wants to use. It uses the instruction only when all of these are
+true:
 \begin{itemize}
-\item PRESENT is set.
-\item The S or D bound is not larger than the bound that its call site needs.
+\item \texttt{PRESENT} is set.
+\item The \texttt{S} or \texttt{D} bound is not larger than the bound that its call site needs.
 \end{itemize}
-PRESENT establishes the contract for both the S and D encodings. The usual legality checks of the instruction still
-apply. An instruction whose PRESENT is clear raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION}.
-The event comes before any access to an operand or to floating-point state.
+\texttt{PRESENT} establishes the contract for both the \texttt{S} and \texttt{D} encodings. The usual legality checks of
+the instruction still apply. An instruction whose \texttt{PRESENT} is clear raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION}. The event comes before any access to an operand or to
+floating-point state.
 
 \BedrockFragment{isa/extensions/FPTRANSA}{discovery}
 

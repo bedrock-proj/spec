@@ -2,10 +2,10 @@ Warm and cold reset disable every trigger slot.
 
 A slot is staged while \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID} is zero. Software writes
 \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG}, \BedrockRef{isa/debug/TRIGGER_SLOT#LOW} and
-\BedrockRef{isa/debug/TRIGGER_SLOT#HIGH} in any order. Its final write sets VALID to one. This activation validates
-all of these conditions in one step:
+\BedrockRef{isa/debug/TRIGGER_SLOT#HIGH} in any order. Its final write sets
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID} to one. This activation validates all of these conditions in one step:
 \begin{itemize}
-\item LOW is less than HIGH.
+\item \BedrockRef{isa/debug/TRIGGER_SLOT#LOW} is less than \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}.
 \item At least one of \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_EXECUTE},
 \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_READ} and \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_WRITE} is
 one.
@@ -14,8 +14,11 @@ one.
 \item Every reserved bit is zero.
 \end{itemize}
 
-While a slot is active, no write to LOW or HIGH and no other change to CONFIG is permitted. To replace an active slot,
-software first writes the current CONFIG value with only VALID cleared.
+While a slot is active, no write to \BedrockRef{isa/debug/TRIGGER_SLOT#LOW} or \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}
+and no other change to \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG} is permitted. To replace an active slot, software
+first writes the current \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG} value with only
+\BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID} cleared.
 
-A successful WRCR to DTRDATA replaces the selected staged word or activates the complete staged slot, in one step. A
-rejected write changes neither the slot nor \BedrockRef{isa/control_registers/DTRSEL}.
+A successful \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/DTRDATA} replaces the selected
+staged word or activates the complete staged slot, in one step. A rejected write changes neither the slot nor
+\BedrockRef{isa/control_registers/DTRSEL}.

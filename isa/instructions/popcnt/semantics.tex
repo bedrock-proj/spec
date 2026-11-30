@@ -1,4 +1,29 @@
-POPCNT counts the bits that are 1 in the source at the selected size of $n$ bits and writes the count to the
-destination. The count is from 0 through $n$.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/POPCNT} counts the bits that are 1 in \texttt{src} at the selected size of $n$ bits and
+writes the count to \texttt{dst} at the selected size, zero-extended to 64 bits as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The count is from 0 through $n$. An immediate \texttt{src} that an EA form gives is extended to the selected
+size, as the \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives.
 
-For example, POPCNT.W of the source \texttt{0xF0F1} writes 9.
+For example, \texttt{POPCNT.W} of the \texttt{src} value \texttt{0xF0F1} writes 9.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/POPCNT} does not write it.
+
+A memory operand of \BedrockRef{isa/instructions/POPCNT} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/POPCNT} raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event,
+\BedrockRef{isa/instructions/POPCNT} writes no operand.

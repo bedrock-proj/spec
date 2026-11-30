@@ -1,2 +1,8 @@
-BKPT completes and then raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}. The next instruction does
-not execute before the event entry commits.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/BKPT} changes no register, flag or memory value.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/BKPT} completes and then raises
+\BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}. The event table of the
+\nameref{bedrock-section:events:event-codes} section of the \nameref{bedrock-chapter:events} chapter gives its saved PC.
+The instruction that follows \BedrockRef{isa/instructions/BKPT} does not execute before the event entry commits.

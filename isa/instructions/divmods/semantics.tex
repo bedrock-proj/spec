@@ -1,22 +1,42 @@
-DIVMODS reads \texttt{quotient} as the dividend $d$ and \texttt{src} as the divisor $s$, both as signed integers at the
-selected size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$, where $\operatorname{trunc}(x)$ is
-$x$ rounded toward zero to an integer, and the remainder $r = d - qs$. DIVMODS writes $q$ to \texttt{quotient} and $r$
-to \texttt{remainder}, and sign-extends each of them to 64 bits. The results satisfy $d = qs + r$ and $|r| < |s|$, and a
-nonzero remainder has the sign of $d$.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/DIVMODS} reads \texttt{quotient} as the dividend $d$ and \texttt{src} as the divisor $s$,
+both as signed integers at the selected size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$,
+where $\operatorname{trunc}(x)$ is $x$ rounded toward zero to an integer, and the remainder $r = d - qs$.
+\BedrockRef{isa/instructions/DIVMODS} writes $q$ to \texttt{quotient} and $r$ to \texttt{remainder}, and sign-extends
+each of them to 64 bits. The results satisfy $d = qs + r$ and $|r| < |s|$, and a nonzero remainder has the sign of $d$.
 
-DIVMODS reads both operands before it writes a register. When \texttt{src} names the same register as \texttt{quotient}
-or \texttt{remainder}, the divisor is the value of the register before the write.
+\BedrockRef{isa/instructions/DIVMODS} reads both operands before it writes a register. When \texttt{src} names the same
+register as \texttt{quotient} or \texttt{remainder}, the divisor is the value of the register before the write.
 
-When $s$ is 0, DIVMODS raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. When $d$ is $-2^{n-1}$ and $s$ is
-$-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer. DIVMODS then raises
-\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. Every other dividend and nonzero divisor give a
-quotient in that range. When DIVMODS raises one of these events, it writes neither \texttt{quotient} nor
+For example, \texttt{DIVMODS.B} with the \texttt{src} value \texttt{0x02} and the \texttt{quotient} value \texttt{0xF9}
+($-7$) computes $q = -3$ and $r = -1$. It writes \texttt{0xFFFFFFFFFFFFFFFD} to \texttt{quotient} and
+\texttt{0xFFFFFFFFFFFFFFFF} to \texttt{remainder}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/DIVMODS} does not write it.
+
+A memory operand of \BedrockRef{isa/instructions/DIVMODS} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+When $s$ is 0, \BedrockRef{isa/instructions/DIVMODS} raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}.
+When $d$ is $-2^{n-1}$ and $s$ is $-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer.
+\BedrockRef{isa/instructions/DIVMODS} then raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When
+\BedrockRef{isa/instructions/DIVMODS} raises one of these events, it writes neither \texttt{quotient} nor
 \texttt{remainder}.
 
-DIVMODS tests the divisor after it reads \texttt{src}. Each event of the read of a memory \texttt{src} comes before
-these two events in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\BedrockRef{isa/instructions/DIVMODS} tests the divisor after it reads \texttt{src}. Each event of the read of a memory
+\texttt{src} comes before these two events in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter.
 
-For example, DIVMODS.B with the \texttt{src} value \texttt{0x02} and the \texttt{quotient} value \texttt{0xF9} ($-7$)
-computes $q = -3$ and $r = -1$. It writes \texttt{0xFFFFFFFFFFFFFFFD} to \texttt{quotient} and
-\texttt{0xFFFFFFFFFFFFFFFF} to \texttt{remainder}.
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event,
+\BedrockRef{isa/instructions/DIVMODS} writes no operand.

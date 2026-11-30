@@ -1,6 +1,11 @@
-MULHU reads \texttt{dst} and \texttt{src} as unsigned Q integers and multiplies them. The product is an unsigned 128-bit
-integer. MULHU writes bits 127..64 of the product to \texttt{dst}. Bits 63..0 of the product are the value that
-\BedrockRef{isa/instructions/MUL}.Q writes for the same operands.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/MULHU} reads \texttt{dst} and \texttt{src} as unsigned \texttt{Q} integers and multiplies
+them. The product is an unsigned 128-bit integer. \BedrockRef{isa/instructions/MULHU} writes bits 127..64 of the product
+to \texttt{dst}.
 
 For example, with \texttt{0xFFFFFFFFFFFFFFFF} in both \texttt{dst} and \texttt{src}, the product is $(2^{64} - 1)^2$,
-which is \texttt{0xFFFFFFFFFFFFFFFE0000000000000001}. MULHU writes \texttt{0xFFFFFFFFFFFFFFFE}.
+which is \texttt{0xFFFFFFFFFFFFFFFE0000000000000001}. \BedrockRef{isa/instructions/MULHU} writes
+\texttt{0xFFFFFFFFFFFFFFFE}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/MULHU} raises no event of its own for any value of its operands.

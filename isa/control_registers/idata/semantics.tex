@@ -1,14 +1,17 @@
 Each implemented identity has one pending bit and one enable bit. Warm and cold reset clear every pending and enable
-bit. \BedrockRef{isa/control_registers/ISEL#BANK} selects how IDATA reads and writes the selected word:
+bit. \BedrockRef{isa/control_registers/ISEL#BANK} selects how \BedrockRef{isa/control_registers/IDATA} reads and writes
+the selected word:
 \begin{itemize}
-\item Bank zero reads the pending bits. It is read-only, so WRCR has no control register at the IDATA selector
-while bank zero is selected. A WRCR to IDATA in this state raises
+\item Bank zero reads the pending bits and is read-only. While bank zero is selected, \BedrockRef{isa/instructions/WRCR}
+has no control register at the \BedrockRef{isa/control_registers/IDATA} selector. A \BedrockRef{isa/instructions/WRCR}
+to \BedrockRef{isa/control_registers/IDATA} in this state raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
 \item Bank one reads as zero. A write sets each pending bit whose source bit is one.
 \item Bank two reads as zero. A write clears each pending bit whose source bit is one.
 \item Bank three reads the enable bits. A write replaces the selected enable word.
 \end{itemize}
 
-Bits for identity zero and for identities above \BedrockRef{isa/control_registers/ICAP#MAX_ID} are reserved. WRCR
-validates the write before it changes any state, so a rejected write changes neither the interrupt file nor
-\BedrockRef{isa/control_registers/ISEL}. A successful WRCR applies the operation of the selected bank in one step.
+Bits for identity zero and for identities above \BedrockRef{isa/control_registers/ICAP#MAX_ID} are reserved.
+\BedrockRef{isa/instructions/WRCR} validates the write before it changes any state. A rejected write changes neither the
+interrupt file nor \BedrockRef{isa/control_registers/ISEL}. A successful \BedrockRef{isa/instructions/WRCR} applies the
+operation of the selected bank in one step.

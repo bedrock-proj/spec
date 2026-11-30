@@ -1,3 +1,8 @@
-YIELD notifies the implementation that the current \BedrockRef{isa/terms/LOGICAL_PROCESSOR} may be deprioritized or
-descheduled. YIELD affects only scheduling. Memory accesses keep the ordinary instruction-ordering rules, and execution
-resumes at the next instruction.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/YIELD} tells the implementation that it can deprioritize or deschedule the executing
+\BedrockRef{isa/terms/LOGICAL_PROCESSOR}. \BedrockRef{isa/instructions/YIELD} affects only scheduling. Execution
+continues at the next instruction, and memory accesses keep the ordinary ordering rules.
+\BedrockRef{isa/instructions/YIELD} changes no register, flag or memory value.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/YIELD} raises no event of its own.

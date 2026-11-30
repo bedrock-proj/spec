@@ -29,6 +29,24 @@ def _kept(listing: Path, keep: Iterable[str]) -> None:
     listing.write_text("".join(f"- {name}\n" for name in names if name in keep))
 
 
+_INSTRUCTION_REF = re.compile(r"\\BedrockRef(?:\[[^\]]*\])?\{isa/(?:extensions/[^/{}]+/)?instructions/([A-Za-z0-9]+)\}")
+
+
+def _with_referenced(keep: set[str]) -> set[str]:
+    """keep and every instruction member that the prose of a kept member names, so the prose of a kept instruction
+    resolves.
+    """
+    pending = list(keep)
+    while pending:
+        name = pending.pop()
+        for prose in (SPEC / "isa").glob(f"**/instructions/{name}/*.tex"):
+            for found in _INSTRUCTION_REF.findall(prose.read_text()):
+                if found.lower() not in keep:
+                    keep.add(found.lower())
+                    pending.append(found.lower())
+    return keep
+
+
 class Tree:
     """A copy of the spec in root.
 
@@ -38,7 +56,7 @@ class Tree:
 
     def __init__(self, root: Path, instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> None:
         self.root = root
-        keep = set(instructions)
+        keep = _with_referenced(set(instructions))
         kept_extensions = None if extensions is None else set(extensions)
 
         def ignore(directory: str, names: list[str]) -> list[str]:
@@ -80,8 +98,10 @@ class Tree:
         path.write_text(text + f"- {member}\n")
 
     def instruction(self, name: str, body: str, unit: str = "isa") -> None:
-        """A new base (or unit) instruction member named name, listed last."""
-        body = f"name: {name.upper()}\ntitle: test\n" + textwrap.dedent(body)
+        """A new base (or unit) instruction member named name, listed last. A body without operands gives each operand
+        that does not set the size a placeholder role, since only the tests of roles care about them.
+        """
+        body = f"name: {name.upper()}\ntitle: test\n" + with_placeholder_roles(textwrap.dedent(body))
         self.write(f"{unit}/instructions/{name}/instruction.yaml", body)
         self.append(f"{unit}/instructions/instruction.yaml", name)
 
@@ -114,3 +134,34 @@ def make_tree(tmp_path: Path) -> Any:
         return Tree(tmp_path, instructions, extensions)
 
     return make
+
+
+def with_placeholder_roles(body: str) -> str:
+    """An instruction body that gives each operand of its forms that does not set the size the role 'Operand.', unless
+    the body gives roles itself.
+    """
+    if "\noperands:" in "\n" + body:
+        return body
+    return body.replace("forms:\n", _placeholder_roles(body) + "forms:\n", 1)
+
+
+def _placeholder_roles(body: str) -> str:
+    """An operands entry giving each operand of the forms in body that does not set the size the role 'Operand.'."""
+    from ruamel.yaml import YAML
+
+    try:
+        data = YAML(typ="safe").load(body)
+    except Exception:
+        return ""
+    names: dict[str, None] = {}
+    for form in (data or {}).get("forms") or []:
+        for field in (form.get("fields") or {}).values():
+            if isinstance(field, dict) and field.get("kind") != "size" and "name" in field:
+                names[field["name"]] = None
+        for place in ("payload", "fixed"):
+            for key, operand in (form.get(place) or {}).items():
+                if not (isinstance(operand, dict) and operand.get("kind") == "size"):
+                    names[key] = None
+    if not names:
+        return ""
+    return "operands:\n" + "".join(f"  {name}: 'Operand.'\n" for name in names)

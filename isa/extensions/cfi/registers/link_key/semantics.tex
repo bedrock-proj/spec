@@ -1,9 +1,12 @@
-\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} are supervisor-only members of the L architectural-state family. Together they form one 128-bit
-pointer-authentication key for each context. They are not control registers. No \BedrockRef{isa/instructions/RDCR}, \BedrockRef{isa/instructions/WRCR} or other instruction reads
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} are
+supervisor-only members of the L architectural-state family. Together they form one 128-bit
+pointer-authentication key for each context. They are not control registers. No \BedrockRef{isa/instructions/RDCR},
+\BedrockRef{isa/instructions/WRCR} or other instruction reads
 or writes one half alone.
 
 When the combined value is zero, the key is unconfigured. A nonzero key enables the landing checks that the
-\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section gives, and it permits the protected call and return instructions. Supervisor software moves both halves
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section gives, and it permits the protected call and
+return instructions. Supervisor software moves both halves
 atomically with \BedrockRef{isa/extensions/CFI/instructions/CFISSAVE} and
 \BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE}. A change of the key invalidates every protected continuation
 made with the earlier key. \BedrockRef{isa/instructions/CLRLINK} does not change the key.
@@ -11,9 +14,10 @@ made with the earlier key. \BedrockRef{isa/instructions/CLRLINK} does not change
 A protected continuation carries a PA. The PA is a nonzero 63-bit value that the implementation computes from the key,
 the continuation, the value of \BedrockRef{isa/registers/SEGMENT/SS} and the value of
 \BedrockRef{isa/registers/SPECIAL/SP} after the instruction allocates the continuation on the stack, and the domain of
-the continuation. The continuation of a near return is its PC, and that of a long return is its PC and CS. Near returns
-and long returns are two separate domains. The implementation defines the construction and the serialization of these
-inputs. A construction accepts a chosen forgery with a probability not greater than $1 / (2^{63} - 1)$ for each
-independent attempt, and it gives the same PA on every processor and after every suspend and resume of the same
-architectural context. A protected return authenticates a continuation when its PA is equal to the PA of its
-continuation with the current key, SS and SP.
+the continuation. The continuation of a near return is its \BedrockRef{isa/registers/SPECIAL/PC}, and that of a long
+return is its \BedrockRef{isa/registers/SPECIAL/PC} and \BedrockRef{isa/registers/SEGMENT/CS}. Near returns and long
+returns are two separate domains. The implementation defines the construction and the serialization of these inputs. A
+construction accepts a chosen forgery with a probability not greater than $1 / (2^{63} - 1)$ for each independent
+attempt, and it gives the same PA on every processor and after every suspend and resume of the same architectural
+context. A protected return authenticates a continuation when its PA is equal to the PA of its continuation with the
+current key, \BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP}.

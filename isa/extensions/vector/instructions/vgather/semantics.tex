@@ -1,24 +1,69 @@
-In this description, \texttt{Pg} is the governing predicate register and \texttt{Ps} is the completion predicate
-register. Let $E$ be the selected element width in bytes and $N=\mathrm{VLEN}/(8E)$ with the current VLEN. Let $G$ be
-the typed governing-predicate value. Its significant bits are \texttt{Pg[iE]} for $0\leq i<N$.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} loads each governed element from its own address into
+\texttt{dst} and records each loaded element in
+\texttt{completion}. One execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} loads at most one element.
 
-Before VGATHER attempts an element, it replaces \texttt{Ps} with its typed value \texttt{Ps AND G}. This clears all other
-bits of \texttt{Ps}, the bits at or above VLEN/8 included. Completed elements that are
-no longer governed are therefore discarded.
-
-If \texttt{G AND NOT Ps} is empty, the instruction completes normally, and the low VLEN/8 bits of \texttt{Ps} are equal
-to $G$. Otherwise VGATHER does these steps:
+Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} does these steps:
 \begin{enumerate}
-\item It selects one pending element $i$ and calculates the effective address of that element from the selected address form.
-\item It issues exactly one $E$-byte normal-memory load through the default data segment.
-\item If the load succeeds, it replaces only destination element $i$ and sets \texttt{Ps[iE]}. It commits these effects at
-an element-completion boundary.
+\item It replaces \texttt{completion} with the governing bits of \texttt{completion} that are also governing bits of
+\texttt{govern}, and writes 0 to every other bit of \texttt{completion}. A governed element whose bit in
+\texttt{completion} is 0 after this step is pending.
+\item When no element is pending, \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} ends, and
+\BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
+\item Otherwise \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects one pending element $i$ and loads the
+value at the address of element $i$. When the load succeeds, it writes the value to element $i$ of \texttt{dst} and 1 to
+the governing bit of element $i$ in \texttt{completion}. It commits the element and that bit together, at an
+element-completion boundary.
+\item When an element is still pending, \BedrockRef{isa/registers/SPECIAL/PC} stays at this
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}. The next execution continues with the remaining elements.
 \end{enumerate}
-If more elements remain pending, PC continues to identify this VGATHER. Execution may admit an asynchronous event before
-VGATHER attempts another element. Each entry or re-entry evaluates the current VLEN again. An element-completion boundary is
-not an instruction retirement and not a debug-trace boundary.
+The architecture does not specify which pending element \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} selects.
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} changes no other element of \texttt{dst}.
 
-A synchronous memory fault commits no destination value and does not set the completion bit of the faulting element. The
-typed normalization of \texttt{Ps} stays committed, so a retry at the saved PC does not repeat an element that already
-completed. Software that emulates a faulting element must write the destination element before it sets the completion bit of
-that element. VGATHER is not permitted for MMIO.
+For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0 and 8 set and \texttt{completion} has
+bits 0 and 4 set. Step 1 leaves bit 0 set in \texttt{completion}: element 0 is loaded, element 2 is pending, and the bit
+of element 1 is cleared because element 1 is not governed. \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} loads
+the \texttt{L} value at the address of element 2. When that value is \texttt{0x12345678},
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} writes \texttt{0x12345678} to element 2 of \texttt{dst} and sets
+bit 8 of \texttt{completion}. Elements 0, 1 and 3 of \texttt{dst} do not change, and
+\BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
+
+An element-completion boundary is not an instruction retirement and not a debug-trace boundary. An asynchronous event
+can enter between two executions of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}. Each execution reads
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} again. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} select the governed elements, and the governing bits of \texttt{completion}
+at the same size record the loaded elements, as the \nameref{bedrock-section:data_formats:predicates} section gives.
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} does not access the memory of an element that is not governed
+and raises no event for it.
+
+\BedrockSemanticsItem{Memory Accesses}
+Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} makes at most one load, of one element. The
+load reads the element size in bytes at the address of the element. The access uses the segment
+\BedrockRef{isa/registers/SEGMENT/DS} and the offset that the
+\nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives for the address form. The load does not have to be naturally
+aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. The load has no memory order of its own, and the \nameref{bedrock-chapter:memory_model} chapter orders it
+with other accesses.
+
+The load of an element from MMIO is not one of the accesses that MMIO allows, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} raises no event of its own. The load of the selected element
+raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access. A load of an element from MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+
+When the load raises an event, the element stays pending, its bit in \texttt{completion} stays 0 and \texttt{dst} does
+not change. The change of \texttt{completion} that step 1 made stays. An execution again at the saved PC does not load
+an element that is already loaded.

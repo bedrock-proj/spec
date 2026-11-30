@@ -11,6 +11,8 @@ flags:
     N: 'Bit $n - 1$ of $\mathtt{dst} + 1$, for an operation size of $n$ bits.'
     C: '1 when the unsigned value of $\mathtt{dst} + 1$ is $2^{n}$ or more, for an operation size of $n$ bits; otherwise 0.'
     V: '1 when the signed value of $\mathtt{dst} + 1$ is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.'
+operands:
+  dst: 'The value that INCF increments, and the location of the result.'
 forms:
   # INCF.{B|W|L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

@@ -5,6 +5,9 @@ prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  src: 'The value that SUB subtracts from $\mathtt{dst}$.'
+  dst: 'The minuend, and the location that receives the difference.'
 forms:
   # SUB.Q 8, SP
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT

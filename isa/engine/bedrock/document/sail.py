@@ -3,9 +3,11 @@
 The Operation of an instruction is the body of the function in its instruction.sail, from the Sail documentation
 bundle, or each function that its forms call when they call more than one (U-245). Its parameters are operand names of
 the instruction's Field tables. A helper is a function that a body calls and that the model declares with a
-$[sail_helper "<area>"] attribute; the area is the subsection of the Sail Helpers section. A helper entry is its val line. A helper type is a type of the model that a helper's val names; its entry is
-its definition, in the area of the first helper that names it. A helper whose name and signature do not give one
-result has prose: sail_helpers/<name>.tex in the Instruction Reference chapter directory of the unit whose Sail
+$[sail_helper "<area>"] attribute; the area is the subsection of the Sail Helpers section. A helper entry is its val
+line. A helper type is a type of the model that a helper's val names, in the area of the first helper that names it.
+Its entry is its definition, or for a type that the model generates from the declarations the head of its
+definition and its prose. A helper whose name and signature do not give one result has prose. The prose of a helper
+or a helper type is sail_helpers/<name>.tex in the Instruction Reference chapter directory of the unit whose Sail
 declares it (the base, for generated Sail).
 """
 
@@ -289,19 +291,35 @@ def _helpers(
             return unit, len(order), 0
         return unit, order.get(val["source"]["file"], len(order)), val["source"]["loc"][2]
 
-    types: dict[str, str] = {name: _text(entry["type"]) for name, entry in data["types"].items()}
+    types: dict[str, HelperEntry] = {}
     found: dict[str, list[Helper]] = {}
     for name in sorted(documented, key=place):
         val = data["vals"][name]["val"]
-        named = dict.fromkeys(token for token in _IDENTIFIER.findall(_text(val["type"])) if token in types)
+        named = dict.fromkeys(token for token in _IDENTIFIER.findall(_text(val["type"])) if token in data["types"])
+        for token in named:
+            if token not in types:
+                types[token] = _type_entry(spec, root, token, data["types"][token]["type"])
         found.setdefault(documented[name], []).append(
             Helper(
                 documented[name],
                 HelperEntry(name, _text(val["source"]), False, _prose(spec, root, val, name)),
-                tuple(HelperEntry(token, types[token], True, None) for token in named),
+                tuple(types[token] for token in named),
             )
         )
     return tuple(helper for helpers in found.values() for helper in helpers)
+
+
+def _type_entry(spec: IsaSpec, root: Path, name: str, source: str | dict[str, Any]) -> HelperEntry:
+    """A helper type. A type of written Sail shows its definition. A type that the model generates from the
+    declarations shows its head, and its prose names the declarations that give its members or its value, so that the
+    entry does not repeat them. Raises LoadError when that prose does not exist.
+    """
+    if not isinstance(source, str):
+        return HelperEntry(name, _text(source), True, None)
+    prose = f"{spec.base.root}/{PROSE.format(name=name)}"
+    if not (root / prose).is_file():
+        raise LoadError(f"the generated Sail type {name} needs its prose in {prose}")
+    return HelperEntry(name, source.split("\n", 1)[0].split(" = ", 1)[0], True, prose)
 
 
 def _owner(spec: IsaSpec, val: dict[str, Any]) -> Unit:

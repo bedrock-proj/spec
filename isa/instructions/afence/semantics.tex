@@ -1,5 +1,17 @@
-AFENCE is a cumulative fence. The memory model gives the access pairs that AFENCE orders on the
-\BedrockRef[logical processor]{isa/terms/LOGICAL_PROCESSOR} that executes it, its cumulativity and its place in the
-global sequentially consistent order.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/AFENCE} is a fence on the \BedrockRef{isa/terms/LOGICAL_PROCESSOR} that executes it. The
+table of the \nameref{bedrock-section:memory_model:fences} section of the \nameref{bedrock-chapter:memory_model} chapter
+gives the
+access pairs that \BedrockRef{isa/instructions/AFENCE} orders, and the same section gives the cumulativity of
+\BedrockRef{isa/instructions/AFENCE}. Every \BedrockRef{isa/instructions/AFENCE} is in the global order of the
+\nameref{bedrock-section:memory_model:global-sequentially-consistent-order} section of that chapter.
+\BedrockRef{isa/instructions/AFENCE} completes
+every earlier pending \texttt{WRITE\_COMBINING} store, as the \nameref{bedrock-section:memory_model:cache-policies}
+section of the \nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/AFENCE} also orders
+normal-memory accesses with MMIO
+accesses, as the \nameref{bedrock-section:memory_model:mmio-ordering} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/AFENCE} makes no memory access and
+changes no register or flag.
 
-AFENCE performs no memory access and changes no register or flag.
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/AFENCE} raises no event of its own.

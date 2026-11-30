@@ -7,6 +7,10 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 fflags: {write: {NV: unchanged, DZ: unchanged, OF: unchanged, UF: unchanged, NX: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that give the sign bits.'
+  dst: 'The elements that give the other bits, and the location that receives the results.'
 forms:
   # VFCOPYSIGN.{H|S|D}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

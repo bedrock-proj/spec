@@ -1,7 +1,58 @@
-While the CFI key is zero, PCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to an operand or to the stack. PCALL writes a protected near return record. The PA in the record binds the
-\BedrockRef{isa/terms/continuation} to SS:SP after PCALL decrements SP and to the near-return domain.
+\BedrockSemanticsItem{Effect}
+The checks come in this order. First, while
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero,
+\BedrockRef{isa/extensions/CFI/instructions/PCALL} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. Next, while \BedrockRef{isa/registers/LINK/LPA#A}
+is 1, a resident continuation is active, and \BedrockRef{isa/extensions/CFI/instructions/PCALL} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. \BedrockRef{isa/extensions/CFI/instructions/PCALL}
+makes these checks before it accesses an operand or stack memory. A relative \texttt{target} gives the address of this
+instruction plus its signed displacement. A register \texttt{target} gives the value of the register. An EA
+\texttt{target} gives its control-target value, as the \nameref{bedrock-section:effective_address:profiles-and-operands}
+section of the \nameref{bedrock-chapter:effective_address} chapter gives: the \texttt{Q} value that its memory form
+reads. \BedrockRef{isa/extensions/CFI/instructions/PCALL} then writes a
+\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record to stack memory. The record holds the address
+of the next instruction as the continuation \texttt{PC} and the PA of that continuation in the near-return domain, bound
+to \texttt{SS} and to \texttt{SP} after \BedrockRef{isa/extensions/CFI/instructions/PCALL} decrements it, as the
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. The PA fills bits 62 through 0 of its slot, and
+bit 63 is 0. Writing the record decrements \texttt{SP} by 16. \BedrockRef{isa/extensions/CFI/instructions/PCALL} writes
+the new \texttt{PC}. A transfer to a register or EA \texttt{target} is an indirect transfer, which the
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter checks.
 
-When a resident \BedrockRef{isa/terms/continuation} is live, PCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to the target or
-the stack.
+For example, \texttt{SP} holds \texttt{0x8000}, and \BedrockRef{isa/extensions/CFI/instructions/PCALL} with the register
+\texttt{target} \texttt{R2} is at
+\texttt{0x1000}. This form is 3 bytes long, and \texttt{R2} holds \texttt{0x5000}.
+\BedrockRef{isa/extensions/CFI/instructions/PCALL} writes the record to the
+addresses \texttt{0x7FF0} through \texttt{0x7FFF}. Its \texttt{PC} slot holds \texttt{0x1003}, and its \texttt{PA} slot
+holds the PA of \texttt{0x1003} bound to \texttt{SS} and \texttt{0x7FF0}. \texttt{SP} then holds \texttt{0x7FF0}, and
+the \texttt{PC} is \texttt{0x5000}. The transfer is indirect, so the fetch at \texttt{0x5000} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INDIRECT_LANDING_VIOLATION} unless the instruction there is
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND}. With a relative \texttt{target}, the transfer is direct, and the
+fetch at the target makes no landing check.
 
-The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PCALL.
+\BedrockSemanticsItem{Memory Accesses}
+\BedrockRef{isa/extensions/CFI/instructions/PCALL} writes the record to stack memory, as the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of
+the \nameref{bedrock-chapter:instruction_execution} chapter gives, with one store of 16 bytes. A memory form of
+\texttt{target} is one load of 8
+bytes, before the write of the record. The access uses the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. The access does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them
+with other accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/CFI/instructions/PCALL} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item. The
+load of a memory \texttt{target} and the write of the record raise the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. The 16-byte store of the record in MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an event is raised,
+\BedrockRef{isa/extensions/CFI/instructions/PCALL} writes no byte of the record
+and changes no register. The fetch at the new \texttt{PC} checks it, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

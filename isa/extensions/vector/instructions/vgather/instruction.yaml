@@ -7,6 +7,15 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
+operands:
+  govern: 'The governing predicate. It selects the elements that VGATHER loads.'
+  completion: 'The completion predicate. It records each element that VGATHER has loaded.'
+  dst: 'The vector register that receives the loaded elements.'
+  base: 'The general register that gives the base of each element offset.'
+  stride: 'The general register that gives the signed distance between the offsets of adjacent elements.'
+  index: 'The vector register whose elements give the offset of each element.'
+  disp: 'The displacement that VGATHER adds to the offset of each element.'
+  address: 'The address of each element, as the Gather and Scatter Addresses section gives it for the address form.'
 forms:
   # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Rn(s)], Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG

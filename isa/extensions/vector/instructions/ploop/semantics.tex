@@ -1,16 +1,50 @@
-PLOOP reads an unsigned remaining count from \texttt{remaining} and an unsigned element offset from \texttt{offset}.
-Let $N$ be the number of elements for the selected element width.
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} reads \texttt{remaining} as an unsigned integer $r$ and
+\texttt{offset} as an unsigned integer $f$. Let $N$ be the
+element count for the element size \texttt{size}.
 
-When the remaining count is zero, PLOOP transfers control to the target. It does not change the predicate or the two
-scalar registers.
+When $r$ is 0, \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} transfers control to \texttt{target} and writes
+neither \texttt{predicate}, \texttt{remaining} nor \texttt{offset}. \texttt{target} gives the new
+\BedrockRef{isa/registers/SPECIAL/PC} as its control-target value, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives: an immediate, or the \texttt{Q} value that a memory form
+reads. That transfer is an indirect transfer, which the
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter checks.
 
-When the remaining count is not zero and the offset is equal to or greater than $N$, PLOOP raises
-\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LOOP_OFFSET_OUT_OF_RANGE} and commits no state. Otherwise the
-iteration is valid, and PLOOP does these steps:
-\begin{itemize}
-\item It sets the next $\min(\operatorname{remaining},\,N-\operatorname{offset})$ significant predicate positions.
-\item It clears every other bit in the current predicate execution value.
-\item It subtracts the number of set positions from the remaining count.
-\item It clears the offset register.
-\end{itemize}
-Then execution falls through to the next instruction.
+When $r$ is not 0 and $f$ is less than $N$, let $s$ be the smaller of $r$ and $N - f$.
+\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} writes to \texttt{predicate} a predicate whose predicate elements
+$f$ through $f + s - 1$ are 1, and 0 elsewhere. It writes $r - s$ to \texttt{remaining} and 0 to \texttt{offset}, and
+\BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction. A write of a vector or predicate register writes 1
+to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+For example, with VLEN 128 and the size \texttt{L}, $N$ is 4. With $r = 6$ and $f = 1$, $s$ is 3:
+\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} sets predicate elements 1, 2 and 3, writes 3 to \texttt{remaining}
+and 0 to \texttt{offset}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count is VLEN divided by the element size, and
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} writes the result of element $i$ to bit $iB$ of
+\texttt{predicate}, for an element size of $B$ bytes, and 0
+to every other bit, as the \nameref{bedrock-section:data_formats:predicates} section gives.
+
+\BedrockSemanticsItem{Memory Accesses}
+When \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} transfers control and \texttt{target} is a memory form,
+\BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} reads the 8-byte target with one load. The
+access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
+the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+When $r$ is not 0 and $f$ is not less than $N$, \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} raises
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LOOP_OFFSET_OUT_OF_RANGE} and changes no state. The load of a memory
+\texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives,
+and when it raises an event, \BedrockRef{isa/registers/SPECIAL/PC} does not change. The fetch at the new
+\BedrockRef{isa/registers/SPECIAL/PC} checks it, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

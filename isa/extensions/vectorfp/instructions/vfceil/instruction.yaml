@@ -12,9 +12,14 @@ implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFCEIL reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form VFCEIL \texttt{Pn, Vn} also the elements that VFCEIL reads.'
 forms:
   # VFCEIL.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: VFCEIL_IN_PLACE
     variants:
       - {encoding: "11111010000111zz1ppppvvvvv"}
     fields:

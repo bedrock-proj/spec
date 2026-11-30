@@ -1,0 +1,30 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/MOVNT} reads \texttt{src} at the selected size and writes it to \texttt{dst} in the byte
+order that the \nameref{bedrock-section:data_formats:data-in-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. The store carries a hint that the program
+uses the data once. An implementation can keep the data out of its caches or ignore the hint. The hint does not change
+the value that later loads of the bytes return.
+
+For example, \texttt{MOVNT.L} with the \texttt{src} \texttt{R2}, which holds \texttt{0xFFFFFFFF80000000}, writes the
+\texttt{L} value \texttt{0x80000000} to \texttt{dst}. The bytes at \texttt{dst} are \texttt{0x00}, \texttt{0x00},
+\texttt{0x00} and \texttt{0x80}, in increasing address order. A later load of these bytes returns these values, whether
+the implementation follows the hint or ignores it.
+
+\BedrockSemanticsItem{Memory Accesses}
+\BedrockRef{isa/instructions/MOVNT} writes \texttt{dst} with one store. The store has no memory order of its own, and
+the
+\nameref{bedrock-chapter:memory_model} chapter orders it as any other store. A memory operand does not have to be
+naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when an access is tear-free.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/MOVNT} raises no event of its own, and the hint raises no event. The access raises the
+events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in
+the order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter.
+When the store raises an event, \BedrockRef{isa/instructions/MOVNT} writes no
+byte.
