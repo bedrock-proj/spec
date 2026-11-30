@@ -1,6 +1,8 @@
-PLRET requires a configured CFI key and no active resident \BedrockRef{isa/terms/continuation}. PLRET reads the
+While the CFI key is zero, PLRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to an operand or to the stack. While a resident \BedrockRef{isa/terms/continuation} is active, PLRET
+raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before those accesses. PLRET reads the
 protected long return record that \BedrockRef{isa/extensions/CFI/instructions/PLCALL} writes. It authenticates the
-continuation PC and CS of the record in the long-return domain. Then it writes the CS value to CS and the continuation
+continuation PC and CS of the record in the long-return domain. When the authentication fails, PLRET raises
+\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}. Then it writes the CS value to CS and the continuation
 PC to PC.
 
 The \nameref{bedrock-section:instruction_execution:stack-memory} section of the \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PLRET.

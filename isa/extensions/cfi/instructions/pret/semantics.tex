@@ -1,4 +1,4 @@
-PRET requires a configured CFI key.
+While the CFI key is zero, PRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to an operand or to the stack.
 
 When a resident link is active, PRET authenticates \BedrockRef{isa/registers/LINK/LPC}:\BedrockRef{isa/registers/LINK/LPA}
 against the current SS:SP. Then it increments SP by 16, clears
@@ -8,4 +8,5 @@ When no resident link is active, PRET reads the protected near return record fro
 Then it writes the \BedrockRef{isa/terms/continuation} PC of the record to PC. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the stack access of PRET.
 
-In both cases, PRET authenticates before it changes any architectural state.
+In both cases, PRET authenticates before it changes any architectural state. When the authentication fails, PRET
+raises \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}.

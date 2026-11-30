@@ -1,4 +1,4 @@
-PLCALL requires a configured CFI key. The \texttt{segment} operand supplies the new \BedrockRef{isa/registers/SEGMENT/CS} value. PLCALL reads the
+While the CFI key is zero, PLCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to an operand or to the stack. The \texttt{segment} operand supplies the new \BedrockRef{isa/registers/SEGMENT/CS} value. PLCALL reads the
 complete register. PLCALL writes a protected long return record. The PA in the record binds the
 \BedrockRef{isa/terms/continuation} \BedrockRef{isa/registers/SPECIAL/PC} and \BedrockRef{isa/registers/SEGMENT/CS} to \BedrockRef{isa/registers/SEGMENT/SS}:\BedrockRef{isa/registers/SPECIAL/SP} after PLCALL decrements \BedrockRef{isa/registers/SPECIAL/SP}. The domain of this PA is separate
 from the domain of protected near returns.

@@ -1,3 +1,3 @@
-FPCALL requires a configured CFI key. FPCALL decrements SP by 16. It installs the continuation PC and a nonzero PA in
+While the CFI key is zero, FPCALL raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before any access to an operand or to the stack. FPCALL decrements SP by 16. It installs the continuation PC and a nonzero PA in
 \BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA}. The PA uses the same near-return domain
 as \BedrockRef{isa/extensions/CFI/instructions/PCALL}, and the same binding to SS:SP after the decrement of SP.
