@@ -123,7 +123,7 @@ These rules apply to each byte of an access separately.
 
 \subsection{Cache Policies}\label{bedrock-section:memory_model:cache-policies}
 
-\BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} of a leaf selects the cache policy of an access to normal memory. Every policy
+\BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} of a leaf selects the cache policy of an access to normal memory. Every policy
 uses the same coherence order, multi-copy atomicity, access atomicity, atomic operations and fences. A policy changes
 only how caches keep copies of the bytes and how stores combine. The policies are:
 \begin{description}
@@ -138,7 +138,7 @@ a copy. A store can combine with adjacent byte writes before it enters coherence
 write and the program order of the writes to each byte. Caches keep no copy.
 \end{description}
 
-Two mappings of one physical byte with different \BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} values use the same coherence
+Two mappings of one physical byte with different \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} values use the same coherence
 order of that byte. A load, an instruction fetch or an atomic operation through either mapping observes the same
 physical value under the ordering rules.
 
@@ -202,7 +202,7 @@ changed bytes.
 \end{enumerate}
 To execute changed bytes on the logical processor that stored them, software executes
 \BedrockRef{isa/instructions/SYNCCACHE} for each block that holds changed bytes and then branches to the changed bytes.
-Both sequences apply at every \BedrockRef[CP]{isa/PAGE_TABLE#LEAF.CP} value of the mappings of the changed bytes.
+Both sequences apply at every \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} value of the mappings of the changed bytes.
 
 \subsection{Atomic Operations}\label{bedrock-section:memory_model:atomic-operations}
 
