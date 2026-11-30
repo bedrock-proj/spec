@@ -1,7 +1,7 @@
 // Atomic memory operations, the memory accesses with an ordering, an alignment or a domain of their instruction, the
-// writes of two destinations that commit together, and the memory-system effects that change no register or memory
-// value. The memory order does not change the result for one logical processor; the Memory Model chapter gives what it
-// orders.
+// non-temporal hint, the writes of two destinations that commit together, and the memory-system effects that change no
+// register or memory value. The memory order does not change the result for one logical processor; the Memory Model
+// chapter gives what it orders.
 
 $[sail_helper "Memory"]
 val atomic_compare_swap : forall 'n, 'n in {8, 16, 32, 64, 128}. (address, bits('n), bits('n), MEMORY_ORDER) -> bits('n)
@@ -71,6 +71,13 @@ function write_user(destination, value) = match destination {
   },
   _ => write(destination, value),
 }
+
+// A hint that the program uses the data of the access to an operand once. The implementation can keep that data out
+// of its caches or ignore the hint. The hint makes no access: it translates no address, raises no event and changes no
+// register or memory value.
+$[sail_helper "Memory System"]
+val non_temporal : forall 'n, operand_width('n). operand('n) -> unit
+function non_temporal(_) = ()
 
 // The writes of two destinations that commit together: the write of a memory operand, which can raise an event, comes
 // before the write of the other operand, so an event of it changes neither destination.

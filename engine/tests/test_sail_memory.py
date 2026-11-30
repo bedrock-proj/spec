@@ -372,3 +372,68 @@ def test_movuc_writes_its_destination_in_the_current_domain(make_tree: Any) -> N
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x3333333333333333)"
+
+
+@pytest.mark.parametrize(
+    ("member", "path", "body"),
+    [
+        ("prefetchnt", "isa/instructions/PREFETCHNT", "prefetch(PREFETCH_NON_TEMPORAL, src)"),
+        ("movnt", "isa/instructions/MOVNT", "non_temporal(dst);\nwrite(dst, read(src))"),
+    ],
+)
+def test_a_hint_is_a_named_implementation_function(
+    make_tree: Any, tmp_path: Path, member: str, path: str, body: str
+) -> None:
+    # U-249: a hint is a named implementation function with an empty body.
+    tree = make_tree([member])
+    assert reference_of(tree, tmp_path).operations[path].body == body
+
+
+def test_prefetchnt_makes_no_access_and_raises_no_event(make_tree: Any) -> None:
+    # The hint makes no access: an address of no present leaf raises no event, and no register or memory value changes.
+    tree = make_tree(["prefetchnt"])
+    scenario = (
+        PAGED
+        + """
+        val scenario : unit -> (event, bool)
+        function scenario() = {
+          paged(0x0000000000000000);
+          R1 = 0x0000000000000011;
+          let raised : event = try {
+            PREFETCHNT(struct {segment = ref DS, offset = 0x0000000000812345});
+            SINGLE_STEP
+          } catch { Event(found) => found };
+          (raised, R1 == 0x0000000000000011 & emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708)
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, true)"
+
+
+@pytest.mark.parametrize(
+    ("leaf", "expected"),
+    [
+        # MOVNT stores the low W of the register; the bytes around it keep their values.
+        (_RW_USER, "(SINGLE_STEP, 0x010203040506ABCD)"),
+        # The store makes the checks of an ordinary store: a read-only leaf writes no byte.
+        (_R_USER, "(PAGE_PERMISSION_VIOLATION, 0x0102030405060708)"),
+    ],
+)
+def test_movnt_stores_the_register_at_the_size_as_an_ordinary_store(make_tree: Any, leaf: str, expected: str) -> None:
+    tree = make_tree(["movnt"])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          paged({leaf});
+          R1 = 0xFFFFFFFFFFFFABCD;
+          let raised : event = try {{
+            MOVNT(16, GENERAL(ref R1), Memory(struct {{segment = ref DS, offset = 0x0000000000812340}}));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, emulator_read(64, 0x0000000000812340, 8))
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected
