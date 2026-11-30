@@ -948,6 +948,9 @@ class _Execute:
 
     def argument(self, operand: Operand, kind: str, size: int | None, addresses: dict[str, str]) -> str:
         value = f"ops.{operand.name}"
+        given = cpuid.operand_argument(self.spec, operand, "ops")
+        if given is not None:
+            return given
         if kind.startswith("int("):
             if isinstance(operand, SizeOperand) and size is not None:
                 return str(size)

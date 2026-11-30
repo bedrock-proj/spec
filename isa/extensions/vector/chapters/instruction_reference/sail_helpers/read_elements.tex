@@ -1,0 +1,6 @@
+\texttt{read\_elements(count, size, active, source)} returns the \texttt{count} elements of \texttt{size} bits of the
+vector operand \texttt{source}. For a register, they are the elements of its value. For memory, the element with index
+$i$ is the value of \texttt{size} bits at the address of the operand plus $i \times \texttt{size} / 8$, as the
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. The read accesses only the elements that \texttt{active} selects, and an element that it does not
+access is 0. Every accessed element passes the checks of a load before the read reads any of them.

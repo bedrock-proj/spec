@@ -8,10 +8,31 @@ values and descriptors have no form in VEA:
 The effective address of a VEA memory form is the anchor address of the operand. Let $E$ be the element size of the
 instruction in bytes. Element $n$ accesses the address $\mathit{anchor} + nE$, modulo $2^{64}$.
 \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}
-do not use VEA. They define their own addressing.
+do not use VEA. The \nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section gives their
+addresses.
 
 Predicate activity does not change the autoupdate amounts of VEA.
 
 Each section gives an autoupdate form that VEA shares from EA. Its Update line and its generation figure give the VEA
 amounts.
 \BedrockFragment{isa/extensions/VECTOR/VEA}{updates}
+
+\subsubsection{Gather and Scatter Addresses}\label{bedrock-section:effective_address:gather-and-scatter-addresses}
+
+The address operand of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} gives an offset for each element. The access of element $i$
+uses the segment DS and that offset. Let $E$ be the element size in bytes. The table gives the offset of element $i$
+for each address form. In the table, \texttt{base} and \texttt{stride} are general registers, \texttt{index} is a
+vector register, and $\mathtt{index}[i]$ is element $i$ of \texttt{index} at the element size of the instruction.
+
+\begin{BedrockReferenceTable}{Offsets of Gather and Scatter Elements}{L{2.20in}L{3.20in}}{\textbf{Address form} & \textbf{Offset of element $i$}}
+  \texttt{[base + stride]} & $\mathtt{base} + i \times \mathtt{stride}$, with \texttt{stride} a signed value\\
+  \texttt{[index]} & $\mathtt{index}[i]$, zero-extended\\
+  \texttt{[base + index]} & $\mathtt{base} + \mathtt{index}[i]$, with $\mathtt{index}[i]$ sign-extended\\
+  \texttt{[base + index * scale]} & $\mathtt{base} + \mathtt{index}[i] \times E$, with $\mathtt{index}[i]$ zero-extended\\
+  \texttt{[base + index * scale + disp]} & the offset of \texttt{[base + index * scale]} plus \texttt{disp}\\
+\end{BedrockReferenceTable}
+
+The offset is modulo $2^{64}$. A signed displacement is sign-extended to 64 bits. The 64-bit displacement adds its bits
+as they are. For example, with the size Q, \texttt{base} \texttt{0x2000} and \texttt{stride} $-16$, the offset of
+element 2 of \texttt{[base + stride]} is \texttt{0x1FE0}.
