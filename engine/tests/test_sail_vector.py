@@ -861,3 +861,260 @@ def test_vclr_clears_the_destination(make_tree: Any) -> None:
     tree = make_tree(["vclr"])
     scenario = _element_scenario(f"V1 = {_vector('0xFFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF')};", "VCLR(VECTOR(ref V1))")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x" + "0" * 32 + ")"
+
+
+def _general_scenario(setup: str, call: str, register: str) -> str:
+    """A scenario at VLEN 128 that makes setup, executes call and gives the event or SINGLE_STEP and register."""
+    return f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          {VLEN_128}
+          {setup}
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, {register})
+        }}
+    """
+
+
+@pytest.mark.parametrize(
+    ("name", "predicate", "expected"),
+    [
+        # The active elements 5, 0xFFFFFFFE (-2 signed) and 0x80000000; 0x12345678 is inactive.
+        ("vredmins", "0x1011", "0x0000000080000000"),
+        ("vredminu", "0x1011", "0x0000000000000005"),
+        ("vredmaxs", "0x1011", "0x0000000000000005"),
+        ("vredmaxu", "0x1011", "0x00000000FFFFFFFE"),
+        ("vredand", "0x1011", "0x0000000000000000"),
+        ("vredor", "0x1011", "0x00000000FFFFFFFF"),
+        ("vredxor", "0x1011", "0x000000007FFFFFFB"),
+        # No active element gives the value that the prose of each reduction gives.
+        ("vredmins", "0x0000", "0x000000007FFFFFFF"),
+        ("vredminu", "0x0000", "0x00000000FFFFFFFF"),
+        ("vredmaxs", "0x0000", "0x0000000080000000"),
+        ("vredmaxu", "0x0000", "0x0000000000000000"),
+        ("vredand", "0x0000", "0x00000000FFFFFFFF"),
+        ("vredor", "0x0000", "0x0000000000000000"),
+        ("vredxor", "0x0000", "0x0000000000000000"),
+    ],
+)
+def test_the_reductions_combine_the_active_elements(make_tree: Any, name: str, predicate: str, expected: str) -> None:
+    tree = make_tree([name])
+    scenario = _general_scenario(
+        f"R1 = 0xFFFFFFFFFFFFFFFF; P0 = {_predicate(predicate)}; V2 = {_DST};",
+        f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V2), GENERAL(ref R1))",
+        "R1",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("name", "call", "source", "expected"),
+    [
+        # The old destination 5, 0xFFFFFFFE, 0x12345678, 0x80000000 and the source 3, 2, 0x11111111, 0x80000001 by
+        # element; element 2 is inactive and keeps 0x12345678.
+        ("vziphi", "VZIPHI(32, {p}, VECTOR(ref V2), VECTOR(ref V1))", _SRC, "0x80000001_12345678_11111111_12345678"),
+        ("vuziplo", "VUZIPLO(32, {p}, VECTOR(ref V2), VECTOR(ref V1))", _SRC, "0x11111111_12345678_12345678_00000005"),
+        ("vuziphi", "VUZIPHI(32, {p}, VECTOR(ref V2), VECTOR(ref V1))", _SRC, "0x80000001_12345678_80000000_FFFFFFFE"),
+        ("vtrnlo", "VTRNLO(32, {p}, VECTOR(ref V2), VECTOR(ref V1))", _SRC, "0x11111111_12345678_00000003_00000005"),
+        ("vtrnhi", "VTRNHI(32, {p}, VECTOR(ref V2), VECTOR(ref V1))", _SRC, "0x80000001_12345678_00000002_FFFFFFFE"),
+        # The indices 3, 9, 1 and 0; 9 is outside the element range and gives zero.
+        (
+            "vperm",
+            "VPERM(32, {p}, VECTOR(ref V2), VECTOR(ref V1))",
+            _vector("0x00000000_00000001_00000009_00000003"),
+            "0x00000005_12345678_00000000_80000000",
+        ),
+        # The sequence of the old destination, then the source, from position 2, then from position 7.
+        (
+            "vslice",
+            "VSLICE(32, {p}, VECTOR(ref V2), Immediate(0x0000000000000002), VECTOR(ref V1))",
+            _SRC,
+            "0x00000002_12345678_80000000_12345678",
+        ),
+        (
+            "vslice",
+            "VSLICE(32, {p}, VECTOR(ref V2), Immediate(0x0000000000000007), VECTOR(ref V1))",
+            _SRC,
+            "0x00000000_12345678_00000000_80000001",
+        ),
+        (
+            "vslideup",
+            "VSLIDEUP(32, {p}, Immediate(0x0000000000000001), VECTOR(ref V1))",
+            _SRC,
+            "0x12345678_12345678_00000005_00000000",
+        ),
+        (
+            "vslidedn",
+            "VSLIDEDN(32, {p}, Immediate(0x0000000000000001), VECTOR(ref V1))",
+            _SRC,
+            "0x00000000_12345678_12345678_FFFFFFFE",
+        ),
+    ],
+)
+def test_the_permutations_move_the_elements_their_prose_gives(
+    make_tree: Any, name: str, call: str, source: str, expected: str
+) -> None:
+    tree = make_tree([name])
+    scenario = _element_scenario(f"P0 = {_ACTIVE}; V1 = {_DST}; V2 = {source};", call.format(p="PREDICATE(ref P0)"))
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected.replace('_', '')})"
+
+
+@pytest.mark.parametrize(
+    ("name", "size", "predicate", "source", "old", "expected"),
+    [
+        # B into W containers: container 1 is inactive; the low bytes CC, AA, 00, 7F, FF, 01 and 80 extend.
+        (
+            "vextzw",
+            8,
+            "0x5551",
+            "0x1180220133FF447F550066AA778188CC",
+            "0x" + "E" * 32,
+            "0x00800001_00FF007F_000000AA_EEEE00CC",
+        ),
+        (
+            "vextsw",
+            8,
+            "0x5551",
+            "0x1180220133FF447F550066AA778188CC",
+            "0x" + "E" * 32,
+            "0xFF800001_FFFF007F_0000FFAA_EEEEFFCC",
+        ),
+        # W into Q containers: 0x8001 sign-extends, 0x7FFF does not change.
+        (
+            "vextsq",
+            16,
+            "0x0101",
+            "0x4444555566667FFF_1111222233338001",
+            "0x" + "E" * 32,
+            "0x0000000000007FFF_FFFFFFFFFFFF8001",
+        ),
+        # The low byte of each active L container replaces the low byte of the old destination container.
+        (
+            "vtruncb",
+            32,
+            "0x1011",
+            "0x80000001_11111111_00000002_00000003",
+            "0x80000000_12345678_FFFFFFFE_00000005",
+            "0x80000001_12345678_FFFFFF02_00000003",
+        ),
+        # The low W field of each Q container; the bytes above it keep their old values.
+        (
+            "vtruncw",
+            64,
+            "0x0101",
+            "0x1111222233334444_5555666677778888",
+            "0x" + "E" * 32,
+            "0xEEEEEEEEEEEE4444_EEEEEEEEEEEE8888",
+        ),
+    ],
+)
+def test_the_width_changes_use_the_containers_of_the_larger_size(
+    make_tree: Any, name: str, size: int, predicate: str, source: str, old: str, expected: str
+) -> None:
+    tree = make_tree([name])
+    scenario = _element_scenario(
+        f"P0 = {_predicate(predicate)}; V1 = {_vector(old)}; V2 = {_vector(source)};",
+        f"{name.upper()}({size}, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected.replace('_', '')})"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        # The ANDs of the active elements: 5 & 2 = 0, 0xFFFFFFFE & 2 = 2, 0x80000000 & 0x7FFFFFFF = 0.
+        ("vtestz", "0x1001"),
+        ("vtestnz", "0x0010"),
+    ],
+)
+def test_the_element_tests_set_the_positions_of_the_active_elements(make_tree: Any, name: str, expected: str) -> None:
+    tree = make_tree([name])
+    scenario = _predicate_scenario(
+        f"P0 = {_ACTIVE}; P3 = {_predicate('0xFFFFFF')}; V1 = {_DST};"
+        f" V2 = {_vector('0x7FFFFFFF_11111111_00000002_00000002')};",
+        f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V1), VECTOR(ref V2), PREDICATE(ref P3))",
+        "sail_zero_extend(P3[31 .. 0], 64)",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, 0x000000000000{expected[2:]})"
+
+
+@pytest.mark.parametrize(
+    ("name", "call", "expected"),
+    [
+        # The low L field of R1 in every element.
+        ("vdup", "VDUP(32, GENERAL(ref R1), VECTOR(ref V1))", "0x89ABCDEF89ABCDEF89ABCDEF89ABCDEF"),
+        ("vdup", "VDUP(8, Immediate(0xAB), VECTOR(ref V1))", "0x" + "AB" * 16),
+        ("vindex", "VINDEX(16, VECTOR(ref V1))", "0x00070006000500040003000200010000"),
+    ],
+)
+def test_the_whole_vector_writes_replace_every_element(make_tree: Any, name: str, call: str, expected: str) -> None:
+    tree = make_tree([name])
+    scenario = _element_scenario(f"R1 = 0x1234567889ABCDEF; V1 = {_vector('0x' + 'F' * 32)};", call)
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected})"
+
+
+@pytest.mark.parametrize(
+    ("name", "call", "expected"),
+    [
+        # VLEN 128 holds 16 B elements and 2 Q elements.
+        ("vecnt", "VECNT(8, GENERAL(ref R1))", "0x0000000000000010"),
+        ("vecnt", "VECNT(64, GENERAL(ref R1))", "0x0000000000000002"),
+        # 100 + (-3) * 8 W elements.
+        ("vecadd", "VECADD(16, Immediate(0xFFFFFFFFFFFFFFFD), GENERAL(ref R1))", "0x000000000000004C"),
+    ],
+)
+def test_the_element_counts_follow_vlen(make_tree: Any, name: str, call: str, expected: str) -> None:
+    tree = make_tree([name])
+    assert tree.evaluate(_general_scenario("R1 = 0x0000000000000064;", call, "R1"), "scenario()") == (
+        f"(SINGLE_STEP, {expected})"
+    )
+
+
+@pytest.mark.parametrize(
+    ("index", "expected"),
+    [
+        ("0x0000000000000003", "(SINGLE_STEP, 0x0000000080000001)"),
+        # An index not less than the element count raises the event and writes nothing.
+        ("0x0000000000000004", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0x7777777777777777)"),
+    ],
+)
+def test_vextract_zero_extends_the_element_at_the_index(make_tree: Any, index: str, expected: str) -> None:
+    tree = make_tree(["vextract"])
+    scenario = _general_scenario(
+        f"R1 = {index}; R2 = 0x7777777777777777; V2 = {_SRC};",
+        "VEXTRACT(32, VECTOR(ref V2), GENERAL(ref R1), GENERAL(ref R2))",
+        "R2",
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("index", "expected"),
+    [
+        # W element 5 of the old destination takes the low W field 0xBEEF of R1.
+        ("0x0000000000000005", "(SINGLE_STEP, 0x80000000BEEF5678FFFFFFFE00000005)"),
+        # An index not less than the element count raises the event and writes nothing.
+        ("0x0000000000000008", "(VECTOR_ELEMENT_INDEX_OUT_OF_RANGE, 0x8000000012345678FFFFFFFE00000005)"),
+    ],
+)
+def test_vinsert_replaces_only_the_element_at_the_index(make_tree: Any, index: str, expected: str) -> None:
+    tree = make_tree(["vinsert"])
+    scenario = _element_scenario(
+        f"R1 = 0x000000000000BEEF; R3 = {index}; V1 = {_DST};",
+        "VINSERT(16, GENERAL(ref R1), GENERAL(ref R3), VECTOR(ref V1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_vmovz_zeroes_the_inactive_elements(make_tree: Any) -> None:
+    # Memory elements 5, 0xFFFFFFFE, 0x12345678 and 0x80000000; element 2 is inactive and becomes zero.
+    tree = make_tree(["vmovz"])
+    scenario = PAGED + _element_scenario(
+        "paged(0x000000000080002D);"
+        " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);"
+        " let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);"
+        f" P0 = {_ACTIVE}; V1 = {_SRC};"
+        " let memory : address = struct {segment = ref DS, offset = 0x0000000000FFFFF0};",
+        "VMOVZ(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x8000000000000000FFFFFFFE00000005)"
