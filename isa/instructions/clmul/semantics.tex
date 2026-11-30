@@ -1,3 +1,4 @@
+\BedrockSemanticsItem{Effect}
 CLMUL reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It treats each value as a polynomial over
 $\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$, and multiplies the two polynomials. The product
 is the $2n$-bit value
@@ -10,3 +11,19 @@ $\bigoplus$ is XOR. CLMUL writes $P[n-1..0]$ to \texttt{dst} and zero-extends it
 For example, CLMUL.B with the \texttt{dst} value \texttt{0x03} and the \texttt{src} value \texttt{0x03} writes
 \texttt{0x0000000000000005}, because $(x + 1)(x + 1) = x^2 + 1$. With the \texttt{dst} value \texttt{0xFF} and the
 \texttt{src} value \texttt{0xFF}, $P$ is \texttt{0x5555} and CLMUL.B writes \texttt{0x0000000000000055}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. CLMUL does not write it.
+
+A memory operand of CLMUL does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+CLMUL raises no event of its own for any value of its operands.
+
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When a load raises an event, CLMUL writes no operand.
