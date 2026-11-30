@@ -7,6 +7,11 @@ the values differ, WAIT does not block and does not change the monitor. The moni
 until a \BedrockRef{isa/extensions/WAIT/instructions/WAKE} at its physical address disarms it. The read, the comparison and the arming of the monitor are indivisible. WAIT
 changes no register and no memory value. A return from WAIT does not mean that the value changed.
 
+For example, \texttt{expected} is \texttt{R1}, which holds \texttt{0xFFFFFFFF00000005}, and the first byte of
+\texttt{memory} has the physical address \texttt{0x45000}. When the L value at \texttt{memory} is 5, WAIT.L compares
+\texttt{0x00000005} with 5, arms the monitor at \texttt{0x45000}, and the logical processor can block. When the L value
+is 6, WAIT.L returns without blocking, and the monitor keeps its earlier state.
+
 \BedrockSemanticsItem{Memory Accesses}
 WAIT reads \texttt{memory} with one load that has the ordering of \BedrockRef{isa/MEMORY_ORDER#ACQUIRE}: later memory
 operations of the same logical processor are ordered after it. The access uses the segment that the

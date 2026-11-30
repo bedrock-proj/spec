@@ -16,6 +16,15 @@ writes the new \texttt{PC}. A transfer to a register or EA \texttt{target} is an
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks.
 
+For example, \texttt{SP} holds \texttt{0x8000}, and PCALL with the register \texttt{target} \texttt{R2} is at
+\texttt{0x1000}. This form is 3 bytes long, and \texttt{R2} holds \texttt{0x5000}. PCALL writes the record to the
+addresses \texttt{0x7FF0} through \texttt{0x7FFF}. Its \texttt{PC} slot holds \texttt{0x1003}, and its \texttt{PA} slot
+holds the PA of \texttt{0x1003} bound to \texttt{SS} and \texttt{0x7FF0}. \texttt{SP} then holds \texttt{0x7FF0}, and
+the \texttt{PC} is \texttt{0x5000}. The transfer is indirect, so the fetch at \texttt{0x5000} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INDIRECT_LANDING_VIOLATION} unless the instruction there is
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND}. With a relative \texttt{target}, the transfer is direct, and the
+fetch at the target makes no landing check.
+
 \BedrockSemanticsItem{Memory Accesses}
 PCALL writes the record to stack memory, as the \nameref{bedrock-section:instruction_execution:stack-memory} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives, with one store of 16 bytes. A memory form of \texttt{target} is one load of 8

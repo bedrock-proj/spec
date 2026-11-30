@@ -12,6 +12,13 @@ of the record is a reserved segment value, PLRET raises \BedrockRef{isa/event/cl
 Otherwise PLRET releases the record, which increments \texttt{SP} by 24, writes the \texttt{CS} value of the record to
 \BedrockRef{isa/registers/SEGMENT/CS} and writes its continuation \texttt{PC} to the \texttt{PC}.
 
+For example, \texttt{SP} holds \texttt{0x7FE8}. The record at \texttt{0x7FE8} holds \texttt{0x1003} in its \texttt{PC}
+slot, the segment value $c_0$ in its \texttt{CS} slot, and the PA of \texttt{0x1003} and $c_0$ bound to \texttt{SS} and
+\texttt{0x7FE8} in its \texttt{PA} slot. PLRET computes the same PA. When $c_0$ is not reserved, PLRET writes
+\texttt{0x8000} to \texttt{SP}, $c_0$ to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x1003} to the \texttt{PC}.
+When $c_0$ is reserved, PLRET raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{SP}
+keeps \texttt{0x7FE8}.
+
 \BedrockSemanticsItem{Memory Accesses}
 PLRET reads the record from stack memory, as the \nameref{bedrock-section:instruction_execution:stack-memory} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives, with one load of 24 bytes.

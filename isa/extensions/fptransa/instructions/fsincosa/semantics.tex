@@ -7,12 +7,26 @@ error of each result is not greater than the bound that the \nameref{bedrock-sec
 error. Each destination receives its result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above
 them, and the writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
+For example, FSINCOSA.S reads \texttt{0x3F000000}, which is 0.5. The reference value $\sin(0.5) \approx 0.4794255386$ is
+between the S values \texttt{0x3EF57743} and \texttt{0x3EF57744}, and its $\mathrm{ulp}_F$ is $2^{-25}$. The reference
+value $\cos(0.5) \approx 0.8775825619$ is between \texttt{0x3F60A940} and \texttt{0x3F60A941}, and its $\mathrm{ulp}_F$
+is $2^{-24}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP. Each result is
+then one of its two S values. \texttt{sin} and \texttt{cos} receive their results in bits 31 through 0 and 0 in bits 63
+through 32.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FSINCOSA does not compute an exact result and round it. It replaces steps 3 and 6 of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the
 approximation. FSINCOSA applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. A NaN \texttt{src} gives to both destinations the NaN that the
 \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. FSINCOSA tests the causes of the
 two results together, against their enable bits. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
+
+For example, FSINCOSA.S reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, FSINCOSA uses $-0$. It writes \texttt{0x80000000} to \texttt{sin} and
+\texttt{0x3F800000} to \texttt{cos}, and it generates no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0
+and \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, the approximation of $\sin(-2^{-127})$ is tiny, so \texttt{sin}
+receives \texttt{0x80000000}. With a bound of 1 ULP, \texttt{cos} receives \texttt{0x3F7FFFFF} or \texttt{0x3F800000}.
+FSINCOSA generates UF for the sine and NX for both results. It tests these causes together against their enable bits.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of FSINCOSA is 0, FSINCOSA raises

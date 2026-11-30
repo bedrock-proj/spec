@@ -6,11 +6,31 @@ reference value is finite and within the finite range of the format, the measure
 for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the error. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
 gives for the format, with 0 in the bits above them, and the write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
+For example, FSINHA.S reads \texttt{0x3F800000}, which is 1. The reference value $\sinh(1) \approx 1.1752011936$ is
+between the S values \texttt{0x3F966CFE} and \texttt{0x3F966CFF}. $\mathrm{ulp}_F$ of the reference value is $2^{-23}$.
+When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP. Both S values meet the bound.
+\texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through 32.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FSINHA does not compute an exact result and round it. It replaces steps 3 and 6 of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the
 approximation. FSINHA applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An approximation whose magnitude is greater than the largest finite value gives the overflow result that the \nameref{bedrock-section:data_formats:overflow-and-tininess} section of the \nameref{bedrock-chapter:data_formats} chapter gives for the direction of \BedrockRef{isa/registers/STATE/FSTATUS#RM}. Otherwise \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the
 result.
+
+For example, FSINHA.S reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, FSINHA uses $-0$ and writes \texttt{0x80000000} with no cause. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference value $\sinh(-2^{-127})$ is a tiny value next to
+$-2^{-127}$. $\mathrm{ulp}_F$ of the reference value is $2^{-149}$. With a bound of 1 ULP, the approximation is
+\texttt{0x80400001} or \texttt{0x80400000}. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, FSINHA writes the
+approximation and generates UF and NX. When \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1, FSINHA writes
+\texttt{0x80000000} and generates UF and NX.
+
+For example, FSINHA.S reads \texttt{0xC2B40000}, which is $-90$. The magnitude of the reference value $\sinh(-90)
+\approx -6.1020 \times 10^{38}$ is greater than the largest finite S value. The bound of the Effect item does not apply
+to this \texttt{src}. An approximation of that magnitude gives the overflow result, and FSINHA generates OF and NX. When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, FSINHA writes
+\texttt{0xFF800000}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_POSITIVE}, it writes \texttt{0xFF7FFFFF}.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of FSINHA is 0, FSINHA raises

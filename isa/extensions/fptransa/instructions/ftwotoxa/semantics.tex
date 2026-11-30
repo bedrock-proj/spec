@@ -6,11 +6,29 @@ reference value is finite and within the finite range of the format, the measure
 for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the error. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
 gives for the format, with 0 in the bits above them, and the write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
+For example, FTWOTOXA.S reads \texttt{0x3F000000}, which is 0.5. The reference value $2^{0.5} \approx 1.4142135624$ is
+between the S values \texttt{0x3FB504F3} and \texttt{0x3FB504F4}. $\mathrm{ulp}_F$ of the reference value is $2^{-23}$.
+When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP. Both S values meet the bound.
+\texttt{dst} receives one of them in bits 31 through 0 and 0 in bits 63 through 32.
+
 \BedrockSemanticsItem{Floating-Point Behavior}
 FTWOTOXA does not compute an exact result and round it. It replaces steps 3 and 6 of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter with the
 approximation. FTWOTOXA applies \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the \nameref{bedrock-chapter:fptransa/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats} chapter gives. An approximation whose magnitude is greater than the largest finite value gives the overflow result that the \nameref{bedrock-section:data_formats:overflow-and-tininess} section of the \nameref{bedrock-chapter:data_formats} chapter gives for the direction of \BedrockRef{isa/registers/STATE/FSTATUS#RM}. Otherwise \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the
 result.
+
+For example, FTWOTOXA.S reads \texttt{0x00400000}, the subnormal value $2^{-127}$. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, FTWOTOXA uses $+0$ and writes $+1$, which is \texttt{0x3F800000},
+with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, FTWOTOXA approximates $2^{2^{-127}}$, which is
+slightly greater than 1. With a bound of 1 ULP, the approximation is \texttt{0x3F7FFFFF}, \texttt{0x3F800000} or
+\texttt{0x3F800001}, and FTWOTOXA generates NX.
+
+For example, FTWOTOXA.S reads \texttt{0x43000000}, which is 128. The magnitude of the reference value $2^{128}$ is
+greater than the largest finite S value. The bound of the Effect item does not apply to this \texttt{src}. An
+approximation of that magnitude gives the overflow result, and FTWOTOXA generates OF and NX. When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, FTWOTOXA writes
+\texttt{0x7F800000}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO}, it writes \texttt{0x7F7FFFFF}.
 
 \BedrockSemanticsItem{Events}
 When \texttt{PRESENT} of the accuracy contract of FTWOTOXA is 0, FTWOTOXA raises

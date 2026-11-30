@@ -15,6 +15,14 @@ A transfer to a register or EA \texttt{target} is an indirect transfer, which th
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks. FPCALL writes no stack memory.
 
+For example, \texttt{SP} holds \texttt{0x8000}, and FPCALL with the register \texttt{target} \texttt{R2} is at
+\texttt{0x1000}. This form is 3 bytes long, and \texttt{R2} holds \texttt{0x5000}. FPCALL writes \texttt{0x7FF0} to
+\texttt{SP}, \texttt{0x1003} to \BedrockRef{isa/registers/LINK/LPC}, 1 to \BedrockRef{isa/registers/LINK/LPA#A}, and the
+PA of \texttt{0x1003} bound to \texttt{SS} and \texttt{0x7FF0} to \BedrockRef{isa/registers/LINK/LPA#PA}. The
+\texttt{PC} is then \texttt{0x5000}, and the bytes at \texttt{0x7FF0} through \texttt{0x7FFF} keep their values. A
+second FPCALL that executes while \BedrockRef{isa/registers/LINK/LPA#A} is still 1 raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}, and \texttt{SP} keeps \texttt{0x7FF0}.
+
 \BedrockSemanticsItem{Memory Accesses}
 FPCALL does not access the 16 bytes of stack memory that the decrement of \texttt{SP} reserves. A memory form of
 \texttt{target} is one load of 8 bytes. The access uses the segment that the
