@@ -5,6 +5,10 @@ PSEL reads \texttt{control}, \texttt{src} and \texttt{dst} as packed predicate v
 is 0. PSEL writes the whole result to \texttt{dst}, the bits between the governing bits of any element size included. A
 write of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
+For example, with VLEN 64, the packed predicate value has 8 bits. When \texttt{control} holds \texttt{0x0F},
+\texttt{src} holds \texttt{0x33} and \texttt{dst} holds \texttt{0x55}, PSEL takes bits 3..0 from \texttt{src} and bits
+7..4 from the old \texttt{dst}, and writes \texttt{0x53} to \texttt{dst}.
+
 \BedrockSemanticsItem{Elements}
 PSEL operates on all VLEN/8 bits of the packed predicate value, and \BedrockRef{isa/registers/STATE/VSTATUS#VLEN}
 selects VLEN, as the \nameref{bedrock-section:data_formats:vector-elements} section of the
