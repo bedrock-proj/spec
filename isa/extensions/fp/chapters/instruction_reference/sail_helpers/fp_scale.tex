@@ -1,0 +1,6 @@
+\texttt{fp\_scale(value, power)} returns $\mathtt{value} \times 2^{k}$, with $k$ the value of \texttt{power} truncated toward zero. A power of $+\infty$ multiplies \texttt{value} by $\infty$, and a power of $-\infty$ multiplies it by $0$. It applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter, with \texttt{value} before \texttt{power} in operand order. It returns the rounded result.
+The products $0 \times \infty$ and $\infty \times 0$ give the default NaN and generate NV. The generated causes take effect by the rules of the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter.
+When the operation generates a cause and does not raise an event, it also writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
