@@ -40,7 +40,7 @@ class LoadContext:
 
     def read(self, relative: str) -> Any:
         try:
-            return YAML(typ="safe", pure=True).load(self.root / relative)
+            return YAML(typ="safe").load(self.root / relative)
         except (OSError, YAMLError) as error:
             raise LoadError(f"{relative}: {error}") from None
 
