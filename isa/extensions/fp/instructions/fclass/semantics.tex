@@ -1,5 +1,7 @@
 \BedrockSemanticsItem{Effect}
-FCLASS reads \texttt{src} in the format that \texttt{size} selects. It finds the class of the value, as the
+FCLASS reads \texttt{src} in the format that \texttt{size} selects, from the bits of the register that the
+\nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. It finds the class of the value, as the
 \nameref{bedrock-section:data_formats:value-classes} section of the \nameref{bedrock-chapter:data_formats} chapter
 defines it. FCLASS then writes the floating-point class bitmap of the value to \texttt{dst}, zero-extended to 64 bits.
 
@@ -13,10 +15,10 @@ $S$ is 1. FCLASS writes \texttt{0x0000000000000008}, in which only \texttt{NZERO
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 FCLASS classifies the encoding of \texttt{src} as it is. It does not apply the steps of the
-\nameref{bedrock-section:data_formats:floating-point-operations} section. When
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, a subnormal \texttt{src} is still a subnormal value in the
-bitmap. A signaling NaN \texttt{src} generates no exception cause. No mode in
-\BedrockRef{isa/registers/STATE/FSTATUS} changes the result.
+\nameref{bedrock-section:data_formats:floating-point-operations} section, and no mode in
+\BedrockRef{isa/registers/STATE/FSTATUS} changes the result. A signaling NaN \texttt{src} generates no exception cause.
+For example, when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, FCLASS still classifies a subnormal \texttt{src}
+as a subnormal value.
 
 \BedrockSemanticsItem{Events}
 FCLASS raises no event of its own.
