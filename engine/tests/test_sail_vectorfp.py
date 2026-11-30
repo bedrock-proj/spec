@@ -423,3 +423,181 @@ def test_vfcvtuh_converts_an_unsigned_l_value_into_a_32_bit_container(make_tree:
     assert _run(tree, "VFCVTUH(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
         "(SINGLE_STEP, 0xAAAAAAAAAAAAAAAAAAAAAAAAAAAA6800, 0x0000)"
     )
+
+
+def test_vfmin_and_vfmax_select_by_the_rules_of_fmin_and_fmax(make_tree: Any) -> None:
+    # D elements of dst and src: (2.0, 1.0) and (quiet NaN, 3.0). FMIN and FMAX give the numeric operand when exactly
+    # one operand is a NaN, and a quiet NaN generates no cause.
+    tree = make_tree(["vfmin", "vfmax"])
+    setup = f"""
+          V1 = {_vector("0x7FF8000000000000_4000000000000000")};
+          V2 = {_vector("0x4008000000000000_3FF0000000000000")};
+          P0 = {_predicate("0x0101")};
+    """
+    assert _run(tree, "VFMIN(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0x40080000000000003FF0000000000000, 0x0000)"
+    )
+    assert _run(tree, "VFMAX(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0x40080000000000004000000000000000, 0x0000)"
+    )
+
+
+def test_vfmin_keeps_an_inactive_destination_element(make_tree: Any) -> None:
+    tree = make_tree(["vfmin"])
+    setup = f"""
+          V1 = {_vector("0x7FF8000000000000_4000000000000000")};
+          V2 = {_vector("0x4008000000000000_3FF0000000000000")};
+          P0 = {_predicate("0x0001")};
+    """
+    assert _run(tree, "VFMIN(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0x7FF80000000000003FF0000000000000, 0x0000)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("fstatus", "expected"),
+    [
+        # S: 6 / 2 = 3, and 1 / 0 = +infinity with DZ.
+        ("0x0000", "(SINGLE_STEP, 0x00000000000000007F80000040400000, 0x0008)"),
+        # With DZ_EN 1 the joined causes raise FLOATING_POINT_EXCEPTION, and no element or flag changes.
+        ("0x0008", "(FLOATING_POINT_EXCEPTION, 0x00000000000000003F80000040C00000, 0x0000)"),
+    ],
+)
+def test_vfdiv_tests_the_causes_of_all_active_elements_together(make_tree: Any, fstatus: str, expected: str) -> None:
+    tree = make_tree(["vfdiv"])
+    setup = f"""
+          V1 = {_vector("0x00000000_00000000_3F800000_40C00000")};
+          V2 = {_vector("0x00000000_00000000_00000000_40000000")};
+          P0 = {_predicate("0x0011")};
+    """
+    call = "VFDIV(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup, fstatus) == expected
+
+
+@pytest.mark.parametrize(
+    ("function", "predicate", "expected"),
+    [
+        # The lesser of 5.0 and 2.0, and the greater.
+        ("VFREDMIN", "0x0101", "0x4000000000000000"),
+        ("VFREDMAX", "0x0101", "0x4014000000000000"),
+        # No active element: +infinity for VFREDMIN and -infinity for VFREDMAX.
+        ("VFREDMIN", "0x0000", "0x7FF0000000000000"),
+        ("VFREDMAX", "0x0000", "0xFFF0000000000000"),
+    ],
+)
+def test_the_minimum_and_maximum_reductions(make_tree: Any, function: str, predicate: str, expected: str) -> None:
+    tree = make_tree(["vfredmin", "vfredmax"])
+    scenario = f"""
+        val scenario : unit -> bits(64)
+        function scenario() = {{
+          {_VECTOR_STATE}
+          FSTATUS = Mk_FSTATUS_value(0x0000);
+          V2 = {_vector("0x4000000000000000_4014000000000000")};
+          P0 = {_predicate(predicate)};
+          F1 = sail_zeros(64);
+          {function}(64, PREDICATE(ref P0), VECTOR(ref V2), FLOAT(ref F1));
+          F1
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("function", "expected"),
+    [
+        # S 2.5 and -1.5. VFROUND rounds ties to even, VFTRUNC toward zero, VFFLOOR down and VFCEIL up. A rounding that
+        # changes the value generates no NX.
+        ("VFROUND_IN_PLACE", "(SINGLE_STEP, 0x0000000000000000C000000040000000, 0x0000)"),
+        ("VFTRUNC_IN_PLACE", "(SINGLE_STEP, 0x0000000000000000BF80000040000000, 0x0000)"),
+        ("VFFLOOR_IN_PLACE", "(SINGLE_STEP, 0x0000000000000000C000000040000000, 0x0000)"),
+        ("VFCEIL_IN_PLACE", "(SINGLE_STEP, 0x0000000000000000BF80000040400000, 0x0000)"),
+    ],
+)
+def test_the_integral_roundings_of_each_active_element(make_tree: Any, function: str, expected: str) -> None:
+    tree = make_tree(["vfround", "vftrunc", "vffloor", "vfceil"])
+    setup = f"""
+          V1 = {_vector("0x00000000_00000000_BFC00000_40200000")};
+          P0 = {_predicate("0x0011")};
+    """
+    assert _run(tree, f"{function}(32, PREDICATE(ref P0), VECTOR(ref V1))", setup) == expected
+
+
+def test_vfclass_writes_the_class_bitmap_of_each_active_element(make_tree: Any) -> None:
+    # H elements: -0 sets NZERO (bit 3), and the signaling NaN 0x7C01 sets SNAN (bit 8) without NV. The inactive element
+    # 2 keeps 0x1234.
+    tree = make_tree(["vfclass"])
+    setup = f"""
+          V1 = {_vector("0x0000_0000_0000_0000_0000_1234_7C01_8000")};
+          P0 = {_predicate("0x0005")};
+    """
+    assert _run(tree, "VFCLASS_IN_PLACE(16, PREDICATE(ref P0), VECTOR(ref V1))", setup) == (
+        "(SINGLE_STEP, 0x00000000000000000000123401000008, 0x0000)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("function", "expected"),
+    [
+        # S: 2 * 3 + 1, 2 * 3 - 1, -(2 * 3) - 1 and 1 - 2 * 3, each exact.
+        ("VFMADD", "0x40E00000"),
+        ("VFMSUB", "0x40A00000"),
+        ("VFNMADD", "0xC0E00000"),
+        ("VFNMSUB", "0xC0A00000"),
+    ],
+)
+def test_the_fused_operations_of_each_active_element(make_tree: Any, function: str, expected: str) -> None:
+    tree = make_tree(["vfmadd", "vfmsub", "vfnmadd", "vfnmsub"])
+    setup = f"""
+          V1 = {_vector("0x3F800000")};
+          V2 = {_vector("0x40000000")};
+          V3 = {_vector("0x40400000")};
+          P0 = {_predicate("0x0001")};
+    """
+    call = f"{function}(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V3), VECTOR(ref V1))"
+    assert _run(tree, call, setup) == f"(SINGLE_STEP, 0x000000000000000000000000{expected[2:]}, 0x0000)"
+
+
+@pytest.mark.parametrize(
+    ("function", "source", "expected"),
+    [
+        # S to a signed L: -3.75 truncates to -3 with NX, and 2^31 is above the range: 0x7FFFFFFF with NV.
+        (
+            "VFCVTL",
+            "0x00000000_00000000_4F000000_C0700000",
+            "(SINGLE_STEP, 0x00000000000000007FFFFFFFFFFFFFFD, 0x0011)",
+        ),
+        # S to an unsigned L: -0.75 truncates to 0 and is valid with NX, and 2^31 is exact.
+        (
+            "VFCVTUL",
+            "0x00000000_00000000_4F000000_BF400000",
+            "(SINGLE_STEP, 0x00000000000000008000000000000000, 0x0001)",
+        ),
+    ],
+)
+def test_the_conversions_to_an_l_integer(make_tree: Any, function: str, source: str, expected: str) -> None:
+    tree = make_tree(["vfcvtl", "vfcvtul"])
+    setup = f"""
+          V1 = {_vector("0x00000000_00000000_00000000_00000000")};
+          V2 = {_vector(source)};
+          P0 = {_predicate("0x0011")};
+    """
+    assert _run(tree, f"{function}(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == expected
+
+
+@pytest.mark.parametrize(
+    ("function", "expected"),
+    [
+        # H 6.0 in a 64-bit container converts to the Q integer 6, which fills the container; the inactive container 1
+        # keeps its bits.
+        ("VFCVTQ", "(SINGLE_STEP, 0xAAAAAAAAAAAAAAAA0000000000000006, 0x0000)"),
+        ("VFCVTUQ", "(SINGLE_STEP, 0xAAAAAAAAAAAAAAAA0000000000000006, 0x0000)"),
+    ],
+)
+def test_the_conversions_from_h_to_a_q_integer(make_tree: Any, function: str, expected: str) -> None:
+    tree = make_tree(["vfcvtq", "vfcvtuq"])
+    setup = f"""
+          V1 = {_vector("0xAAAAAAAAAAAAAAAA_AAAAAAAAAAAAAAAA")};
+          V2 = {_vector("0x0000000000000000_0000000000004600")};
+          P0 = {_predicate("0x0001")};
+    """
+    assert _run(tree, f"{function}(16, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == expected

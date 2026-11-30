@@ -10,6 +10,7 @@ implicit:
 forms:
   # VFCLASS.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: VFCLASS_IN_PLACE
     variants:
       - {encoding: "11111010001000zz0ppppvvvvv"}
     fields:
