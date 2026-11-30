@@ -1,5 +1,6 @@
 \BedrockSemanticsItem{Effect}
-MOVREL reads \texttt{src} at the selected size and writes it to \texttt{memory}.
+MOVREL reads \texttt{src} at the selected size and writes it to \texttt{memory} in the byte order that the \nameref{bedrock-section:data_formats:data-in-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
 
 For example, MOVREL.W with the \texttt{src} \texttt{R2}, which holds \texttt{0x0000000012345678}, writes the W value
 \texttt{0x5678} to \texttt{memory}. The bytes at \texttt{memory} are \texttt{0x78} and then \texttt{0x56}.

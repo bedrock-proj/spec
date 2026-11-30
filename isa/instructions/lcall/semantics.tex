@@ -7,9 +7,13 @@ LCALL reads \texttt{target} as a Q value with the value of \BedrockRef{isa/regis
 A memory \texttt{target} gives the offset from memory, and a register or immediate \texttt{target} gives it directly.
 LCALL then reads the complete \texttt{segment} register as the new value of \BedrockRef{isa/registers/SEGMENT/CS}. A
 reserved \BedrockRef{isa/registers/formats/SEGMENT} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and LCALL then changes neither
+\BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SPECIAL/PC}, \BedrockRef{isa/registers/SPECIAL/SP}
+nor stack memory.
 
-LCALL writes the long return record to stack memory. The PC slot of the record holds the address of the instruction that
+With a valid new value, LCALL writes the 16-byte long return record to stack memory at the addresses that the
+\nameref{bedrock-section:instruction_execution:stack-memory} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. SP then holds its value before LCALL minus 16. The PC slot of the record holds the address of the instruction that
 follows LCALL, and the CS slot holds the value of \BedrockRef{isa/registers/SEGMENT/CS} before the instruction. LCALL
 then writes the new value to \BedrockRef{isa/registers/SEGMENT/CS} and the offset to
 \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers} section
@@ -20,7 +24,7 @@ the address \texttt{0x401000}. \BedrockRef{isa/registers/SEGMENT/CS} holds \text
 \BedrockRef{isa/registers/formats/SEGMENT} \texttt{0x3FFE}, \texttt{R2} holds \texttt{0x1000}, and
 \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x7FF0}. LCALL writes \texttt{0x401003} to the PC slot at
 \texttt{0x7FE0} and \texttt{0x1FFE} to the CS slot at \texttt{0x7FE8}. SP then holds \texttt{0x7FE0}, CS holds
-\texttt{0x3FFE}, and \BedrockRef{isa/registers/SPECIAL/PC} holds \texttt{0x1000}. When \texttt{R1} holds \texttt{0x81},
+\texttt{0x3FFE}, and \BedrockRef{isa/registers/SPECIAL/PC} holds \texttt{0x1000}. When \texttt{R1} holds \texttt{0x101},
 whose \BedrockRef{isa/registers/formats/SEGMENT#E} is 1, \BedrockRef{isa/registers/formats/SEGMENT#M} is 0 and
 \BedrockRef{isa/registers/formats/SEGMENT#B} is 1, the value is reserved. LCALL then raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and CS, PC, SP and stack memory do not change.
@@ -31,8 +35,8 @@ the \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirec
 
 \BedrockSemanticsItem{Memory Accesses}
 The long return record is a 16-byte store. The \nameref{bedrock-section:instruction_execution:stack-memory} section of
-the \nameref{bedrock-chapter:instruction_execution} chapter gives the addresses of its slots, the checks before the
-store, the decrement of \BedrockRef{isa/registers/SPECIAL/SP} by 16 and the commit of the store with the other writes. A
+the \nameref{bedrock-chapter:instruction_execution} chapter gives the checks before the store and the commit of the
+store with the other writes. A
 memory \texttt{target} is one load of 8 bytes before the store. An access does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the

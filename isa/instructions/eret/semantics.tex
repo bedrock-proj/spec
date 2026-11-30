@@ -18,8 +18,7 @@ When \BedrockRef{isa/registers/STATE/STATUS#EA} is 0 and the condition of a dire
 For example, \BedrockRef{isa/registers/STATE/STATUS#PM} is 1, \BedrockRef{isa/registers/STATE/STATUS#EA} is 1,
 \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} is 2, \BedrockRef{isa/registers/STATE/STATUS#UO} is 1 and
 \BedrockRef{isa/control_registers/UCTL#V} is 1. EDEPTH is not 1, so the condition of a U-bank return does not hold, and
-ERET makes a stacked return. With EDEPTH 1 and the other values the same, ERET makes a U-bank return and makes no memory
-access. With PM 1, EA 0, EDEPTH 0, UO 0 and V 0, no way applies, and ERET raises
+ERET makes a stacked return. With EDEPTH 1 and the other values the same, ERET makes a U-bank return. With PM 1, EA 0, EDEPTH 0, UO 0 and V 0, no way applies, and ERET raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}.
 
 A direct user entry and a U-bank return restore the context from the user context bank. ERET first checks that
