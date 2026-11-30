@@ -1,0 +1,6 @@
+A value of \texttt{operand('n)} is the state or the value that an operand of \texttt{'n} bits names. It has one
+member for each register group that an operand selects from, named by the identifier of the group, which holds a
+register of the group. It has one member for each group that a register-pair operand selects from, named by the
+identifier of the group followed by \texttt{\_PAIR}, which holds the two registers of the pair. The member
+\texttt{Memory} holds the address of a memory operand. The member \texttt{Immediate} holds an immediate value. The
+member \texttt{Relative} holds the displacement of a relative target, sign-extended to 64 bits.
