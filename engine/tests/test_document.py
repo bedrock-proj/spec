@@ -187,6 +187,11 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
         "ffloor",
         "fceil",
         "fint",
+        "fmin",
+        "lcall",
+        "lret",
+        "plcall",
+        "plret",
     ]
     tree: Tree = make_tree(["add", *linked])
     tree.write("isa/instructions/add/semantics.tex", "ADD adds its operands.\n")
