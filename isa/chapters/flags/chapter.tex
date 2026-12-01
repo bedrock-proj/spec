@@ -90,9 +90,10 @@ These instructions have a condition operand:
 
 A form can leave out conditions. The Restrictions of the form give the conditions that its condition operand takes.
 
-An instruction with a condition operand tests the condition on the four flags of \BedrockRef{isa/registers/STATE/FLAGS}.
-\BedrockRef{isa/registers/STATE/FLAGS} then holds the values that the last instruction before it in program order wrote
-to \BedrockRef{isa/registers/STATE/FLAGS}. These instructions test the condition on other values:
+Except for the instructions in the list below, an instruction with a condition operand tests the condition on the four
+flags of \BedrockRef{isa/registers/STATE/FLAGS}. These flags hold the values that the last earlier instruction in
+program order wrote to \BedrockRef{isa/registers/STATE/FLAGS}. The instructions in the list test the condition on other
+values:
 \begin{itemize}
 \item \BedrockRef{isa/instructions/CMPJcc} tests the flags that \BedrockRef{isa/instructions/CMP} computes for its two
 operands.

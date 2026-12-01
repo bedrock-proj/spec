@@ -11,7 +11,7 @@ A memory read event is a read of one or more bytes that an access makes. A memor
 bytes that an access makes. An access makes one or more events.
 
 The examples of this chapter use the locations \texttt{x}, \texttt{y} and \texttt{z}. Each location is 8 naturally
-aligned bytes of normal memory, the locations do not overlap, and each location holds 0 when the example starts. Each
+aligned bytes of normal memory. The locations do not overlap. Each location holds 0 when the example starts. Each
 load and store of an example accesses all 8 bytes of one location.
 
 \subsection{Coherence and Write Atomicity}\label{bedrock-section:memory_model:coherence-and-write-atomicity}
@@ -166,8 +166,8 @@ is not tear-free can enter coherence as more than one part. Each part is coheren
 one access have no order among themselves. Each part keeps the order that the rules of this chapter give the access with
 the other accesses. When a byte of a scalar store would raise a synchronous fault, the store writes no byte.
 
-For example, with \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} 16,
-a 4-byte load at \texttt{0x1006} lies in the granule \texttt{0x1000} through \texttt{0x100F} and is tear-free. A 4-byte
+For example, when \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} is
+16, a 4-byte load at \texttt{0x1006} lies in the granule \texttt{0x1000} through \texttt{0x100F} and is tear-free. A 4-byte
 load at \texttt{0x100E} covers bytes \texttt{0x100E} through \texttt{0x1011}. It can return bytes \texttt{0x100E} and
 \texttt{0x100F} from one write and bytes \texttt{0x1010} and \texttt{0x1011} from another write.
 
@@ -177,7 +177,7 @@ A cache-maintenance block is a range of physical addresses. Its size $G$ is the 
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports. A
 cache-maintenance instruction computes and translates its effective address, and it does not read memory at that
 address. For the physical address $A$ of the result, it operates on the block from $\lfloor A / G \rfloor G$ through
-$\lfloor A / G \rfloor G + G - 1$. The size $G$ divides the size of every leaf, and the block lies in one page. Before
+$\lfloor A / G \rfloor G + G - 1$. The size $G$ divides the size of every leaf. The block lies in one page. Before
 the cache operation, the processor makes the checks of a one-byte access at the effective address, without the
 alignment check. The access is a store for \BedrockRef{isa/instructions/INVDCACHE} and a load for the other
 cache-maintenance instructions. A fault leaves the block unchanged.
@@ -256,8 +256,8 @@ When logical processor 1 loads 1 from \texttt{x}, its load of \texttt{y} returns
 
 \BedrockRef{isa/instructions/AFENCE} is cumulative. The memory effects that the logical processor observed before the
 \BedrockRef{isa/instructions/AFENCE} become observable to every logical processor before the effects that the
-\BedrockRef{isa/instructions/AFENCE} orders after it. This includes effects that the logical processor observed from
-another logical processor.
+\BedrockRef{isa/instructions/AFENCE} orders after it. These memory effects include the effects that the logical processor observed
+from another logical processor.
 
 For example, logical processor 0 stores 1 to \texttt{x}. Logical processor 1 loads \texttt{x}, executes
 \BedrockRef{isa/instructions/AFENCE} and stores 1 to \texttt{y}. Logical processor 2 loads \texttt{y}, executes

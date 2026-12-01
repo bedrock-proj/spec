@@ -30,7 +30,7 @@ At most 15 events are active at one time.
 
 Each event has one of these origins:
 \begin{description}
-\item[User origin] The logical processor was in user mode. No event was active.
+\item[User origin] The logical processor was in user mode, and no event was active.
 \item[Supervisor origin] The logical processor was in supervisor mode, and no event was active.
 \item[Nested] At least one event was active.
 \end{description}
@@ -39,7 +39,7 @@ Each event has one of these origins:
 
 Event entry starts the handler of an event. Every event enters at one entry point. Each entry makes these changes:
 \begin{itemize}
-\item It saves the interrupted context. The origin of the event selects where.
+\item It saves the interrupted context in the place that the origin of the event selects.
 \item It loads \BedrockRef{isa/registers/SEGMENT/CS} from \BedrockRef{isa/control_registers/ECS},
 \BedrockRef{isa/registers/SEGMENT/DS} from \BedrockRef{isa/control_registers/EDS},
 \BedrockRef{isa/registers/SEGMENT/XS} from \BedrockRef{isa/control_registers/EXS} and
@@ -76,12 +76,14 @@ address of the next instruction that the interrupted context executes. The
 \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the saved \BedrockRef{isa/registers/SPECIAL/PC} of an
 event during a repeat.
 
-Before an entry changes any state, the processor checks \BedrockRef{isa/control_registers/EPC},
+The processor takes these steps in order for each entry:
+\begin{enumerate}
+\item Before the entry changes any state, the processor checks \BedrockRef{isa/control_registers/EPC},
 \BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS},
-\BedrockRef{isa/control_registers/EXS}, the stack and the complete range of
-memory that the entry stores. Then it stores the data of the entry and makes all the changes of the entry as one
-transition. When a check or a store fails, the entry makes no change, and the processor delivers a delivery-failure
-event.
+\BedrockRef{isa/control_registers/EXS}, the stack and the complete range of memory that the entry stores.
+\item The processor stores the data of the entry and makes all the changes of the entry as one transition.
+\end{enumerate}
+When a check or a store fails, the entry makes no change, and the processor delivers a delivery-failure event.
 
 \subsection{User-Origin Entry}\label{bedrock-section:privileged_execution:user-origin-entry}
 
@@ -119,10 +121,11 @@ The entry does not change the user context bank.
 A supervisor-origin or nested entry adds 1 to \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and keeps
 \BedrockRef{isa/registers/STATE/STATUS#UO}.
 
-For example, a user program accesses a page that is not present. The user-origin entry of
-\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} saves the program in the user context bank, stores the 32-byte
-payload below \BedrockRef{isa/control_registers/FSP} and sets \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} to 1. The
-handler then accesses another page that is not present. The nested entry stores a 96-byte
+For example, when a user program accesses a page that is not present, the user-origin entry of
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} saves the context of the program in the user context bank. The
+entry stores the 32-byte payload below \BedrockRef{isa/control_registers/FSP} and sets
+\BedrockRef{isa/registers/STATE/STATUS#EDEPTH} to 1. When the handler then accesses another page that is not present,
+the nested entry stores a 96-byte
 \BedrockRef{isa/event/frame_types/PAGE} frame below the current \BedrockRef{isa/registers/SPECIAL/SP} and sets
 \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} to 2. \BedrockRef{isa/registers/STATE/STATUS#UO} stays 1.
 
@@ -197,7 +200,7 @@ writes.
 supervisor mode. The frame type of \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} has no payload slot. The mode
 selects the entry:
 \begin{itemize}
-\item In user mode, the entry is a user-origin entry. It saves the user context bank, loads
+\item In user mode, the entry is a user-origin entry. It saves the interrupted context in the user context bank, loads
 \BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP} from
 \BedrockRef{isa/control_registers/SSS}
 and \BedrockRef{isa/control_registers/SSP}, and does not access memory.
@@ -205,10 +208,10 @@ and \BedrockRef{isa/control_registers/SSP}, and does not access memory.
 \BedrockRef{isa/registers/SPECIAL/SP} and does not change the user context bank.
 \end{itemize}
 
-For example, a user program executes \BedrockRef{isa/instructions/SYSCALL} at \texttt{0x400010}. The entry writes
+For example, when a user program executes \BedrockRef{isa/instructions/SYSCALL} at \texttt{0x400010}, the entry writes
 \texttt{0x400011} to \BedrockRef{isa/control_registers/UPC} and \texttt{0x00000003} to
-\BedrockRef{isa/control_registers/UINFO}, and it sets \BedrockRef{isa/registers/SPECIAL/SP} to the value of
-\BedrockRef{isa/control_registers/SSP}. The handler starts at \BedrockRef{isa/control_registers/EPC} with
-\BedrockRef{isa/registers/STATE/STATUS#EDEPTH} 1 and \BedrockRef{isa/registers/STATE/STATUS#UO} 1. After the handler,
+\BedrockRef{isa/control_registers/UINFO}. The entry sets \BedrockRef{isa/registers/SPECIAL/SP} to the value of
+\BedrockRef{isa/control_registers/SSP}. The handler starts at \BedrockRef{isa/control_registers/EPC}, and
+\BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and \BedrockRef{isa/registers/STATE/STATUS#UO} are 1. After the handler,
 \BedrockRef{isa/instructions/ERET} continues the user program at \texttt{0x400011}.
 

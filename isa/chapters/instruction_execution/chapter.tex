@@ -58,7 +58,7 @@ The description of each instruction gives where its other exceptions come in thi
 
 An instruction accesses its explicit and fixed operands in the order in which it declares them, unless its
 description gives another order. When the source and the destination are both memory, the instruction reads the whole
-source before it accesses the destination, so a fault of the source comes before a fault of the destination. The
+source before it accesses the destination. A fault of the source comes before a fault of the destination. The
 description of an instruction gives the order of its accesses to implicit operands.
 
 \subsection{Control Transfers}\label{bedrock-section:instruction_execution:control-transfers}
@@ -66,17 +66,16 @@ description of an instruction gives the order of its accesses to implicit operan
 A control transfer writes \BedrockRef{isa/registers/SPECIAL/PC}. A long control transfer also writes
 \BedrockRef{isa/registers/SEGMENT/CS}. The control transfer does not check the new
 \BedrockRef{isa/registers/SPECIAL/PC}. The fetch of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}
-checks it, as every instruction fetch is checked. The \nameref{bedrock-chapter:address_translation} chapter gives these
-checks, and a fault of the fetch is the first result in the \nameref{bedrock-section:encoding:decode-results} section of
-the \nameref{bedrock-chapter:encoding} chapter.
+checks the new \BedrockRef{isa/registers/SPECIAL/PC} with the checks of every instruction fetch. The
+\nameref{bedrock-chapter:address_translation} chapter gives these checks. A fault of the fetch is the first result in
+the \nameref{bedrock-section:encoding:decode-results} section of the \nameref{bedrock-chapter:encoding} chapter.
 
 A fault of that fetch is an exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}. Its saved
-\BedrockRef{isa/registers/SPECIAL/PC} is the new \BedrockRef{isa/registers/SPECIAL/PC}. The control transfer committed
-before the fetch, so its writes stay.
+\BedrockRef{isa/registers/SPECIAL/PC} is the new \BedrockRef{isa/registers/SPECIAL/PC}. The control transfer commits
+before the fetch, and its writes stay after a fault of the fetch.
 
-For example, \BedrockRef{isa/instructions/CALL} transfers control to an address in a page that is not present.
-\BedrockRef{isa/instructions/CALL}
-writes the continuation \BedrockRef{isa/registers/SPECIAL/PC} to stack memory, decrements
+For example, when \BedrockRef{isa/instructions/CALL} transfers control to an address in a page that is not present,
+\BedrockRef{isa/instructions/CALL} writes the continuation \BedrockRef{isa/registers/SPECIAL/PC} to stack memory, decrements
 \BedrockRef{isa/registers/SPECIAL/SP} by 8 and writes the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the
 new \BedrockRef{isa/registers/SPECIAL/PC} raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} with the new
 \BedrockRef{isa/registers/SPECIAL/PC} as its saved \BedrockRef{isa/registers/SPECIAL/PC}. The continuation
@@ -96,12 +95,12 @@ bits. The first slot is at the lowest address. When an instruction writes a reco
 the addresses from $\mathrm{SP} - N$ to $\mathrm{SP} - 1$. When an instruction reads a record of $N$ bytes, the record
 occupies the addresses from \BedrockRef{isa/registers/SPECIAL/SP} to $\mathrm{SP} + N - 1$.
 
-The instruction checks every byte of the record before it writes memory or a register. An instruction that reads a
+An instruction that accesses a stack record checks every byte of the record before it writes memory or a register. An instruction that reads a
 record reads all of it and checks each destination before it writes a register. The writes to stack memory, to
 \BedrockRef{isa/registers/SPECIAL/SP} and to the other operands commit together. A fault before the commit changes none
 of them.
 
-When the instruction commits, \BedrockRef{isa/registers/SPECIAL/SP} has a new value:
+When an instruction that accesses a stack record commits, \BedrockRef{isa/registers/SPECIAL/SP} has a new value:
 \begin{itemize}
 \item After a write of a record of $N$ bytes, \BedrockRef{isa/registers/SPECIAL/SP} holds its value before the
 instruction minus $N$.
@@ -122,7 +121,7 @@ The processor does not check the alignment of \BedrockRef{isa/registers/SPECIAL/
 aligned is an ordinary unaligned access, as the \nameref{bedrock-section:data_formats:alignment} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives.
 
-The stack records are these. The Slots column gives the slots from the lowest address.
+The table gives each stack record. The Slots column gives the slots from the lowest address.
 \BedrockFragment{isa/stack_records}{stack_records}
 
 The next table gives each instruction that reads or writes a stack record. The Range column gives the addresses of the
@@ -130,8 +129,8 @@ record. The Slots column gives the address of each slot. \BedrockRef{isa/registe
 before the instruction.
 \BedrockFragment{isa/instructions}{stack_accesses}
 
-For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x1000}, and \BedrockRef{isa/instructions/PUSHP} writes
-the pair (\BedrockRef{isa/registers/GENERAL/R2}, \BedrockRef{isa/registers/GENERAL/R3}).
+For example, when \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x1000} and \BedrockRef{isa/instructions/PUSHP}
+writes the pair (\BedrockRef{isa/registers/GENERAL/R2}, \BedrockRef{isa/registers/GENERAL/R3}),
 \BedrockRef{isa/instructions/PUSHP} writes \BedrockRef{isa/registers/GENERAL/R3} to \texttt{0x0FF0} and
 \BedrockRef{isa/registers/GENERAL/R2} to \texttt{0x0FF8}. When \BedrockRef{isa/instructions/PUSHP} commits,
 \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x0FF0}.

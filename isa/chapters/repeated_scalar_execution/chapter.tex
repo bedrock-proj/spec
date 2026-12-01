@@ -7,9 +7,8 @@ the number of iterations that remain, as an unsigned integer. \texttt{REP} ends 
 \BedrockRef{isa/instructions/REPcc} also ends after an iteration whose condition is false.
 
 The figure gives the steps of a repeat. A box is a step, and a diamond is a test. A dashed arrow is the path of an
-event.
-Each step that has a dashed arrow can raise an event. The arrow from the second test back to the iteration is the
-boundary between two iterations, and an event can also arrive there. Every event ends the repeat, and
+event. Each step that has a dashed arrow can raise an event. The arrow from the second test back to the iteration is
+the boundary between two iterations. An event can also arrive at that boundary. Every event ends the repeat, and
 \BedrockRef{isa/instructions/ERET} returns to the \texttt{REP} or
 \BedrockRef{isa/instructions/REPcc}.
 \begin{BedrockListedTikzDiagram}{3.4in}{1in}{1in}{Steps of a Repeat}
@@ -74,8 +73,8 @@ body.
 \end{enumerate}
 The steps 1 to 4 occur also when the counter is zero.
 
-For example, \texttt{R3} holds 0, and the processor executes \texttt{REP R3, MOV.Q R0, [R2++]}. The processor fetches,
-decodes and checks \texttt{MOV.Q}. It makes no store and does not change \texttt{R2} or \texttt{R3}. Execution continues
+For example, when \texttt{R3} holds 0 and the processor executes \texttt{REP R3, (MOV.Q R0, [R2++])}, the processor
+fetches, decodes and checks \texttt{MOV.Q}. It makes no store and does not change \texttt{R2} or \texttt{R3}. Execution continues
 at the instruction after \texttt{MOV.Q}. When the body is \BedrockRef{isa/instructions/SYSCALL} instead, step 3 raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, although the counter is zero. When the body is
 \BedrockRef{isa/instructions/MOVUC} in user mode, step 4 raises
@@ -85,7 +84,7 @@ at the instruction after \texttt{MOV.Q}. When the body is \BedrockRef{isa/instru
 
 A repeat in progress has a repeat state. The repeat state is \BedrockRef{isa/registers/INTERNAL/REPEAT_CONTROL},
 \BedrockRef{isa/registers/INTERNAL/REPEAT_PC} and the body that the processor decoded at the start of the repeat.
-\BedrockRef{isa/registers/INTERNAL/REPEAT_CONTROL} holds the counter register and the condition, and
+\BedrockRef{isa/registers/INTERNAL/REPEAT_CONTROL} holds the counter register and the condition.
 \BedrockRef{isa/registers/INTERNAL/REPEAT_PC} holds the address of the \texttt{REP} or
 \BedrockRef{isa/instructions/REPcc}. The repeat state exists while
 \BedrockRef{isa/registers/INTERNAL/REPEAT_CONTROL#ACTIVE} is 1. No instruction reads or writes the repeat state. An
@@ -114,7 +113,7 @@ writes it. At the end of the iteration, the processor subtracts one from the cou
 \item Otherwise the repeat ends, and \BedrockRef{isa/registers/SPECIAL/PC} receives the address of the instruction after
 the body.
 \end{itemize}
-The processor tests the condition only after an iteration. A repeat with a nonzero counter therefore executes at least
+The processor tests the condition only after an iteration. A repeat with a nonzero counter executes at least
 one iteration. \texttt{REP} executes as many iterations as the counter holds at its start.
 
 The body, the decrement of the counter, the repeat condition and the selection of the next
@@ -128,13 +127,13 @@ Each iteration is one instruction in program order for the \nameref{bedrock-chap
 access of an iteration is a
 repeated access for the MMIO rules of the \nameref{bedrock-chapter:address_translation} chapter.
 
-For example, \texttt{R3} holds 4, \texttt{R2} holds \texttt{0x3000} and \texttt{R0} holds 0. The processor executes
-\texttt{REP R3, MOV.Q R0, [R2++]}. Each iteration stores 8 bytes of zero and adds 8 to \texttt{R2}. After 4 iterations,
+For example, when \texttt{R3} holds 4, \texttt{R2} holds \texttt{0x3000} and \texttt{R0} holds 0, the processor
+executes \texttt{REP R3, (MOV.Q R0, [R2++])}. Each iteration stores 8 bytes of zero and adds 8 to \texttt{R2}. After 4 iterations,
 the bytes \texttt{0x3000} to \texttt{0x301F} are zero, \texttt{R2} holds \texttt{0x3020} and \texttt{R3} holds 0.
 
-For example, \texttt{R2} holds 3 and \texttt{R5} holds 10. The processor executes \texttt{REP R2, ADD.Q R2, R5}. The
-iterations read \texttt{R2} as 3, 2 and 1, so \texttt{R5} becomes 13, 15 and 16. \texttt{R2} becomes 0, and the repeat
-ends. With the body \texttt{ADD.Q R5, R2} instead, the body writes the counter register. That write has no effect, so
+For example, when \texttt{R2} holds 3 and \texttt{R5} holds 10, the processor executes
+\texttt{REP R2, (ADD.Q R2, R5)}. The iterations read \texttt{R2} as 3, 2 and 1, so \texttt{R5} becomes 13, 15 and 16. \texttt{R2} becomes 0, and the repeat
+ends. When the body is \texttt{ADD.Q R5, R2} instead, the body writes the counter register. That write has no effect.
 \texttt{R2} becomes 2, 1 and 0 through the decrements only.
 
 \subsection{Repeat Condition}\label{bedrock-section:repeated_scalar_execution:repeat-condition}
@@ -161,9 +160,8 @@ iteration writes \BedrockRef{isa/registers/STATE/FLAGS} only when the body write
 
 For example, \texttt{R1} holds \texttt{0x1000}, \texttt{R2} holds 16 and \texttt{R0} holds 0. The bytes at
 \texttt{0x1000}, \texttt{0x1001} and \texttt{0x1002} are \texttt{0x41}, \texttt{0x42} and \texttt{0x00}. The processor
-executes \texttt{REPNE R2, CMP.B R0, [R1++]}. \BedrockRef{isa/instructions/CMP} observes a computed value, the
-difference
-of its operands:
+executes \texttt{REPNE R2, (CMP.B R0, [R1++])}. \BedrockRef{isa/instructions/CMP} observes a computed value, the
+difference of its operands:
 \begin{itemize}
 \item The first iteration reads \texttt{0x41} and sets \texttt{R1} to \texttt{0x1001}. The difference is not zero, so
 \texttt{Z} is 0. \texttt{R2} becomes 15, and the condition \texttt{NE} is true.
@@ -199,13 +197,13 @@ trace unit. The first iteration includes the start of the \texttt{REP} or \Bedro
 For example, the processor executes the \texttt{REPNE} of the previous example at \texttt{0x2000}. An interrupt arrives
 during the second iteration. The processor admits it after that iteration commits. The saved
 \BedrockRef{isa/registers/SPECIAL/PC} is \texttt{0x2000}, \texttt{R1} is \texttt{0x1002} and \texttt{R2} is 14. After
-the handler, \BedrockRef{isa/instructions/ERET} returns to \texttt{0x2000}. The new repeat starts with \texttt{R2} 14,
+the handler, \BedrockRef{isa/instructions/ERET} returns to \texttt{0x2000}. The new repeat starts with 14 in \texttt{R2},
 and its first iteration reads the byte at \texttt{0x1002}. If the third iteration raises
 \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} instead, the saved \BedrockRef{isa/registers/SPECIAL/PC} is
 also \texttt{0x2000}, \texttt{R1} stays \texttt{0x1002} and \texttt{R2} stays 14.
 
 For example, \BedrockRef{isa/registers/STATE/STATUS#TF} is 1, \BedrockRef{isa/registers/STATE/STATUS#RF} is 0 and
-\texttt{R3} holds 2. The processor executes \texttt{REP R3, MOV.Q R0, [R2++]} at \texttt{0x2000}. After the first
+\texttt{R3} holds 2. The processor executes \texttt{REP R3, (MOV.Q R0, [R2++])} at \texttt{0x2000}. After the first
 iteration, \texttt{R3} is 1, and \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} saves \texttt{0x2000}. After
 \BedrockRef{isa/instructions/ERET}, the \texttt{REP} starts again and executes one iteration. \texttt{R3} becomes 0, the
 repeat ends, and \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} saves the address of the instruction after
@@ -225,7 +223,7 @@ the iterations after it in the group make no change. The processor admits an int
 sees the counter after the last iteration of the group.
 
 For example, \texttt{R3} holds 8 and \texttt{R2} holds \texttt{0x3000}. An implementation executes
-\texttt{REP R3, MOV.Q R0, [R2++]} at \texttt{0x2000} as two groups of four iterations. An interrupt that becomes pending
+\texttt{REP R3, (MOV.Q R0, [R2++])} at \texttt{0x2000} as two groups of four iterations. An interrupt that becomes pending
 during the first group enters after that group. The saved \BedrockRef{isa/registers/SPECIAL/PC} is \texttt{0x2000},
 \texttt{R3} is 4 and \texttt{R2} is \texttt{0x3020}. If instead the store of the sixth iteration raises
 \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}, five iterations stay committed, \texttt{R3} is 3 and

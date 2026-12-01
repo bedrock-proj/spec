@@ -20,15 +20,20 @@ A save instruction checks every byte of the record before it writes a byte. It w
 bits of a packed slot. A save instruction does not change the state of its owner.
 
 A restore instruction reads the record and makes all of its checks before it changes state. It checks that each bit of
-the record that holds no register value is 0: padding, the bits of a register slot above its register, the reserved
-bits of the register of a register slot, the reserved bits of a packed slot and the reserved bits of the register that
-a value field of a packed slot holds. A bit that is not 0 raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. The description of each restore instruction gives its
+the record that holds no register value is 0. These bits are:
+\begin{itemize}
+\item padding
+\item the bits of a register slot above its register
+\item the reserved bits of the register of a register slot
+\item the reserved bits of a packed slot
+\item the reserved bits of the register that a value field of a packed slot holds
+\end{itemize}
+A bit that is not 0 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. The description of each restore instruction gives its
 other checks. The instruction then replaces the state of its owner in one commit. A fault
 changes no state.
 
 A state-record instruction reads and writes only the state of its owner. Two records of different owners have no
-common commit, so software that saves several owners chooses where it places each record. A state-record instruction
+common commit. Software that saves several owners chooses where it places each record. A state-record instruction
 does not order memory accesses beyond the rules of the \nameref{bedrock-chapter:memory_model} chapter.
 
 \subsection{Presence Bitmap}\label{bedrock-section:state_records:presence-bitmap}
@@ -46,14 +51,16 @@ A restore instruction reads the slot of each set bit. For each clear bit, it ins
 read the slot. The hidden state of the owner records whether the state is modified:
 \begin{itemize}
 \item After a restore with an all-clear bitmap, the state of the owner is not modified.
-\item After a restore with any set bit, the state of the owner is modified. This is so also when a saved value is
-the initial value.
+\item After a restore with any set bit, the state of the owner is modified. The state of the owner is modified also
+when a saved value is the initial value.
 \end{itemize}
 
-For example, the floating-point state is initial, and \BedrockRef{isa/extensions/FP/instructions/FSAVE} writes a record
-with an all-clear bitmap. \BedrockRef{isa/extensions/FP/instructions/FRESTORE} of that record does not read the slots of
-\texttt{F0} through \texttt{F15}, \BedrockRef{isa/registers/STATE/FFLAGS} and \BedrockRef{isa/registers/STATE/FSTATUS}.
-It sets each of them to its initial value, and the floating-point state is not modified after it.
+For example, when the floating-point state is initial and \BedrockRef{isa/extensions/FP/instructions/FSAVE} writes a
+record with an all-clear bitmap, \BedrockRef{isa/extensions/FP/instructions/FRESTORE} of that record does not read the
+slots of \texttt{F0} through \texttt{F15}, \BedrockRef{isa/registers/STATE/FFLAGS} and
+\BedrockRef{isa/registers/STATE/FSTATUS}. \BedrockRef{isa/extensions/FP/instructions/FRESTORE} sets each of these
+registers to its initial value. After \BedrockRef{isa/extensions/FP/instructions/FRESTORE}, the floating-point state is
+not modified.
 
 \subsection{Base User-State Record}\label{bedrock-section:state_records:base-user-state-record}
 
