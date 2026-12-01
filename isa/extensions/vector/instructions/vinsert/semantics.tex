@@ -1,24 +1,23 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/VECTOR/instructions/VINSERT} reads \texttt{index} as an unsigned 64-bit integer $j$. When $j$
-is less than the element count, it writes the
-low bits of the element size of \texttt{src} to element $j$ of \texttt{dst}. Every other element of \texttt{dst} keeps
-its value. A write of a vector or predicate register writes 1 to
-\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+is less than the element count, \BedrockRef{isa/extensions/VECTOR/instructions/VINSERT} writes the low bits of the
+element size of \texttt{src} to element $j$ of \texttt{dst}. Every other element of \texttt{dst} keeps its value. A
+write of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128 and the size \texttt{W}, the element count is 8. When \texttt{src} holds
+For example, when VLEN is 128 and the size is \texttt{W}, the element count is 8. When \texttt{src} holds
 \texttt{0x123456789ABCDEF0} and \texttt{index} holds 2, \BedrockRef{isa/extensions/VECTOR/instructions/VINSERT} writes
 \texttt{0xDEF0} to element 2 of \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
 \BedrockSemanticsItem{Events}
 An index $j$ that is not less than the element count raises
-\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}, and
-\BedrockRef{isa/extensions/VECTOR/instructions/VINSERT} then changes no state.
+\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}. In that case,
+\BedrockRef{isa/extensions/VECTOR/instructions/VINSERT} changes no state.
 
-For example, with VLEN 128 and the size \texttt{W}, an index of 8 raises
+For example, when VLEN is 128 and the size is \texttt{W}, an index of 8 raises
 \BedrockRef{isa/event/classes/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}.
