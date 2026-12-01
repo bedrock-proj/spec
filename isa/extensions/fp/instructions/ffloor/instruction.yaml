@@ -1,6 +1,6 @@
 name: FFLOOR
 title: "Floating-Point Floor"
-description: Rounds a floating-point source toward negative infinity in the selected format.
+description: Rounds a floating-point source to an integral value of the selected format toward negative infinity.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

@@ -2,29 +2,26 @@
 \BedrockRef{isa/extensions/FP/instructions/FGETMAN} reads \texttt{src} in the format that \texttt{size} selects. The
 \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value
-of the format. \BedrockRef{isa/extensions/FP/instructions/FGETMAN} writes the significand of \texttt{src},
-$x \times 2^{-\lfloor \log_2 |x| \rfloor}$ for a finite $x$ that is not zero, as a value of the format to \texttt{dst}.
-An F register \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives
-for the format, with 0 in the bits above them. A write of an F register sets
-\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point immediate of the
-\nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address}
-chapter. When the format of the immediate differs from the format that \texttt{size} selects, operand evaluation
-converts it to that format, and the causes of that conversion join the causes of
-\BedrockRef{isa/extensions/FP/instructions/FGETMAN}.
+of the format. \BedrockRef{isa/extensions/FP/instructions/FGETMAN} writes the significand of \texttt{src} to
+\texttt{dst} as a value of the format. For a finite $x$ that is not zero, the significand is $x \times 2^{-\lfloor
+\log_2 |x| \rfloor}$. An F register \texttt{dst} receives the result in the bits that the
+\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F
+register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point
+immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the
+\nameref{bedrock-chapter:effective_address} chapter. That section gives the conversion of the immediate to the format
+that \texttt{size} selects and the causes of the conversion.
 
-The significand has the sign of \texttt{src} and a magnitude from 1 up to 2. A subnormal \texttt{src} is normalized in
-the same way. A zero or an infinite \texttt{src} gives itself. For example, with
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} 0, the \texttt{S} subnormal value $3 \times 2^{-130}$ gives
-$1.5$.
+The significand has the sign of \texttt{src} and a magnitude from 1 up to 2.
+\BedrockRef{isa/extensions/FP/instructions/FGETMAN} normalizes a subnormal \texttt{src} in the same way. A zero or an
+infinite \texttt{src} gives itself. For example, when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the \texttt{S}
+subnormal value $3 \times 2^{-130}$ gives $1.5$.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FGETMAN} applies the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter, with \texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to a subnormal
-operand, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} to a tiny result and \BedrockRef{isa/registers/STATE/FSTATUS#DN}
-to a NaN result, as that section gives. A NaN operand gives the NaN that the
+chapter, with \texttt{src} in operand order. A NaN operand gives the NaN that the
 \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
-selects. The exact result is the value of this description for \texttt{src} after the
+selects. The exact result is the value that the rules of the Effect give for \texttt{src} after the
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} step. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, a subnormal
 \texttt{src} is a zero.
 
@@ -44,8 +41,7 @@ own.
 \BedrockRef{isa/extensions/FP/instructions/FGETMAN} raises
 \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
 to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
-of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor
-\BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
+of the \nameref{bedrock-chapter:data_formats} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,

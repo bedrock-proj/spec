@@ -1,6 +1,6 @@
 name: FCEIL
 title: "Floating-Point Ceiling"
-description: Rounds a floating-point source toward positive infinity in the selected format.
+description: Rounds a floating-point source to an integral value of the selected format toward positive infinity.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

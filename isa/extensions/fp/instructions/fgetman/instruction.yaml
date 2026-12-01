@@ -1,6 +1,6 @@
 name: FGETMAN
 title: "Floating-Point Get Mantissa"
-description: Produces the normalized significand view of a floating-point source.
+description: Writes the normalized significand of the source as a value of the selected floating-point format.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

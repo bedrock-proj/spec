@@ -1,6 +1,6 @@
 name: FBNDII
 title: "Floating-Point Bounds Check Inclusive-Inclusive"
-description: Checks floating-point value membership in the inclusive-inclusive interval [lo, hi].
+description: Checks whether a floating-point value is in the inclusive-inclusive interval [lo, hi].
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}
