@@ -324,6 +324,11 @@ def test_the_register_chapters(reference_text: str) -> None:
     assert r"\section{FP Registers}" not in text
     assert r"\BedrockValueRow{bedrock:isa/registers/STATE/FSTATUS/RM:NEAREST_EVEN}" in text
     assert r"\BedrockAnchor{bedrock:isa/registers/PERFORMANCE/CYCLE}" in text
+    # A group with a pair notation gives it with the notation of one register.
+    assert (
+        "an operand that selects one is written Fn, and an operand that selects a register pair is written FPAIRn."
+        in text
+    )
 
 
 def test_the_cpuid_chapters(reference_text: str) -> None:
