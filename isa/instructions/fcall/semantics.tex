@@ -1,20 +1,20 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/FCALL} requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no resident
-continuation of the
-\BedrockRef{isa/registers/LINK} is active. \BedrockRef{isa/instructions/FCALL} then reads \texttt{target}. With a
-relative \texttt{target}, the target
-address is the address of the \BedrockRef{isa/instructions/FCALL} instruction plus the displacement, modulo $2^{64}$. A
-register or EA \texttt{target}
+\BedrockRef{isa/instructions/FCALL} takes these steps in order:
+\begin{enumerate}
+\item It checks that \BedrockRef{isa/registers/LINK/LPA#A} is 0, which means that no resident continuation of the
+\BedrockRef{isa/registers/LINK} is active.
+\item It reads \texttt{target}. With a relative \texttt{target}, the target address is the address of the
+\BedrockRef{isa/instructions/FCALL} instruction plus the displacement, modulo $2^{64}$. A register or EA \texttt{target}
 gives a 64-bit address.
-
-\BedrockRef{isa/instructions/FCALL} subtracts 8 from \BedrockRef{isa/registers/SPECIAL/SP}. It writes the address of the
-instruction that follows
-\BedrockRef{isa/instructions/FCALL} to \BedrockRef{isa/registers/LINK/LPC}, 1 to \BedrockRef{isa/registers/LINK/LPA#A}
-and 0 to
-\BedrockRef{isa/registers/LINK/LPA#PA}. It then writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as
-the \nameref{bedrock-section:instruction_execution:control-transfers} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. \BedrockRef{isa/instructions/FCALL} writes no stack
-memory, as the
+\item It subtracts 8 from \BedrockRef{isa/registers/SPECIAL/SP}.
+\item It writes the address of the instruction that follows \BedrockRef{isa/instructions/FCALL} to
+\BedrockRef{isa/registers/LINK/LPC}, 1 to \BedrockRef{isa/registers/LINK/LPA#A} and 0 to
+\BedrockRef{isa/registers/LINK/LPA#PA}.
+\item It writes the target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
+\end{enumerate}
+\BedrockRef{isa/instructions/FCALL} writes no stack memory, as the
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
@@ -32,8 +32,7 @@ A register or EA \texttt{target} makes \BedrockRef{isa/instructions/FCALL} an in
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{target} is one load of 8 bytes. \BedrockRef{isa/instructions/FCALL} makes no other memory access. The
-access does not have to be
-naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
+access does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
@@ -48,11 +47,11 @@ When \BedrockRef{isa/registers/LINK/LPA#A} is 1, \BedrockRef{isa/instructions/FC
 \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for
 the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
-\BedrockRef{isa/instructions/FCALL} changes neither
-\BedrockRef{isa/registers/SPECIAL/PC}, \BedrockRef{isa/registers/SPECIAL/SP}, \BedrockRef{isa/registers/LINK/LPC} nor
-\BedrockRef{isa/registers/LINK/LPA}.
+\BedrockRef{isa/instructions/FCALL} changes neither \BedrockRef{isa/registers/SPECIAL/PC},
+\BedrockRef{isa/registers/SPECIAL/SP}, \BedrockRef{isa/registers/LINK/LPC} nor \BedrockRef{isa/registers/LINK/LPA}.
 
 The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
-\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
-new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+\BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}. An event of that fetch is an
+exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

@@ -1,6 +1,6 @@
 name: FCALL
 title: "Fast Call"
-description: Installs a resident continuation and transfers without return-record memory traffic.
+description: Installs a resident continuation and transfers control without a store of a return record.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
@@ -10,7 +10,7 @@ implicit:
   lpc: {kind: register, register: isa/registers/LINK/LPC}
   lpa: {kind: register, register: isa/registers/LINK/LPA}
 operands:
-  target: 'Gives the address that FCALL calls.'
+  target: 'The address that FCALL calls.'
 forms:
   # FCALL <imm16s>
   # FCALL <imm32s>

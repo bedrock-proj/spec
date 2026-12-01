@@ -1,6 +1,6 @@
 name: INC
 title: "Increment"
-description: Increments the selected-width destination modulo its width without changing FLAGS.
+description: Adds 1 to the destination operand.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

@@ -1,18 +1,13 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/HALT} retires with the following instruction as its \BedrockRef{isa/terms/continuation}. At
-that instruction
-boundary, the processor applies the rules of the \nameref{bedrock-section:events:event-priority} section of the
-\nameref{bedrock-chapter:events} chapter and the
-\nameref{bedrock-section:events:interrupt-and-nmi-admission} section of the \nameref{bedrock-chapter:events} chapter.
-When the rules select an event, the processor delivers that event with
-the continuation as its saved PC before it enters the halted state.
+\BedrockRef{isa/instructions/HALT} retires with the following instruction as its \BedrockRef{isa/terms/continuation}.
+The executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR} then enters the halted state and stops instruction fetch.
 
-Otherwise, the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR} enters the halted state and stops instruction fetch.
-When an \BedrockRef{isa/event/classes/NMI} or a maskable interrupt
-later becomes admissible, the logical processor delivers it with the continuation as its saved PC, and the halted state
-ends. A pending \BedrockRef{isa/event/classes/NMI} or maskable interrupt that is not admissible does not end the halted
-state. The delivery comes
-before the continuation executes.
+At each instruction boundary in the halted state, the processor applies the rules of the
+\nameref{bedrock-section:events:event-priority} section and the
+\nameref{bedrock-section:events:interrupt-and-nmi-admission} section of the \nameref{bedrock-chapter:events} chapter.
+When an \BedrockRef{isa/event/classes/NMI} or a maskable interrupt is admissible, the logical processor delivers it with
+the continuation as its saved PC, and the halted state ends. A pending \BedrockRef{isa/event/classes/NMI} or maskable
+interrupt that is not admissible does not end the halted state. The delivery comes before the continuation executes.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/HALT} raises no event of its own.

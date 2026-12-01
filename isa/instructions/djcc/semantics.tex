@@ -1,12 +1,12 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/DJcc} reads \texttt{counter} as a \texttt{Q} value and subtracts 1 from it, modulo
-$2^{64}$. A \texttt{counter} of 0 gives \texttt{0xFFFFFFFFFFFFFFFF}. \BedrockRef{isa/instructions/DJcc} writes the new
-value to \texttt{counter}.
+$2^{64}$. When \texttt{counter} is 0, the new value is \texttt{0xFFFFFFFFFFFFFFFF}. \BedrockRef{isa/instructions/DJcc}
+writes the new value to \texttt{counter}.
 
-When the new value is not 0 and the condition that \texttt{cc} selects is true on
-\BedrockRef{isa/registers/STATE/FLAGS}, as the \nameref{bedrock-section:flags:conditions} section of the
-\nameref{bedrock-chapter:flags} chapter gives, \BedrockRef{isa/instructions/DJcc} reads \texttt{target} as a \texttt{Q}
-value and writes it to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\BedrockRef{isa/instructions/DJcc} transfers control when the new value is not 0 and the condition that \texttt{cc}
+selects is true on \BedrockRef{isa/registers/STATE/FLAGS}, as the \nameref{bedrock-section:flags:conditions} section of
+the \nameref{bedrock-chapter:flags} chapter gives. To transfer control, \BedrockRef{isa/instructions/DJcc} reads
+\texttt{target} as a \texttt{Q} value and writes it to \BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. An immediate \texttt{target} gives the address directly.
 Otherwise execution continues at the next instruction, and \BedrockRef{isa/instructions/DJcc} does not read
@@ -15,16 +15,13 @@ control, before it writes \texttt{counter}. When \texttt{target} names the same 
 address is the value before the subtraction.
 
 For example, \BedrockRef{isa/instructions/DJcc} with the condition \texttt{T} has the \texttt{counter} \texttt{R1} and
-the \texttt{target}
-\texttt{R3}, which holds \texttt{0x0000000000402000}. When \texttt{R1} holds 3, \BedrockRef{isa/instructions/DJcc}
-writes 2 to \texttt{R1} and
-\texttt{0x402000} to \BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 1, \BedrockRef{isa/instructions/DJcc}
-writes 0 to \texttt{R1}, and
-execution continues at the next instruction. When \texttt{R1} holds 0, \BedrockRef{isa/instructions/DJcc} writes
-\texttt{0xFFFFFFFFFFFFFFFF} to
-\texttt{R1} and transfers control. With the condition \texttt{EQ} and \BedrockRef{isa/registers/STATE/FLAGS#Z} 0,
-\BedrockRef{isa/instructions/DJcc}
-writes 2 to an \texttt{R1} that holds 3, and execution continues at the next instruction.
+the \texttt{target} \texttt{R3}, which holds \texttt{0x0000000000402000}. When \texttt{R1} holds 3,
+\BedrockRef{isa/instructions/DJcc} writes 2 to \texttt{R1} and \texttt{0x402000} to
+\BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 1, \BedrockRef{isa/instructions/DJcc} writes 0 to
+\texttt{R1}, and execution continues at the next instruction. When \texttt{R1} holds 0,
+\BedrockRef{isa/instructions/DJcc} writes \texttt{0xFFFFFFFFFFFFFFFF} to \texttt{R1} and transfers control. When the
+condition is \texttt{EQ}, \BedrockRef{isa/registers/STATE/FLAGS#Z} is 0 and \texttt{R1} holds 3,
+\BedrockRef{isa/instructions/DJcc} writes 2 to \texttt{R1}, and execution continues at the next instruction.
 
 A taken \BedrockRef{isa/instructions/DJcc} is an indirect control transfer. The
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
@@ -54,6 +51,7 @@ that the
 gives this rule for a fault before the commit.
 
 The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
-\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
-new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+\BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}. An event of that fetch is an
+exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

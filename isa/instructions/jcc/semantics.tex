@@ -1,39 +1,34 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/Jcc} tests the condition that \texttt{cc} selects on
-\BedrockRef{isa/registers/STATE/FLAGS}, as the
-\nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter gives. When the
-condition is true, \BedrockRef{isa/instructions/Jcc} writes the target address to \BedrockRef{isa/registers/SPECIAL/PC},
-as the
+\BedrockRef{isa/registers/STATE/FLAGS}, as the \nameref{bedrock-section:flags:conditions} section of the
+\nameref{bedrock-chapter:flags} chapter gives. When the condition is true, \BedrockRef{isa/instructions/Jcc} writes the
+target address to \BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. When the condition is false, execution continues at the
 next instruction, and \BedrockRef{isa/instructions/Jcc} does not read \texttt{target}.
 
 With a relative \texttt{target}, the target address is the address of the \BedrockRef{isa/instructions/Jcc} instruction
-plus the displacement, modulo
-$2^{64}$. With a register or EA \texttt{target}, \BedrockRef{isa/instructions/Jcc} reads \texttt{target} at the selected
-size and zero-extends the
-value to 64 bits.
+plus the displacement, modulo $2^{64}$. With a register or EA \texttt{target}, \BedrockRef{isa/instructions/Jcc} reads
+\texttt{target} at the selected size and zero-extends the value to 64 bits.
 
 For example, \BedrockRef{isa/instructions/Jcc} with the condition \texttt{NE} and a relative \texttt{target} with the
 displacement $-16$ is at the address \texttt{0x401000}. When \BedrockRef{isa/registers/STATE/FLAGS#Z} is 0,
 \BedrockRef{isa/instructions/Jcc} writes \texttt{0x400FF0} to \BedrockRef{isa/registers/SPECIAL/PC}. When
 \BedrockRef{isa/registers/STATE/FLAGS#Z} is 1, execution continues at the next instruction. \texttt{Jcc.L} with the
-condition \texttt{EQ} has the register \texttt{target} \texttt{R2}, which holds \texttt{0xFFFFFFFF80001000}. It reads
-the \texttt{L} value \texttt{0x80001000}, and when \BedrockRef{isa/registers/STATE/FLAGS#Z} is 1, it writes
+condition \texttt{EQ} has the register \texttt{target} \texttt{R2}, which holds \texttt{0xFFFFFFFF80001000}. When
+\BedrockRef{isa/registers/STATE/FLAGS#Z} is 1, it reads the \texttt{L} value \texttt{0x80001000} and writes
 \texttt{0x0000000080001000} to \BedrockRef{isa/registers/SPECIAL/PC}.
 
 A register or EA \texttt{target} makes a taken \BedrockRef{isa/instructions/Jcc} an indirect control transfer. The
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives how an indirect control transfer sets
 \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}. A \BedrockRef{isa/instructions/Jcc} whose condition is false does not
-change
-\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
+change \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}.
 
 \BedrockSemanticsItem{Memory Accesses}
 When the condition is true, a memory \texttt{target} is one load of 4 bytes for \texttt{Jcc.L} and of 8 bytes for
-\texttt{Jcc.Q}. When the
-condition is false, \BedrockRef{isa/instructions/Jcc} makes no memory access. The access does not have to be naturally
-aligned, as the
+\texttt{Jcc.Q}. When the condition is false, \BedrockRef{isa/instructions/Jcc} makes no memory access. The access does
+not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
@@ -53,6 +48,7 @@ that the \nameref{bedrock-chapter:address_translation} chapter gives for the acc
 \BedrockRef{isa/instructions/Jcc} changes no state.
 
 The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
-\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
-new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+\BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}. An event of that fetch is an
+exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

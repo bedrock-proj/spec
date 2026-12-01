@@ -1,6 +1,6 @@
 name: INCF
 title: "Increment And Set Flags"
-description: Increments the destination operand and updates integer FLAGS.
+description: Adds 1 to the destination operand and sets the integer flags.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

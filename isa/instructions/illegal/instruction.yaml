@@ -1,6 +1,6 @@
 name: ILLEGAL
 title: "Illegal Instruction"
-description: Raise illegal-instruction exception.
+description: Raises an illegal-instruction exception.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

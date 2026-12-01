@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/DEC} reads \texttt{dst} at the selected size of $n$ bits. It subtracts 1 modulo $2^{n}$ and
-writes the difference to \texttt{dst}. For 0, \BedrockRef{isa/instructions/DEC} writes $2^{n} - 1$.
+writes the difference to \texttt{dst}. When \texttt{dst} is 0, \BedrockRef{isa/instructions/DEC} writes $2^{n} - 1$.
 
 A register \texttt{dst} receives the difference zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -33,5 +33,5 @@ as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
-\BedrockRef{isa/instructions/DEC} writes no operand: a faulting load comes before the store, and a faulting store writes
+\BedrockRef{isa/instructions/DEC} writes no operand. A faulting load comes before the store, and a faulting store writes
 no byte.

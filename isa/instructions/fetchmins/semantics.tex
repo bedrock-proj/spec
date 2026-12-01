@@ -16,7 +16,8 @@ read-modify-write operation, as the \nameref{bedrock-section:memory_model:atomic
 \nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/FETCHMINS} writes \texttt{memory}
 also when the new value is equal to
 the value that it read. The effective address of \texttt{memory} must be a multiple of the selected size in bytes. The
-memory order that \texttt{order} selects applies to the whole operation, as the same section gives.
+memory order that \texttt{order} selects applies to the whole operation, as the
+\nameref{bedrock-section:memory_model:atomic-operations} section gives.
 
 Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.

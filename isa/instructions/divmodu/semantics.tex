@@ -2,8 +2,8 @@
 \BedrockRef{isa/instructions/DIVMODU} reads \texttt{quotient} as the dividend $d$ and \texttt{src} as the divisor $s$,
 both as unsigned integers at the selected size of $n$ bits. It computes the quotient $q = \lfloor d/s \rfloor$ and the
 remainder $r = d - qs$. \BedrockRef{isa/instructions/DIVMODU} writes $q$ to \texttt{quotient} and $r$ to
-\texttt{remainder}, and zero-extends each of them to 64 bits. The results satisfy $d = qs + r$ and $0 \le r < s$, and
-the quotient is from 0 through $d$.
+\texttt{remainder}, and zero-extends each of them to 64 bits. The results satisfy $d = qs + r$ and $0 \le r < s$.
+The quotient is from 0 through $d$.
 
 \BedrockRef{isa/instructions/DIVMODU} reads both operands before it writes a register. When \texttt{src} names the same
 register as \texttt{quotient} or \texttt{remainder}, the divisor is the value of the register before the write.

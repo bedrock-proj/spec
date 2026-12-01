@@ -1,6 +1,6 @@
 name: HALT
 title: "Halt"
-description: Halt the executing logical processor until an asynchronous architectural event is admitted.
+description: Halts the executing logical processor until an asynchronous architectural event is admitted.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

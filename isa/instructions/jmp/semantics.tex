@@ -33,6 +33,7 @@ that the \nameref{bedrock-chapter:address_translation} chapter gives for the acc
 \BedrockRef{isa/instructions/JMP} changes no state.
 
 The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
-\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
-new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+\BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}. An event of that fetch is an
+exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

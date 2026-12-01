@@ -7,7 +7,7 @@ chapter gives. \BedrockRef{isa/instructions/FETCHSUB} reads \texttt{value} befor
 
 For example, the \texttt{B} value at \texttt{memory} is \texttt{0x10}, and \texttt{value} is \texttt{R1}, which holds
 \texttt{0x0000000000000120}. \texttt{FETCHSUB.B} reads the \texttt{B} value \texttt{0x20} of \texttt{R1}. The exact
-difference is $-16$, and $-16$ modulo $2^{8}$ is \texttt{0xF0}, so \BedrockRef{isa/instructions/FETCHSUB} writes
+difference is $-16$. The value $-16$ modulo $2^{8}$ is \texttt{0xF0}, so \BedrockRef{isa/instructions/FETCHSUB} writes
 \texttt{0xF0} to \texttt{memory}, and \texttt{R1} holds \texttt{0x0000000000000010}.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -16,7 +16,8 @@ read-modify-write operation, as the \nameref{bedrock-section:memory_model:atomic
 \nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/FETCHSUB} writes \texttt{memory} also
 when the new value is equal to
 the value that it read. The effective address of \texttt{memory} must be a multiple of the selected size in bytes. The
-memory order that \texttt{order} selects applies to the whole operation, as the same section gives.
+memory order that \texttt{order} selects applies to the whole operation, as the
+\nameref{bedrock-section:memory_model:atomic-operations} section gives.
 
 Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.

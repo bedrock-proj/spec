@@ -2,29 +2,27 @@
 \BedrockRef{isa/instructions/IJcc} reads \texttt{index} and \texttt{bound} as \texttt{Q} values and adds 1 to
 \texttt{index}, modulo $2^{64}$. \BedrockRef{isa/instructions/IJcc} writes the new value to \texttt{index}.
 
-When the new value is not equal to \texttt{bound} and the condition that \texttt{cc} selects is true on
-\BedrockRef{isa/registers/STATE/FLAGS}, as the \nameref{bedrock-section:flags:conditions} section of the
-\nameref{bedrock-chapter:flags} chapter gives, \BedrockRef{isa/instructions/IJcc} reads \texttt{target} as a \texttt{Q}
-value and writes it to \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\BedrockRef{isa/instructions/IJcc} transfers control when the new value is not equal to \texttt{bound} and the
+condition that \texttt{cc} selects is true on \BedrockRef{isa/registers/STATE/FLAGS}, as the
+\nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter gives. To transfer
+control, \BedrockRef{isa/instructions/IJcc} reads \texttt{target} as a \texttt{Q} value and writes it to
+\BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. An immediate \texttt{target} gives the address directly.
 Otherwise execution continues at the next instruction, and \BedrockRef{isa/instructions/IJcc} does not read
-\texttt{target}. \BedrockRef{isa/instructions/IJcc} reads \texttt{index}, \texttt{bound}, and \texttt{target} when it
+\texttt{target}. \BedrockRef{isa/instructions/IJcc} reads \texttt{index} and \texttt{bound}, and \texttt{target} when it
 transfers control, before it writes \texttt{index}. When \texttt{bound} or \texttt{target} names the same register as
 \texttt{index}, \BedrockRef{isa/instructions/IJcc} uses the value before the addition.
 
 For example, \BedrockRef{isa/instructions/IJcc} with the condition \texttt{T} has the \texttt{index} \texttt{R1}, the
-\texttt{bound} \texttt{R2},
-which holds 10, and the \texttt{target} \texttt{R3}, which holds \texttt{0x0000000000402000}. When \texttt{R1} holds 4,
-\BedrockRef{isa/instructions/IJcc} writes 5 to \texttt{R1} and \texttt{0x402000} to
-\BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 9,
-\BedrockRef{isa/instructions/IJcc} writes 10 to \texttt{R1}, and execution continues at the next instruction. When
-\texttt{R1} holds
+\texttt{bound} \texttt{R2}, which holds 10, and the \texttt{target} \texttt{R3}, which holds
+\texttt{0x0000000000402000}. When \texttt{R1} holds 4, \BedrockRef{isa/instructions/IJcc} writes 5 to \texttt{R1} and
+\texttt{0x402000} to \BedrockRef{isa/registers/SPECIAL/PC}. When \texttt{R1} holds 9, \BedrockRef{isa/instructions/IJcc}
+writes 10 to \texttt{R1}, and execution continues at the next instruction. When \texttt{R1} holds
 \texttt{0xFFFFFFFFFFFFFFFF}, the new value is 0, and \BedrockRef{isa/instructions/IJcc} transfers control. When
-\texttt{bound} is also \texttt{R1},
-\BedrockRef{isa/instructions/IJcc} compares the new value with the value before the addition. The values are never
-equal, so \BedrockRef{isa/instructions/IJcc} transfers
-control.
+\texttt{bound} is also \texttt{R1}, \BedrockRef{isa/instructions/IJcc} compares the new value with the value of
+\texttt{R1} before the addition. These two values are never equal. \BedrockRef{isa/instructions/IJcc} with the
+condition \texttt{T} then always transfers control.
 
 A taken \BedrockRef{isa/instructions/IJcc} is an indirect control transfer. The
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
@@ -54,6 +52,7 @@ that the
 this rule for a fault before the commit.
 
 The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
-\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
-new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+\BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}. An event of that fetch is an
+exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

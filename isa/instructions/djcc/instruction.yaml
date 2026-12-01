@@ -1,6 +1,6 @@
 name: DJcc
 title: "Decrement And Jump Conditional"
-description: Decrements the counter and branches only when its new value is nonzero and the condition is true.
+description: Subtracts 1 from the counter and transfers control when the new counter is not 0 and the condition is true.
 prose: [semantics]
 privilege: unprivileged
 flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

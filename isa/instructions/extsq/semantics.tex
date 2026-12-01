@@ -31,5 +31,5 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each access, in the order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
-\BedrockRef{isa/instructions/EXTSQ} writes no operand: the load of a memory \texttt{src} comes before the store, and a
+\BedrockRef{isa/instructions/EXTSQ} writes no operand. The load of a memory \texttt{src} comes before the store, and a
 faulting store writes no byte.

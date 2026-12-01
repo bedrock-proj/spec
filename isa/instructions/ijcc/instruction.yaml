@@ -1,6 +1,6 @@
 name: IJcc
 title: "Increment And Jump Conditional"
-description: Increments the index and branches only when it differs from the bound and the condition is true.
+description: Adds 1 to the index and transfers control when the new index differs from the bound and the condition is true.
 prose: [semantics]
 privilege: unprivileged
 flags: {read: {condition: cc}, write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

@@ -1,11 +1,11 @@
 name: ERET
 title: "Event Return"
-description: Return through a staged user context or from an architectural event.
+description: Returns through a staged user context or from an architectural event.
 prose: [semantics]
 privilege: supervisor
 flags:
   write: {Z: copied, N: copied, C: copied, V: copied}
-  source: 'The saved FLAGS value: UCTL.FLAGS for a U-bank return, FRAME_CONTROL.FLAGS of the frame for a stacked return.'
+  source: 'The saved FLAGS value. A direct user entry and a U-bank return copy UCTL.FLAGS. A stacked return copies FRAME_CONTROL.FLAGS of the frame.'
 implicit:
   pc: {kind: register, register: isa/registers/SPECIAL/PC}
   sp: {kind: register, register: isa/registers/SPECIAL/SP}

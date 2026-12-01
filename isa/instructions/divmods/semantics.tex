@@ -3,7 +3,7 @@
 both as signed integers at the selected size of $n$ bits. It computes the quotient $q = \operatorname{trunc}(d/s)$,
 where $\operatorname{trunc}(x)$ is $x$ rounded toward zero to an integer, and the remainder $r = d - qs$.
 \BedrockRef{isa/instructions/DIVMODS} writes $q$ to \texttt{quotient} and $r$ to \texttt{remainder}, and sign-extends
-each of them to 64 bits. The results satisfy $d = qs + r$ and $|r| < |s|$, and a nonzero remainder has the sign of $d$.
+each of them to 64 bits. The results satisfy $d = qs + r$ and $|r| < |s|$. A nonzero remainder has the sign of $d$.
 
 \BedrockRef{isa/instructions/DIVMODS} reads both operands before it writes a register. When \texttt{src} names the same
 register as \texttt{quotient} or \texttt{remainder}, the divisor is the value of the register before the write.
@@ -26,8 +26,8 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
 When $s$ is 0, \BedrockRef{isa/instructions/DIVMODS} raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}.
-When $d$ is $-2^{n-1}$ and $s$ is $-1$, the quotient $2^{n-1}$ is outside the range of a signed $n$-bit integer.
-\BedrockRef{isa/instructions/DIVMODS} then raises \BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When
+When $d$ is $-2^{n-1}$ and $s$ is $-1$, \BedrockRef{isa/instructions/DIVMODS} raises
+\BedrockRef{isa/event/classes/EXCEPTION/SIGNED_DIVIDE_OVERFLOW}. When
 \BedrockRef{isa/instructions/DIVMODS} raises one of these events, it writes neither \texttt{quotient} nor
 \texttt{remainder}.
 

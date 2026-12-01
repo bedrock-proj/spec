@@ -1,6 +1,6 @@
 name: INVASID
 title: "Invalidate TLB By ASID"
-description: Invalidate TLB entries for ASID.
+description: Invalidates the TLB entries of an ASID.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

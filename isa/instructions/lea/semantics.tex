@@ -12,8 +12,9 @@ gives. For example, \texttt{LEA.W} with an offset of \texttt{0x0000000000012345}
 \texttt{dst}.
 
 An EA form with an autoupdate changes its base or index register as the \nameref{bedrock-chapter:effective_address}
-chapter gives. When \texttt{dst} is that register, it holds the value that \BedrockRef{isa/instructions/LEA} writes.
+chapter gives. When \texttt{dst} is that register, the register holds the value that \BedrockRef{isa/instructions/LEA}
+writes.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/instructions/LEA} raises no event of its own. \BedrockRef{isa/instructions/LEA} makes no memory access,
-so the checks of the \nameref{bedrock-chapter:address_translation} chapter do not apply to \texttt{src}.
+\BedrockRef{isa/instructions/LEA} raises no event of its own. The checks of the
+\nameref{bedrock-chapter:address_translation} chapter do not apply to \texttt{src}.

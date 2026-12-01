@@ -1,6 +1,6 @@
 name: DIVMODS
 title: "Signed Divide With Remainder"
-description: Divides a signed quotient-register dividend by source and writes quotient and remainder registers.
+description: Divides the signed dividend in the quotient register by the source operand and writes the quotient and the remainder.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: quotient}
@@ -8,7 +8,7 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   src: 'The divisor.'
   quotient: 'The dividend, and the location that receives the quotient.'
-  remainder: 'Receives the remainder.'
+  remainder: 'The location that receives the remainder.'
 forms:
   # DIVMODS.{B|W|L|Q}(z) <ea>(e), Rn(q), Rn(r)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

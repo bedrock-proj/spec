@@ -1,14 +1,14 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/INCF} reads \texttt{dst} at the selected size of $n$ bits. It adds 1 modulo $2^{n}$ and
-writes the sum to \texttt{dst}. The addition has no incoming carry. For $2^{n} - 1$, \BedrockRef{isa/instructions/INCF}
-writes 0. \texttt{dst} receives the sum zero-extended to the width of the register, as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
+writes the sum to \texttt{dst}. The addition has no incoming carry. When \texttt{dst} is $2^{n} - 1$,
+\BedrockRef{isa/instructions/INCF} writes 0. \texttt{dst} receives the sum zero-extended to the width of the register,
+as the \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives.
 
 For example, \texttt{INCF.B} of \texttt{0x7F} writes \texttt{0x80}. It writes 0 to
 \BedrockRef{isa/registers/STATE/FLAGS#Z}, 1 to \BedrockRef{isa/registers/STATE/FLAGS#N}, 0 to
-\BedrockRef{isa/registers/STATE/FLAGS#C} and 1 to \BedrockRef{isa/registers/STATE/FLAGS#V}, because the signed sum 128
-is more than 127. \texttt{INCF.B} of \texttt{0xFF} writes \texttt{0x00}, with \BedrockRef{isa/registers/STATE/FLAGS#Z}
+\BedrockRef{isa/registers/STATE/FLAGS#C} and 1 to \BedrockRef{isa/registers/STATE/FLAGS#V}. The signed sum 128 is more
+than 127. \texttt{INCF.B} of \texttt{0xFF} writes \texttt{0x00}, with \BedrockRef{isa/registers/STATE/FLAGS#Z}
 1, \BedrockRef{isa/registers/STATE/FLAGS#N} 0, \BedrockRef{isa/registers/STATE/FLAGS#C} 1 and
 \BedrockRef{isa/registers/STATE/FLAGS#V} 0.
 

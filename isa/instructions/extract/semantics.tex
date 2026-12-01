@@ -1,6 +1,7 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/EXTRACT} reads \texttt{high} and \texttt{dst} at the selected size of $n$ bits. The value
-$T$ has $2n$ bits: $T[2n-1..n]$ is the value of \texttt{high}, and $T[n-1..0]$ is the value of \texttt{dst}. The shift
+$T$ has $2n$ bits. Its bits $T[2n-1..n]$ are the value of \texttt{high}, and its bits $T[n-1..0]$ are the value of
+\texttt{dst}. The shift
 count $c$ is the unsigned value of \texttt{count}, from 0 through 127. \BedrockRef{isa/instructions/EXTRACT} does not
 reduce $c$ modulo $n$ or $2n$. Bit $i$ of the result is bit $i + c$ of $T$ when $i + c < 2n$, and 0 otherwise. These
 values of $c$ give these results:
@@ -11,14 +12,14 @@ with 0 into the vacated bits.
 \item When $c$ is $2n$ or more, the result is 0.
 \end{itemize}
 
-\BedrockRef{isa/instructions/EXTRACT} writes the result to \texttt{dst} and zero-extends it to 64 bits, as the
+\BedrockRef{isa/instructions/EXTRACT} writes the result, zero-extended to 64 bits, to \texttt{dst}, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives. It does not write \texttt{high}. When \texttt{high} and \texttt{dst} name the same register and $c$ is less than
 $n$, the result is the value of that register rotated right by $c$ bits.
 
 For example, \texttt{EXTRACT.B} with \texttt{high} = \texttt{0xAB} and \texttt{dst} = \texttt{0xCD} has $T$ =
-\texttt{0xABCD}. The count 4 writes \texttt{0xBC}, the count 12 writes \texttt{0x0A}, and the count 16 writes
-\texttt{0x00}.
+\texttt{0xABCD}. When \texttt{count} is 4, \texttt{EXTRACT.B} writes \texttt{0xBC}. When \texttt{count} is 12, it
+writes \texttt{0x0A}. When \texttt{count} is 16, it writes \texttt{0x00}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/EXTRACT} raises no event of its own for any value of its operands.

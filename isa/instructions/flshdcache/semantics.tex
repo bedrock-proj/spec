@@ -2,15 +2,12 @@
 \BedrockRef{isa/instructions/FLSHDCACHE} calculates the effective address of \texttt{address}. The effective address
 uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. The address selects the cache-maintenance block of that
-byte,
-as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the
+byte, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/FLSHDCACHE} makes the checks of a
-one-byte load at the address, without an alignment check, before the
-operation. It finds every copy of the block in a data cache or a unified cache in the coherence domain. It writes the
-dirty
-bytes of each copy into normal-memory coherence and then invalidates the copy. \BedrockRef{isa/instructions/FLSHDCACHE}
-retires only after the
-operation on the whole block is complete. \BedrockRef{isa/instructions/FLSHDCACHE} does not read or write the bytes of
+one-byte load at the address, without an alignment check, before the operation. It finds every copy of the block in a
+data cache or a unified cache in the coherence domain. It writes the dirty bytes of each copy into normal-memory
+coherence and then invalidates the copy. \BedrockRef{isa/instructions/FLSHDCACHE} retires only after the operation on
+the whole block is complete. \BedrockRef{isa/instructions/FLSHDCACHE} does not read or write the bytes of
 the block. Before its cache operation, \BedrockRef{isa/instructions/FLSHDCACHE} completes the pending
 \texttt{WRITE\_COMBINING} stores to its block, as the \nameref{bedrock-section:memory_model:cache-policies} section of
 the \nameref{bedrock-chapter:memory_model} chapter gives. The program-order rules and the fences of the
@@ -19,10 +16,10 @@ of its block, as the \nameref{bedrock-section:memory_model:cache-maintenance-blo
 
 For example, \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports
 64, and the effective address of \texttt{address} translates to the physical address \texttt{0x12345}.
-\BedrockRef{isa/instructions/FLSHDCACHE}
-operates on the block from \texttt{0x12340} through \texttt{0x1237F}. It writes the dirty bytes of each copy of that
-block in a data cache or a unified cache into normal-memory coherence and then invalidates the copy.
+\BedrockRef{isa/instructions/FLSHDCACHE} then operates on the block from \texttt{0x12340} through \texttt{0x1237F}. It
+writes the dirty bytes of each copy of that block in a data cache or a unified cache into normal-memory coherence and
+then invalidates the copy.
 
 \BedrockSemanticsItem{Events}
 A failed check of the one-byte load raises its event, as the \nameref{bedrock-chapter:address_translation} chapter
-gives, and the operation does not occur.
+gives. The operation then does not occur.
