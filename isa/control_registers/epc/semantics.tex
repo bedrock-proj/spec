@@ -1,6 +1,3 @@
-\BedrockRef{isa/control_registers/EPC}, \BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS}
-and \BedrockRef{isa/control_registers/EXS} have a reset value of zero.
-
 \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/EPC} accepts a complete 64-bit entry address.
 The address must be 16-byte aligned, and an instruction fetch of its byte through \BedrockRef{isa/control_registers/ECS}
 must pass every check of the access. \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/ECS},
