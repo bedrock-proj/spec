@@ -8,7 +8,7 @@ The checks come in this order. First, while
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. \BedrockRef{isa/extensions/CFI/instructions/PLRET}
 makes these checks before it accesses an
 operand or stack memory. \BedrockRef{isa/extensions/CFI/instructions/PLRET} reads the
-\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN} record at
+\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN} at
 \texttt{SP}. It computes the PA of the continuation \texttt{PC} and \texttt{CS} of the record in the long-return domain,
 bound to \texttt{SS} and to the
 current \texttt{SP}, as the \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. When that PA differs

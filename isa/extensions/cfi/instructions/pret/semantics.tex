@@ -25,7 +25,7 @@ same PA, writes \texttt{0x8000} to
 \BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA} keep their values.
 
 When \BedrockRef{isa/registers/LINK/LPA#A} is 0, \BedrockRef{isa/extensions/CFI/instructions/PRET} reads the
-\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record at \texttt{SP} and computes the PA of its
+\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} at \texttt{SP} and computes the PA of its
 continuation
 \texttt{PC} in the same way. When that PA differs from the PA of the record,
 \BedrockRef{isa/extensions/CFI/instructions/PRET} raises

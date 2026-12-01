@@ -10,7 +10,7 @@ instruction plus its signed displacement. A register \texttt{target} gives the v
 \texttt{target} gives its control-target value, as the \nameref{bedrock-section:effective_address:profiles-and-operands}
 section of the \nameref{bedrock-chapter:effective_address} chapter gives: the \texttt{Q} value that its memory form
 reads. \BedrockRef{isa/extensions/CFI/instructions/PCALL} then writes a
-\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} record to stack memory. The record holds the address
+\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} to stack memory. The record holds the address
 of the next instruction as the continuation \texttt{PC} and the PA of that continuation in the near-return domain, bound
 to \texttt{SS} and to \texttt{SP} after \BedrockRef{isa/extensions/CFI/instructions/PCALL} decrements it, as the
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. The PA fills bits 62 through 0 of its slot, and
