@@ -12,7 +12,7 @@ deadline timer posts an interrupt identity to the interrupt file when the timeba
 second. After the value $2^{64} - 1$, the next value is 0.
 
 The rate of the timebase does not depend on the clock frequency of the processor. It does not depend on
-\BedrockRef{isa/control_registers/PMC#EN} or on \BedrockRef{isa/registers/PERFORMANCE/CYCLE}, and
+\BedrockRef{isa/control_registers/PMC#EN} or on \BedrockRef{isa/registers/PERFORMANCE/CYCLE}.
 \BedrockRef{isa/registers/PERFORMANCE/CYCLE} does not give elapsed time. The timebase continues to advance while the
 logical processor is in the halted state after \BedrockRef{isa/instructions/HALT} or blocks in
 \BedrockRef{isa/extensions/WAIT/instructions/WAIT}.
@@ -30,26 +30,25 @@ ticks between them. For example, when one read gives \texttt{0xFFFFFFFFFFFFFFF0}
 \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL} holds the armed bit
 \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} and the interrupt identity
 \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#IDENTITY}. The timer is armed when
-\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} is 1. Only \BedrockRef{isa/instructions/TARM} and
+\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} is 1. Of all instructions, only \BedrockRef{isa/instructions/TARM} and
 \BedrockRef{isa/instructions/TCANCEL} change the timer.
 
 When the timebase reaches the deadline of an armed timer, the timer expires. Expiry posts the identity of the timer to
 the interrupt file and clears \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} as one transition. After an
 expiry, the timer stays disarmed until the next \BedrockRef{isa/instructions/TARM}.
 
-For example, with \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} 25000000, an
-interrupt every millisecond is a period of 25000 ticks. When the timer expires at deadline $D$, the interrupt handler
-executes \BedrockRef{isa/instructions/TARM} with the deadline $D + 25000$.
+For example, when \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} is 25000000, one
+millisecond is 25000 ticks. The timer expires at the deadline $D$ and stays disarmed. To get the next interrupt one
+millisecond later, the interrupt handler executes \BedrockRef{isa/instructions/TARM} with the deadline $D + 25000$.
 
 A post sets the pending bit of the identity. The enable bit of the identity,
 \BedrockRef{isa/control_registers/ITHRESH}, \BedrockRef{isa/registers/STATE/STATUS#IE},
 \BedrockRef{isa/control_registers/ECR#V} and \BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} do not prevent the post.
 They decide only when the processor admits the interrupt.
 
-For example, when the timer expires while the enable bit of its identity is 0, the pending bit of the identity becomes
-1.
-A logical processor in the halted state stays in it, because the interrupt is not admissible. The identity stays
-pending.
+For example, the timer expires while the enable bit of its identity is 0. The pending bit of the identity becomes 1,
+and the identity stays pending. The interrupt is not admissible, so a logical processor in the halted state stays in
+it.
 
 \subsection{Order of Timer Operations}\label{bedrock-section:time:order-of-timer-operations}
 

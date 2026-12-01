@@ -5,6 +5,6 @@ selector: 0x0000
 value_tables: [tt]
 layout: "________RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR__________TTTP"
 fields:
-  R: {name: ROOT_PAGE, description: "Physical frame number of the selected page-table root; when PTCR.PE is one, must fit PABITS."}
+  R: {name: ROOT_PAGE, description: "Physical frame number of the selected page-table root."}
   T: {name: TT, description: "Complete translation-table format selector.", values: isa/control_registers/PTCR/TT}
   P: {name: PE, description: "Page-table translation enable."}
