@@ -297,10 +297,10 @@ def test_a_selected_group_writes_its_notation(make_tree: Any) -> None:
 def test_a_shared_cpuid_requirement_shows_once(spec: Any, reference_text: str) -> None:
     text = reference_text
     pages = text.index(r"\subsection{FP Instructions}")
-    page = text[text.index("{bedrock:isa/extensions/FP/instructions/FADD}", pages) :]
+    page = text[text.index(r"\begin{BedrockInstruction}{FADD}", pages) :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
     assert page.count("Required CPUID") == 1
-    page = text[text.index("{bedrock:isa/extensions/FP/instructions/FCVTD}", pages) :]
+    page = text[text.index(r"\begin{BedrockInstruction}{FCVTD}", pages) :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
     assert page.count("Required CPUID") == len(spec.registry.get("isa/extensions/FP/instructions/FCVTD").forms)
 
@@ -330,7 +330,7 @@ def test_an_alias_has_its_own_syntax_line(reference_text: str) -> None:
 def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, reference_text: str) -> None:
     text = reference_text
     pages = text.index(r"\subsection{FPTRANSA Instructions}")
-    page = text[text.index("{bedrock:isa/extensions/FPTRANSA/instructions/FSINA}", pages) :]
+    page = text[text.index(r"\begin{BedrockInstruction}{FSINA}", pages) :]
     page = page[: page.index(r"\end{BedrockInstruction}")]
     assert r"\BedrockInstructionField{Contract ID}{1}" in page
     assert r"\item $\sin(+0) = +0$" in page
@@ -885,6 +885,10 @@ def test_the_summary_table_lists_each_instruction_of_the_set_in_entry_order(refe
     adc = next(row for row in rows if row[1] == "ADC")
     assert adc[0] == label("isa/instructions/ADC")
     assert adc[2] == "Adds source and carry-in to the destination, writes the modular sum, and updates ZNCV."
+    # U-266: each instruction set opens with its own table.
+    fp = reference_text.split(r"\begin{BedrockSummaryTable}{FP Instructions Summary}", 1)[1]
+    fp = fp.split(r"\end{BedrockSummaryTable}", 1)[0]
+    assert r"\BedrockLink{" + label("isa/extensions/FP/instructions/FADD") + "}" in fp and "{ADC}" not in fp
 
 
 def test_the_summary_table_of_a_preview_lists_only_the_named_instructions(make_tree: Any, tmp_path: Path) -> None:
