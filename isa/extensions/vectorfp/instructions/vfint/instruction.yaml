@@ -1,0 +1,24 @@
+# Not in the list file: VFINT has no encoding yet, and the user assigns it (U-120).
+name: VFINT
+title: "Vector Floating-Point Integral Value"
+description: Rounds each active floating-point element to an integral value in the same format using FSTATUS.RM.
+prose: [semantics]
+privilege: unprivileged
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+fflags:
+  write: {NV: accrued, DZ: unchanged, OF: unchanged, UF: unchanged, NX: accrued}
+  causes:
+    NV: 'An active source element is a signaling NaN.'
+    NX: 'The result of an active element is not equal to its source element.'
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+  fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
+  fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFINT reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form VFINT \texttt{Pn, Vn} also the elements that VFINT reads.'
+# forms: the forms of VFROUND, each with an encoding that the user assigns:
+#   VFINT.{H|S|D} Pn, Vn
+#   VFINT.{H|S|D} Pn, <ea>, Vn
+#   VFINT.{H|S|D} Pn, Vn, <ea>
