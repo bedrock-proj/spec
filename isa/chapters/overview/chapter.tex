@@ -1,0 +1,62 @@
+\section{Overview}\label{bedrock-chapter:overview}
+
+\subsection{Architecture and ABI Layers}\label{bedrock-section:overview:architecture-and-abi-layers}
+
+This document is the specification of the Bedrock instruction set architecture (ISA). The figure shows the layers that
+build on the ISA. The four core ABI layers are above the ISA, and each core layer builds on the layers below it. The
+platform or operating-system ABI spans the four core layers and constrains them. The shaded layer is the subject of this
+document.
+\begin{BedrockListedTikzDiagram}{2.6in}{1in}{1in}{Architecture and ABI Layers}
+\tikzset{
+  bedrockLayer/.style={bedrockFlowNode,minimum width=2.80in,minimum height=0.26in,font=\scriptsize\bfseries},
+}
+\node[bedrockLayer] at (0,0) {1. Binary Format ABI};
+\node[bedrockLayer] at (0,0.34) {2. Language ABI};
+\node[bedrockLayer] at (0,0.68) {3. Language Standard Library ABI};
+\node[bedrockLayer] at (0,1.02) {4. Application ABI};
+\node[font=\scriptsize\bfseries] at (0,1.27) {Core ABI layers};
+\draw[bedrockFlowNode] (1.55,-0.13) rectangle (2.40,1.15);
+\node[align=center] at (1.975,0.51) {\textbf{Platform / OS ABI}\\spans layers\\1 through 4};
+\node[bedrockFlowMemory,minimum width=3.80in,minimum height=0.36in,align=center] at (0.50,-0.43)
+  {\textbf{Architecture / ISA specification}\\this document};
+\draw[bedrockFlowArrow] (-1.60,-0.13) -- node[left,align=right] {higher-level\\ABI layers} (-1.60,1.15);
+\end{BedrockListedTikzDiagram}
+
+\subsection{Scope}\label{bedrock-section:overview:scope}
+
+This document defines the architectural state that software can see, the encoding of instructions and of their
+operands, and the execution of each instruction, for the base architecture and for each extension. It does not define
+the binary format, the language ABI or the platform. The platform gives the devices, the physical memory map and the
+values that this document gives as platform values.
+
+\subsection{Base Architecture and Extensions}\label{bedrock-section:overview:base-architecture-and-extensions}
+
+Every implementation has the base architecture. An extension adds instructions, registers and other state to the base
+architecture. The table gives the base architecture and each extension. The Depends On column gives the extensions that
+an extension needs. The Availability column gives the CPUID field that is 1 when an implementation has the extension.
+The \nameref{bedrock-chapter:cpuid} chapter gives how software reads that field.
+\BedrockFragment{isa}{extensions}
+A chapter gives the rules of the base architecture first. A section that an extension adds to the chapter follows them.
+
+\subsection{Normative Material}\label{bedrock-section:overview:normative-material}
+
+The prose of the chapters, the generated tables and figures, and the parts of each instruction entry are normative,
+with these exceptions:
+\begin{itemize}
+\item An example applies a rule to values. It adds no rule.
+\item The summary tables and the Summary line of an instruction entry give in short what an instruction does. They add
+no rule.
+\end{itemize}
+
+When more than one rule applies to the same case, these rules select the rule that applies:
+\begin{enumerate}
+\item The Encodings of an instruction, the \nameref{bedrock-chapter:encoding} chapter and the
+\nameref{bedrock-chapter:effective_address} chapter give the length, the fields and the validity of an encoding.
+\item The Operation of an instruction gives its execution. The Detailed Semantics of the instruction explains the
+Operation. A rule of an instruction entry replaces only the common rule that it names.
+\item The chapter that defines a common behavior gives that behavior. A rule for one structure replaces only the common
+rule that it names.
+\end{enumerate}
+Two normative statements at the same level must agree. A statement that does not agree with another at its level is a
+defect of this specification. When the Detailed Semantics of an instruction does not agree with its Operation, the
+Operation gives the execution.

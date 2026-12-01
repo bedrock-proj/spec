@@ -99,6 +99,14 @@
   \end{BedrockReferenceTable}}
 \newcommand{\BedrockSelectorRow}[6]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4 & #5 & #6\\}
 
+% The base architecture and the extensions: name, the units it depends on, its CPUID availability and description.
+\NewDocumentEnvironment{BedrockExtensionTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{0.85in}L{1.25in}L{1.30in}L{2.00in}}%
+    {\textbf{Name} & \textbf{Depends On} & \textbf{Availability} & \textbf{Description}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockExtensionRow}[4]{\texttt{#1} & #2 & #3 & #4\\}
+
 % Instructions of an instruction set: the mnemonic, linked to its entry, and its description.
 \NewDocumentEnvironment{BedrockSummaryTable}{m}{%
   \begin{BedrockReferenceTable}{#1}{L{1.10in}L{4.30in}}%

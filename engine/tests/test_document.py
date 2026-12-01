@@ -41,7 +41,8 @@ def test_escape_and_label() -> None:
 def test_the_reference_has_the_base_chapters(spec: Any, reference_text: str) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
-    assert [files[0] for files in document.chapters[:18]] == [
+    assert [files[0] for files in document.chapters[:19]] == [
+        "isa/chapters/overview/chapter.tex",
         "isa/chapters/terminology/chapter.tex",
         "isa/chapters/registers/chapter.tex",
         "isa/chapters/data_formats/chapter.tex",
@@ -61,13 +62,13 @@ def test_the_reference_has_the_base_chapters(spec: Any, reference_text: str) -> 
         "isa/chapters/state_records/chapter.tex",
         "isa/chapters/instruction_reference/chapter.tex",
     ]
-    assert document.chapters[2] == [
+    assert document.chapters[3] == [
         "isa/chapters/data_formats/chapter.tex",
         "isa/extensions/fp/chapters/data_formats/chapter.tex",
         "isa/extensions/vector/chapters/data_formats/chapter.tex",
         "isa/extensions/vectorfp/chapters/data_formats/chapter.tex",
     ]
-    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[17]
+    assert "isa/extensions/fp/chapters/instruction_reference/chapter.tex" in document.chapters[18]
     assert ["isa/extensions/fptransa/chapters/common_model/chapter.tex"] in document.chapters
     text = reference_text
     assert r"\BedrockTerm{bedrock:isa/terms/LOGICAL_PROCESSOR}{logical processor}" in text
@@ -108,6 +109,23 @@ def test_the_reference_has_the_base_chapters(spec: Any, reference_text: str) -> 
     assert text.count(r"\BedrockSelectorRow{}{0x010A}") == 1
     assert text.count(r"\BedrockFieldRow{bedrock:isa/registers/formats/SEGMENT:BASE_PAGE}{BASE\_PAGE}{63..14}") == 1
     assert r"\subsection*{UCS}" not in text
+
+
+def test_the_extension_table_gives_each_unit_with_its_dependencies_and_availability(reference_text: str) -> None:
+    rows = [line.strip() for line in reference_text.splitlines() if line.strip().startswith(r"\BedrockExtensionRow{")]
+    assert [re.match(r"\\BedrockExtensionRow\{([^}]*)\}", row).group(1) for row in rows] == [  # type: ignore[union-attr]
+        "BASE",
+        "FP",
+        "FPTRANSA",
+        "VECTOR",
+        "VECTORFP",
+        "WAIT",
+        "CFI",
+    ]
+    assert rows[0].startswith(r"\BedrockExtensionRow{BASE}{none}{always present}")
+    vectorfp = rows[4]
+    assert label("isa/extensions/VECTOR") in vectorfp and label("isa/extensions/FP") in vectorfp
+    assert label("isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTORFP") in vectorfp
 
 
 def test_the_selector_table_gives_access_and_reset(reference_text: str) -> None:
