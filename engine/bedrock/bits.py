@@ -75,6 +75,14 @@ class BitPattern:
                 return run
         return None
 
+    def with_value(self, letter: str, value: int) -> BitPattern:
+        """This pattern with the bits of a letter fixed to value."""
+        run = self.run(letter)
+        if not 0 <= value < 1 << run.width:
+            raise ValueError(f"{value} does not fit field {letter} of {self.text}")
+        start = self.width - 1 - run.msb
+        return BitPattern.parse(self.text[:start] + format(value, f"0{run.width}b") + self.text[start + run.width :])
+
     def values_in(self, msb: int, lsb: int) -> frozenset[int]:
         """Every value of bits msb..lsb that the fixed bits allow."""
         width = msb - lsb + 1

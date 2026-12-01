@@ -8,7 +8,6 @@ from __future__ import annotations
 import itertools
 from dataclasses import dataclass
 
-from bedrock.bits import BitPattern
 from bedrock.document.bit_diagram import Segment, byte_strings, diagram_bytes, diagram_field
 from bedrock.document.ea_flow import Flow, flow
 from bedrock.ea.address import Address, FixedRegister, Update
@@ -23,8 +22,6 @@ from bedrock.ea.update import UpdateAmount
 from bedrock.generator.document import Render
 from bedrock.generator.latex import label
 from bedrock.isa import IsaSpec
-from bedrock.key.pattern import Pattern, uncovered
-from bedrock.unit.scope import EaCompactPattern
 
 # The segment register of a memory form without a segment field: SS for an SP base, CS for a PC base, else DS.
 SEGMENTS = {"SP": "SS", "PC": "CS"}
@@ -60,18 +57,23 @@ class FormSection:
 
 
 def compact(render: Render, profile: EaProfile) -> str:
-    """Each compact encoding of the profile, and the ranges of compact values that no form takes."""
-    rows = [
-        IndexRow(pattern.text, _values(pattern.text), notation, form)
-        for form in profile.all_forms
-        if isinstance(form, CompactForm)
-        for pattern, notation in zip(form.bit_patterns(), form.notations(), strict=True)
-    ]
-    keys: list[Pattern[EaCompactPattern]] = [Pattern(BitPattern.parse(row.bits)) for row in rows]
-    domain: Pattern[EaCompactPattern] = Pattern(BitPattern.parse("x" * profile.compact_bits))
-    free = _merged([_range(bits) for bits in uncovered(keys, domain)])
-    rows.sort(key=lambda row: _range(row.bits))
-    return render.template("ea_compact.tex.j2", profile=profile, rows=rows, free=free)
+    """Each compact encoding of the profile with the values it takes. An encoding with a size field is one row; its
+    values are those of the values the field takes.
+    """
+    forms = [form for form in profile.all_forms if isinstance(form, CompactForm)]
+    found: list[tuple[list[int], IndexRow]] = []
+    for form in forms:
+        encodings = form.encodings()
+        for variant, notation in zip(form.variants, form.field_notations(), strict=True):
+            values = sorted(
+                value
+                for encoding in encodings
+                if encoding.variant is variant
+                for value in encoding.pattern.values_in(profile.compact_bits - 1, 0)
+            )
+            found.append((values, IndexRow(variant.encoding.text, _values(values), notation, form)))
+    rows = [row for _, row in sorted(found, key=lambda pair: pair[0])]
+    return render.template("ea_compact.tex.j2", profile=profile, rows=rows)
 
 
 def descriptors(render: Render, profile: EaProfile) -> str:
@@ -150,25 +152,18 @@ def _update_name(address: Address) -> str:
 
 
 def _rows(form: EaForm) -> list[tuple[str, str]]:
-    """Each compact encoding, labelled with the payload it appends when the form has more than one encoding."""
+    """Each compact variant, labelled with its notation when the form has more than one."""
     patterns = form.bit_patterns()
-    if len(patterns) == 1:
-        return [("", patterns[0].text)]
-    return [(name or "", pattern.text) for name, pattern in zip(_payload_names(form), patterns, strict=True)]
-
-
-def _payload_names(form: EaForm) -> list[str | None]:
-    """The payload each compact encoding appends: disp8s, abs64, imm32s, immsf, or None."""
-    if isinstance(form, MemoryForm):
-        prefix = "abs" if form.role is PayloadRole.ABSOLUTE else "disp"
-        return [v.payload.notation(prefix) if v.payload is not None else None for v in form.variants]
-    return list(form.notations())
+    if len(patterns) == 1 or not isinstance(form, CompactForm):
+        return [("", pattern.text) for pattern in patterns]
+    return list(zip(form.field_notations(), (pattern.text for pattern in patterns), strict=True))
 
 
 def _payload(form: EaForm) -> str:
     if isinstance(form, ExtendedForm):
         return "The displacement that the EXT encoding selects. It follows every extended descriptor."
-    names = [name for name in _payload_names(form) if name is not None]
+    assert isinstance(form, CompactForm)
+    names = [form.payload_name(found.payload) for found in form.encodings() if found.payload is not None]
     if not names:
         return "None."
     if len(names) == 1:
@@ -183,7 +178,7 @@ def _segment(form: EaForm, address: Address | None) -> str | None:
     if address is None:
         return None
     if address.segment is not None:
-        group = dict(form.fields.labelled())[address.segment].group.get()
+        group = form.register_fields()[address.segment].group.get()
         return f"The register that {group.notation}({address.segment}) selects."
     base = address.base.target.get().name if isinstance(address.base, FixedRegister) else ""
     return _segment_link(SEGMENTS.get(base, DEFAULT_SEGMENT))
@@ -195,7 +190,7 @@ def _segment_link(name: str) -> str:
 
 def _updates(form: EaForm, address: Address, amounts: tuple[UpdateAmount, UpdateAmount]) -> list[str]:
     """One sentence for each register the form updates."""
-    fields = dict(form.fields.labelled())
+    fields = form.register_fields()
     lines = []
     for register, amount in ((address.base, amounts[0]), (address.index, amounts[1])):
         if register is None or register.update is None:
@@ -225,17 +220,10 @@ def _range(bits: str) -> tuple[int, int]:
     return low, high
 
 
-def _values(bits: str) -> str:
-    """The values of a bit string: a range when they are contiguous, the first two and the last when they have one step
-    between them (0x40, 0x44, ..., 0x7C), and each value otherwise.
+def _values(values: list[int]) -> str:
+    """Sorted values: a range when they are contiguous, the first two and the last when they have one step between
+    them (0x40, 0x44, ..., 0x7C), and each value otherwise.
     """
-    plain = bits.replace(" ", "")
-    free = [index for index, bit in enumerate(plain) if bit not in "01"]
-    values = sorted(
-        int("".join(choice.get(index, bit) for index, bit in enumerate(plain)), 2)
-        for number in range(1 << len(free))
-        for choice in [{index: str((number >> place) & 1) for place, index in enumerate(reversed(free))}]
-    )
     steps = {second - first for first, second in itertools.pairwise(values)}
     if steps <= {1}:
         return _hex(values[0], values[-1])
@@ -246,14 +234,3 @@ def _values(bits: str) -> str:
 
 def _hex(low: int, high: int) -> str:
     return f"0x{low:02X}" if low == high else f"0x{low:02X}--0x{high:02X}"
-
-
-def _merged(ranges: list[tuple[int, int]]) -> list[str]:
-    """Contiguous value ranges joined, in hexadecimal."""
-    joined: list[list[int]] = []
-    for low, high in sorted(ranges):
-        if joined and joined[-1][1] + 1 == low:
-            joined[-1][1] = high
-        else:
-            joined.append([low, high])
-    return [_hex(low, high) for low, high in joined]

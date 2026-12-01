@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bedrock.ea.form.compact import CompactForm
 from bedrock.ea.profile import EaProfile
 from bedrock.ea.update import UpdateAmount
 from bedrock.errors import LoadError
@@ -27,8 +28,13 @@ class EaKind(DeclarationKind[Unit, EaProfile]):
             for pattern in form.bit_patterns():
                 if length is None and pattern.width != profile.compact_bits:
                     raise LoadError(f"{form.path}: compact encoding {pattern.text} is not {profile.compact_bits} bits")
-                for letter, field in form.fields.labelled():
+                for letter in pattern.letters:
+                    field = form.fields.label(letter)
+                    assert field is not None
                     field.check_field_width(letter, pattern.run(letter).width, form.path)
+            if isinstance(form, CompactForm):
+                # Each value of the size field selects a payload.
+                form.encodings()
 
     @staticmethod
     def _check_shared(context: LoadContext, profile: EaProfile) -> None:

@@ -3,7 +3,8 @@ title: "Absolute Memory"
 kind: memory
 description: Absolute address in the operation default segment.
 role: absolute
+fields:
+  d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [L, Q]}
 address: {}
 variants:
-  - {encoding: "0011010", payload: {bits: 32, signed: true}}
-  - {encoding: "0011011", payload: {bits: 64, signed: false}}
+  - {encoding: "00110dd"}

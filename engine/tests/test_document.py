@@ -442,11 +442,13 @@ def test_the_encoding_chapter(reference_text: str) -> None:
 
 def test_the_effective_address_chapters(reference_text: str) -> None:
     text = reference_text
-    # The compact index links each encoding to the section of its form, and joins the values no form takes.
+    # The compact index links each encoding to the section of its form; it has no row for a value without a form.
     gprdisp = r"\BedrockLink{bedrock:isa/EA/GPRDISP}{Register Displaced Memory}"
-    # U-268: GPRDISP is 1rrrrss, so the disp8s encoding takes 0x40, 0x44, ... 0x7C; 0x20-0x2F has no form.
-    assert r"\texttt{1rrrr00} & 0x40, 0x44, \ldots, 0x7C & \texttt{[Rn(r) + disp8s]} & " + gprdisp in text
-    assert r"  & 0x20--0x2F & \multicolumn{2}{l}{no form}\\" in text
+    # U-269: a form with a size field d has one row, and its values are those of the allowed values of d.
+    assert r"\texttt{1rrrrdd} & 0x40--0x7F & \texttt{[Rn(r) + disp(d)]} & " + gprdisp in text
+    assert r"\texttt{00110dd} & 0x1A--0x1B & \texttt{[abs(d)]} & " in text
+    assert r"\texttt{01100dd} & 0x30--0x33 & EXT (1 byte, disp(d)) & " in text
+    assert "no form}" not in text
     # A section for each form: heading from its title and autoupdate, notation with a predecrement kept whole.
     assert (
         r"\subsubsection{Extended Explicit-Segment Indexed / Postincrement}\BedrockAnchor{bedrock:isa/EA/SEGIDXPOSTINC}"
@@ -611,8 +613,10 @@ def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> Non
         kind: memory
         description: t
         address: {base: {register: isa/registers/SPECIAL/SP}}
+        fields:
+          d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [W]}
         variants:
-          - {encoding: "0101101", payload: {bits: 16, signed: true}}
+          - {encoding: "01011dd"}
         """,
     )
     tree.append("isa/extensions/fp/ea/forms/form.yaml", "fsp")
@@ -621,6 +625,8 @@ def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> Non
     heading = r"\subsubsection{Compact Stack-Pointer Short Displaced Memory}"
     assert heading + r"\BedrockAnchor{bedrock:isa/extensions/FP/FEA/FSP}" in text
     assert r"\BedrockLink{bedrock:isa/registers/SEGMENT/SS}{\texttt{SS}}." in text
+    # The one allowed value of d, W, gives the payload.
+    assert r"\BedrockBlockField{Payload:}{disp16s.}" in text
 
 
 def test_instruction_pages_show_no_implicit_operands_or_access_words(reference_text: str) -> None:

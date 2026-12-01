@@ -12,7 +12,7 @@ from bedrock.ref import Ref
 from bedrock.register import Register
 
 if TYPE_CHECKING:
-    from bedrock.ea.form.field import EaField
+    from bedrock.ea.form.field import EaRegisterField
 
 
 class Update(StrEnum):
@@ -49,7 +49,7 @@ class Address(BaseModel):
     base: FieldRegister | FixedRegister | None = None
     index: FieldRegister | None = None
 
-    def notation(self, fields: Mapping[str, EaField], displacement: str | None) -> str:
+    def notation(self, fields: Mapping[str, EaRegisterField], displacement: str | None) -> str:
         """The assembler notation (manual 6): [SREG(s):base + index * scale + displacement], a missing base as 0."""
         terms = [_register(self.base, fields) if self.base is not None else "0"]
         if self.index is not None:
@@ -63,17 +63,18 @@ class Address(BaseModel):
         named = [self.segment, getattr(self.base, "field", None), getattr(self.index, "field", None)]
         return {letter for letter in named if letter is not None}
 
-    def check_fields(self, fields: set[str]) -> None:
-        missing = self.letters() - fields
+    def check_fields(self, registers: set[str]) -> None:
+        """The address names only register fields of the form; registers holds their letters."""
+        missing = self.letters() - registers
         if missing:
-            raise ValueError(f"address names fields {sorted(missing)} the form does not have")
+            raise ValueError(f"address names fields {sorted(missing)} the form does not have as register fields")
 
 
-def _selector(letter: str, fields: Mapping[str, EaField]) -> str:
+def _selector(letter: str, fields: Mapping[str, EaRegisterField]) -> str:
     return f"{fields[letter].group.get().notation}({letter})"
 
 
-def _register(register: FieldRegister | FixedRegister, fields: Mapping[str, EaField]) -> str:
+def _register(register: FieldRegister | FixedRegister, fields: Mapping[str, EaRegisterField]) -> str:
     name = _selector(register.field, fields) if isinstance(register, FieldRegister) else register.target.get().name
     if register.update is Update.POST_INC:
         return f"{name}++"

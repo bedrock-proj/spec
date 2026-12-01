@@ -6,7 +6,7 @@ from typing import Any
 
 from bedrock.bit_fields import BitFieldsMixin
 from bedrock.collection.emits_keys import EmitsKeysMixin
-from bedrock.ea.form.field import EaField
+from bedrock.ea.form.field import EaField, EaRegisterField
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
@@ -18,6 +18,10 @@ class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
     title: str
     description: str
     kind: str
+
+    def register_fields(self) -> dict[str, EaRegisterField]:
+        """Each register field by its letter."""
+        return {letter: field for letter, field in self.fields.labelled() if isinstance(field, EaRegisterField)}
 
     def escape_lengths(self) -> set[int]:
         """Descriptor byte counts that may follow this form (only an escape has any)."""

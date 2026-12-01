@@ -24,11 +24,15 @@ class BitFieldsMixin[F: HasName](BaseModel):
     def bit_patterns(self) -> list[BitPattern]:
         raise NotImplementedError
 
+    def optional_letters(self) -> set[str]:
+        """Field letters that a pattern may leave out; by default none."""
+        return set()
+
     @model_validator(mode="after")
     def _letters_are_fields(self) -> Self:
         letters = {letter for letter, _ in self.fields.labelled()}
         for pattern in self.bit_patterns():
-            if pattern.letters != letters:
+            if not letters - self.optional_letters() <= pattern.letters <= letters:
                 raise ValueError(
                     f"{pattern.text} letters {sorted(pattern.letters)} do not match field letters {sorted(letters)}"
                 )

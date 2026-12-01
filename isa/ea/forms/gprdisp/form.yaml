@@ -4,9 +4,7 @@ kind: memory
 description: Register base plus a displacement.
 fields:
   r: {name: base, group: isa/registers/GENERAL}
+  d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
 address: {base: {field: r}}
 variants:
-  - {encoding: "1rrrr00", payload: {bits: 8, signed: true}}
-  - {encoding: "1rrrr01", payload: {bits: 16, signed: true}}
-  - {encoding: "1rrrr10", payload: {bits: 32, signed: true}}
-  - {encoding: "1rrrr11", payload: {bits: 64, signed: false}}
+  - {encoding: "1rrrrdd"}

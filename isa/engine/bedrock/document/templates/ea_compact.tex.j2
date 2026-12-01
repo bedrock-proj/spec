@@ -3,7 +3,4 @@
 <% for row in rows %>
   \texttt{<< row.bits >>} & << row.values >> & <% if row.form.kind == "escape" %><< row.notation|tex >><% else %><< code(row.notation) >><% endif %> & \BedrockLink{<< row.form.path|label >>}{<< row.form.title|tex >>}\\
 <% endfor %>
-<% for values in free %>
-  & << values >> & \multicolumn{2}{l}{no form}\\
-<% endfor %>
 \end{BedrockReferenceTable}

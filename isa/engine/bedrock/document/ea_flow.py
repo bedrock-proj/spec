@@ -63,7 +63,7 @@ def flow(form: EaForm, amounts: tuple[UpdateAmount, UpdateAmount]) -> Flow:
     if isinstance(form, MemoryForm):
         if form.role is PayloadRole.ABSOLUTE:
             return _memory(Box("ABSOLUTE ADDRESS", "absolute"), None, None)
-        displacement = any(variant.payload is not None for variant in form.variants)
+        displacement = any(found.payload is not None for found in form.encodings())
         return _address(form, form.address, displacement, amounts)
     if isinstance(form, ExtendedForm):
         return _address(form, form.address, True, amounts)
@@ -83,7 +83,7 @@ def _address(form: EaForm, address: Address, displacement: bool, amounts: tuple[
 
 def _register(form: EaForm, label: str, register: FieldRegister | FixedRegister, amount: UpdateAmount) -> Register:
     if isinstance(register, FieldRegister):
-        group = dict(form.fields.labelled())[register.field].group.get()
+        group = form.register_fields()[register.field].group.get()
         text = f"{group.notation}({register.field})"
     else:
         text = register.target.get().name

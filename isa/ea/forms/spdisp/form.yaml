@@ -2,9 +2,8 @@ name: SPDISP
 title: "Stack-Pointer Displaced Memory"
 kind: memory
 description: Stack pointer plus a displacement; the segment is SS.
+fields:
+  d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
 address: {base: {register: isa/registers/SPECIAL/SP}}
 variants:
-  - {encoding: "0010000", payload: {bits: 8, signed: true}}
-  - {encoding: "0010001", payload: {bits: 16, signed: true}}
-  - {encoding: "0010010", payload: {bits: 32, signed: true}}
-  - {encoding: "0010011", payload: {bits: 64, signed: false}}
+  - {encoding: "00100dd"}

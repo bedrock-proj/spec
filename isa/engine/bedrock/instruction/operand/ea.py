@@ -4,6 +4,7 @@ from enum import StrEnum
 from typing import ClassVar, Literal
 
 from bedrock.ea.form import EaForm
+from bedrock.ea.form.compact import CompactForm
 from bedrock.ea.profile import EaProfile
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
@@ -56,8 +57,8 @@ class EaOperand(WidthMixin, Operand):
             form = excluded.get()
             if form not in profile.all_forms:
                 raise LoadError(f"{where}: {self.name} excludes {excluded.path}, which is not in {profile.path}")
-            if form.descriptor_length() is None:
-                removed.update(value for pattern in form.bit_patterns() for value in pattern.values_in(width - 1, 0))
+            if isinstance(form, CompactForm):
+                removed.update(value for found in form.encodings() for value in found.pattern.values_in(width - 1, 0))
         return frozenset(range(1 << width)) - removed if removed else None
 
     def notation(self, bits: int | None) -> str:

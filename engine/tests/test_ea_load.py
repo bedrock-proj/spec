@@ -12,23 +12,22 @@ from bedrock.errors import LoadError
 
 def test_base_profile_follows_the_u268_compact_layout(spec: Any) -> None:
     profile = spec.registry.get("isa/EA")
-    encodings = sorted(
-        variant.encoding.text for form in profile.forms if hasattr(form, "variants") for variant in form.variants
-    )
-    assert len(encodings) == 30
+    compact = [form for form in profile.forms if hasattr(form, "variants")]
+    assert sum(len(form.variants) for form in compact) == 11
+    assert len({encoding.pattern.text for form in compact for encoding in form.encodings()}) == 30
     gprdisp = spec.registry.get("isa/EA/GPRDISP")
-    assert [(v.encoding.text, v.payload.bits, v.payload.signed) for v in gprdisp.variants] == [
-        ("1rrrr00", 8, True),
-        ("1rrrr01", 16, True),
-        ("1rrrr10", 32, True),
-        ("1rrrr11", 64, False),
-    ]
+    assert [variant.encoding.text for variant in gprdisp.variants] == ["1rrrrdd"]
     assert gprdisp.address.base.field == "r" and gprdisp.fields.label("r").group.get().path == "isa/registers/GENERAL"
     assert spec.registry.get("isa/EA/SPDISP").address.base.target.get().name == "SP"
     ext = spec.registry.get("isa/EA/BASEPOSTINC")
     assert ext.encoding.width == 8 and ext.address.base.update == "post_inc" and ext.encoding.run("b").width == 4
     escape = spec.registry.get("isa/EA/EXT")
-    assert [(v.encoding.text, v.descriptor_bytes) for v in escape.variants][4:6] == [("0110100", 1), ("0111000", 2)]
+    assert [(v.encoding.text, v.descriptor_bytes) for v in escape.variants] == [
+        ("01100dd", 1),
+        ("0110100", 1),
+        ("01110dd", 2),
+        ("0111100", 2),
+    ]
 
     extended = [form for form in profile.forms if form.bit_patterns()[0].width >= 8]
     assert len(extended) == 18 and sum(form.encoding.width == 16 for form in extended) == 14
@@ -38,6 +37,44 @@ def test_base_profile_follows_the_u268_compact_layout(spec: Any) -> None:
 
     dst = spec.registry.get("isa/instructions/ADD").forms[4].fields.label("e")
     assert dst.profile.get() is profile and dst.exclude[0].get().name == "IMM"
+
+
+def _payloads(form: Any) -> list[tuple[str, int | None, bool | None]]:
+    """Each compact encoding of form, its size field at one allowed value: the bits, the payload width and sign."""
+    return [
+        (e.pattern.text, e.payload.bits, e.payload.signed) if e.payload else (e.pattern.text, None, None)
+        for e in form.encodings()
+    ]
+
+
+def test_the_size_field_value_gives_the_payload_size_and_sign(spec: Any) -> None:
+    # U-269: 00 is 8 bits, 01 16 bits, 10 32 bits and 11 64 bits; a payload narrower than 64 bits is signed.
+    assert _payloads(spec.registry.get("isa/EA/GPRDISP")) == [
+        ("1rrrr00", 8, True),
+        ("1rrrr01", 16, True),
+        ("1rrrr10", 32, True),
+        ("1rrrr11", 64, False),
+    ]
+    assert _payloads(spec.registry.get("isa/EA/IMM"))[3] == ("0011111", 64, False)
+    assert _payloads(spec.registry.get("isa/EA/EXT"))[3:6] == [
+        ("0110011", 64, False),
+        ("0110100", None, None),
+        ("0111000", 8, True),
+    ]
+
+
+def test_absolute_takes_only_the_allowed_size_values(spec: Any) -> None:
+    assert spec.registry.get("isa/EA/ABS").variants[0].encoding.text == "00110dd"
+    assert _payloads(spec.registry.get("isa/EA/ABS")) == [("0011010", 32, True), ("0011011", 64, False)]
+    # 0x19, the ABS encoding with the 16-bit size value, has no form.
+    taken = {
+        value
+        for form in spec.registry.get("isa/EA").forms
+        if hasattr(form, "variants")
+        for encoding in form.encodings()
+        for value in encoding.pattern.values_in(6, 0)
+    }
+    assert 0x18 in taken and 0x19 not in taken and {0x1A, 0x1B} <= taken
 
 
 @pytest.fixture
@@ -51,6 +88,19 @@ def test_compact_encodings_do_not_overlap(tree: Tree) -> None:
         'name: SP\ntitle: t\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "0010000"}\n',
     )
     with pytest.raises(LoadError, match="EaCompactPattern\\[isa/EA\\]"):
+        tree.load()
+
+
+def test_the_overlap_check_takes_the_allowed_size_values(tree: Tree) -> None:
+    # ABS with 00 allowed takes 0x18, the value of SP.
+    tree.replace("isa/ea/forms/abs/form.yaml", "allowed: [L, Q]", "allowed: [B, L, Q]")
+    with pytest.raises(LoadError, match="EaCompactPattern\\[isa/EA\\]"):
+        tree.load()
+
+
+def test_a_size_field_holds_its_size_set(tree: Tree) -> None:
+    tree.replace("isa/ea/forms/gprdisp/form.yaml", '"1rrrrdd"', '"11rrrrd"')
+    with pytest.raises(LoadError, match="field d is 1 bits"):
         tree.load()
 
 
@@ -118,7 +168,7 @@ def test_excluded_form_belongs_to_the_profile(tree: Tree) -> None:
 def test_fea_and_vea_follow_sections_6_1_1_and_6_1_2(spec: Any) -> None:
     def encodings(path: str) -> set[str]:
         profile = spec.registry.get(path)
-        return {v.encoding.text for form in profile.all_forms if hasattr(form, "variants") for v in form.variants}
+        return {e.pattern.text for form in profile.all_forms if hasattr(form, "variants") for e in form.encodings()}
 
     base, fea, vea = (
         encodings("isa/EA"),
@@ -127,8 +177,10 @@ def test_fea_and_vea_follow_sections_6_1_1_and_6_1_2(spec: Any) -> None:
     )
     assert base - fea == {"0011000", "0011100", "0011101"}
     assert base - vea == {"0011000", "0011100", "0011101", "0011110", "0011111"}
-    immsf, immdf = spec.registry.get("isa/extensions/FP/FEA/IMM").variants
-    assert (immsf.payload.bits, immsf.payload.format, immdf.payload.format) == (32, "binary32", "binary64")
+    immediate = spec.registry.get("isa/extensions/FP/FEA/IMM")
+    assert [variant.encoding.text for variant in immediate.variants] == ["00111dd"]
+    formats = [(e.pattern.text, e.payload.bits, e.payload.format) for e in immediate.encodings()]
+    assert formats == [("0011110", 32, "binary32"), ("0011111", 64, "binary64")]
     vea_ext = [
         f.name for f in spec.registry.get("isa/extensions/VECTOR/VEA").all_forms if f.bit_patterns()[0].width >= 8
     ]
@@ -142,11 +194,11 @@ def test_float_immediate_is_an_fp_form_kind(tree: Tree) -> None:
         tree.load()
 
 
-def test_float_payload_bits_match_the_format(tree: Tree) -> None:
+def test_a_float_immediate_size_has_a_format(tree: Tree) -> None:
+    # The sizes of SIZE_BWLQ belong to BASE, which gives a size no floating-point format.
     path = "isa/extensions/fp/ea/forms/imm/form.yaml"
-    body = (SPEC / path).read_text().replace("{bits: 32, format: binary32}", "{bits: 16, format: binary32}")
-    tree.write(path, body)
-    with pytest.raises(LoadError, match="binary32 is 32 bits, not 16"):
+    tree.replace(path, "isa/extensions/FP/SIZE#SIZE_HSD, allowed: [S, D]", "isa/SIZE#SIZE_BWLQ, allowed: [L, Q]")
+    with pytest.raises(LoadError, match="has no floating-point format"):
         tree.load()
 
 

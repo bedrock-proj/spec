@@ -2,9 +2,8 @@ name: PCDISP
 title: "Program-Counter Displaced Memory"
 kind: memory
 description: Address of the current instruction plus a displacement; the segment is CS.
+fields:
+  d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
 address: {base: {register: isa/registers/SPECIAL/PC}}
 variants:
-  - {encoding: "0010100", payload: {bits: 8, signed: true}}
-  - {encoding: "0010101", payload: {bits: 16, signed: true}}
-  - {encoding: "0010110", payload: {bits: 32, signed: true}}
-  - {encoding: "0010111", payload: {bits: 64, signed: false}}
+  - {encoding: "00101dd"}

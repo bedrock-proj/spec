@@ -25,7 +25,7 @@ class ExtendedForm(EaForm):
 
     def notations(self) -> list[str]:
         """The displacement is the one the EXT escape selects."""
-        return [self.address.notation(dict(self.fields.labelled()), "displacement")]
+        return [self.address.notation(self.register_fields(), "displacement")]
 
     def descriptor_length(self) -> int:
         return self.encoding.width // 8
@@ -39,5 +39,5 @@ class ExtendedForm(EaForm):
     def _descriptor(self) -> Self:
         if self.encoding.width % 8:
             raise ValueError(f"descriptor {self.encoding.text} is not whole bytes")
-        self.address.check_fields({letter for letter, _ in self.fields.labelled()})
+        self.address.check_fields(set(self.register_fields()))
         return self

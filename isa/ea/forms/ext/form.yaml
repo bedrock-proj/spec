@@ -2,14 +2,10 @@ name: EXT
 title: "Extended-Descriptor Escape"
 kind: escape
 description: Extended descriptor bytes follow, then the displacement this encoding selects.
+fields:
+  d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
 variants:
-  - {encoding: "0110000", descriptor_bytes: 1, payload: {bits: 8, signed: true}}
-  - {encoding: "0110001", descriptor_bytes: 1, payload: {bits: 16, signed: true}}
-  - {encoding: "0110010", descriptor_bytes: 1, payload: {bits: 32, signed: true}}
-  - {encoding: "0110011", descriptor_bytes: 1, payload: {bits: 64, signed: false}}
+  - {encoding: "01100dd", descriptor_bytes: 1}
   - {encoding: "0110100", descriptor_bytes: 1}
-  - {encoding: "0111000", descriptor_bytes: 2, payload: {bits: 8, signed: true}}
-  - {encoding: "0111001", descriptor_bytes: 2, payload: {bits: 16, signed: true}}
-  - {encoding: "0111010", descriptor_bytes: 2, payload: {bits: 32, signed: true}}
-  - {encoding: "0111011", descriptor_bytes: 2, payload: {bits: 64, signed: false}}
+  - {encoding: "01110dd", descriptor_bytes: 2}
   - {encoding: "0111100", descriptor_bytes: 2}

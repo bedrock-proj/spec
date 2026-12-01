@@ -2,8 +2,7 @@ name: IMM
 title: "Integer Immediate"
 kind: immediate
 description: Immediate value.
+fields:
+  d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
 variants:
-  - {encoding: "0011100", payload: {bits: 8, signed: true}}
-  - {encoding: "0011101", payload: {bits: 16, signed: true}}
-  - {encoding: "0011110", payload: {bits: 32, signed: true}}
-  - {encoding: "0011111", payload: {bits: 64, signed: false}}
+  - {encoding: "00111dd"}

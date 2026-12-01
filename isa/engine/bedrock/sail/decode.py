@@ -18,6 +18,7 @@ from bedrock.control_register import ControlRegister
 from bedrock.cpuid.field import CpuidField
 from bedrock.ea.address import Address, FieldRegister, FixedRegister, Update
 from bedrock.ea.form import EaForm
+from bedrock.ea.form.compact import CompactForm
 from bedrock.ea.form.compact.escape import EscapeForm
 from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.profile import EaProfile
@@ -188,7 +189,7 @@ class _Decode:
     def general(self) -> RegisterGroup:
         for profile in self.profiles():
             for form in profile.all_forms:
-                for field in form.fields:
+                for field in form.register_fields().values():
                     if field.name in ("base", "index"):
                         return field.group.get()
         raise LoadError("no EA form selects a base or index register")
@@ -197,7 +198,7 @@ class _Decode:
         self, profile: EaProfile, form: EaForm, address: Address, pattern: BitPattern, source: str
     ) -> list[str]:
         """The fields of the effective_address that an address of a form gives; source holds the bits of pattern."""
-        fields = {letter: field for letter, field in form.fields.labelled()}
+        fields = form.register_fields()
 
         def field_value(letter: str) -> str:
             run = pattern.run(letter)
@@ -242,13 +243,14 @@ class _Decode:
         for form in profile.all_forms:
             if isinstance(form, ExtendedForm):
                 continue
-            for variant in form.variants:  # type: ignore[attr-defined]
-                pattern = variant.encoding
+            assert isinstance(form, CompactForm)
+            for found in form.encodings():
+                pattern = found.pattern
                 test = f"(compact & {_bits(pattern.fixed_mask, bits)}) == {_bits(pattern.fixed_value, bits)}"
-                payload = getattr(variant, "payload", None)
-                width = payload.bits if payload is not None else 0
-                signed = bool(getattr(payload, "signed", False))
-                descriptor = variant.descriptor_bytes if isinstance(form, EscapeForm) else 0
+                width = found.payload.bits if found.payload is not None else 0
+                # A floating-point payload is the encoding itself and has no sign.
+                signed = bool(getattr(found.payload, "signed", False))
+                descriptor = found.variant.descriptor_bytes if isinstance(form, EscapeForm) else 0
                 layout.append(f"  if {test} then ({descriptor}, {width}) else")
                 extend = (
                     "sail_zeros(64)"

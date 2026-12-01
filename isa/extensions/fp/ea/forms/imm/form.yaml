@@ -2,6 +2,7 @@ name: IMM
 title: "Floating-Point Immediate"
 kind: float_immediate
 description: Floating-point immediate; either format is valid for an S or D instruction and converts to the operation format.
+fields:
+  d: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_HSD, allowed: [S, D]}
 variants:
-  - {encoding: "0011110", payload: {bits: 32, format: binary32}}
-  - {encoding: "0011111", payload: {bits: 64, format: binary64}}
+  - {encoding: "00111dd"}

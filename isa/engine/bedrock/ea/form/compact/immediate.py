@@ -4,20 +4,23 @@ from typing import Literal, Self
 
 from pydantic import model_validator
 
-from bedrock.ea.form.compact import CompactForm, CompactVariant, Payload
+from bedrock.ea.form.compact import CompactVariant, IntegerCompactForm
 
 
-class ImmediateForm(CompactForm[CompactVariant[Payload]]):
+class ImmediateForm(IntegerCompactForm[CompactVariant]):
     """A compact immediate operand; the payload is the value."""
 
     kind: Literal["immediate"]
 
-    def notation(self, variant: CompactVariant[Payload]) -> str:
-        assert variant.payload is not None
-        return variant.payload.notation("imm")
+    def prefix(self) -> str:
+        return "imm"
+
+    def notation(self, variant: CompactVariant, payload: str | None) -> str:
+        assert payload is not None
+        return payload
 
     @model_validator(mode="after")
     def _payload(self) -> Self:
-        if any(variant.payload is None for variant in self.variants):
-            raise ValueError("every immediate encoding has a payload")
+        if not self.every_variant_sized():
+            raise ValueError("every immediate encoding has the size field")
         return self

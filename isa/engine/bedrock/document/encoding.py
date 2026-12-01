@@ -61,11 +61,11 @@ def record(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
         size for entity in render.entities if isinstance(entity, EscapeForm) for size in entity.escape_lengths()
     }
     payloads = {
-        variant.payload.bits // 8
+        found.payload.bits // 8
         for entity in render.entities
         if isinstance(entity, CompactForm)
-        for variant in entity.variants
-        if variant.payload is not None
+        for found in entity.encodings()
+        if found.payload is not None
     }
     payloads |= {
         bits // 8

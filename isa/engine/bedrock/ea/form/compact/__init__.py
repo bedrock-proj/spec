@@ -1,54 +1,163 @@
 from __future__ import annotations
 
-from typing import Any
+from dataclasses import dataclass
+from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field, model_validator
 
 from bedrock.bits import BitPattern
 from bedrock.collection.emits_keys import EmittedKey
 from bedrock.ea.form import EaForm
+from bedrock.ea.form.field import EaSizeField
 from bedrock.key.pattern import Pattern
 from bedrock.loader.context import LoadContext
+from bedrock.size import Size
 from bedrock.unit.scope import EaCompactPattern
 from bedrock.variant import Variant
 
+# The width of an effective address. A narrower integer payload is sign-extended to it.
+ADDRESS_BITS = 64
 
-class Payload(BaseModel):
-    """An integer payload appended after the opcode space. A payload name without s in the manual is unsigned."""
 
-    model_config = ConfigDict(extra="forbid")
+@dataclass(frozen=True)
+class Payload:
+    """An integer payload appended after the opcode space. A payload narrower than an address is signed; a payload as
+    wide as an address is the whole value, and its name has no s (manual 6).
+    """
 
-    bits: int = Field(gt=0)
-    signed: bool
+    bits: int
+
+    @property
+    def signed(self) -> bool:
+        return self.bits < ADDRESS_BITS
 
     def notation(self, prefix: str) -> str:
         """prefix, the width and s for a signed payload: disp8s, abs64, imm32s."""
         return f"{prefix}{self.bits}{'s' if self.signed else ''}"
 
 
-class CompactVariant[P: BaseModel](Variant):
-    """One compact encoding of the form and the payload of type P it appends, if any."""
+class CompactVariant(Variant):
+    """One compact encoding of the form. When it holds the form's size field, it appends a payload of the size that the
+    field value selects; otherwise it appends none.
+    """
 
-    payload: P | None = None
+
+@dataclass(frozen=True)
+class CompactEncoding[V, P]:
+    """A variant with its size field, if it has one, fixed to one value the field takes, and the payload of that
+    value.
+    """
+
+    variant: V
+    pattern: BitPattern
+    payload: P | None
 
 
-class CompactForm[V: CompactVariant[Any]](EaForm):
-    """A form selected by the profile's compact field."""
+class CompactForm[V: CompactVariant, P](EaForm):
+    """A form selected by the profile's compact field. Its payload is of type P; a size field gives its size (U-269)."""
 
     variants: list[V] = Field(min_length=1)
-
-    def notations(self) -> list[str]:
-        return [self.notation(variant) for variant in self.variants]
-
-    def notation(self, variant: V) -> str:
-        """One encoding's assembler notation."""
-        raise NotImplementedError
 
     def bit_patterns(self) -> list[BitPattern]:
         return [variant.encoding for variant in self.variants]
 
-    def emitted_keys(self, context: LoadContext, parent: Any, where: str) -> list[EmittedKey]:
+    def size_field(self) -> tuple[str, EaSizeField] | None:
+        """The size field and its letter, if the form has one."""
+        return next(
+            ((letter, field) for letter, field in self.fields.labelled() if isinstance(field, EaSizeField)), None
+        )
+
+    def optional_letters(self) -> set[str]:
+        """A variant without the size field appends no payload."""
+        found = self.size_field()
+        return {found[0]} if found is not None else set()
+
+    def _sized(self, variant: V) -> tuple[str, EaSizeField] | None:
+        found = self.size_field()
+        return found if found is not None and found[0] in variant.encoding.letters else None
+
+    def every_variant_sized(self) -> bool:
+        return all(self._sized(variant) is not None for variant in self.variants)
+
+    def payload(self, size: Size) -> P:
+        """The payload of a size the size field selects."""
+        raise NotImplementedError
+
+    def encodings(self) -> list[CompactEncoding[V, P]]:
+        """Each variant with its size field at each value the field takes, in table order. Needs resolved references."""
+        found: list[CompactEncoding[V, P]] = []
+        for variant in self.variants:
+            pattern = variant.encoding
+            sized = self._sized(variant)
+            if sized is None:
+                found.append(CompactEncoding(variant, pattern, None))
+                continue
+            letter, field = sized
+            for value, size in field.sizes(letter, pattern.run(letter).width, self.path):
+                found.append(CompactEncoding(variant, pattern.with_value(letter, value), self.payload(size)))
+        return found
+
+    def key(self, variant: V) -> Pattern[EaCompactPattern]:
+        """The variant's key in the compact space: the size field takes only its values. Needs resolved references."""
+        sized = self._sized(variant)
+        if sized is None:
+            return Pattern(variant.encoding)
+        letter, field = sized
+        values = field.field_values(letter, variant.encoding.run(letter).width, self.path)
+        return Pattern(variant.encoding, {letter: values} if values is not None else {})
+
+    def payload_name(self, payload: P) -> str:
+        """The name of a payload in a notation: disp8s, abs64, imm32s, immsf."""
+        raise NotImplementedError
+
+    def size_name(self, letter: str) -> str:
+        """The name of the payload whose size field letter selects the size: disp(d), imm(d)f."""
+        raise NotImplementedError
+
+    def notation(self, variant: V, payload: str | None) -> str:
+        """The notation of an encoding of the variant, with payload as the name of its payload."""
+        raise NotImplementedError
+
+    def notations(self) -> list[str]:
+        """The assembler notation of each encoding, as manual Table 6-1 and 6.3 write it."""
         return [
-            EmittedKey(EaCompactPattern, parent.path, Pattern(variant.encoding), f"{self.path} {variant.encoding.text}")
+            self.notation(found.variant, self.payload_name(found.payload) if found.payload is not None else None)
+            for found in self.encodings()
+        ]
+
+    def field_notations(self) -> list[str]:
+        """The notation of each variant, with the letter of the size field in parentheses for the payload size."""
+        return [
+            self.notation(variant, self.size_name(sized[0]) if (sized := self._sized(variant)) else None)
             for variant in self.variants
         ]
+
+    def emitted_keys(self, context: LoadContext, parent: Any, where: str) -> list[EmittedKey]:
+        return [
+            EmittedKey(EaCompactPattern, parent.path, self.key(variant), f"{self.path} {variant.encoding.text}")
+            for variant in self.variants
+        ]
+
+    @model_validator(mode="after")
+    def _one_size_field(self) -> Self:
+        sizes = [letter for letter, field in self.fields.labelled() if isinstance(field, EaSizeField)]
+        if len(sizes) > 1:
+            raise ValueError(f"a compact form has at most one size field, found {sizes}")
+        return self
+
+
+class IntegerCompactForm[V: CompactVariant](CompactForm[V, Payload]):
+    """A compact form whose payload is an integer as wide as its size."""
+
+    def prefix(self) -> str:
+        """What the payload holds in a payload name: disp, abs, imm."""
+        raise NotImplementedError
+
+    def payload(self, size: Size) -> Payload:
+        return Payload(size.bytes * 8)
+
+    def payload_name(self, payload: Payload) -> str:
+        return payload.notation(self.prefix())
+
+    def size_name(self, letter: str) -> str:
+        return f"{self.prefix()}({letter})"
