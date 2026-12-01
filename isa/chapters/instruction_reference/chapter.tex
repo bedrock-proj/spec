@@ -38,12 +38,13 @@ A syntax line gives the mnemonic, its suffixes, and its operands. Commas separat
 form gives the role of each operand. The mnemonic and its suffixes use this notation:
 \begin{itemize}
 \item A lowercase part of the mnemonic is the name of an operand. The assembler writes one of the names that the
-operand allows in its place. For example, \texttt{SETcc} with the condition \texttt{EQ} is written \texttt{SETEQ}.
+operand allows in its place. For example, the assembler writes \texttt{SETcc} with the condition \texttt{EQ} as
+\texttt{SETEQ}.
 \item A suffix \texttt{.\{A|B\}} gives a choice. The assembler writes a dot and one of the names between the braces.
 \item A suffix \texttt{.A} without braces is the only operation size of the form.
 \item A suffix \texttt{/name} gives an operand that the assembler writes after the other suffixes, as a slash and one
-of the names that the operand allows. For example, \texttt{CMPXCHG.\{B|W|L|Q\}/order} with the size \texttt{Q} and the
-memory order \texttt{ACQUIRE} is written \texttt{CMPXCHG.Q/ACQUIRE}.
+of the names that the operand allows. For example, the assembler writes \texttt{CMPXCHG.\{B|W|L|Q\}/order} with the
+size \texttt{Q} and the memory order \texttt{ACQUIRE} as \texttt{CMPXCHG.Q/ACQUIRE}.
 \end{itemize}
 An operand uses this notation:
 \begin{itemize}
