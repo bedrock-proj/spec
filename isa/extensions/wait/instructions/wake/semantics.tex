@@ -1,9 +1,9 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/WAIT/instructions/WAKE} calculates the effective address of \texttt{address} and finds the
 physical address of its first byte, with the
-checks of a one-byte load. It wakes every logical processor whose monitor is armed at that physical address, and that
-monitor is no longer armed. \BedrockRef{isa/extensions/WAIT/instructions/WAKE} does not read or write memory, and it
-does not order memory operations.
+checks of a one-byte load. It wakes every logical processor whose monitor is armed at that physical address, as
+the \nameref{bedrock-section:memory_model:address-wait-protocol} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives.
 
 For example, a \texttt{WAIT.Q} armed the monitor of a logical processor at the physical address \texttt{0x45000}. A
 \BedrockRef{isa/extensions/WAIT/instructions/WAKE} whose \texttt{address} has the physical address \texttt{0x45000}
