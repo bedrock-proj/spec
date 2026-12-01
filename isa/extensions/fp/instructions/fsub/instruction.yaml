@@ -10,7 +10,7 @@ fflags:
   causes:
     NV: 'An operand is a signaling NaN, or $\mathtt{dst}$ and $\mathtt{src}$ are infinities of the same sign.'
     OF: 'The rounded result overflows, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.'
-    UF: 'The rounded result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
+    UF: 'The rounded result is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
     NX: 'The rounded result is inexact or overflows, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.'
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}

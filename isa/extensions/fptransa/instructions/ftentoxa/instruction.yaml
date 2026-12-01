@@ -10,7 +10,7 @@ fflags:
   causes:
     NV: 'The source is a signaling NaN.'
     OF: 'The result overflows.'
-    UF: 'The result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
+    UF: 'The result is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
     NX: 'The result is not equal to the exact value of the reference function or overflows, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
 accuracy_contract:
   contract_id: 15

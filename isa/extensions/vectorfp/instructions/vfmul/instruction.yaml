@@ -9,7 +9,7 @@ fflags:
   causes:
     NV: 'An operand of an active element is a signaling NaN, or the element multiplies $0$ by $\infty$.'
     OF: 'The rounded result of an active element overflows the format.'
-    UF: 'The rounded result of an active element is tiny and inexact, or it is tiny and $\mathtt{FSTATUS.FTZ}$ is 1.'
+    UF: 'The rounded result of an active element is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
     NX: 'The numeric result of an active element is not equal to its exact result.'
 forms:
   # VFMUL.{H|S|D}(x) Pn(p), Vn(v), Vn(w)

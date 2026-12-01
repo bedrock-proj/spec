@@ -9,7 +9,7 @@ fflags:
   causes:
     NV: 'An active H or D source element is a signaling NaN.'
     OF: 'The rounded S result of an active D source element overflows S.'
-    UF: 'The rounded S result of an active D source element is tiny and inexact, or it is tiny and $\mathtt{FSTATUS.FTZ}$ is 1.'
+    UF: 'The rounded S result of an active D source element is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
     NX: 'The rounded S result of an active D or integer source element is not equal to the source value.'
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}

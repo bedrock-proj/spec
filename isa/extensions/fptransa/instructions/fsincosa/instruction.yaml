@@ -9,7 +9,7 @@ fflags:
   write: {NV: accrued, DZ: unchanged, OF: unchanged, UF: accrued, NX: accrued}
   causes:
     NV: 'The source is a signaling NaN, an infinity, or a finite value whose magnitude is greater than $\pi/4$.'
-    UF: 'A result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
+    UF: 'A result is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
     NX: 'A result is not equal to the exact value of the reference function, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
 accuracy_contract:
   contract_id: 4

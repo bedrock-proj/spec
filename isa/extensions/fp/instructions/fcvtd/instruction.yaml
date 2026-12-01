@@ -10,7 +10,7 @@ fflags:
   causes:
     NV: 'The source is a signaling NaN, or a conversion to an integer is invalid.'
     OF: 'The rounded result overflows.'
-    UF: 'The rounded result is tiny and inexact, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
+    UF: 'The rounded result is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
     NX: 'The rounded result is inexact or overflows, $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or a valid conversion to an integer changes the value.'
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}

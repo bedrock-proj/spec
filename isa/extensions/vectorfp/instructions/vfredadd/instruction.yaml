@@ -9,7 +9,7 @@ fflags:
   causes:
     NV: 'An active source element is a signaling NaN, or an addition of the reduction adds infinities of opposite signs.'
     OF: 'The rounded sum of an addition of the reduction overflows the format.'
-    UF: 'The rounded sum of an addition of the reduction is tiny and $\mathtt{FSTATUS.FTZ}$ is 1.'
+    UF: 'The rounded sum of an addition of the reduction is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny sum with zero.'
     NX: 'The rounded sum of an addition of the reduction is not equal to its exact sum.'
 implicit:
   vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
