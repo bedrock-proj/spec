@@ -10,7 +10,7 @@ fflags:
   causes:
     NV: 'An operand is a signaling NaN, or neither operand is a NaN and $\mathtt{dst}$ is an infinity or $\mathtt{src}$ is a zero.'
     OF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.'
-    UF: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
+    UF: 'The remainder is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.'
     NX: 'The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.'
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
