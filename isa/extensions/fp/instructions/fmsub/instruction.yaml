@@ -18,7 +18,7 @@ implicit:
 operands:
   lhs: 'The first factor of the product.'
   rhs: 'The second factor of the product.'
-  dst: 'The term that the operation adds to or subtracts from the product, and the register that receives the result.'
+  dst: 'The subtrahend, and the register that receives the result.'
 forms:
   # FMSUB.{S|D}(z) Fn(l), Fn(r), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
