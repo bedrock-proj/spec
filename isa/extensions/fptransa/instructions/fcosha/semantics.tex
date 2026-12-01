@@ -1,23 +1,20 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSHA} reads \texttt{src} in the format that \texttt{size} selects and
-writes an approximation of the reference
-function of its accuracy contract at that value to \texttt{dst}. The accuracy contract on this page gives the reference
-function, its domain, its special values, its anchors and its properties. For a \texttt{src} in the domain outside the
-special values whose
-reference value is finite and within the finite range of the format, the measured error of the result is not greater
-than the bound that the \nameref{bedrock-section:cpuid:fptransa-discovery} section of the
-\nameref{bedrock-chapter:cpuid} chapter gives
-for the contract, as the \nameref{bedrock-chapter:fptransa/common_model} chapter defines the error. \texttt{dst}
-receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT}
-gives for the format, with 0 in the bits above them, and the write sets
-\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSHA} reads \texttt{src} in the format that \texttt{size} selects. It
+writes an approximation of the reference function of its accuracy contract at that value to \texttt{dst}. The accuracy
+contract on this page gives the reference function, its domain, its special values, its anchors and its properties. When
+\texttt{src} is in the domain outside the special values and its reference value is finite and within the finite range
+of the format, the measured error of the result is not greater than the bound that the
+\nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives for the
+contract. The \nameref{bedrock-chapter:fptransa/common_model} chapter defines the measured error. \texttt{dst} receives
+the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits
+above them. The write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
 For example, \texttt{FCOSHA.S} reads \texttt{0x3F800000}, which is 1. The reference value $\cosh(1) \approx
 1.5430806348$ is between the \texttt{S} values \texttt{0x3FC583AA} and \texttt{0x3FC583AB}. $\mathrm{ulp}_F$ of the
 reference value is $2^{-23}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP.
 Both \texttt{S} values meet the bound. \BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSHA} generates
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \texttt{dst}
-receives one of them in bits 31 through 0 and 0 in bits 63 through 32.
+receives one of the \texttt{S} values that meet the bound in bits 31 through 0 and 0 in bits 63 through 32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSHA} does not compute an exact result and round it. It replaces

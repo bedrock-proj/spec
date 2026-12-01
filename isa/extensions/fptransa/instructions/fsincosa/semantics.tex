@@ -1,15 +1,13 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} reads \texttt{src} in the format that \texttt{size} selects
-and computes approximations of the sine and the
-cosine of that value, as its paired accuracy contract gives. It writes the sine to \texttt{sin} and the cosine to
-\texttt{cos}. The accuracy contract on this page gives the reference functions, their domain, their special values,
-their anchors and their properties. For a \texttt{src} in the domain outside the special values, the measured
-error of each result is not greater than the bound that the \nameref{bedrock-section:cpuid:fptransa-discovery} section
-of the \nameref{bedrock-chapter:cpuid} chapter gives for the contract, as the
-\nameref{bedrock-chapter:fptransa/common_model} chapter defines the
-error. Each destination receives its result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives
-for the format, with 0 in the bits above
-them, and the writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FSINCOSA} reads \texttt{src} in the format that \texttt{size} selects.
+It computes approximations of the sine and the cosine of that value, as its paired accuracy contract gives. It writes
+the sine to \texttt{sin} and the cosine to \texttt{cos}. The accuracy contract on this page gives the reference
+functions, their domain, their special values, their anchors and their properties. When \texttt{src} is in the domain
+outside the special values, the measured error of each result is not greater than the bound that the
+\nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives for the
+contract. The \nameref{bedrock-chapter:fptransa/common_model} chapter defines the measured error. Each destination
+receives its result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in
+the bits above them. The writes set \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
 For example, \texttt{FSINCOSA.S} reads \texttt{0x3F000000}, which is 0.5. The reference value $\sin(0.5) \approx
 0.4794255386$ is between the \texttt{S} values \texttt{0x3EF57743} and \texttt{0x3EF57744}, and its $\mathrm{ulp}_F$ is

@@ -16,7 +16,7 @@ accuracy_contract:
   reference: 'paired $\sin(x)$ and $\cos(x)$ in radians'
   domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
   special_values:
-    - "Matching destination registers: INVALID_OPERAND_RELATION is raised before operands or floating-point state are read."
+    - "Matching destination registers: the instruction raises INVALID_OPERAND_RELATION before it reads an operand or floating-point state."
     - 'Infinite source or source magnitude above $\pi/4$: both results are the default NaN.'
     - "Zero source: the sine result preserves the source zero and the cosine result is positive one."
   anchors:
@@ -24,7 +24,7 @@ accuracy_contract:
     - '$\sin(-0) = -0$ and $\cos(-0) = +1$'
   properties:
     - "the ULP bound applies independently to both results"
-    - "separate FSINA and FCOSA executions may produce different results"
+    - "the results may differ from the results of separate FSINA and FCOSA executions"
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

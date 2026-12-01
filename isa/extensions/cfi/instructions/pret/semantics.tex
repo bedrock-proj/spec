@@ -4,15 +4,16 @@ zero, \BedrockRef{isa/extensions/CFI/instructions/PRET} raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses stack memory.
 
 When \BedrockRef{isa/registers/LINK/LPA#A} is 1, a resident continuation is active.
-\BedrockRef{isa/extensions/CFI/instructions/PRET} computes the PA of
-\BedrockRef{isa/registers/LINK/LPC} in the near-return domain, bound to \texttt{SS} and to the current \texttt{SP}, as
-the
-\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. When that PA differs from
-\BedrockRef{isa/registers/LINK/LPA#PA}, \BedrockRef{isa/extensions/CFI/instructions/PRET} raises
-\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}. Otherwise
-\BedrockRef{isa/extensions/CFI/instructions/PRET} increments \texttt{SP} by 16, writes
-\BedrockRef{isa/registers/LINK/LPC} to the \texttt{PC}, and writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to
-\BedrockRef{isa/registers/LINK/LPA}.
+\BedrockRef{isa/extensions/CFI/instructions/PRET} then takes these steps in order:
+\begin{enumerate}
+\item It computes the PA of \BedrockRef{isa/registers/LINK/LPC} in the near-return domain, bound to \texttt{SS} and to
+the current \texttt{SP}, as the \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives.
+\item It raises \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when that PA differs from
+\BedrockRef{isa/registers/LINK/LPA#PA}.
+\item It increments \texttt{SP} by 16.
+\item It writes \BedrockRef{isa/registers/LINK/LPC} to the \texttt{PC}.
+\item It writes 0 to \BedrockRef{isa/registers/LINK/LPC} and to \BedrockRef{isa/registers/LINK/LPA}.
+\end{enumerate}
 
 For example, \BedrockRef{isa/registers/LINK/LPA#A} is 1, \texttt{SP} holds \texttt{0x7FF0} and
 \BedrockRef{isa/registers/LINK/LPC} holds \texttt{0x1003}. \BedrockRef{isa/registers/LINK/LPA#PA} holds the PA of
@@ -24,14 +25,16 @@ same PA, writes \texttt{0x8000} to
 \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}, and \texttt{SP},
 \BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA} keep their values.
 
-When \BedrockRef{isa/registers/LINK/LPA#A} is 0, \BedrockRef{isa/extensions/CFI/instructions/PRET} reads the
-\BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} at \texttt{SP} and computes the PA of its
-continuation
-\texttt{PC} in the same way. When that PA differs from the PA of the record,
-\BedrockRef{isa/extensions/CFI/instructions/PRET} raises
-\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}. Otherwise
-\BedrockRef{isa/extensions/CFI/instructions/PRET} releases the record, which
-increments \texttt{SP} by 16, and writes its continuation \texttt{PC} to the \texttt{PC}.
+When \BedrockRef{isa/registers/LINK/LPA#A} is 0, \BedrockRef{isa/extensions/CFI/instructions/PRET} takes these steps
+in order:
+\begin{enumerate}
+\item It reads the \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN} at \texttt{SP}.
+\item It computes the PA of the continuation \texttt{PC} of the record in the same way.
+\item It raises \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when that PA differs from the PA
+of the record.
+\item It releases the record, which increments \texttt{SP} by 16.
+\item It writes the continuation \texttt{PC} of the record to the \texttt{PC}.
+\end{enumerate}
 
 For example, \BedrockRef{isa/registers/LINK/LPA#A} is 0 and \texttt{SP} holds \texttt{0x7FF0}. The record at
 \texttt{0x7FF0} holds \texttt{0x1003} in its \texttt{PC} slot and the PA of \texttt{0x1003} bound to \texttt{SS} and
@@ -47,9 +50,8 @@ stack memory, as the
 \BedrockRef{isa/registers/LINK/LPA#A} is 1, \BedrockRef{isa/extensions/CFI/instructions/PRET}
 makes no memory access.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free. The load has no memory order of their
-own, and the \nameref{bedrock-chapter:memory_model} chapter orders it
-with other accesses.
+\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free. The load has no memory order of its
+own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/CFI/instructions/PRET} raises
@@ -59,7 +61,7 @@ record raises the events of the checks that the \nameref{bedrock-chapter:address
 load of the record in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. \BedrockRef{isa/extensions/CFI/instructions/PRET}
-authenticates before it changes state. When an event is raised, \BedrockRef{isa/extensions/CFI/instructions/PRET}
-changes no state. The fetch at the new \texttt{PC} checks it, as the
+authenticates before it changes state. When \BedrockRef{isa/extensions/CFI/instructions/PRET} raises an event, it
+changes no state. The fetch at the new \texttt{PC} checks the new \texttt{PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.

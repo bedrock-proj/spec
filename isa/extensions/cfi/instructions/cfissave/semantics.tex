@@ -21,9 +21,9 @@ gives. The address must be a multiple of the alignment of the record.
 \BedrockRef{isa/extensions/CFI/instructions/CFISSAVE} checks every byte of the record before it
 writes a byte. The record is one store of 16 bytes.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free. The
-\nameref{bedrock-section:state_records:record-access} section gives that
-the store has no memory order beyond the rules of the \nameref{bedrock-chapter:memory_model} chapter.
+\nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free. The store has no memory order beyond
+the rules of the \nameref{bedrock-chapter:memory_model} chapter, as the
+\nameref{bedrock-section:state_records:record-access} section gives.
 
 \BedrockSemanticsItem{Events}
 An address that is not a multiple of the alignment of the record raises

@@ -1,22 +1,27 @@
 \BedrockSemanticsItem{Effect}
-The checks come in this order. First, while
-\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero,
-\BedrockRef{isa/extensions/CFI/instructions/FPCALL} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. Next, while \BedrockRef{isa/registers/LINK/LPA#A}
-is 1, a resident continuation is active, and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}. \BedrockRef{isa/extensions/CFI/instructions/FPCALL}
-makes these checks before it accesses an operand or stack memory. A relative \texttt{target} gives the address of this
+\BedrockRef{isa/extensions/CFI/instructions/FPCALL} takes these steps in order:
+\begin{enumerate}
+\item It raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero.
+\item It raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while
+\BedrockRef{isa/registers/LINK/LPA#A} is 1, which means that a resident continuation is active.
+\item It takes the new \texttt{PC} from \texttt{target}. A relative \texttt{target} gives the address of this
 instruction plus its signed displacement. A register \texttt{target} gives the value of the register. An EA
 \texttt{target} gives its control-target value, as the \nameref{bedrock-section:effective_address:profiles-and-operands}
-section of the \nameref{bedrock-chapter:effective_address} chapter gives: the \texttt{Q} value that its memory form
-reads. \BedrockRef{isa/extensions/CFI/instructions/FPCALL} then decrements \texttt{SP} by 16, writes the address of the
-next instruction to \BedrockRef{isa/registers/LINK/LPC}, writes 1 to \BedrockRef{isa/registers/LINK/LPA#A}, and writes
-to \BedrockRef{isa/registers/LINK/LPA#PA} the PA of that continuation in the near-return domain, bound to \texttt{SS}
-and to \texttt{SP} after the decrement, as the \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. It
-writes the new \texttt{PC}. A transfer to a register or EA \texttt{target} is an indirect transfer, which the
-\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter checks. \BedrockRef{isa/extensions/CFI/instructions/FPCALL}
-writes no stack memory.
+section of the \nameref{bedrock-chapter:effective_address} chapter gives. The control-target value of a memory form is
+the \texttt{Q} value that the form reads.
+\item It decrements \texttt{SP} by 16.
+\item It writes the address of the next instruction to \BedrockRef{isa/registers/LINK/LPC} and 1 to
+\BedrockRef{isa/registers/LINK/LPA#A}.
+\item It writes the PA of the continuation in the near-return domain to \BedrockRef{isa/registers/LINK/LPA#PA}. The
+PA is bound to \texttt{SS} and to the decremented \texttt{SP}, as the
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives.
+\item It writes the new \texttt{PC}.
+\end{enumerate}
+\BedrockRef{isa/extensions/CFI/instructions/FPCALL} takes steps 1 and 2 before it accesses an operand or stack memory.
+\BedrockRef{isa/extensions/CFI/instructions/FPCALL} writes no stack memory. A transfer to a register or EA
+\texttt{target} is an indirect transfer, which the \nameref{bedrock-section:instruction_execution:cfi-landing-checks}
+section of the \nameref{bedrock-chapter:instruction_execution} chapter checks.
 
 For example, \texttt{SP} holds \texttt{0x8000}, and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} with the
 register \texttt{target} \texttt{R2} is at
@@ -38,14 +43,13 @@ still 1 raises
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of
-their own, and the \nameref{bedrock-chapter:memory_model} chapter orders it
-with other accesses.
+its own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/CFI/instructions/FPCALL} raises
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item. The
 load of a memory \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation}
-chapter gives. When an event is raised, \BedrockRef{isa/extensions/CFI/instructions/FPCALL} changes no state. The fetch
-at the new \texttt{PC} checks it, as the
+chapter gives. When \BedrockRef{isa/extensions/CFI/instructions/FPCALL} raises an event, it changes no state. The
+fetch at the new \texttt{PC} checks the new \texttt{PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
