@@ -31,7 +31,7 @@ kpathsea
 kvdefinekeys
 kvoptions
 kvsetkeys
-l3backend
+l3kernel
 latex
 latexconfig
 ltxcmds
