@@ -846,7 +846,7 @@ def test_the_fflags_block_follows_the_flags_block(make_tree: Any, tmp_path: Path
         "FADD",
     )
     assert fadd.index(r"\BedrockInstructionField{FLAGS}{Not affected.}") < fadd.index(r"\BedrockFlagBlock{FFLAGS}")
-    assert re.findall(r"\\BedrockFlagLegendItem\{([^}]*)\}", fadd) == ["–", "+"]
+    assert re.findall(r"\\BedrockFlagLegendItem\{([^}]*)\}", fadd) == ["-", "+"]
     assert re.findall(r"\\BedrockFlagLine\{([^}]*)\}\{([^}]*)\}", fadd) == [
         ("NV", "invalid operation"),
         ("OF", "overflow"),

@@ -92,7 +92,7 @@ def constants(render: Render, table: FloatConstantTable) -> str:
 
 # The marks of the FFLAGS block. A cause line follows the legend for each + field and a rule line for each * field.
 MARKS = {
-    FFlagEffect.UNCHANGED: Mark("–", "unchanged"),
+    FFlagEffect.UNCHANGED: Mark("-", "unchanged"),
     FFlagEffect.ACCRUED: Mark("+", "set to 1 when the cause its line below gives occurs; otherwise unchanged"),
     FFlagEffect.COMPUTED: Mark("*", "writes the value its line below gives"),
     FFlagEffect.COPIED: Mark("=", "writes the field of the same name of the value its line below gives"),
