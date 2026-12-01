@@ -211,3 +211,23 @@ iteration, \texttt{R3} is 1, and \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_
 \BedrockRef{isa/instructions/ERET}, the \texttt{REP} starts again and executes one iteration. \texttt{R3} becomes 0, the
 repeat ends, and \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} saves the address of the instruction after
 \texttt{MOV.Q}.
+
+\subsection{Combined Iterations}\label{bedrock-section:repeated_scalar_execution:combined-iterations}
+
+An implementation can execute several iterations of a repeat together, as one group. The implementation selects the
+groups. A group gives the same result as its iterations executed one at a time: the same counter, repeat condition,
+\BedrockRef{isa/registers/STATE/FLAGS}, memory values, autoupdates, events, saved \BedrockRef{isa/registers/SPECIAL/PC}
+and restart. Each iteration of a group is still one instruction in program order for the
+\nameref{bedrock-chapter:memory_model} chapter and one trace unit. A group creates no state other than the repeat state.
+
+When an iteration of a group raises an event, the iterations before it in the group stay committed. That iteration and
+the iterations after it in the group make no change. The processor admits an interrupt or an
+\BedrockRef{isa/event/classes/NMI} at the end of a group, which is a boundary between two iterations. The event then
+sees the counter after the last iteration of the group.
+
+For example, \texttt{R3} holds 8 and \texttt{R2} holds \texttt{0x3000}. An implementation executes
+\texttt{REP R3, MOV.Q R0, [R2++]} at \texttt{0x2000} as two groups of four iterations. An interrupt that becomes pending
+during the first group enters after that group. The saved \BedrockRef{isa/registers/SPECIAL/PC} is \texttt{0x2000},
+\texttt{R3} is 4 and \texttt{R2} is \texttt{0x3020}. If instead the store of the sixth iteration raises
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}, five iterations stay committed, \texttt{R3} is 3 and
+\texttt{R2} is \texttt{0x3028}.
