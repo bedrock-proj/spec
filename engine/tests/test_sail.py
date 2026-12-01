@@ -1560,9 +1560,10 @@ def test_the_execution_checks_the_privilege_of_the_instruction(
 
 
 def test_a_decode_event_of_a_supervisor_instruction_comes_before_the_privilege_check(shared_tree: Any) -> None:
-    # privilege-check: in user mode, INVDCACHE with the unassigned EA value 1011011 raises the decode event.
+    # privilege-check: in user mode, INVDCACHE with the EA value 0011001, which U-268 leaves unassigned, raises the
+    # decode event.
     tree = shared_tree(["invdcache"])
-    invdcache = encoded("110010", "11101000100" + "1011011")
+    invdcache = encoded("110010", "11101000100" + "0011001")
     scenario = (
         FETCH_STATE
         + f"""

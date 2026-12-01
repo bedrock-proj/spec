@@ -3,5 +3,5 @@ title: "Floating-Point Immediate"
 kind: float_immediate
 description: Floating-point immediate; either format is valid for an S or D instruction and converts to the operation format.
 variants:
-  - {encoding: "1011110", payload: {bits: 32, format: binary32}}
-  - {encoding: "1011111", payload: {bits: 64, format: binary64}}
+  - {encoding: "0011110", payload: {bits: 32, format: binary32}}
+  - {encoding: "0011111", payload: {bits: 64, format: binary64}}

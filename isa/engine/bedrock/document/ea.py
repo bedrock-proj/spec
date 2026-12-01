@@ -5,6 +5,7 @@ use and its autoupdate forms drawn with its own amounts.
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 
 from bedrock.bits import BitPattern
@@ -225,7 +226,22 @@ def _range(bits: str) -> tuple[int, int]:
 
 
 def _values(bits: str) -> str:
-    return _hex(*_range(bits))
+    """The values of a bit string: a range when they are contiguous, the first two and the last when they have one step
+    between them (0x40, 0x44, ..., 0x7C), and each value otherwise.
+    """
+    plain = bits.replace(" ", "")
+    free = [index for index, bit in enumerate(plain) if bit not in "01"]
+    values = sorted(
+        int("".join(choice.get(index, bit) for index, bit in enumerate(plain)), 2)
+        for number in range(1 << len(free))
+        for choice in [{index: str((number >> place) & 1) for place, index in enumerate(reversed(free))}]
+    )
+    steps = {second - first for first, second in itertools.pairwise(values)}
+    if steps <= {1}:
+        return _hex(values[0], values[-1])
+    if len(steps) == 1 and len(values) > 2:
+        return f"0x{values[0]:02X}, 0x{values[1]:02X}, \\ldots, 0x{values[-1]:02X}"
+    return ", ".join(f"0x{value:02X}" for value in values)
 
 
 def _hex(low: int, high: int) -> str:

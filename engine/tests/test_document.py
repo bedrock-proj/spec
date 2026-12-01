@@ -444,8 +444,9 @@ def test_the_effective_address_chapters(reference_text: str) -> None:
     text = reference_text
     # The compact index links each encoding to the section of its form, and joins the values no form takes.
     gprdisp = r"\BedrockLink{bedrock:isa/EA/GPRDISP}{Register Displaced Memory}"
-    assert r"\texttt{001rrrr} & 0x10--0x1F & \texttt{[Rn(r) + disp8s]} & " + gprdisp in text
-    assert r"  & 0x60--0x6F & \multicolumn{2}{l}{no form}\\" in text
+    # U-268: GPRDISP is 1rrrrss, so the disp8s encoding takes 0x40, 0x44, ... 0x7C; 0x20-0x2F has no form.
+    assert r"\texttt{1rrrr00} & 0x40, 0x44, \ldots, 0x7C & \texttt{[Rn(r) + disp8s]} & " + gprdisp in text
+    assert r"  & 0x20--0x2F & \multicolumn{2}{l}{no form}\\" in text
     # A section for each form: heading from its title and autoupdate, notation with a predecrement kept whole.
     assert (
         r"\subsubsection{Extended Explicit-Segment Indexed / Postincrement}\BedrockAnchor{bedrock:isa/EA/SEGIDXPOSTINC}"
@@ -464,7 +465,7 @@ def test_the_effective_address_chapters(reference_text: str) -> None:
         assert text.count(rf"\BedrockAnchor{{bedrock:{profile}}}") == 1
     # FEA lists the EA forms it does not use; VEA draws its autoupdate forms with its own amounts.
     fea = text[text.index(r"\subsection{FEA Profile}") :]
-    assert r"\item \BedrockLink{bedrock:isa/EA/SP}{Stack Pointer Indirect} (\texttt{1011000})" in fea
+    assert r"\item \BedrockLink{bedrock:isa/EA/SP}{Stack Pointer Indirect} (\texttt{0011000})" in fea
     vea = text[text.index(r"\subsection{VEA Profile}") :]
     assert "After use, Rn(b) increases by VLEN/8 bytes, the length of one vector register." in vea
     assert r"\BedrockAnchor{bedrock:isa/EA/BASEPOSTINC}" not in vea
@@ -611,7 +612,7 @@ def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> Non
         description: t
         address: {base: {register: isa/registers/SPECIAL/SP}}
         variants:
-          - {encoding: "1101100", payload: {bits: 16, signed: true}}
+          - {encoding: "0101101", payload: {bits: 16, signed: true}}
         """,
     )
     tree.append("isa/extensions/fp/ea/forms/form.yaml", "fsp")

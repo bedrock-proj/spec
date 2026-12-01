@@ -1220,7 +1220,7 @@ def _pmov(clause: str, setup: str, result: str) -> str:
           R3 = 0x0000000000FFFFF0;
           let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xAAAAAAAAAAAA1234);
           {setup}
-          let ea = EA_decode(0b1110100, 0x009C, sail_zeros(64));
+          let ea = EA_decode(0b0110100, 0x009C, sail_zeros(64));
           let raised : event = try {{
             execute({clause}(struct {{src = {"ea" if clause.endswith("0") else "ref P1"},
               dst = {"ref P1" if clause.endswith("0") else "ea"}}}));

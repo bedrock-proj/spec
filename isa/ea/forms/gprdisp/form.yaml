@@ -6,7 +6,7 @@ fields:
   r: {name: base, group: isa/registers/GENERAL}
 address: {base: {field: r}}
 variants:
-  - {encoding: "001rrrr", payload: {bits: 8, signed: true}}
-  - {encoding: "010rrrr", payload: {bits: 16, signed: true}}
-  - {encoding: "011rrrr", payload: {bits: 32, signed: true}}
-  - {encoding: "100rrrr", payload: {bits: 64, signed: false}}
+  - {encoding: "1rrrr00", payload: {bits: 8, signed: true}}
+  - {encoding: "1rrrr01", payload: {bits: 16, signed: true}}
+  - {encoding: "1rrrr10", payload: {bits: 32, signed: true}}
+  - {encoding: "1rrrr11", payload: {bits: 64, signed: false}}

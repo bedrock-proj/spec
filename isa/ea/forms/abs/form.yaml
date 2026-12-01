@@ -5,5 +5,5 @@ description: Absolute address in the operation default segment.
 role: absolute
 address: {}
 variants:
-  - {encoding: "1011001", payload: {bits: 32, signed: true}}
-  - {encoding: "1011010", payload: {bits: 64, signed: false}}
+  - {encoding: "0011010", payload: {bits: 32, signed: true}}
+  - {encoding: "0011011", payload: {bits: 64, signed: false}}

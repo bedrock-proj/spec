@@ -1,4 +1,4 @@
-"""Loading EA profiles. Expected values come from manual Table 6-1 and section 6.3."""
+"""Loading EA profiles. Compact values come from decision U-268; the rest from manual section 6.3."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from conftest import SPEC, Tree
 from bedrock.errors import LoadError
 
 
-def test_base_profile_follows_table_6_1(spec: Any) -> None:
+def test_base_profile_follows_the_u268_compact_layout(spec: Any) -> None:
     profile = spec.registry.get("isa/EA")
     encodings = sorted(
         variant.encoding.text for form in profile.forms if hasattr(form, "variants") for variant in form.variants
@@ -18,17 +18,17 @@ def test_base_profile_follows_table_6_1(spec: Any) -> None:
     assert len(encodings) == 30
     gprdisp = spec.registry.get("isa/EA/GPRDISP")
     assert [(v.encoding.text, v.payload.bits, v.payload.signed) for v in gprdisp.variants] == [
-        ("001rrrr", 8, True),
-        ("010rrrr", 16, True),
-        ("011rrrr", 32, True),
-        ("100rrrr", 64, False),
+        ("1rrrr00", 8, True),
+        ("1rrrr01", 16, True),
+        ("1rrrr10", 32, True),
+        ("1rrrr11", 64, False),
     ]
     assert gprdisp.address.base.field == "r" and gprdisp.fields.label("r").group.get().path == "isa/registers/GENERAL"
     assert spec.registry.get("isa/EA/SPDISP").address.base.target.get().name == "SP"
     ext = spec.registry.get("isa/EA/BASEPOSTINC")
     assert ext.encoding.width == 8 and ext.address.base.update == "post_inc" and ext.encoding.run("b").width == 4
     escape = spec.registry.get("isa/EA/EXT")
-    assert [(v.encoding.text, v.descriptor_bytes) for v in escape.variants][4:6] == [("1110100", 1), ("1111000", 2)]
+    assert [(v.encoding.text, v.descriptor_bytes) for v in escape.variants][4:6] == [("0110100", 1), ("0111000", 2)]
 
     extended = [form for form in profile.forms if form.bit_patterns()[0].width >= 8]
     assert len(extended) == 18 and sum(form.encoding.width == 16 for form in extended) == 14
@@ -48,7 +48,7 @@ def tree(make_tree: Any) -> Tree:
 def test_compact_encodings_do_not_overlap(tree: Tree) -> None:
     tree.write(
         "isa/ea/forms/sp/form.yaml",
-        'name: SP\ntitle: t\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "1010000"}\n',
+        'name: SP\ntitle: t\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "0010000"}\n',
     )
     with pytest.raises(LoadError, match="EaCompactPattern\\[isa/EA\\]"):
         tree.load()
@@ -57,7 +57,7 @@ def test_compact_encodings_do_not_overlap(tree: Tree) -> None:
 def test_compact_encoding_is_seven_bits(tree: Tree) -> None:
     tree.write(
         "isa/ea/forms/sp/form.yaml",
-        'name: SP\ntitle: t\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "101100"}\n',
+        'name: SP\ntitle: t\nkind: memory\ndescription: t\naddress: {}\nvariants:\n  - {encoding: "001100"}\n',
     )
     with pytest.raises(LoadError, match="is not 7 bits"):
         tree.load()
@@ -125,8 +125,8 @@ def test_fea_and_vea_follow_sections_6_1_1_and_6_1_2(spec: Any) -> None:
         encodings("isa/extensions/FP/FEA"),
         encodings("isa/extensions/VECTOR/VEA"),
     )
-    assert base - fea == {"1011000", "1011100", "1011101"}
-    assert base - vea == {"1011000", "1011100", "1011101", "1011110", "1011111"}
+    assert base - fea == {"0011000", "0011100", "0011101"}
+    assert base - vea == {"0011000", "0011100", "0011101", "0011110", "0011111"}
     immsf, immdf = spec.registry.get("isa/extensions/FP/FEA/IMM").variants
     assert (immsf.payload.bits, immsf.payload.format, immdf.payload.format) == (32, "binary32", "binary64")
     vea_ext = [
@@ -166,7 +166,7 @@ def test_a_shared_form_takes_compact_values_in_the_sharing_profile(tree: Tree) -
     tree.write("isa/extensions/vector/ea/forms/stack/form.yaml", body)
     tree.append("isa/extensions/vector/ea/forms/form.yaml", "stack")
     _share(tree, "vector", "SP")
-    with pytest.raises(LoadError, match="1011000"):
+    with pytest.raises(LoadError, match="0011000"):
         tree.load()
 
 

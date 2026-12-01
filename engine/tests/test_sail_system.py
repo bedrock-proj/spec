@@ -291,7 +291,7 @@ def test_a_repeat_observes_a_written_memory_operand_without_reading_it(make_tree
         function ADD(size, src, dst) = write(dst, read(src))
         """,
     )
-    body = encoded("110001", "00001" + "11" + "0001" + "0010011", bytes([0]))  # ADD.Q R1, [R3 + 0]
+    body = encoded("110001", "00001" + "11" + "0001" + "1001100", bytes([0]))  # ADD.Q R1, [R3 + 0]
     scenario = (
         FETCH_STATE
         + PAGED

@@ -15,9 +15,9 @@ FP_STATE = """
           FP_STATE_MODIFIED = 0b0;
 """
 
-# The compact values of the FEA immediates: immsf and immdf.
-IMMSF = "0b1011110"
-IMMDF = "0b1011111"
+# The compact values of the FEA immediates in the U-268 layout: immsf and immdf.
+IMMSF = "0b0011110"
+IMMDF = "0b0011111"
 
 
 def _float_immediate(size: int, compact: str, payload: str, f1: str, fstatus: str = "0x0000") -> str:
