@@ -245,6 +245,54 @@ def test_vgather_keeps_its_completed_elements_after_a_fault(shared_tree: Any) ->
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
+def _gather_after_fault(handler: str) -> str:
+    """A scenario where VGATHER.Q completes element 0 and faults on element 1, a handler runs, and VGATHER executes
+    again at the saved PC; it gives the event or SINGLE_STEP of that execution, the low 128 bits of V1, the low 16 bits
+    of P1 and next_pc.
+    """
+    call = (
+        f"next_pc = 0x0000000000003008; VGATHER(64, PREDICATE(ref P0), PREDICATE(ref P1), {_STRIDE}, VECTOR(ref V1));"
+    )
+    return (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(128), bits(16), bits(64))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {VLEN_128}
+          {_TWO_VALUES}
+          R1 = 0x0000000000FFFFF8;
+          PC = 0x0000000000003000;
+          V1 = {_vector("0x00000000_00000000_00000000_00000000")};
+          P0 = {_predicate("0x0101")};
+          P1 = {_predicate("0x0000")};
+          let first : event = try {{ {call} {call} SINGLE_STEP }} catch {{ Event(found) => found }};
+          assert(first == PAGE_NOT_PRESENT, "element 1 faults");
+          {handler}
+          let raised : event = try {{ {call} SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, V1[127 .. 0], P1[15 .. 0], next_pc)
+        }}
+    """
+    )
+
+
+def test_a_handler_completes_a_faulting_gather_element_by_its_completion_bit(shared_tree: Any) -> None:
+    # Failures of an Element Access: the handler writes element 1 of dst and its completion bit (bit 8); the execution
+    # at the saved PC finds no pending element and ends without a load of element 1.
+    tree = shared_tree(["vgather"])
+    handler = f"V1 = {_vector('0x33333333_33333333_00000000_00000000')} | V1; P1 = {_predicate('0x0101')};"
+    expected = "(SINGLE_STEP, 0x33333333333333332222222222222222, 0x0101, 0x0000000000003008)"
+    assert tree.evaluate(_gather_after_fault(handler), "scenario()") == expected
+
+
+def test_a_gather_retried_without_a_change_accesses_the_pending_element_again(shared_tree: Any) -> None:
+    # Failures of an Element Access: a return to the saved PC with nothing changed loads the pending element 1 again,
+    # which faults again; element 0 stays complete.
+    tree = shared_tree(["vgather"])
+    expected = "(PAGE_NOT_PRESENT, 0x00000000000000002222222222222222, 0x0001, 0x0000000000003008)"
+    assert tree.evaluate(_gather_after_fault(""), "scenario()") == expected
+
+
 def test_vgather_clears_the_completion_bits_that_the_governing_predicate_does_not_select(shared_tree: Any) -> None:
     # Ps AND G: the completion bit of element 1 and the bits between significant positions clear, and element 0
     # still counts as complete, so no element is pending.

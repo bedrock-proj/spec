@@ -1,0 +1,57 @@
+\subsection{Resumable Gather and Scatter}\label{bedrock-section:instruction_execution:resumable-gather-and-scatter}
+
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}
+access the memory of their elements over one or more executions. Each element access is one load or one store of the
+element size, at the address that the \nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section
+gives. The operand \texttt{govern} selects the governed elements. The operand \texttt{completion} records each governed
+element whose access has completed. Both operands use the governing bits of the element size, as the
+\nameref{bedrock-section:data_formats:predicates} section gives.
+
+Each execution does these steps:
+\begin{enumerate}
+\item It replaces \texttt{completion} with the governing bits of \texttt{completion} that are also governing bits of
+\texttt{govern}, and writes 0 to every other bit of \texttt{completion}. A governed element whose bit in
+\texttt{completion} is 0 after this step is pending.
+\item When no element is pending, the instruction ends, and \BedrockRef{isa/registers/SPECIAL/PC} moves to the next
+instruction.
+\item Otherwise the instruction selects one pending element and makes its access. When the access succeeds, the
+instruction commits the effect of the access and writes 1 to the governing bit of the element in \texttt{completion}.
+It commits the two together, at an element-completion boundary.
+\item When an element is still pending, \BedrockRef{isa/registers/SPECIAL/PC} stays at the instruction. The next
+execution continues with the remaining elements.
+\end{enumerate}
+The architecture does not specify which pending element an execution selects, or the order of the accesses. Each
+execution reads \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} again.
+
+An element-completion boundary is not an instruction retirement and not a debug-trace boundary. An asynchronous event
+can enter at an element-completion boundary. The saved \BedrockRef{isa/registers/SPECIAL/PC} is then the address of the
+instruction.
+
+\subsubsection{Failures of an Element Access}\label{bedrock-section:instruction_execution:failures-of-an-element-access}
+
+When the access of the selected element raises an event before it has an effect, the element stays pending. Its bit in
+\texttt{completion} stays 0, and the event saves the address of the instruction as
+\BedrockRef{isa/registers/SPECIAL/PC}. The change of \texttt{completion} that step 1 made stays. An execution again at
+that address accesses the pending elements again and does not access an element that is already completed. A failure
+that leaves the element pending, such as a translation fault or a bus error of a load, can therefore be retried by a
+return to the saved \BedrockRef{isa/registers/SPECIAL/PC}.
+
+A store of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} can become irrevocable before the store completes.
+A failure after that point does not leave the element pending. The instruction writes 1 to the bit of the element in
+\texttt{completion}, and the failure raises an imprecise \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK} at a
+later element-completion boundary or instruction boundary.
+
+The architectural state of a partly completed instruction is its registers, \texttt{completion} and memory. No other
+state records the progress of the instruction. So a handler can complete or skip a pending element itself: it writes 1
+to the bit of the element in \texttt{completion} and returns to the saved \BedrockRef{isa/registers/SPECIAL/PC}. Before
+it writes the bit, the handler writes the destination element of a
+\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}, or makes or skips the store of a
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}. The instruction then continues with the other pending
+elements.
+
+For example, with VLEN 128 and the size \texttt{L}, a \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} has
+\texttt{govern} with bits 0, 4 and 8 set. Elements 0 and 1 load, and their bits in \texttt{completion} become 1.
+The load of element 2 raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} with the saved
+\BedrockRef{isa/registers/SPECIAL/PC} at the instruction. The handler writes the value of element 2 to the destination,
+sets bit 8 of \texttt{completion} and returns. The next execution finds no pending element, so the instruction ends
+without a load of element 2.
