@@ -70,8 +70,8 @@ An alias is a second mnemonic for one value of the lowercase part of the mnemoni
 in the same form as the lines of the mnemonic. For example, \texttt{REP} is the alias of \BedrockRef{isa/instructions/REPcc}
 with the condition \texttt{T}.
 
-An assembler also accepts the prefix \texttt{LEN n,} before an instruction, as the
-\nameref{bedrock-section:encoding:assembly-length} section gives.
+The \nameref{bedrock-section:instruction_reference:assembler-source-grammar} section gives how a line of assembler
+source writes a syntax line, with the length prefix \texttt{LEN n,}.
 
 \subsubsection{FLAGS and FFLAGS Blocks}\label{bedrock-section:instruction_reference:flags-blocks}
 
@@ -116,6 +116,136 @@ same state.
 \item[Operand sum] Two operands whose sum must be less than the operation size in bits, and the event of an encoding
 where it is not.
 \end{description}
+
+\subsection{Assembler Source Grammar}\label{bedrock-section:instruction_reference:assembler-source-grammar}
+
+\subsubsection{Source Lines}\label{bedrock-section:instruction_reference:source-lines}
+
+Assembler source is a sequence of lines. A line ends with a line feed, or with a carriage return and a line feed. The
+parts of a line come in this order:
+\begin{BedrockCode}
+label: LEN n, MNEMONIC operand, operand ; comment
+\end{BedrockCode}
+Each part is optional. A line that has \texttt{LEN n,} or an operand also has a mnemonic. A line without parts is
+empty.
+
+A label is a symbol name and a colon. It defines the symbol, and the value of the symbol is the address of the next
+instruction or data that the assembler places. A line can have more than one label, and a line can have labels only.
+
+After the labels, a line has at most one statement. A statement is an instruction statement or a directive. A
+directive starts with a bare name that begins with a period, such as \texttt{.text}. The assembler defines the
+directives, the text after the directive name, and the meaning of each directive.
+
+A comment starts with a semicolon that is not in a quoted name, and it ends at the end of the line. The assembler
+ignores a comment.
+
+Spaces and tabs can separate any two parts of a line and any two items of an operand. A mnemonic with its suffixes, a
+name and a literal do not contain a space or a tab. For example, the assembler does not accept \texttt{ADD. Q} for
+\texttt{ADD.Q}.
+
+\subsubsection{Instruction Statements}\label{bedrock-section:instruction_reference:instruction-statements}
+
+An instruction statement is an optional length prefix, a mnemonic, and the operands with a comma between each two. The
+syntax lines of the instruction give the spellings of the mnemonic and the number, order and kind of the operands. The
+length prefix is \texttt{LEN}, an integer literal and a comma, and the
+\nameref{bedrock-section:encoding:assembly-length} section gives its meaning. Mnemonics, suffixes, \texttt{LEN} and
+register names do not depend on case. For example, \texttt{add.q} and \texttt{ADD.Q} are the same mnemonic.
+
+A line writes an operand from its notation in the syntax line. It writes an \texttt{<ea>} operand from the notation of
+one EA form of the profile of the operand, which the \nameref{bedrock-chapter:effective_address} chapter gives. The line
+keeps the characters of the notation, with these changes:
+\begin{itemize}
+\item It leaves out the angle brackets around a payload operand.
+\item It leaves out a letter in parentheses after a part of a notation, such as the \texttt{(b)} of \texttt{Rn(b)}.
+\item In place of the notation of a register group, such as \texttt{Rn} or \texttt{SREG}, it has the name of one
+register of the group. The \nameref{bedrock-chapter:registers} chapter gives the names.
+\item In place of the pair notation of a register group, such as \texttt{PAIRn}, it has that notation with the pair
+index in decimal in place of \texttt{n}. The \nameref{bedrock-section:data_formats:register-pairs} section gives the
+pair index.
+\item In place of \texttt{scale}, it has an integer literal with the value of the scale of the operand, which the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section gives. A different value is an error.
+\item In place of \texttt{<instruction>}, it has an instruction statement in parentheses.
+\item In place of a payload name or an immediate notation, such as \texttt{imm16s}, \texttt{disp(d)} or
+\texttt{displacement}, it has an expression. When the payload holds a floating-point value, it has a floating-point
+value.
+\item In place of any other operand name, such as \texttt{pt\_level}, it has an expression.
+\end{itemize}
+When the displacement of an address is 0, the line can leave out the \texttt{+} and the displacement. The assembler then
+encodes an EA form with a displacement of 0 or an extended form without a displacement.
+
+For example, these lines write the syntax lines \texttt{ADD.\{B|W|L|Q\} <imm8s>, <ea>},
+\texttt{FADD.\{S|D\} <ea>, Fn}, \texttt{LDP <ea>, PAIRn} and \texttt{REPcc Rn, <instruction>}:
+\begin{BedrockCode}
+ADD.L 5, [DS:R1 + R2 * 4 + 16]\\
+FADD.S 0.1, F2\\
+LDP [SP + 32], PAIR3\\
+REPNE R3, (CMP.B R4, [R1++])
+\end{BedrockCode}
+The scale of the \texttt{L} operand of \texttt{ADD.L} is 4. The EA operand of \texttt{FADD.S} is a floating-point
+immediate. \texttt{PAIR3} is the pair of \BedrockRef{isa/registers/GENERAL/R6} and
+\BedrockRef{isa/registers/GENERAL/R7}. The address \texttt{[R1++]} leaves out a displacement of 0.
+
+An immediate of $N$ bits takes a value from 0 through $2^N - 1$. A signed immediate of $N$ bits takes a value from
+$-2^{N-1}$ through $2^N - 1$, and the assembler encodes the low $N$ bits of the two's complement of the value. The same
+ranges apply to a displacement of $N$ bits. A value outside the range is an error. For example, \texttt{imm16s} takes
+\texttt{-8} and \texttt{0xFFF8} as the same encoding.
+
+An operand whose Meaning in the Field table is a displacement from the instruction address takes the target address.
+The assembler encodes the distance from the address that the instruction gives to the target address.
+
+\subsubsection{Expressions and Literals}\label{bedrock-section:instruction_reference:expressions-and-literals}
+
+An expression is an optional sign and one or more terms, with \texttt{+} or \texttt{-} between each two terms. A term is
+an integer literal, or a symbol name with an optional relocation annotation. The value of an expression is the sum of
+its terms with their signs. The value of a symbol is the value that its definition gives. When the assembler cannot
+compute the value, it encodes the operand with a relocation of the Bedrock ELF ABI specification. An expression that no
+relocation can represent is an error.
+
+A relocation annotation is \texttt{@} and a relocation name, right after a symbol name. The Bedrock ELF ABI
+specification gives the relocation names. For example, \texttt{msg@abs64} applies the relocation \texttt{abs64} to the
+symbol \texttt{msg}.
+
+An integer literal is one of these:
+\begin{itemize}
+\item A decimal literal: \texttt{0}, or a digit 1 through 9 and then decimal digits. A decimal literal other than
+\texttt{0} does not start with \texttt{0}, so \texttt{010} is not a literal.
+\item A hexadecimal literal: \texttt{0x} or \texttt{0X} and then one or more of the digits 0 through 9, \texttt{A}
+through \texttt{F} and \texttt{a} through \texttt{f}.
+\item A binary literal: \texttt{0b} or \texttt{0B} and then one or more of the digits 0 and 1.
+\end{itemize}
+
+A floating-point value is in the format of the operation size of the instruction. It is one of these:
+\begin{itemize}
+\item An optional sign and a decimal or hexadecimal floating constant of the C language (ISO/IEC 9899:2018 6.4.4.2)
+without a suffix. The assembler converts it to the format with round to nearest, ties to even. For example,
+\texttt{0.1} in the \texttt{S} format is \texttt{0x3DCCCCCD}, and \texttt{0x1.8p1} is 3.
+\item \texttt{!} and an integer literal. The literal is the encoding of the value in the format, and it is less than
+$2^w$ for a format of $w$ bits. This form can give any encoding, an infinity or a NaN included. For example,
+\texttt{!0x7FC00000} in the \texttt{S} format is the quiet NaN with that encoding.
+\end{itemize}
+A disassembler writes a finite value as a hexadecimal floating constant equal to the value, and any other value as
+\texttt{!} and a hexadecimal literal.
+
+\subsubsection{Names}\label{bedrock-section:instruction_reference:names}
+
+A symbol name is a bare name or a quoted name. A bare name starts with a letter \texttt{A} through \texttt{Z} or
+\texttt{a} through \texttt{z}, \texttt{\_} or \texttt{.}, and then has letters, decimal digits, \texttt{\_}, \texttt{.}
+and \texttt{\$}. A quoted name is a backtick, characters and a backtick. In a quoted name,
+\texttt{\textbackslash\textasciigrave} is a backtick and \texttt{\textbackslash\textbackslash} is a backslash. A
+backslash before any other character is an error, and a quoted name ends on the line where it starts. The name is the
+characters between the backticks, after the assembler replaces each of these two escapes. Symbol names depend on
+case.
+
+A bare name that is a register name, in any case, is that register in every place. A quoted name is always a symbol
+name. For example, \texttt{R1} is the register \BedrockRef{isa/registers/GENERAL/R1}, and
+\texttt{\textasciigrave R1\textasciigrave} is the symbol named \texttt{R1}.
+
+A relocation annotation after a quoted name is not part of the name. For example,
+\texttt{\textasciigrave R1\textasciigrave @abs64} applies \texttt{abs64} to the symbol \texttt{R1}, and
+\texttt{\textasciigrave R1@abs64\textasciigrave} is the symbol named \texttt{R1@abs64}.
+
+A disassembler writes a symbol name as a bare name when the name is a bare name and is not a register name. It writes
+any other symbol name as a quoted name.
 
 \subsection{Sail Operation}\label{bedrock-section:instruction_reference:sail-operation}
 

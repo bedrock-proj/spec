@@ -109,7 +109,8 @@ state.
 \subsection{Assembly Length}\label{bedrock-section:encoding:assembly-length}
 
 An assembler accepts the prefix \texttt{LEN n,} before an instruction, where $n$ is an encoded length that $L$ can
-give. The prefix requests an encoded length of $n$ bytes. With the prefix, the assembler selects an extended form that
+give. The \nameref{bedrock-section:instruction_reference:instruction-statements} section gives the place of the prefix
+in a line of assembler source. The prefix requests an encoded length of $n$ bytes. With the prefix, the assembler selects an extended form that
 encodes the operands. The assembler reports an error in these cases:
 \begin{itemize}
 \item No extended form encodes the operands.
