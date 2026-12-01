@@ -54,7 +54,12 @@ event, it keeps \BedrockRef{isa/registers/STATE/STATUS#NI}.
 \item It sets \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and \BedrockRef{isa/registers/STATE/STATUS#UO} as the
 origin of the event gives.
 \end{itemize}
-Event entry does not change the \BedrockRef[general-purpose registers]{isa/registers/GENERAL}.
+Event entry does not change the \BedrockRef[general-purpose registers]{isa/registers/GENERAL}. It also does not change
+the floating-point state: the \BedrockRef{isa/extensions/FP/registers/FLOAT}, \BedrockRef{isa/registers/STATE/FFLAGS},
+\BedrockRef{isa/registers/STATE/FSTATUS} and \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. It does not change the
+vector state: the \BedrockRef{isa/extensions/VECTOR/registers/VECTOR}, the
+\BedrockRef{isa/extensions/VECTOR/registers/PREDICATE}, \BedrockRef{isa/registers/STATE/VSTATUS} and
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 The saved \BedrockRef{isa/registers/SPECIAL/PC} is the address at which the interrupted context continues after a
 return. For an exception, the Saved PC column of the event-code table in the \nameref{bedrock-chapter:events} chapter

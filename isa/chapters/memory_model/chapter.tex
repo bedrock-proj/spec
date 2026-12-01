@@ -87,7 +87,8 @@ A later access has one of these dependencies on a load:
 address.
 \item[Data dependency] The access is a store, and it depends on the load through a register that gives the stored value.
 \item[Control dependency] The access is a store, and a decision depends on the load. The decision is a conditional or
-computed control transfer after the load and before the store, or the condition of the store.
+computed control transfer after the load and before the store, or the condition of the store. The governing predicate of
+a vector store is a condition of the store.
 \end{description}
 
 The processor keeps the program order of these pairs of accesses:
