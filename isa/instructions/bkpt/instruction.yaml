@@ -3,6 +3,7 @@ title: "Breakpoint"
 description: Raise the breakpoint exception.
 prose: [semantics]
 privilege: unprivileged
+landing: true
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   # BKPT

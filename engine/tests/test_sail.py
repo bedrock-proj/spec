@@ -1445,6 +1445,26 @@ def test_a_landing_on_an_instruction_other_than_cfiland_raises_indirect_landing_
     assert tree.evaluate(scenario, "scenario()") == "(INDIRECT_LANDING_VIOLATION, 0b0)"
 
 
+def test_a_landing_on_bkpt_passes_the_landing_check(shared_tree: Any) -> None:
+    # cfi/landing-check (U-262): the fetch of BKPT passes the landing check and clears LANDING_PENDING; BKPT then raises
+    # EXPLICIT_BREAKPOINT as it always does.
+    tree = shared_tree(["bkpt", "cfiland"])
+    scenario = (
+        FETCH_STATE
+        + """
+        val scenario : unit -> bool
+        function scenario() = {
+          fetch_ready();
+          let _ = emulator_write(64, 0x0000000000003000, 1, 0x07);
+          PC = 0x0000000000003000;
+          LANDING_PENDING = 0b1;
+          match fetch_instruction() { BKPT_FORM0() => LANDING_PENDING == 0b0, _ => false }
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
 def test_a_landing_on_cfiland_clears_landing_pending(shared_tree: Any) -> None:
     # cfi/landing-check: the fetch of CFILAND passes the landing check.
     tree = shared_tree(["add", "cfiland"])

@@ -659,9 +659,10 @@ class _Decode:
     def property_lines(self) -> list[str]:
         """fetched_instruction: a decoded instruction and its encoded length. privilege_of(fetched): the Privilege of
         the instruction. repeat_allowed(body, rep): whether the Repeat field of the body allows it for REP (rep true) or
-        for REPcc with another condition.
+        for REPcc with another condition. landing_allowed(decoded): whether a fetch of the instruction passes the CFI
+        landing check.
         """
-        privileges, repeats = [], []
+        privileges, repeats, landings = [], [], []
         for entity in self.spec.registry:
             if not isinstance(entity, Instruction):
                 continue
@@ -671,6 +672,7 @@ class _Decode:
                 pattern = f"{entity.identity}_FORM{number}" + ("(_)" if list(form.operands()) else "()")
                 privileges.append(f"  {pattern} => PRIVILEGE_{entity.privilege.name},")
                 repeats.append(f"  {pattern} => {allowed},")
+                landings.append(f"  {pattern} => {'true' if entity.landing else 'false'},")
         return [
             "// A decoded instruction and its encoded length in bytes.",
             "struct fetched_instruction = {decoded : instruction, bytes : int}",
@@ -685,6 +687,11 @@ class _Decode:
             "val repeat_allowed : (fetched_instruction, bool) -> bool",
             "function repeat_allowed(body, rep) = match body.decoded {",
             *repeats,
+            "}",
+            "",
+            "val landing_allowed : instruction -> bool",
+            "function landing_allowed(decoded) = match decoded {",
+            *landings,
             "}",
             "",
         ]

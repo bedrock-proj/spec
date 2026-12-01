@@ -38,6 +38,8 @@ class Instruction(Entity, AttachmentOwnerMixin):
     privilege: Privilege
     aliases: list[MnemonicAlias] = []
     repeat: Repeat | None = None
+    # Whether a fetch of the instruction passes the CFI landing check (CFI Landing Checks section).
+    landing: bool = False
     flags: Flags
     implicit: Collection[Name[CollectionScope], Annotated[Operand, operand_at(Place.IMPLICIT)]] = Field(
         default_factory=lambda: Collection((), ())

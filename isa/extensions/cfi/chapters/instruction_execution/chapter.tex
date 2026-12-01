@@ -17,9 +17,11 @@ While \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} is one, the next instruc
 the
 \nameref{bedrock-section:instruction_execution:control-transfers} section gives for the checks of the new
 \BedrockRef{isa/registers/SPECIAL/PC}. The
-landing check requires that the fetched instruction is \BedrockRef{isa/extensions/CFI/instructions/CFILAND}, and it
-clears \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}. When the fetched instruction is not
-\BedrockRef{isa/extensions/CFI/instructions/CFILAND}, the fetch raises
+landing check requires that the fetched instruction is \BedrockRef{isa/extensions/CFI/instructions/CFILAND} or
+\BedrockRef{isa/instructions/BKPT}, and it clears \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}. A
+\BedrockRef{isa/instructions/BKPT} that passes the check then raises
+\BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT} as it does at any address. When the fetched instruction is
+neither, the fetch raises
 \BedrockRef{isa/event/classes/EXCEPTION/INDIRECT_LANDING_VIOLATION}. This exception is an exception of the instruction
 at the new \BedrockRef{isa/registers/SPECIAL/PC}, and the control transfer keeps its writes. A fetch that faults before
 it reads the instruction does not

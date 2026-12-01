@@ -6,3 +6,6 @@
 \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}. The event table of the
 \nameref{bedrock-section:events:event-codes} section of the \nameref{bedrock-chapter:events} chapter gives its saved PC.
 The instruction that follows \BedrockRef{isa/instructions/BKPT} does not execute before the event entry commits.
+\BedrockRef{isa/instructions/BKPT} at the target of an indirect control transfer passes the landing check, as the
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.
