@@ -2,7 +2,7 @@
 \BedrockRef{isa/instructions/RDPMC} reads the 64-bit performance counter that \texttt{counter\_id} selects and writes
 its value to \texttt{dst}. The ID of a counter is the index of its presence predicate in the
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf. Index 0 of that leaf is the common header of
-the leaf, so the ID 0 selects no counter.
+the leaf. The ID 0 selects no counter.
 
 For example, the presence predicate of \BedrockRef{isa/registers/PERFORMANCE/INSTRET} is at index 2 of the
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf, so the ID of \texttt{INSTRET} is 2.

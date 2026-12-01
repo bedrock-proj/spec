@@ -1,6 +1,7 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/SBB} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and the incoming
-borrow, the value of \BedrockRef{isa/registers/STATE/FLAGS#C} before \BedrockRef{isa/instructions/SBB}. It subtracts
+\BedrockRef{isa/instructions/SBB} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It also reads
+the incoming borrow, which is the value of \BedrockRef{isa/registers/STATE/FLAGS#C} before
+\BedrockRef{isa/instructions/SBB}. It subtracts
 \texttt{src} and the incoming borrow from \texttt{dst} modulo $2^{n}$ and writes the difference to \texttt{dst}.
 
 A register \texttt{dst} receives the difference zero-extended to the width of the register, as the
@@ -38,5 +39,5 @@ as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
-\BedrockRef{isa/instructions/SBB} writes no operand and does not change \BedrockRef{isa/registers/STATE/FLAGS}: a
+\BedrockRef{isa/instructions/SBB} writes no operand and does not change \BedrockRef{isa/registers/STATE/FLAGS}. A
 faulting load comes before the store, and a faulting store writes no byte.

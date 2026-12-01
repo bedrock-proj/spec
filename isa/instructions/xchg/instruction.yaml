@@ -1,6 +1,6 @@
 name: XCHG
 title: "Exchange"
-description: Exchanges selected-width operand values, committing both destinations together.
+description: Exchanges two operand values at the selected size and commits both writes together.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

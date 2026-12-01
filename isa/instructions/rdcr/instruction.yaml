@@ -1,6 +1,6 @@
 name: RDCR
 title: "Read Control Register"
-description: Read a privileged control register.
+description: Reads a privileged control register.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

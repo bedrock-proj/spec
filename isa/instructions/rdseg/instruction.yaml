@@ -1,6 +1,6 @@
 name: RDSEG
 title: "Read Segment Register"
-description: Read an SREG or the current CS value into an Rn register.
+description: Reads an SREG or the current CS value into an Rn register.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

@@ -1,11 +1,11 @@
 name: WRBKDCACHE
 title: "Write Back Data Cache"
-description: Write back one data-cache maintenance block.
+description: Writes back one data-cache maintenance block.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
-  address: 'A byte of the cache-maintenance block that WRBKDCACHE operates on. WRBKDCACHE uses only its address.'
+  address: 'A byte of the cache-maintenance block that WRBKDCACHE operates on.'
 forms:
   # WRBKDCACHE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

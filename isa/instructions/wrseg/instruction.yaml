@@ -1,6 +1,6 @@
 name: WRSEG
 title: "Write Segment Register"
-description: Write an SREG segment value from an Rn register.
+description: Writes an SREG segment value from an Rn register.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

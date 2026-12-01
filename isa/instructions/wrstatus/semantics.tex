@@ -2,8 +2,8 @@
 \BedrockRef{isa/instructions/WRSTATUS} reads the low 16 bits of \texttt{src} as a value of
 \BedrockRef{isa/registers/STATE/STATUS}. It writes \BedrockRef{isa/registers/STATE/STATUS#IE},
 \BedrockRef{isa/registers/STATE/STATUS#NI}, \BedrockRef{isa/registers/STATE/STATUS#TF} and
-\BedrockRef{isa/registers/STATE/STATUS#RF} from that value in one step. Each reserved bit of the value must be 0, and
-the values of \BedrockRef{isa/registers/STATE/STATUS#PM}, \BedrockRef{isa/registers/STATE/STATUS#EA},
+\BedrockRef{isa/registers/STATE/STATUS#RF} from that value in one step. Each reserved bit of the value must be 0. The
+values of \BedrockRef{isa/registers/STATE/STATUS#PM}, \BedrockRef{isa/registers/STATE/STATUS#EA},
 \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and \BedrockRef{isa/registers/STATE/STATUS#UO} in it must equal the
 current values. The new \BedrockRef{isa/registers/STATE/STATUS#IE} and \BedrockRef{isa/registers/STATE/STATUS#NI} take
 part in the admission of a pending interrupt or \BedrockRef{isa/event/classes/NMI} before the next instruction, as the
@@ -12,11 +12,11 @@ gives.
 
 For example, \texttt{STATUS} holds \texttt{0x0010}, so \BedrockRef{isa/registers/STATE/STATUS#PM} is 1 and the other
 fields are 0. \texttt{src} holds \texttt{0x00000000FFFF0030}. \BedrockRef{isa/instructions/WRSTATUS} reads the value
-\texttt{0x0030}, which sets \BedrockRef{isa/registers/STATE/STATUS#IE} and keeps \texttt{PM} 1, and \texttt{STATUS} then
+\texttt{0x0030}, which sets \BedrockRef{isa/registers/STATE/STATUS#IE} and keeps \texttt{PM} 1. \texttt{STATUS} then
 holds \texttt{0x0030}. When \texttt{src} holds \texttt{0x0020}, \texttt{PM} in the value is 0 and differs from the
 current \texttt{PM}, so \BedrockRef{isa/instructions/WRSTATUS} raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}.
 
 \BedrockSemanticsItem{Events}
 A value that breaks a rule of the reserved bits or of the four fields that must keep their values raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, and \texttt{STATUS} does not change.
+\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. In that case \texttt{STATUS} does not change.

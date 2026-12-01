@@ -1,6 +1,6 @@
 name: WRCR
 title: "Write Control Register"
-description: Write a privileged control register from an Rn register.
+description: Writes a privileged control register from an Rn register.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

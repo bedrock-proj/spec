@@ -1,6 +1,6 @@
 name: RFENCE
 title: "Read Fence"
-description: Order prior reads before later reads.
+description: Orders earlier reads before later reads.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

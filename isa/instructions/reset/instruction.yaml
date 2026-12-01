@@ -1,6 +1,6 @@
 name: RESET
 title: "Reset"
-description: Perform warm reset; preserve BOOTPC and BOOTCFG.
+description: Performs a warm reset, which preserves BOOTPC and BOOTCFG.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: zero, N: zero, C: zero, V: zero}}

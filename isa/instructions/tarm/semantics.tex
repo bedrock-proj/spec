@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/TARM} reads \texttt{identity} and \texttt{deadline}, and reads the timebase once as the
+\BedrockRef{isa/instructions/TARM} reads \texttt{identity} and \texttt{deadline}. It reads the timebase once as the
 value $T$. The distance to the deadline is $\mathtt{deadline} - T$ modulo $2^{64}$, read as a signed 64-bit integer.
 When the distance is positive, \BedrockRef{isa/instructions/TARM} arms the deadline timer with \texttt{deadline} and
-\texttt{identity}, and the new arm replaces any earlier arm. When the distance is 0 or negative,
+\texttt{identity}. The new arm replaces any earlier arm. When the distance is 0 or negative,
 \BedrockRef{isa/instructions/TARM} disarms the timer and posts \texttt{identity} to the interrupt file of the executing
 \BedrockRef{isa/terms/LOGICAL_PROCESSOR} at once, as the \nameref{bedrock-section:time:deadline-timer} section of the
 \nameref{bedrock-chapter:time} chapter gives. \BedrockRef{isa/instructions/TARM} makes these changes in one step. The
@@ -17,5 +17,5 @@ and does not order memory accesses.
 
 \BedrockSemanticsItem{Events}
 An \texttt{identity} outside 1 through \BedrockRef{isa/control_registers/ICAP#MAX_ID} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \BedrockRef{isa/instructions/TARM} does not change
-the timer state.
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. In that case \BedrockRef{isa/instructions/TARM} does
+not change the timer state.

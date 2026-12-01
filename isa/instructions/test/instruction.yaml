@@ -1,6 +1,6 @@
 name: TEST
 title: "Test"
-description: Computes a bitwise conjunction and updates condition codes without storing the temporary value.
+description: Computes the bitwise AND of lhs and rhs and updates FLAGS without storing the AND.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}

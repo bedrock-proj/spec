@@ -1,6 +1,6 @@
 name: WFENCE
 title: "Write Fence"
-description: Order prior writes before later writes.
+description: Orders earlier writes before later writes.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

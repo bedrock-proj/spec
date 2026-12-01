@@ -10,11 +10,11 @@ of \texttt{R1} holds \texttt{0x0000000000002000}, and the slot of \texttt{FLAGS}
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/instructions/SAVE} writes the record as the \nameref{bedrock-section:state_records:record-access}
-section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record, and the
-check of every byte of the record before \BedrockRef{isa/instructions/SAVE} writes a byte. The store has no memory order
-of its own.
+section of the \nameref{bedrock-chapter:state_records} chapter gives. That section gives the segment and the alignment
+of the record. It also gives the check of every byte of the record before \BedrockRef{isa/instructions/SAVE} writes a
+byte. The store has no memory order of its own.
 
-\BedrockRef{isa/instructions/SAVE} writes the whole record with one store, and the
+\BedrockRef{isa/instructions/SAVE} writes the whole record with one store. The
 \nameref{bedrock-chapter:state_records} chapter gives the size of the record. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free, and the

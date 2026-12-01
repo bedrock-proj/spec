@@ -23,15 +23,16 @@ after \BedrockRef{isa/instructions/RET}. When \texttt{LPA} holds 0 and the near 
 then holds \texttt{0x7FF8}.
 
 \BedrockSemanticsItem{Memory Accesses}
-When \BedrockRef{isa/registers/LINK/LPA#A} is 0, the near return record is one 8-byte load. The
+When \BedrockRef{isa/registers/LINK/LPA#A} is 1, \BedrockRef{isa/instructions/RET} makes no memory access. When
+\BedrockRef{isa/registers/LINK/LPA#A} is 0, the near return record is one 8-byte load. The
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives the address of the record, the checks before the writes,
-the increment of \BedrockRef{isa/registers/SPECIAL/SP} by 8 and the commit of the writes. When
-\BedrockRef{isa/registers/LINK/LPA#A} is 1, \BedrockRef{isa/instructions/RET} makes no memory access. The access does
-not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
+the increment of \BedrockRef{isa/registers/SPECIAL/SP} by 8 and the commit of the writes. The load does not have to be
+naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when it is tear-free. It has no memory order of its own, and the
+\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free. The load has no memory order of its
+own, and the
 \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
 
 Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} selects, as the
@@ -47,6 +48,7 @@ checks that the \nameref{bedrock-chapter:address_translation} chapter gives for 
 \BedrockRef{isa/registers/SPECIAL/SP}.
 
 The control transfer does not check the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new
-\BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the instruction at the
-new \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers}
-section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
+\BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}. An event of that fetch is
+an exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\nameref{bedrock-section:instruction_execution:control-transfers} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives.

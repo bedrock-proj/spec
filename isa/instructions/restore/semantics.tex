@@ -14,11 +14,11 @@ reads that record, and \texttt{R1} then holds \texttt{0x3000}. When the slot of 
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/instructions/RESTORE} reads the record as the \nameref{bedrock-section:state_records:record-access}
-section of the \nameref{bedrock-chapter:state_records} chapter gives: the segment, the alignment of the record, the
-checks of its bytes before any change of state, and the check of its reserved bits. The load has no memory order of its
-own.
+section of the \nameref{bedrock-chapter:state_records} chapter gives. That section gives the segment and the alignment
+of the record. It also gives the checks of the bytes of the record before any change of state and the check of the
+reserved bits of the record. The load has no memory order of its own.
 
-\BedrockRef{isa/instructions/RESTORE} reads the whole record with one load, and the
+\BedrockRef{isa/instructions/RESTORE} reads the whole record with one load. The
 \nameref{bedrock-chapter:state_records} chapter gives the size of the record. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free, and the

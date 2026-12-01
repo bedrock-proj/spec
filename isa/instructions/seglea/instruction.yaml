@@ -1,6 +1,6 @@
 name: SEGLEA
 title: "Segment Load Effective Address"
-description: Computes segment pre-translation of the effective-address point and reports bounds failure in FLAGS.
+description: Computes the segment pre-translation of an offset and reports a bounds failure in FLAGS.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}
@@ -9,7 +9,7 @@ flags:
   rules:
     V: '1 when the bounds check fails; otherwise 0.'
 operands:
-  src: 'The offset whose segment pre-translation SEGLEA calculates: the effective address of a memory operand, or the value of a register in the segment that $\mathtt{DS}$ selects. SEGLEA uses only the offset.'
+  src: 'The offset whose segment pre-translation SEGLEA calculates.'
   dst: 'Receives the linear address when the segment covers the offset.'
 forms:
   # SEGLEA.{B|W|L|Q}(z) <ea>(e), Rn(d)
