@@ -1,6 +1,6 @@
 name: PTRNHI
 title: "Predicate Odd-Element Transpose"
-description: Interleave odd-position predicate elements from two sources.
+description: Interleaves the odd-position predicate elements of two sources.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

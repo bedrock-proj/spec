@@ -1,6 +1,6 @@
 name: VECADD
 title: "Vector Element-Count Add"
-description: Add a signed immediate multiple of the selected element count to Rn.
+description: Adds a signed immediate multiple of the element count to a general register.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

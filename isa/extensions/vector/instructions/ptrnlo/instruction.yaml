@@ -1,6 +1,6 @@
 name: PTRNLO
 title: "Predicate Even-Element Transpose"
-description: Interleave even-position predicate elements from two sources.
+description: Interleaves the even-position predicate elements of two sources.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

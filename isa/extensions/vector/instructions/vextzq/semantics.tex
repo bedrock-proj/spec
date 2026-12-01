@@ -3,21 +3,21 @@
 \texttt{Q}, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
 \BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} reads the source value from the low bytes of the size
-\texttt{size} of the container of \texttt{src}, zero-extends it as an unsigned integer to \texttt{Q} and writes it to
-the container of \texttt{dst} with the same index. \BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} reads
-\texttt{src} before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
-\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+\texttt{size} of the container of \texttt{src}. It zero-extends the source value as an unsigned integer to \texttt{Q}.
+It writes the result to the container of \texttt{dst} with the same index.
+\BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} reads \texttt{src} before it writes \texttt{dst}. A write of a
+vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
-The containers have the size \texttt{Q}, and their count is VLEN divided by that size.
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The governing bits of \texttt{govern} for the size \texttt{Q} select the active containers, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive container of \texttt{dst} keeps its value.
+The containers have the size \texttt{Q}. Their count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} for the size
+\texttt{Q} select the active containers. An inactive container follows the rules of the
+\nameref{bedrock-section:data_formats:predicates} section.
 
-For example, with VLEN 128 and the size \texttt{L}, there are 2 containers of the size \texttt{Q}. \texttt{govern} has
-bit 0 set and bit 8 clear, so container 0 is active and container 1 is inactive. When container 0 of \texttt{src} holds
-\texttt{0x1234567880000000}, \BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} reads the source value
+For example, when VLEN is 128 and the size is \texttt{L}, there are 2 containers of the size \texttt{Q}. \texttt{govern}
+has bit 0 set and bit 8 clear. Container 0 is active, and container 1 is inactive. When container 0 of \texttt{src}
+holds \texttt{0x1234567880000000}, \BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} reads the source value
 \texttt{0x80000000} and writes \texttt{0x0000000080000000} to container 0 of \texttt{dst}. Container 1 of \texttt{dst}
 keeps its value.
 

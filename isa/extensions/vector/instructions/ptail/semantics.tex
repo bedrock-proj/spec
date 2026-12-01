@@ -1,22 +1,21 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/VECTOR/instructions/PTAIL} reads \texttt{count} as an unsigned 64-bit integer and takes it
-modulo the element count. The result is the
-boundary. \BedrockRef{isa/extensions/VECTOR/instructions/PTAIL} writes a predicate to \texttt{dst} whose predicate
-elements are 1 from element 0 through the element
-before that boundary, and 0 elsewhere. A boundary of 0 gives a predicate whose bits are all 0. A write of a vector or
-predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+modulo the element count. The result is the boundary. \BedrockRef{isa/extensions/VECTOR/instructions/PTAIL} writes a
+predicate to \texttt{dst} whose predicate elements are 1 from element 0 through the element before that boundary, and 0
+elsewhere. A boundary of 0 gives a predicate whose bits are all 0. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128 and the size \texttt{L}, the element count is 4. When \texttt{count} holds 6, the boundary is
-2. \BedrockRef{isa/extensions/VECTOR/instructions/PTAIL} sets bits 0 and 4 of \texttt{dst}, which are predicate elements
-0 and 1, and clears every other bit. When \texttt{count} holds 4, the boundary is 0, and every bit of \texttt{dst} is 0.
+For example, when VLEN is 128 and the size is \texttt{L}, the element count is 4. When \texttt{count} holds 6, the
+boundary is 2. \BedrockRef{isa/extensions/VECTOR/instructions/PTAIL} sets bits 0 and 4 of \texttt{dst}, which are
+predicate elements 0 and 1, and clears every other bit. When \texttt{count} holds 4, the boundary is 0, and every bit of
+\texttt{dst} is 0.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. \BedrockRef{isa/extensions/VECTOR/instructions/PTAIL} writes the result of element $i$ to bit $iB$ of
-\texttt{dst}, for an element size of $B$ bytes, and 0 to
-every other bit, as the \nameref{bedrock-section:data_formats:predicates} section gives.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+\BedrockRef{isa/extensions/VECTOR/instructions/PTAIL} writes \texttt{dst} by the rules of the
+\nameref{bedrock-section:data_formats:predicates} section.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTOR/instructions/PTAIL} raises no event of its own.

@@ -1,35 +1,28 @@
 \BedrockSemanticsItem{Effect}
 For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} computes the number of consecutive 0 bits
-at the low end of the element, which is the
-element size in bits for an element of 0, as an unsigned integer of the element size. In the form
-\BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} \texttt{Pn, Vn},
+at the low end of the element. The result is an unsigned integer of the element size. For an element of 0, the result is
+the element size in bits. In the form \BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} \texttt{Pn, Vn},
 \BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} reads the elements of \texttt{dst} and writes the results back to
-them. In the other forms, it reads the elements
-of \texttt{src} and writes the results to \texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} reads the
-elements before it writes \texttt{dst}. A write
-of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+them. In the other forms, it reads the elements of \texttt{src} and writes the results to \texttt{dst}.
+\BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} reads the elements before it writes \texttt{dst}. A write of a
+vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
-result of each element depends only on the element with its index.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
 
-For example, with VLEN 64 and the size \texttt{W}, \texttt{govern} has bits 0, 2 and 4 set. Elements 0, 1 and 2 are
-active. \texttt{src} holds the elements 0, \texttt{0x8000}, \texttt{0x0001} and \texttt{0x00FF}. \texttt{dst} holds
+For example, when VLEN is 64 and the size is \texttt{W}, \texttt{govern} has bits 0, 2 and 4 set. Elements 0, 1 and 2
+are active. \texttt{src} holds the elements 0, \texttt{0x8000}, \texttt{0x0001} and \texttt{0x00FF}. \texttt{dst} holds
 \texttt{0x1234} in every element. \BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} writes 16, 15, 0 and
 \texttt{0x1234}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements.
-Element $i$ is at the address of the operand plus $i$ times the element size in bytes, as the
-\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each access checks every element that it
-accesses before it reads or writes any element. The accesses use the segment that the
-\nameref{bedrock-section:effective_address:address-calculation} section of the
-\nameref{bedrock-chapter:effective_address} chapter selects.
+A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements. The
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives the address of each element and the checks of
+each access. The accesses use the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
 of the \nameref{bedrock-chapter:data_formats} chapter gives. The
@@ -38,9 +31,9 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} raises no event of its own. A memory
-operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
-access of each element that it accesses. A memory operand with an active element in MMIO raises
+\BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} raises no event of its own. A memory operand raises the events of
+the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand
+accesses. A memory operand with an active element in MMIO raises
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
 \BedrockRef{isa/extensions/VECTOR/instructions/VCTZ} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the

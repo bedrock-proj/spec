@@ -8,11 +8,10 @@ VLEN/8 bits of \texttt{src} to \texttt{dst}. The
 chapter gives the layout of the value in memory. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 64, the packed predicate value is 8 bits and takes one byte of memory. When that byte holds
+For example, when VLEN is 64, the packed predicate value is 8 bits and takes one byte of memory. When that byte holds
 \texttt{0xA5}, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} \texttt{<ea>, Pn} writes \texttt{0xA5} to bits 7..0
-of \texttt{dst} and 0 to its bits 8 and above.
-With VLEN 256, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} \texttt{Pn, <ea>} writes bits 31..0 of \texttt{src}
-to 4 bytes of memory.
+of \texttt{dst} and 0 to its bits 8 and above. When VLEN is 256, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV}
+\texttt{Pn, <ea>} writes bits 31..0 of \texttt{src} to 4 bytes of memory.
 
 \BedrockSemanticsItem{Elements}
 \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} has no element size and no governing predicate.
@@ -21,11 +20,11 @@ to 4 bytes of memory.
 gives.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load of VLEN/64 bytes, and a memory \texttt{dst} is one store of VLEN/64 bytes. The access
-and an autoupdate of the effective address commit together, as the
+A memory \texttt{src} is one load of VLEN/64 bytes. A memory \texttt{dst} is one store of VLEN/64 bytes. The access and
+an autoupdate of the effective address commit together, as the
 \nameref{bedrock-section:effective_address:address-calculation} section of the
-\nameref{bedrock-chapter:effective_address} chapter gives. The accesses use the segment that
-the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives. The accesses use the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects.
 
 A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section

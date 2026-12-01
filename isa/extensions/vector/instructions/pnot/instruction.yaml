@@ -1,6 +1,6 @@
 name: PNOT
 title: "Predicate Bitwise NOT"
-description: Complements every bit of the complete Pd value.
+description: Complements every bit of the packed predicate value of the destination.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

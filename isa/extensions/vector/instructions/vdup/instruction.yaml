@@ -1,6 +1,6 @@
 name: VDUP
 title: "Vector Duplicate"
-description: Broadcasts an integer scalar register or immediate value to every vector element.
+description: Writes a general register value or an immediate to every element of a vector register.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

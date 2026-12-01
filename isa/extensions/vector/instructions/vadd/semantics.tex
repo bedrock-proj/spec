@@ -1,4 +1,3 @@
-VADD applies integer addition to each active vector element independently. The governing predicate selects the active
-elements. An inactive destination element keeps its previous value. For B, W, L and Q elements, each active result is
-the
-modular sum at the element width, and no flag bank changes.
+For each active element, VADD adds the elements of its two operands with the same index. The governing predicate selects
+the active elements. An inactive destination element keeps its previous value. Each active result is the modular sum at
+the element size. VADD changes no flag bank.

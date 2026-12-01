@@ -1,6 +1,6 @@
 name: PSLIDEDN
 title: "Predicate Slide Down"
-description: Move predicate elements toward lower indices and insert zero at the high end.
+description: Moves predicate elements toward lesser indices and writes 0 at the high end.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

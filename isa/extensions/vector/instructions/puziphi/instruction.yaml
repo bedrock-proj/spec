@@ -1,6 +1,6 @@
 name: PUZIPHI
 title: "Predicate Odd-Element Extraction"
-description: Concatenate odd-position predicate elements from two sources.
+description: Concatenates the odd-position predicate elements of two sources.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

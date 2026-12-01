@@ -1,6 +1,6 @@
 name: VECNT
 title: "Vector Element Count"
-description: Write the number of elements of the selected element width.
+description: Writes the element count for the selected element size.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

@@ -1,6 +1,6 @@
 name: PCOUNT
 title: "Predicate Population Count"
-description: Count set significant positions for the selected element size.
+description: Counts the set significant positions for the selected element size.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

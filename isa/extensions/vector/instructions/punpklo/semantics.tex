@@ -1,21 +1,20 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/VECTOR/instructions/PUNPKLO} reads the predicate elements of \texttt{src} for the element
-size \texttt{size}. Let $C$ be the element count
-for twice that size. For $i$ from 0 through $C - 1$, predicate element $i$ of the result, for twice the element size, is
-predicate element $i$ of \texttt{src}.
-\BedrockRef{isa/extensions/VECTOR/instructions/PUNPKLO} writes the result to \texttt{dst} and 0 to every bit that is not
-a governing bit for twice the element size. A
-write of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+size \texttt{size}. Let $C$ be the element count for twice that size. The result has predicate elements for twice the
+element size. For $i$ from 0 through $C - 1$, predicate element $i$ of the result is predicate element $i$ of
+\texttt{src}. \BedrockRef{isa/extensions/VECTOR/instructions/PUNPKLO} writes the result to \texttt{dst} by the rules of
+the \nameref{bedrock-section:data_formats:predicates} section, for twice the element size. A write of a vector or
+predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128 and the size \texttt{B}, \texttt{src} holds \texttt{0x81A5}. $C$ is 8. Of predicate elements
-0 through 7 of \texttt{src}, elements 0, 2, 5 and 7 are 1. \BedrockRef{isa/extensions/VECTOR/instructions/PUNPKLO}
-writes \texttt{0x4411} to \texttt{dst}, so predicate elements 0, 2, 5 and 7 for the size \texttt{W} are 1.
+For example, when VLEN is 128 and the size is \texttt{B}, \texttt{src} holds \texttt{0x81A5}. $C$ is 8. Of predicate
+elements 0 through 7 of \texttt{src}, elements 0, 2, 5 and 7 are 1.
+\BedrockRef{isa/extensions/VECTOR/instructions/PUNPKLO} writes \texttt{0x4411} to \texttt{dst}. For the size \texttt{W},
+predicate elements 0, 2, 5 and 7 of \texttt{dst} are 1.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTOR/instructions/PUNPKLO} raises no event of its own.

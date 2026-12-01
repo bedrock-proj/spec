@@ -5,16 +5,15 @@ predicate element is 1, \texttt{dst} receives \texttt{0xFFFFFFFFFFFFFFFF}.
 \BedrockRef{isa/extensions/VECTOR/instructions/PFIRST} reads only the governing bits of
 \texttt{src} for the element size.
 
-For example, with VLEN 128, \texttt{src} has bits 1 and 4 set. For the size \texttt{W}, only predicate element 2 is 1,
-and \texttt{PFIRST.W} writes 2. For the size \texttt{B}, predicate elements 1 and 4 are 1, and \texttt{PFIRST.B} writes
-1. When \texttt{src} has only bit 1 set, no predicate element for the size \texttt{W} is 1, and \texttt{PFIRST.W} writes
-\texttt{0xFFFFFFFFFFFFFFFF}.
+For example, when VLEN is 128, \texttt{src} has bits 1 and 4 set. For the size \texttt{W}, only predicate element 2 is
+1, and \texttt{PFIRST.W} writes 2. For the size \texttt{B}, predicate elements 1 and 4 are 1, and \texttt{PFIRST.B}
+writes 1. When \texttt{src} has only bit 1 set, no predicate element for the size \texttt{W} is 1, and \texttt{PFIRST.W}
+writes \texttt{0xFFFFFFFFFFFFFFFF}.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTOR/instructions/PFIRST} raises no event of its own.

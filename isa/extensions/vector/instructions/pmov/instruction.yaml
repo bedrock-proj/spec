@@ -1,6 +1,6 @@
 name: PMOV
 title: "Predicate Memory Move"
-description: Transfers a complete packed predicate value between a predicate register and memory.
+description: Copies a packed predicate value between a predicate register and memory.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
