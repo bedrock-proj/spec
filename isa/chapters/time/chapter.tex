@@ -2,10 +2,12 @@
 
 Each \BedrockRef{isa/terms/LOGICAL_PROCESSOR} has one timebase and one deadline timer. The timebase counts ticks. The
 deadline timer posts an interrupt identity to the interrupt file when the timebase reaches a deadline.
+\BedrockRef{isa/registers/INTERNAL/TIMEBASE} holds the timebase, and \BedrockRef{isa/registers/INTERNAL/DEADLINE} and
+\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL} hold the deadline timer.
 
 \subsection{Timebase}\label{bedrock-section:time:timebase}
 
-The timebase is a 64-bit unsigned value. It advances by one at each tick.
+\BedrockRef{isa/registers/INTERNAL/TIMEBASE} holds the timebase as an unsigned value. It advances by one at each tick.
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} gives the number of ticks in one
 second. After the value $2^{64} - 1$, the next value is 0.
 
@@ -24,19 +26,16 @@ ticks between them. For example, when one read gives \texttt{0xFFFFFFFFFFFFFFF0}
 
 \subsection{Deadline Timer}\label{bedrock-section:time:deadline-timer}
 
-The deadline timer holds three values:
-\begin{itemize}
-\item An armed bit. The timer is armed when this bit is 1.
-\item A deadline, which is a 64-bit timebase value.
-\item A 24-bit interrupt identity.
-\end{itemize}
-Only \BedrockRef{isa/instructions/TARM} and \BedrockRef{isa/instructions/TCANCEL} change the timer. No control register
-and no state record holds the timer, so \BedrockRef{isa/instructions/RDCR}, \BedrockRef{isa/instructions/WRCR} and the
-state-record instructions do not read or write it.
+\BedrockRef{isa/registers/INTERNAL/DEADLINE} holds the deadline, which is a timebase value.
+\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL} holds the armed bit
+\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} and the interrupt identity
+\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#IDENTITY}. The timer is armed when
+\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} is 1. Only \BedrockRef{isa/instructions/TARM} and
+\BedrockRef{isa/instructions/TCANCEL} change the timer.
 
 When the timebase reaches the deadline of an armed timer, the timer expires. Expiry posts the identity of the timer to
-the interrupt file and clears the armed bit as one transition. After an expiry, the timer stays disarmed until the next
-\BedrockRef{isa/instructions/TARM}.
+the interrupt file and clears \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} as one transition. After an
+expiry, the timer stays disarmed until the next \BedrockRef{isa/instructions/TARM}.
 
 For example, with \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} 25000000, an
 interrupt every millisecond is a period of 25000 ticks. When the timer expires at deadline $D$, the interrupt handler
@@ -76,9 +75,11 @@ deadline does not post. When the replaced deadline expires first, it posts its i
 
 \subsection{Reset}\label{bedrock-section:time:reset}
 
-A warm reset keeps the value of the timebase. A cold reset sets the timebase to 0 and starts a new epoch. Timebase
-values
+The Reset column of the register table of the \nameref{bedrock-chapter:registers} chapter gives the reset of
+\BedrockRef{isa/registers/INTERNAL/TIMEBASE}, \BedrockRef{isa/registers/INTERNAL/DEADLINE} and
+\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL}. A cold reset starts a new epoch of the timebase. Timebase values
 from two different epochs have no defined order.
 
-Warm reset and cold reset disarm the deadline timer. The reset of the timer does not change the interrupt file. The
-description of \BedrockRef{isa/control_registers/IDATA} gives the reset of the pending bits.
+The reset value of \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL} disarms the deadline timer. The reset of the
+timer does not change the interrupt file. The description of \BedrockRef{isa/control_registers/IDATA} gives the reset of
+the pending bits.
