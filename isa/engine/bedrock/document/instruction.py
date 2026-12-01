@@ -150,6 +150,21 @@ def entries(
     )
 
 
+def summary(
+    render: Render,
+    instructions: Collection[Any, Instruction],
+    spec: IsaSpec,
+    chosen: set[str] | None = None,
+) -> str:
+    """The Summary table of the instructions of the collection, or of the ones in chosen when it is given: each
+    mnemonic, linked to its entry, and its description, in the order of the entries.
+    """
+    unit = next(unit for unit in spec.units if unit.content(INSTRUCTIONS) is instructions)
+    caption = f"{'Base' if unit is spec.base else unit.name} Instructions Summary"
+    shown = [instruction for instruction in instructions if chosen is None or instruction.name in chosen]
+    return render.template("instruction_summary.tex.j2", caption=caption, instructions=shown)
+
+
 def sail_helpers(
     render: Render,
     instructions: Collection[Any, Instruction],

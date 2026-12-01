@@ -836,6 +836,27 @@ def test_named_instructions_alone_make_the_instruction_reference(make_tree: Any,
         chosen_instructions(spec, ["CMP", "NOPE", "nada"])
 
 
+def test_the_summary_table_lists_each_instruction_of_the_set_in_entry_order(reference_text: str) -> None:
+    section = reference_text.split(r"\begin{BedrockSummaryTable}{Base Instructions Summary}", 1)[1]
+    section = section.split(r"\end{BedrockSummaryTable}", 1)[0]
+    rows = re.findall(r"\\BedrockSummaryRow\{\\BedrockLink\{([^}]*)\}\{([^}]*)\}\}\{(.*)\}$", section, re.M)
+    entries = re.findall(r"\\begin\{BedrockInstruction\}\{([^}]*)\}", reference_text)
+    names = [name for _, name, _ in rows]
+    assert names == entries[: len(names)] and "ADC" in names
+    adc = next(row for row in rows if row[1] == "ADC")
+    assert adc[0] == label("isa/instructions/ADC")
+    assert adc[2] == "Adds source and carry-in to the destination, writes the modular sum, and updates ZNCV."
+
+
+def test_the_summary_table_of_a_preview_lists_only_the_named_instructions(make_tree: Any, tmp_path: Path) -> None:
+    tree: Tree = make_tree(["add", "cmp"])
+    spec = tree.load()
+    document = select(reference(spec, tree.root), spec, [], chosen_instructions(spec, ["CMP"]))
+    text = write(document, renderer(spec, tree.root, {"CMP"}), tmp_path / "out").read_text()
+    table = text.split(r"\begin{BedrockSummaryTable}", 1)[1].split(r"\end{BedrockSummaryTable}", 1)[0]
+    assert "{CMP}" in table and "{ADD}" not in table
+
+
 def test_named_chapters_and_instructions_make_one_document(make_tree: Any) -> None:
     # U-223: --chapter and --instruction together give the named chapters and the Instruction Reference chapter with
     # only the named instructions.

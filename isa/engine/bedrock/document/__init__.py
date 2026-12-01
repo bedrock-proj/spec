@@ -114,6 +114,7 @@ def fragments(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> list
     found = [
         *FRAGMENTS,
         Fragment(INSTRUCTIONS, "entries", partial(instruction.entries, sections=sections, sail=model, chosen=chosen)),
+        Fragment(INSTRUCTIONS, "summary", partial(instruction.summary, spec=spec, chosen=chosen)),
         Fragment(INSTRUCTIONS, "sail_helpers", partial(instruction.sail_helpers, sail=model, spec=spec, chosen=chosen)),
         Fragment(INSTRUCTIONS, "flag_writers", partial(condition.flag_writers, spec=spec)),
         Fragment(INSTRUCTIONS, "flag_readers", partial(condition.flag_readers, spec=spec)),
