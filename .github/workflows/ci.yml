@@ -43,7 +43,7 @@ jobs:
           OPAMCONFIRMLEVEL: unsafe-yes
         run: |
           sudo apt-get update
-          sudo apt-get install -y opam libgmp-dev pkg-config zlib1g-dev
+          sudo apt-get install -y opam libgmp-dev pkg-config zlib1g-dev z3
           opam init --bare --disable-sandboxing --yes
           opam switch create sail "ocaml-base-compiler.$OCAML_VERSION" --yes
           opam install --switch sail --yes "sail.$SAIL_VERSION"
