@@ -20,14 +20,14 @@ from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.fixed_size import FixedSizeOperand
-from bedrock.instruction.operand.mixin.table_values import TableValuesMixin
-from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMixin
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.privilege import Privilege
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.sail.generate import form_function, instruction_functions
+from bedrock.table_values import TableValuesMixin
+from bedrock.value_constraint import ValueConstraintMixin
 from bedrock.value_set import ValueRange
 
 

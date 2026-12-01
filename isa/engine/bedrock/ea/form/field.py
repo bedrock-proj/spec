@@ -4,10 +4,10 @@ from typing import Literal
 
 from pydantic import ConfigDict
 
-from bedrock.instruction.operand.mixin.table_values import TableValuesMixin
 from bedrock.register.group_selector import GroupSelectorMixin
 from bedrock.size import Size
 from bedrock.size.set import SizeSet
+from bedrock.table_values import TableValuesMixin
 
 
 class EaRegisterField(GroupSelectorMixin):

@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMixin
 from bedrock.instruction.operand.place import Place
+from bedrock.value_constraint import ValueConstraintMixin
 
 
 class RelativeTargetOperand(ValueConstraintMixin, Operand):

@@ -5,9 +5,9 @@ from typing import ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.number import NumberMixin
-from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMixin
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
+from bedrock.value_constraint import ValueConstraintMixin
 
 
 class ImmediateValue(StrEnum):

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMixin
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.register.group_selector import GroupSelectorMixin
+from bedrock.value_constraint import ValueConstraintMixin
 
 
 class GroupOperand(GroupSelectorMixin, ValueConstraintMixin, WidthMixin, Operand):

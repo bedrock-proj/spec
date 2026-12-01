@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import Any
 
 from bedrock.errors import LoadError
-from bedrock.instruction.operand.mixin.value_constraint import ValueConstraintMixin
 from bedrock.ref import Ref
+from bedrock.value_constraint import ValueConstraintMixin
 from bedrock.value_table import ValueTable
 
 

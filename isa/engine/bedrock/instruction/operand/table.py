@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import Any, ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.mixin.table_values import TableValuesMixin
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.operand_table import OperandTable
+from bedrock.table_values import TableValuesMixin
 
 
 class TableOperand(TableValuesMixin[OperandTable[Any]], Operand):

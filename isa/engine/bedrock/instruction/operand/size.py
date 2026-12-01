@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.mixin.table_values import TableValuesMixin
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.size.set import SizeSet
+from bedrock.table_values import TableValuesMixin
 
 
 class SizeOperand(TableValuesMixin[SizeSet], Operand):
