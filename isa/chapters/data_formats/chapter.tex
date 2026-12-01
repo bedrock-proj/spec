@@ -9,7 +9,12 @@ In a figure or a table, $m..n$ names bits $m$ through $n$ of a value. $V[m..n]$ 
 $V[k]$ names bit $k$ of $V$. A bit range always gives the more significant bit first. A figure of a value shows its
 most significant bit at the left.
 
-A number with the prefix \texttt{0x} is hexadecimal. A number with no prefix is decimal.
+A number with the prefix \texttt{0x} is hexadecimal. A number with the prefix \texttt{0b} is binary. A number with no
+prefix is decimal.
+
+$R.F$ names the field $F$ of the register or value $R$, such as
+\BedrockRef{isa/registers/STATE/STATUS#PM}. $S{:}A$ names the memory at the address $A$ in the segment $S$, such as
+\BedrockRef{isa/registers/SEGMENT/SS}:\BedrockRef{isa/registers/SPECIAL/SP}.
 
 \subsection{Sizes}\label{bedrock-section:data_formats:sizes}
 
