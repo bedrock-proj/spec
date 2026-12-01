@@ -89,7 +89,8 @@ sign.
 \item Compute the exact mathematical result.
 \item Find the exception causes of the operands and of the operation.
 \item If the result is a NaN, select it by the NaN rules.
-\item Round a numeric result to the format of the destination, by the rounding rules.
+\item Round a finite numeric result to the format of the destination, by the rounding rules. An infinite result is not
+rounded.
 \item Find overflow and tininess from the rounded result.
 \item If \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1 and the rounded result is tiny, replace it with a zero of the
 same sign. This generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. An
@@ -119,7 +120,7 @@ A signaling NaN operand generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. A 
 
 \subsubsection{Rounding}\label{bedrock-section:data_formats:rounding}
 
-An operation rounds its exact mathematical result once, to the format of its destination. A fused multiply-add
+An operation rounds a finite exact mathematical result once, to the format of its destination. A fused multiply-add
 instruction, such as \BedrockRef{isa/extensions/FP/instructions/FMADD}, computes the complete expression with unbounded
 range and precision and rounds only the final result.
 
@@ -150,8 +151,14 @@ gives the \texttt{S} result of each in each direction. Each result is inexact.
 
 \subsubsection{Overflow and Tininess}\label{bedrock-section:data_formats:overflow-and-tininess}
 
-The operation rounds with an unbounded exponent range and then compares the rounded value with the finite range of the
-format. A rounded value whose magnitude is greater than the largest finite value overflows. An overflow generates
+When the exact mathematical result is an infinity, the operation gives that infinity. It does not round it, and the
+result is exact. An infinite result does not overflow and generates neither \BedrockRef{isa/registers/STATE/FFLAGS#OF}
+nor \BedrockRef{isa/registers/STATE/FFLAGS#NX}. For example, \texttt{FADD.S} of $+\infty$ and 1.0 gives $+\infty$
+(\texttt{0x7F800000}) and generates no cause. A division of $-1.0$ by $+0$ also has an infinite exact result. It gives
+$-\infty$ and generates only \BedrockRef{isa/registers/STATE/FFLAGS#DZ}.
+
+For a finite exact result, the operation rounds with an unbounded exponent range and then compares the rounded value
+with the finite range of the format. A rounded value whose magnitude is greater than the largest finite value overflows. An overflow generates
 \BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The table gives the result of
 an overflow for each direction and sign.
 

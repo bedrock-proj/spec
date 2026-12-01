@@ -419,6 +419,32 @@ def test_fdiv_divides_in_d(shared_tree: Any) -> None:
 
 
 @pytest.mark.parametrize(
+    ("instruction", "clause", "dst", "src", "size", "expected"),
+    [
+        # Overflow and Tininess: +infinity + 1.0 is the exact result +infinity. It does not overflow, so OF_EN and NX_EN
+        # (0x0005) raise no event, and no flag is set.
+        ("fadd", "FADD_FORM0", _s("0x7F800000"), _s("0x3F800000"), 32, "(SINGLE_STEP, 0x000000007F800000, 0x0000)"),
+        (
+            "fmul",
+            "FMUL_FORM0",
+            "0xFFF0000000000000",
+            "0x4000000000000000",
+            64,
+            "(SINGLE_STEP, 0xFFF0000000000000, 0x0000)",
+        ),
+        # -1.0 / +0 is the exact result -infinity: DZ only, and with OF_EN and NX_EN set no event.
+        ("fdiv", "FDIV_FORM0", _s("0xBF800000"), _s("0x00000000"), 32, "(SINGLE_STEP, 0x00000000FF800000, 0x0008)"),
+    ],
+)
+def test_an_infinite_exact_result_is_exact(
+    shared_tree: Any, instruction: str, clause: str, dst: str, src: str, size: int, expected: str
+) -> None:
+    tree = shared_tree([instruction])
+    scenario = _src_dst(clause, dst, src, fstatus="0x0005", size=size)
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
     ("instruction", "clause", "dst", "src", "expected"),
     [
         # FMOD truncates the quotient: 5.5 mod 2 is 1.5 and -5.5 mod 2 is -1.5.
