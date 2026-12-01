@@ -1,6 +1,6 @@
 This leaf shows which \BedrockRef{isa/instructions/RDPMC} counters the current logical processor has. Each index from 1
 is the presence predicate of one counter, and the index is the ID of that counter. \texttt{MAX\_INDEX} limits the IDs
-that software examines, but an ID below it can be absent. Software checks an ID before it uses it with
+that software examines. An ID below \texttt{MAX\_INDEX} can be absent. Software checks an ID before it uses it with
 \BedrockRef{isa/instructions/RDPMC}.
 
 For example, the counter ID of \BedrockRef{isa/registers/PERFORMANCE/INSTRET} is 2, so software queries the selector

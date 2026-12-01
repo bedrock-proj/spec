@@ -13,12 +13,12 @@ registers makes. If this validation fails, the \BedrockRef{isa/instructions/WRCR
 \BedrockRef{isa/control_registers/ECR}. Otherwise it replaces the writable fields of
 \BedrockRef{isa/control_registers/ECR} in one step.
 
-\BedrockRef{isa/control_registers/ECR#MAX_EDEPTH} limits the admission of maskable interrupts. The processor admits a
-maskable interrupt only when the current event depth is less than this value. A value of zero blocks all maskable
+The processor admits a maskable interrupt only when the current event depth is less than
+\BedrockRef{isa/control_registers/ECR#MAX_EDEPTH}. A value of zero blocks all maskable
 interrupts.
 
 An \BedrockRef{isa/event/classes/NMI} that arrives while \BedrockRef{isa/control_registers/ECR#V} is zero or
 \BedrockRef{isa/registers/STATE/STATUS#NI} is one sets \BedrockRef{isa/control_registers/ECR#NMI_P}. Each further
 \BedrockRef{isa/event/classes/NMI} in that state coalesces into the same bit. When the entry of the pending
-\BedrockRef{isa/event/classes/NMI} commits, the hardware clears \BedrockRef{isa/control_registers/ECR#NMI_P} in the same
+\BedrockRef{isa/event/classes/NMI} commits, the processor clears \BedrockRef{isa/control_registers/ECR#NMI_P} in the same
 transition.

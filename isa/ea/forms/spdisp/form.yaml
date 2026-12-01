@@ -1,7 +1,7 @@
 name: SPDISP
 title: "Stack-Pointer Displaced Memory"
 kind: memory
-description: Stack pointer plus a displacement; the segment is SS.
+description: Stack pointer plus a displacement.
 fields:
   d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
 address: {base: {register: isa/registers/SPECIAL/SP}}

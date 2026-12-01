@@ -1,4 +1,4 @@
 name: CS
-description: "Code segment; instruction fetch and PC-relative forms use it."
+description: "Code segment."
 format: isa/registers/formats/SEGMENT
 reset: {warm: 0x3FFE, cold: 0x3FFE}

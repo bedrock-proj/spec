@@ -1,6 +1,6 @@
 name: DESCRIPTORS
 index: {start: 2, end: 0xFFFF}
-description: "Dense array of cache descriptors. With N descriptors, MAX_INDEX is 1+N."
+description: "Dense array of cache descriptors."
 prose: [semantics]
 value_tables: [type]
 layout: "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIICCCCCCCCCCCCCCCCSSSSLLLLLLVVVVTT"

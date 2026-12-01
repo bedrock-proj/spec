@@ -4,4 +4,4 @@ description: "64-byte vendor name, eight UTF-8 bytes per index in increasing ind
 prose: [semantics]
 layout: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
 fields:
-  B: {name: BYTES, kind: number, description: 'Eight bytes of the name. The first byte is in bits 7 through 0.'}
+  B: {name: BYTES, kind: number, description: 'Eight bytes of the name.'}

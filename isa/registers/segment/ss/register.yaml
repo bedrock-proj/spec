@@ -1,4 +1,4 @@
 name: SS
-description: "Stack segment; SP-relative forms use it."
+description: "Stack segment."
 encoding: 1
 format: isa/registers/formats/SEGMENT

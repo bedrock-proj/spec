@@ -10,7 +10,7 @@ slots:
       S: {name: STATUS, kind: value, state: isa/registers/STATE/STATUS, description: "Saved STATUS value, including EDEPTH and UO."}
       F: {name: FLAGS, kind: value, state: isa/registers/STATE/FLAGS, description: "Saved FLAGS value."}
       D: {name: SAVED_DFA, kind: value, state: isa/registers/HIDDEN/DFA, description: "Prior delivery-failure-active state."}
-      T: {name: FRAME_TYPE, kind: frame_type, description: "Payload layout code; it does not classify the event."}
+      T: {name: FRAME_TYPE, kind: frame_type, description: "Payload layout code. It does not classify the event."}
       Z: {name: FRAME_SIZE, kind: frame_size, description: "Total allocated frame size in 8-byte units."}
   - name: EVENT_INFO
     description: "The event code."
@@ -24,7 +24,7 @@ slots:
   - {name: SAVED_SS, register: isa/registers/SEGMENT/SS}
   - {name: SAVED_XS, register: isa/registers/SEGMENT/XS}
 payload_slots:
-  ERROR_CODE: {description: "Event-specific error code; unassigned bits are zero."}
+  ERROR_CODE: {description: "Event-specific error code. Its unassigned bits are zero."}
   FAULT_EA: {description: "Numeric effective address before segment pre-translation."}
   FAULT_LINEAR: {description: "Address after segment pre-translation."}
   EVENT_AUX: {description: "Delivery-failure, machine-check or bus-failure auxiliary information."}

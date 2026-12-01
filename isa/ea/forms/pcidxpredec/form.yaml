@@ -1,7 +1,7 @@
 name: PCIDXPREDEC
 title: "Program-Counter Indexed"
 kind: extended
-description: "Current instruction address and predecremented scaled index; the segment is CS."
+description: "Current instruction address and predecremented scaled index."
 encoding: "100010110001iiii"
 fields:
   i: {name: index, group: isa/registers/GENERAL}

@@ -1,7 +1,7 @@
 name: PCIDXPOSTINC
 title: "Program-Counter Indexed"
 kind: extended
-description: "Current instruction address and postincremented scaled index; the segment is CS."
+description: "Current instruction address and postincremented scaled index."
 encoding: "100010110000iiii"
 fields:
   i: {name: index, group: isa/registers/GENERAL}

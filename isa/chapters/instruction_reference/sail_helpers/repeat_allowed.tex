@@ -1,4 +1,4 @@
-\texttt{repeat\_allowed(body, rep)} is true when the Repeat field of the body allows it for \texttt{REP}, when
-\texttt{rep} is true, or for \BedrockRef{isa/instructions/REPcc} with another condition, when \texttt{rep} is false,
-as the \nameref{bedrock-section:repeated_scalar_execution:repeat-eligibility} section of the
-\nameref{bedrock-chapter:repeated_scalar_execution} chapter gives.
+When \texttt{rep} is true, \texttt{repeat\_allowed(body, rep)} is true when the Repeat field of the body allows the
+body for \texttt{REP}. When \texttt{rep} is false, it is true when the Repeat field allows the body for
+\BedrockRef{isa/instructions/REPcc} with another condition. The \nameref{bedrock-section:repeated_scalar_execution:repeat-eligibility} section of the
+\nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the Repeat field.

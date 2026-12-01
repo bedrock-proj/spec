@@ -1,7 +1,7 @@
 name: SPIDXPREDEC
 title: "Stack-Pointer Indexed"
 kind: extended
-description: "Stack pointer and predecremented scaled index; the segment is SS."
+description: "Stack pointer and predecremented scaled index."
 encoding: "100010100001iiii"
 fields:
   i: {name: index, group: isa/registers/GENERAL}

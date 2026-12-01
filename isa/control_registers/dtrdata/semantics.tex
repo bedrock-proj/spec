@@ -2,7 +2,7 @@ Warm and cold reset disable every trigger slot.
 
 A slot is staged while \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID} is zero. Software writes
 \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG}, \BedrockRef{isa/debug/TRIGGER_SLOT#LOW} and
-\BedrockRef{isa/debug/TRIGGER_SLOT#HIGH} in any order. Its final write sets
+\BedrockRef{isa/debug/TRIGGER_SLOT#HIGH} in any order. The last of these writes sets
 \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID} to one. This activation validates all of these conditions in one step:
 \begin{itemize}
 \item \BedrockRef{isa/debug/TRIGGER_SLOT#LOW} is less than \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}.

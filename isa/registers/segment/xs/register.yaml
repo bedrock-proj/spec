@@ -1,4 +1,4 @@
 name: XS
-description: "Context segment; event entry loads it from EXS, and the return restores the interrupted value."
+description: "Context segment. Event entry loads it from EXS, and the return restores the interrupted value."
 encoding: 2
 format: isa/registers/formats/SEGMENT

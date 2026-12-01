@@ -8,5 +8,5 @@ fields:
   M: {name: MMIO, description: "The translated access was MMIO rather than normal."}
   U: {name: USER_DOMAIN, description: "The access selected the user permission domain."}
   Z: {name: ACCESS_SIZE, description: "Number of bytes in the matched access."}
-  O: {name: OPERAND, description: "Zero-based explicit memory-operand ordinal; 0xff for an implicit data access."}
+  O: {name: OPERAND, description: "Zero-based explicit memory-operand ordinal. It is 0xff for an implicit data access."}
   S: {name: TRIGGER_SLOT, description: "Zero-based winning trigger-slot number."}

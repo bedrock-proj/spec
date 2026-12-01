@@ -1,3 +1,2 @@
-Every logical processor has the base trigger array. Software does not try slot values above
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/DEBUG_TRIGGERS/PARAMETERS#SLOT_COUNT} in
-\BedrockRef{isa/control_registers/DTRSEL#SLOT}.
+Every logical processor has the base trigger array. Software does not write a \BedrockRef{isa/control_registers/DTRSEL#SLOT} value equal to or
+greater than \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/DEBUG_TRIGGERS/PARAMETERS#SLOT_COUNT}.

@@ -1,7 +1,7 @@
 name: PCDISP
 title: "Program-Counter Displaced Memory"
 kind: memory
-description: Address of the current instruction plus a displacement; the segment is CS.
+description: Address of the current instruction plus a displacement.
 fields:
   d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
 address: {base: {register: isa/registers/SPECIAL/PC}}

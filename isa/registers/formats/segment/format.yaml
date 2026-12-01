@@ -6,6 +6,6 @@ control_register_prose: [control_registers]
 layout: "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEEEEEEMMMMMMMB"
 fields:
   P: {name: BASE_PAGE, description: "Unsigned 16-KiB page number from which base is derived."}
-  E: {name: E, description: "Unsigned exponent; 0 through 5 select a downward span and 6 through 63 an upward span."}
+  E: {name: E, description: "Unsigned exponent of the span."}
   M: {name: M, description: "Unsigned mantissa used to derive span."}
-  B: {name: B, description: "Mode bit: 0 selects translated-window mode and 1 selects bounds-only mode."}
+  B: {name: B, description: "Mode bit of the segment."}

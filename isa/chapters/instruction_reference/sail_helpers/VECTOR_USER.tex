@@ -1,5 +1,4 @@
-A value of \texttt{VECTOR\_USER} is the state that the \BedrockRef{isa/extensions/VECTOR/state_records/USER} holds. It
-has one member for each register of a register slot of the record and one member for each value field of a packed
-slot, with the name and the type of its register or of the register that its field holds. It has one member for each
-presence field of the record, named \texttt{PRESENCE\_} followed by the name of the field, which holds the bits of that
-field.
+A value of \texttt{VECTOR\_USER} is the state that the \BedrockRef{isa/extensions/VECTOR/state_records/USER} holds. It has one member for each register of a register slot of the record, with the name and the type of the register. It
+has one member for each value field of a packed slot, with the name of the field and the type of the register that the
+field holds. It has one member for each presence field of the record, named \texttt{PRESENCE\_} followed by the name
+of the field. That member holds the bits of the field.

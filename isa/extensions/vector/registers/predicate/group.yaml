@@ -1,6 +1,6 @@
 identifier: PREDICATE
 name: "predicate registers"
-description: Predicate registers P0 through P15, one bit per vector byte.
+description: Predicate registers P0 through P15.
 prose: [semantics]
 width: VLEN/8
 encoded: true
