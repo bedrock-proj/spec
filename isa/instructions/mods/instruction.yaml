@@ -1,6 +1,6 @@
 name: MODS
 title: "Signed Modulo"
-description: Writes the signed remainder of destination-by-source truncation-toward-zero division.
+description: Writes the remainder of the signed division of the destination by the source, with the quotient rounded toward zero.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

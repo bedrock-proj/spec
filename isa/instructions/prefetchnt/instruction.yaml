@@ -1,6 +1,6 @@
 name: PREFETCHNT
 title: "Prefetch Non-Temporal"
-description: Hint that EA will be read with non-temporal locality.
+description: Hints that the program reads the byte at the effective address soon and uses it once.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

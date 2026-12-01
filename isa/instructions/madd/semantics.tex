@@ -8,8 +8,8 @@ signed integers.
 \BedrockRef{isa/instructions/MADD} reads all three operands before it writes \texttt{dst}. When \texttt{lhs} or
 \texttt{rhs} names the same register as \texttt{dst}, that operand is the value of the register before the write.
 
-For example, \texttt{MADD.B} with \texttt{lhs} = \texttt{0x0F}, \texttt{rhs} = \texttt{0x11} and \texttt{dst} =
-\texttt{0x02} computes $2 + 15 \times 17 = 257$. \BedrockRef{isa/instructions/MADD} writes the low 8 bits,
+For example, when \texttt{lhs} is \texttt{0x0F}, \texttt{rhs} is \texttt{0x11} and \texttt{dst} is \texttt{0x02},
+\texttt{MADD.B} computes $2 + 15 \times 17 = 257$. \BedrockRef{isa/instructions/MADD} writes the low 8 bits,
 \texttt{0x01}, as \texttt{0x0000000000000001}.
 
 \BedrockSemanticsItem{Events}

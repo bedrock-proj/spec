@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/OR} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. Bit $i$ of the
-result, for each $i < n$, is 0 when bit $i$ of \texttt{dst} and bit $i$ of \texttt{src} are both 0. Otherwise, bit $i$
+\BedrockRef{isa/instructions/OR} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. For each $i < n$,
+bit $i$ of the result is 0 when bit $i$ of \texttt{dst} and bit $i$ of \texttt{src} are both 0. Otherwise, bit $i$
 of the result is 1. \BedrockRef{isa/instructions/OR} extends an immediate \texttt{src} to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
@@ -36,5 +36,5 @@ the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmi
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
-\BedrockRef{isa/instructions/OR} writes no operand: a faulting load comes before the store, and a faulting store writes
+\BedrockRef{isa/instructions/OR} writes no operand. A faulting load comes before the store, and a faulting store writes
 no byte.

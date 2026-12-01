@@ -1,10 +1,10 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/POPCNT} counts the bits that are 1 in \texttt{src} at the selected size of $n$ bits and
-writes the count to \texttt{dst} at the selected size, zero-extended to 64 bits as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The count is from 0 through $n$. An immediate \texttt{src} that an EA form gives is extended to the selected
-size, as the \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives.
+\BedrockRef{isa/instructions/POPCNT} counts the bits that are 1 in \texttt{src} at the selected size of $n$ bits. The
+count is from 0 through $n$. \BedrockRef{isa/instructions/POPCNT} writes the count to \texttt{dst} at the selected size,
+zero-extended to 64 bits as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. \BedrockRef{isa/instructions/POPCNT} extends an immediate
+\texttt{src} that an EA form gives to the selected size, as the \nameref{bedrock-section:data_formats:immediates}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 For example, \texttt{POPCNT.W} of the \texttt{src} value \texttt{0xF0F1} writes 9.
 

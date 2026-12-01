@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/MUL} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and multiplies
 them. It writes the low $n$ bits of the $2n$-bit product to \texttt{dst} and zero-extends them to 64 bits. The low $n$
-bits of the product are the same when both operands are unsigned integers and when both operands are signed integers. An
-immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+bits of the product are the same when both operands are unsigned integers and when both operands are signed integers.
+\BedrockRef{isa/instructions/MUL} extends an immediate \texttt{src} that an EA form gives to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 For example, \texttt{MUL.W} with the \texttt{dst} value \texttt{0xFFFF} and the \texttt{src} value \texttt{0x0003}

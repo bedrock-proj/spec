@@ -3,12 +3,12 @@
 \BedrockRef{isa/registers/STATE/FLAGS}, as the
 \nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter gives. When the
 condition is true, \BedrockRef{isa/instructions/MOVcc} reads \texttt{src} at the selected size and writes the value to
-\texttt{dst}. A register
-\texttt{dst} receives the value zero-extended to the width of the register, as the
-\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. When the condition is false, \BedrockRef{isa/instructions/MOVcc} reads neither operand and writes neither
-operand. An immediate \texttt{src} that an EA form gives is extended to the selected size, as the
-\nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+\texttt{dst}. \BedrockRef{isa/instructions/MOVcc} extends an immediate \texttt{src} that an EA form gives to the
+selected size, as the \nameref{bedrock-section:data_formats:immediates} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. A register \texttt{dst} receives the value zero-extended to the
+width of the register, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. When the condition is false, \BedrockRef{isa/instructions/MOVcc}
+reads neither operand and writes neither operand.
 
 For example, \texttt{MOVcc.L} with the condition \texttt{ULT} has the \texttt{src} \texttt{R2}, which holds
 \texttt{0xFFFFFFFF00000001}, and the \texttt{dst} \texttt{R1}, which holds \texttt{0x123456789ABCDEF0}. When

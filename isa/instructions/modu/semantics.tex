@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/MODU} reads \texttt{dst} as the dividend $d$ and \texttt{src} as the divisor $s$, both as
 unsigned integers at the selected size of $n$ bits. It computes the remainder $r = d - s \lfloor d/s \rfloor$ and writes
-$r$ to \texttt{dst}, zero-extended to 64 bits. An immediate \texttt{src} that an EA form gives is extended to the
-selected size, as the \nameref{bedrock-section:data_formats:immediates} section of the
+$r$ to \texttt{dst}, zero-extended to 64 bits. \BedrockRef{isa/instructions/MODU} extends an immediate \texttt{src} that
+an EA form gives to the selected size, as the \nameref{bedrock-section:data_formats:immediates} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives.
 
 For example, \texttt{MODU.B} with the \texttt{dst} value \texttt{0xF9} (249) and the \texttt{src} value \texttt{0x10}

@@ -8,8 +8,8 @@ operands are unsigned integers and when they are signed integers.
 \BedrockRef{isa/instructions/MSUB} reads all three operands before it writes \texttt{dst}. When \texttt{lhs} or
 \texttt{rhs} names the same register as \texttt{dst}, that operand is the value of the register before the write.
 
-For example, \texttt{MSUB.B} with \texttt{lhs} = \texttt{0x03}, \texttt{rhs} = \texttt{0x04} and \texttt{dst} =
-\texttt{0x05} computes $5 - 3 \times 4 = -7$. \BedrockRef{isa/instructions/MSUB} writes the low 8 bits, \texttt{0xF9},
+For example, when \texttt{lhs} is \texttt{0x03}, \texttt{rhs} is \texttt{0x04} and \texttt{dst} is \texttt{0x05},
+\texttt{MSUB.B} computes $5 - 3 \times 4 = -7$. \BedrockRef{isa/instructions/MSUB} writes the low 8 bits, \texttt{0xF9},
 as \texttt{0x00000000000000F9}.
 
 \BedrockSemanticsItem{Events}

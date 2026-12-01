@@ -1,6 +1,6 @@
 name: MODU
 title: "Unsigned Modulo"
-description: Writes the unsigned remainder of destination-by-source division.
+description: Writes the remainder of the unsigned division of the destination by the source.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

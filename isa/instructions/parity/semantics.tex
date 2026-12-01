@@ -1,8 +1,9 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/PARITY} reads \texttt{src} at the selected size of $n$ bits. The result is 1 when the
-number of 1 bits in the $n$ bits of \texttt{src} is odd, and 0 when that number is even. \texttt{src} 0 gives 0. An
-immediate \texttt{src} that an EA form gives is extended to the selected size, as the
-\nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+number of 1 bits in the $n$ bits of \texttt{src} is odd, and 0 when that number is even.
+\BedrockRef{isa/instructions/PARITY} extends an immediate \texttt{src} that an EA form gives to the selected size, as
+the \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
 
 \BedrockRef{isa/instructions/PARITY} writes the result to \texttt{dst} at the selected size and zero-extends it to 64
 bits, as the \nameref{bedrock-section:data_formats:data-in-registers} section of the

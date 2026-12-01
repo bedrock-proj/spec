@@ -1,13 +1,13 @@
 name: PARITY
 title: "Parity Test"
-description: Computes operand parity and writes the predicate to an Rn register.
+description: Computes the parity of the source and writes the parity bit to an Rn register.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   src: 'The value whose 1 bits PARITY counts.'
-  dst: 'Receives the parity bit.'
+  dst: 'The register that receives the parity bit.'
 forms:
   # PARITY.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG

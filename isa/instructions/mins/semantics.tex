@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/MINS} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits as signed
-integers. The result is the lesser of the two values. When the two values are equal, the result is that value. An
-immediate \texttt{src} that an EA form gives is extended to the selected size, as the
+integers. The result is the lesser of the two values. When the two values are equal, the result is that value.
+\BedrockRef{isa/instructions/MINS} extends an immediate \texttt{src} that an EA form gives to the selected size, as the
 \nameref{bedrock-section:data_formats:immediates} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockRef{isa/instructions/MINS} writes the result to \texttt{dst}, also when the result is the \texttt{dst} value. A
@@ -36,5 +36,5 @@ as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
-\BedrockRef{isa/instructions/MINS} writes no operand: a faulting load comes before the store, and a faulting store
+\BedrockRef{isa/instructions/MINS} writes no operand. A faulting load comes before the store, and a faulting store
 writes no byte.

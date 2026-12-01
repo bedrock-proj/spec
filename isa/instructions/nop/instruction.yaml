@@ -1,6 +1,6 @@
 name: NOP
 title: "No Operation"
-description: No architectural state change.
+description: Changes no architectural state except PC.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

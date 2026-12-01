@@ -1,6 +1,6 @@
 name: PREFETCH
 title: "Prefetch"
-description: Hints that EA will be read soon.
+description: Hints that the program reads the byte at the effective address soon.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

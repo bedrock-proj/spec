@@ -1,7 +1,6 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/MOVUU} reads \texttt{src} at the selected size and writes the value to \texttt{dst}. A
-memory \texttt{src} is read in the
-user domain, and a memory \texttt{dst} is written in the user domain.
+\BedrockRef{isa/instructions/MOVUU} reads \texttt{src} at the selected size and writes the value to \texttt{dst}. It
+reads a memory \texttt{src} in the user domain and writes a memory \texttt{dst} in the user domain.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. When both operands are memory,
@@ -10,7 +9,7 @@ A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. When 
 \nameref{bedrock-chapter:instruction_execution} chapter gives. The
 \nameref{bedrock-section:address_translation:page-table-entries} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives the user-domain permission that an access in the user
-domain needs. A user-domain access needs that permission also in supervisor mode.
+domain needs. In supervisor mode, a user-domain access also needs that permission.
 
 For example, in supervisor mode while \BedrockRef{isa/control_registers/PTCR#PE} is 1, \texttt{MOVUU.L} copies a memory
 \texttt{src} to a memory \texttt{dst}. The effective permissions of the page of \texttt{dst} give write and user-domain
