@@ -1,5 +1,121 @@
 \section{Instruction Reference}\label{bedrock-chapter:instruction_reference}
 
+\subsection{Reading an Instruction Description}\label{bedrock-section:instruction_reference:reading-an-instruction-description}
+
+Each instruction has one entry. An entry starts on a new page. Its head line gives the mnemonic, the title of the
+instruction, and the mnemonic again. The parts of the entry come in this order:
+\begin{description}
+\item[Summary] One sentence that gives what the instruction does. The summary table at the start of the section of
+the instruction set gives the same sentence.
+\item[Operation] The Sail body of the instruction. The
+\nameref{bedrock-section:instruction_reference:sail-operation} section gives how to read it.
+\item[Assembler Syntax] One line for each assembler spelling of each form. The
+\nameref{bedrock-section:instruction_reference:assembler-syntax} section gives the notation.
+\item[Privilege] \texttt{Unprivileged} or \texttt{Supervisor}. In user mode, a \texttt{Supervisor} instruction raises
+\BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION}, as the
+\nameref{bedrock-section:privileged_execution:privilege-modes} section gives.
+\item[Required CPUID] The CPUID fields that every form of the instruction requires. When the forms require different
+fields, this line is absent and each form gives its own line. When a required field is 0, decode raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}, as the
+\nameref{bedrock-section:encoding:decode-results} section gives. An instruction that requires no field has no line.
+\item[Repeat] Whether \texttt{REP} or \BedrockRef{isa/instructions/REPcc} can repeat the instruction. For
+\BedrockRef{isa/instructions/REPcc}, the line also gives the operand whose value the repeat condition observes. The
+\nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the rules.
+\item[FLAGS] The effect of the instruction on each field of \BedrockRef{isa/registers/STATE/FLAGS}. The
+\nameref{bedrock-section:instruction_reference:flags-blocks} section gives how to read it.
+\item[FFLAGS] On an instruction that sets floating-point exception flags, the effect on each field of
+\BedrockRef{isa/registers/STATE/FFLAGS}, in the form of the FLAGS block.
+\item[Detailed Semantics] Prose that explains the Operation: the effect, the memory accesses, the events and examples.
+\item[Encodings] One box for each form. The \nameref{bedrock-section:instruction_reference:encodings} section gives
+how to read it.
+\end{description}
+An entry of an FPTRANSA instruction also has an Accuracy Contract part before Detailed Semantics. The
+\nameref{bedrock-chapter:fptransa/common_model} chapter gives how to read it.
+
+\subsubsection{Assembler Syntax}\label{bedrock-section:instruction_reference:assembler-syntax}
+
+A syntax line gives the mnemonic, its suffixes, and its operands. Commas separate the operands. The Field table of the
+form gives the role of each operand. The mnemonic and its suffixes use this notation:
+\begin{itemize}
+\item A lowercase part of the mnemonic is the name of an operand. The assembler writes one of the names that the
+operand allows in its place. For example, \texttt{SETcc} with the condition \texttt{EQ} is written \texttt{SETEQ}.
+\item A suffix \texttt{.\{A|B\}} gives a choice. The assembler writes a dot and one of the names between the braces.
+\item A suffix \texttt{.A} without braces is the only operation size of the form.
+\item A suffix \texttt{/name} gives an operand that the assembler writes after the other suffixes, as a slash and one
+of the names that the operand allows. For example, \texttt{CMPXCHG.\{B|W|L|Q\}/order} with the size \texttt{Q} and the
+memory order \texttt{ACQUIRE} is written \texttt{CMPXCHG.Q/ACQUIRE}.
+\end{itemize}
+An operand uses this notation:
+\begin{itemize}
+\item The notation of a register group selects one register of the group. The description of each group in the
+\nameref{bedrock-chapter:registers} chapter gives its notation, and the notation of a register pair when the group has
+one.
+\item The name of a register, such as \texttt{SP}, is that register only.
+\item A number is an operand with that fixed value.
+\item \texttt{imm}\textit{N} is an unsigned immediate of $N$ bits, and \texttt{imm}\textit{N}\texttt{s} is a signed immediate of $N$
+bits. The \nameref{bedrock-section:data_formats:immediates} section gives how the instruction extends them.
+\item \texttt{<ea>} is an EA operand. The \nameref{bedrock-chapter:effective_address} chapter gives its forms.
+\item Brackets give an address from the operands in them. In an address, \texttt{disp}\textit{N} and
+\texttt{disp}\textit{N}\texttt{s} are an unsigned and a signed displacement of $N$ bits. The
+\nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section gives the address of each form.
+\item \texttt{<instruction>} is the instruction that follows, as a \texttt{REP} or \BedrockRef{isa/instructions/REPcc}
+body.
+\end{itemize}
+Angle brackets around a field name, such as \texttt{<imm16s>}, give an operand that a payload after the opcode space
+holds. The \nameref{bedrock-section:encoding:payload-order} section gives the order of the payloads. An operand without
+angle brackets is a field of the opcode space.
+
+An alias is a second mnemonic for one value of the lowercase part of the mnemonic. An alias has its own syntax lines,
+in the same form as the lines of the mnemonic. For example, \texttt{REP} is the alias of \BedrockRef{isa/instructions/REPcc}
+with the condition \texttt{T}.
+
+An assembler also accepts the prefix \texttt{LEN n,} before an instruction, as the
+\nameref{bedrock-section:encoding:assembly-length} section gives.
+
+\subsubsection{FLAGS and FFLAGS Blocks}\label{bedrock-section:instruction_reference:flags-blocks}
+
+A FLAGS block is a table with one column for each field of \BedrockRef{isa/registers/STATE/FLAGS}. The row under the
+field names gives one mark for each field. A legend line below the table gives the meaning of each mark that the table
+uses. Lines below the legend give the value of each field that the instruction computes or copies. A block that
+gives only ``Not affected.'' belongs to an instruction that changes no field. An FFLAGS block has the same form
+for the fields of \BedrockRef{isa/registers/STATE/FFLAGS}.
+
+\subsubsection{Encodings}\label{bedrock-section:instruction_reference:encodings}
+
+The box of a form gives these parts:
+\begin{itemize}
+\item The syntax lines of the form.
+\item The Required CPUID line of the form, when the forms of the instruction require different CPUID fields.
+\item The Operation line, when the forms of the instruction call different Sail functions. It names the function that
+the form calls.
+\item An encoding diagram for each encoding of the form. The caption of the diagram gives the syntax line of the encoding.
+\item The Field table.
+\item The Restrictions, when the form has any.
+\end{itemize}
+
+An encoding diagram shows the opcode space of one encoding, byte 0 first, with at most eight bytes in a row. Each byte
+shows bit 7 at the left. A 0 or a 1 is a fixed bit. A letter is a bit of a field. A letter that the Field table gives
+is a field of the operand in that row. Every other letter is a field of the header, which the
+\nameref{bedrock-section:encoding:length-and-opcode-space} section gives. When a field name is too wide for its bits,
+the diagram shows \texttt{p1}, \texttt{p2} and so on, and a line below the diagram gives each name. The diagram does
+not show the payloads.
+
+The Field table has one row for each operand. The Field column gives the letter of the field in the diagram. It is
+empty for an operand in a payload and for an operand with a fixed value. The Operand column gives the name of the
+operand, which the Operation uses. The Meaning column gives the kind of the operand, and then its role in the
+instruction.
+
+Each line of the Restrictions gives a condition on the operands of the form:
+\begin{description}
+\item[Operand constraint] The values that an operand allows or excludes. For an EA operand, the line gives the EA
+forms that the operand excludes. The \nameref{bedrock-section:encoding:decode-results} section gives the event of an
+encoding that breaks the constraint.
+\item[Operand overlap] Two operands that must name different state, and the event of an encoding where they name the
+same state.
+\item[Operand sum] Two operands whose sum must be less than the operation size in bits, and the event of an encoding
+where it is not.
+\end{description}
+
 \subsection{Sail Operation}\label{bedrock-section:instruction_reference:sail-operation}
 
 The Operation block of an instruction gives what the instruction does. It is the body of a function in the Sail
