@@ -22,8 +22,8 @@ A field table whose named rows start with a link target; every cell must sit on 
 \end{BedrockValueTable}
 
 \begin{BedrockSelectorTable}{Control-Register Selector Assignments}{Register}
-  \BedrockSelectorRow{cr:PTCR}{0x0000}{PTCR}{\texttt{0}}{Page-table root and translation control.}
-  \BedrockSelectorRow{cr:DTRSEL}{0x0400}{DTRSEL}{\texttt{0}}{Runtime debug-trigger slot and bank selector.}
+  \BedrockSelectorRow{cr:PTCR}{0x0000}{PTCR}{read/write}{\texttt{0}}{Page-table root and translation control.}
+  \BedrockSelectorRow{cr:ICAP}{0x0300}{ICAP}{read-only}{implementation value}{Implemented interrupt-identity capability.}
 \end{BedrockSelectorTable}
 
 \begin{BedrockEncodedRegisterTable}{General-Purpose Registers}

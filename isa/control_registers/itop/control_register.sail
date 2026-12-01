@@ -15,8 +15,5 @@ function interrupt_lowest(pending, top) = match pending {
 val interrupt_top : unit -> bits(24)
 function interrupt_top() = interrupt_lowest(interrupt_pending, sail_zeros(24))
 
-val writable_ITOP : unit -> bool
-function writable_ITOP() = false
-
 val read_ITOP : unit -> bits(64)
 function read_ITOP() = sail_zero_extend(interrupt_top(), 64)

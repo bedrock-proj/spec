@@ -10,11 +10,14 @@ from bedrock.document.layout import named, render_layout, title
 from bedrock.document.register import reset_text
 from bedrock.generator.document import Render
 
+ACCESS_TEXT = {"read_write": "read/write", "read_only": "read-only"}
+
 
 def selectors(render: Render, registers: Collection[Any, ControlRegister]) -> str:
-    """Each register in selector order with its reset values."""
+    """Each register in selector order with its access and its reset values."""
     ordered = sorted(registers, key=lambda register: register.selector)
-    return render.template("selectors.tex.j2", rows=[(register, reset_text(register.reset)) for register in ordered])
+    rows = [(register, ACCESS_TEXT[register.access], reset_text(register.reset)) for register in ordered]
+    return render.template("selectors.tex.j2", rows=rows)
 
 
 def formats(render: Render, registers: Collection[Any, ControlRegister]) -> str:

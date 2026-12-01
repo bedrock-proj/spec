@@ -110,6 +110,20 @@ def test_the_reference_has_the_base_chapters(spec: Any, reference_text: str) -> 
     assert r"\subsection*{UCS}" not in text
 
 
+def test_the_selector_table_gives_access_and_reset(reference_text: str) -> None:
+    # U-264, U-265: ICAP is read-only and holds an implementation value; PTCR is read/write and resets to 0.
+    def row(name: str) -> str:
+        found = re.search(
+            r"\\BedrockSelectorRow\{\}\{0x[0-9A-F]{4}\}\{\\hyperref\[[^]]*\]\{" + name + r"\}\}(.*)", reference_text
+        )
+        assert found is not None, name
+        return found.group(1)
+
+    assert row("ICAP").startswith("{read-only}{implementation value}")
+    assert row("ITOP").startswith("{read-only}{")
+    assert row("PTCR").startswith(r"{read/write}{\texttt{0}}")
+
+
 def test_a_preview_holds_only_the_named_chapters(spec: Any) -> None:
     document = reference(spec, Path(__file__).resolve().parents[2])
     assert document.only(["encoding", "isa/extensions/fp/chapters/effective_address"]).chapters == [

@@ -9,6 +9,8 @@ from bedrock.reset import ResetState
 from bedrock.value_table.owner import ValueTableOwnerMixin
 
 SelectorWidth = Literal[16]
+# read_only: WRCR has no control register at the selector (U-193, U-264).
+Access = Literal["read_write", "read_only"]
 
 
 class ControlRegister(ResetState, FormattedLayoutMixin, ValueTableOwnerMixin):
@@ -17,6 +19,7 @@ class ControlRegister(ResetState, FormattedLayoutMixin, ValueTableOwnerMixin):
 
     description: str
     selector: int
+    access: Access = "read_write"
 
     @property
     def number(self) -> int:

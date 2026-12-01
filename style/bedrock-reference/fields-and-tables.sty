@@ -93,11 +93,11 @@
 
 % Assignments of a selector space: selector, what it names (#2 heads the column) and its use.
 \NewDocumentEnvironment{BedrockSelectorTable}{m m}{%
-  \begin{BedrockReferenceTable}{#1}{L{0.80in}L{1.00in}L{1.00in}L{2.60in}}%
-    {\textbf{Selector} & \textbf{#2} & \textbf{Reset} & \textbf{Use}}%
+  \begin{BedrockReferenceTable}{#1}{L{0.75in}L{0.85in}L{0.75in}L{1.00in}L{2.05in}}%
+    {\textbf{Selector} & \textbf{#2} & \textbf{Access} & \textbf{Reset} & \textbf{Use}}%
 }{%
   \end{BedrockReferenceTable}}
-\newcommand{\BedrockSelectorRow}[5]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4 & #5\\}
+\newcommand{\BedrockSelectorRow}[6]{\BedrockAnchor{#1}\texttt{#2} & \texttt{#3} & #4 & #5 & #6\\}
 
 % Registers of a group: name, reset value and description; the encoded form adds the operand encoding.
 \NewDocumentEnvironment{BedrockRegisterTable}{m}{%

@@ -133,6 +133,28 @@ def test_a_write_to_a_read_only_control_register_names_no_control_register(share
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
+def test_a_write_to_itop_names_no_control_register(shared_tree: Any) -> None:
+    # U-264: ITOP is read-only by its declaration, as ICAP is.
+    tree = shared_tree(["wrcr"])
+    scenario = """
+        val scenario : unit -> event
+        function scenario() = {
+          try { write_control_register(0x0302, 0x0000000000000001); SINGLE_STEP } catch { Event(raised) => raised }
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "INVALID_CONTROL_SELECTOR"
+
+
+def test_a_read_only_control_register_declares_no_write_hook(make_tree: Any) -> None:
+    tree = make_tree(["wrcr"])
+    tree.write(
+        "isa/control_registers/icap/control_register.sail",
+        "val validate_ICAP : bits(64) -> unit\nfunction validate_ICAP(value) = ()\n",
+    )
+    with pytest.raises(LoadError, match="ICAP: a read-only control register declares validate_ICAP"):
+        tree.reference()
+
+
 def test_a_write_to_idata_through_bank_zero_names_no_control_register(shared_tree: Any) -> None:
     # U-193: IDATA is read-only while ISEL.BANK is zero.
     tree = shared_tree(["wrcr"])

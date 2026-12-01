@@ -686,14 +686,21 @@ def _control_register_write(spec: IsaSpec, root: Path) -> list[str]:
     """write_<NAME>(value) for each control register: a reserved bit that is not 0 raises RESERVED_CONTROL_BITS, a field
     value outside the field's value table raises INVALID_CONTROL_VALUE and validate_<NAME> raises the events of the
     other conditions. Then commit_<NAME>, or else the register, takes the value.
-    write_control_register(selector, value), in the order of WRCR: an unassigned selector, or a register that
-    writable_<NAME> gives as not writable, raises INVALID_CONTROL_SELECTOR. Then write_<NAME> of the register.
+    write_control_register(selector, value), in the order of WRCR: an unassigned selector, a read-only register, or a
+    register that writable_<NAME> gives as not writable, raises INVALID_CONTROL_SELECTOR. Then write_<NAME> of the
+    register. A read-only register has no write_<NAME>, and no hook of the write beside it.
     """
     lines, arms = [], []
     for entity in spec.registry:
         if not isinstance(entity, ControlRegister):
             continue
         hooks = _control_register_hooks(root, entity)
+        if entity.access == "read_only":
+            written = sorted(hooks - {f"read_{entity.name}"})
+            if written:
+                raise LoadError(f"{entity.path}: a read-only control register declares {', '.join(written)}")
+            arms.append(f"  0x{entity.selector:04X} => raise_event(INVALID_CONTROL_SELECTOR),")
+            continue
         body = []
         layout = entity.bit_layout.layout
         if layout is not None and layout.reserved_mask:

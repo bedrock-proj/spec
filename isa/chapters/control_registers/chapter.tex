@@ -1,6 +1,19 @@
 \section{Control Registers}\label{bedrock-chapter:control_registers}
 \BedrockFragment{isa/control_registers}{selectors}
 
+\subsection{Access}\label{bedrock-section:control_registers:access}
+
+\BedrockRef{isa/instructions/RDCR} reads every control register. The Access column of the selector table gives whether
+\BedrockRef{isa/instructions/WRCR} can write the register:
+\begin{description}
+\item[read/write] \BedrockRef{isa/instructions/WRCR} writes the register, as the description of the register gives.
+\item[read-only] \BedrockRef{isa/instructions/WRCR} has no control register at the selector. A
+\BedrockRef{isa/instructions/WRCR} to the selector raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR} and does not change the register.
+\end{description}
+A read/write register can be read-only while other state has a given value. The description of such a register gives
+that state.
+
 \subsection{Reserved Bits}\label{bedrock-section:control_registers:reserved-bits}
 
 A reserved bit of a control register is a bit that the format of the register marks reserved, or a bit that the
