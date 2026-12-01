@@ -19,6 +19,8 @@ from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.stack_record.kind import STACK_RECORDS
 
 ADD = "isa/instructions/add/instruction.yaml"
+# The instructions that the prose of the Instruction Reference chapter links to, for a tree that builds the chapter.
+REFERENCE_LINKS = ("repcc",)
 
 
 @pytest.fixture(scope="session")
@@ -709,7 +711,7 @@ def test_an_entry_shows_summary_syntax_flags_semantics_then_encodings(make_tree:
 def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tree: Any, tmp_path: Path) -> None:
     # U-203, U-221, U-222: the Operation block of an instruction with an instruction.sail is its function body, after
     # the Summary, and each helper name in it links to the helper's entry. An instruction without one has no block.
-    tree: Tree = make_tree(["add", "fsub"])
+    tree: Tree = make_tree(["add", "fsub", *REFERENCE_LINKS])
     (tree.root / "isa/extensions/fp/instructions/fsub/instruction.sail").unlink()
     spec = tree.load()
     text = write(
@@ -728,7 +730,7 @@ def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tre
 
 def test_the_sail_helpers_of_a_preview_are_the_ones_its_instructions_call(make_tree: Any, tmp_path: Path) -> None:
     # U-222, U-223: with --instruction, the Sail Helpers section shows the helpers that the named instructions call.
-    tree: Tree = make_tree(["add", "jcc"])
+    tree: Tree = make_tree(["add", "jcc", *REFERENCE_LINKS])
     spec = tree.load()
     document = select(reference(spec, tree.root), spec, [], {"ADD"})
     text = write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out").read_text()
@@ -753,7 +755,7 @@ def _sail_entry(text: str, name: str) -> str:
 def test_a_generated_sail_type_shows_its_head_and_its_prose(make_tree: Any, tmp_path: Path) -> None:
     # The members of a type that the model generates from the declarations repeat those declarations (enum event
     # listed every event of the Events chapter): its entry shows the head of its definition and its prose.
-    tree: Tree = make_tree(["add"])
+    tree: Tree = make_tree(["add", *REFERENCE_LINKS])
     tree.write(HELPER_PROSE.format(name="operand"), "The operand prose.\n")
     tree.write(HELPER_PROSE.format(name="operand_width"), "The width prose.\n")
     spec = tree.load()
@@ -765,7 +767,7 @@ def test_a_generated_sail_type_shows_its_head_and_its_prose(make_tree: Any, tmp_
 
 
 def test_a_generated_sail_type_needs_its_prose(make_tree: Any, tmp_path: Path) -> None:
-    tree: Tree = make_tree(["add"])
+    tree: Tree = make_tree(["add", *REFERENCE_LINKS])
     tree.write(HELPER_PROSE.format(name="operand_width"), "The width prose.\n")
     (tree.root / HELPER_PROSE.format(name="operand")).unlink(missing_ok=True)
     spec = tree.load()
@@ -796,7 +798,7 @@ def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, t
 
 def test_copied_flags_share_the_line_of_their_source(make_tree: Any, tmp_path: Path) -> None:
     # ERET copies every field of the saved FLAGS value: one mark and one line for all the fields.
-    tree: Tree = make_tree(["eret"])
+    tree: Tree = make_tree(["eret", *REFERENCE_LINKS])
     tree.write("isa/instructions/eret/semantics.tex", "ERET returns from an event.\n")
     spec = tree.load()
     text = write(
@@ -809,7 +811,7 @@ def test_copied_flags_share_the_line_of_their_source(make_tree: Any, tmp_path: P
 
 def test_the_fflags_block_follows_the_flags_block(make_tree: Any, tmp_path: Path) -> None:
     # U-205: an instruction that declares fflags has an FFLAGS block of the same form under its FLAGS block.
-    tree: Tree = make_tree(["fadd"])
+    tree: Tree = make_tree(["fadd", *REFERENCE_LINKS])
     fadd_file = "isa/extensions/fp/instructions/fadd/instruction.yaml"
     tree.write(
         fadd_file,
@@ -895,7 +897,7 @@ def test_named_chapters_and_instructions_make_one_document(make_tree: Any) -> No
 def test_the_fmovcr_page_shows_its_constants_where_its_prose_places_them(make_tree: Any, tmp_path: Path) -> None:
     # U-209: the FMOVCR page has the constant table, its value is a formula in the U-210 symbols and the Name column
     # stays; the prose of FMOVCR places the table.
-    tree: Tree = make_tree(["fmovcr"])
+    tree: Tree = make_tree(["fmovcr", *REFERENCE_LINKS])
     tree.write(
         "isa/extensions/fp/instructions/fmovcr/semantics.tex",
         "Before the table.\n"
