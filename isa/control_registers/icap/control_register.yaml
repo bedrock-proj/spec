@@ -5,4 +5,4 @@ selector: 0x0300
 layout: "________________________________________MMMMMMMMMMMMMMMMMMMMMMMM"
 fields:
   M: {name: MAX_ID, description: "Highest implemented interrupt identity."}
-reset: {warm: preserve, cold: preserve}
+reset: {warm: implementation, cold: implementation}

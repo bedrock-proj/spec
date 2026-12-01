@@ -169,4 +169,6 @@ def _reset_value(value: ResetValue) -> str:
         return "preserved"
     if value == "platform":
         return "platform value"
+    if value == "implementation":
+        return "implementation value"
     return f"\\texttt{{{value:#x}}}" if value > 9 else f"\\texttt{{{value}}}"

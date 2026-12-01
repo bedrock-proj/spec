@@ -32,6 +32,8 @@ def test_control_registers_load_with_manual_selectors(spec: Any) -> None:
     isel = spec.registry.get("isa/control_registers/ISEL")
     assert isel.layout.run("B").msb == 19 and isel.layout.run("W").width == 18
     assert spec.registry.get("isa/control_registers/BOOTPC").reset.cold == "platform"
+    icap = spec.registry.get("isa/control_registers/ICAP")
+    assert (icap.reset.warm, icap.reset.cold) == ("implementation", "implementation")
     pc = spec.registry.get("isa/registers/SPECIAL/PC")
     assert pc.reset.warm.source.get() is spec.registry.get("isa/control_registers/BOOTPC")
 
@@ -44,6 +46,15 @@ def tree(make_tree: Any) -> Tree:
 def test_selectors_are_unique(tree: Tree) -> None:
     tree.write("isa/control_registers/ascr/control_register.yaml", "name: ASCR\ndescription: test\nselector: 0x0000\n")
     with pytest.raises(LoadError, match="ControlSelector"):
+        tree.load()
+
+
+def test_a_reset_value_is_one_of_its_kinds(tree: Tree) -> None:
+    tree.write(
+        "isa/control_registers/icap/control_register.yaml",
+        "name: ICAP\ndescription: test\nselector: 0x0300\nreset: {warm: unknown, cold: unknown}\n",
+    )
+    with pytest.raises(LoadError, match="isa/control_registers/icap"):
         tree.load()
 
 

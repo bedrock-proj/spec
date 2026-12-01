@@ -219,19 +219,20 @@ def test_rdpmc_reads_the_counter_of_its_id_in_user_mode(
 
 def test_reset_applies_the_warm_reset_state(shared_tree: Any) -> None:
     # RESET and the Reset sections of the Events and Time chapters: execution resumes at BOOTPC; R1, FLAGS and the
-    # counters take 0, STATUS takes 0x10 and CS 0x3FFE; the timebase and BOOTPC keep their values; the deadline timer
-    # is disarmed and the interrupt file clears its pending and enable bits.
+    # counters take 0, STATUS takes 0x10 and CS 0x3FFE; the timebase, BOOTPC and the implementation value of ICAP keep
+    # their values; the deadline timer is disarmed and the interrupt file clears its pending and enable bits.
     tree = shared_tree(["reset"])
     scenario = (
         ENTRY_STATE
         + STEP_STATE
         + f"""
         val scenario : unit -> (bits(64), bits(64), bits(16), bits(64), bits(16), bits(64), bits(64), bits(64), bits(1),
-                                bool, bool)
+                                bool, bool, bits(64))
         function scenario() = {{
           ready();
           step_ready();
           STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+          ICAP = Mk_ICAP_value(0x0000000000000040);
           BOOTPC = 0x0000000000005000;
           R1 = 0x0000000000000011;
           FLAGS = Mk_FLAGS_value(0x000F);
@@ -245,13 +246,13 @@ def test_reset_applies_the_warm_reset_state(shared_tree: Any) -> None:
           PC = 0x0000000000002000;
           step();
           (PC, R1, FLAGS.bits, INSTRET, STATUS.bits, CS.bits, TIMEBASE, BOOTPC, DEADLINE_CONTROL[ARMED],
-           is_empty(interrupt_pending), is_empty(interrupt_enabled))
+           is_empty(interrupt_pending), is_empty(interrupt_enabled), ICAP.bits)
         }}
     """
     )
     expected = (
         "(0x0000000000005000, 0x0000000000000000, 0x0000, 0x0000000000000000, 0x0010, 0x0000000000003FFE,"
-        " 0x0000000000000099, 0x0000000000005000, 0b0, true, true)"
+        " 0x0000000000000099, 0x0000000000005000, 0b0, true, true, 0x0000000000000040)"
     )
     assert tree.evaluate(scenario, "scenario()") == expected
 

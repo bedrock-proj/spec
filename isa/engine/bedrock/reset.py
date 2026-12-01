@@ -18,8 +18,9 @@ class ResetFrom(BaseModel):
     source: Ref[ResetState] = Field(alias="from")
 
 
-# preserve keeps the value across the reset; platform takes a value the platform supplies (cold reset only).
-ResetValue = int | Literal["preserve", "platform"] | ResetFrom
+# preserve keeps the value across the reset; platform takes a value the platform supplies (cold reset only);
+# implementation is the value the implementation fixes, which no reset changes.
+ResetValue = int | Literal["preserve", "platform", "implementation"] | ResetFrom
 
 
 class Reset(BaseModel):

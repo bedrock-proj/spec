@@ -1140,7 +1140,8 @@ def _slot_places(spec: IsaSpec, record: StateRecord, placed: list[Any]) -> list[
 def _warm_reset(spec: IsaSpec) -> list[str]:
     """warm_reset_registers(): each register and control register takes its warm reset value, as the Reset section of
     the Events chapter gives: a number, or the value that another register held before the reset; a preserved register
-    keeps its value. The FLAGS write of the instruction writes the FLAGS register, so the reset does not write it.
+    and a register with an implementation value keep their value. The FLAGS write of the instruction writes the FLAGS
+    register, so the reset does not write it.
     """
     sources, writes = [], []
     for entity in spec.registry:
@@ -1155,7 +1156,7 @@ def _warm_reset(spec: IsaSpec) -> list[str]:
         else:
             continue
         warm = entity.reset.warm
-        if warm == "preserve":
+        if warm in ("preserve", "implementation"):
             continue
         if warm == "platform":
             raise LoadError(f"{entity.path}: a warm reset has no platform value")

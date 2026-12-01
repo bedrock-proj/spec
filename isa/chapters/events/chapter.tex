@@ -151,8 +151,15 @@ A warm reset is the transition that \BedrockRef{isa/instructions/RESET} makes on
 reset is a reset that the platform starts. It applies to each logical processor that the platform selects.
 
 Each register and each control register has a warm reset value and a cold reset value. The Reset column of the register
-tables and of the control-register selector table gives them. At a cold reset, the platform supplies each value that the
-column gives as a platform value.
+tables and of the control-register selector table gives them. A cell gives one value when the warm and the cold reset
+value are the same, and it gives both values otherwise. Each value is one of these:
+\begin{description}
+\item[A number] The reset writes the number to the register.
+\item[preserved] The register keeps the value that it held before the reset.
+\item[platform value] The platform supplies the value at a cold reset.
+\item[implementation value] The register holds a value that the implementation fixes. No reset changes it.
+\item[from a register] The register takes the value that the named register held before the reset.
+\end{description}
 
 A warm reset and a cold reset also make these changes:
 \begin{itemize}
