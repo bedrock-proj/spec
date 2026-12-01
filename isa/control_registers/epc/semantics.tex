@@ -1,6 +1,5 @@
 \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/EPC} accepts a complete 64-bit entry address.
 The address must be 16-byte aligned, and an instruction fetch of its byte through \BedrockRef{isa/control_registers/ECS}
-must pass every check of the access. \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/ECS},
-\BedrockRef{isa/control_registers/EDS} or \BedrockRef{isa/control_registers/EXS} accepts a complete valid segment value.
-A write that breaks these requirements raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does
-not change the register. A successful write replaces the selected register in one step.
+must pass every check of the access. A write that breaks these requirements raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. A successful write
+replaces the register in one step.

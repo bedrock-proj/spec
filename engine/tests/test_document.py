@@ -221,6 +221,20 @@ def test_listed_prose_exists(make_tree: Any) -> None:
         tree.load()
 
 
+def test_listed_control_register_prose_exists(make_tree: Any) -> None:
+    tree: Tree = make_tree()
+    (tree.root / "isa/registers/formats/segment/control_registers.tex").unlink()
+    with pytest.raises(LoadError, match="control_register_prose names control_registers, but .* does not exist"):
+        tree.load()
+
+
+def test_a_shared_format_section_gives_the_rule_of_its_control_registers_once(reference_text: str) -> None:
+    # The WRCR rule of the segment value control registers is in the shared section, not in each description.
+    assert reference_text.count("accepts a complete valid segment value") == 1
+    section = reference_text.split("Segment Register Value Control Registers", 1)[1].split("subsection", 1)[0]
+    assert "accepts a complete valid segment value" in section
+
+
 def test_an_element_inside_a_file_has_no_prose(make_tree: Any) -> None:
     tree: Tree = make_tree()
     tree.replace("isa/opcode_space.yaml", '    framing: "0"\n', '    framing: "0"\n    prose: [extrashort]\n')

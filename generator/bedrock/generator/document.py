@@ -37,14 +37,14 @@ class Render:
     owners: dict[str, Entity] = field(init=False)
 
     def __post_init__(self) -> None:
-        self.owners = {file: entity for entity in self.entities for file in entity.prose_files}
+        self.owners = {file: entity for entity in self.entities for file in entity.named_prose_files}
 
     def template(self, name: str, **context: Any) -> str:
         return self.env.get_template(name).render(render=self, **context)
 
-    def prose(self, entity: Entity) -> list[str]:
-        """The declaration's prose files, with their own fragment calls expanded."""
-        return [self.expand((self.root / file).read_text(), file) for file in entity.prose_files]
+    def prose(self, entity: Entity, field: str = "prose") -> list[str]:
+        """The files that a prose field of the declaration names, with their own fragment calls expanded."""
+        return [self.expand((self.root / file).read_text(), file) for file in entity.prose_files_of(field)]
 
     def expand(self, text: str, where: str) -> str:
         text = REF.sub(lambda match: self.reference(match.group(2), match.group(1), where), text)

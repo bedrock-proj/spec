@@ -30,15 +30,26 @@ class Entity(BaseModel):
 
     # In a collection written as a map, the map key is the name (sizes, size sets, opcode spaces).
     named_by_key: ClassVar[bool] = False
+    # The fields that name prose files: prose, and the prose that a kind shows in another place.
+    prose_fields: ClassVar[tuple[str, ...]] = ("prose",)
 
     _path: str = PrivateAttr(default="")
-    _prose_files: tuple[str, ...] = PrivateAttr(default=())
+    _prose_files: dict[str, tuple[str, ...]] = PrivateAttr(default_factory=dict)
     _file: str = PrivateAttr(default="")
 
     @property
     def prose_files(self) -> tuple[str, ...]:
         """The prose files prose names, relative to the spec root. The loader sets them."""
-        return self._prose_files
+        return self.prose_files_of("prose")
+
+    def prose_files_of(self, field: str) -> tuple[str, ...]:
+        """The prose files that the prose field field names, relative to the spec root."""
+        return self._prose_files.get(field, ())
+
+    @property
+    def named_prose_files(self) -> tuple[str, ...]:
+        """Every prose file that a prose field of the declaration names."""
+        return tuple(file for files in self._prose_files.values() for file in files)
 
     @property
     def source_file(self) -> str:

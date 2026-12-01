@@ -2,6 +2,7 @@ identifier: SEGMENT
 name: "segment register value"
 description: "Base page, span exponent and mantissa, and the mode bit of a segment."
 prose: [semantics]
+control_register_prose: [control_registers]
 layout: "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEEEEEEMMMMMMMB"
 fields:
   P: {name: BASE_PAGE, description: "Unsigned 16-KiB page number from which base is derived."}
