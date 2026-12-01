@@ -169,9 +169,18 @@ an overflow for each direction and sign.
   \texttt{TOWARD\_POSITIVE} & $+\infty$ & negative largest finite value\\
 \end{BedrockReferenceTable}
 
-A rounded value that is not zero and whose magnitude is less than $2^{e_{\min}}$ is tiny. A tiny result that is also
-inexact generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}. The operation then gives the subnormal value or zero that
-the rounding gives.
+A rounded value that is not zero and whose magnitude is less than $2^{e_{\min}}$ is tiny. A tiny result generates
+\BedrockRef{isa/registers/STATE/FFLAGS#UF} when it is inexact. While \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is
+1, a tiny result also generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} when it is exact. The operation gives the
+subnormal value or zero that the rounding gives. An operation that selects one of its operands as its result, such as
+\BedrockRef{isa/extensions/FP/instructions/FMIN}, does not generate \BedrockRef{isa/registers/STATE/FFLAGS#UF} for
+that result.
+
+For example, while \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, \texttt{FSUB.S} of \texttt{0x00800001} minus
+\texttt{0x00800000} has the exact tiny result $2^{-149}$ (\texttt{0x00000001}). While
+\BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 0, it generates no cause and writes \texttt{0x00000001}. While
+\BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, it generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}, raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} and does not write its destination.
 
 \subsubsection{Exception Causes}\label{bedrock-section:data_formats:exception-causes}
 
@@ -193,8 +202,9 @@ not equal to its source.
   zero\\
   \BedrockRef{isa/registers/STATE/FFLAGS#DZ} & a finite value that is not zero is divided by zero\\
   \BedrockRef{isa/registers/STATE/FFLAGS#OF} & the rounded result overflows\\
-  \BedrockRef{isa/registers/STATE/FFLAGS#UF} & the rounded result is tiny and inexact, or
-  \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny result with zero\\
+  \BedrockRef{isa/registers/STATE/FFLAGS#UF} & the rounded result is tiny and inexact, the rounded result is tiny while
+  \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} replaces a tiny
+  result with zero\\
   \BedrockRef{isa/registers/STATE/FFLAGS#NX} & the rounded result is inexact, a valid conversion changes the exact
   value, or \BedrockRef{isa/registers/STATE/FFLAGS#OF} or \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} generates
   \BedrockRef{isa/registers/STATE/FFLAGS#NX}\\

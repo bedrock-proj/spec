@@ -145,6 +145,11 @@ struct fp_rounded('n : Int) = {
   causes : fp_causes,
 }
 
+// UF of a computed result: a tiny result generates it when it is inexact, and also when it is exact while
+// FSTATUS.UF_EN is 1 (U-260).
+val fp_underflow : (bool, bool) -> bool
+function fp_underflow(tiny, inexact) = tiny & (inexact | FSTATUS[UF_EN] == 0b1)
+
 // A nonzero exact result rounded once to the format: overflow from the rounding with an unbounded exponent range,
 // tininess after rounding, and, when flush is true, the FSTATUS.FTZ replacement of every tiny result by a zero of the
 // same sign (U-207).
@@ -184,7 +189,7 @@ function fp_round_flushing(width, negative, magnitude, flush) = {
     if tiny & flush then
       struct {value = fp_encode(width, negative, 0, 0), causes = {no_causes with UF = true, NX = true}}
     else
-      struct {value = fp_encode(width, negative, biased, trailing), causes = {no_causes with UF = tiny & inexact, NX = inexact}}
+      struct {value = fp_encode(width, negative, biased, trailing), causes = {no_causes with UF = fp_underflow(tiny, inexact), NX = inexact}}
   }
 }
 
@@ -634,9 +639,12 @@ function fp_remainder_with(mode, dividend, divisor) = {
   let invalid = not(is_nan(x) | is_nan(y)) & (x.class_of == FP_INFINITY | y.class_of == FP_ZERO);
   let causes = {no_causes with NV = signaling_nan(x) | signaling_nan(y) | invalid};
   if is_nan(x) | is_nan(y) | invalid then struct {value = fp_nan_result([dividend, divisor]), causes = causes}
-  else if y.class_of == FP_INFINITY | x.class_of == FP_ZERO then
-    struct {value = fp_operand_value(dividend, x), causes = causes}
-  else {
+  else if y.class_of == FP_INFINITY | x.class_of == FP_ZERO then {
+    // The remainder is dividend itself, exact; a tiny one underflows, as IEEE 754 6.1 gives for
+    // remainder(subnormal, infinity).
+    let tiny = x.class_of == FP_FINITE & x.magnitude < power_of_two(1 - bias(width));
+    struct {value = fp_operand_value(dividend, x), causes = {causes with UF = fp_underflow(tiny, false)}}
+  } else {
     let quotient = signed_value(x) / signed_value(y);
     let magnitude = round_significand_toward(mode, false, abs_real(quotient));
     let q = if quotient < to_real(0) then 0 - magnitude else magnitude;

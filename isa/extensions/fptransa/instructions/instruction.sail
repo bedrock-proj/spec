@@ -68,7 +68,7 @@ function fptransa_rounded_rational(contract, source, reference) = {
     if not(exact) then fp_inexact_result(result)
     else if tiny & FSTATUS[FTZ] == 0b1 then
       struct {value = fp_encode(width, decoded.negative, 0, 0), causes = {no_causes with UF = true, NX = true}}
-    else struct {value = result, causes = no_causes}
+    else struct {value = result, causes = {no_causes with UF = fp_underflow(tiny, false)}}
   }
 }
 

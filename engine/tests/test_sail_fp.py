@@ -1004,6 +1004,51 @@ def test_an_exact_subnormal_remainder_is_not_flushed(shared_tree: Any, instructi
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001, 0x0000)"
 
 
+@pytest.mark.parametrize(
+    ("instruction", "clause", "dst", "src", "fstatus", "expected"),
+    [
+        # Overflow and Tininess (U-260): 2^-126 (1 + 2^-23) - 2^-126 is the exact subnormal 2^-149. With UF_EN 1
+        # (0x0002) it generates UF and raises FLOATING_POINT_EXCEPTION; F2 and FFLAGS keep their values.
+        (
+            "fsub",
+            "FSUB_FORM0",
+            "0x00800001",
+            "0x00800000",
+            "0x0002",
+            "(FLOATING_POINT_EXCEPTION, 0x0000000000800001, 0x0000)",
+        ),
+        # With UF_EN 0 the exact tiny result generates no cause.
+        ("fsub", "FSUB_FORM0", "0x00800001", "0x00800000", "0x0000", "(SINGLE_STEP, 0x0000000000000001, 0x0000)"),
+        # The exact subnormal remainder 2^-149 underflows with UF_EN 1.
+        (
+            "frem",
+            "FREM_FORM1",
+            "0x00800001",
+            "0x00800000",
+            "0x0002",
+            "(FLOATING_POINT_EXCEPTION, 0x0000000000800001, 0x0000)",
+        ),
+        # A subnormal dst remainder +infinity is dst itself, exact, and underflows with UF_EN 1 (IEEE 754 6.1).
+        (
+            "frem",
+            "FREM_FORM1",
+            "0x00000001",
+            "0x7F800000",
+            "0x0002",
+            "(FLOATING_POINT_EXCEPTION, 0x0000000000000001, 0x0000)",
+        ),
+        ("frem", "FREM_FORM1", "0x00000001", "0x7F800000", "0x0000", "(SINGLE_STEP, 0x0000000000000001, 0x0000)"),
+        # FMIN selects the subnormal operand and computes no result: no UF with UF_EN 1.
+        ("fmin", "FMIN_FORM0", "0x00000001", "0x3F800000", "0x0002", "(SINGLE_STEP, 0x0000000000000001, 0x0000)"),
+    ],
+)
+def test_an_exact_tiny_result_underflows_only_while_uf_en_is_1(
+    shared_tree: Any, instruction: str, clause: str, dst: str, src: str, fstatus: str, expected: str
+) -> None:
+    tree = shared_tree([instruction])
+    assert tree.evaluate(_src_dst(clause, _s(dst), _s(src), fstatus), "scenario()") == expected
+
+
 # Leaves of the PAGED mapping of 0x800000: AM read-write and read-only, with U.
 _WRITABLE = "0x000000000080002D"
 _READ_ONLY = "0x0000000000800021"

@@ -188,6 +188,13 @@ def test_ftz_replaces_an_exact_tiny_result_with_zero(shared_tree: Any) -> None:
     assert result == _step(POSITIVE_ZERO, "0x0003")
 
 
+def test_an_enabled_uf_raises_on_an_exact_tiny_result(shared_tree: Any) -> None:
+    # U-260: with UF_EN 1 (0x0002), the exact tiny 2^-130 generates UF and raises FLOATING_POINT_EXCEPTION; F2 and
+    # FFLAGS keep their values.
+    result = _run(shared_tree, "FTWOTOXA", "0xC3020000", [(14, "0x00080000")], "0x0002")
+    assert result == "(FLOATING_POINT_EXCEPTION, 0x00000000, 0x0000)"
+
+
 @pytest.mark.parametrize(
     ("instruction", "contract", "src", "fstatus", "expected"),
     [
