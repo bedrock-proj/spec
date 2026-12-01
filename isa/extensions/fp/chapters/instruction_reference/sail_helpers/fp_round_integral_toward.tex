@@ -1,7 +1,7 @@
 \texttt{fp\_round\_integral\_toward(mode, value)} rounds \texttt{value} to an integral value in the direction of the
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} value \texttt{mode}, whatever \BedrockRef{isa/registers/STATE/FSTATUS#RM}
 holds. A result of zero has the sign of \texttt{value}. A zero or an infinity gives itself. An inexact result generates
-no \BedrockRef{isa/registers/STATE/FFLAGS#NX}. It applies the steps of the
-\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter to \texttt{value} for its NaN and \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} rules. It also returns the causes
-that the operation generates.
+no \BedrockRef{isa/registers/STATE/FFLAGS#NX}. For the NaN and \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} rules, it
+applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter to \texttt{value}. \texttt{fp\_round\_integral\_toward} also returns the
+causes that the operation generates.

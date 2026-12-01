@@ -1,8 +1,8 @@
 \texttt{element\_square\_roots(active, sources)} returns the elements of \texttt{sources} with the square root of each
-element that \texttt{active} selects in place of that element. Each root is rounded once by the rules of the
-\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter. A signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}, a value less than zero gives the default
-NaN and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}, and an inexact root generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NX}. It also returns the causes of the selected elements joined, as the
-\nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
+element that \texttt{active} selects in place of that element. \texttt{element\_square\_roots} rounds each root once by
+the rules of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter. A signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. A
+value less than zero gives the default NaN and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. An inexact root
+generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. \texttt{element\_square\_roots} also returns the causes of the
+selected elements joined, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives.

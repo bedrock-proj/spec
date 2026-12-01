@@ -1,5 +1,5 @@
 \texttt{ordered\_sum(active, elements)} returns the sum of the elements that \texttt{active} selects. The sum starts as
-negative zero. In element order, each selected element is added to the sum, with the sum as the first operand, and each
-addition rounds its result as \texttt{fp\_add} does. It also returns the causes of all the additions joined, as the
-\nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
+negative zero. In element order, \texttt{ordered\_sum} adds each selected element to the sum, with the sum as the first
+operand. Each addition rounds its result as \texttt{fp\_add} does. \texttt{ordered\_sum} also returns the causes of all
+the additions joined, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives.

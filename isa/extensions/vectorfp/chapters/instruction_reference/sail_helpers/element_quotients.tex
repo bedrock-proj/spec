@@ -1,6 +1,6 @@
 \texttt{element\_quotients(active, dividends, divisors)} returns the elements of \texttt{dividends} with, in place of
 each element that \texttt{active} selects, that element divided by the element of \texttt{divisors} at the same
-position. Each quotient is rounded once by the rules of the
+position. \texttt{element\_quotients} rounds each quotient once by the rules of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
 chapter, as \BedrockRef{isa/extensions/FP/instructions/FDIV} gives it. It also returns the causes of the selected
 elements joined, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the

@@ -14,36 +14,34 @@ is nonzero, an indirect control transfer that transfers control sets
 \end{itemize}
 
 While \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} is one, the next instruction fetch does the landing check, as
-the
-\nameref{bedrock-section:instruction_execution:control-transfers} section gives for the checks of the new
-\BedrockRef{isa/registers/SPECIAL/PC}. The
-landing check requires that the fetched instruction is \BedrockRef{isa/extensions/CFI/instructions/CFILAND} or
-\BedrockRef{isa/instructions/BKPT}, and it clears \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}. A
-\BedrockRef{isa/instructions/BKPT} that passes the check then raises
-\BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT} as it does at any address. When the fetched instruction is
-neither, the fetch raises
-\BedrockRef{isa/event/classes/EXCEPTION/INDIRECT_LANDING_VIOLATION}. This exception is an exception of the instruction
-at the new \BedrockRef{isa/registers/SPECIAL/PC}, and the control transfer keeps its writes. A fetch that faults before
-it reads the instruction does not
-do the landing check, and \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} stays one.
+the \nameref{bedrock-section:instruction_execution:control-transfers} section gives for the checks of the new
+\BedrockRef{isa/registers/SPECIAL/PC}. The landing check requires that the fetched instruction is
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND} or \BedrockRef{isa/instructions/BKPT}. The landing check clears
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING}. A \BedrockRef{isa/instructions/BKPT} that passes the check then
+raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT} as it does at any address. When the fetched
+instruction is neither, the fetch raises \BedrockRef{isa/event/classes/EXCEPTION/INDIRECT_LANDING_VIOLATION}. This
+exception is an exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}. The control transfer
+keeps its writes. A fetch that faults before it reads the instruction does not do the landing check.
+\BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} then stays one.
 
 Event entry saves \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} and then clears it. An entry that writes an event
 frame saves it in \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING}. A user-origin entry saves it in
 \BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}. The stacked return of \BedrockRef{isa/instructions/ERET}
-restores it from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING} of the frame, and the U-bank return
+restores it from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING} of the frame. The U-bank return
 restores it from \BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}.
 
 \subsection{Protected Continuations}\label{bedrock-section:instruction_execution:protected-continuations}
 
 A call makes a continuation, the address at which execution continues after the return. A protected call makes a
 continuation with a PA. \BedrockRef{isa/extensions/CFI/instructions/PCALL} and
-\BedrockRef{isa/extensions/CFI/instructions/PLCALL} write it in a stack record.
-\BedrockRef{isa/extensions/CFI/instructions/FPCALL} keeps it resident in \BedrockRef{isa/registers/LINK/LPC} and
+\BedrockRef{isa/extensions/CFI/instructions/PLCALL} write the continuation and its PA in a stack record.
+\BedrockRef{isa/extensions/CFI/instructions/FPCALL} keeps them resident in \BedrockRef{isa/registers/LINK/LPC} and
 \BedrockRef{isa/registers/LINK/LPA}. A protected return authenticates the PA before it transfers control, as the
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives.
 
-A return takes its continuation from the place that its own description gives. It does not check which call made the
-continuation. These calls and returns use the same place, so each pair restores the stack pointer of the call:
+A return takes its continuation from the place that its own description gives. A return does not check which call made
+the continuation. The call and the return of each of these pairs use the same place, and the return restores the stack
+pointer of the call:
 \begin{itemize}
 \item \BedrockRef{isa/instructions/CALL} or \BedrockRef{isa/instructions/FCALL} with \BedrockRef{isa/instructions/RET}.
 \item \BedrockRef{isa/extensions/CFI/instructions/PCALL} or \BedrockRef{isa/extensions/CFI/instructions/FPCALL} with
@@ -54,7 +52,7 @@ continuation. These calls and returns use the same place, so each pair restores 
 Any other combination applies the rules of the return to the state that the call left. A return that does not
 authenticate gives up the protection of a protected continuation that it uses.
 
-For example, the CFI key is not zero and \texttt{SP} is \texttt{0x8000}:
+For example, when the CFI key is not zero and \texttt{SP} is \texttt{0x8000}:
 \begin{itemize}
 \item \BedrockRef{isa/extensions/CFI/instructions/PCALL} writes its 16-byte record at \texttt{0x7FF0}. A
 \BedrockRef{isa/instructions/RET} then reads only the \texttt{PC} slot at \texttt{0x7FF0} and sets \texttt{SP} to
@@ -64,11 +62,11 @@ For example, the CFI key is not zero and \texttt{SP} is \texttt{0x8000}:
 \texttt{SP} and does not authenticate.
 \item \BedrockRef{isa/instructions/CALL} writes its 8-byte record at \texttt{0x7FF8}. A
 \BedrockRef{isa/extensions/CFI/instructions/PRET} then reads the 16 bytes at \texttt{0x7FF8} as a protected record. Its
-\texttt{PA} slot is the 8 bytes at \texttt{0x8000}, which the call did not write, so the authentication fails unless
-those bytes equal the PA of the continuation. A failure raises
+\texttt{PA} slot is the 8 bytes at \texttt{0x8000}, which the call did not write. The authentication fails unless those
+bytes equal the PA of the continuation. A failure raises
 \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}.
 \end{itemize}
 
 An event prologue saves the interrupted link state before it makes a call, as the
-\BedrockRef{isa/registers/LINK} description gives. A prologue that can change the CFI key also saves the key, with
-\BedrockRef{isa/extensions/CFI/instructions/CFISSAVE}, before it changes the key.
+\BedrockRef{isa/registers/LINK} description gives. A prologue that can change the CFI key also saves the key with
+\BedrockRef{isa/extensions/CFI/instructions/CFISSAVE} before it changes the key.

@@ -1,7 +1,7 @@
 \section{FPTRANSA Common Model}\label{bedrock-chapter:fptransa/common_model}
 
 For an approximate transcendental instruction, $x'$ is the source after \texttt{FSTATUS.DAZ},
-$y = f(x')$ is the exact real reference value named by the instruction's accuracy contract, and $a$ is
+$y = f(x')$ is the exact real reference value that the accuracy contract of the instruction names, and $a$ is
 the approximate result before \texttt{FSTATUS.FTZ}. For a format with precision $p$ and minimum normal
 exponent $e_{\min}$,
 \[
@@ -12,9 +12,8 @@ exponent $e_{\min}$,
   \end{cases}
 \]
 The measured error is $|a - y| / \mathrm{ulp}_F(y)$. The bound applies only to finite reference values
-within the selected format's finite range. NaN, infinity and overflow follow the instruction's
-special-value rules.
+within the finite range of the selected format. NaN, infinity and overflow follow the special-value rules of the
+instruction.
 
-Every present accuracy contract guarantees at most 4 ULP for both the \texttt{S} and \texttt{D} formats. CPUID may
-advertise a
-smaller certified bound.
+Every present accuracy contract guarantees at most 4 ULP for both the \texttt{S} and \texttt{D} formats. CPUID can
+report a smaller certified bound.

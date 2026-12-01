@@ -32,26 +32,29 @@ instruction.
 When the access of the selected element raises an event before it has an effect, the element stays pending. Its bit in
 \texttt{completion} stays 0, and the event saves the address of the instruction as
 \BedrockRef{isa/registers/SPECIAL/PC}. The change of \texttt{completion} that step 1 made stays. An execution again at
-that address accesses the pending elements again and does not access an element that is already completed. A failure
-that leaves the element pending, such as a translation fault or a bus error of a load, can therefore be retried by a
-return to the saved \BedrockRef{isa/registers/SPECIAL/PC}.
+that address accesses the pending elements again and does not access an element that is already completed. After a
+failure that leaves the element pending, such as a translation fault or a bus error of a load, a return to the saved
+\BedrockRef{isa/registers/SPECIAL/PC} retries the access of the element.
 
 A store of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} can become irrevocable before the store completes.
 A failure after that point does not leave the element pending. The instruction writes 1 to the bit of the element in
-\texttt{completion}, and the failure raises an imprecise \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK} at a
+\texttt{completion}. The failure raises an imprecise \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK} at a
 later element-completion boundary or instruction boundary.
 
 The architectural state of a partly completed instruction is its registers, \texttt{completion} and memory. No other
-state records the progress of the instruction. So a handler can complete or skip a pending element itself: it writes 1
-to the bit of the element in \texttt{completion} and returns to the saved \BedrockRef{isa/registers/SPECIAL/PC}. Before
-it writes the bit, the handler writes the destination element of a
-\BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}, or makes or skips the store of a
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}. The instruction then continues with the other pending
-elements.
+state records the progress of the instruction. A handler can complete or skip a pending element itself with these
+steps:
+\begin{enumerate}
+\item It writes the destination element of a \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER}, or makes or
+skips the store of a \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}.
+\item It writes 1 to the bit of the element in \texttt{completion}.
+\item It returns to the saved \BedrockRef{isa/registers/SPECIAL/PC}.
+\end{enumerate}
+The instruction then continues with the other pending elements.
 
-For example, with VLEN 128 and the size \texttt{L}, a \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} has
-\texttt{govern} with bits 0, 4 and 8 set. Elements 0 and 1 load, and their bits in \texttt{completion} become 1.
+For example, VLEN is 128, and the \texttt{govern} of a \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} of the
+size \texttt{L} has bits 0, 4 and 8 set. Elements 0 and 1 load, and their bits in \texttt{completion} become 1.
 The load of element 2 raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} with the saved
 \BedrockRef{isa/registers/SPECIAL/PC} at the instruction. The handler writes the value of element 2 to the destination,
-sets bit 8 of \texttt{completion} and returns. The next execution finds no pending element, so the instruction ends
+sets bit 8 of \texttt{completion} and returns. The next execution finds no pending element. The instruction ends
 without a load of element 2.

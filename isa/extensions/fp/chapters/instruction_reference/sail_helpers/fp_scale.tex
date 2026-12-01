@@ -1,6 +1,6 @@
 \texttt{fp\_scale(value, power)} returns $\mathtt{value} \times 2^{k}$, with $k$ the value of \texttt{power} truncated
-toward zero. A power of $+\infty$ multiplies \texttt{value} by $\infty$, and a power of $-\infty$ multiplies it by $0$.
-It applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+toward zero. A power of $+\infty$ multiplies \texttt{value} by $\infty$. A power of $-\infty$ multiplies \texttt{value}
+by $0$. It applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
 \nameref{bedrock-chapter:data_formats} chapter, with \texttt{value} before \texttt{power} in operand order. It returns
 the rounded result and the causes that the operation generates. The products $0 \times \infty$ and $\infty \times 0$
 give the default NaN and generate \BedrockRef{isa/registers/STATE/FFLAGS#NV}.

@@ -2,36 +2,38 @@
 
 \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FPTRANSA} requires
 \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP}. It shows that at least one approximate
-transcendental
-contract can be available. The result of the accuracy contract of each instruction shows whether that instruction is
-available.
+transcendental contract can be available. The result of the accuracy contract of each instruction shows whether that
+instruction is available.
 
-The indices of this leaf are 16-bit contract IDs, one for each approximate instruction, and most IDs are unused. A
-contract ID names a reference function, an input domain, special-value behavior, an error metric, exact anchors and
-mathematical properties. It does not depend on where the instruction is encoded.
+The indices of this leaf are 16-bit contract IDs. Each approximate instruction has one contract ID, and most IDs are
+unused. A contract ID names a reference function, an input domain, special-value behavior, an error metric, exact
+anchors and mathematical properties. A contract ID does not depend on where the instruction is encoded.
 
-A different set of those properties
-has a different ID. A retired ID is not used again. A changed guarantee, domain or error metric gets a new ID. An
-implementation that certifies a smaller ULP bound strengthens the contract and keeps its ID.
+A different set of those properties has a different ID. No contract uses a retired ID again. A changed guarantee,
+domain or error metric gets a new ID. An implementation that certifies a smaller ULP bound strengthens the contract.
+The contract keeps its ID.
 
 A ULP field holds $\lceil 256K \rceil$ for a certified bound of $K$ ULP. The bound is the field value divided by 256.
-For example, 0.5, 1, 1.5, 2 and 4 ULP are \texttt{0x0080}, \texttt{0x0100}, \texttt{0x0180}, \texttt{0x0200}
-and \texttt{0x0400}. Both fields of a present contract are from \texttt{0x0001} through \texttt{0x0400}. Each
-bound is the worst case over every input in the contract domain. It applies to every execution on the logical processor
-that returned it, until reset.
+For example, the bounds 0.5, 1, 1.5, 2 and 4 ULP have the field values \texttt{0x0080}, \texttt{0x0100},
+\texttt{0x0180}, \texttt{0x0200} and \texttt{0x0400}. Both fields of a present contract are from \texttt{0x0001} through
+\texttt{0x0400}. Each bound is the worst case over every input in the contract domain. The bound applies to every
+execution on the logical processor that returned it, until reset.
 
-Software first checks \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP} and
-\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FPTRANSA} in the optional-extension directory. Then
-it reads the contract ID of the instruction that it wants to use. It uses the instruction only when all of these are
-true:
+Software takes these steps before it uses an approximate instruction:
+\begin{enumerate}
+\item It checks \BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FP} and
+\BedrockRef{isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FPTRANSA} in the optional-extension directory.
+\item It reads the contract ID of the instruction that it wants to use.
+\end{enumerate}
+Software uses the instruction only when all of these are true:
 \begin{itemize}
 \item \texttt{PRESENT} is set.
-\item The \texttt{S} or \texttt{D} bound is not larger than the bound that its call site needs.
+\item The \texttt{S} or \texttt{D} bound of the format in use is not larger than the bound that the call site needs.
 \end{itemize}
-\texttt{PRESENT} establishes the contract for both the \texttt{S} and \texttt{D} encodings. The usual legality checks of
-the instruction still apply. An instruction whose \texttt{PRESENT} is clear raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION}. The event comes before any access to an operand or to
-floating-point state.
+\texttt{PRESENT} establishes the contract for both the \texttt{S} and \texttt{D} encodings. The other legality checks of
+the instruction also apply. An instruction whose \texttt{PRESENT} is clear raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION}. The instruction raises the event before it accesses an
+operand or floating-point state.
 
 \BedrockFragment{isa/extensions/FPTRANSA}{discovery}
 

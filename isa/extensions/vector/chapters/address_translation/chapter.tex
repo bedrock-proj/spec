@@ -2,20 +2,23 @@
 
 A memory operand of a vector instruction is one memory operand for the order of failures that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section gives, whatever number of
-elements it accesses. The processor completes the segment range and canonical checks of every active element, then the
-translation of every active element in increasing linear-address order, then the physical memory class check of every
-active element. A failure of a later element in one of these steps comes before a failure of an earlier element in a
-later step.
+elements it accesses. The processor takes these steps in order:
+\begin{enumerate}
+\item It completes the segment range and canonical checks of every active element.
+\item It translates every active element, in increasing linear-address order.
+\item It completes the physical memory class check of every active element.
+\end{enumerate}
+A failure of a later element in one of these steps comes before a failure of an earlier element in a later step.
 
-No memory operand of a vector instruction is allowed in MMIO. A memory operand of a vector instruction that accesses
-a byte in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} after the physical memory
-class checks and before the access has an effect. When a governing predicate selects the elements of the operand, the
-operand accesses the bytes of its active elements, and it raises the event also when one element is active. The
-element access of each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} raises it in MMIO.
+A memory operand of a vector instruction that accesses a byte in MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} after the physical memory class checks and before
+the access has an effect. When a governing predicate selects the elements of the operand, the operand accesses the
+bytes of its active elements. The operand raises the event also when only one element is active. The element access of
+each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} raises the event in MMIO.
 
 For example, a \BedrockRef{isa/extensions/VECTOR/instructions/VMOV} store of four \texttt{L} elements has elements 0
 and 1 active in an MMIO page and element 2 active in a page that is not present. The translation of element 2 raises
-\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} before the MMIO check of element 0. With only element 0
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} before the MMIO check of element 0. When only element 0 is
 active, the operand raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, and no element of the
 memory changes.

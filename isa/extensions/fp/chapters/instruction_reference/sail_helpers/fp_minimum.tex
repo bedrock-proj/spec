@@ -2,5 +2,5 @@
 operand order. When exactly one operand is a NaN, it returns the other operand. When both operands are NaNs, it returns
 the NaN that the rules of the \nameref{bedrock-section:data_formats:nan-results} section of the
 \nameref{bedrock-chapter:data_formats} chapter select. Of positive zero and negative zero, it returns negative zero. A
-signaling NaN operand generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. It also returns the causes that the
-operation generates.
+signaling NaN operand generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. \texttt{fp\_minimum} also returns the causes
+that the operation generates.

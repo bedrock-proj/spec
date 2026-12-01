@@ -37,5 +37,5 @@ size of the instruction.
 \end{BedrockReferenceTable}
 
 The offset is modulo $2^{64}$. A signed displacement is sign-extended to 64 bits. The 64-bit displacement adds its bits
-as they are. For example, with the size \texttt{Q}, \texttt{base} \texttt{0x2000} and \texttt{stride} $-16$, the offset
-of element 2 of \texttt{[base + stride]} is \texttt{0x1FE0}.
+as they are. For example, when the size is \texttt{Q}, \texttt{base} is \texttt{0x2000} and \texttt{stride} is $-16$,
+the offset of element 2 of \texttt{[base + stride]} is \texttt{0x1FE0}.

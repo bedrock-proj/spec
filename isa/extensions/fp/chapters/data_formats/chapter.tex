@@ -17,7 +17,7 @@ before the point.
 
 A normal value is $(-1)^{S} \times 2^{E - \mathrm{bias}} \times 1.T$. The number $E - \mathrm{bias}$ is its exponent. To
 encode a nonzero number as a normal value is to write it as $1.T \times 2^{x}$, with $1 \leq 1.T < 2$, and then to store
-$E = x + \mathrm{bias}$. For example, the table encodes 178.125 in the \texttt{S} format, with $\mathrm{bias} = 127$.
+$E = x + \mathrm{bias}$. For example, the table encodes 178.125 in the \texttt{S} format, where $\mathrm{bias} = 127$.
 
 \begin{BedrockReferenceTable}{Encoding of 178.125 in S}{L{2.00in}L{3.40in}}{\textbf{Step} & \textbf{Value}}
   Binary number & $10110010.001$\\
@@ -60,9 +60,9 @@ Positive infinity is greater than every finite value, and negative infinity is l
 A NaN is a quiet NaN or a signaling NaN. Bit $t - 1$ of $T$, its most significant bit, selects the kind. The other bits
 of $T$ of a NaN are its payload.
 
-To quiet a signaling NaN is to set bit $t - 1$ of its $T$. The quieted NaN keeps the sign and the payload. For example,
-the \texttt{S} signaling NaN \texttt{0x7F800001} quieted is \texttt{0x7FC00001}. An operation never gives a signaling
-NaN as its result.
+To quiet a signaling NaN is to set bit $t - 1$ of its $T$. The quieted NaN keeps the sign and the payload. An operation
+never gives a signaling NaN as its result. For example, quieting the \texttt{S} signaling NaN \texttt{0x7F800001} gives
+\texttt{0x7FC00001}.
 
 The default NaN of a format is the quiet NaN with $S = 0$ and every payload bit 0. The table gives the encoding of the
 default NaN and of the values at the ends of each class, in each format.
@@ -89,11 +89,12 @@ sign.
 \item Compute the exact mathematical result.
 \item Find the exception causes of the operands and of the operation.
 \item If the result is a NaN, select it by the NaN rules.
-\item Round a finite numeric result to the format of the destination, by the rounding rules. An infinite result is not
-rounded.
+\item Round a finite numeric result to the format of the destination, by the rounding rules. Do not round an infinite
+result.
 \item Find overflow and tininess from the rounded result.
 \item If \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1 and the rounded result is tiny, replace it with a zero of the
-same sign. This generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. An
+same sign. The replacement generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. An
 operation whose result is one of its operands does not apply this step. An operation whose exact result is always
 representable in the destination format also does not apply it.
 \item Test the generated causes against their enable bits.
@@ -128,16 +129,14 @@ Unless the description of the instruction names a fixed direction, the rounding 
 \BedrockRef{isa/registers/STATE/FSTATUS#RM}. The value of the field selects one of these directions:
 \begin{itemize}
 \item \texttt{NEAREST\_EVEN} selects the representable value nearest to the exact result. If two representable values
-are
-equally near, it selects the one whose least significant bit of $T$ is 0.
+are equally near, it selects the one whose least significant bit of $T$ is 0.
 \item \texttt{TOWARD\_ZERO} selects the nearest representable value whose magnitude is not greater than the magnitude of
 the exact result.
 \item \texttt{TOWARD\_NEGATIVE} selects the nearest representable value that is not greater than the exact result.
 \item \texttt{TOWARD\_POSITIVE} selects the nearest representable value that is not less than the exact result.
 \end{itemize}
 A rounded result that is not equal to the exact result is inexact. When an exact result that is not zero rounds to zero,
-the zero has
-the sign of the exact result.
+the zero has the sign of the exact result.
 
 For example, the exact results $1 + 2^{-24}$ and $-(1 + 2^{-24})$ lie halfway between two \texttt{S} values. The table
 gives the \texttt{S} result of each in each direction. Each result is inexact.
@@ -151,14 +150,15 @@ gives the \texttt{S} result of each in each direction. Each result is inexact.
 
 \subsubsection{Overflow and Tininess}\label{bedrock-section:data_formats:overflow-and-tininess}
 
-When the exact mathematical result is an infinity, the operation gives that infinity. It does not round it, and the
-result is exact. An infinite result does not overflow and generates neither \BedrockRef{isa/registers/STATE/FFLAGS#OF}
+When the exact mathematical result is an infinity, the operation gives that infinity without rounding. The result is
+exact. An infinite result does not overflow and generates neither \BedrockRef{isa/registers/STATE/FFLAGS#OF}
 nor \BedrockRef{isa/registers/STATE/FFLAGS#NX}. For example, \texttt{FADD.S} of $+\infty$ and 1.0 gives $+\infty$
 (\texttt{0x7F800000}) and generates no cause. A division of $-1.0$ by $+0$ also has an infinite exact result. It gives
 $-\infty$ and generates only \BedrockRef{isa/registers/STATE/FFLAGS#DZ}.
 
 For a finite exact result, the operation rounds with an unbounded exponent range and then compares the rounded value
-with the finite range of the format. A rounded value whose magnitude is greater than the largest finite value overflows. An overflow generates
+with the finite range of the format. A rounded value whose magnitude is greater than the largest finite value
+overflows. An overflow generates
 \BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The table gives the result of
 an overflow for each direction and sign.
 
@@ -225,11 +225,11 @@ An arithmetic instruction does not write \BedrockRef{isa/registers/STATE/FSTATUS
 \subsection{Floating-Point Conversions}\label{bedrock-section:data_formats:floating-point-conversions}
 
 A conversion reads a source value in one format and writes the same value in another format. Each format is a
-floating-point format or an integer of a size, signed or unsigned. A conversion is a floating-point operation, and it
+floating-point format or an integer of a size, signed or unsigned. A conversion is a floating-point operation. It
 applies the steps of the floating-point operations with these changes:
 \begin{itemize}
 \item A conversion from an integer reads the exact value of the integer. It rounds that value to the destination
-format by the rounding rules, and it can overflow. The integer 0 gives positive zero.
+format by the rounding rules. The rounded value can overflow. The integer 0 gives positive zero.
 \item A conversion from one floating-point format to another rounds to the destination format by the rounding rules. A
 NaN source gives a NaN result by the NaN rules. The NaN result has the sign of the source. Its payload is the payload of
 the source, aligned at the most significant payload bit. A wider destination adds 0 bits below the source payload, and a
@@ -242,10 +242,10 @@ A conversion generates only \BedrockRef{isa/registers/STATE/FFLAGS#NV}, \Bedrock
 \BedrockRef{isa/registers/STATE/FFLAGS#DZ}.
 
 A conversion to an integer truncates the source value toward zero. It does not use
-\BedrockRef{isa/registers/STATE/FSTATUS#RM}. The conversion is invalid if the source is a NaN or an infinity, or if the
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}. The conversion is invalid when the source is a NaN or an infinity, or when the
 truncated value is outside the range of the destination integer. An invalid conversion generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NV} and no other cause, and it gives the result in the table. A valid conversion
-gives the truncated value. It generates \BedrockRef{isa/registers/STATE/FFLAGS#NX} if the truncation changes the value.
+\BedrockRef{isa/registers/STATE/FFLAGS#NV} and no other cause. It gives the result in the table. A valid conversion
+gives the truncated value. It generates \BedrockRef{isa/registers/STATE/FFLAGS#NX} when the truncation changes the value.
 
 \begin{BedrockReferenceTable}{Results of Invalid Conversions to an Integer}{L{2.40in}L{1.50in}L{1.50in}}{\textbf{Source} & \textbf{Signed result} & \textbf{Unsigned result}}
   NaN & $0$ & $0$\\

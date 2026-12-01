@@ -2,7 +2,7 @@
 \texttt{active} selects to the element of \texttt{size} bits with the same index in the vector operand
 \texttt{destination}. A register keeps every other element and gets 0 in its bits at VLEN and above, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. Memory is accessed only at the selected elements, at the addresses that \texttt{read\_elements} uses. The write
-checks every accessed element before it writes any of them, as the
+gives. The write accesses memory only at the selected elements, at the addresses that \texttt{read\_elements} uses. The
+write checks every accessed element before it writes any of them, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives.
