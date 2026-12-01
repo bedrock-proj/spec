@@ -83,18 +83,17 @@ at the instruction after \texttt{MOV.Q}. When the body is \BedrockRef{isa/instru
 
 \subsection{Repeat State}\label{bedrock-section:repeated_scalar_execution:repeat-state}
 
-A repeat in progress has a repeat state. The repeat state holds these values:
-\begin{itemize}
-\item the body that the processor decoded at the start of the repeat
-\item the counter register
-\item the condition
-\item the address of the \texttt{REP} or \BedrockRef{isa/instructions/REPcc}
-\end{itemize}
-No instruction reads or writes the repeat state. An event frame and a state record do not hold it. While the repeat
-state exists, \BedrockRef{isa/registers/SPECIAL/PC} holds the address of the body.
+A repeat in progress has a repeat state. The repeat state is \BedrockRef{isa/registers/INTERNAL/REPEAT_CONTROL},
+\BedrockRef{isa/registers/INTERNAL/REPEAT_PC} and the body that the processor decoded at the start of the repeat.
+\BedrockRef{isa/registers/INTERNAL/REPEAT_CONTROL} holds the counter register and the condition, and
+\BedrockRef{isa/registers/INTERNAL/REPEAT_PC} holds the address of the \texttt{REP} or
+\BedrockRef{isa/instructions/REPcc}. The repeat state exists while
+\BedrockRef{isa/registers/INTERNAL/REPEAT_CONTROL#ACTIVE} is 1. No instruction reads or writes the repeat state. An
+event frame and a state record do not hold it. While the repeat state exists, \BedrockRef{isa/registers/SPECIAL/PC}
+holds the address of the body.
 
 The repeat state exists from the start of the first iteration to the end of the repeat. These end the repeat and clear
-the repeat state:
+\BedrockRef{isa/registers/INTERNAL/REPEAT_CONTROL#ACTIVE}:
 \begin{itemize}
 \item the commit of an iteration after which the repeat does not continue
 \item event entry
