@@ -1,7 +1,7 @@
-VFMUL multiplies each active destination element by the corresponding source element. For H, S and D elements, VFMUL
-rounds the exact product according to the floating-point environment. The register form and the memory-source form write
-the result to the destination vector element. An inactive destination element keeps its previous value.
+For each active element, VFMUL multiplies the element of the destination by the element of the source with the same
+index. It rounds the exact product according to the floating-point environment. The register form and the memory-source
+form write the result to the destination vector element. An inactive destination element keeps its previous value.
 
-The memory-destination form reads each active destination element, multiplies it by the corresponding source-register
-element and writes the result back to that memory element. An inactive memory element keeps its previous value, so the
-destination transaction is an element-wise read-modify-write.
+The memory-destination form reads each active destination element from memory. It multiplies that element by the
+element of the source register with the same index and writes the result back to that memory element. An inactive
+memory element keeps its previous value.

@@ -1,45 +1,42 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} starts with the first active element as its result. For each
-active element in element order, that first
-element included, it replaces the result with the greater of the result and the element by the rules of
-\BedrockRef{isa/extensions/FP/instructions/FMAX}, with the result as the first operand and the element as the
-second operand.
-When no element is active, the result is negative infinity. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX}
-writes the result to \texttt{dst} as a value of the element size, in the bits that the
-\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, with 0 in the bits above them. A write of
-\texttt{dst} writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+active element in element order, that first element included, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX}
+replaces the result with the greater of the result and the element. It selects the greater value by the rules of
+\BedrockRef{isa/extensions/FP/instructions/FMAX}, with the result as the first operand and the element as the second
+operand. When no element is active, the result is negative infinity.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} writes the result to \texttt{dst} as a value of the element
+size. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for
+that size, with 0 in the bits above them. A write of \texttt{dst} writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
-For example, with VLEN 128 and the size \texttt{S}, \texttt{govern} has bits 0, 4, 8 and 12 set. All four elements are
-active. The elements of \texttt{src} are $-3$ (\texttt{0xC0400000}), the signaling NaN \texttt{0x7F800001}, $-0$
+For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0, 4, 8 and 12 set. All four elements
+are active. The elements of \texttt{src} are $-3$ (\texttt{0xC0400000}), the signaling NaN \texttt{0x7F800001}, $-0$
 (\texttt{0x80000000}) and $+0$ (\texttt{0x00000000}). The result starts as $-3$. Element 1 leaves it at $-3$ and
-generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. Element 2 makes it $-0$, and element 3 makes it $+0$. The result
-is $+0$ (\texttt{0x00000000}), and \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} generates
+generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. Element 2 makes it $-0$. Element 3 makes it $+0$. The result is
+$+0$ (\texttt{0x00000000}), and \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} generates
 \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0,
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} writes \texttt{0x00000000} to \texttt{dst}. When
 \texttt{govern} has no governing bit set, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} writes $-\infty$
 (\texttt{0xFF800000}).
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction does not access its memory, raises no event for it and takes no part in the result.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section
+and takes no part in the result.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-Each step follows the rules of \BedrockRef{isa/extensions/FP/instructions/FMAX}: a NaN operand gives the other operand,
-positive zero is greater than negative zero, and a signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
-The causes of all steps join into one set, which \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} tests once
-by the rules of the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section. An inactive element
-generates no cause.
+When exactly one operand of a step is a NaN, the step gives the other operand. Of positive zero and negative zero, the
+step gives positive zero. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} joins the causes of all steps into
+one set and tests the set once, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section
+gives.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
-the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
-access checks every element that it accesses before it reads or writes any element. The accesses use the segment that
-the \nameref{bedrock-section:effective_address:address-calculation} section of the
-\nameref{bedrock-chapter:effective_address} chapter selects.
+A memory \texttt{src} is one load of its active elements. The
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives the address of each element and the checks of
+each access. The accesses use the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
 of the \nameref{bedrock-chapter:data_formats} chapter gives. The
@@ -50,10 +47,10 @@ order of their own, and the \nameref{bedrock-chapter:memory_model} chapter order
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} raises
 \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} then does not write \texttt{dst} and does not change
+In that case, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} does not write \texttt{dst} and does not change
 \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
-\nameref{bedrock-chapter:address_translation} chapter gives for the access of each element that it accesses. A memory
-operand with an active element in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand accesses. A memory operand
+with an active element in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMAX} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,

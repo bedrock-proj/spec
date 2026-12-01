@@ -1,7 +1,8 @@
-VFSUB subtracts each active source element from the corresponding destination element. For H, S and D elements, VFSUB
-rounds the exact difference according to the floating-point environment. The register form and the memory-source form
-write the result to the destination vector element. An inactive destination element keeps its previous value.
+For each active element, VFSUB subtracts the element of the source from the element of the destination with the same
+index. It rounds the exact difference according to the floating-point environment. The register form and the
+memory-source form write the result to the destination vector element. An inactive destination element keeps its
+previous value.
 
-The memory-destination form reads each active destination element, subtracts the corresponding source-register element
-and writes the result back to that memory element. An inactive memory element keeps its previous value, so the
-destination transaction is an element-wise read-modify-write.
+The memory-destination form reads each active destination element from memory. It subtracts the element of the source
+register with the same index from that element and writes the result back to that memory element. An inactive memory
+element keeps its previous value.

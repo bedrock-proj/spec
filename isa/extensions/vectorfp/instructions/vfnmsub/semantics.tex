@@ -1,54 +1,46 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} computes
-$\mathtt{dst} - \mathtt{lhs} \times \mathtt{rhs}$ from the elements of
-\texttt{lhs}, \texttt{rhs} and \texttt{dst} with the same index. It computes the whole expression with unbounded range
-and precision and rounds it once. It writes the result to that element of \texttt{dst}.
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} reads all three operands
-before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} sets a flag in
-\BedrockRef{isa/registers/STATE/FFLAGS} and raises no event,
-it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1
-to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} reads the elements of \texttt{lhs},
+\texttt{rhs} and \texttt{dst} with the same index. It computes $\mathtt{dst} - \mathtt{lhs} \times \mathtt{rhs}$ from
+these elements with unbounded range and precision. It rounds the result once and writes it to that element of
+\texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} reads all three operands before it writes
+\texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} sets a flag in
+\BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with the size \texttt{S}, element 0 is active, element 0 of \texttt{lhs} and of \texttt{rhs} is
-$1 + 2^{-12}$ (\texttt{0x3F800800}), and element 0 of \texttt{dst} is $1 + 2^{-11}$ (\texttt{0x3F801000}). The product
-$1 + 2^{-11} + 2^{-24}$ is not representable in \texttt{S}, and
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} does not round it. The exact result is $-2^{-24}$
-(\texttt{0xB3800000}), and \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} writes it to element 0 of
-\texttt{dst} with no cause.
+For example, when the size is \texttt{S}, element 0 is active, element 0 of \texttt{lhs} and of \texttt{rhs} is $1 +
+2^{-12}$ (\texttt{0x3F800800}) and element 0 of \texttt{dst} is $1 + 2^{-11}$ (\texttt{0x3F801000}), the product $1 +
+2^{-11} + 2^{-24}$ is not representable in \texttt{S}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} does
+not round the product. It writes the exact result $-2^{-24}$ (\texttt{0xB3800000}) to element 0 of \texttt{dst} and
+generates no cause.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction raises no event for it and keeps the element of \texttt{dst} unchanged.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
 the \nameref{bedrock-chapter:data_formats} chapter, with the elements of \texttt{dst}, \texttt{lhs} and \texttt{rhs} in
-operand order, as \BedrockRef{isa/extensions/FP/instructions/FNMSUB} does. The product of a zero and an infinity
-generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}, and the result is then the NaN that the
-\nameref{bedrock-section:data_formats:nan-results} section selects: the quieted first NaN operand in operand order, or
-the default NaN when no operand is a NaN. The two terms of the sum are the product and the element of \texttt{dst}, each
-with the sign that the expression gives it. Two infinite terms with opposite signs give the default NaN and generate
-\BedrockRef{isa/registers/STATE/FFLAGS#NV}. An exact result of zero has the sign of the two terms when their signs
-agree. When their signs differ, it is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE}
-and $+0$ in the other directions. Each active element has its own operands, result and causes, as the
-\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element generates no
-cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} joins the causes of all active elements into one set
-and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+operand order, as \BedrockRef{isa/extensions/FP/instructions/FNMSUB} does. The product of a zero and an infinity gives
+the NaN that the \nameref{bedrock-section:data_formats:nan-results} section selects. In $\mathtt{dst} - \mathtt{lhs}
+\times \mathtt{rhs}$, the product term is $-(\mathtt{lhs} \times \mathtt{rhs})$ and the added term is $\mathtt{dst}$. An
+infinite product term and an infinite added term with opposite signs give the default NaN. An exact result of zero has
+the sign of the product term and the added term when their signs agree. When their signs differ, the zero is $-0$ if
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE} and $+0$ in the other directions.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} joins the causes of all active elements into one set and tests
+the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
 
-For example, with the size \texttt{S}, an active element with the \texttt{lhs} value 1, the \texttt{rhs} value 1 and the
-\texttt{dst} value 1 has the exact result zero. The two terms of its sum are $-1$ and $+1$.
+For example, when the size is \texttt{S} and an active element has the \texttt{lhs} value 1, the \texttt{rhs} value 1
+and the \texttt{dst} value 1, the exact result is zero. The product term is $-1$ and the added term is $+1$.
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} writes $+0$ (\texttt{0x00000000}) to that element when
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, and $-0$ (\texttt{0x80000000}) when
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE}. An active element with the \texttt{lhs} value
-$+\infty$, the \texttt{rhs} value 1 and the \texttt{dst} value $+\infty$ gives the default NaN \texttt{0x7FC00000} and
-generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}. It writes $-0$ (\texttt{0x80000000}) when
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE}. When an active element has the \texttt{lhs}
+value $+\infty$, the \texttt{rhs} value 1 and the \texttt{dst} value $+\infty$, that element gives the default NaN
+\texttt{0x7FC00000} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFNMSUB} then writes no element and does not change
-\BedrockRef{isa/registers/STATE/FFLAGS}.
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
