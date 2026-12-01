@@ -33,8 +33,8 @@ width from memory.
 The address of a memory form then goes through segment pre-translation and paging. The operand table of an instruction
 form names the profile and the role of each EA operand.
 
-The scale of an index term is the interpretation width in bytes. The widths \texttt{B}, \texttt{W}, \texttt{L} and
-\texttt{Q} give the scales 1, 2, 4 and 8. An operand without a fixed width uses the operation size of the instruction.
+The scale of an index term is the interpretation width in bytes. For example, the width \texttt{Q} gives the scale 8.
+An operand without a fixed width uses the operation size of the instruction.
 \BedrockRef{isa/instructions/LEA} and \BedrockRef{isa/instructions/SEGLEA} use their size suffix. An instruction without
 a size whose EA operand has the address or control-target role uses \texttt{Q}. An instruction can also give an EA
 operand the width of one of its register operands, as \BedrockRef{isa/instructions/LDP} does with its register pair.
@@ -51,7 +51,8 @@ it uses it. Any other payload is unsigned unless the instruction states otherwis
 
 The table lists each compact encoding of the base profile. The Values column gives the compact values that the
 encoding covers, in hexadecimal. The Form column links to the section of the form. An \BedrockRef{isa/EA/EXT} row gives
-the descriptor length and the displacement that the value selects, and its link goes to the extended descriptors.
+the descriptor length and the displacement that the value selects. Its link goes to the
+\nameref{bedrock-section:effective_address:extended-descriptors} section.
 
 In a notation, $Rn$ is one of the \BedrockRef{isa/registers/GENERAL} and \texttt{SREG} is the segment register that a
 segment field selects. The encoding of each of the \BedrockRef{isa/registers/SEGMENT} is the field value that selects
@@ -115,7 +116,7 @@ update. The Update line in the section of each form gives the amount for its pro
 not use the update amount of an EA operand. It advances its explicit address by the granule that
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE} reports.
 
-One register can supply both terms. In $[R1 + R1{+}{+} * \mathit{scale}]$, the base term and the index term both use the
+One register can supply both terms. For example, in $[R1 + R1{+}{+} * \mathit{scale}]$, the base term and the index term both use the
 current temporary value of \BedrockRef{isa/registers/GENERAL/R1}. Then the processor increments
 \BedrockRef{isa/registers/GENERAL/R1}. In $[R1 + {-}{-}R1 * \mathit{scale}]$, the base term uses the current value. The
 index term then decrements the temporary \BedrockRef{isa/registers/GENERAL/R1} and uses the new value.

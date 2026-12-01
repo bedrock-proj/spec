@@ -76,7 +76,6 @@ to \texttt{L} is \texttt{0x23456789}.
 
 A bit operand is one bit of a \texttt{Q} operand. An instruction with a bit operand selects the bit with a bit index.
 The low six bits of the bit index give the number of the bit, and the instruction ignores the other bits of the index.
-The bit index $k$ thus selects bit $k \bmod 64$ of the operand.
 
 The operand of a bit instruction in memory is the \texttt{Q} value at the effective address $A$. By the byte order of
 memory, bit $j$ of the operand is bit $j \bmod 8$ of the byte at address $A + \lfloor j / 8 \rfloor$. For example, the
@@ -100,8 +99,8 @@ An instruction does one of these operations on a bit field of its operand:
 
 A bit-field instruction gives $p$ in its \texttt{lsb} operand and $w - 1$ in its \texttt{width} operand.
 
-For example, the figure shows the bit field with position 4 and width 8 in the \texttt{W} value \texttt{0xABCD}. The
-value of the bit field is \texttt{0xBC}. The unsigned extraction gives \texttt{0x00BC} (188), and the signed extraction
+For example, when the \texttt{W} value is \texttt{0xABCD}, the bit field with position 4 and width 8 has the value
+\texttt{0xBC}. The figure shows this bit field. The unsigned extraction gives \texttt{0x00BC} (188), and the signed extraction
 gives \texttt{0xFFBC} ($-68$). The insertion of the source value \texttt{0x12} gives \texttt{0xA12D}. A bit-field
 instruction encodes this bit field with \texttt{lsb} 4 and \texttt{width} 7.
 
@@ -139,7 +138,7 @@ the group, such as \texttt{PAIRn} for the \BedrockRef{isa/registers/GENERAL}.
 
 An instruction that treats a pair of 64-bit registers as one 128-bit value $V$ holds $V[63..0]$ in the even register
 and $V[127..64]$ in the odd register, as the figure shows. A 16-byte memory operand of such an instruction has the
-byte order of any other value: the byte at its effective address holds $V[7..0]$.
+byte order of any other value. The byte at its effective address holds $V[7..0]$.
 
 \begin{BedrockListedFormatDiagram}{128-Bit Value in a Register Pair}
 \BedrockFormatRowRange{register $2k + 1$}{127}{64}{\BedrockFormatField{V[127..64]}{64}}
@@ -167,8 +166,8 @@ $V[8k+7..8k]$, for each $k$ from $0$ to $N - 1$. The figure shows the byte order
 \BedrockByteCell{$V[63..56]$}{A+7}
 \end{BedrockListedByteOrderDiagram}
 
-For example, the table gives the bytes at addresses \texttt{0x1000} through \texttt{0x1007}. A read of these bytes
-gives these values:
+For example, when memory holds the bytes that the table gives at addresses \texttt{0x1000} through \texttt{0x1007},
+reads of these bytes give these values:
 \begin{itemize}
 \item The \texttt{B} value at \texttt{0x1000} is \texttt{0x12}.
 \item The \texttt{W} value at \texttt{0x1000} is \texttt{0x3412}.
@@ -185,7 +184,7 @@ gives these values:
 \subsubsection{Alignment}\label{bedrock-section:data_formats:alignment}
 
 A memory operand of $N$ bytes is naturally aligned when its effective address is a multiple of $N$. A \texttt{B} operand
-is naturally aligned at every address. In the example above, the \texttt{W} value at \texttt{0x1000} is naturally
+is naturally aligned at every address. For example, the \texttt{W} value at \texttt{0x1000} is naturally
 aligned, and the \texttt{W} value at \texttt{0x1003} is not.
 
 A memory operand does not have to be naturally aligned, except in these accesses:

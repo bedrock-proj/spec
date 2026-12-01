@@ -1,8 +1,8 @@
 \section{Events}\label{bedrock-chapter:events}
 
-An event is a condition that the processor delivers through event entry. An exception is a synchronous event: an
-instruction causes it. An interrupt and an \BedrockRef{isa/event/classes/NMI} are asynchronous events: a source outside
-the instruction stream causes them. Every event enters software at one entry point, and software selects its handler by
+An event is a condition that the processor delivers through event entry. An exception is a synchronous event that an
+instruction causes. An interrupt and an \BedrockRef{isa/event/classes/NMI} are asynchronous events that a source
+outside the instruction stream causes. Every event enters software at one entry point, and software selects its handler by
 the event code.
 
 \subsection{Event Codes}\label{bedrock-section:events:event-codes}
@@ -47,10 +47,8 @@ type follows the header at offset \texttt{+0x40}. The figure shows the frame wit
 
 \BedrockRef{isa/event/FRAME#EVENT_INFO} holds the event code in bits 31..0. Its bits 63..32 are 0. Only
 \BedrockRef{isa/event/FRAME#EVENT_INFO} classifies the event. \BedrockRef{isa/event/FRAME#FRAME_CONTROL} holds the shape
-of the frame and the state that \BedrockRef{isa/instructions/ERET} restores, and
-\BedrockRef{isa/event/FRAME#FRAME_CONTROL.FRAME_TYPE} does not classify the event. The description of
-\BedrockRef{isa/instructions/ERET} gives how it
-checks a frame before it restores the state.
+of the frame and the state that \BedrockRef{isa/instructions/ERET} restores. The description of
+\BedrockRef{isa/instructions/ERET} gives how it checks a frame before it restores the state.
 
 An extension can add fields in reserved bits of \BedrockRef{isa/event/FRAME#FRAME_CONTROL} and of
 \BedrockRef{isa/control_registers/UINFO}. In a field table, the meaning of a field that an extension adds ends with
@@ -82,7 +80,7 @@ event can declare a layout of its own. In every layout, a bit that the layout do
 A field whose name ends in \texttt{\_VALID} tells whether the event produced the value of a payload slot. When the
 event does not produce a value, the slot is 0 and its \texttt{\_VALID} field is 0.
 
-The first layouts below are used by more than one event. The layouts after them are used by one event each.
+More than one event uses each layout of the first set that follows. One event uses each layout of the second set.
 \BedrockFragment{isa/event/error_codes}{error_codes}
 \BedrockFragment{isa/event/classes}{own_error_codes}
 
@@ -107,8 +105,8 @@ instruction.
 
 For example, an \BedrockRef{isa/event/classes/NMI} is pending when the processor completes an instruction while
 \BedrockRef{isa/registers/STATE/STATUS#TF} is 1. The processor delivers
-\BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} first. The entry clears \BedrockRef{isa/registers/STATE/STATUS#TF},
-and the processor delivers the \BedrockRef{isa/event/classes/NMI} at the boundary before the first instruction of the
+\BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} first. The entry clears \BedrockRef{isa/registers/STATE/STATUS#TF}.
+The processor then delivers the \BedrockRef{isa/event/classes/NMI} at the boundary before the first instruction of the
 handler. When \BedrockRef{isa/registers/STATE/STATUS#TF} is 0 and the next instruction would raise
 \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}, the \BedrockRef{isa/event/classes/NMI} comes first. The next
 instruction executes after the \BedrockRef{isa/event/classes/NMI} handler returns.
@@ -127,8 +125,7 @@ The processor admits a maskable interrupt when all these conditions are true:
 \item \BedrockRef{isa/control_registers/ITOP} gives an identity.
 \end{itemize}
 The processor delivers the identity that \BedrockRef{isa/control_registers/ITOP} gives. The entry clears the pending bit
-of
-that identity in the same transition as the rest of the entry. When the delivery fails, the pending bit stays 1.
+of that identity in the same transition as the rest of the entry. When the delivery fails, the pending bit stays 1.
 
 The processor admits an \BedrockRef{isa/event/classes/NMI} when \BedrockRef{isa/control_registers/ECR#V} is 1 and
 \BedrockRef{isa/registers/STATE/STATUS#NI} is 0. The description of \BedrockRef{isa/control_registers/ECR} gives how an
@@ -138,11 +135,11 @@ When a pending interrupt or \BedrockRef{isa/event/classes/NMI} becomes admissibl
 instruction boundary. An interrupt becomes admissible when a post, \BedrockRef{isa/instructions/WRSTATUS},
 \BedrockRef{isa/instructions/WRCR} or \BedrockRef{isa/instructions/ERET} makes the conditions true.
 
-For example, identities 3 and 9 are pending and enabled, and \BedrockRef{isa/control_registers/ITHRESH} is 5. Only
-identity 3 passes the threshold, so \BedrockRef{isa/control_registers/ITOP} gives 3. While
+For example, when identities 3 and 9 are pending and enabled and \BedrockRef{isa/control_registers/ITHRESH} is 5,
+only identity 3 passes the threshold, so \BedrockRef{isa/control_registers/ITOP} gives 3. While
 \BedrockRef{isa/registers/STATE/STATUS#IE} is 0, the processor admits neither interrupt. When
 \BedrockRef{isa/instructions/WRSTATUS} sets \BedrockRef{isa/registers/STATE/STATUS#IE}, the processor delivers the event
-code \texttt{0x01000003} before the instruction after \BedrockRef{isa/instructions/WRSTATUS}, and the saved
+code \texttt{0x01000003} before the instruction after \BedrockRef{isa/instructions/WRSTATUS}. The saved
 \BedrockRef{isa/registers/SPECIAL/PC} is the address of that instruction. Identity 9 stays pending.
 
 \subsection{Reset}\label{bedrock-section:events:reset}

@@ -85,23 +85,23 @@ field selects. The line from \texttt{SIGN} ends at the canonical check, and the 
 same bits of the physical address. A solid arrow is a step of the walk.
 \BedrockFragment{isa/PAGE_TABLE}{walks}
 
-For example, a walk in \BedrockRef[\texttt{LA45}]{isa/PAGE_TABLE#LA45} that ends at an \BedrockRef{isa/PAGE_TABLE#L2} leaf with
-\BedrockRef[\texttt{PFN}]{isa/PAGE_TABLE#LEAF.PFN} \texttt{0x200} translates the linear address \texttt{0x0000000000812345} to
-the physical address $\texttt{0x200} \times 2^{14} + \texttt{0x12345} = \texttt{0x812345}$.
+For example, when a walk in \BedrockRef[\texttt{LA45}]{isa/PAGE_TABLE#LA45} ends at an \BedrockRef{isa/PAGE_TABLE#L2} leaf
+whose \BedrockRef[\texttt{PFN}]{isa/PAGE_TABLE#LEAF.PFN} is \texttt{0x200}, the walk translates the linear address
+\texttt{0x0000000000812345} to the physical address $\texttt{0x200} \times 2^{14} + \texttt{0x12345} = \texttt{0x812345}$.
 
 At each level, the walk checks the descriptor in this order:
 \begin{enumerate}
 \item The descriptor is present. Otherwise the access raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}.
-\item The descriptor is structurally valid. A descriptor that is not structurally valid makes the access raise
+\item The descriptor is structurally valid. Otherwise the access raises
 \BedrockRef{isa/event/classes/EXCEPTION/MALFORMED_PAGE_TABLE_ENTRY}.
 \item The permissions that the walk has accumulated allow the access. Otherwise the access raises
 \BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
 \end{enumerate}
 The walk completes these checks at a level before it reads the descriptor of the next lower level.
 
-An \BedrockRef{isa/PAGE_TABLE#L1} table object is 4 KiB, and the table objects of the other levels are 16 KiB. A 16-KiB
-frame can hold four \BedrockRef{isa/PAGE_TABLE#L1} table objects. Each table-pointer descriptor gives the permissions of
-its own subtree only, so \BedrockRef{isa/PAGE_TABLE#L1} table objects in one frame do not share permissions.
+Each table-pointer descriptor gives the permissions of its own subtree only. For example, when one 16-KiB frame holds
+four \BedrockRef{isa/PAGE_TABLE#L1} table objects, those \BedrockRef{isa/PAGE_TABLE#L1} table objects do not share
+permissions.
 
 \subsection{Page-Table Entries}\label{bedrock-section:address_translation:page-table-entries}
 
@@ -236,7 +236,8 @@ with a normal-class \BedrockRef[\texttt{AM}]{isa/PAGE_TABLE#LEAF.AM} to a device
 \BedrockRef[\texttt{AM}]{isa/PAGE_TABLE#LEAF.AM} follows the MMIO rules at both physical classes. With paging disabled, an access
 to a device address follows the MMIO rules, and an access to a normal address is a normal access.
 
-An MMIO access is allowed only when it is one load or one store of 1, 2, 4 or 8 bytes. The processor completes all
+An MMIO access is allowed only when it is one load or one store of 1, 2, 4 or 8 bytes that is aligned to its size. The
+processor completes all
 range and translation checks before it makes the MMIO access. It makes the access as one bus operation and does not
 split it. Other MMIO accesses follow these rules:
 \begin{itemize}

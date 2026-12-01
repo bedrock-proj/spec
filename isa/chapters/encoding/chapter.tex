@@ -9,8 +9,8 @@ the size of that opcode space.
 The framing of an instruction is the leading bits of byte 0, from bit 7. An extrashort instruction has the framing
 \texttt{0}, and a short instruction has the framing \texttt{10}. The framing of an extended instruction is
 \texttt{11} and then the length value $L$ in bits 5 through 2. The framing gives the encoded length of the instruction.
-In an extended instruction, each step of $L$ adds one byte to the encoded length, and the largest value of
-$L$ is invalid. The table gives the encoded length for each value of bits 7 through 2 of byte 0.
+In an extended instruction, each step of $L$ adds one byte to the encoded length. The largest value of $L$ is
+invalid. The table gives the encoded length for each value of bits 7 through 2 of byte 0.
 \BedrockFragment{isa/OPCODE_SPACE}{lengths}
 
 The header of an extrashort or short instruction is byte 0. The header of an extended instruction is bytes 0 and 1.
@@ -48,8 +48,8 @@ The table gives the lengths that each part can have.
 The fixed bits of the form select its payloads and their widths. The value of an EA field also selects payloads, for
 example an extended EA descriptor and the width of an EA displacement. The required length of an instruction is the
 length of its opcode space plus the length of each payload that it selects. A combination of operands whose required
-length is more than the longest encoded length that $L$ can give has no encoding. An instruction stream that selects
-such a combination, whose required length is then longer than its encoded length, raises
+length is more than the longest encoded length that $L$ can give has no encoding. When an instruction stream selects
+such a combination, the required length is longer than the encoded length, and the instruction raises
 \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION}. An extrashort or short instruction has no payload and
 no padding.
 
@@ -98,8 +98,8 @@ operand does not allow, or when two fields have a sum that the form forbids.
 \item \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION}, when the required length is longer than the
 encoded length.
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM}, when an extended EA descriptor matches no EA
-form. \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, when the descriptor matches an EA form
-that its operand excludes, or when a payload holds a value that its operand does not allow.
+form, or \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, when the descriptor matches an EA form
+that its operand excludes or when a payload holds a value that its operand does not allow.
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION}, when two operands that must differ name the
 same state.
 \end{enumerate}
@@ -110,8 +110,8 @@ state.
 
 An assembler accepts the prefix \texttt{LEN n,} before an instruction, where $n$ is an encoded length that $L$ can
 give. The \nameref{bedrock-section:instruction_reference:instruction-statements} section gives the place of the prefix
-in a line of assembler source. The prefix requests an encoded length of $n$ bytes. With the prefix, the assembler selects an extended form that
-encodes the operands. The assembler reports an error in these cases:
+in a line of assembler source. The prefix requests an encoded length of $n$ bytes. With the prefix, the assembler
+selects an extended form that encodes the operands. The assembler reports an error in these cases:
 \begin{itemize}
 \item No extended form encodes the operands.
 \item $n$ is less than the required length of the selected form.
@@ -122,7 +122,7 @@ A disassembler writes \texttt{LEN n,} before an instruction whose encoded length
 
 \subsection{Representative Encodings}\label{bedrock-section:encoding:representative-encodings}
 
-Each diagram shows the opcode space of one form in each opcode space that the standard ISA uses. The diagram starts at
+For each opcode space that the standard ISA uses, one diagram shows the opcode space of one form. The diagram starts at
 byte 0, and each byte reads from bit 7 to bit 0. The diagrams do not show payloads. The page of the instruction gives
 the operand of each field letter.
 \BedrockFragment{isa/OPCODE_SPACE}{examples}
