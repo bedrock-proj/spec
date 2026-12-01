@@ -32,3 +32,43 @@ frame saves it in \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDIN
 \BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}. The stacked return of \BedrockRef{isa/instructions/ERET}
 restores it from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING} of the frame, and the U-bank return
 restores it from \BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}.
+
+\subsection{Protected Continuations}\label{bedrock-section:instruction_execution:protected-continuations}
+
+A call makes a continuation, the address at which execution continues after the return. A protected call makes a
+continuation with a PA. \BedrockRef{isa/extensions/CFI/instructions/PCALL} and
+\BedrockRef{isa/extensions/CFI/instructions/PLCALL} write it in a stack record.
+\BedrockRef{isa/extensions/CFI/instructions/FPCALL} keeps it resident in \BedrockRef{isa/registers/LINK/LPC} and
+\BedrockRef{isa/registers/LINK/LPA}. A protected return authenticates the PA before it transfers control, as the
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives.
+
+A return takes its continuation from the place that its own description gives. It does not check which call made the
+continuation. These calls and returns use the same place, so each pair restores the stack pointer of the call:
+\begin{itemize}
+\item \BedrockRef{isa/instructions/CALL} or \BedrockRef{isa/instructions/FCALL} with \BedrockRef{isa/instructions/RET}.
+\item \BedrockRef{isa/extensions/CFI/instructions/PCALL} or \BedrockRef{isa/extensions/CFI/instructions/FPCALL} with
+\BedrockRef{isa/extensions/CFI/instructions/PRET}.
+\item \BedrockRef{isa/instructions/LCALL} with \BedrockRef{isa/instructions/LRET}.
+\item \BedrockRef{isa/extensions/CFI/instructions/PLCALL} with \BedrockRef{isa/extensions/CFI/instructions/PLRET}.
+\end{itemize}
+Any other combination applies the rules of the return to the state that the call left. A return that does not
+authenticate gives up the protection of a protected continuation that it uses.
+
+For example, the CFI key is not zero and \texttt{SP} is \texttt{0x8000}:
+\begin{itemize}
+\item \BedrockRef{isa/extensions/CFI/instructions/PCALL} writes its 16-byte record at \texttt{0x7FF0}. A
+\BedrockRef{isa/instructions/RET} then reads only the \texttt{PC} slot at \texttt{0x7FF0} and sets \texttt{SP} to
+\texttt{0x7FF8}. The \texttt{PA} slot stays on the stack, and no authentication occurs.
+\item \BedrockRef{isa/extensions/CFI/instructions/FPCALL} keeps the continuation resident and sets \texttt{SP} to
+\texttt{0x7FF0}. A \BedrockRef{isa/instructions/RET} then returns through the resident continuation, adds 16 to
+\texttt{SP} and does not authenticate.
+\item \BedrockRef{isa/instructions/CALL} writes its 8-byte record at \texttt{0x7FF8}. A
+\BedrockRef{isa/extensions/CFI/instructions/PRET} then reads the 16 bytes at \texttt{0x7FF8} as a protected record. Its
+\texttt{PA} slot is the 8 bytes at \texttt{0x8000}, which the call did not write, so the authentication fails unless
+those bytes equal the PA of the continuation. A failure raises
+\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE}.
+\end{itemize}
+
+An event prologue saves the interrupted link state before it makes a call, as the
+\BedrockRef{isa/registers/LINK} description gives. A prologue that can change the CFI key also saves the key, with
+\BedrockRef{isa/extensions/CFI/instructions/CFISSAVE}, before it changes the key.

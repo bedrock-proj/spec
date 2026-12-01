@@ -19,5 +19,12 @@ return is its \BedrockRef{isa/registers/SPECIAL/PC} and \BedrockRef{isa/register
 returns are two separate domains. The implementation defines the construction and the serialization of these inputs. A
 construction accepts a chosen forgery with a probability not greater than $1 / (2^{63} - 1)$ for each independent
 attempt, and it gives the same PA on every processor and after every suspend and resume of the same architectural
-context. A protected return authenticates a continuation when its PA is equal to the PA of its continuation with the
+context. A construction that also uses other inputs, such as the privilege mode or the address space, keeps the same
+stability for those inputs.
+
+The PA does not distinguish two continuations whose key, continuation, \BedrockRef{isa/registers/SEGMENT/SS},
+\BedrockRef{isa/registers/SPECIAL/SP} and domain are equal. So a protected record that was written earlier at the same
+stack depth authenticates again when software writes it back. The PA does not hide the continuation that it protects.
+
+A protected return authenticates a continuation when its PA is equal to the PA of its continuation with the
 current key, \BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP}.

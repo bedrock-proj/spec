@@ -555,6 +555,40 @@ def test_pret_authenticates_the_record_that_pcall_writes(
     assert tree.evaluate(_protected(key, between), "scenario()") == expected
 
 
+@pytest.mark.parametrize(
+    ("call", "ret", "expected"),
+    [
+        # Protected Continuations: RET after PCALL reads only the PC slot of the 16-byte record at 0x7FF0, leaves SP at
+        # 0x7FF8 and does not authenticate.
+        ("PCALL", "RET", "(SINGLE_STEP, 0x0000000000003003, 0x0000000000007FF8)"),
+        # RET after FPCALL returns through the resident continuation and adds 16 to SP, without authentication.
+        ("FPCALL", "RET", "(SINGLE_STEP, 0x0000000000003003, 0x0000000000008000)"),
+        # PRET after CALL reads the 16 bytes at 0x7FF8; the PA slot at 0x8000, which CALL did not write, holds 0, so
+        # the authentication fails and PRET changes neither PC nor SP.
+        ("CALL", "PRET", "(RETURN_AUTHENTICATION_FAILURE, 0x0000000000005000, 0x0000000000007FF8)"),
+    ],
+)
+def test_a_return_that_does_not_match_its_call_applies_its_own_rules(
+    shared_tree: Any, call: str, ret: str, expected: str
+) -> None:
+    tree = shared_tree([call.lower(), ret.lower()])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          {_CFI_STATE}
+          LKH = 0x0123456789ABCDEF;
+          LKL = 0x0FEDCBA987654321;
+          let raised : event = try {{
+            {call}(Relative(0x0000000000002000));
+            {ret}();
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, next_pc, SP)
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
 def test_pcall_with_a_zero_key_raises_invalid_control_transition(shared_tree: Any) -> None:
     # LINK_KEY: a zero key raises the event before any access to the stack; SP keeps its value.
     tree = shared_tree(["pcall", "pret"])
