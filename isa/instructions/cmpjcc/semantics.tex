@@ -2,14 +2,14 @@
 \BedrockRef{isa/instructions/CMPJcc} subtracts \texttt{rhs} from \texttt{lhs} at the selected size. It finds the values
 of \BedrockRef{isa/registers/STATE/FLAGS#Z}, \BedrockRef{isa/registers/STATE/FLAGS#N},
 \BedrockRef{isa/registers/STATE/FLAGS#C} and \BedrockRef{isa/registers/STATE/FLAGS#V} that
-\BedrockRef{isa/instructions/CMP} writes for the same operands, and it tests the condition that \texttt{cc} selects on
-these values, as the \nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter
+\BedrockRef{isa/instructions/CMP} writes for the same operands. It tests the condition that \texttt{cc} selects on these
+values, as the \nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter
 gives. \BedrockRef{isa/instructions/CMPJcc} writes neither the difference nor \BedrockRef{isa/registers/STATE/FLAGS},
 and it does not read \BedrockRef{isa/registers/STATE/FLAGS}.
 
-When the condition is true, \BedrockRef{isa/instructions/CMPJcc} writes to \BedrockRef{isa/registers/SPECIAL/PC} the
-address of the \BedrockRef{isa/instructions/CMPJcc} instruction
-plus the displacement of \texttt{target}, modulo $2^{64}$, as the
+When the condition is true, \BedrockRef{isa/instructions/CMPJcc} writes the address of the
+\BedrockRef{isa/instructions/CMPJcc} instruction plus the displacement of \texttt{target}, modulo $2^{64}$, to
+\BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. When the condition is false, execution continues at the
 next instruction. \BedrockRef{isa/instructions/CMPJcc} is a direct control transfer and does not change
@@ -25,8 +25,8 @@ next instruction.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/CMPJcc} raises no event of its own. The control transfer does not check the new
-\BedrockRef{isa/registers/SPECIAL/PC}.
-The fetch at the new \BedrockRef{isa/registers/SPECIAL/PC} checks it, and an event of that fetch is an exception of the
-instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}, as the
+\BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the new \BedrockRef{isa/registers/SPECIAL/PC} checks the new
+\BedrockRef{isa/registers/SPECIAL/PC}. An event of that fetch is an exception of the instruction at the new
+\BedrockRef{isa/registers/SPECIAL/PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.

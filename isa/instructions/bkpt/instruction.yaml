@@ -1,6 +1,6 @@
 name: BKPT
 title: "Breakpoint"
-description: Raise the breakpoint exception.
+description: Raises the breakpoint exception.
 prose: [semantics]
 privilege: unprivileged
 landing: true

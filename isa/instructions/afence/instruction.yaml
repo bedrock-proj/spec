@@ -1,6 +1,6 @@
 name: AFENCE
 title: "Address Fence"
-description: Order prior memory operations before later memory operations.
+description: Orders prior memory operations before later memory operations.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

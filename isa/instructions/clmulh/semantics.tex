@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/CLMULH} reads the \texttt{Q} values of \texttt{dst} and \texttt{src}. It treats each value
-as a polynomial over $\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$, and multiplies the two
+as a polynomial over $\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$. It multiplies the two
 polynomials. The product is the 128-bit value
 \[
   P = \bigoplus_{i=0}^{63} \mathtt{src}_i \cdot (\mathtt{dst} \ll i) ,

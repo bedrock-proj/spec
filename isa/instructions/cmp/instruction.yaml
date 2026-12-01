@@ -1,6 +1,6 @@
 name: CMP
 title: "Compare"
-description: Computes a comparison result and updates condition codes without storing the temporary value.
+description: Subtracts rhs from lhs and updates FLAGS without storing the difference.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}

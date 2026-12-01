@@ -1,6 +1,6 @@
 name: BNDUXI
 title: "Unsigned Bounds Check Exclusive-Inclusive"
-description: Checks unsigned value membership in the exclusive-inclusive interval (lo, hi].
+description: Checks whether an unsigned value is in the exclusive-inclusive interval (lo, hi].
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}

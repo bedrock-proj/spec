@@ -1,6 +1,6 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/CLMUL} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It treats each
-value as a polynomial over $\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$, and multiplies the two
+value as a polynomial over $\operatorname{GF}(2)$, in which bit $i$ is the coefficient of $x^i$. It multiplies the two
 polynomials. The product is the $2n$-bit value
 \[
   P = \bigoplus_{i=0}^{n-1} \mathtt{src}_i \cdot (\mathtt{dst} \ll i) ,

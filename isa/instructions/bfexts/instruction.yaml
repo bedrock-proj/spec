@@ -1,6 +1,6 @@
 name: BFEXTS
 title: "Bitfield Extract Signed"
-description: Extracts a contiguous bitfield and sign-extends it.
+description: Extracts a bit field and sign-extends it.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}

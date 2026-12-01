@@ -1,12 +1,11 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/CMPXCHGP} reads the register pairs \texttt{expected} and \texttt{desired} as 128-bit
-values, as the
-\nameref{bedrock-section:data_formats:register-pairs} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. It reads the 16-byte value at \texttt{memory} and compares it with the original value of \texttt{expected}.
-When all 128 bits are equal, the comparison succeeds and \BedrockRef{isa/instructions/CMPXCHGP} writes \texttt{desired}
-to \texttt{memory}.
-Otherwise the comparison fails and \texttt{memory} does not change. In both cases \texttt{expected} receives the value
-that \BedrockRef{isa/instructions/CMPXCHGP} read.
+values, as the \nameref{bedrock-section:data_formats:register-pairs} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. It reads the 16-byte value at \texttt{memory} and compares it with
+the original value of \texttt{expected}. When all 128 bits are equal, the comparison succeeds and
+\BedrockRef{isa/instructions/CMPXCHGP} writes \texttt{desired} to \texttt{memory}. Otherwise the comparison fails and
+\texttt{memory} does not change. In both cases \texttt{expected} receives the value that
+\BedrockRef{isa/instructions/CMPXCHGP} read.
 
 For example, \texttt{expected} is the pair of \texttt{R0} and \texttt{R1}. \texttt{R0} holds
 \texttt{0x0000000000000001}, and \texttt{R1} holds \texttt{0x0000000000000000}. The 16 bytes at \texttt{memory} hold the

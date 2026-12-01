@@ -1,6 +1,6 @@
 name: BFINS
 title: "Bitfield Insert"
-description: Inserts low source bits into a contiguous destination bitfield.
+description: Inserts the low bits of the source into a bit field of the destination.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: dst}
@@ -10,7 +10,7 @@ operands:
   lsb: 'The position of the lowest bit of the bit field in $\mathtt{dst}$.'
   width: 'The width of the bit field minus 1.'
   src: 'The value whose low bits BFINS inserts.'
-  dst: 'The value that receives the bit field in place of its bits at the field.'
+  dst: 'The value that holds the bit field, and the location that receives the result.'
 forms:
   # BFINS.{B|W|L|Q}(z) imm6(l), imm6(w), Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG

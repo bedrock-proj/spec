@@ -1,6 +1,6 @@
 name: BNDSII
 title: "Signed Bounds Check Inclusive-Inclusive"
-description: Checks signed value membership in the inclusive-inclusive interval [lo, hi].
+description: Checks whether a signed value is in the inclusive-inclusive interval [lo, hi].
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true, repcc_observes: computed}

@@ -1,7 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/instructions/ADC} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits and the incoming
-carry, the value of \BedrockRef{isa/registers/STATE/FLAGS#C} before \BedrockRef{isa/instructions/ADC}. It adds
-\texttt{dst}, \texttt{src} and the incoming carry modulo $2^{n}$ and writes the sum to \texttt{dst}.
+\BedrockRef{isa/instructions/ADC} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It also reads
+the incoming carry, which is the value of \BedrockRef{isa/registers/STATE/FLAGS#C} before
+\BedrockRef{isa/instructions/ADC}. It adds \texttt{dst}, \texttt{src} and the incoming carry modulo $2^{n}$ and writes
+the sum to \texttt{dst}.
 
 A register \texttt{dst} receives the sum zero-extended to the width of the register, as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -37,5 +38,5 @@ as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
-\BedrockRef{isa/instructions/ADC} writes no operand and does not change \BedrockRef{isa/registers/STATE/FLAGS}: a
+\BedrockRef{isa/instructions/ADC} writes no operand and does not change \BedrockRef{isa/registers/STATE/FLAGS}. A
 faulting load comes before the store, and a faulting store writes no byte.
