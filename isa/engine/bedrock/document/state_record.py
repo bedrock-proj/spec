@@ -74,7 +74,7 @@ def record(render: Render, declared: StateRecord, spec: IsaSpec) -> str:
         if offset != end:
             rows.append(_padding(end, _minus(offset, end)))
         names = [declared.units[index + position].name for position in range(count)]
-        rows.append(Row(offset, _slot_name(slot, names), unit, count, _meaning(render, slot), names[0], names[-1]))
+        rows.append(Row(offset, names[0], unit, count, _meaning(render, slot), names[0], names[-1]))
         index += count
         last_offset, last_unit = sizes[index - 1]
         end = Size(last_offset.constant + last_unit.constant, last_offset.factor + last_unit.factor)
@@ -139,12 +139,6 @@ def _padding(offset: Size, size: Size | None) -> Row:
 
 def _rows(row: Row) -> float:
     return SLOT_ROWS if row.count <= 1 else SERIES_ROWS * min(row.count, 5)
-
-
-def _slot_name(slot: Any, names: list[str]) -> str:
-    if len(names) > 1:
-        return f"{names[0]}–{names[-1]}"
-    return names[0]
 
 
 def _meaning(render: Render, slot: Any) -> str:

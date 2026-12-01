@@ -1,0 +1,2 @@
+<# A range of names or numbers: each end in typewriter type, joined by an en dash of the text font. #>
+<% macro code_range(first, last) %>\texttt{<< first|string|tex >>}<% if last != first %>--\texttt{<< last|string|tex >>}<% endif %><% endmacro %>

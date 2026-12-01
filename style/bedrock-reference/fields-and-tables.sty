@@ -129,13 +129,13 @@
     {\textbf{Register} & \textbf{Reset} & \textbf{Description}}%
 }{%
   \end{BedrockReferenceTable}}
-\newcommand{\BedrockRegisterRow}[4]{#1\texttt{#2} & #3 & #4\\}
+\newcommand{\BedrockRegisterRow}[4]{#1#2 & #3 & #4\\}
 \NewDocumentEnvironment{BedrockEncodedRegisterTable}{m}{%
   \begin{BedrockReferenceTable}{#1}{L{1.05in}L{0.75in}L{1.05in}L{2.55in}}%
     {\textbf{Register} & \textbf{Encoding} & \textbf{Reset} & \textbf{Description}}%
 }{%
   \end{BedrockReferenceTable}}
-\newcommand{\BedrockEncodedRegisterRow}[5]{#1\texttt{#2} & \texttt{#3} & #4 & #5\\}
+\newcommand{\BedrockEncodedRegisterRow}[5]{#1#2 & #3 & #4 & #5\\}
 
 % CPUID leaves: class, leaf, name, the indices it defines and a summary.
 \NewDocumentEnvironment{BedrockLeafTable}{m}{%

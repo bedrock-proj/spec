@@ -1,3 +1,4 @@
+<% from "code_range.tex.j2" import code_range %>
 <% if record.symbol %>
 In this record, << record.symbol[0] >> is << record.symbol[1]|tex >>. The record is <% if record.total %><< record.total >> bytes<% else %><< record.end >> bytes and padding to a multiple of << record.align >> bytes<% endif %>. Its alignment is << record.align >> bytes.
 <% else %>
@@ -22,7 +23,7 @@ The record is << record.total >> bytes. Its alignment is << record.align >> byte
 
 \begin{BedrockReferenceTable}{<< record.caption|tex >> Slots}{L{1.10in}L{1.00in}L{1.10in}L{2.20in}}{\textbf{Offset} & \textbf{Slot} & \textbf{Bytes} & \textbf{Content}}
 <% for row in record.rows %>
-  << row.offset >> & <% if row.count %>\texttt{<< row.name|tex >>}<% endif %> & <% if row.unit %><% if row.count > 1 %><< row.count >> $\times$ << row.unit >><% else %><< row.unit >><% endif %><% elif row.count == 0 %>to a multiple of << record.align >><% endif %> & << row.meaning >>\\
+  << row.offset >> & <% if row.count %><< code_range(row.first, row.last) >><% endif %> & <% if row.unit %><% if row.count > 1 %><< row.count >> $\times$ << row.unit >><% else %><< row.unit >><% endif %><% elif row.count == 0 %>to a multiple of << record.align >><% endif %> & << row.meaning >>\\
 <% endfor %>
 \end{BedrockReferenceTable}
 <% for layout in layouts %>

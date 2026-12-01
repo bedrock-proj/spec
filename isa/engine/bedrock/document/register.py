@@ -29,18 +29,6 @@ class Row:
     registers: list[Register]
 
     @property
-    def name(self) -> str:
-        first, last = self.registers[0].name, self.registers[-1].name
-        return first if len(self.registers) == 1 else f"{first}--{last}"
-
-    @property
-    def encoding(self) -> str:
-        first, last = self.registers[0].encoding, self.registers[-1].encoding
-        if first is None:
-            return ""
-        return str(first) if len(self.registers) == 1 else f"{first}--{last}"
-
-    @property
     def description(self) -> str:
         first = self.registers[0]
         if len(self.registers) == 1:

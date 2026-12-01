@@ -342,18 +342,18 @@ def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, reference_t
 def test_the_register_chapters(reference_text: str) -> None:
     text = reference_text
     assert r"\subsection{General-Purpose Registers}\BedrockAnchor{bedrock:isa/registers/GENERAL}" in text
-    general = r"{R0--R15}{0--15}{\texttt{0}}{General-purpose register $n$.}"
+    general = r"{\texttt{R0}--\texttt{R15}}{\texttt{0}--\texttt{15}}{\texttt{0}}{General-purpose register $n$.}"
     assert general in text
-    assert r"{PC}{from \BedrockLink{bedrock:isa/control_registers/BOOTPC}{\texttt{BOOTPC}}}" in text
+    assert r"{\texttt{PC}}{from \BedrockLink{bedrock:isa/control_registers/BOOTPC}{\texttt{BOOTPC}}}" in text
     assert r"\subsubsection*{Segment Register Value}\BedrockAnchor{bedrock:isa/registers/formats/SEGMENT}" in text
     assert r"\BedrockLink{bedrock:isa/registers/formats/SEGMENT}{segment register value}" in text
-    assert r"{STATUS}{\texttt{0x10}}" in text
+    assert r"{\texttt{STATUS}}{\texttt{0x10}}" in text
     # FP adds FFLAGS and FSTATUS to the base state registers: they show in the state table, the description ending
     # with their extension in parentheses.
     state = text.index(r"\begin{BedrockRegisterTable}{State Registers}")
     fflags = text.index(r"\BedrockAnchor{bedrock:isa/registers/STATE/FFLAGS}")
     assert state < fflags < text.index(r"\end{BedrockRegisterTable}", state)
-    assert r"{FFLAGS}{\texttt{0}}{Accrued IEEE 754 floating-point exception flags. (FP)}" in text
+    assert r"{\texttt{FFLAGS}}{\texttt{0}}{Accrued IEEE 754 floating-point exception flags. (FP)}" in text
     assert r"These registers are part of the FP extension." in text
     assert r"\section{FP Registers}" not in text
     assert r"\BedrockValueRow{bedrock:isa/registers/STATE/FSTATUS/RM:NEAREST_EVEN}" in text
@@ -686,11 +686,14 @@ def test_state_records_lay_out_slots_as_manual_17(spec: Any) -> None:
     # The base user-state record is 192 bytes; GS0-GS4 start at 0x80 and FLAGS is at 0xa8.
     user = record(render, spec.registry.get("isa/state_records/USER"), spec)
     assert "The record is 192 bytes. Its alignment is 8 bytes." in user
-    assert r"\texttt{0x80} & \texttt{GS0–GS4} & 5 $\times$ 8" in user and r"\texttt{0xA8} & \texttt{FLAGS}" in user
+    assert (
+        r"\texttt{0x80} & \texttt{GS0}--\texttt{GS4} & 5 $\times$ 8" in user
+        and r"\texttt{0xA8} & \texttt{FLAGS}" in user
+    )
     # Manual 17.4: V0 at 0x40, P0 at 0x40 + 32B, the payload ends at 0x40 + 34B and pads to 64 bytes.
     vector = record(render, spec.registry.get("isa/extensions/VECTOR/state_records/USER"), spec)
-    assert r"\texttt{0x40} & \texttt{V0–V31} & 32 $\times$ $B$" in vector
-    assert r"\texttt{0x40} + $32B$ & \texttt{P0–P15} & 16 $\times$ $B/8$" in vector
+    assert r"\texttt{0x40} & \texttt{V0}--\texttt{V31} & 32 $\times$ $B$" in vector
+    assert r"\texttt{0x40} + $32B$ & \texttt{P0}--\texttt{P15} & 16 $\times$ $B/8$" in vector
     assert r"\texttt{0x40} + $34B$ &  & to a multiple of 64 & Padding" in vector
     # Manual 17: SAVE and RESTORE own the base user record; FSAVE and FRESTORE the floating-point record.
     table = transfers(render, spec.base.content(STATE_RECORDS), spec)
