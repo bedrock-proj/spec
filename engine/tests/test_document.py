@@ -948,7 +948,7 @@ def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_
     document = reference(spec, tree.root).only(["events"])
     text = write(document, renderer(spec, tree.root), tmp_path / "out").read_text()
     assert r"{SAVED\_LANDING\_PENDING}{13}{Prior LANDING\_PENDING state. (CFI)}" in text
-    assert r"{FRAME\_TYPE}{11..8}{Payload layout code; it does not classify the event.}" in text
+    assert r"{FRAME\_TYPE}{11..8}{Payload layout code. It does not classify the event.}" in text
     assert "Extension}" not in text.split(r"\section{Events}")[1]
 
 
