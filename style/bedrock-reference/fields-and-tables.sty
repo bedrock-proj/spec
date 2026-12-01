@@ -107,6 +107,14 @@
   \end{BedrockReferenceTable}}
 \newcommand{\BedrockExtensionRow}[4]{\texttt{#1} & #2 & #3 & #4\\}
 
+% The field index: a declaration with fields, the declaration it is part of, and its fields.
+\NewDocumentEnvironment{BedrockFieldIndexTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.55in}L{1.45in}L{2.40in}}%
+    {\textbf{Name} & \textbf{Part Of} & \textbf{Fields}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockFieldIndexRow}[3]{#1 & #2 & #3\\}
+
 % Instructions of an instruction set: the mnemonic, linked to its entry, and its description.
 \NewDocumentEnvironment{BedrockSummaryTable}{m}{%
   \begin{BedrockReferenceTable}{#1}{L{1.10in}L{4.30in}}%

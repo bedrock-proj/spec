@@ -130,6 +130,20 @@ def test_the_extension_table_gives_each_unit_with_its_dependencies_and_availabil
     assert label("isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTORFP") in vectorfp
 
 
+def test_the_field_index_links_every_field_of_a_declaration(spec: Any, reference_text: str) -> None:
+    # The canonical field name table of the old manual missed STATUS.UO and STATUS.EDEPTH (goal.md 3절).
+    rows = [line.strip() for line in reference_text.splitlines() if line.strip().startswith(r"\BedrockFieldIndexRow{")]
+    status = next(
+        row for row in rows if row.startswith(r"\BedrockFieldIndexRow{\BedrockLink{bedrock:isa/registers/STATE/STATUS}")
+    )
+    fields = list(spec.registry.get("isa/registers/STATE/STATUS").fields.labelled())
+    for _, field in fields:
+        assert label(field.path) in status, field.name
+    assert {"UO", "EDEPTH"} <= {field.name for _, field in fields}
+    parameters = [row for row in rows if "{PARAMETERS}" in row]
+    assert len(parameters) == 5 and len(set(parameters)) == 5
+
+
 def test_the_selector_table_gives_access_and_reset(reference_text: str) -> None:
     # U-264, U-265: ICAP is read-only and holds an implementation value; PTCR is read/write and resets to 0.
     def row(name: str) -> str:

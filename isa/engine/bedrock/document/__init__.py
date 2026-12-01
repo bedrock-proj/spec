@@ -24,6 +24,7 @@ from bedrock.document import (
     event,
     execution,
     extension,
+    field_index,
     instruction,
     memory,
     page_table,
@@ -57,6 +58,7 @@ from bedrock.unit import Unit
 FRAGMENTS = (
     ANCHOR,
     Fragment(Unit, "terms", term.terms),
+    Fragment(Unit, "field_index", field_index.field_index),
     Fragment(CONTROL_REGISTERS, "selectors", control_register.selectors),
     Fragment(CONTROL_REGISTERS, "formats", control_register.formats),
     Fragment(CPUID_CLASSES, "selector", cpuid.selector),
