@@ -1,45 +1,39 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} converts each active \texttt{H}, \texttt{S} or \texttt{D}
-source value, as \texttt{size} selects, to a signed integer of the size \texttt{L}, rounding toward zero. Each element
-is a container of the larger of the source size and 32 bits, as the
-\nameref{bedrock-section:data_formats:width-changing-elements} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. For each active container, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} reads the source
-value from the low bytes of the source size of the container of \texttt{src}. It writes the integer to the low 32 bits
-of the container of \texttt{dst} with the same index, and the other bits of that container keep their values. When
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and
-raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate
-register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
-
-For example, with VLEN 128, \texttt{VFCVTL.D} has two 64-bit containers, and \texttt{govern} has bit 0 set. Container 0
-of \texttt{src} holds the \texttt{D} value $-2.75$ (\texttt{0xC006000000000000}), and container 0 of \texttt{dst} holds
-\texttt{0x1111111122222222}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} rounds $-2.75$ toward zero to $-2$
-(\texttt{0xFFFFFFFE}). When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, it writes \texttt{0xFFFFFFFE} to the
-low 32 bits of the container, so the container holds \texttt{0x11111111FFFFFFFE}. \texttt{VFCVTL.H} has 32-bit
-containers, and the integer fills each active container.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} converts each active source value, in the format that
+\texttt{size} selects, to a signed integer of the size \texttt{L}. Each element is a container of the larger of the
+source size and 32 bits, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} reads the source value from the low bytes of the source size of
+the container of \texttt{src}. It writes the integer to the low 32 bits of the container of \texttt{dst} with the same
+index. The other bits of that container keep their values. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL}
+sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
-The container count is VLEN divided by the container size.
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
+The container count depends on the VLEN that \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The governing bits of \texttt{govern} for the container size select the active containers, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive container of \texttt{dst} keeps its value.
+gives. The governing bits of \texttt{govern} for the container size select the active containers. An inactive container
+follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active conversion follows the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
-\nameref{bedrock-chapter:data_formats} chapter for a conversion to a signed integer: that section gives the result and
-the causes of a NaN, an infinity and a value outside the range of the integer. A valid conversion that discards a
-fraction generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. Each active element has its own operands, result and
-causes, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives. An inactive element
-generates no cause. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} joins the causes of all active elements
-into one set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, by the rules of that section.
+\nameref{bedrock-chapter:data_formats} chapter for a conversion to a signed integer.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} joins the causes of all active elements into one set and tests
+the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
 
-For example, the conversion of $-2.75$ to $-2$ generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. \texttt{VFCVTL.D}
-converts $-2^{31}$ (\texttt{0xC1E0000000000000}) to \texttt{0x80000000} with no cause. It converts $2^{31}$
-(\texttt{0x41E0000000000000}), which is greater than the range of the integer, to \texttt{0x7FFFFFFF} and generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NV}.
+For example, when VLEN is 128, \texttt{VFCVTL.D} has two 64-bit containers. \texttt{govern} has bit 0 set. Container 0
+of \texttt{src} holds the \texttt{D} value $-2.75$ (\texttt{0xC006000000000000}), and container 0 of \texttt{dst} holds
+\texttt{0x1111111122222222}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} truncates $-2.75$ toward zero to
+$-2$ (\texttt{0xFFFFFFFE}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} writes
+\texttt{0xFFFFFFFE} to the low 32 bits of the container. The container then holds \texttt{0x11111111FFFFFFFE}.
+\texttt{VFCVTL.H} has 32-bit containers, and the integer fills each active container. \texttt{VFCVTL.D} converts
+$-2^{31}$ (\texttt{0xC1E0000000000000}) to \texttt{0x80000000} with no cause. The value $2^{31}$
+(\texttt{0x41E0000000000000}) is greater than the range of the integer. \texttt{VFCVTL.D} converts it to
+\texttt{0x7FFFFFFF} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its
-enable bit set. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTL} then writes no element and does not change
-\BedrockRef{isa/registers/STATE/FFLAGS}.
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.

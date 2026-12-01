@@ -1,25 +1,23 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} reads the \texttt{H}, \texttt{S} or \texttt{D} value of
-\texttt{src}, as \texttt{size} selects, from the bits of the register that the
-\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, and writes it to every element of \texttt{dst}. It
-copies the bits of the value: a NaN keeps its payload and a signaling NaN stays signaling. A write of a vector or
-predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} reads the value of \texttt{src} in the format that \texttt{size}
+selects, from the bits of the register that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size. It
+writes the value to every element of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} copies the
+bits of the value. A NaN keeps its payload. A signaling NaN stays signaling. A write of a vector or predicate register
+writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, with VLEN 128 and the size \texttt{S}, \texttt{src} holds the signaling NaN \texttt{0x7F800001}.
+For example, when VLEN is 128 and the size is \texttt{S}, \texttt{src} holds the signaling NaN \texttt{0x7F800001}.
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} writes \texttt{0x7F800001} to each of the four elements of
 \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. \BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} writes every element of \texttt{dst}.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} applies no step of the
-\nameref{bedrock-section:data_formats:floating-point-operations} section of
-the \nameref{bedrock-chapter:data_formats} chapter, generates no cause and does not change
-\BedrockRef{isa/registers/STATE/FFLAGS}.
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter. It generates no cause and does not change \BedrockRef{isa/registers/STATE/FFLAGS}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFDUP} raises no event of its own.

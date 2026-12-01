@@ -1,13 +1,11 @@
-For each active H, S or D element, VFABS clears the sign bit and keeps the other bits.
+For each active element, VFABS clears the sign bit of the element and keeps the other bits.
 
-The three forms differ in where the operands are:
+The three forms read and write these operands:
 \begin{description}
 \item[Register form] VFABS reads each active destination element and overwrites it with the result.
-\item[Memory-source form] VFABS reads each active memory element and writes the result to the corresponding destination
-element.
-\item[Memory-destination form] VFABS transforms each active element of the source register and writes the result to the
-corresponding memory element.
+\item[Memory-source form] VFABS reads each active memory element and writes the result to the destination element with
+the same index.
+\item[Memory-destination form] VFABS reads each active element of the source register and writes the result to the
+memory element with the same index.
 \end{description}
-In the register form and the memory-source form, an inactive destination element keeps its previous value. In the
-memory-destination form, an inactive memory element keeps its previous value. The destination transaction is therefore a
-element-wise read-modify-write.
+In every form, an inactive destination element keeps its previous value.

@@ -1,9 +1,9 @@
-VFCMPcc compares each pair of corresponding active elements. The register form reads both elements from vector
-registers. The memory form reads the \texttt{rhs} element from the corresponding active
-\BedrockRef{isa/extensions/VECTOR/VEA} location. The condition is a floating-point condition, as the
-\nameref{bedrock-section:flags:floating-point-conditions} section of the \nameref{bedrock-chapter:flags} chapter gives.
-It tests the relation of the \texttt{lhs} element to
-the \texttt{rhs} element in the H, S or D format.
+For each active element, VFCMPcc compares the element of \texttt{lhs} with the element of \texttt{rhs} with the same
+index. The register form reads both elements from vector registers. The memory form reads each active element of
+\texttt{rhs} from its \BedrockRef{isa/extensions/VECTOR/VEA} location. The condition is a floating-point condition, as
+the \nameref{bedrock-section:flags:floating-point-conditions} section of the \nameref{bedrock-chapter:flags} chapter
+gives. The condition tests the relation of the element of \texttt{lhs} to the element of \texttt{rhs} in the format of
+the element size.
 
-VFCMPcc writes a complete predicate value to the destination. It sets a significant result bit when the governing bit is
-set and the condition is true for that element. It clears every other predicate bit.
+VFCMPcc writes a complete predicate value to \texttt{dst}. The result of an element is 1 when its governing bit is 1
+and the condition is true for that element. VFCMPcc writes 0 to every other bit of \texttt{dst}.

@@ -1,5 +1,4 @@
-The governing predicate selects the active elements. VFADD adds the elements of each active element independently. An
-inactive
-destination element keeps its previous value.
-
-For H, S and D elements, VFADD rounds each active result according to the floating-point environment.
+For each active element, VFADD adds the elements of its two operands with the same index. The governing predicate
+selects the active elements. An inactive destination element keeps its previous value. VFADD rounds each active sum by
+the rules of the \nameref{bedrock-section:data_formats:rounding} section of the \nameref{bedrock-chapter:data_formats}
+chapter.
