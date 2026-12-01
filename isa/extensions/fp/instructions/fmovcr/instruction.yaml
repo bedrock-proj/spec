@@ -1,6 +1,6 @@
 name: FMOVCR
 title: "Floating-Point Move Constant"
-description: Loads a named architectural constant in the selected format, chosen by an unsigned 8-bit ID.
+description: Writes the constant that an unsigned 8-bit ID selects, in the selected format.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

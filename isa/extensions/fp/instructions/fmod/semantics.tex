@@ -2,30 +2,26 @@
 \BedrockRef{isa/extensions/FP/instructions/FMOD} reads \texttt{dst} and \texttt{src} in the format that \texttt{size}
 selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value
-of the format. Let $x$ be \texttt{dst} and $y$ be \texttt{src}. For finite operands with $y$ not zero,
-\BedrockRef{isa/extensions/FP/instructions/FMOD} takes $q$ as $x/y$ truncated toward zero and writes $r = x - qy$,
-computed with exact intermediate arithmetic, to \texttt{dst}. A zero $r$ has the sign of $x$. An F register \texttt{dst}
-receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in
-the bits above them. A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An
-immediate \texttt{src} is a floating-point immediate of the \nameref{bedrock-section:effective_address:fea-profile}
-section of the \nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the
-format that \texttt{size} selects, operand evaluation
-converts it to that format, and the causes of that conversion join the causes of
-\BedrockRef{isa/extensions/FP/instructions/FMOD}.
+of the format. Let $x$ be \texttt{dst} and $y$ be \texttt{src}. When $x$ and $y$ are finite and $y$ is not zero, $q$ is
+$x/y$ truncated toward zero. \BedrockRef{isa/extensions/FP/instructions/FMOD} writes $r = x - qy$, computed with exact
+intermediate arithmetic, to \texttt{dst}. A zero $r$ has the sign of $x$. An F register \texttt{dst} receives the result
+in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them.
+A write of an F register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a
+floating-point immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the
+\nameref{bedrock-chapter:effective_address} chapter. That section gives the conversion of the immediate to the format
+that \texttt{size} selects and the causes of the conversion.
 
-For example, with $x = 7$ and $y = 2$, \BedrockRef{isa/extensions/FP/instructions/FMOD} gives $q = 3$ and $r = 1$.
+For example, when $x$ is 7 and $y$ is 2, $q$ is 3, and \BedrockRef{isa/extensions/FP/instructions/FMOD} writes $r = 1$.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FMOD} applies the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter, with \texttt{dst} before \texttt{src} in operand order. \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} applies to
-a subnormal operand and \BedrockRef{isa/registers/STATE/FSTATUS#DN}
-to a NaN result, as that section gives. The format can always represent the exact remainder.
+chapter, with \texttt{dst} before \texttt{src} in operand order. The format can always represent the exact remainder.
 \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} does not replace a tiny remainder, as that section gives for a result that
 the format can always represent. A NaN operand gives the NaN that the \nameref{bedrock-section:data_formats:nan-results}
 section of the \nameref{bedrock-chapter:data_formats} chapter selects. An infinite $x$ or a zero $y$ gives the default
-NaN. An infinite $y$ with a finite $x$ gives $x$. The remainder of finite operands is exact, and
-\BedrockRef{isa/extensions/FP/instructions/FMOD} does not round it.
+NaN. An infinite $y$ with a finite $x$ gives $x$. \BedrockRef{isa/extensions/FP/instructions/FMOD} does not round the
+remainder.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte
@@ -43,11 +39,10 @@ own.
 \BedrockRef{isa/extensions/FP/instructions/FMOD} raises
 \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
 to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
-of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor
-\BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
+of the \nameref{bedrock-chapter:data_formats} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
 \BedrockRef{isa/extensions/FP/instructions/FMOD} changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
-before the commit.
+before the commit. 

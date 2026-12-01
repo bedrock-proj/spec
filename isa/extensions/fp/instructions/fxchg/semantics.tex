@@ -1,20 +1,20 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FP/instructions/FXCHG} reads all 64 bits of \texttt{first} and of \texttt{second} and then
+\BedrockRef{isa/extensions/FP/instructions/FXCHG} reads all 64 bits of \texttt{first} and of \texttt{second}. It then
 writes the value of \texttt{second} to \texttt{first} and the value of \texttt{first} to \texttt{second}. The writes set
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. When \texttt{first} and \texttt{second} name the same
 register, the register keeps its value.
 
-For example, \BedrockRef{isa/extensions/FP/registers/FLOAT/F1} holds \texttt{0x3FF0000000000000}, and
-\BedrockRef{isa/extensions/FP/registers/FLOAT/F2} holds \texttt{0x000000007FC00000}.
+For example, when \BedrockRef{isa/extensions/FP/registers/FLOAT/F1} holds \texttt{0x3FF0000000000000} and
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F2} holds \texttt{0x000000007FC00000},
 \BedrockRef{isa/extensions/FP/instructions/FXCHG} with \BedrockRef{isa/extensions/FP/registers/FLOAT/F1} and
-\BedrockRef{isa/extensions/FP/registers/FLOAT/F2} writes
-\texttt{0x000000007FC00000} to \BedrockRef{isa/extensions/FP/registers/FLOAT/F1} and \texttt{0x3FF0000000000000} to
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F2} writes \texttt{0x000000007FC00000} to
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F1} and \texttt{0x3FF0000000000000} to
 \BedrockRef{isa/extensions/FP/registers/FLOAT/F2}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FXCHG} copies bits and does not apply the steps of the
+\BedrockRef{isa/extensions/FP/instructions/FXCHG} copies bits. It does not apply the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter. A NaN keeps its payload and its kind, and \BedrockRef{isa/extensions/FP/instructions/FXCHG} generates no cause.
+chapter. A NaN keeps its payload and its kind. \BedrockRef{isa/extensions/FP/instructions/FXCHG} generates no cause.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/FP/instructions/FXCHG} raises no event of its own.

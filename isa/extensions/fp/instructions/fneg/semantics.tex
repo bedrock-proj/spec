@@ -7,17 +7,15 @@ of the format. \BedrockRef{isa/extensions/FP/instructions/FNEG} writes \texttt{s
 \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F
 register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point
 immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the
-\nameref{bedrock-chapter:effective_address} chapter. When the format of the immediate differs from the format that
-\texttt{size} selects, operand evaluation
-converts it to that format, and the causes of that conversion join the causes of
-\BedrockRef{isa/extensions/FP/instructions/FNEG}.
+\nameref{bedrock-chapter:effective_address} chapter. That section gives the conversion of the immediate to the format
+that \texttt{size} selects and the causes of the conversion.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FNEG} defines its result bit by bit from \texttt{src} and does not apply the
+\BedrockRef{isa/extensions/FP/instructions/FNEG} defines its result bit by bit from \texttt{src}. It does not apply the
 steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
-\nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind, a subnormal value stays subnormal
-when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, and \BedrockRef{isa/extensions/FP/instructions/FNEG} generates
-no cause of its own. Only the conversion of an immediate \texttt{src} can generate a cause.
+\nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind. A subnormal value stays subnormal
+when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1. Only the conversion of an immediate \texttt{src} can generate a
+cause.
 
 For example, \texttt{FNEG.S} with the \texttt{src} value $+0$ (\texttt{0x00000000}) writes $-0$ (\texttt{0x80000000}).
 \texttt{FNEG.S}
@@ -42,11 +40,10 @@ own.
 \BedrockRef{isa/extensions/FP/instructions/FNEG} raises
 \BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
 to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
-of the \nameref{bedrock-chapter:data_formats} chapter gives. It then writes neither \texttt{dst} nor
-\BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
+of the \nameref{bedrock-chapter:data_formats} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
 \BedrockRef{isa/extensions/FP/instructions/FNEG} changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
-before the commit.
+before the commit. 

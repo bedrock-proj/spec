@@ -1,9 +1,8 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/FP/instructions/FMOVCR} writes the encoding of the constant that \texttt{fconst\_id} selects,
-in the format that \texttt{size}
-selects, to \texttt{dst}. \texttt{dst} receives the encoding in the bits that the
-\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0
-in the bits above them, and the write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+in the format that \texttt{size} selects, to \texttt{dst}. \texttt{dst} receives the encoding in the bits that the
+\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. The write sets
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
 The table gives the ID, the name and the value of each constant, and the encodings that \texttt{FMOVCR.S} and
 \texttt{FMOVCR.D} write. A
@@ -15,17 +14,14 @@ is the representable value nearest to it.
 \BedrockFragment{isa/extensions/FP/instructions/FMOVCR/CONSTANT}{constants}
 
 For example, \texttt{EPSILON} is $\varepsilon$ of the format, which is $2^{-23}$ in \texttt{S} and $2^{-52}$ in
-\texttt{D}. The value
-$\pi$ of \texttt{PI} is not representable in \texttt{S}, so \texttt{FMOVCR.S} writes the \texttt{S} value nearest to
-$\pi$, which is $13176795
-\times 2^{-22}$.
+\texttt{D}. The value $\pi$ of \texttt{PI} is not representable in \texttt{S}. \texttt{FMOVCR.S} writes the \texttt{S}
+value nearest to $\pi$, which is $13176795 \times 2^{-22}$.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FMOVCR} writes a fixed encoding and does not apply the steps of the
+\BedrockRef{isa/extensions/FP/instructions/FMOVCR} writes a fixed encoding. It does not apply the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter. No mode in
-\BedrockRef{isa/registers/STATE/FSTATUS} changes the result, and \BedrockRef{isa/extensions/FP/instructions/FMOVCR}
-generates no cause.
+chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} changes the result.
+\BedrockRef{isa/extensions/FP/instructions/FMOVCR} generates no cause.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/FP/instructions/FMOVCR} raises no event of its own.

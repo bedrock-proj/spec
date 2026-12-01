@@ -1,6 +1,6 @@
 name: FPOPP
 title: "Floating-Point Pop Register Pair"
-description: Pops one canonical floating-point register pair selected by an inline pair index.
+description: Pops one floating-point register pair selected by an inline pair index.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

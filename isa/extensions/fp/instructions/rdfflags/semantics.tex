@@ -2,15 +2,14 @@
 \BedrockRef{isa/extensions/FP/instructions/RDFFLAGS} reads \BedrockRef{isa/registers/STATE/FFLAGS} and writes its value
 to \texttt{dst}, zero-extended to 64 bits. It changes no other state.
 
-For example, \BedrockRef{isa/registers/STATE/FFLAGS#NV} and \BedrockRef{isa/registers/STATE/FFLAGS#NX} are the only
-flags of \BedrockRef{isa/registers/STATE/FFLAGS} that are 1. \BedrockRef{isa/extensions/FP/instructions/RDFFLAGS} writes
-\texttt{0x0000000000000011} to
-\texttt{dst}.
+For example, when \BedrockRef{isa/registers/STATE/FFLAGS#NV} and \BedrockRef{isa/registers/STATE/FFLAGS#NX} are the only
+flags of \BedrockRef{isa/registers/STATE/FFLAGS} that are 1, \BedrockRef{isa/extensions/FP/instructions/RDFFLAGS} writes
+\texttt{0x0000000000000011} to \texttt{dst}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/RDFFLAGS} does not apply the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter and generates no cause.
+chapter. It generates no cause.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/FP/instructions/RDFFLAGS} raises no event of its own.

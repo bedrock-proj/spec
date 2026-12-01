@@ -1,40 +1,40 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/FP/instructions/FRESTORE} reads the \BedrockRef{isa/extensions/FP/state_records/USER} at the
-address that \texttt{record} holds. It checks the record and then replaces the floating-point state with the values of
+address that \texttt{record} holds. It checks the record. It then replaces the floating-point state with the values of
 the record in one commit, as the \nameref{bedrock-section:state_records:floating-point-user-state-record} section of the
 \nameref{bedrock-chapter:state_records} chapter and the \nameref{bedrock-section:state_records:record-access} section of
 the \nameref{bedrock-chapter:state_records} chapter give. The \BedrockRef[presence
 bitmap]{isa/extensions/FP/state_records/USER#PRESENCE} gives the slots that hold values. After the commit,
-\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 0 when every presence bit of the record is 0,
-and 1 otherwise, as the \nameref{bedrock-section:state_records:presence-bitmap} section of the
-\nameref{bedrock-chapter:state_records} chapter gives for the presence bitmap.
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 0 when every presence bit of the record is 0, and 1 otherwise, as
+the \nameref{bedrock-section:state_records:presence-bitmap} section of the \nameref{bedrock-chapter:state_records}
+chapter gives for the presence bitmap.
 
-For example, the presence bit of \BedrockRef{isa/extensions/FP/registers/FLOAT/F0} is the only set bit of the record.
-\BedrockRef{isa/extensions/FP/instructions/FRESTORE} reads the slot of \BedrockRef{isa/extensions/FP/registers/FLOAT/F0}
-and writes its
-value to \BedrockRef{isa/extensions/FP/registers/FLOAT/F0}. \BedrockRef{isa/extensions/FP/registers/FLOAT/F1} through
+For example, when the presence bit of \BedrockRef{isa/extensions/FP/registers/FLOAT/F0} is the only set bit of the
+record, \BedrockRef{isa/extensions/FP/instructions/FRESTORE} reads the slot of
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F0} and writes its value to
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F0}. \BedrockRef{isa/extensions/FP/registers/FLOAT/F1} through
 \BedrockRef{isa/extensions/FP/registers/FLOAT/F15} receive positive zero, and \BedrockRef{isa/registers/STATE/FFLAGS}
 and \BedrockRef{isa/registers/STATE/FSTATUS} receive 0. After the commit,
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} is 1.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FRESTORE} writes \BedrockRef{isa/registers/STATE/FFLAGS} and
-\BedrockRef{isa/registers/STATE/FSTATUS} from the record and generates no cause. It does not apply the steps of the
+\BedrockRef{isa/registers/STATE/FSTATUS} from the record. It generates no cause. It does not apply the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
 chapter. The restored modes take effect for the instructions after \BedrockRef{isa/extensions/FP/instructions/FRESTORE}.
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/extensions/FP/instructions/FRESTORE} reads the record with one load of the size of the record, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
-gives, and it makes all of its checks before it changes state. The record is in the segment that
+gives. It makes all of its checks before it changes state. The record is in the segment that
 \BedrockRef{isa/registers/SEGMENT/DS} selects. The load has no memory order of its own. The
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free.
+\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free.
 
 \BedrockSemanticsItem{Events}
 An address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, and each access raises the events of the checks that the
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The load raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives. A bit of the record that must be 0 and is 1 raises
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
-gives. When \BedrockRef{isa/extensions/FP/instructions/FRESTORE} raises an event, it changes no state.
+gives. When \BedrockRef{isa/extensions/FP/instructions/FRESTORE} raises an event, it changes no state. 
