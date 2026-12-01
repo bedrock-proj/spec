@@ -1,6 +1,6 @@
 name: VPERM
 title: "Vector Permute"
-description: Select source elements with vector indices; out-of-range indices produce zero.
+description: Permutes the old destination elements by vector indices and writes zero for an out-of-range index.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

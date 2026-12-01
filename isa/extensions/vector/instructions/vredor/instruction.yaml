@@ -1,6 +1,6 @@
 name: VREDOR
 title: "Vector Bitwise OR Reduction"
-description: Reduces selected integer elements with bitwise OR and writes the scalar result to Rn.
+description: Reduces active integer elements with bitwise OR and writes the scalar result to Rn.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

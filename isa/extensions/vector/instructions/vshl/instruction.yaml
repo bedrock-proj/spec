@@ -1,6 +1,6 @@
 name: VSHL
 title: "Vector Logical Shift Left"
-description: Logically shifts each active integer element left by its selected-width count.
+description: Logically shifts each active integer element left by its count.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

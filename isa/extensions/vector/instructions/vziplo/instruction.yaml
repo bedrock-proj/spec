@@ -1,6 +1,6 @@
 name: VZIPLO
 title: "Vector Lower-Half Interleave"
-description: Interleave the lower halves of the old destination and source.
+description: Interleaves the lower halves of the old destination and source.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

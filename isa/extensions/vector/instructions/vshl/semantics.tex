@@ -1,37 +1,32 @@
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTOR/instructions/VSHL} takes the amount as the low 6 bits of the
-count, as an unsigned integer, modulo the
-element size in bits. An immediate \texttt{count} gives the count of every element. A vector or memory \texttt{count}
-gives the count of each element in its element with the same index. \BedrockRef{isa/extensions/VECTOR/instructions/VSHL}
-then shifts the element of \texttt{dst} left by
-the amount and fills the vacated low bits with 0. An amount of 0 leaves the element unchanged.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSHL} reads \texttt{dst}
-and \texttt{count} before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
+An immediate \texttt{count} gives the count of every element. A vector or memory \texttt{count} gives the count of each
+element in the element of \texttt{count} with the same index. For each active element,
+\BedrockRef{isa/extensions/VECTOR/instructions/VSHL} reads the low 6 bits of the count as an unsigned integer. The
+amount is that value modulo the element size in bits. \BedrockRef{isa/extensions/VECTOR/instructions/VSHL} shifts the
+element of \texttt{dst} left by the amount and fills the vacated low bits with 0.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSHL} reads \texttt{dst} and \texttt{count} before it writes
+\texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction does not access its memory, raises no event for it and keeps the element of \texttt{dst} unchanged. The
-result of each element depends only on the elements with its index.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
 
-For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2 are
-active, and element 3 is inactive. \texttt{dst} holds the elements \texttt{0x80000001}, \texttt{0x0000FFFF},
-\texttt{0x12345678} and \texttt{0x22222222}, and a vector \texttt{count} holds 1, 33, 64 and 4. The amounts of elements
-0, 1 and 2 are 1, 1 and 0: 33 modulo 32 is 1, and the low 6 bits of 64 are 0.
+For example, when VLEN is 128 and the size is \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
+are active, and element 3 is inactive. \texttt{dst} holds the elements \texttt{0x80000001}, \texttt{0x0000FFFF},
+\texttt{0x12345678} and \texttt{0x22222222}. A vector \texttt{count} holds 1, 33, 64 and 4. The amounts of elements 0, 1
+and 2 are 1, 1 and 0, because 33 modulo 32 is 1 and the low 6 bits of 64 are 0.
 \BedrockRef{isa/extensions/VECTOR/instructions/VSHL} writes \texttt{0x00000002}, \texttt{0x0001FFFE} and
-\texttt{0x12345678} to elements 0, 1 and 2. Element 3 keeps \texttt{0x22222222}. With the size \texttt{W}, the immediate
-\texttt{count} 35 gives every active element the amount 3.
+\texttt{0x12345678} to elements 0, 1 and 2. Element 3 keeps \texttt{0x22222222}. When the size is \texttt{W} and the
+immediate \texttt{count} is 35, every active element has the amount 3.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{count} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and
-then one store of the results to the same elements. Element $i$ is at the address of the operand plus $i$ times the
-element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each access
-checks every element that it accesses before it reads or writes any element. The load and the store of \texttt{dst} are
-two accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
+then one store of the results to the same elements. The \nameref{bedrock-section:data_formats:vector-data-in-memory}
+section gives the address of each element and the checks of each access. The load and the store of \texttt{dst} are two
+accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
 section of the \nameref{bedrock-chapter:memory_model} chapter defines it. The accesses use the segment that the
 \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects.
@@ -43,9 +38,9 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSHL} raises no event of its own. A memory
-operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for the
-access of each element that it accesses. A memory operand with an active element in MMIO raises
+\BedrockRef{isa/extensions/VECTOR/instructions/VSHL} raises no event of its own. A memory operand raises the events of
+the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand
+accesses. A memory operand with an active element in MMIO raises
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
 \BedrockRef{isa/extensions/VECTOR/instructions/VSHL} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the

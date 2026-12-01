@@ -1,7 +1,8 @@
-VSUB subtracts each active source element from the corresponding destination element. For B, W, L and Q elements, the
-modular difference at the selected width replaces the destination element. The register form and the memory-source form
-write the result to the destination vector element. An inactive destination element keeps its previous value.
+For each active element, VSUB subtracts the element of the source with the same index from the element of the
+destination. It writes the modular difference at the element size to that element of the destination. The register
+form and the memory-source form write the result to the destination vector element. An inactive destination element
+keeps its previous value.
 
-The memory-destination form reads each active destination element and subtracts the corresponding element of the source
-register. It writes the result back to that memory element. An inactive memory element keeps its previous value. The
-destination transaction is therefore an element-wise read-modify-write.
+The memory-destination form reads each active destination element from memory. It subtracts the element of the source
+register with the same index from that element and writes the result back to that memory element. An inactive memory
+element keeps its previous value.

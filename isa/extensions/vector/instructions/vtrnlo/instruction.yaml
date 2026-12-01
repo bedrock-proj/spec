@@ -1,6 +1,6 @@
 name: VTRNLO
 title: "Vector Even-Element Transpose"
-description: Interleave even elements from the old destination and source by adjacent result pairs.
+description: Interleaves even elements from the old destination and source in adjacent result pairs.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

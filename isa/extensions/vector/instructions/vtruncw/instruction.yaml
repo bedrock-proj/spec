@@ -1,6 +1,6 @@
 name: VTRUNCW
 title: "Vector Truncation to Word"
-description: Copies the low W field from each L or Q source container.
+description: Copies the low W field of each active source container.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

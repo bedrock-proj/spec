@@ -1,6 +1,6 @@
 name: VTRNHI
 title: "Vector Odd-Element Transpose"
-description: Interleave odd elements from the old destination and source by adjacent result pairs.
+description: Interleaves odd elements from the old destination and source in adjacent result pairs.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

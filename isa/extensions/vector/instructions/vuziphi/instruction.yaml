@@ -1,6 +1,6 @@
 name: VUZIPHI
 title: "Vector Odd-Element Deinterleave"
-description: Gather odd elements from the old destination and source into separate result halves.
+description: Gathers odd elements from the old destination and source into separate result halves.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

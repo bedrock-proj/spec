@@ -1,35 +1,31 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} stores each governed element of \texttt{src} to its own address
-and records each stored element in \texttt{completion}. It executes over one or more executions, as the
-\nameref{bedrock-section:instruction_execution:resumable-gather-and-scatter} section of the
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} stores the governed elements of \texttt{src} to memory over one
+or more executions, as the \nameref{bedrock-section:instruction_execution:resumable-gather-and-scatter} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. The access of element $i$ stores element $i$ of
-\texttt{src} to the address of element $i$, and that store is its effect. When the stores of two elements overlap in
-memory, the final value of each overlapping byte is unspecified.
-
-A write of a predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+\texttt{src} to the address of element $i$. That store is the effect of the access.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} records each stored element in \texttt{completion}. When the
+stores of two elements overlap in memory, the final value of each overlapping byte is unspecified. A write of a
+predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \texttt{src} and \texttt{index} can name the same vector register.
 
-For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0 and 8 set and \texttt{completion} has
-bits 0 and 4 set. The first step of the execution leaves bit 0 set in \texttt{completion}: element 0 is stored,
-element 2 is pending, and the bit of element 1 is cleared because element 1 is not governed.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} stores element 2, sets bit 8, and
+For example, when VLEN is 128 and the size is \texttt{L}, \texttt{govern} has bits 0 and 8 set and \texttt{completion}
+has bits 0 and 4 set. The first step of the execution leaves only bit 0 set in \texttt{completion}. Element 0 is stored,
+and element 2 is pending. The first step clears the bit of element 1 because element 1 is not governed.
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} stores element 2 and sets bit 8 of \texttt{completion}.
 \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The governing bits of \texttt{govern} select the governed elements, and the governing bits of
-\texttt{completion} at the same size record the stored elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} does not access the memory of an element
-that is not governed and raises no event for it.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+governed elements, as the \nameref{bedrock-section:data_formats:predicates} section gives. The governing bits of
+\texttt{completion} record the stored elements. \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} does not access
+the memory of an element that is not governed and raises no event for it.
 
 \BedrockSemanticsItem{Memory Accesses}
 Each execution of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} makes at most one store, of one element. The
-store writes the element size in bytes at the address of the element. The access uses the segment
-\BedrockRef{isa/registers/SEGMENT/DS} and the offset that the
+store writes one element at the address that the
 \nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section of the
 \nameref{bedrock-chapter:effective_address} chapter gives for the address form. The store does not have to be naturally
 aligned, as the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats}
@@ -37,7 +33,7 @@ chapter gives. The store has no memory order of its own, and the \nameref{bedroc
 it with other accesses.
 
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free.
+\nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} raises no event of its own. The store of the selected element

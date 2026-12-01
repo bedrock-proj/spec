@@ -1,6 +1,6 @@
 name: VROR
 title: "Vector Rotate Right"
-description: Rotates each active integer element right by its selected-width count.
+description: Rotates each active integer element right by its count.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

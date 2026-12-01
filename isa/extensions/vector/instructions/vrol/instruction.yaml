@@ -1,6 +1,6 @@
 name: VROL
 title: "Vector Rotate Left"
-description: Rotates each active integer element left by its selected-width count.
+description: Rotates each active integer element left by its count.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

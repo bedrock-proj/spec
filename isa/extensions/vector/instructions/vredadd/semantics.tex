@@ -7,26 +7,24 @@ zero-extended to 64 bits as the
 gives.
 
 \BedrockSemanticsItem{Elements}
-The element size is \texttt{size}. The element count is VLEN divided by the element size, and
-\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
-\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives. The governing bits of \texttt{govern} select the active elements, as the
-\nameref{bedrock-section:data_formats:predicates} section gives. An inactive element follows the rules of that section:
-the instruction does not access its memory, raises no event for it and takes no part in the result.
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
+It takes no part in the result.
 
-For example, with VLEN 128 and the size \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set, so elements 0, 1 and 2 are
-active and element 3 is inactive. \texttt{src} holds the elements \texttt{0xFFFFFFFF}, \texttt{0x00000002},
-\texttt{0x80000000} and \texttt{0x00000001}. The sum of the active elements modulo $2^{32}$ is \texttt{0x80000001}, and
+For example, when VLEN is 128 and the size is \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
+are active, and element 3 is inactive. \texttt{src} holds the elements \texttt{0xFFFFFFFF}, \texttt{0x00000002},
+\texttt{0x80000000} and \texttt{0x00000001}. The sum of the active elements modulo $2^{32}$ is \texttt{0x80000001}.
 \BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} writes \texttt{0x0000000080000001} to \texttt{dst}. Element 3
 takes no part in the sum. When no governing bit of \texttt{govern} for the size \texttt{L} is 1,
 \BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} writes 0 to \texttt{dst}.
 
 \BedrockSemanticsItem{Memory Accesses}
-A memory \texttt{src} is one load of its active elements. Element $i$ is at the address of the operand plus $i$ times
-the element size in bytes, as the \nameref{bedrock-section:data_formats:vector-data-in-memory} section gives. Each
-access checks every element that it accesses before it reads or writes any element. The accesses use the segment that
-the \nameref{bedrock-section:effective_address:address-calculation} section of the
-\nameref{bedrock-chapter:effective_address} chapter selects.
+A memory \texttt{src} is one load of its active elements. The
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives the address of each element and the checks of
+each access. The accesses use the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
 of the \nameref{bedrock-chapter:data_formats} chapter gives. The
@@ -35,9 +33,9 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} raises no event of its own. A
-memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for
-the access of each element that it accesses. A memory operand with an active element in MMIO raises
+\BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} raises no event of its own. A memory operand raises the events
+of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand
+accesses. A memory operand with an active element in MMIO raises
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
 \BedrockRef{isa/extensions/VECTOR/instructions/VREDADD} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
