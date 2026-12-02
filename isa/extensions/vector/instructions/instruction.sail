@@ -4,7 +4,7 @@
 // The address of element index of an element size of size bits in the vector at location.
 val element_location : (address, int, int) -> address
 function element_location(location, index, size) =
-  struct {segment = location.segment, offset = location.offset + get_slice_int(64, index * (size / 8), 0)}
+  {location with offset = location.offset + get_slice_int(64, index * (size / 8), 0)}
 
 // The translations of the active elements of an access to the vector at location, as one memory operand: the range
 // and canonical checks of every active element, then the translation of every active element, then the physical
@@ -101,6 +101,7 @@ struct element_address = {
   index : option(operand(VECTOR_width)),
   scaled : bool,
   displacement : bits(64),
+  memory_operand : int,
 }
 
 // The address of element index of the address operand for an element size of size bits.
@@ -121,7 +122,11 @@ function element_address_of(address, size, index) = {
     },
     (None(), None()) => base,
   };
-  struct {segment = ref DS, offset = integer_bits(offset + as_unsigned(address.displacement))}
+  struct {
+    segment = ref DS,
+    offset = integer_bits(offset + as_unsigned(address.displacement)),
+    memory_operand = Some(address.memory_operand),
+  }
 }
 
 $[sail_helper "Gather and Scatter"]

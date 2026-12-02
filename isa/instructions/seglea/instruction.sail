@@ -15,7 +15,7 @@ function SEGLEA(src, dst) = {
 
 val SEGLEA_REGISTER : (operand(64), operand(64)) -> unit
 function SEGLEA_REGISTER(src, dst) = {
-  let location : address = struct {segment = ref DS, offset = read(src)};
+  let location : address = implicit_location(ref DS, read(src));
   match segment_pre_translation(location) {
     Some(linear) => {
       write(dst, linear);

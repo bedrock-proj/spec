@@ -208,8 +208,8 @@ def test_wake_wakes_the_monitor_with_the_same_physical_start_address(
           paged(0x000000000080002D);
           wait_monitor = None();
           R1 = 0x0000000005060708;
-          WAIT(32, GENERAL(ref R1), struct {{segment = ref DS, offset = 0x0000000000812340}});
-          let raised : event = {_caught(f"WAKE(struct {{segment = ref DS, offset = {offset}}})")};
+          WAIT(32, GENERAL(ref R1), implicit_location(ref DS, 0x0000000000812340));
+          let raised : event = {_caught(f"WAKE(implicit_location(ref DS, {offset}))")};
           (raised, wait_monitor)
         }}
     """

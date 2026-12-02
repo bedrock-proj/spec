@@ -183,7 +183,7 @@ def test_prefetch_makes_no_access(shared_tree: Any) -> None:
           {_MEMORY}
           DS = Mk_SEGMENT_value(sail_zeros(64));
           {store(0x2000, bytes(range(1, 9)))}
-          let location : address = struct {{segment = ref DS, offset = 0x0000000000002000}};
+          let location : address = implicit_location(ref DS, 0x0000000000002000);
           let raised : event = try {{ PREFETCH(location); SINGLE_STEP }} catch {{ Event(e) => e }};
           (raised, emulator_read(64, 0x0000000000002000, 8))
         }}
@@ -619,7 +619,7 @@ def test_wrseg_writes_a_valid_segment_value(shared_tree: Any, source: str, expec
 @pytest.mark.parametrize(
     "form",
     [
-        "SEGLEA(struct {segment = ref DS, offset = R1}, GENERAL(ref R2))",
+        "SEGLEA(implicit_location(ref DS, R1), GENERAL(ref R2))",
         "SEGLEA_REGISTER(GENERAL(ref R1), GENERAL(ref R2))",
     ],
 )

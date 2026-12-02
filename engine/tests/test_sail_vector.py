@@ -69,7 +69,7 @@ def test_vmov_stores_only_the_active_elements_after_checking_each_one(
           let _ = emulator_write(64, 0x0000000001000000, 8, 0xAAAAAAAAAAAAAAAA);
           V1 = {_vector("0x44444444_33333333_22222222_11111111")};
           P0 = {_predicate(predicate)};
-          let memory : address = struct {{segment = ref DS, offset = 0x0000000000FFFFF8}};
+          let memory : address = implicit_location(ref DS, 0x0000000000FFFFF8);
           let raised : event = try {{
             VMOV(32, PREDICATE(ref P0), VECTOR(ref V1), Memory(memory));
             SINGLE_STEP
@@ -210,7 +210,7 @@ def _gather(setup: str, address: str, govern: str, completion: str, times: int) 
 
 
 _STRIDE = "struct {base = Some(GENERAL(ref R1)), stride = Some(GENERAL(ref R2)), index = None(), scaled = false,"
-_STRIDE += " displacement = sail_zeros(64)} : element_address"
+_STRIDE += " displacement = sail_zeros(64), memory_operand = 0} : element_address"
 _TWO_VALUES = """
           let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0x1111111111111111);
           let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x2222222222222222);
@@ -389,7 +389,7 @@ def test_the_index_forms_extend_the_index_element_as_their_table_row_gives(
           V2 = {_vector("0x00000000_00000000_00000000_0000FFF8")};
           let address : element_address =
             struct {{base = Some(GENERAL(ref R1)), stride = None(), index = {index}, scaled = {scaled},
-                     displacement = sail_zeros(64)}};
+                     displacement = sail_zeros(64), memory_operand = 0}};
           element_address_of(address, 16, 0).offset
         }}
     """
@@ -491,7 +491,7 @@ def test_wait_arms_the_monitor_only_while_the_value_equals_expected(
           wait_monitor = None();
           R1 = {expected};
           let raised : event = try {{
-            WAIT(32, GENERAL(ref R1), struct {{segment = ref DS, offset = 0x0000000000812340}});
+            WAIT(32, GENERAL(ref R1), implicit_location(ref DS, 0x0000000000812340));
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
           (raised, wait_monitor)
@@ -909,7 +909,7 @@ def test_a_unary_operation_with_a_memory_source_writes_the_register(shared_tree:
         " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);"
         " let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);"
         f" P0 = {_ACTIVE}; V1 = {_SRC};"
-        " let memory : address = struct {segment = ref DS, offset = 0x0000000000FFFFF0};",
+        " let memory : address = implicit_location(ref DS, 0x0000000000FFFFF0);",
         "VNOT(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))",
     )
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x7FFFFFFF1111111100000001FFFFFFFA)"
@@ -930,7 +930,7 @@ def test_a_memory_destination_rewrites_only_the_active_elements(shared_tree: Any
           let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);
           P0 = {_ACTIVE};
           V2 = {_SRC};
-          let memory : address = struct {{segment = ref DS, offset = 0x0000000000FFFFF0}};
+          let memory : address = implicit_location(ref DS, 0x0000000000FFFFF0);
           let raised : event = try {{
             VXOR(32, PREDICATE(ref P0), VECTOR(ref V2), Memory(memory));
             SINGLE_STEP
@@ -1200,7 +1200,7 @@ def test_vmovz_zeroes_the_inactive_elements(shared_tree: Any) -> None:
         " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);"
         " let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);"
         f" P0 = {_ACTIVE}; V1 = {_SRC};"
-        " let memory : address = struct {segment = ref DS, offset = 0x0000000000FFFFF0};",
+        " let memory : address = implicit_location(ref DS, 0x0000000000FFFFF0);",
         "VMOVZ(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))",
     )
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x8000000000000000FFFFFFFE00000005)"
@@ -1347,7 +1347,7 @@ def test_a_vector_memory_operand_in_mmio_raises_after_the_translation_of_every_e
           let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0xAAAAAAAAAAAAAAAA);
           V1 = {_vector("0x44444444_33333333_22222222_11111111")};
           P0 = {_predicate(predicate)};
-          let memory : address = struct {{segment = ref DS, offset = 0x0000000000FFFFF8}};
+          let memory : address = implicit_location(ref DS, 0x0000000000FFFFF8);
           let raised : event = try {{
             VMOV(32, PREDICATE(ref P0), VECTOR(ref V1), Memory(memory));
             SINGLE_STEP
@@ -1380,8 +1380,8 @@ def test_vscatter_raises_for_an_element_in_mmio_and_stores_nothing(shared_tree: 
 @pytest.mark.parametrize(
     "call",
     [
-        "PMOV_LOAD(struct {segment = ref DS, offset = 0x0000000000FFFFF8}, PREDICATE(ref P1))",
-        "PMOV_STORE(PREDICATE(ref P1), struct {segment = ref DS, offset = 0x0000000000FFFFF8})",
+        "PMOV_LOAD(implicit_location(ref DS, 0x0000000000FFFFF8), PREDICATE(ref P1))",
+        "PMOV_STORE(PREDICATE(ref P1), implicit_location(ref DS, 0x0000000000FFFFF8))",
     ],
 )
 def test_pmov_raises_for_its_predicate_image_in_mmio(shared_tree: Any, call: str) -> None:
@@ -1443,7 +1443,7 @@ def test_a_vector_floating_point_result_writes_fflags_only_after_its_store(
           P0 = {_predicate("0x0001")};
           let raised : event = try {{
             {name}(32, PREDICATE(ref P0), VECTOR(ref {source}),
-                   Memory(struct {{segment = ref DS, offset = 0x0000000000812340}}));
+                   Memory(implicit_location(ref DS, 0x0000000000812340)));
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
           (raised, FFLAGS.bits, emulator_read(64, 0x0000000000812340, 8) == {memory})

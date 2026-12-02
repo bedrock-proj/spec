@@ -86,7 +86,7 @@ def test_a_cache_maintenance_other_than_invdcache_checks_a_load_of_one_byte(
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
           paged({leaf});
-          let location : address = struct {{segment = ref DS, offset = 0x0000000000812345}};
+          let location : address = implicit_location(ref DS, 0x0000000000812345);
           let raised : event = try {{ {call}(location); SINGLE_STEP }} catch {{ Event(e) => e }};
           let block : bits(64) = try {{ cache_block({operation}, location).block }} catch {{
             Event(_) => sail_zeros(64)
@@ -127,7 +127,7 @@ def test_an_atomic_fetch_returns_the_old_value_and_stores_its_result(
           {_FLAT}
           let _ = emulator_write(64, 0x0000000000002000, 2, 0xAA{old[2:]});
           R1 = 0xFFFFFFFFFFFFFF{value[2:]};
-          {member}(8, MEMORY_ORDER_SEQCST, GENERAL(ref R1), struct {{segment = ref DS, offset = 0x0000000000002000}});
+          {member}(8, MEMORY_ORDER_SEQCST, GENERAL(ref R1), implicit_location(ref DS, 0x0000000000002000));
           (emulator_read(64, 0x0000000000002000, 2), R1)
         }}
     """
@@ -157,7 +157,7 @@ def test_fetchxchg_stores_the_value_only_after_the_checks_of_the_atomic_access(
           let _ = emulator_write(64, 0x0000000000812340, 8, 0x0000000000000005);
           R1 = 0x0000000000000009;
           let raised : event = try {{
-            FETCHXCHG(32, MEMORY_ORDER_RELAXED, GENERAL(ref R1), struct {{segment = ref DS, offset = {offset}}});
+            FETCHXCHG(32, MEMORY_ORDER_RELAXED, GENERAL(ref R1), implicit_location(ref DS, {offset}));
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
           (raised, emulator_read(64, 0x0000000000812340, 8), R1)
@@ -182,7 +182,7 @@ def _cmpxchgp(expected_high: str, offset: str) -> str:
           R5 = 0x4444444444444444;
           let raised : event = try {{
             CMPXCHGP(MEMORY_ORDER_SEQCST, GENERAL_PAIR((ref R2, ref R3)), GENERAL_PAIR((ref R4, ref R5)),
-                     struct {{segment = ref DS, offset = {offset}}});
+                     implicit_location(ref DS, {offset}));
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
           (raised, FLAGS.bits, emulator_read(64, 0x0000000000002000, 8), emulator_read(64, 0x0000000000002008, 8),
@@ -242,7 +242,7 @@ def test_stp_stores_the_pair_as_one_aligned_16_byte_value(shared_tree: Any, offs
           R2 = 0x1111111111111111;
           R3 = 0x2222222222222222;
           let raised : event = try {{
-            STP(GENERAL_PAIR((ref R2, ref R3)), struct {{segment = ref DS, offset = {offset}}});
+            STP(GENERAL_PAIR((ref R2, ref R3)), implicit_location(ref DS, {offset}));
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
           (raised, emulator_read(64, {offset}, 8), emulator_read(64, {offset} + 0x0000000000000008, 8))
@@ -259,9 +259,9 @@ def test_movacq_zero_extends_the_loaded_value_and_movrel_stores_at_the_size(shar
           {_FLAT}
           let _ = emulator_write(64, 0x0000000000002000, 8, 0x1122334455668899);
           R1 = 0xFFFFFFFFFFFFFFFF;
-          MOVACQ(16, struct {{segment = ref DS, offset = 0x0000000000002000}}, GENERAL(ref R1));
+          MOVACQ(16, implicit_location(ref DS, 0x0000000000002000), GENERAL(ref R1));
           R2 = 0xAAAAAAAAAAAAABCD;
-          MOVREL(16, GENERAL(ref R2), struct {{segment = ref DS, offset = 0x0000000000002002}});
+          MOVREL(16, GENERAL(ref R2), implicit_location(ref DS, 0x0000000000002002));
           (R1, emulator_read(64, 0x0000000000002000, 8))
         }}
     """
@@ -274,7 +274,7 @@ _XCHG = (
     val exchange : (bits(64), int) -> (event, bits(64), bits(64))
     function exchange(leaf, form) = {
       paged(leaf);
-      let location : address = struct {segment = ref DS, offset = 0x0000000000812340};
+      let location : address = implicit_location(ref DS, 0x0000000000812340);
       R1 = 0x00000000000000AA;
       R2 = 0x00000000000000BB;
       let raised : event = try {
@@ -314,8 +314,8 @@ _USER_MOVE = (
     val move : (bits(64), int) -> (event, bits(64), bits(64))
     function move(leaf, instruction) = {
       paged(leaf);
-      let user : address = struct {segment = ref DS, offset = 0x0000000000812340};
-      let current : address = struct {segment = ref DS, offset = 0x0000000000812348};
+      let user : address = implicit_location(ref DS, 0x0000000000812340);
+      let current : address = implicit_location(ref DS, 0x0000000000812348);
       let _ = emulator_write(64, 0x0000000000812348, 8, 0x1111111111111111);
       R1 = 0x2222222222222222;
       let raised : event = try {
@@ -361,7 +361,7 @@ def test_movuc_writes_its_destination_in_the_current_domain(shared_tree: Any) ->
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
           paged({_RW_SUPERVISOR});
-          let location : address = struct {{segment = ref DS, offset = 0x0000000000812340}};
+          let location : address = implicit_location(ref DS, 0x0000000000812340);
           R1 = 0x3333333333333333;
           let raised : event = try {{ MOVUC(64, GENERAL(ref R1), Memory(location)); SINGLE_STEP }} catch {{
             Event(found) => found
@@ -397,7 +397,7 @@ def test_prefetchnt_makes_no_access_and_raises_no_event(shared_tree: Any) -> Non
           paged(0x0000000000000000);
           R1 = 0x0000000000000011;
           let raised : event = try {
-            PREFETCHNT(struct {segment = ref DS, offset = 0x0000000000812345});
+            PREFETCHNT(implicit_location(ref DS, 0x0000000000812345));
             SINGLE_STEP
           } catch { Event(found) => found };
           (raised, R1 == 0x0000000000000011 & emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708)
@@ -426,7 +426,7 @@ def test_movnt_stores_the_register_at_the_size_as_an_ordinary_store(shared_tree:
           paged({leaf});
           R1 = 0xFFFFFFFFFFFFABCD;
           let raised : event = try {{
-            MOVNT(16, GENERAL(ref R1), Memory(struct {{segment = ref DS, offset = 0x0000000000812340}}));
+            MOVNT(16, GENERAL(ref R1), Memory(implicit_location(ref DS, 0x0000000000812340)));
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
           (raised, emulator_read(64, 0x0000000000812340, 8))

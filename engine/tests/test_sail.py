@@ -260,9 +260,9 @@ def test_a_translated_window_adds_the_base_and_checks_the_span(shared_tree: Any)
           PTCR = Mk_PTCR_value(sail_zeros(64));
           DS = Mk_SEGMENT_value(0x0000000000011400);
           let _ = emulator_write(64, 0x0000000000010100, 8, 0x1122334455667788);
-          let value : bits(64) = read_memory(struct {segment = ref DS, offset = 0x0000000000000100});
+          let value : bits(64) = read_memory(implicit_location(ref DS, 0x0000000000000100));
           let raised : event = try {
-            let _ : bits(64) = read_memory(struct {segment = ref DS, offset = 0x0000000000003FFC});
+            let _ : bits(64) = read_memory(implicit_location(ref DS, 0x0000000000003FFC));
             SINGLE_STEP
           } catch { Event(found) => found };
           (value, raised)
@@ -279,7 +279,7 @@ def _segment_access(segment: str, offset: str, bytes_: int = 8) -> str:
         val scenario : unit -> option(bits(64))
         function scenario() = {{
           DS = Mk_SEGMENT_value({segment});
-          try {{ Some(segment_linear_address(struct {{segment = ref DS, offset = {offset}}}, {bytes_})) }}
+          try {{ Some(segment_linear_address(implicit_location(ref DS, {offset}), {bytes_})) }}
           catch {{ Event(SEGMENT_BOUNDS_VIOLATION) => None() }}
         }}
     """
@@ -653,7 +653,7 @@ def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(shared_tree: Any) ->
           descriptor_write(1064968, 0x000000000080002D);
           PTCR = Mk_PTCR_value(0x0000000000100005);
           let _ = emulator_write(64, 0x0000000000812345, 8, 0x0102030405060708);
-          let value : bits(64) = read_memory(struct {segment = ref DS, offset = 0x0000000000812345});
+          let value : bits(64) = read_memory(implicit_location(ref DS, 0x0000000000812345));
           (value, Mk_PAGE_TABLE_LEAF(descriptor_read(1064968))[A])
         }
     """
@@ -686,7 +686,7 @@ def test_a_walk_ignores_sw_and_rejects_a_reserved_descriptor_bit(
           descriptor_write(1064968, {leaf});
           PTCR = Mk_PTCR_value(0x0000000000100005);
           let _ = emulator_write(64, 0x0000000000812345, 8, 0x0102030405060708);
-          try {{ Some(read_memory(struct {{segment = ref DS, offset = 0x0000000000812345}}) : bits(64)) }}
+          try {{ Some(read_memory(implicit_location(ref DS, 0x0000000000812345)) : bits(64)) }}
           catch {{ Event(MALFORMED_PAGE_TABLE_ENTRY) => None() }}
         }}
     """
@@ -704,7 +704,7 @@ def test_a_store_through_a_disabled_segment_writes_no_byte(shared_tree: Any) -> 
           DS = Mk_SEGMENT_value(0x0000000000000001);
           let _ = emulator_write(64, 0x0000000000000100, 8, 0x0000000000000000);
           let raised : event = try {
-            write_memory(struct {segment = ref DS, offset = 0x0000000000000100}, 0x1122334455667788);
+            write_memory(implicit_location(ref DS, 0x0000000000000100), 0x1122334455667788);
             SINGLE_STEP
           } catch { Event(found) => found };
           (raised, emulator_read(64, 0x0000000000000100, 8))
@@ -826,7 +826,7 @@ def test_cmpxchg_writes_z_and_clears_n_c_and_v(shared_tree: Any) -> None:
           R2 = 0x0000000000000009;
           let _ = emulator_write(64, 0x0000000000002000, 8, 0x0000000000000005);
           CMPXCHG(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), GENERAL(ref R2),
-                  struct {segment = ref DS, offset = 0x0000000000002000});
+                  implicit_location(ref DS, 0x0000000000002000));
           (FLAGS.bits, emulator_read(64, 0x0000000000002000, 8), R1)
         }
     """
@@ -933,7 +933,7 @@ def test_ldp_loads_an_aligned_16_byte_value_into_the_pair(shared_tree: Any, offs
           let _ = emulator_write(64, 0x0000000000002000, 8, 0x1111111111111111);
           let _ = emulator_write(64, 0x0000000000002008, 8, 0x2222222222222222);
           let raised : event = try {{
-            LDP(struct {{segment = ref DS, offset = {offset}}}, GENERAL_PAIR((ref R2, ref R3)));
+            LDP(implicit_location(ref DS, {offset}), GENERAL_PAIR((ref R2, ref R3)));
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
           (raised, R2, R3)
@@ -956,7 +956,7 @@ def test_a_misaligned_atomic_operand_raises_alignment_fault_and_writes_no_memory
           let _ = emulator_write(64, 0x0000000000002004, 8, 0x0000000000000005);
           let raised : event = try {
             CMPXCHG(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), GENERAL(ref R2),
-                    struct {segment = ref DS, offset = 0x0000000000002004});
+                    implicit_location(ref DS, 0x0000000000002004));
             SINGLE_STEP
           } catch { Event(found) => found };
           (raised, emulator_read(64, 0x0000000000002004, 8))
@@ -989,7 +989,7 @@ def test_fetchadd_returns_the_old_value_and_stores_the_sum(shared_tree: Any, lea
           let _ = emulator_write(64, 0x0000000000812340, 8, 0x0000000000000005);
           R1 = 0x0000000000000003;
           let raised : event = try {{
-            let memory : address = struct {{segment = ref DS, offset = 0x0000000000812340}};
+            let memory : address = implicit_location(ref DS, 0x0000000000812340);
             FETCHADD(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), memory);
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
@@ -1191,7 +1191,7 @@ def test_a_nested_entry_stores_a_frame_below_sp(shared_tree: Any) -> None:
             instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
           };
           deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
-          let location : address = struct {segment = ref SS, offset = SP};
+          let location : address = implicit_location(ref SS, SP);
           let control = Mk_FRAME_FRAME_CONTROL(read_memory(location));
           let entered = SP == 0x0000000000087FA0 & STATUS[EDEPTH] == 0x2 & STATUS[UO] == 0b1
             & control[FRAME_SIZE] == 0x0C & control[FRAME_TYPE] == 0x2;
@@ -1271,7 +1271,7 @@ def test_a_nested_entry_saves_xs_in_its_frame(shared_tree: Any) -> None:
             instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
           };
           deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
-          let saved : bits(64) = read_memory(struct {segment = ref SS, offset = SP + 0x0000000000000038});
+          let saved : bits(64) = read_memory(implicit_location(ref SS, SP + 0x0000000000000038));
           let entered = saved == 0x0000000000011400 & XS.bits == 0x0000000000013FFE;
           let _ = event_return();
           entered & XS.bits == 0x0000000000011400
@@ -1296,7 +1296,7 @@ def test_a_stacked_return_rejects_a_reserved_saved_xs(shared_tree: Any) -> None:
             instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
           };
           deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
-          write_memory(struct {segment = ref SS, offset = SP + 0x0000000000000038}, 0x0000000000020002);
+          write_memory(implicit_location(ref SS, SP + 0x0000000000000038), 0x0000000000020002);
           try { let _ = event_return(); SINGLE_STEP } catch { Event(raised) => raised }
         }
     """
@@ -1346,7 +1346,7 @@ def test_a_nested_entry_saves_landing_pending_in_its_frame(shared_tree: Any) -> 
             instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
           };
           deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
-          let location : address = struct {segment = ref SS, offset = SP};
+          let location : address = implicit_location(ref SS, SP);
           let control = Mk_FRAME_FRAME_CONTROL(read_memory(location));
           let entered = LANDING_PENDING == 0b0 & control[SAVED_LANDING_PENDING] == 0b1;
           let _ = event_return();
@@ -2088,7 +2088,7 @@ def test_the_linear_address_of_invpage_is_the_segment_pre_translation_or_the_reg
         function scenario() = {
           DS = Mk_SEGMENT_value(0x0000000000007FFE);
           R1 = 0x0000000000123456;
-          let location : address = struct {segment = ref DS, offset = 0x0000000000000010};
+          let location : address = implicit_location(ref DS, 0x0000000000000010);
           (linear_address(Memory(location)), linear_address(GENERAL(ref R1)))
         }
     """
@@ -2113,7 +2113,7 @@ def test_invdcache_translates_its_address_before_the_event(shared_tree: Any, lea
         val scenario : unit -> (event, bits(64))
         function scenario() = {{
           paged({leaf});
-          let location : address = struct {{segment = ref DS, offset = 0x0000000000812345}};
+          let location : address = implicit_location(ref DS, 0x0000000000812345);
           let raised : event = try {{ INVDCACHE(location); SINGLE_STEP }} catch {{ Event(e) => e }};
           let block : bits(64) = try {{ cache_block(CACHE_INVALIDATE_DATA, location).block }} catch {{
             Event(_) => sail_zeros(64)

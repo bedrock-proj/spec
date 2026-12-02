@@ -35,6 +35,7 @@ from bedrock.instruction.operand.fixed_size import FixedSizeOperand
 from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.group.register import RegisterOperand
 from bedrock.instruction.operand.group.register_pair import RegisterPairOperand
+from bedrock.instruction.operand.mixin.addressing import AddressingMixin
 from bedrock.instruction.operand.mixin.number import NumberMixin
 from bedrock.instruction.operand.next_instruction import NextInstructionOperand
 from bedrock.instruction.operand.relative_target import RelativeTargetOperand
@@ -929,8 +930,17 @@ class _Execute:
                 )
                 latest = f"changed_{operand.name}"
                 addresses[operand.name] = f"address_{operand.name}"
+        # The memory-operand number of each operand that can address memory, in operand order.
+        numbers = {
+            operand.name: number
+            for number, operand in enumerate(
+                operand for operand in form.operands() if isinstance(operand, AddressingMixin)
+            )
+        }
         values = {
-            param: str(size) if param not in operands else self.argument(operands[param], kind, size, addresses)
+            param: str(size)
+            if param not in operands
+            else self.argument(operands[param], kind, size, addresses, numbers)
             for param, kind in signature
         }
         observes = instruction.repeat.repcc_observes if instruction.repeat is not None else None
@@ -972,9 +982,11 @@ class _Execute:
             raise LoadError(f"{instruction.path}: no scale for the width {width.name} of {operand.name}")
         return str(width.get().bytes)
 
-    def argument(self, operand: Operand, kind: str, size: int | None, addresses: dict[str, str]) -> str:
+    def argument(
+        self, operand: Operand, kind: str, size: int | None, addresses: dict[str, str], numbers: dict[str, int]
+    ) -> str:
         value = f"ops.{operand.name}"
-        given = cpuid.operand_argument(self.spec, operand, "ops")
+        given = cpuid.operand_argument(self.spec, operand, "ops", numbers.get(operand.name))
         if given is not None:
             return given
         if kind.startswith("int("):
@@ -984,7 +996,10 @@ class _Execute:
                 return str(operand.size.get().bytes * 8)
             return value
         if isinstance(operand, EaOperand):
-            location = f"struct {{segment = {value}.segment, offset = {addresses[operand.name]}}} : address"
+            location = (
+                f"struct {{segment = {value}.segment, offset = {addresses[operand.name]},"
+                f" memory_operand = Some({numbers[operand.name]})}} : address"
+            )
             if kind == "address":
                 return f"({location})"
             if kind.startswith("operand("):

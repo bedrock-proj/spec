@@ -241,7 +241,7 @@ def test_djcc_decrements_the_counter_and_branches_while_it_is_nonzero(
 @pytest.mark.parametrize("name", ["djcc", "ijcc"])
 def test_a_memory_target_that_faults_leaves_the_counter_unchanged(shared_tree: Any, name: str) -> None:
     tree = shared_tree([name])
-    target = "Memory(struct {segment = ref DS, offset = 0x0000000000001000} : address)"
+    target = "Memory(implicit_location(ref DS, 0x0000000000001000) : address)"
     call = (
         f"DJcc(CONDITION_CODE_T, GENERAL(ref R2), {target})"
         if name == "djcc"
@@ -512,7 +512,7 @@ def test_lea_writes_the_address_of_its_memory_operand_without_reading_it(
     body = f"""
           DS = {_DISABLED};
           R2 = 0x1111111111111111;
-          LEA({size}, Memory(struct {{segment = ref DS, offset = 0xFFFFFFFF80001234}} : address), GENERAL(ref R2));
+          LEA({size}, Memory(implicit_location(ref DS, 0xFFFFFFFF80001234) : address), GENERAL(ref R2));
           R2
     """
     assert _run(tree, "bits(64)", body) == expected
@@ -551,15 +551,15 @@ def test_mov_copies_a_memory_source_to_a_memory_destination(shared_tree: Any) ->
     tree = shared_tree(["mov"])
     body = """
           let _ = emulator_write(64, 0x0000000000002000, 8, 0x0102030405060708);
-          let source : operand(64) = Memory(struct {segment = ref DS, offset = 0x0000000000002000} : address);
-          let destination : operand(64) = Memory(struct {segment = ref DS, offset = 0x0000000000002004} : address);
+          let source : operand(64) = Memory(implicit_location(ref DS, 0x0000000000002000) : address);
+          let destination : operand(64) = Memory(implicit_location(ref DS, 0x0000000000002004) : address);
           MOV(64, source, destination);
           emulator_read(64, 0x0000000000002004, 8)
     """
     assert _run(tree, "bits(64)", body) == "0x0102030405060708"
 
 
-_SOURCE = "Memory(struct {segment = ref DS, offset = 0x0000000000002000} : address)"
+_SOURCE = "Memory(implicit_location(ref DS, 0x0000000000002000) : address)"
 
 
 @pytest.mark.parametrize(

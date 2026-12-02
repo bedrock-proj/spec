@@ -132,13 +132,14 @@ def extension_declarations(spec: IsaSpec, table_type: Callable[[Any], str]) -> l
     return [line for declare in given if declare is not None for line in declare(spec, table_type)]
 
 
-def operand_argument(spec: IsaSpec, operand: Operand, ops: str) -> str | None:
+def operand_argument(spec: IsaSpec, operand: Operand, ops: str, memory_operand: int | None) -> str | None:
     """The Sail argument that an extension's Sail module gives for an operand of an extension's own kind, from the
-    struct ops of the decoded operands; None when no module gives one.
+    struct ops of the decoded operands and the memory-operand number of an operand that can address memory; None when
+    no module gives one.
     """
     for module in _modules(spec):
         given = getattr(module, "operand_argument", None)
-        argument = given(spec, operand, ops) if given is not None else None
+        argument = given(spec, operand, ops, memory_operand) if given is not None else None
         if argument is not None:
             return argument
     return None

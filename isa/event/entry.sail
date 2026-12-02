@@ -149,7 +149,7 @@ function enter(event_delivery) = {
   let bytes = get_slice_int(64, 8 * count, 0);
   var translations : list(translation) = [||];
   if count > 0 then {
-    let location : address = struct {segment = stack_segment, offset = top - bytes};
+    let location : address = implicit_location(stack_segment, top - bytes);
     try {
       translations = translate_access(location, 8 * count, ACCESS_STORE, false)
     } catch {
@@ -273,7 +273,7 @@ function bank_return() = {
 // The stacked return: restore the context from the event frame at SS:SP. The result is the saved FLAGS value.
 val stacked_return : unit -> bits(16)
 function stacked_return() = {
-  let location : address = struct {segment = ref SS, offset = SP};
+  let location : address = implicit_location(ref SS, SP);
   let control = Mk_FRAME_FRAME_CONTROL(read_memory(location));
   if (control.bits & FRAME_FRAME_CONTROL_reserved) != sail_zeros(64)
      | is_none(frame_type_of(control[FRAME_TYPE], control[FRAME_SIZE]))

@@ -3,10 +3,19 @@
 // range, canonical linear address, the translation of each byte in increasing linear-address order, physical class,
 // MMIO access type, then alignment. It reads or writes memory only after every check.
 
+// A memory location: a segment and an offset in it. memory_operand is the memory-operand number of the explicit
+// operand that the location comes from, or None for an implicit access, as the memory watchpoint error code gives.
 struct address = {
   segment : register(SEGMENT_value),
   offset : bits(64),
+  memory_operand : option(int),
 }
+
+// The location of an access that no explicit memory operand gives: an implicit access, or an address that an
+// instruction computes.
+$[sail_helper "Address Translation"]
+val implicit_location : (register(SEGMENT_value), bits(64)) -> address
+function implicit_location(segment, offset) = struct {segment = segment, offset = offset, memory_operand = None()}
 
 enum access_kind = {ACCESS_LOAD, ACCESS_STORE, ACCESS_ATOMIC, ACCESS_FETCH}
 
@@ -477,7 +486,7 @@ val valid_entry_address : bits(64) -> bool
 function valid_entry_address(entry) = {
   if entry[3 .. 0] != 0x0 then false
   else {
-    let location : address = struct {segment = ref ECS, offset = entry};
+    let location : address = implicit_location(ref ECS, entry);
     try {
       let _ = translate_access(location, 1, ACCESS_FETCH, false);
       true

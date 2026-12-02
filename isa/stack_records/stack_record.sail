@@ -12,7 +12,7 @@ function write_stack(slots) = {
   let count = length(slots);
   var value : bits(64 * 'k) = sail_zeros(64 * count);
   foreach (slot from 0 to count - 1) value = set_slice_bits(64 * count, 64, value, 64 * slot, slots[count - 1 - slot]);
-  let location : address = struct {segment = ref SS, offset = top - get_slice_int(64, 8 * count, 0)};
+  let location : address = implicit_location(ref SS, top - get_slice_int(64, 8 * count, 0));
   physical_write(8 * count, translate_access(location, 8 * count, ACCESS_STORE, user_domain()), value);
   SP = top - get_slice_int(64, 8 * count, 0)
 }
@@ -23,7 +23,7 @@ function write_stack(slots) = {
 // takes them.
 val read_stack : forall 'k, 'k >= 1. int('k) -> vector('k, bits(64))
 function read_stack(count) = {
-  let location : address = struct {segment = ref SS, offset = SP};
+  let location : address = implicit_location(ref SS, SP);
   let value : bits(64 * 'k) = physical_read(8 * count, translate_access(location, 8 * count, ACCESS_LOAD, user_domain()));
   var slots : vector('k, bits(64)) = vector_init(sail_zeros(64));
   foreach (slot from 0 to count - 1) slots[count - 1 - slot] = slice(value, 64 * slot, 64);

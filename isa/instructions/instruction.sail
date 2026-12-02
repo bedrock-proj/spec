@@ -30,7 +30,7 @@ function next_instruction_address() = PC + get_slice_int(64, instruction_bytes, 
 // each through CS with the fetch checks of every byte before any byte is used. Bytes past its encoded length are 0.
 val fetch_record : bits(64) -> (instruction_record, int)
 function fetch_record(address) = {
-  let start : address = struct {segment = ref CS, offset = address};
+  let start : address = implicit_location(ref CS, address);
   let byte0 : bits(8) = physical_read(1, translate_access(start, 1, ACCESS_FETCH, user_domain()));
   let 'length = instruction_length(byte0);
   assert('length > 0 & 8 * 'length <= sizeof(instruction_record_bits));

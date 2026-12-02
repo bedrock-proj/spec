@@ -16,7 +16,7 @@ _MEMORY = """
           PTCR = Mk_PTCR_value(sail_zeros(64));
           DS = Mk_SEGMENT_value(0x0000000000003FFE);"""
 
-_DATA = "Memory(struct {segment = ref DS, offset = 0x0000000000002000})"
+_DATA = "Memory(implicit_location(ref DS, 0x0000000000002000))"
 
 
 def _run(shared_tree: Any, instruction: str, setup: str, call: str, result: str, result_type: str) -> str:
@@ -484,8 +484,8 @@ def test_cmp_reads_rhs_before_lhs(shared_tree: Any) -> None:
           paged(0x0000000000000000);
           XS = Mk_SEGMENT_value(0x0000000000000000);
           try {
-            CMP(64, Memory(struct {segment = ref DS, offset = 0x0000000000812340}),
-                Memory(struct {segment = ref XS, offset = 0x0000000000000000}));
+            CMP(64, Memory(implicit_location(ref DS, 0x0000000000812340)),
+                Memory(implicit_location(ref XS, 0x0000000000000000)));
             SINGLE_STEP
           } catch { Event(found) => found }
         }

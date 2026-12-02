@@ -9,10 +9,13 @@ from bedrock.isa import IsaSpec
 from bedrock.vector.operand.address import AddressOperand
 
 
-def operand_argument(spec: IsaSpec, operand: Operand, ops: str) -> str | None:
-    """The element_address of an address operand from the operands it names, in the struct ops."""
+def operand_argument(spec: IsaSpec, operand: Operand, ops: str, memory_operand: int | None) -> str | None:
+    """The element_address of an address operand from the operands it names, in the struct ops, with its
+    memory-operand number.
+    """
     if not isinstance(operand, AddressOperand):
         return None
+    assert memory_operand is not None
 
     def register(part: object) -> str:
         if part is None:
@@ -24,5 +27,5 @@ def operand_argument(spec: IsaSpec, operand: Operand, ops: str) -> str | None:
     return (
         f"struct {{base = {register(operand.base)}, stride = {register(operand.stride)},"
         f" index = {register(operand.index)}, scaled = {'true' if operand.scaled else 'false'},"
-        f" displacement = {displacement}}} : element_address"
+        f" displacement = {displacement}, memory_operand = {memory_operand}}} : element_address"
     )

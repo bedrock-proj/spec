@@ -140,7 +140,7 @@ def test_fcvts_to_h_writes_the_bytes_of_h_to_memory(shared_tree: Any, source: st
           DS = Mk_SEGMENT_value(0x0000000000003FFE);
           F1 = {source};
           let raised : event = try {{
-            FCVTS_TO_FLOAT(16, FLOAT(ref F1), Memory(struct {{segment = ref DS, offset = 0x0000000000002000}}));
+            FCVTS_TO_FLOAT(16, FLOAT(ref F1), Memory(implicit_location(ref DS, 0x0000000000002000)));
             SINGLE_STEP
           }} catch {{ Event(found) => found }};
           (raised, emulator_read(64, 0x0000000000002000, 2), FFLAGS.bits)
@@ -1052,7 +1052,7 @@ def test_an_exact_tiny_result_underflows_only_while_uf_en_is_1(
 # Leaves of the PAGED mapping of 0x800000: AM read-write and read-only, with U.
 _WRITABLE = "0x000000000080002D"
 _READ_ONLY = "0x0000000000800021"
-_MEMORY_DST = "Memory(struct {segment = ref DS, offset = 0x0000000000812340})"
+_MEMORY_DST = "Memory(implicit_location(ref DS, 0x0000000000812340))"
 
 
 # A call of each floating-point instruction that can write a memory dst, with a source that generates causes, and the

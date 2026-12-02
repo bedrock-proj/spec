@@ -971,7 +971,7 @@ def _state_record_save(spec: IsaSpec, record: StateRecord) -> list[str]:
                 held = _bits_of(state, _width_type(spec, _group(spec, state))[1])
                 writes.append(f"  {bits} = sail_zero_extend({held}, {run.width});")
         return [
-            f"  let location : address = struct {{segment = ref {STATE_RECORD_SEGMENT}, offset = offset}};",
+            f"  let location : address = implicit_location(ref {STATE_RECORD_SEGMENT}, offset);",
             f"  let translations = translate_aligned(location, {size}, {record.align}, ACCESS_STORE, user_domain());",
             f"  var value : bits({8 * size}) = sail_zeros({8 * size});",
             *writes,
@@ -1107,7 +1107,7 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
             test = f"(value & 0x{reserved:0{2 * size}X}) != sail_zeros({8 * size})"
             checks.insert(0, f"  if {test} then raise_event(RESERVED_CONTROL_BITS);")
         return [
-            f"  let location : address = struct {{segment = ref {STATE_RECORD_SEGMENT}, offset = offset}};",
+            f"  let location : address = implicit_location(ref {STATE_RECORD_SEGMENT}, offset);",
             f"  let translations = translate_aligned(location, {size}, {record.align}, ACCESS_LOAD, user_domain());",
             f"  let value : bits({8 * size}) = physical_read({size}, translations);",
             *checks,
