@@ -306,6 +306,7 @@ function stacked_return() = {
   then raise_event(INVALID_CONTROL_TRANSITION);
   let saved = Mk_STATUS_value(control[STATUS]);
   if unsigned(saved[EDEPTH]) + 1 != unsigned(STATUS[EDEPTH]) | saved[UO] != STATUS[UO]
+     | (saved[PM] == 0b0 & not(valid_user_status(saved)))
   then raise_event(INVALID_CONTROL_TRANSITION);
   let 'bytes = 8 * unsigned(control[FRAME_SIZE]);
   assert('bytes >= 64);

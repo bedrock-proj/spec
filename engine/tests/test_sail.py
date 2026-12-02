@@ -574,12 +574,31 @@ def _wrcr(setup: str, selector: str, value: str, read: str) -> str:
     [
         (f"UDS = {_RESERVED_SEGMENT};", "0x0000000100000000"),  # a reserved user segment value
         ("", "0x0000000100100000"),  # saved STATUS with PM set
+        ("", "0x0000000180000000"),  # saved STATUS with its reserved bit 15 set
     ],
 )
 def test_wrcr_that_sets_uctl_v_rejects_an_invalid_candidate_bank(shared_tree: Any, setup: str, value: str) -> None:
     tree = shared_tree(["add"])
     scenario = _wrcr(f"UCTL = Mk_UCTL_value(sail_zeros(64)); {setup}", "0x010E", value, "UCTL.bits")
     assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_VALUE, 0x0000000000000000)"
+
+
+@pytest.mark.parametrize(
+    ("max_id", "word", "expected"),
+    [
+        # ICAP.MAX_ID 63: word 0 holds the identities 1 through 63, and word 1 (64 through 127) holds none.
+        ("0x00003F", "0x0000000000000000", "(SINGLE_STEP, 0x0000000000000000)"),
+        ("0x00003F", "0x0000000000000001", "(INVALID_CONTROL_VALUE, 0x0000000000000000)"),
+        # ICAP.MAX_ID 64: word 1 holds identity 64.
+        ("0x000040", "0x0000000000000001", "(SINGLE_STEP, 0x0000000000000001)"),
+    ],
+)
+def test_wrcr_to_isel_requires_a_word_with_an_implemented_identity(
+    shared_tree: Any, max_id: str, word: str, expected: str
+) -> None:
+    tree = shared_tree(["add"])
+    setup = f"ISEL = Mk_ISEL_value(sail_zeros(64)); ICAP = Mk_ICAP_value(sail_zero_extend({max_id}, 64));"
+    assert tree.evaluate(_wrcr(setup, "0x0303", word, "ISEL.bits"), "scenario()") == expected
 
 
 def test_wrcr_that_sets_uctl_v_takes_a_valid_candidate_bank(shared_tree: Any) -> None:
@@ -1279,6 +1298,31 @@ def test_a_nested_entry_saves_xs_in_its_frame(shared_tree: Any) -> None:
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_stacked_return_to_user_mode_checks_the_user_status(shared_tree: Any) -> None:
+    # The entry from STATUS PM 0, EA 1, EDEPTH 1, UO 1 saves that STATUS in a frame. Its saved EDEPTH and UO match,
+    # but a user STATUS has EA, EDEPTH and UO clear, so the stacked return rejects it.
+    tree = shared_tree(["syscall"])
+    scenario = (
+        ENTRY_STATE
+        + """
+        val scenario : unit -> (event, bits(16))
+        function scenario() = {
+          ready();
+          STATUS = [Mk_STATUS_value(0x0000) with EA = 0b1, EDEPTH = 0x1, UO = 0b1];
+          PC = 0x0000000000002000;
+          SP = 0x0000000000088000;
+          let addresses : exception_addresses = struct {
+            instruction = 0x0000000000002000, following = 0x0000000000002004, source = sail_zeros(64)
+          };
+          deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
+          let raised : event = try { let _ = event_return(); SINGLE_STEP } catch { Event(found, _) => found };
+          (raised, STATUS.bits)
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(INVALID_CONTROL_TRANSITION, 0x0491)"
 
 
 def test_a_stacked_return_rejects_a_reserved_saved_xs(shared_tree: Any) -> None:

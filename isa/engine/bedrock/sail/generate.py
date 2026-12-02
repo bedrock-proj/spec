@@ -316,6 +316,9 @@ def _register(declaration: Register | ControlRegister, storage: str, done: set[s
             for run in (layout.run(letter),)
         )
         lines.append(f"bitfield {value_type} : bits({layout.width}) = {{{fields}}}")
+        lines.append(
+            f"let {value_type}_reserved : bits({layout.width}) = 0x{layout.reserved_mask:0{layout.width // 4}X}"
+        )
     lines.append(f"register {declaration.name} : {value_type}")
     return lines
 
@@ -1145,22 +1148,27 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
     reserved bit of a slot or a reserved bit of a register that a slot holds that is not 0 raises
     RESERVED_CONTROL_BITS. A unit whose presence bit is clear is not read, and its
     register takes the initial value that the presence field gives (Presence Bitmap section).
-    restore_<UNIT>_<RECORD>(state): each register takes its member. The FLAGS write of the instruction writes the FLAGS
-    register (write_flags_<INSTRUCTION>), and the body writes the hidden state that records a modified owner, so the
-    restore writes neither.
+    restore_<UNIT>_<RECORD>(state): each register takes its member. A register of a group with a width rule takes it
+    last, with 0 in the bits above the width that the rule gives after the other writes, as every write of such a
+    register does. The FLAGS write of the instruction writes the FLAGS register (write_flags_<INSTRUCTION>), and the
+    body writes the hidden state that records a modified owner, so the restore writes neither.
     """
     owner = spec.registry.get(spec.registry.origin(record.path))
     assert owner is not None
     name = f"{owner.identity}_{record.identity}"
     rule = _record_rule(spec, record)
     presence = _record_presence(record)
-    members, writes = [], []
+    members, writes, ruled = [], [], []
     for slot in record.slots:
         if isinstance(slot, RegisterSlot):
             for register in slot.expand(spec.registry):
-                storage = _width_type(spec, _group(spec, register))[1]
+                group = _group(spec, register)
+                storage = _width_type(spec, group)[1]
                 members.append(f"{register.name} : {_register_type(register, storage)}")
-                if register.role is not RegisterRole.FLAGS:
+                if isinstance(group.width, str):
+                    bits = spec.width_rules[group.width].sail_bits()
+                    ruled.append(f"  {register.name} = state.{register.name} & slice_mask(0, {bits});")
+                elif register.role is not RegisterRole.FLAGS:
                     writes.append(f"  {register.name} = state.{register.name};")
             continue
         pattern = slot.bit_patterns()[0]
@@ -1263,6 +1271,7 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
         f"val restore_{name} : {name} -> unit",
         f"function restore_{name}(state) = {{",
         *writes,
+        *ruled,
         "  ()",
         "}",
         "",

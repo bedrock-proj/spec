@@ -1617,3 +1617,32 @@ def test_a_vector_floating_point_result_writes_fflags_only_after_its_store(
         else "(PAGE_PERMISSION_VIOLATION, 0x0000, true)"
     )
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_vrestore_writes_zero_above_the_restored_vlen(shared_tree: Any) -> None:
+    # VECTOR Data Formats: a write of a vector register writes 0 above VLEN. MAX_VLEN is 256 and V0 holds ones in all
+    # 256 bits when VSAVE saves it; the record's VSTATUS then selects VLEN 128 (its low byte at 0x200A), so VRESTORE
+    # writes 0 to bits 255..128 of V0.
+    tree = shared_tree(["vsave", "vrestore"])
+    scenario = """
+        val scenario : unit -> bits(256)
+        function scenario() = {
+          max_vlen_log2_quadwords = 2;
+          VSTATUS = Mk_VSTATUS_value(0x0002);
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          R1 = 0x0000000000002000;
+          V0 = sail_zero_extend(sail_ones(256), sizeof(VECTOR_width));
+          VECTOR_STATE_MODIFIED = 0b1;
+          VSAVE(GENERAL(ref R1));
+          let _ = emulator_write(64, 0x000000000000200A, 1, 0x01);
+          V0 = sail_zeros(sizeof(VECTOR_width));
+          VRESTORE(GENERAL(ref R1));
+          V0[255 .. 0]
+        }
+    """
+    expected = "0x00000000000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+    assert tree.evaluate(scenario, "scenario()") == expected
