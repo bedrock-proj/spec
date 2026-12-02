@@ -13,16 +13,22 @@ function element_location(location, index, size) =
 val element_translations : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}.
   (int('n), int('e), vector('n, bool), address, access_kind) -> vector('n, list(translation))
 function element_translations(count, size, active, location, kind) = {
+  var contexts : vector('n, access_context) =
+    vector_init(access_context_of(location, size / 8, kind, user_domain()));
+  foreach (index from 0 to count - 1)
+    contexts[index] = access_context_of(element_location(location, index, size), size / 8, kind, user_domain());
   var linears : vector('n, bits(64)) = vector_init(sail_zeros(64));
   foreach (index from 0 to count - 1)
-    if active[index] then linears[index] = checked_linear(element_location(location, index, size), size / 8);
+    if active[index] then linears[index] = checked_linear(contexts[index], size / 8);
   var translations : vector('n, list(translation)) = vector_init([||]);
   foreach (index from 0 to count - 1)
-    if active[index] then translations[index] = translate_bytes(linears[index], size / 8, kind, user_domain());
-  var mmio : bool = false;
+    if active[index] then translations[index] = checked_translations(contexts[index], linears[index], size / 8, kind);
+  var mmio : vector('n, bool) = vector_init(false);
   foreach (index from 0 to count - 1)
-    if active[index] then if mmio_access(translations[index]) then mmio = true;
-  if mmio then raise_event(UNSUPPORTED_MMIO_OPERATION);
+    if active[index] then mmio[index] = checked_class(contexts[index], linears[index], translations[index]);
+  foreach (index from 0 to count - 1)
+    if active[index] & mmio[index] then
+      raise_event_payload(UNSUPPORTED_MMIO_OPERATION, page_payload(contexts[index], Some(linears[index]), 0b000));
   foreach (index from 0 to count - 1)
     if active[index] then
       watch_access(element_location(location, index, size), linears[index], size / 8, kind, user_domain(), false);

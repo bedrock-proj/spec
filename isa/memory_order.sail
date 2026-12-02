@@ -153,11 +153,16 @@ $[sail_helper "Memory System"]
 val maintain_cache : (cache_operation, address) -> unit
 function maintain_cache(operation, location) = sail_cache_op(cache_block(operation, location))
 
-// The linear address of the source operand of a TLB invalidation: the segment pre-translation of the byte at a memory location, or the value
-// of a register.
+// The linear address of the source operand of a TLB invalidation: the segment pre-translation of the byte at a memory
+// location, whose event reports no access, or the value of a register.
 $[sail_helper "Memory System"]
 val linear_address : operand(64) -> bits(64)
 function linear_address(source) = match source {
-  Memory(location) => segment_linear_address(location, 1),
+  Memory(location) => try segment_linear_address(location, 1) catch {
+    Event(raised, payload) => {
+      let context = access_context_of(location, 1, ACCESS_LOAD, user_domain());
+      raise_access_event(raised, payload, {context with access = PAGE_ERROR_CODE_ACCESS_NONE}, None())
+    },
+  },
   _ => read(source),
 }

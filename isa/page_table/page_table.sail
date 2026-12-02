@@ -245,6 +245,23 @@ function valid_leaf(value, level) = {
   & frame % pow2(PAGE_TABLE_index_lsb(level)) == 0
 }
 
+// The number of a page-table level, from 1 (L1) through 4 (L4).
+val walk_level : PAGE_TABLE_LEVEL -> bits(3)
+function walk_level(level) = match level {
+  PAGE_TABLE_LEVEL_L1 => 0b001,
+  PAGE_TABLE_LEVEL_L2 => 0b010,
+  PAGE_TABLE_LEVEL_L3 => 0b011,
+  PAGE_TABLE_LEVEL_L4 => 0b100,
+}
+
+// An event that the walk finds at a level, with the level as the WALK_LEVEL of its page error code. The access that
+// made the walk completes the payload (raise_access_event).
+val raise_walk_event : forall ('a : Type). (event, PAGE_TABLE_LEVEL) -> 'a
+function raise_walk_event(raised, level) = {
+  let error_code = [Mk_PAGE_ERROR_CODE(sail_zeros(64)) with WALK_LEVEL = walk_level(level)];
+  raise_event_payload(raised, {no_payload with ERROR_CODE = error_code.bits})
+}
+
 // The walk of one linear address, from the root level of the paging format that PTCR.TT selects. At each level it
 // checks the descriptor for presence and structure. For an access of a kind, in the user domain or not, it then checks
 // the accumulated permissions and sets A. A query (None) checks no permission and writes no descriptor.
@@ -259,9 +276,9 @@ function walk(linear, access) = {
     let index = (unsigned(linear) / pow2(lsb)) % pow2(PAGE_TABLE_index_bits(level));
     let entry = table + 8 * index;
     let value = descriptor_read(entry);
-    if value[0] == bitzero then raise_event(PAGE_NOT_PRESENT);
+    if value[0] == bitzero then raise_walk_event(PAGE_NOT_PRESENT, level);
     if value[1] == bitone then {
-      if not(valid_table_pointer(value, level)) then raise_event(MALFORMED_PAGE_TABLE_ENTRY);
+      if not(valid_table_pointer(value, level)) then raise_walk_event(MALFORMED_PAGE_TABLE_ENTRY, level);
       let pointer = Mk_PAGE_TABLE_TABLE(value);
       let next = unsigned(pointer[NEXT_TABLE]) * pow2(12);
       let below = PAGE_TABLE_level_below(level);
@@ -273,7 +290,7 @@ function walk(linear, access) = {
       };
       match access {
         Some((kind, user)) => {
-          if not(permits(granted, kind, user)) then raise_event(PAGE_PERMISSION_VIOLATION);
+          if not(permits(granted, kind, user)) then raise_walk_event(PAGE_PERMISSION_VIOLATION, level);
           descriptor_write(entry, [pointer with A = 0b1].bits)
         },
         None() => (),
@@ -284,7 +301,7 @@ function walk(linear, access) = {
         None() => (),
       }
     } else {
-      if not(valid_leaf(value, level)) then raise_event(MALFORMED_PAGE_TABLE_ENTRY);
+      if not(valid_leaf(value, level)) then raise_walk_event(MALFORMED_PAGE_TABLE_ENTRY, level);
       let leaf = Mk_PAGE_TABLE_LEAF(value);
       let frame = unsigned(leaf[PFN]) * pow2(14);
       let own = leaf_permissions(leaf);
@@ -296,7 +313,7 @@ function walk(linear, access) = {
       };
       match access {
         Some((kind, user)) => {
-          if not(permits(granted, kind, user)) then raise_event(PAGE_PERMISSION_VIOLATION);
+          if not(permits(granted, kind, user)) then raise_walk_event(PAGE_PERMISSION_VIOLATION, level);
           descriptor_write(entry, [leaf with A = 0b1].bits)
         },
         None() => (),
@@ -328,13 +345,88 @@ val device : bits(64) -> bool
 function device(physical) =
   unsigned(platform_device_base) <= unsigned(physical) & unsigned(physical) < unsigned(platform_device_limit)
 
+// What the page error code of an event of an access reports, as the description of the page error code gives: the
+// location and bytes of the access, its kind (NONE for a translation without an access, WRITE for an atomic
+// read-modify-write), whether it is atomic, and whether it uses the user-domain permission path.
+struct access_context = {
+  location : address,
+  bytes : int,
+  access : PAGE_ERROR_CODE_ACCESS,
+  atomic : bool,
+  user : bool,
+}
+
+val access_context_of : (address, int, access_kind, bool) -> access_context
+function access_context_of(location, bytes, kind, user) = struct {
+  location = location,
+  bytes = bytes,
+  access = match kind {
+    ACCESS_LOAD => PAGE_ERROR_CODE_ACCESS_READ,
+    ACCESS_STORE => PAGE_ERROR_CODE_ACCESS_WRITE,
+    ACCESS_ATOMIC => PAGE_ERROR_CODE_ACCESS_WRITE,
+    ACCESS_FETCH => PAGE_ERROR_CODE_ACCESS_EXECUTE,
+  },
+  atomic = kind == ACCESS_ATOMIC,
+  user = user,
+}
+
+// The transfer width of an access: B, W, L or Q for a data access of 1, 2, 4 or 8 bytes, else unavailable. An
+// instruction fetch and a translation without an access have no transfer width.
+val access_size : access_context -> PAGE_ERROR_CODE_ACCESS_SIZE
+function access_size(context) =
+  if context.access == PAGE_ERROR_CODE_ACCESS_EXECUTE | context.access == PAGE_ERROR_CODE_ACCESS_NONE then
+    PAGE_ERROR_CODE_ACCESS_SIZE_UNAVAILABLE
+  else match context.bytes {
+    1 => PAGE_ERROR_CODE_ACCESS_SIZE_B,
+    2 => PAGE_ERROR_CODE_ACCESS_SIZE_W,
+    4 => PAGE_ERROR_CODE_ACCESS_SIZE_L,
+    8 => PAGE_ERROR_CODE_ACCESS_SIZE_Q,
+    _ => PAGE_ERROR_CODE_ACCESS_SIZE_UNAVAILABLE,
+  }
+
+// The payload of an event of an access: the page error code, FAULT_EA, the effective address of the access before
+// segment pre-translation, and FAULT_LINEAR, its linear address after segment pre-translation, or 0 when the segment
+// range check failed. OPERAND is the operand number of the explicit operand, or 0xFF for an implicit access.
+val page_payload : (access_context, option(bits(64)), bits(3)) -> FRAME_payload
+function page_payload(context, linear, level) = struct {
+  ERROR_CODE = [Mk_PAGE_ERROR_CODE(sail_zeros(64)) with
+    ACCESS = PAGE_ERROR_CODE_ACCESS_bits(context.access),
+    USER_DOMAIN = if context.user then 0b1 else 0b0,
+    ATOMIC = if context.atomic then 0b1 else 0b0,
+    WALK_LEVEL = level,
+    OPERAND = match context.location.explicit {
+      Some(explicit) => get_slice_int(8, explicit.operand, 0),
+      None() => 0xFF,
+    },
+    FAULT_EA_VALID = 0b1,
+    FAULT_LINEAR_VALID = if is_some(linear) then 0b1 else 0b0,
+    ACCESS_SIZE = PAGE_ERROR_CODE_ACCESS_SIZE_bits(access_size(context))].bits,
+  FAULT_EA = context.location.offset,
+  FAULT_LINEAR = match linear {
+    Some(address) => address,
+    None() => sail_zeros(64),
+  },
+  EVENT_AUX = sail_zeros(64),
+}
+
+// An event of the checks of an access, raised with the payload of the access. An event of the page frame type takes
+// the page error code of the access, with the WALK_LEVEL of the payload that it was raised with.
+val raise_access_event : forall ('a : Type). (event, FRAME_payload, access_context, option(bits(64))) -> 'a
+function raise_access_event(raised, found, context, linear) =
+  if event_frame_type(raised) == FRAME_TYPE_PAGE then
+    raise_event_payload(raised, page_payload(context, linear, Mk_PAGE_ERROR_CODE(found.ERROR_CODE)[WALK_LEVEL]))
+  else raise_event_payload(raised, found)
+
 // The linear address of an access, after the segment range and wraparound check and the canonical check of each byte.
-val checked_linear : forall 'k, 'k > 0. (address, int('k)) -> bits(64)
-function checked_linear(location, bytes) = {
-  let linear = segment_linear_address(location, bytes);
+val checked_linear : forall 'k, 'k > 0. (access_context, int('k)) -> bits(64)
+function checked_linear(context, bytes) = {
+  let linear : bits(64) = try segment_linear_address(context.location, bytes) catch {
+    Event(raised, found) => raise_access_event(raised, found, context, None()),
+  };
   if PTCR[PE] == 0b1 then
     foreach (byte from 0 to bytes - 1)
-      if not(canonical(linear_byte(linear, byte))) then raise_event(NONCANONICAL_ADDRESS);
+      if not(canonical(linear_byte(linear, byte))) then
+        raise_event_payload(NONCANONICAL_ADDRESS, page_payload(context, Some(linear), 0b000));
   linear
 }
 
@@ -368,6 +460,20 @@ function mmio_access(found) = {
   mmio
 }
 
+// The translation of each byte of an access at its checked linear address, the last byte first.
+val checked_translations : forall 'k, 'k > 0. (access_context, bits(64), int('k), access_kind) -> list(translation)
+function checked_translations(context, linear, bytes, kind) =
+  try translate_bytes(linear, bytes, kind, context.user) catch {
+    Event(raised, payload) => raise_access_event(raised, payload, context, Some(linear)),
+  }
+
+// The physical memory class check of the translated bytes of an access. The result is true for an MMIO access.
+val checked_class : (access_context, bits(64), list(translation)) -> bool
+function checked_class(context, linear, found) =
+  try mmio_access(found) catch {
+    Event(raised, payload) => raise_access_event(raised, payload, context, Some(linear)),
+  }
+
 // An access after every check: the linear address of its first byte, whether it is MMIO, and the translation of each
 // byte, the last byte first.
 struct checked_access = {
@@ -376,15 +482,16 @@ struct checked_access = {
   translations : list(translation),
 }
 
-val check_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> checked_access
-function check_access(location, bytes, kind, user) = {
-  let linear = checked_linear(location, bytes);
-  let found = translate_bytes(linear, bytes, kind, user);
-  let mmio = mmio_access(found);
+// The checks of an access of the given kind, whose events report the context.
+val check_access : forall 'k, 'k > 0. (access_context, int('k), access_kind) -> checked_access
+function check_access(context, bytes, kind) = {
+  let linear = checked_linear(context, bytes);
+  let found = checked_translations(context, linear, bytes, kind);
+  let mmio = checked_class(context, linear, found);
   if mmio & ((kind != ACCESS_LOAD & kind != ACCESS_STORE) | not(bytes == 1 | bytes == 2 | bytes == 4 | bytes == 8))
-  then raise_event(UNSUPPORTED_MMIO_OPERATION);
-  let aligned = unsigned(location.offset) % bytes == 0;
-  if mmio & not(aligned) then raise_event(MMIO_ALIGNMENT_FAULT);
+  then raise_event_payload(UNSUPPORTED_MMIO_OPERATION, page_payload(context, Some(linear), 0b000));
+  let aligned = unsigned(context.location.offset) % bytes == 0;
+  if mmio & not(aligned) then raise_event_payload(MMIO_ALIGNMENT_FAULT, page_payload(context, Some(linear), 0b000));
   struct {linear = linear, mmio = mmio, translations = found}
 }
 
@@ -409,24 +516,29 @@ function watch_access(location, linear, bytes, kind, user, mmio) = {
 // evaluation. The list holds the last byte first.
 val translate_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
 function translate_access(location, bytes, kind, user) = {
-  let checked = check_access(location, bytes, kind, user);
+  let checked = check_access(access_context_of(location, bytes, kind, user), bytes, kind);
   watch_access(location, checked.linear, bytes, kind, user, checked.mmio);
   checked.translations
 }
 
 // The translation of an access that the instruction does not make, with every check of that access: the address that
-// WAKE resolves and the block of a cache-maintenance operation. It takes no part in trigger matching.
+// WAKE resolves and the block of a cache-maintenance operation. It takes no part in trigger matching, and its events
+// report no access.
 val translate_without_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
-function translate_without_access(location, bytes, kind, user) = check_access(location, bytes, kind, user).translations
+function translate_without_access(location, bytes, kind, user) = {
+  let context = {access_context_of(location, bytes, kind, user) with access = PAGE_ERROR_CODE_ACCESS_NONE};
+  check_access(context, bytes, kind).translations
+}
 
 // The translation of an access that MMIO does not allow, after every check of the access and its trigger evaluation:
 // the read of an operand that its instruction also writes, and the access of an element of a vector instruction. An
 // MMIO access raises UNSUPPORTED_MMIO_OPERATION after the physical memory class check.
 val translate_without_mmio : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
 function translate_without_mmio(location, bytes, kind, user) = {
-  let linear = checked_linear(location, bytes);
-  let found = translate_bytes(linear, bytes, kind, user);
-  if mmio_access(found) then raise_event(UNSUPPORTED_MMIO_OPERATION);
+  let context = access_context_of(location, bytes, kind, user);
+  let linear = checked_linear(context, bytes);
+  let found = checked_translations(context, linear, bytes, kind);
+  if checked_class(context, linear, found) then raise_event_payload(UNSUPPORTED_MMIO_OPERATION, page_payload(context, Some(linear), 0b000));
   watch_access(location, linear, bytes, kind, user, false);
   found
 }
@@ -436,9 +548,12 @@ function translate_without_mmio(location, bytes, kind, user) = {
 // of the access, with the MMIO alignment, as the Physical Memory Classes and MMIO section gives.
 val translate_aligned : forall 'k, 'k > 0. (address, int('k), int, access_kind, bool) -> list(translation)
 function translate_aligned(location, bytes, alignment, kind, user) = {
-  let found = translate_access(location, bytes, kind, user);
-  if unsigned(location.offset) % alignment != 0 then raise_event(ALIGNMENT_FAULT);
-  found
+  let context = access_context_of(location, bytes, kind, user);
+  let checked = check_access(context, bytes, kind);
+  if unsigned(location.offset) % alignment != 0 then
+    raise_event_payload(ALIGNMENT_FAULT, page_payload(context, Some(checked.linear), 0b000));
+  watch_access(location, checked.linear, bytes, kind, user, checked.mmio);
+  checked.translations
 }
 
 // The bytes of an access whose translations are the list, the last byte first.

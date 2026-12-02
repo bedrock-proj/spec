@@ -122,3 +122,48 @@ STEP_STATE = """
       UCTL = Mk_UCTL_value(sail_zeros(64))
     }
 """
+
+
+# The frame of a supervisor-origin entry at SP: its header, then the payload slots.
+FRAME_HEADER = "FRAME_of_bits(emulator_read(64, SP, 64))"
+
+
+def frame_slot(slot: int) -> str:
+    """A Sail expression: payload slot slot of the frame at SP."""
+    return f"emulator_read(64, SP + 0x{64 + 8 * slot:016X}, 8)"
+
+
+def frame_is(event: str) -> str:
+    """A Sail condition: the frame at SP is the frame of event."""
+    return f"{FRAME_HEADER}.EVENT_INFO[31 .. 0] == event_code({event})"
+
+
+def stepped(code: bytes, setup: str, read: str, result: str, steps: int = 1, user: bool = False) -> str:
+    """A scenario with code at 0x3000, DS and SS over every offset, SP 0x88000 and four trigger slots, in supervisor
+    mode, or user mode with user. It makes setup, takes steps steps and gives read.
+    """
+    status = "Mk_STATUS_value(0x0000)" if user else "[Mk_STATUS_value(0x0000) with PM = 0b1]"
+    return (
+        ENTRY_STATE
+        + STEP_STATE
+        + f"""
+        val scenario : unit -> {result}
+        function scenario() = {{
+          ready();
+          step_ready();
+          {ALL_EXTENSIONS}
+          STATUS = {status};
+          ECR = [Mk_ECR_value(sail_zeros(64)) with V = 0b1, MAX_EDEPTH = 0xF];
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          SP = 0x0000000000088000;
+          trigger_slot_count = 4;
+          trigger_slots = [||];
+          DTRSEL = Mk_DTRSEL_value(sail_zeros(64));
+          {store(0x3000, code)}
+          PC = 0x0000000000003000;
+          {setup}
+          foreach (i from 1 to {steps}) step();
+          {read}
+        }}
+    """
+    )
