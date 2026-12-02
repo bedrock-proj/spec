@@ -23,8 +23,10 @@ val set_next_pc : bits(64) -> unit
 function set_next_pc(address) = next_pc = address
 
 // Whether the executing instruction stays at its address with work left, as a gather or a scatter with a pending
-// element does: its next execution continues the same trace unit.
+// element does: its next execution continues the same trace unit, with the STATUS that the trace unit sampled at its
+// start in continued_status. An event entry ends the trace unit.
 register instruction_continues : bool = false
+register continued_status : option(STATUS_value) = None()
 
 $[sail_helper "Instructions"]
 val continue_instruction : unit -> unit

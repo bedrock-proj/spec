@@ -267,6 +267,7 @@ function raise_walk_event(raised, level) = {
 // the accumulated permissions and sets A. A query (None) checks no permission and writes no descriptor.
 val walk : (bits(64), option((access_kind, bool))) -> translation
 function walk(linear, access) = {
+  if is_some(access) & PMC[EN] == 0b1 then PTWALK = PTWALK + 0x0000000000000001;
   var level = PAGE_TABLE_root(paging_format());
   var table = unsigned(PTCR[ROOT_PAGE]) * pow2(14);
   var granted : permissions = struct {read = true, write = true, execute = true, user = true};

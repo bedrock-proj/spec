@@ -218,6 +218,7 @@ function enter(event_delivery) = {
   if d.failure then DFA = 0b1;
   if d.nmi then ECR[NMI_P] = 0b0;
   REPEAT_CONTROL[ACTIVE] = 0b0;
+  continued_status = None();
   halted = false;
   event_enter();
   fence(FENCE_ALL);
@@ -360,4 +361,22 @@ function warm_reset() = {
   disable_trigger_slots();
   invalidate_all();
   set_next_pc(PC)
+}
+
+// A cold reset, which the platform starts with its platform values, as the Reset section of the Events chapter gives:
+// each register and control register takes its cold reset value, which ends the repeat state, the interrupt file
+// clears each pending and enable bit, an NMI that is not delivered is discarded, every trigger slot is disabled, the
+// TLBs are invalidated and the logical processor leaves the halted state and shutdown. Execution starts at the PC
+// that the reset gives.
+val cold_reset : platform_reset_values -> unit
+function cold_reset(platform) = {
+  cold_reset_registers(platform);
+  interrupt_pending = [||];
+  interrupt_enabled = [||];
+  nmi_posted = false;
+  continued_status = None();
+  disable_trigger_slots();
+  invalidate_all();
+  halted = false;
+  shutdown = false
 }

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from sail_scenarios import ENTRY_STATE, FETCH_STATE, PAGED, STEP_STATE, encoded, execute_in_mode, store
+from sail_scenarios import ENTRY_STATE, FETCH_STATE, PAGED, STEP_STATE, encoded, execute_in_mode, stepped, store
 
 _HALT = encoded("10", "10111000000000")
 _RESET = encoded("10", "10111000000001")
@@ -695,3 +695,112 @@ def test_wrstatus_updates_ie_ni_tf_and_rf(shared_tree: Any, source: str, expecte
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+# Performance counters, the timebase and the cold reset.
+
+# ADD.L R1, [R3 + 0]: with DS over no offset, its load raises SEGMENT_BOUNDS_VIOLATION.
+_ADD_L_R3_TO_R1 = encoded("110001", "00001" + "10" + "0001" + "1001100", bytes([0]))
+
+
+@pytest.mark.parametrize(("enabled", "counted"), [("0b1", "0x0000000000000011"), ("0b0", "0x0000000000000010")])
+def test_instret_counts_a_committed_instruction_while_pmc_en_is_1(shared_tree: Any, enabled: str, counted: str) -> None:
+    # ADD.Q R1, R2 commits; the ADD.L after it faults and does not count.
+    tree = shared_tree(["add"])
+    scenario = stepped(
+        _ADD_R1_R2 + _ADD_L_R3_TO_R1,
+        f"""PMC = [Mk_PMC_value(sail_zeros(64)) with EN = {enabled}];
+          INSTRET = 0x0000000000000010;
+          R3 = 0x0000000000001000;""",
+        "{ DS = Mk_SEGMENT_value(sail_zeros(64)); step(); INSTRET }",
+        "bits(64)",
+    )
+    assert tree.evaluate(scenario, "scenario()") == counted
+
+
+@pytest.mark.parametrize(("enabled", "counted"), [("0b1", "0x0000000000000001"), ("0b0", "0x0000000000000000")])
+def test_ptwalk_counts_a_walk_while_pmc_en_is_1(shared_tree: Any, enabled: str, counted: str) -> None:
+    # A one-byte load through the paged mapping of 0x800000 starts one walk.
+    tree = shared_tree(["wrcr"])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> bits(64)
+        function scenario() = {{
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          paged(0x000000000080000D);
+          PMC = [Mk_PMC_value(sail_zeros(64)) with EN = {enabled}];
+          PTWALK = sail_zeros(64);
+          let _ : bits(8) = read_memory(implicit_location(ref DS, 0x0000000000812340));
+          PTWALK
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == counted
+
+
+def test_the_deadline_timer_expires_when_the_timebase_reaches_the_deadline(shared_tree: Any) -> None:
+    # The timer is armed for identity 3 two ticks ahead: the first tick leaves it armed, the second posts 3 and disarms.
+    tree = shared_tree(["wrcr"])
+    scenario = """
+        val scenario : unit -> (bool, bool, bits(1))
+        function scenario() = {
+          interrupt_pending = [||];
+          TIMEBASE = 0xFFFFFFFFFFFFFFFF;
+          DEADLINE = 0x0000000000000001;
+          DEADLINE_CONTROL = [Mk_DEADLINE_CONTROL_value(sail_zeros(64)) with ARMED = 0b1, IDENTITY = 0x000003];
+          timebase_tick();
+          let early = identity_in(0x000003, interrupt_pending);
+          timebase_tick();
+          (early, identity_in(0x000003, interrupt_pending), DEADLINE_CONTROL[ARMED])
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(false, true, 0b0)"
+
+
+def test_a_cold_reset_applies_the_cold_reset_state_with_the_platform_values(shared_tree: Any) -> None:
+    # Events and Time chapters, Reset sections: PC takes BOOTPC, which the platform supplies, and BOOTCFG takes its
+    # platform value; TIMEBASE starts a new epoch at 0, STATUS takes 0x10, the interrupt file and the NMI are cleared
+    # and the processor leaves the halted state and shutdown.
+    tree = shared_tree(["wrcr"])
+    scenario = """
+        val scenario : unit -> (bits(64), bits(64), bits(64), bits(16), bool, bool, bool, bool)
+        function scenario() = {
+          TIMEBASE = 0x0000000000000099;
+          STATUS = Mk_STATUS_value(0x0000);
+          interrupt_pending = [|0x000003|];
+          nmi_posted = true;
+          halted = true;
+          shutdown = true;
+          cold_reset(struct {BOOTPC = 0x0000000000008000, BOOTCFG = 0x0000000000000055});
+          (PC, BOOTCFG, TIMEBASE, STATUS.bits, is_empty(interrupt_pending), nmi_posted, halted, shutdown)
+        }
+    """
+    expected = "(0x0000000000008000, 0x0000000000000055, 0x0000000000000000, 0x0010, true, false, false, false)"
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_instret_counts_bkpt_which_completes_before_its_event(shared_tree: Any) -> None:
+    tree = shared_tree(["bkpt"])
+    scenario = stepped(
+        encoded("0", "0000111"),
+        "PMC = [Mk_PMC_value(sail_zeros(64)) with EN = 0b1]; INSTRET = sail_zeros(64);",
+        "INSTRET",
+        "bits(64)",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "0x0000000000000001"
+
+
+def test_instret_counts_each_committed_iteration(shared_tree: Any) -> None:
+    # REP R2, (ADD.Q R1, R2) with R2 = 2: the REP and its two iterations commit, one in each step.
+    tree = shared_tree(["repcc", "add"])
+    scenario = stepped(
+        encoded("110000", "1110111110" + "0000" + "0010") + _ADD_R1_R2,
+        """PMC = [Mk_PMC_value(sail_zeros(64)) with EN = 0b1]; INSTRET = sail_zeros(64);
+          REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64)); R2 = 0x0000000000000002;""",
+        "INSTRET",
+        "bits(64)",
+        steps=3,
+    )
+    assert tree.evaluate(scenario, "scenario()") == "0x0000000000000003"

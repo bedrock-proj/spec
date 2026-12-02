@@ -157,7 +157,8 @@ def functions(spec: IsaSpec, root: Path) -> str:
         if isinstance(entity, StateRecord):
             lines += _state_record_save(spec, entity)
             lines += _state_record_restore(spec, entity)
-    lines += _warm_reset(spec)
+    lines += _reset(spec, "warm")
+    lines += _reset(spec, "cold")
     return "\n".join(lines)
 
 
@@ -1289,40 +1290,50 @@ def _slot_places(spec: IsaSpec, record: StateRecord, placed: list[Any]) -> list[
     return found
 
 
-def _warm_reset(spec: IsaSpec) -> list[str]:
-    """warm_reset_registers(): each register and control register takes its warm reset value, as the Reset section of
-    the Events chapter gives: a number, or the value that another register held before the reset; a preserved register
-    and a register with an implementation value keep their value. The FLAGS write of the instruction writes the FLAGS
-    register, so the reset does not write it.
-    """
-    sources, writes = [], []
+def _reset_state(spec: IsaSpec) -> Iterator[tuple[Register | ControlRegister, str, int | None]]:
+    """Each register and control register with its storage, and its bits when its width is fixed."""
     for entity in spec.registry:
         if isinstance(entity, Register):
-            if entity.role is RegisterRole.FLAGS:
-                continue
             group = _group(spec, entity)
-            storage = _width_type(spec, group)[1]
             bits = _group_bits(spec, group) if isinstance(group.width, int) else None
+            yield entity, _width_type(spec, group)[1], bits
         elif isinstance(entity, ControlRegister):
-            storage, bits = f"bits({ControlRegister.layout_bits})", ControlRegister.layout_bits
-        else:
+            yield entity, f"bits({ControlRegister.layout_bits})", ControlRegister.layout_bits
+
+
+def _reset(spec: IsaSpec, kind: str) -> list[str]:
+    """<kind>_reset_registers(): each register and control register takes its reset value of kind (warm or cold), as
+    the Reset section of the Events chapter gives: a number, or the value that another register held before the reset;
+    a preserved register and a register with an implementation value keep their value. The FLAGS write of RESET writes
+    the FLAGS register, so the warm reset does not write it. A cold reset takes the platform values as
+    platform_reset_values: each register with a platform value holds the value that the platform supplies, and a
+    register that takes the value of such a register takes that value.
+    """
+    sources, writes, platform = [], [], []
+    for entity, storage, bits in _reset_state(spec):
+        if kind == "warm" and isinstance(entity, Register) and entity.role is RegisterRole.FLAGS:
             continue
-        warm = entity.reset.warm
-        if warm in ("preserve", "implementation"):
+        value = entity.reset.warm if kind == "warm" else entity.reset.cold
+        if value in ("preserve", "implementation"):
             continue
-        if warm == "platform":
-            raise LoadError(f"{entity.path}: a warm reset has no platform value")
-        if isinstance(warm, int):
-            if warm == 0:
+        if value == "platform":
+            if kind == "warm":
+                raise LoadError(f"{entity.path}: a warm reset has no platform value")
+            platform.append((entity, storage))
+            continue
+        if isinstance(value, int):
+            if value == 0:
                 writes.append(f"  {entity.name} = {_typed(entity, storage, 'zeros()')};")
                 continue
             if bits is None:
-                raise LoadError(f"{entity.path}: a register of a width rule has a warm reset value that is not 0")
-            writes.append(f"  {entity.name} = {_typed(entity, storage, f'get_slice_int({bits}, {warm}, 0)')};")
+                raise LoadError(f"{entity.path}: a register of a width rule has a {kind} reset value that is not 0")
+            writes.append(f"  {entity.name} = {_typed(entity, storage, f'get_slice_int({bits}, {value}, 0)')};")
             continue
-        source = warm.source.get()
+        source = value.source.get()
         if not isinstance(source, (Register, ControlRegister)):
-            raise LoadError(f"{entity.path}: the warm reset takes the value of {source.path}, which is not a register")
+            raise LoadError(
+                f"{entity.path}: the {kind} reset takes the value of {source.path}, which is not a register"
+            )
         source_storage = (
             _width_type(spec, _group(spec, source))[1]
             if isinstance(source, Register)
@@ -1330,9 +1341,17 @@ def _warm_reset(spec: IsaSpec) -> list[str]:
         )
         sources.append(f"  let before_{source.name} = {_bits_of(source, source_storage)};")
         writes.append(f"  {entity.name} = {_typed(entity, storage, f'before_{source.name}')};")
+    supplied = [
+        f"  {entity.name} = {_typed(entity, storage, f'platform.{entity.name}')};" for entity, storage in platform
+    ]
+    fields = ", ".join(f"{entity.name} : {storage}" for entity, storage in platform)
+    declaration = [f"struct platform_reset_values = {{{fields}}}", ""] if kind == "cold" else []
+    parameter = ("platform_reset_values", "platform") if kind == "cold" else ("unit", "")
     return [
-        "val warm_reset_registers : unit -> unit",
-        "function warm_reset_registers() = {",
+        *declaration,
+        f"val {kind}_reset_registers : {parameter[0]} -> unit",
+        f"function {kind}_reset_registers({parameter[1]}) = {{",
+        *supplied,
         *dict.fromkeys(sources),
         *writes,
         "  ()",

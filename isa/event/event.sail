@@ -55,3 +55,15 @@ function post_interrupt(identity) = interrupt_pending = identity_set(identity, b
 // discards it (U-275).
 register nmi_posted : bool
 register nmi_selector : bits(24)
+
+// One tick of the timebase, which the platform gives at the rate of the implementation (Time chapter): TIMEBASE
+// advances by one, and the value after 2^64 - 1 is 0. When the timebase reaches the deadline of an armed timer, the
+// timer expires: it posts its identity and clears DEADLINE_CONTROL.ARMED as one transition.
+val timebase_tick : unit -> unit
+function timebase_tick() = {
+  TIMEBASE = TIMEBASE + 0x0000000000000001;
+  if DEADLINE_CONTROL[ARMED] == 0b1 & TIMEBASE == DEADLINE then {
+    post_interrupt(DEADLINE_CONTROL[IDENTITY]);
+    DEADLINE_CONTROL[ARMED] = 0b0
+  }
+}

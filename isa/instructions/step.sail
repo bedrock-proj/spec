@@ -54,8 +54,10 @@ function end_trace_unit(sampled) =
     deliver(exception_delivery(SINGLE_STEP, addresses, no_payload))
   }
 
-// The sampled STATUS of the trace unit of an instruction that continues in its next execution.
-register continued_status : option(STATUS_value) = None()
+// The count of an instruction or a repeat iteration that commits, as the descriptions of INSTRET and PMC give: while
+// PMC.EN is 1, INSTRET advances by one, modulo 2^64.
+val count_commit : unit -> unit
+function count_commit() = if PMC[EN] == 0b1 then INSTRET = INSTRET + 0x0000000000000001
 
 // The next instruction: its fetch, its decode, the evaluation of its triggers and its execution, as one trace unit
 // that samples STATUS at its start. Sequential execution advances PC by the encoded length of the instruction: next_pc
@@ -81,14 +83,20 @@ function execute_next() = {
       None() => {
         execute(next);
         if instruction_continues then continued_status = Some(sampled)
-        else if not(repeating()) then end_trace_unit(sampled)
+        else {
+          count_commit();
+          if not(repeating()) then end_trace_unit(sampled)
+        }
       },
     }
   } catch {
     Event(raised, payload) => {
       // An event after the instruction completes (EXPLICIT_BREAKPOINT, SYSTEM_CALL) ends a trace unit that commits:
       // a sampled RF of 1 is cleared, and its entry clears TF, so no SINGLE_STEP follows (U-273).
-      if event_saved_pc(raised) == SAVED_PC_FOLLOWING & sampled[RF] == 0b1 then STATUS[RF] = 0b0;
+      if event_saved_pc(raised) == SAVED_PC_FOLLOWING then {
+        count_commit();
+        if sampled[RF] == 0b1 then STATUS[RF] = 0b0
+      };
       let addresses : exception_addresses = struct {
         instruction = start,
         following = next_instruction_address(),
@@ -125,6 +133,7 @@ function iterate(body, counter) = {
           REPEAT_CONTROL[ACTIVE] = 0b0;
           set_next_pc(next_instruction_address())
         };
+        count_commit();
         end_trace_unit(sampled)
       },
     }
@@ -151,10 +160,8 @@ val step_at_boundary : unit -> unit
 function step_at_boundary() =
   if shutdown then ()
   else if nmi_posted & ECR[V] == 0b1 & STATUS[NI] == 0b0 then {
-    continued_status = None();
     if deliver_entered(source_delivery(EVENT_CLASS_NMI, nmi_selector, boundary_pc())) then nmi_posted = false
   } else if interrupt_admitted() then {
-    continued_status = None();
     let identity = interrupt_top();
     if deliver_entered(source_delivery(EVENT_CLASS_INTERRUPT, identity, boundary_pc())) then
       interrupt_pending = identity_set(identity, bitzero, interrupt_pending)
