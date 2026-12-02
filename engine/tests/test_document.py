@@ -230,6 +230,7 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
         "srestore",
         "fsave",
         "frestore",
+        "fatana",
         "vsave",
         "vrestore",
         "fround",
