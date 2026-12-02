@@ -1,0 +1,11 @@
+name: R_BEDROCK_IMM32S
+number: 7
+description: "Absolute value in a 32-bit immediate."
+calculation: "symbol + addend"
+bits: 32
+signed: true
+overflow: check
+notation: imm32s
+places:
+  - {operand: immediate}
+  - {form: isa/EA/IMM}

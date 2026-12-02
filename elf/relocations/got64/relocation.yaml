@@ -1,0 +1,9 @@
+name: R_BEDROCK_GOT64
+number: 24
+description: "Address of the GOT slot in a 64-bit data word."
+calculation: "got(symbol) + addend"
+bits: 64
+overflow: wrap
+notation: got64
+places:
+  - data

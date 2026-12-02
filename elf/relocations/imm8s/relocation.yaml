@@ -1,0 +1,11 @@
+name: R_BEDROCK_IMM8S
+number: 5
+description: "Absolute value in an 8-bit immediate."
+calculation: "symbol + addend"
+bits: 8
+signed: true
+overflow: check
+notation: imm8s
+places:
+  - {operand: immediate}
+  - {form: isa/EA/IMM}

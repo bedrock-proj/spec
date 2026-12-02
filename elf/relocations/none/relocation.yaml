@@ -1,0 +1,5 @@
+name: R_BEDROCK_NONE
+number: 0
+description: "No relocation."
+calculation: "0"
+bits: 0

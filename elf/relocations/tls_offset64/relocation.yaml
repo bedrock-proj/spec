@@ -1,0 +1,12 @@
+name: R_BEDROCK_TLS_OFFSET64
+number: 40
+description: "Local-exec offset from the TLS base in a 64-bit field."
+calculation: "tls(symbol) + addend"
+bits: 64
+signed: true
+overflow: wrap
+notation: tls_offset64
+places:
+  - {operand: immediate}
+  - {form: isa/EA/IMM}
+  - {form: isa/EA/EXT}
