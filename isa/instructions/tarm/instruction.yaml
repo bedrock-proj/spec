@@ -1,6 +1,6 @@
 name: TARM
 title: "Arm Deadline Timer"
-description: Atomically installs an absolute deadline and interrupt identity.
+description: Atomically installs an absolute deadline and interrupt identity, or posts the identity at once when the distance to the deadline is 0 or negative.
 prose: [semantics]
 privilege: supervisor
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

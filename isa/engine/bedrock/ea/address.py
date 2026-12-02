@@ -41,7 +41,7 @@ class FixedRegister(BaseModel):
 
 
 class Address(BaseModel):
-    """No base is a zero base. No segment means the operation default segment, or SS for SP and CS for PC."""
+    """No base is a zero base. No segment means the default data segment DS, or SS for SP and CS for PC."""
 
     model_config = ConfigDict(extra="forbid")
 

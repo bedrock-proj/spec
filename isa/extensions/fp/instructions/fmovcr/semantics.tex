@@ -24,4 +24,6 @@ chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} changes the result.
 \BedrockRef{isa/extensions/FP/instructions/FMOVCR} generates no cause.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/FP/instructions/FMOVCR} raises no event of its own.
+When \texttt{fconst\_id} is not the ID of a constant in the table, \BedrockRef{isa/extensions/FP/instructions/FMOVCR}
+raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}. In that case \texttt{dst} does not
+change.

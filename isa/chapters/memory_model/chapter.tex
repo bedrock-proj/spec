@@ -189,9 +189,9 @@ The descriptions of \BedrockRef{isa/instructions/FLSHDCACHE}, \BedrockRef{isa/in
 The program-order rules and the fences of this chapter order a cache-maintenance instruction as a write to every byte of
 its block. A cache-maintenance instruction does not supply a value to a load.
 
-A store to bytes that a logical processor later fetches as instructions is an ordinary data store. Instruction fetch
-observes such a store only after a synchronization sequence. To execute changed bytes on other logical processors,
-software uses this sequence:
+A store to bytes that a logical processor later fetches as instructions is an ordinary data store. After a
+synchronization sequence, instruction fetch observes such a store. Before the sequence completes, instruction fetch can
+observe the store or not. To execute changed bytes on other logical processors, software uses this sequence:
 \begin{enumerate}
 \item The publisher stores the changed bytes.
 \item The publisher executes \BedrockRef{isa/instructions/SYNCCACHE} for each block that holds changed bytes.

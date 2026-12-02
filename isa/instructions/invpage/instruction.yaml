@@ -7,7 +7,7 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   ascr: {kind: register, register: isa/control_registers/ASCR}
 operands:
-  address: 'A byte of the page whose translations INVPAGE invalidates. INVPAGE uses only its linear address.'
+  address: 'The linear address of the page whose translations INVPAGE invalidates: the value of a register or an immediate, or the linear address of a memory byte. INVPAGE does not read the byte.'
 forms:
   # INVPAGE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM

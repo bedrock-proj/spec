@@ -1,7 +1,7 @@
 name: BASEPREDEC
 title: "Default-Segment Base with Autoupdate"
 kind: extended
-description: "Register base with predecrement in the operation default segment."
+description: "Register base with predecrement in the default data segment, DS."
 encoding: "1bbbb101"
 fields:
   b: {name: base, group: isa/registers/GENERAL}

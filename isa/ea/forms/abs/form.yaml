@@ -1,7 +1,7 @@
 name: ABS
 title: "Absolute Memory"
 kind: memory
-description: Absolute address in the operation default segment.
+description: Absolute address in the default data segment, DS.
 role: absolute
 fields:
   d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [L, Q]}

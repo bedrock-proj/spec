@@ -2,7 +2,7 @@
 \BedrockRef{isa/instructions/PTQUERY} reads the raw descriptor that the linear address of \texttt{src} and the level
 \texttt{pt\_level} select, and writes it to \texttt{dst}. When \BedrockRef{isa/instructions/PTQUERY} cannot read the
 requested descriptor, the query is unsuccessful and \BedrockRef{isa/instructions/PTQUERY} writes 0 to \texttt{dst}. A
-register \texttt{src} holds the linear address. For a memory
+register \texttt{src} holds the linear address. An immediate \texttt{src} is the linear address. For a memory
 \texttt{src}, the linear address is the result of the segment pre-translation of the byte at its effective address, as
 the \nameref{bedrock-section:address_translation:segment-pre-translation} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. The effective address uses the segment that the

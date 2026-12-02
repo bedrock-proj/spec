@@ -6,12 +6,12 @@ privilege: supervisor
 flags:
   write: {Z: computed, N: zero, C: zero, V: zero}
   rules:
-    Z: '1 when the requested descriptor is structurally valid under the table-pointer or leaf layout that its T bit selects at that level; otherwise 0, also when the query is unsuccessful.'
+    Z: '1 when the requested descriptor is present and structurally valid under the table-pointer or leaf layout that its T bit selects at that level; otherwise 0, also when the query is unsuccessful.'
 implicit:
   ptcr: {kind: register, register: isa/control_registers/PTCR}
 operands:
   pt_level: 'The page-table level of the descriptor that PTQUERY reads.'
-  src: 'The byte whose linear address selects the walk. PTQUERY uses only its address.'
+  src: 'The linear address that selects the walk: the value of a register or an immediate, or the linear address of a memory byte. PTQUERY does not read the byte.'
   dst: 'The register that receives the raw descriptor, or 0.'
 forms:
   # PTQUERY pt_level(i), <ea>(e), Rn(d)

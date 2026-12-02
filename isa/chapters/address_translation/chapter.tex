@@ -143,8 +143,13 @@ that map the same physical address can have different \BedrockRef[\texttt{AM}]{i
 \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} values.
 
 The processor sets \BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A} in each structurally valid descriptor that a completed walk
-reads. It can also set \BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A} in a descriptor that a walk reads for an instruction that
-later faults or does not complete. The processor sets \BedrockRef[\texttt{D}]{isa/PAGE_TABLE#LEAF.D} in a leaf only when a store
+reads when the walk makes the checks of an access. The walk of a memory access makes these checks. The walk of an
+instruction that makes the checks of an access but does not read or write the translated bytes also makes them, as the
+walk of a cache-maintenance instruction does. The processor can also set \BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A}
+in a descriptor that such a walk reads for an instruction that later faults or does not complete. A walk that does not
+make the checks of an access does not set \BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A}. For example, the walks of
+\BedrockRef{isa/instructions/VTOP} and \BedrockRef{isa/instructions/PTQUERY} check no permission and do not set
+\BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A}. The processor sets \BedrockRef[\texttt{D}]{isa/PAGE_TABLE#LEAF.D} in a leaf only when a store
 or an atomic update through that leaf commits. The \BedrockRef[\texttt{D}]{isa/PAGE_TABLE#LEAF.D} update completes
 before the memory update becomes visible.
 
@@ -178,7 +183,10 @@ one of these values, software invalidates the global entry on every logical proc
 The table gives the TLB change of each operation on the executing logical processor that changes
 \BedrockRef{isa/control_registers/PTCR} or \BedrockRef{isa/control_registers/ASCR}. The descriptions of
 \BedrockRef{isa/instructions/INVPAGE}, \BedrockRef{isa/instructions/INVASID} and \BedrockRef{isa/instructions/INVTLB}
-give the TLB change of each invalidation instruction.
+give the TLB change of each invalidation instruction. In the \BedrockRef{isa/instructions/SWPT} and
+\BedrockRef{isa/instructions/SWPTA} rows, the change of a \BedrockRef{isa/control_registers/PTCR} or
+\BedrockRef{isa/control_registers/ASCR} write is the change that the \BedrockRef{isa/instructions/WRCR} rows give for
+the same write.
 \begin{BedrockReferenceTable}{TLB Changes of PTCR and ASCR Writes}{L{1.95in}L{2.25in}L{1.20in}}{\textbf{Operation} & \textbf{Entries That Are Not Global} & \textbf{Global Entries}}
   \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} & While
   \BedrockRef{isa/control_registers/ASCR#AE} is 0, invalidates the untagged context. While
@@ -188,10 +196,15 @@ give the TLB change of each invalidation instruction.
   \BedrockRef{isa/control_registers/PTCR#TT}\\
   \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#ASID} while
   \BedrockRef{isa/control_registers/ASCR#AE} stays 1 & Selects the entries of the new ASID & Keeps\\
-  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#AE} & Invalidates the untagged
-  context or selects the entries of the current ASID & Keeps\\
-  \BedrockRef{isa/instructions/SWPT} & Invalidates the untagged context & Keeps\\
-  \BedrockRef{isa/instructions/SWPTA} & Selects the entries of the new ASID & Keeps\\
+  \BedrockRef{isa/instructions/WRCR} that changes \BedrockRef{isa/control_registers/ASCR#AE} & When
+  \BedrockRef{isa/control_registers/ASCR#AE} changes to 0, invalidates the untagged context. When
+  \BedrockRef{isa/control_registers/ASCR#AE} changes to 1, selects the entries of the current ASID. & Keeps\\
+  \BedrockRef{isa/instructions/SWPT} & Makes the changes of its \BedrockRef{isa/control_registers/PTCR} write and its
+  \BedrockRef{isa/control_registers/ASCR} write, then invalidates the untagged context & Makes the changes of its
+  \BedrockRef{isa/control_registers/PTCR} write\\
+  \BedrockRef{isa/instructions/SWPTA} & Makes the changes of its \BedrockRef{isa/control_registers/PTCR} write and its
+  \BedrockRef{isa/control_registers/ASCR} write & Makes the changes of its \BedrockRef{isa/control_registers/PTCR}
+  write\\
 \end{BedrockReferenceTable}
 
 The page-table walk reads descriptors as coherent normal memory with \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} 0. Each
@@ -247,7 +260,7 @@ split it. Other MMIO accesses follow these rules:
 \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. The processor raises it before it checks the
 alignment and before the access has an effect.
 \item A prefetch has no effect.
-\item An instruction fetch is not allowed.
+\item An instruction fetch raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 \end{itemize}
 
 When one memory operand has more than one failure, the processor reports the first in this order:

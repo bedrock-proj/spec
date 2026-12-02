@@ -1,6 +1,4 @@
 # Not in the list file: VCMPcc has no encoding yet, and the user assigns it (U-120).
-# On registration, add VCMPcc to the list in the Instructions with a Condition section of the Flags chapter: it tests
-# the condition on the flags of each element comparison, not on FLAGS.
 name: VCMPcc
 title: "Vector Conditional Compare"
 description: Sets the predicate element of each active element whose comparison is true.
