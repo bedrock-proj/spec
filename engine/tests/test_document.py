@@ -469,7 +469,7 @@ def test_the_effective_address_chapters(reference_text: str) -> None:
     fea = text[text.index(r"\subsection{FEA Profile}") :]
     assert r"\item \BedrockLink{bedrock:isa/EA/SP}{Stack Pointer Indirect} (\texttt{0011000})" in fea
     vea = text[text.index(r"\subsection{VEA Profile}") :]
-    assert "After use, Rn(b) increases by VLEN/8 bytes, the length of one vector register." in vea
+    assert "After use, Rn(b) increases by VLEN/8 bytes, the bytes of the elements of one vector." in vea
     assert r"\BedrockAnchor{bedrock:isa/EA/BASEPOSTINC}" not in vea
 
 

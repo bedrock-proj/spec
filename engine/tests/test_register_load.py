@@ -68,8 +68,10 @@ def test_group_that_is_not_encoded_takes_no_encoding(tree: Tree) -> None:
 
 
 def test_width_rule_comes_from_a_unit_it_depends_on(tree: Tree) -> None:
-    tree.write("isa/registers/special/group.yaml", "name: SPECIAL\ndescription: test\nwidth: VLEN\nencoded: false\n")
-    with pytest.raises(LoadError, match="no width rule VLEN for BASE"):
+    tree.write(
+        "isa/registers/special/group.yaml", "name: SPECIAL\ndescription: test\nwidth: MAX_VLEN\nencoded: false\n"
+    )
+    with pytest.raises(LoadError, match="no width rule MAX_VLEN for BASE"):
         tree.load()
 
 
@@ -165,7 +167,7 @@ def test_register_operands_point_at_their_group(spec: Any) -> None:
     add = spec.registry.get("isa/instructions/ADD").forms
     assert add[1].fields.label("s").group.get().path == "isa/registers/GENERAL"
     assert add[0].fixed.label("dst").target.get().name == "SP"
-    assert spec.registry.get("isa/extensions/VECTOR/registers/VECTOR").width == "VLEN"
+    assert spec.registry.get("isa/extensions/VECTOR/registers/VECTOR").width == "MAX_VLEN"
 
 
 def test_array_name_needs_the_index(tree: Tree) -> None:

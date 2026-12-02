@@ -3,12 +3,12 @@
 from bedrock.ea.update import UpdateAmount
 from bedrock.vector.operand.address import AddressOperand
 from bedrock.vector.operand.displacement import DisplacementOperand
-from bedrock.vector.width import VlenWidth
+from bedrock.vector.width import MaxVlenWidth
 
 CONTRIBUTIONS = (
-    VlenWidth("VLEN", 1),
-    VlenWidth("VLEN/8", 8),
-    UpdateAmount("vlen_bytes", "VLEN/8", "VLEN/8 bytes, the length of one vector register"),
+    MaxVlenWidth("MAX_VLEN", 1),
+    MaxVlenWidth("MAX_VLEN/8", 8),
+    UpdateAmount("vlen_bytes", "VLEN/8", "VLEN/8 bytes, the bytes of the elements of one vector"),
     UpdateAmount("element_count", "element count", "the number of elements of the instruction, before scaling"),
     AddressOperand,
     DisplacementOperand,

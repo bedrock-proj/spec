@@ -2,6 +2,6 @@ identifier: VECTOR
 name: "vector registers"
 description: Vector registers V0 through V31.
 prose: [semantics]
-width: VLEN
+width: MAX_VLEN
 encoded: true
 notation: Vn

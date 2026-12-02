@@ -6,8 +6,8 @@ from bedrock.register.width import WidthRule
 MAX_VLEN_VALUES = tuple(64 << n for n in range(6))
 
 
-class VlenWidth(WidthRule):
-    """A width that follows the implementation's VLEN: VLEN / divisor bits."""
+class MaxVlenWidth(WidthRule):
+    """A width that follows the implementation's MAX_VLEN: MAX_VLEN / divisor bits."""
 
     def __init__(self, name: str, divisor: int) -> None:
         super().__init__(name)
