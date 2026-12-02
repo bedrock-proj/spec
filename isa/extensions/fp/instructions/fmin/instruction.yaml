@@ -1,6 +1,6 @@
 name: FMIN
 title: "Floating-Point Minimum"
-description: Selects the lesser numeric source or destination value using IEEE NaN and zero rules.
+description: Selects the lesser of the destination and source values.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

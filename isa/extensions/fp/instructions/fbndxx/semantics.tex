@@ -24,7 +24,7 @@ chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} other than \Bedrock
 changes its result. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, a subnormal operand compares as a zero of
 its sign. Positive zero and negative zero are equal. A NaN operand is outside every interval. A quiet NaN operand
 generates no cause. When \BedrockRef{isa/extensions/FP/instructions/FBNDXX} generates a cause and raises no event, it
-writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
+writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{lo}, \texttt{value} or \texttt{hi} is one load. \BedrockRef{isa/extensions/FP/instructions/FBNDXX}

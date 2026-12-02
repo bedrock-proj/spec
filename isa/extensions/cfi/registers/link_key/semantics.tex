@@ -5,11 +5,12 @@ pointer-authentication key for each context. They are not control registers. No 
 or writes one half alone.
 
 When the combined value is zero, the key is unconfigured. A nonzero key enables the landing checks that the
-\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section gives. A nonzero key also permits the
-protected call and return instructions. Supervisor software moves both halves
-atomically with \BedrockRef{isa/extensions/CFI/instructions/CFISSAVE} and
-\BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE}. A change of the key invalidates every protected continuation
-made with the earlier key. \BedrockRef{isa/instructions/CLRLINK} does not change the key.
+\nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter gives. A nonzero key also permits the protected call and return
+instructions. Supervisor software moves both halves atomically with
+\BedrockRef{isa/extensions/CFI/instructions/CFISSAVE} and \BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE}. A
+change of the key invalidates every protected continuation made with the earlier key.
+\BedrockRef{isa/instructions/CLRLINK} does not change the key.
 
 A protected continuation carries a PA. The PA is a nonzero 63-bit value that the implementation computes from the key,
 the continuation, the value of \BedrockRef{isa/registers/SEGMENT/SS} and the value of
@@ -18,9 +19,9 @@ the continuation. The continuation of a near return is its \BedrockRef{isa/regis
 return is its \BedrockRef{isa/registers/SPECIAL/PC} and \BedrockRef{isa/registers/SEGMENT/CS}. Near returns and long
 returns are two separate domains. The implementation defines the construction and the serialization of these inputs. A
 construction accepts a chosen forgery with a probability not greater than $1 / (2^{63} - 1)$ for each independent
-attempt. A construction gives the same PA on every processor and after every suspend and resume of the same architectural
-context. A construction that also uses other inputs, such as the privilege mode or the address space, keeps the same
-stability for those inputs.
+attempt. A construction gives the same PA on every processor and after every suspend and resume of the same
+architectural context. A construction that also uses other inputs, such as the privilege mode or the address space,
+keeps the same stability for those inputs.
 
 The PA does not distinguish two continuations whose key, continuation, \BedrockRef{isa/registers/SEGMENT/SS},
 \BedrockRef{isa/registers/SPECIAL/SP} and domain are equal. So a protected record that was written earlier at the same

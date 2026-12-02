@@ -1,7 +1,8 @@
 \BedrockSemanticsItem{Effect}
 For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} rounds the element to an integral
-value in the direction \texttt{NEAREST\_EVEN}, by the rules of \BedrockRef{isa/extensions/FP/instructions/FROUND}. In
-the form \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} \texttt{Pn, Vn},
+value in the direction \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, by the rules of
+\BedrockRef{isa/extensions/FP/instructions/FROUND}. In the form
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} \texttt{Pn, Vn},
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} reads the elements of \texttt{dst} and writes the results back
 to \texttt{dst}. In the other forms, \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} reads the elements of
 \texttt{src} and writes the results to \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} sets

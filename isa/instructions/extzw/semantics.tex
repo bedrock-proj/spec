@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/EXTZW} reads the \texttt{B} value of \texttt{src} and zero-extends it to \texttt{W}, as the
 \nameref{bedrock-section:data_formats:extension-and-truncation} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. Bits 7..0 of the result are \texttt{src}, and bits 15..8 are 0. \BedrockRef{isa/instructions/EXTZW}
-writes the \texttt{W} result to \texttt{dst}.
+chapter gives. Bits 7 through 0 of the result are \texttt{src}, and bits 15 through 8 are 0.
+\BedrockRef{isa/instructions/EXTZW} writes the \texttt{W} result to \texttt{dst}.
 \texttt{dst} is a memory operand of 2 bytes, as the \nameref{bedrock-section:effective_address:profiles-and-operands}
 section of the \nameref{bedrock-chapter:effective_address} chapter gives for an EA
 operand that \BedrockRef{isa/instructions/EXTZW} writes.

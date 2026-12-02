@@ -1,5 +1,5 @@
 name: BFEXTU
-title: "Bitfield Extract Unsigned"
+title: "Bit Field Extract Unsigned"
 description: Extracts a bit field and zero-extends it.
 prose: [semantics]
 privilege: unprivileged

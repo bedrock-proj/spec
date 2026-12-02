@@ -25,12 +25,13 @@ the \nameref{bedrock-section:data_formats:vector-floating-point-elements} sectio
 For example, when VLEN is 128, \texttt{VFCVTUH.L} has four 32-bit containers. \texttt{govern} has bits 0 and 4 set.
 Containers 0 and 1 of \texttt{src} hold the unsigned integers 65519 (\texttt{0x0000FFEF}) and 65520
 (\texttt{0x0000FFF0}). Containers 0 and 1 of \texttt{dst} hold \texttt{0x12345678}. When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, 65519 rounds to 65504 (\texttt{0x7BFF}) and
-generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The value 65520 is halfway between 65504 and $2^{16}$, and it
-rounds to $2^{16}$. The value $2^{16}$ is greater than the largest finite \texttt{H} value. The result is $+\infty$
-(\texttt{0x7C00}) with \BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
-\BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, containers 0
-and 1 of \texttt{dst} then hold \texttt{0x12347BFF} and \texttt{0x12347C00}.
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, 65519 rounds to
+65504 (\texttt{0x7BFF}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The value 65520 is halfway between
+65504 and $2^{16}$, and it rounds to $2^{16}$. The value $2^{16}$ is greater than the largest finite \texttt{H} value.
+The result is $+\infty$ (\texttt{0x7C00}) with \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, containers 0 and 1 of \texttt{dst} then hold \texttt{0x12347BFF}
+and \texttt{0x12347C00}.
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUH} raises

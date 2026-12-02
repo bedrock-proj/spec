@@ -128,12 +128,14 @@ range and precision and rounds only the final result.
 Unless the description of the instruction names a fixed direction, the rounding direction is the value of
 \BedrockRef{isa/registers/STATE/FSTATUS#RM}. The value of the field selects one of these directions:
 \begin{itemize}
-\item \texttt{NEAREST\_EVEN} selects the representable value nearest to the exact result. If two representable values
-are equally near, it selects the one whose least significant bit of $T$ is 0.
-\item \texttt{TOWARD\_ZERO} selects the nearest representable value whose magnitude is not greater than the magnitude of
-the exact result.
-\item \texttt{TOWARD\_NEGATIVE} selects the nearest representable value that is not greater than the exact result.
-\item \texttt{TOWARD\_POSITIVE} selects the nearest representable value that is not less than the exact result.
+\item \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} selects the representable value nearest to the exact
+result. If two representable values are equally near, it selects the one whose least significant bit of $T$ is 0.
+\item \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO} selects the nearest representable value whose magnitude is
+not greater than the magnitude of the exact result.
+\item \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE} selects the nearest representable value that is not
+greater than the exact result.
+\item \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_POSITIVE} selects the nearest representable value that is not
+less than the exact result.
 \end{itemize}
 A rounded result that is not equal to the exact result is inexact. When an exact result that is not zero rounds to zero,
 the zero has the sign of the exact result.
@@ -142,10 +144,10 @@ For example, the exact results $1 + 2^{-24}$ and $-(1 + 2^{-24})$ lie halfway be
 gives the \texttt{S} result of each in each direction. Each result is inexact.
 
 \begin{BedrockReferenceTable}{Rounding of $\pm(1 + 2^{-24})$ to \texttt{S}}{L{1.60in}L{1.90in}L{1.90in}}{\textbf{Direction} & \textbf{$1 + 2^{-24}$} & \textbf{$-(1 + 2^{-24})$}}
-  \texttt{NEAREST\_EVEN} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800000} ($-1$)\\
-  \texttt{TOWARD\_ZERO} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800000} ($-1$)\\
-  \texttt{TOWARD\_NEGATIVE} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800001} ($-1 - 2^{-23}$)\\
-  \texttt{TOWARD\_POSITIVE} & \texttt{0x3F800001} ($1 + 2^{-23}$) & \texttt{0xBF800000} ($-1$)\\
+  \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800000} ($-1$)\\
+  \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800000} ($-1$)\\
+  \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE} & \texttt{0x3F800000} ($1$) & \texttt{0xBF800001} ($-1 - 2^{-23}$)\\
+  \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_POSITIVE} & \texttt{0x3F800001} ($1 + 2^{-23}$) & \texttt{0xBF800000} ($-1$)\\
 \end{BedrockReferenceTable}
 
 \subsubsection{Overflow and Tininess}\label{bedrock-section:data_formats:overflow-and-tininess}
@@ -163,10 +165,10 @@ overflows. An overflow generates
 an overflow for each direction and sign.
 
 \begin{BedrockReferenceTable}{Overflow Results}{L{1.40in}L{2.00in}L{2.00in}}{\textbf{Direction} & \textbf{Positive result} & \textbf{Negative result}}
-  \texttt{NEAREST\_EVEN} & $+\infty$ & $-\infty$\\
-  \texttt{TOWARD\_ZERO} & largest finite value & negative largest finite value\\
-  \texttt{TOWARD\_NEGATIVE} & largest finite value & $-\infty$\\
-  \texttt{TOWARD\_POSITIVE} & $+\infty$ & negative largest finite value\\
+  \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} & $+\infty$ & $-\infty$\\
+  \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO} & largest finite value & negative largest finite value\\
+  \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE} & largest finite value & $-\infty$\\
+  \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_POSITIVE} & $+\infty$ & negative largest finite value\\
 \end{BedrockReferenceTable}
 
 A rounded value that is not zero and whose magnitude is less than $2^{e_{\min}}$ is tiny. A tiny result generates

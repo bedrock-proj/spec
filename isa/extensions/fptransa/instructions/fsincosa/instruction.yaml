@@ -16,7 +16,6 @@ accuracy_contract:
   reference: 'paired $\sin(x)$ and $\cos(x)$ in radians'
   domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
   special_values:
-    - "Matching destination registers: the instruction raises INVALID_OPERAND_RELATION before it reads an operand or floating-point state."
     - 'Infinite source or source magnitude above $\pi/4$: both results are the default NaN.'
     - "Zero source: the sine result preserves the source zero and the cosine result is positive one."
   anchors:

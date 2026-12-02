@@ -27,8 +27,8 @@ keeps its writes. A fetch that faults before it reads the instruction does not d
 Event entry saves \BedrockRef{isa/registers/HIDDEN/LANDING_PENDING} and then clears it. An entry that writes an event
 frame saves it in \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING}. A user-origin entry saves it in
 \BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}. The stacked return of \BedrockRef{isa/instructions/ERET}
-restores it from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING} of the frame. The U-bank return
-restores it from \BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}.
+restores it from \BedrockRef{isa/event/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING} of the frame. The direct user entry
+and the U-bank return restore it from \BedrockRef{isa/control_registers/UINFO#SAVED_LANDING_PENDING}.
 
 \subsection{Protected Continuations}\label{bedrock-section:instruction_execution:protected-continuations}
 
@@ -49,8 +49,8 @@ pointer of the call:
 \item \BedrockRef{isa/instructions/LCALL} with \BedrockRef{isa/instructions/LRET}.
 \item \BedrockRef{isa/extensions/CFI/instructions/PLCALL} with \BedrockRef{isa/extensions/CFI/instructions/PLRET}.
 \end{itemize}
-Any other combination applies the rules of the return to the state that the call left. A return that does not
-authenticate gives up the protection of a protected continuation that it uses.
+Any other combination applies the rules of the return to the state that the call left. When a return that does not
+authenticate takes a protected continuation, it does not check the PA of that continuation.
 
 For example, when the CFI key is not zero and \texttt{SP} is \texttt{0x8000}:
 \begin{itemize}

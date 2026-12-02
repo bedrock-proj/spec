@@ -8,11 +8,12 @@ one-byte load at the address, without an alignment check, before the operation. 
 into normal-memory coherence throughout the coherence domain. It invalidates the instruction-cache state, the decoded
 state and the prefetch state of the block on the executing \BedrockRef{isa/terms/LOGICAL_PROCESSOR}. Then it serializes
 later instruction fetch. \BedrockRef{isa/instructions/SYNCCACHE} does not read or write the bytes of the block. Before
-its cache operation, \BedrockRef{isa/instructions/SYNCCACHE} completes the pending \texttt{WRITE\_COMBINING} stores to
-its block, as the \nameref{bedrock-section:memory_model:cache-policies} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives. The program-order rules and the fences of the
-\nameref{bedrock-chapter:memory_model} chapter order \BedrockRef{isa/instructions/SYNCCACHE} as a write to every byte of
-its block, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
+its cache operation, \BedrockRef{isa/instructions/SYNCCACHE} completes the pending
+\BedrockRef{isa/PAGE_TABLE/CP#WRITE_COMBINING} stores to its block, as the
+\nameref{bedrock-section:memory_model:cache-policies} section of the \nameref{bedrock-chapter:memory_model} chapter
+gives. The program-order rules and the fences of the \nameref{bedrock-chapter:memory_model} chapter order
+\BedrockRef{isa/instructions/SYNCCACHE} as a write to every byte of its block, as the
+\nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
 
 For example, \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} is 64,
 and the effective address translates to the physical address \texttt{0x12345}. \BedrockRef{isa/instructions/SYNCCACHE}

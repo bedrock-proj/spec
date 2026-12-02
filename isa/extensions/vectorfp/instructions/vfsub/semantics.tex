@@ -19,9 +19,9 @@ the \nameref{bedrock-chapter:data_formats} chapter, with the element of \texttt{
 and the special results of an element are those of \BedrockRef{isa/extensions/FP/instructions/FSUB}. The difference of
 two infinities of the same sign gives the default NaN. An exact difference of zero is $-0$ when the element of
 \texttt{dst} is negative and the element of \texttt{src} is positive, or when their signs agree and
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE}. Otherwise, it is $+0$.
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFSUB} joins the causes of all active elements into one set and tests
-the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE}. Otherwise,
+it is $+0$. \BedrockRef{isa/extensions/VECTORFP/instructions/VFSUB} joins the causes of all active elements into one set
+and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
 
 For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
@@ -35,7 +35,7 @@ are active, and element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are 1
 \BedrockRef{isa/registers/STATE/FFLAGS}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0,
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFSUB} writes the three results and sets
 \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\texttt{TOWARD\_NEGATIVE}, element 2 gives $-0$ (\texttt{0x80000000}).
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE}, element 2 gives $-0$ (\texttt{0x80000000}).
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and

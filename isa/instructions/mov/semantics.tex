@@ -7,10 +7,8 @@ register \texttt{dst} receives the value zero-extended to the width of the regis
 gives.
 
 For example, \texttt{MOV.W} with the \texttt{src} \texttt{R2}, which holds \texttt{0x123456789ABCDEF0}, and the
-\texttt{dst}
-\texttt{R1} writes \texttt{0x000000000000DEF0} to \texttt{R1}. \texttt{MOV.Q} with the signed 8-bit immediate
-\texttt{src}
-\texttt{0x80} writes \texttt{0xFFFFFFFFFFFFFF80} to \texttt{dst}.
+\texttt{dst} \texttt{R1} writes \texttt{0x000000000000DEF0} to \texttt{R1}. \texttt{MOV.Q} with an immediate
+\texttt{src} whose \texttt{imm8s} payload is \texttt{0x80} writes \texttt{0xFFFFFFFFFFFFFF80} to \texttt{dst}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store, of the selected size. When both operands are

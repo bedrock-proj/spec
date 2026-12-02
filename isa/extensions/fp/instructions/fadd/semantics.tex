@@ -18,14 +18,15 @@ chapter, with \texttt{dst} before \texttt{src} in operand order. A NaN operand g
 selects. The sum of two infinities of opposite signs has no numeric result and gives the default NaN. The sum of an
 infinity and a finite value is that infinity. An exact result of zero has the sign of the two addends when their signs
 agree. When their signs differ, the zero is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\texttt{TOWARD\_NEGATIVE} and $+0$ in the other directions.
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE} and $+0$ in the other directions.
 
 For example, \texttt{FADD.S} with the \texttt{dst} value 1 (\texttt{0x3F800000}) and the \texttt{src} value $-1$
 (\texttt{0xBF800000}) writes $+0$ (\texttt{0x00000000}). When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\texttt{TOWARD\_NEGATIVE}, it writes $-0$ (\texttt{0x80000000}). With the \texttt{dst} value 1 and the \texttt{src}
-value $2^{-24}$ (\texttt{0x33800000}), the exact sum $1 + 2^{-24}$ lies halfway between 1 and $1 + 2^{-23}$. When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN}
-is 0, \texttt{FADD.S} writes 1 (\texttt{0x3F800000}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE}, it writes $-0$ (\texttt{0x80000000}). With the \texttt{dst}
+value 1 and the \texttt{src} value $2^{-24}$ (\texttt{0x33800000}), the exact sum $1 + 2^{-24}$ lies halfway between 1
+and $1 + 2^{-23}$. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
+\texttt{FADD.S} writes 1 (\texttt{0x3F800000}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the
 \texttt{dst} value $+\infty$ and the \texttt{src} value $-\infty$, \texttt{FADD.S} generates
 \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the
 default NaN \texttt{0x7FC00000}.

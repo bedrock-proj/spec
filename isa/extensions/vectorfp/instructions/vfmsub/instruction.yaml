@@ -7,7 +7,7 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 fflags:
   write: {NV: accrued, DZ: unchanged, OF: accrued, UF: accrued, NX: accrued}
   causes:
-    NV: 'An operand of an active element is a signaling NaN, the element multiplies $0$ by $\infty$, or its exact expression has the form $\infty - \infty$.'
+    NV: 'An operand of an active element is a signaling NaN, one of its $\mathtt{lhs}$ and $\mathtt{rhs}$ elements is a zero and the other is an infinity, or its exact expression has the form $\infty - \infty$.'
     OF: 'The rounded result of an active element overflows the format.'
     UF: 'The rounded result of an active element is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.'
     NX: 'The numeric result of an active element is not equal to its exact result.'

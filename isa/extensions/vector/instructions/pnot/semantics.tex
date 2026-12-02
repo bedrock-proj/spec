@@ -7,8 +7,8 @@
 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, when VLEN is 64, MAX\_VLEN is 128 and \texttt{dst} holds \texttt{0x0F},
-\BedrockRef{isa/extensions/VECTOR/instructions/PNOT} writes \texttt{0xF0} to bits 7..0 of \texttt{dst}. Bits 15..8
-receive 0.
+\BedrockRef{isa/extensions/VECTOR/instructions/PNOT} writes \texttt{0xF0} to bits 7 through 0 of \texttt{dst}. Bits 15
+through 8 receive 0.
 
 \BedrockSemanticsItem{Elements}
 \BedrockRef{isa/extensions/VECTOR/instructions/PNOT} has no element size and no governing predicate.

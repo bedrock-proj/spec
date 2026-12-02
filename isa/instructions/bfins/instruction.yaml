@@ -1,5 +1,5 @@
 name: BFINS
-title: "Bitfield Insert"
+title: "Bit Field Insert"
 description: Inserts the low bits of the source into a bit field of the destination.
 prose: [semantics]
 privilege: unprivileged

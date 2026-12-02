@@ -23,12 +23,12 @@ the \nameref{bedrock-section:data_formats:vector-floating-point-elements} sectio
 
 For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0 and 4 set. Elements 0 and 1 are
 active. Elements 0 and 1 of \texttt{src} are 2.5 (\texttt{0x40200000}) and 4 (\texttt{0x40800000}). When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_POSITIVE},
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_POSITIVE},
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFINT} gives 3 (\texttt{0x40400000}) and 4. Element 0 generates
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The joined set is \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
 \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFINT} writes the
 two results and sets \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\texttt{NEAREST\_EVEN}, element 0 gives 2 (\texttt{0x40000000}).
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, element 0 gives 2 (\texttt{0x40000000}).
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements. The

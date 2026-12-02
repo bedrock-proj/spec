@@ -1,9 +1,9 @@
 \section{Debug Events and Triggers}\label{bedrock-chapter:debug}
 
 A \BedrockRef{isa/terms/LOGICAL_PROCESSOR} stops execution for a debugger through debug events. Trigger slots and
-\BedrockRef{isa/registers/STATE/STATUS#TF} select the debug events that the processor raises automatically. The architecture does not define an external
-debugger, its transport and authentication, a forced halt and resume, coordination between processors, or platform
-policy.
+\BedrockRef{isa/registers/STATE/STATUS#TF} select the debug events that the processor raises automatically. The
+architecture does not define an external debugger, its transport and authentication, a forced halt and resume,
+coordination between processors, or platform policy.
 
 \subsection{Debug Events}\label{bedrock-section:debug:debug-events}
 
@@ -27,23 +27,26 @@ These debug events occur before their instruction takes effect, so a return exec
 
 Each logical processor has an array of trigger slots.
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/DEBUG_TRIGGERS/PARAMETERS#SLOT_COUNT} gives the number of slots. The slots
-are numbered from 0. Each slot has three 64-bit words:
+are numbered from 0. Each slot has three 64-bit words. The bank of a word is the number that selects the word in the
+slot:
 \BedrockFragment{isa/debug/TRIGGER_SLOT}{words}
 
 Supervisor software reads and writes the words through two control registers.
-\BedrockRef{isa/control_registers/DTRSEL} selects a slot and a word, and \BedrockRef{isa/control_registers/DTRDATA}
-reads or writes the selected word. The description of \BedrockRef{isa/control_registers/DTRDATA} gives how software
-stages, activates and replaces a slot.
+\BedrockRef{isa/control_registers/DTRSEL#SLOT} selects a slot, and \BedrockRef{isa/control_registers/DTRSEL#BANK}
+selects a word of the slot by its bank. \BedrockRef{isa/control_registers/DTRDATA} reads or writes the selected word.
+The description of \BedrockRef{isa/control_registers/DTRDATA} gives how software stages, activates and replaces a slot.
 
 For example, software makes slot 2 a watchpoint for user-domain writes to the 8 bytes at \texttt{0x1000}:
 \begin{enumerate}
 \item \BedrockRef{isa/instructions/WRCR} \texttt{0x10002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 1 of
-slot 2. \BedrockRef{isa/instructions/WRCR}
+slot 2, which is \BedrockRef{isa/debug/TRIGGER_SLOT#LOW}. \BedrockRef{isa/instructions/WRCR}
 \texttt{0x1000} to \BedrockRef{isa/control_registers/DTRDATA} writes \BedrockRef{isa/debug/TRIGGER_SLOT#LOW}.
-\item \BedrockRef{isa/instructions/WRCR} \texttt{0x20002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 2.
+\item \BedrockRef{isa/instructions/WRCR} \texttt{0x20002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 2 of
+slot 2, which is \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}.
 \BedrockRef{isa/instructions/WRCR} \texttt{0x1008} to
 \BedrockRef{isa/control_registers/DTRDATA} writes \BedrockRef{isa/debug/TRIGGER_SLOT#HIGH}.
-\item \BedrockRef{isa/instructions/WRCR} \texttt{0x00002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 0.
+\item \BedrockRef{isa/instructions/WRCR} \texttt{0x00002} to \BedrockRef{isa/control_registers/DTRSEL} selects bank 0 of
+slot 2, which is \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG}.
 \BedrockRef{isa/instructions/WRCR} \texttt{0x19} to
 \BedrockRef{isa/control_registers/DTRDATA} sets \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_WRITE},
 \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.MATCH_USER} and \BedrockRef{isa/debug/TRIGGER_SLOT#CONFIG.VALID}. This
@@ -134,8 +137,8 @@ as a new repeat, so its address matches again.
 
 For example, slot 1 is an execution breakpoint for the address of a \texttt{REP} at \texttt{0x2000}. When the repeat
 starts, the processor raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} before the first iteration.
-The entry sets \BedrockRef{isa/registers/STATE/STATUS#RF} in the saved \BedrockRef{isa/registers/STATE/STATUS}. After the
-return, the repeat starts again without the event. When an interrupt arrives after the second iteration, the saved
+The entry sets \BedrockRef{isa/registers/STATE/STATUS#RF} in the saved \BedrockRef{isa/registers/STATE/STATUS}. After
+the return, the repeat starts again without the event. When an interrupt arrives after the second iteration, the saved
 \BedrockRef{isa/registers/STATE/STATUS#RF} of the interrupt is 0. After the interrupt handler returns, the
 \texttt{REP} starts again, and slot 1 raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} again. An
 interrupt handler that sets \BedrockRef{isa/registers/STATE/STATUS#RF} in the saved
@@ -157,8 +160,8 @@ the next trace unit.
 
 For example, when \BedrockRef{isa/instructions/WRSTATUS} sets \BedrockRef{isa/registers/STATE/STATUS#TF}, the sampled
 \BedrockRef{isa/registers/STATE/STATUS#TF} of the \BedrockRef{isa/instructions/WRSTATUS} is 0. The
-\BedrockRef{isa/instructions/WRSTATUS} raises no \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}. The next instruction raises
-\BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} after it commits.
+\BedrockRef{isa/instructions/WRSTATUS} raises no \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}. The next
+instruction raises \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} after it commits.
 
 When the sampled \BedrockRef{isa/registers/STATE/STATUS#RF} is 1, the trace unit raises no
 \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} and no trigger event. \BedrockRef{isa/registers/STATE/STATUS#RF}

@@ -20,12 +20,13 @@ default NaN. A positive infinity gives itself. When \BedrockRef{isa/extensions/F
 and raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F
 register.
 
-For example, when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and
-\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \texttt{FSQRT.S} with the \texttt{src} value 2
-(\texttt{0x40000000}) writes \texttt{0x3FB504F3} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the
-\texttt{src} value $-0$ (\texttt{0x80000000}), \texttt{FSQRT.S} writes $-0$ and generates no cause. With the
-\texttt{src} value $-1$, it generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
-\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the default NaN \texttt{0x7FC00000}.
+For example, when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
+\texttt{FSQRT.S} with the \texttt{src} value 2 (\texttt{0x40000000}) writes \texttt{0x3FB504F3} and generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the \texttt{src} value $-0$ (\texttt{0x80000000}), \texttt{FSQRT.S}
+writes $-0$ and generates no cause. With the \texttt{src} value $-1$, it generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the
+default NaN \texttt{0x7FC00000}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the format

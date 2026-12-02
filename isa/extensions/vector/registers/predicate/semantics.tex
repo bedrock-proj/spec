@@ -1,1 +1,3 @@
-A predicate register has one bit for each byte of a vector register. So its packed value is VLEN/64 bytes long.
+A predicate register holds one bit for each byte of a vector register, which is $\mathrm{MAX\_VLEN} / 8$ bits. Its low
+$\mathrm{VLEN} / 8$ bits are its packed predicate value. A packed predicate value is $\mathrm{VLEN} / 64$ bytes long in
+memory.

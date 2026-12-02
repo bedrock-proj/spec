@@ -9,8 +9,8 @@ the governing bits of each element size. A write of a vector or predicate regist
 
 For example, when VLEN is 64, the packed predicate value has 8 bits. When \texttt{control} holds \texttt{0x0F},
 \texttt{src} holds \texttt{0x33} and \texttt{dst} holds \texttt{0x55},
-\BedrockRef{isa/extensions/VECTOR/instructions/PSEL} takes bits 3..0 from \texttt{src} and bits 7..4 from the old
-\texttt{dst}. It writes \texttt{0x53} to \texttt{dst}.
+\BedrockRef{isa/extensions/VECTOR/instructions/PSEL} takes bits 3 through 0 from \texttt{src} and bits 7 through 4 from
+the old \texttt{dst}. It writes \texttt{0x53} to \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
 \BedrockRef{isa/extensions/VECTOR/instructions/PSEL} has no element size and no governing predicate. It operates on all

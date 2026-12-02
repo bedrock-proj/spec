@@ -13,11 +13,13 @@ the instruction set gives the same sentence.
 \nameref{bedrock-section:instruction_reference:assembler-syntax} section gives the notation.
 \item[Privilege] \texttt{Unprivileged} or \texttt{Supervisor}. In user mode, a \texttt{Supervisor} instruction raises
 \BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION}, as the
-\nameref{bedrock-section:privileged_execution:privilege-modes} section gives.
+\nameref{bedrock-section:privileged_execution:privilege-modes} section of the
+\nameref{bedrock-chapter:privileged_execution} chapter gives.
 \item[Required CPUID] The CPUID fields that every form of the instruction requires. When the forms require different
 fields, this line is absent and each form gives its own line. When a required field is 0, decode raises
 \BedrockRef{isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}, as the
-\nameref{bedrock-section:encoding:decode-results} section gives. An instruction that requires no field has no line.
+\nameref{bedrock-section:encoding:decode-results} section of the \nameref{bedrock-chapter:encoding} chapter gives. An
+instruction that requires no field has no line.
 \item[Repeat] Whether \texttt{REP} or \BedrockRef{isa/instructions/REPcc} can repeat the instruction. For
 \BedrockRef{isa/instructions/REPcc}, the line also gives the operand whose value the repeat condition observes. The
 \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the rules.
@@ -37,14 +39,16 @@ An entry of an FPTRANSA instruction also has an Accuracy Contract part before De
 A syntax line gives the mnemonic, its suffixes, and its operands. Commas separate the operands. The Field table of the
 form gives the role of each operand. The mnemonic and its suffixes use this notation:
 \begin{itemize}
-\item A lowercase part of the mnemonic is the name of an operand. The assembler writes one of the names that the
-operand allows in its place. For example, the assembler writes \texttt{SETcc} with the condition \texttt{EQ} as
-\texttt{SETEQ}.
-\item A suffix \texttt{.\{A|B\}} gives a choice. The assembler writes a dot and one of the names between the braces.
+\item A lowercase part of the mnemonic is the name of an operand. A line of assembler source writes one of the names
+that the operand allows in its place. For example, a line of assembler source writes \texttt{SETcc} with the condition
+\texttt{EQ} as \texttt{SETEQ}.
+\item A suffix \texttt{.\{A|B\}} gives a choice. A line of assembler source writes a dot and one of the names between
+the braces.
 \item A suffix \texttt{.A} without braces is the only operation size of the form.
-\item A suffix \texttt{/name} gives an operand that the assembler writes after the other suffixes, as a slash and one
-of the names that the operand allows. For example, the assembler writes \texttt{CMPXCHG.\{B|W|L|Q\}/order} with the
-size \texttt{Q} and the memory order \texttt{ACQUIRE} as \texttt{CMPXCHG.Q/ACQUIRE}.
+\item A suffix \texttt{/name} gives an operand that a line of assembler source writes after the other suffixes, as a
+slash and one of the names that the operand allows. For example, a line of assembler source writes
+\texttt{CMPXCHG.\{B|W|L|Q\}/order} with the size \texttt{Q} and the memory order \texttt{ACQUIRE} as
+\texttt{CMPXCHG.Q/ACQUIRE}.
 \end{itemize}
 An operand uses this notation:
 \begin{itemize}
@@ -53,8 +57,9 @@ An operand uses this notation:
 one.
 \item The name of a register, such as \texttt{SP}, is that register only.
 \item A number is an operand with that fixed value.
-\item \texttt{imm}\textit{N} is an unsigned immediate of $N$ bits, and \texttt{imm}\textit{N}\texttt{s} is a signed immediate of $N$
-bits. The \nameref{bedrock-section:data_formats:immediates} section gives how the instruction extends them.
+\item \texttt{imm}\textit{N} is an unsigned immediate of $N$ bits, and \texttt{imm}\textit{N}\texttt{s} is a signed
+immediate of $N$ bits. The \nameref{bedrock-section:data_formats:immediates} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives how the instruction extends them.
 \item \texttt{<ea>} is an EA operand. The \nameref{bedrock-chapter:effective_address} chapter gives its forms.
 \item Brackets give an address from the operands in them. In an address, \texttt{disp}\textit{N} and
 \texttt{disp}\textit{N}\texttt{s} are an unsigned and a signed displacement of $N$ bits. The
@@ -63,12 +68,12 @@ bits. The \nameref{bedrock-section:data_formats:immediates} section gives how th
 body.
 \end{itemize}
 Angle brackets around a field name, such as \texttt{<imm16s>}, give an operand that a payload after the opcode space
-holds. The \nameref{bedrock-section:encoding:payload-order} section gives the order of the payloads. An operand without
-angle brackets is a field of the opcode space.
+holds. The \nameref{bedrock-section:encoding:payload-order} section of the \nameref{bedrock-chapter:encoding} chapter
+gives the order of the payloads. An operand without angle brackets is a field of the opcode space.
 
 An alias is a second mnemonic for one value of the lowercase part of the mnemonic. An alias has its own syntax lines,
-in the same form as the lines of the mnemonic. For example, \texttt{REP} is the alias of \BedrockRef{isa/instructions/REPcc}
-with the condition \texttt{T}.
+in the same form as the lines of the mnemonic. For example, \texttt{REP} is the alias of
+\BedrockRef{isa/instructions/REPcc} with the condition \texttt{T}.
 
 The \nameref{bedrock-section:instruction_reference:assembler-source-grammar} section gives how a line of assembler
 source writes a syntax line, with the length prefix \texttt{LEN n,}.
@@ -89,7 +94,8 @@ The box of a form gives these parts:
 \item The Required CPUID line of the form, when the forms of the instruction require different CPUID fields.
 \item The Operation line, when the forms of the instruction call different Sail functions. It names the function that
 the form calls.
-\item An encoding diagram for each encoding of the form. The caption of the diagram gives the syntax line of the encoding.
+\item An encoding diagram for each encoding of the form. The caption of the diagram gives the syntax line of the
+encoding.
 \item The Field table.
 \item The Restrictions, when the form has any.
 \end{itemize}
@@ -97,9 +103,9 @@ the form calls.
 An encoding diagram shows the opcode space of one encoding, byte 0 first, with at most eight bytes in a row. Each byte
 shows bit 7 at the left. A 0 or a 1 is a fixed bit. A letter is a bit of a field. A letter that the Field table gives
 is a field of the operand in that row. Every other letter is a field of the header, which the
-\nameref{bedrock-section:encoding:length-and-opcode-space} section gives. When a field name is too wide for its bits,
-the diagram shows \texttt{p1}, \texttt{p2} and so on, and a line below the diagram gives each name. The diagram does
-not show the payloads.
+\nameref{bedrock-section:encoding:length-and-opcode-space} section of the \nameref{bedrock-chapter:encoding} chapter
+gives. When a field name is too wide for its bits, the diagram shows \texttt{p1}, \texttt{p2} and so on, and a line
+below the diagram gives each name. The diagram does not show the payloads.
 
 The Field table has one row for each operand. The Field column gives the letter of the field in the diagram. It is
 empty for an operand in a payload and for an operand with a fixed value. The Operand column gives the name of the
@@ -109,8 +115,8 @@ instruction.
 Each line of the Restrictions gives a condition on the operands of the form:
 \begin{description}
 \item[Operand constraint] The values that an operand allows or excludes. For an EA operand, the line gives the EA
-forms that the operand excludes. The \nameref{bedrock-section:encoding:decode-results} section gives the event of an
-encoding that breaks the constraint.
+forms that the operand excludes. The \nameref{bedrock-section:encoding:decode-results} section of the
+\nameref{bedrock-chapter:encoding} chapter gives the event of an encoding that breaks the constraint.
 \item[Operand overlap] Two operands that must name different state, and the event of an encoding where they name the
 same state.
 \item[Operand sum] Two operands whose sum must be less than the operation size in bits, and the event of an encoding
@@ -148,8 +154,9 @@ name and a literal do not contain a space or a tab. For example, the assembler d
 An instruction statement is an optional length prefix, a mnemonic, and the operands with a comma between each two. The
 syntax lines of the instruction give the spellings of the mnemonic and the number, order and kind of the operands. The
 length prefix is \texttt{LEN}, an integer literal and a comma, and the
-\nameref{bedrock-section:encoding:assembly-length} section gives its meaning. Mnemonics, suffixes, \texttt{LEN} and
-register names do not depend on case. For example, \texttt{add.q} and \texttt{ADD.Q} are the same mnemonic.
+\nameref{bedrock-section:encoding:assembly-length} section of the \nameref{bedrock-chapter:encoding} chapter gives its
+meaning. Mnemonics, suffixes, \texttt{LEN} and register names do not depend on case. For example, \texttt{add.q} and
+\texttt{ADD.Q} are the same mnemonic.
 
 A line writes an operand from its notation in the syntax line. It writes an \texttt{<ea>} operand from the notation of
 one EA form of the profile of the operand, which the \nameref{bedrock-chapter:effective_address} chapter gives. The line
@@ -160,8 +167,8 @@ keeps the characters of the notation, with these changes:
 \item In place of the notation of a register group, such as \texttt{Rn} or \texttt{SREG}, it has the name of one
 register of the group. The \nameref{bedrock-chapter:registers} chapter gives the names.
 \item In place of the pair notation of a register group, such as \texttt{PAIRn}, it has that notation with the pair
-index in decimal in place of \texttt{n}. The \nameref{bedrock-section:data_formats:register-pairs} section gives the
-pair index.
+index in decimal in place of \texttt{n}. The \nameref{bedrock-section:data_formats:register-pairs} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives the pair index.
 \item In place of \texttt{scale}, it has an integer literal with the value of the scale of the operand, which the
 \nameref{bedrock-section:effective_address:profiles-and-operands} section gives. A different value is an error.
 \item In place of \texttt{<instruction>}, it has an instruction statement in parentheses.

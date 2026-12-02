@@ -1,6 +1,6 @@
 name: FMAX
 title: "Floating-Point Maximum"
-description: Selects the greater numeric source or destination value using IEEE NaN and zero rules.
+description: Selects the greater of the destination and source values.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

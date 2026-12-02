@@ -7,13 +7,14 @@ sign-extended to $n$ bits. The sign bit of the bit field is bit $\mathtt{lsb} + 
 
 \BedrockRef{isa/instructions/BFEXTS} writes the result to \texttt{dst} and zero-extends it from $n$ bits to 64 bits, as
 the \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats}
-chapter gives. For a size other than \texttt{Q}, bits $63..n$ of \texttt{dst} are 0 also when the result is negative.
+chapter gives. For a size other than \texttt{Q}, bits $63$ through $n$ of \texttt{dst} are 0 also when the result is
+negative.
 
 A bit field of one bit, with \texttt{width} 0, gives the result 0 when its bit is 0. When its bit is 1, the result has
 all $n$ bits 1.
 
-For example, \texttt{BFEXTS.W} with \texttt{lsb} 4 and \texttt{width} 7 extracts bits 11..4 of \texttt{src}. For the
-\texttt{src} value \texttt{0xABCD}, the result is \texttt{0xFFBC} ($-68$), and \texttt{dst} holds
+For example, \texttt{BFEXTS.W} with \texttt{lsb} 4 and \texttt{width} 7 extracts bits 11 through 4 of \texttt{src}. For
+the \texttt{src} value \texttt{0xABCD}, the result is \texttt{0xFFBC} ($-68$), and \texttt{dst} holds
 \texttt{0x000000000000FFBC}. \texttt{BFEXTS.Q} with the same \texttt{lsb} and \texttt{width} and the \texttt{src} value
 \texttt{0xABCD} writes \texttt{0xFFFFFFFFFFFFFFBC}.
 

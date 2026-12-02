@@ -10,10 +10,10 @@ The feature predicates and the parameter leaves report them.
 \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#VENDOR_ID} holds the JEDEC JEP106 manufacturer code of the
 vendor. A JEP106 code is a sequence
 of continuation bytes \texttt{0x7F} and a final byte that is not \texttt{0x7F}. Each byte has an odd-parity bit in bit
-7. Bits 15..7 of \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#VENDOR_ID} hold the number of continuation
-bytes, which is the JEDEC bank
-number minus 1. Bits 6..0 hold the final byte without its parity bit. The value 0 means that the implementation does
-not report a vendor, as for a noncommercial implementation.
+7. Bits 15 through 7 of \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#VENDOR_ID} hold the number of
+continuation bytes, which is the JEDEC bank
+number minus 1. Bits 6 through 0 hold the final byte without its parity bit. The value 0 means that the implementation
+does not report a vendor, as for a noncommercial implementation.
 
 For example, when the JEP106 code is twelve continuation bytes and the final byte \texttt{0x8A},
 \BedrockRef{isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#VENDOR_ID} is $12 \times 2^{7} + \texttt{0x0A} = \texttt{0x060A}$.

@@ -59,11 +59,11 @@ segment field selects. The encoding of each of the \BedrockRef{isa/registers/SEG
 it. The letter in parentheses is the field that selects the register or the size of the payload. A payload name stands
 for the payload value.
 
-In every compact encoding with a payload, the field \texttt{d} in bits 1..0 gives the size of the payload: \texttt{00} is
-8 bits, \texttt{01} is 16 bits, \texttt{10} is 32 bits and \texttt{11} is 64 bits. A payload narrower than 64 bits is
-signed. When a form takes only some values of \texttt{d}, its Values column gives only the compact values that it takes.
-For example, the compact value \texttt{0x4D} is \texttt{1rrrrdd} with \texttt{rrrr} = \texttt{0011} and \texttt{dd} =
-\texttt{01}, so it selects \texttt{[R3 + disp16s]} with a 2-byte payload.
+In every compact encoding with a payload, the field \texttt{d} in bits 1 through 0 gives the size of the payload:
+\texttt{00} is 8 bits, \texttt{01} is 16 bits, \texttt{10} is 32 bits and \texttt{11} is 64 bits. A payload narrower
+than 64 bits is signed. When a form takes only some values of \texttt{d}, its Values column gives only the compact
+values that it takes. For example, the compact value \texttt{0x4D} is \texttt{1rrrrdd} with \texttt{rrrr} =
+\texttt{0011} and \texttt{dd} = \texttt{01}, so it selects \texttt{[R3 + disp16s]} with a 2-byte payload.
 \BedrockFragment{isa/EA}{compact}
 
 \subsection{Extended Descriptors}\label{bedrock-section:effective_address:extended-descriptors}

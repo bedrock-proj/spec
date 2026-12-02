@@ -99,7 +99,9 @@ operand does not allow, or when two fields have a sum that the form forbids.
 encoded length.
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM}, when an extended EA descriptor matches no EA
 form, or \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, when the descriptor matches an EA form
-that its operand excludes or when a payload holds a value that its operand does not allow.
+that its operand excludes or when a payload holds a value that its operand does not allow. Decode checks the payloads in
+the order of the \nameref{bedrock-section:encoding:payload-order} section and raises the event of the first payload
+that fails its check.
 \item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION}, when two operands that must differ name the
 same state.
 \end{enumerate}
@@ -109,9 +111,10 @@ state.
 \subsection{Assembly Length}\label{bedrock-section:encoding:assembly-length}
 
 An assembler accepts the prefix \texttt{LEN n,} before an instruction, where $n$ is an encoded length that $L$ can
-give. The \nameref{bedrock-section:instruction_reference:instruction-statements} section gives the place of the prefix
-in a line of assembler source. The prefix requests an encoded length of $n$ bytes. With the prefix, the assembler
-selects an extended form that encodes the operands. The assembler reports an error in these cases:
+give. The \nameref{bedrock-section:instruction_reference:instruction-statements} section of the
+\nameref{bedrock-chapter:instruction_reference} chapter gives the place of the prefix in a line of assembler source. The
+prefix requests an encoded length of $n$ bytes. With the prefix, the assembler selects an extended form that encodes the
+operands. The assembler reports an error in these cases:
 \begin{itemize}
 \item No extended form encodes the operands.
 \item $n$ is less than the required length of the selected form.

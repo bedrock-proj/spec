@@ -23,22 +23,25 @@ active elements. An inactive element follows the rules of the \nameref{bedrock-s
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
 the \nameref{bedrock-chapter:data_formats} chapter, with the elements of \texttt{dst}, \texttt{lhs} and \texttt{rhs} in
-operand order, as \BedrockRef{isa/extensions/FP/instructions/FMSUB} does. The product of a zero and an infinity gives
-the NaN that the \nameref{bedrock-section:data_formats:nan-results} section selects. In $\mathtt{lhs} \times
+operand order, as \BedrockRef{isa/extensions/FP/instructions/FMSUB} does. The product of a zero and an infinity
+generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}, also when the element of \texttt{dst} is a quiet NaN. The result
+is then the NaN that the \nameref{bedrock-section:data_formats:nan-results} section selects. In $\mathtt{lhs} \times
 \mathtt{rhs} - \mathtt{dst}$, the product term is $\mathtt{lhs} \times \mathtt{rhs}$ and the added term is
 $-\mathtt{dst}$. An infinite product term and an infinite added term with opposite signs give the default NaN. An exact
 result of zero has the sign of the product term and the added term when their signs agree. When their signs differ, the
-zero is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE} and $+0$ in the other
-directions. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMSUB} joins the causes of all active elements into one
-set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
+zero is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE} and $+0$ in the other directions.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMSUB} joins the causes of all active elements into one set and tests
+the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
 
 For example, when the size is \texttt{S} and an active element has the \texttt{lhs} value 1, the \texttt{rhs} value 1
 and the \texttt{dst} value 1, the exact result is zero. The product term is $+1$ and the added term is $-1$.
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFMSUB} writes $+0$ (\texttt{0x00000000}) to that element when
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}. It writes $-0$ (\texttt{0x80000000}) when
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE}. When an active element has the \texttt{lhs}
-value $+\infty$, the \texttt{rhs} value 1 and the \texttt{dst} value $+\infty$, that element gives the default NaN
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}. It writes $-0$
+(\texttt{0x80000000}) when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE}. When an active element has the \texttt{lhs} value
+$+\infty$, the \texttt{rhs} value 1 and the \texttt{dst} value $+\infty$, that element gives the default NaN
 \texttt{0x7FC00000} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}.
 
 \BedrockSemanticsItem{Events}

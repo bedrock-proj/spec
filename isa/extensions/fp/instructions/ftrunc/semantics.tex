@@ -3,15 +3,15 @@
 \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value
 of the format. \BedrockRef{isa/extensions/FP/instructions/FTRUNC} rounds \texttt{src} to an integral value in the
-direction \texttt{TOWARD\_ZERO} of the \nameref{bedrock-section:data_formats:rounding} section of the
-\nameref{bedrock-chapter:data_formats} chapter. The value of \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change
-the direction. \BedrockRef{isa/extensions/FP/instructions/FTRUNC} writes the result to \texttt{dst} in the same format.
-An F register \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives
-for the format, with 0 in the bits above them. A write of an F register sets
-\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point immediate of the
-\nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address}
-chapter. That section gives the conversion of the immediate to the format that \texttt{size} selects and the causes of
-the conversion.
+direction \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO} of the \nameref{bedrock-section:data_formats:rounding}
+section of the \nameref{bedrock-chapter:data_formats} chapter. The value of \BedrockRef{isa/registers/STATE/FSTATUS#RM}
+does not change the direction. \BedrockRef{isa/extensions/FP/instructions/FTRUNC} writes the result to \texttt{dst} in
+the same format. An F register \texttt{dst} receives the result in the bits that the
+\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F
+register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point
+immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the
+\nameref{bedrock-chapter:effective_address} chapter. That section gives the conversion of the immediate to the format
+that \texttt{size} selects and the causes of the conversion.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 \BedrockRef{isa/extensions/FP/instructions/FTRUNC} applies the steps of the

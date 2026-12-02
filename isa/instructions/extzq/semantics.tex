@@ -1,11 +1,12 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/EXTZQ} reads \texttt{src} at the selected size of $n$ bits, \texttt{B}, \texttt{W} or
 \texttt{L}, and zero-extends it to \texttt{Q}, as the \nameref{bedrock-section:data_formats:extension-and-truncation}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives. Bits $n-1..0$ of the result are \texttt{src}, and
-bits $63..n$ are 0. \BedrockRef{isa/instructions/EXTZQ} writes the \texttt{Q} result to \texttt{dst}.
-\texttt{dst} is a memory operand of 8 bytes, as the \nameref{bedrock-section:effective_address:profiles-and-operands}
-section of the \nameref{bedrock-chapter:effective_address} chapter gives for an EA
-operand that \BedrockRef{isa/instructions/EXTZQ} writes.
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. Bits $n-1$ through $0$ of the result are
+\texttt{src}, and bits $63$ through $n$ are 0. \BedrockRef{isa/instructions/EXTZQ} writes the \texttt{Q} result to
+\texttt{dst}. \texttt{dst} is a memory operand of 8 bytes, as the
+\nameref{bedrock-section:effective_address:profiles-and-operands} section of the
+\nameref{bedrock-chapter:effective_address} chapter gives for an EA operand that \BedrockRef{isa/instructions/EXTZQ}
+writes.
 
 For example, \texttt{EXTZQ.L} of the \texttt{src} value \texttt{0x80000000} writes \texttt{0x0000000080000000}.
 

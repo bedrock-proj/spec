@@ -22,8 +22,8 @@ section selects. In $-(\mathtt{lhs} \times \mathtt{rhs}) - \mathtt{dst}$, the pr
 \mathtt{rhs})$ and the added term is $-\mathtt{dst}$. An infinite product term and an infinite added term whose signs
 make their sum undefined give the default NaN. An infinite product term or an infinite added term otherwise gives that
 infinity. An exact result of zero has the sign of the product term and the added term when their signs agree. When their
-signs differ, the zero is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE} and $+0$ in
-the other directions.
+signs differ, the zero is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE} and $+0$ in the other directions.
 
 For example, the \texttt{lhs} value $1 + 2^{-23}$ (\texttt{0x3F800001}) and the \texttt{rhs} value $1 - 2^{-23}$
 (\texttt{0x3F7FFFFE}) have the exact product $1 - 2^{-46}$, which \texttt{S} cannot represent. \texttt{FNMADD.S} with

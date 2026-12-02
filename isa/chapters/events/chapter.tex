@@ -7,7 +7,8 @@ the event code.
 
 \subsection{Event Codes}\label{bedrock-section:events:event-codes}
 
-An event code is 32 bits. Bits 31..24 are the class value of the event, and bits 23..0 are its selector in that class.
+An event code is 32 bits. Bits 31 through 24 are the class value of the event, and bits 23 through 0 are its selector in
+that class.
 \begin{BedrockListedFormatDiagram}{Event Code Format}
 \def\BedrockFormatRowLabelDrop{0}%
 \BedrockFormatRow{event code[31..0]}{%
@@ -45,10 +46,13 @@ the new \BedrockRef{isa/registers/SPECIAL/SP}. It has a fixed header of eight 8-
 type follows the header at offset \texttt{+0x40}. The figure shows the frame with higher addresses at the top.
 \BedrockFragment{isa/event/FRAME}{frame}
 
-\BedrockRef{isa/event/FRAME#EVENT_INFO} holds the event code in bits 31..0. Its bits 63..32 are 0. Only
+\BedrockRef{isa/event/FRAME#EVENT_INFO} holds the event code in bits 31 through 0. Its bits 63 through 32 are 0. Only
 \BedrockRef{isa/event/FRAME#EVENT_INFO} classifies the event. \BedrockRef{isa/event/FRAME#FRAME_CONTROL} holds the shape
 of the frame and the state that \BedrockRef{isa/instructions/ERET} restores. The description of
 \BedrockRef{isa/instructions/ERET} gives how it checks a frame before it restores the state.
+
+An event entry stores only to normal memory. It checks the memory class with the other checks of the memory that it
+stores.
 
 An extension can add fields in reserved bits of \BedrockRef{isa/event/FRAME#FRAME_CONTROL} and of
 \BedrockRef{isa/control_registers/UINFO}. In a field table, the meaning of a field that an extension adds ends with
@@ -170,5 +174,3 @@ reset of the interrupt file and of the trigger slots. The \nameref{bedrock-secti
 timebase and the deadline timer.
 
 Each logical processor has its own registers, control registers, interrupt file, trigger slots and user context bank.
-An event entry stores only to normal memory. It checks the memory class with the other checks of the memory that it
-stores.

@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/PUSH} reads the complete value of \texttt{src} and writes it to stack memory as the value
-record. A \texttt{src} that selects a segment register gives the value of that register of the
-\BedrockRef{isa/registers/SEGMENT}.
+record. A \texttt{src} that selects one of the \BedrockRef{isa/registers/SEGMENT} gives the value
+of that register.
 
 For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}, and \BedrockRef{isa/registers/SEGMENT/DS}
 holds \texttt{0x0000000000005200}. \BedrockRef{isa/instructions/PUSH} with the \texttt{src} \texttt{DS} writes

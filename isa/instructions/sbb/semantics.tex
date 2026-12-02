@@ -11,8 +11,8 @@ gives.
 For example, \BedrockRef{isa/registers/STATE/FLAGS#C} is 0, \texttt{R0} holds 0 and \texttt{R2} holds 1. \texttt{SBB.Q
 R2, R0} writes \texttt{0xFFFFFFFFFFFFFFFF} to \texttt{R0} and 1 to \BedrockRef{isa/registers/STATE/FLAGS#C}. \texttt{R1}
 holds 1 and \texttt{R3} holds 0. \texttt{SBB.Q R3, R1} then subtracts the incoming borrow 1, writes 0 to \texttt{R1} and
-writes 0 to \BedrockRef{isa/registers/STATE/FLAGS#C}. \texttt{R1} holds bits 127..64 and \texttt{R0} holds bits 63..0 of
-the 128-bit difference $2^{64} - 1$.
+writes 0 to \BedrockRef{isa/registers/STATE/FLAGS#C}. \texttt{R1} holds bits 127 through 64 and \texttt{R0} holds bits
+63 through 0 of the 128-bit difference $2^{64} - 1$.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. \BedrockRef{isa/instructions/SBB} does not write it. A memory \texttt{dst} is one

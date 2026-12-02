@@ -3,7 +3,7 @@
 # the condition on the flags of each element comparison, not on FLAGS.
 name: VCMPcc
 title: "Vector Conditional Compare"
-description: Sets significant result bits where the governed element-wise comparison is true and clears all other bits.
+description: Sets the predicate element of each active element whose comparison is true.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

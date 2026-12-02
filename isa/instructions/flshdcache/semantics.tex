@@ -9,10 +9,11 @@ data cache or a unified cache in the coherence domain. It writes the dirty bytes
 coherence and then invalidates the copy. \BedrockRef{isa/instructions/FLSHDCACHE} retires only after the operation on
 the whole block is complete. \BedrockRef{isa/instructions/FLSHDCACHE} does not read or write the bytes of
 the block. Before its cache operation, \BedrockRef{isa/instructions/FLSHDCACHE} completes the pending
-\texttt{WRITE\_COMBINING} stores to its block, as the \nameref{bedrock-section:memory_model:cache-policies} section of
-the \nameref{bedrock-chapter:memory_model} chapter gives. The program-order rules and the fences of the
-\nameref{bedrock-chapter:memory_model} chapter order \BedrockRef{isa/instructions/FLSHDCACHE} as a write to every byte
-of its block, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
+\BedrockRef{isa/PAGE_TABLE/CP#WRITE_COMBINING} stores to its block, as the
+\nameref{bedrock-section:memory_model:cache-policies} section of the \nameref{bedrock-chapter:memory_model} chapter
+gives. The program-order rules and the fences of the \nameref{bedrock-chapter:memory_model} chapter order
+\BedrockRef{isa/instructions/FLSHDCACHE} as a write to every byte of its block, as the
+\nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
 
 For example, \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports
 64, and the effective address of \texttt{address} translates to the physical address \texttt{0x12345}.

@@ -9,9 +9,10 @@ chapter gives the layout of the value in memory. A write of a vector or predicat
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, when VLEN is 64, the packed predicate value is 8 bits and takes one byte of memory. When that byte holds
-\texttt{0xA5}, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} \texttt{<ea>, Pn} writes \texttt{0xA5} to bits 7..0
-of \texttt{dst} and 0 to its bits 8 and above. When VLEN is 256, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV}
-\texttt{Pn, <ea>} writes bits 31..0 of \texttt{src} to 4 bytes of memory.
+\texttt{0xA5}, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} \texttt{<ea>, Pn} writes \texttt{0xA5} to bits 7
+through 0 of \texttt{dst} and 0 to its bits 8 and above. When VLEN is 256,
+\BedrockRef{isa/extensions/VECTOR/instructions/PMOV} \texttt{Pn, <ea>} writes bits 31 through 0 of \texttt{src} to 4
+bytes of memory.
 
 \BedrockSemanticsItem{Elements}
 \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} has no element size and no governing predicate.

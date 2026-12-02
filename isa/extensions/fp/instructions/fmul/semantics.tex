@@ -23,12 +23,12 @@ For example, \texttt{FMUL.S} with the \texttt{dst} value $-0$ (\texttt{0x8000000
 (\texttt{0x40A00000}) writes $-0$ (\texttt{0x80000000}). With the \texttt{dst} value $2^{100}$ (\texttt{0x71800000}) and
 the \texttt{src} value $2^{100}$, the product $2^{200}$ overflows. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN}
 and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \texttt{FMUL.S} writes $+\infty$ (\texttt{0x7F800000}) when
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}. It writes the largest finite value
-\texttt{0x7F7FFFFF} when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_ZERO}. It generates
-\BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX} in both directions. With the
-\texttt{dst} value $+0$ and the \texttt{src} value $+\infty$, \texttt{FMUL.S} generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the
-default NaN \texttt{0x7FC00000}.
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}. It writes the
+largest finite value \texttt{0x7F7FFFFF} when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO}. It generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX} in both directions. With the \texttt{dst} value $+0$ and the \texttt{src}
+value $+\infty$, \texttt{FMUL.S} generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the default NaN \texttt{0x7FC00000}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte

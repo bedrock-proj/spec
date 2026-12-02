@@ -18,20 +18,24 @@ integer of the size, as the \nameref{bedrock-section:data_formats:immediates} se
 \BedrockRef{isa/extensions/FP/instructions/FCVTH} applies the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
 chapter with the changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
-\nameref{bedrock-chapter:data_formats} chapter. When \BedrockRef{isa/extensions/FP/instructions/FCVTH} generates a cause
-and raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F
-register.
+\nameref{bedrock-chapter:data_formats} chapter. A conversion from a \texttt{B} integer to \texttt{H} is exact. This
+conversion never generates \BedrockRef{isa/registers/STATE/FFLAGS#OF}, \BedrockRef{isa/registers/STATE/FFLAGS#UF} or
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}, and \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} does not apply to it. When
+\BedrockRef{isa/extensions/FP/instructions/FCVTH} generates a cause and raises no event, it writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FCVTH.L} converts the signed integer 2049 to \texttt{H}. The value lies halfway between the
-\texttt{H} values 2048 and 2050. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and
-\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \BedrockRef{isa/extensions/FP/instructions/FCVTH} writes 2048
-(\texttt{0x6800}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. \texttt{FCVTH.S} converts the \texttt{S}
-value 65520 (\texttt{0x477FF000}) to \texttt{H}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\texttt{NEAREST\_EVEN}, the rounded value is $2^{16}$. This value is greater than the largest finite \texttt{H} value
-65504, so \BedrockRef{isa/extensions/FP/instructions/FCVTH} generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
-\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and
-\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, it writes $+\infty$ (\texttt{0x7C00}). When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_ZERO}, the rounded value is 65504, so
+\texttt{H} values 2048 and 2050. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
+\BedrockRef{isa/extensions/FP/instructions/FCVTH} writes 2048 (\texttt{0x6800}) and generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. \texttt{FCVTH.S} converts the \texttt{S} value 65520 (\texttt{0x477FF000})
+to \texttt{H}. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, the rounded value is $2^{16}$. This value is greater than the
+largest finite \texttt{H} value 65504, so \BedrockRef{isa/extensions/FP/instructions/FCVTH} generates
+\BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, it writes
+$+\infty$ (\texttt{0x7C00}). When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO}, the rounded value is 65504, so
 \BedrockRef{isa/extensions/FP/instructions/FCVTH} generates only \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
 \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, it writes \texttt{0x7BFF}.
 

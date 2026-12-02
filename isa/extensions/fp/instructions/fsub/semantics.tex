@@ -19,14 +19,15 @@ selects. The difference of two infinities of the same sign has no numeric result
 \texttt{dst} gives itself. An infinite \texttt{src} with a finite \texttt{dst} gives the infinity with the sign opposite
 to the sign of \texttt{src}. An exact result of zero has the sign of \texttt{dst} and of the negated \texttt{src} when
 their signs agree. When their signs differ, the zero is $-0$ if \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\texttt{TOWARD\_NEGATIVE} and $+0$ in the other directions.
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE} and $+0$ in the other directions.
 
 For example, \texttt{FSUB.S} with the \texttt{dst} value $+0$ and the \texttt{src} value $+0$ writes $+0$
-(\texttt{0x00000000}). When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_NEGATIVE}, it writes $-0$
-(\texttt{0x80000000}). With the \texttt{dst} value 1 and the \texttt{src} value $+\infty$, \texttt{FSUB.S} writes
-$-\infty$ (\texttt{0xFF800000}). With the \texttt{dst} value $+\infty$ and the \texttt{src} value $+\infty$, it
-generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it
-writes the default NaN \texttt{0x7FC00000}.
+(\texttt{0x00000000}). When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_NEGATIVE}, it writes $-0$ (\texttt{0x80000000}). With the \texttt{dst}
+value 1 and the \texttt{src} value $+\infty$, \texttt{FSUB.S} writes $-\infty$ (\texttt{0xFF800000}). With the
+\texttt{dst} value $+\infty$ and the \texttt{src} value $+\infty$, it generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the
+default NaN \texttt{0x7FC00000}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte

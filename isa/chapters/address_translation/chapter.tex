@@ -126,7 +126,7 @@ the next lower level.
 \end{itemize}
 For example, a table pointer at \BedrockRef{isa/PAGE_TABLE#L2} can give any 4-KiB-aligned \BedrockRef{isa/PAGE_TABLE#L1}
 table object. A table pointer at \BedrockRef{isa/PAGE_TABLE#L3} with
-\BedrockRef[\texttt{NEXT\_TABLE}]{isa/PAGE_TABLE#TABLE.NEXT_TABLE} bits 1..0 not 00 is malformed, because the
+\BedrockRef[\texttt{NEXT\_TABLE}]{isa/PAGE_TABLE#TABLE.NEXT_TABLE} bits 1 through 0 not 00 is malformed, because the
 \BedrockRef{isa/PAGE_TABLE#L2} table object is 16 KiB.
 
 The walk starts with read, write, execute and user-domain permission. Each table pointer removes each permission that
@@ -145,8 +145,8 @@ that map the same physical address can have different \BedrockRef[\texttt{AM}]{i
 The processor sets \BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A} in each structurally valid descriptor that a completed walk
 reads. It can also set \BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A} in a descriptor that a walk reads for an instruction that
 later faults or does not complete. The processor sets \BedrockRef[\texttt{D}]{isa/PAGE_TABLE#LEAF.D} in a leaf only when a store
-or an atomic update through that leaf commits. The \BedrockRef[\texttt{D}]{isa/PAGE_TABLE#LEAF.D} update completes before the
-memory update becomes visible.
+or an atomic update through that leaf commits. The \BedrockRef[\texttt{D}]{isa/PAGE_TABLE#LEAF.D} update completes
+before the memory update becomes visible.
 
 The processor updates \BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A} and \BedrockRef[\texttt{D}]{isa/PAGE_TABLE#LEAF.D} with an atomic
 conditional write of the complete 64-bit descriptor. The write keeps every other field. When another write changes the

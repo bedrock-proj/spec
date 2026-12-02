@@ -17,8 +17,7 @@ chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} other than \Bedrock
 changes its result. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, a subnormal operand compares as a zero of
 its sign. Positive zero and negative zero are equal. A quiet NaN or a signaling NaN operand gives the unordered
 relation. A quiet NaN operand generates no cause. When \BedrockRef{isa/extensions/FP/instructions/FCMP} generates a
-cause and raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F
-register.
+cause and raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
 For example, \texttt{FCMP.S} with the \texttt{lhs} value $-0$ (\texttt{0x80000000}) and the \texttt{rhs} value $+0$
 (\texttt{0x00000000}) gives the equal relation. With the \texttt{lhs} value 1 and the \texttt{rhs} value

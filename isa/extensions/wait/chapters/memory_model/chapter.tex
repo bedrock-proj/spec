@@ -20,10 +20,10 @@ processor stops blocking, and \BedrockRef{isa/extensions/WAIT/instructions/WAIT}
 \item The implementation ends the wait for another reason. This is a spurious return.
 \end{itemize}
 \BedrockRef{isa/registers/SPECIAL/PC} then moves to the next instruction. The
-\nameref{bedrock-section:events:interrupt-and-nmi-admission} section gives whether a pending interrupt enters before
-that instruction. When the interrupt enters, its saved \BedrockRef{isa/registers/SPECIAL/PC} is the address of that
-instruction. A return from \BedrockRef{isa/extensions/WAIT/instructions/WAIT} does not mean that the value at the
-address changed.
+\nameref{bedrock-section:events:interrupt-and-nmi-admission} section of the \nameref{bedrock-chapter:events} chapter
+gives whether a pending interrupt enters before that instruction. When the interrupt enters, its saved
+\BedrockRef{isa/registers/SPECIAL/PC} is the address of that instruction. A return from
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} does not mean that the value at the address changed.
 
 \BedrockRef{isa/extensions/WAIT/instructions/WAKE} finds the physical address of the first byte of its operand. It
 disarms the monitor of every logical processor whose monitor is armed at that address. Those logical processors stop
@@ -40,6 +40,6 @@ For example, logical processor 0 executes \texttt{WAIT.L} with the expected valu
 \texttt{0x45000}, which holds 0. The values are equal, so logical processor 0 arms its monitor at \texttt{0x45000} and
 blocks. Logical processor 1 stores 1 to the flag and then executes \BedrockRef{isa/extensions/WAIT/instructions/WAKE} at
 \texttt{0x45000}. The \BedrockRef{isa/extensions/WAIT/instructions/WAKE} disarms the monitor. Logical processor 0
-continues after its \BedrockRef{isa/extensions/WAIT/instructions/WAIT} and reads the flag again. When logical processor 1
-stores 1 before the read of the \BedrockRef{isa/extensions/WAIT/instructions/WAIT}, the
+continues after its \BedrockRef{isa/extensions/WAIT/instructions/WAIT} and reads the flag again. When logical processor
+1 stores 1 before the read of the \BedrockRef{isa/extensions/WAIT/instructions/WAIT}, the
 \BedrockRef{isa/extensions/WAIT/instructions/WAIT} reads 1 and returns without blocking.

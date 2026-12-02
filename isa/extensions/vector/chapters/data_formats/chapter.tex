@@ -2,19 +2,19 @@
 
 Each of the \BedrockRef{isa/extensions/VECTOR/registers/VECTOR} holds MAX\_VLEN bits. A vector instruction uses the
 low VLEN bits of the register. The \nameref{bedrock-chapter:registers} chapter defines VLEN and MAX\_VLEN. Byte $k$ of a
-vector register is bits $8k + 7..8k$.
+vector register is bits $8k + 7$ through $8k$.
 
 An instruction that writes a vector register writes 0 to its bits at VLEN and above. An instruction that writes a
 predicate register writes 0 to its bits at $\mathrm{VLEN} / 8$ and above. This rule also applies to an instruction
 that keeps inactive elements unchanged. For example, when MAX\_VLEN is 256 and VLEN is 128, a vector instruction that
-writes a vector register writes 0 to bits 255..128 of the register.
+writes a vector register writes 0 to bits 255 through 128 of the register.
 
 The size of a vector instruction is its element size. For an element size of $B$ bytes, the instruction treats a vector
 register as a sequence of $\mathrm{VLEN} / 8B$ elements. This number is the element count. Each element has an index,
 from 0 through the element count minus 1. Element $i$ is bytes $iB$ through $iB + B - 1$ of the register.
 
-For example, when VLEN is 128 and the size is \texttt{L}, the element count is 4. Element 1 is bytes 4 through 7, which are
-bits 63..32 of the register.
+For example, when VLEN is 128 and the size is \texttt{L}, the element count is 4. Element 1 is bytes 4 through 7, which
+are bits 63 through 32 of the register.
 
 \subsubsection{Element Sizes}\label{bedrock-section:data_formats:element-sizes}
 
@@ -93,9 +93,9 @@ $iB$. It writes 0 to every other bit.
 
 \subsubsection{Predicates in Memory}\label{bedrock-section:data_formats:predicates-in-memory}
 
-A packed predicate value in memory is $\mathrm{VLEN} / 64$ bytes. Byte $j$ holds bits $8j + 7..8j$ of the value, and
-bit $8j + m$ of the value is bit $m$ of byte $j$. This is the byte order of an integer value of $\mathrm{VLEN} / 8$
-bits.
+A packed predicate value in memory is $\mathrm{VLEN} / 64$ bytes. Byte $j$ holds bits $8j + 7$ through $8j$ of the
+value, and bit $8j + m$ of the value is bit $m$ of byte $j$. This is the byte order of an integer value of
+$\mathrm{VLEN} / 8$ bits.
 
 For example, when VLEN is 128, a packed predicate value is 2 bytes. When the value has only bits 0 and 9 set, the byte at
 the address of the operand is \texttt{0x01}, and the next byte is \texttt{0x02}.

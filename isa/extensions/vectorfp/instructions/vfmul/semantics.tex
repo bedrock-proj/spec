@@ -26,7 +26,7 @@ For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bi
 are active, and element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are $-0$ (\texttt{0x80000000}), $2^{100}$
 (\texttt{0x71800000}) and $+0$ (\texttt{0x00000000}). The elements of \texttt{src} with the same indices are 5
 (\texttt{0x40A00000}), $2^{100}$ and $+\infty$ (\texttt{0x7F800000}). The product $2^{200}$ of element 1 overflows. When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN},
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN},
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} gives $-0$, $+\infty$ with
 \BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}, and the default NaN
 \texttt{0x7FC00000} with \BedrockRef{isa/registers/STATE/FFLAGS#NV}. The joined set is
@@ -36,8 +36,8 @@ are active, and element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are $
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} writes the three results and sets
 \BedrockRef{isa/registers/STATE/FFLAGS#NV}, \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}. Element 3 of \texttt{dst} keeps its value. When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{TOWARD\_ZERO}, element 1 gives the largest finite value
-\texttt{0x7F7FFFFF}.
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#TOWARD_ZERO}, element 1 gives
+the largest finite value \texttt{0x7F7FFFFF}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and

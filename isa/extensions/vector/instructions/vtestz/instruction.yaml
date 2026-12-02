@@ -1,6 +1,6 @@
 name: VTESTZ
 title: "Vector Bitwise Test Zero"
-description: Sets significant result bits where the governed element-wise AND is zero and clears all other bits.
+description: Sets the predicate element of each active element whose element-wise AND is zero.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}

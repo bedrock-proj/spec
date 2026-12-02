@@ -26,13 +26,14 @@ chapter with the changes of the \nameref{bedrock-section:data_formats:floating-p
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FCVTUH.W} converts the unsigned integer 65535 to \texttt{H}. When
-\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, the rounded value is $2^{16}$. This value is
-greater than the largest finite \texttt{H} value 65504, so \BedrockRef{isa/extensions/FP/instructions/FCVTUH} generates
-\BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
-\BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, it writes
-$+\infty$ (\texttt{0x7C00}). \texttt{FCVTUH.B} converts the \texttt{H} value $-65504$ (\texttt{0xFBFF}) to an unsigned
-integer. The value is less than the range, so \BedrockRef{isa/extensions/FP/instructions/FCVTUH} generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes 0.
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, the rounded
+value is $2^{16}$. This value is greater than the largest finite \texttt{H} value 65504, so
+\BedrockRef{isa/extensions/FP/instructions/FCVTUH} generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, it writes $+\infty$ (\texttt{0x7C00}). \texttt{FCVTUH.B} converts
+the \texttt{H} value $-65504$ (\texttt{0xFBFF}) to an unsigned integer. The value is less than the range, so
+\BedrockRef{isa/extensions/FP/instructions/FCVTUH} generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes 0.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the

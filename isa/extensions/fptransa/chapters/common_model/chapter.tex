@@ -1,9 +1,9 @@
 \section{FPTRANSA Common Model}\label{bedrock-chapter:fptransa/common_model}
 
-For an approximate transcendental instruction, $x'$ is the source after \texttt{FSTATUS.DAZ},
+For an approximate transcendental instruction, $x'$ is the source after \BedrockRef{isa/registers/STATE/FSTATUS#DAZ},
 $y = f(x')$ is the exact real reference value that the accuracy contract of the instruction names, and $a$ is
-the approximate result before \texttt{FSTATUS.FTZ}. For a format with precision $p$ and minimum normal
-exponent $e_{\min}$,
+the approximate result before \BedrockRef{isa/registers/STATE/FSTATUS#FTZ}. For a format with precision $p$ and minimum
+normal exponent $e_{\min}$,
 \[
   \mathrm{ulp}_F(y) =
   \begin{cases}

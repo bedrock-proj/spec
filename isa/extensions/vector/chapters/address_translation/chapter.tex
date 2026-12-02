@@ -5,7 +5,7 @@ A memory operand of a vector instruction is one memory operand for the order of 
 elements it accesses. The processor takes these steps in order:
 \begin{enumerate}
 \item It completes the segment range and canonical checks of every active element.
-\item It translates every active element, in increasing linear-address order.
+\item It translates every active element, in order of increasing element index.
 \item It completes the physical memory class check of every active element.
 \end{enumerate}
 A failure of a later element in one of these steps comes before a failure of an earlier element in a later step.

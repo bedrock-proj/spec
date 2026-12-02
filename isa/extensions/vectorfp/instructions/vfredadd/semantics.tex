@@ -10,15 +10,16 @@ result to \texttt{dst} as a value of the element size. \texttt{dst} receives the
 
 For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
 are active, and element 3 is inactive. The elements of \texttt{src} are $2^{24}$ (\texttt{0x4B800000}), 1, 1 and a NaN.
-When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN}, $-0 + 2^{24}$ is $2^{24}$. Each of the two
-additions of 1 gives the exact sum $2^{24} + 1$. That sum rounds to $2^{24}$ and generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NX}. The result is $2^{24}$ (\texttt{0x4B800000}), not the exact sum $2^{24} +
-2$. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
-When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD}
-writes \texttt{0x4B800000} to \texttt{dst}. The NaN of element 3 takes no part in the result. When \texttt{govern} has
-no governing bit set, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} writes $-0$ (\texttt{0x80000000}). When
-only element 0 is active, element 0 holds $+0$ and \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
-\texttt{NEAREST\_EVEN}, the sum $-0 + (+0)$ is $+0$ (\texttt{0x00000000}).
+When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, $-0 +
+2^{24}$ is $2^{24}$. Each of the two additions of 1 gives the exact sum $2^{24} + 1$. That sum rounds to $2^{24}$ and
+generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The result is $2^{24}$ (\texttt{0x4B800000}), not the exact sum
+$2^{24} + 2$. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} writes \texttt{0x4B800000} to \texttt{dst}. The NaN of
+element 3 takes no part in the result. When \texttt{govern} has no governing bit set,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} writes $-0$ (\texttt{0x80000000}). When only element 0 is
+active, element 0 holds $+0$ and \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN}, the sum $-0 + (+0)$ is $+0$ (\texttt{0x00000000}).
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count depends on the VLEN that

@@ -1,6 +1,6 @@
 name: FMUL
 title: "Floating-Point Multiply"
-description: Multiplies the source and destination values under the floating-point environment.
+description: Multiplies the destination value by the source.
 prose: [semantics]
 privilege: unprivileged
 repeat: {rep: true}

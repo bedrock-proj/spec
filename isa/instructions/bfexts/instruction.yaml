@@ -1,5 +1,5 @@
 name: BFEXTS
-title: "Bitfield Extract Signed"
+title: "Bit Field Extract Signed"
 description: Extracts a bit field and sign-extends it.
 prose: [semantics]
 privilege: unprivileged

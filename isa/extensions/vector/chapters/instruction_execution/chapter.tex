@@ -3,9 +3,10 @@
 \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER}
 access the memory of their elements over one or more executions. Each element access is one load or one store of the
 element size, at the address that the \nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section
-gives. The operand \texttt{govern} selects the governed elements. The operand \texttt{completion} records each governed
-element whose access has completed. Both operands use the governing bits of the element size, as the
-\nameref{bedrock-section:data_formats:predicates} section gives.
+of the \nameref{bedrock-chapter:effective_address} chapter gives. The operand \texttt{govern} selects the governed
+elements. The operand \texttt{completion} records each governed element whose access has completed. Both operands use
+the governing bits of the element size, as the \nameref{bedrock-section:data_formats:predicates} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
 
 Each execution does these steps:
 \begin{enumerate}

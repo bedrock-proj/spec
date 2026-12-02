@@ -60,11 +60,11 @@ is the low $n$ bits of the exact result. For example, an \texttt{L} addition of 
 
 In these operations, $V$ is a value of $n$ bits and $m > n$:
 \begin{itemize}
-\item To zero-extend $V$ to $m$ bits is to keep $V[n-1..0]$ and to make bits $m-1..n$ zero. The result has the
+\item To zero-extend $V$ to $m$ bits is to keep $V[n-1..0]$ and to make bits $m-1$ through $n$ zero. The result has the
 unsigned value of $V$.
-\item To sign-extend $V$ to $m$ bits is to keep $V[n-1..0]$ and to make each of bits $m-1..n$ equal to $V[n-1]$. The
-result has the signed value of $V$.
-\item To truncate a value of $m$ bits to $n$ bits is to keep its bits $n-1..0$ and to discard its other bits.
+\item To sign-extend $V$ to $m$ bits is to keep $V[n-1..0]$ and to make each of bits $m-1$ through $n$ equal to
+$V[n-1]$. The result has the signed value of $V$.
+\item To truncate a value of $m$ bits to $n$ bits is to keep its bits $n-1$ through $0$ and to discard its other bits.
 \end{itemize}
 For example, the \texttt{B} value \texttt{0x80} zero-extended to \texttt{Q} is \texttt{0x0000000000000080}, and
 sign-extended to \texttt{Q} is \texttt{0xFFFFFFFFFFFFFF80}. The \texttt{Q} value \texttt{0x0000000123456789} truncated

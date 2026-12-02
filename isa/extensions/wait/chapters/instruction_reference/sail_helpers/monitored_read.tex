@@ -1,3 +1,3 @@
-\texttt{monitored\_read(location)} reads the value at \texttt{location} with the checks of a load and acquire ordering.
-It returns that value and the resolved physical address of the first byte of the access. This physical address
-identifies the monitor.
+\texttt{monitored\_read(location)} reads the value at \texttt{location} with the checks of a load. The read has
+the ordering of \BedrockRef{isa/MEMORY_ORDER#ACQUIRE}. It returns that value and the resolved physical address of the
+first byte of the access. This physical address identifies the monitor.

@@ -20,11 +20,11 @@ numeric quotient and give the default NaN. An infinite \texttt{dst} with a finit
 finite \texttt{dst} with an infinite \texttt{src} gives a zero. A zero \texttt{dst} with a finite \texttt{src} that is
 not zero also gives a zero. A finite \texttt{dst} that is not zero with a zero \texttt{src} gives an infinity.
 
-For example, when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \texttt{NEAREST\_EVEN} and
-\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \texttt{FDIV.S} with the \texttt{dst} value 1 (\texttt{0x3F800000})
-and the \texttt{src} value 3 (\texttt{0x40400000}) writes \texttt{0x3EAAAAAB} and generates
-\BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the \texttt{dst} value $-1$ and the \texttt{src} value $+0$,
-\texttt{FDIV.S} generates \BedrockRef{isa/registers/STATE/FFLAGS#DZ}. When
+For example, when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS/RM#NEAREST_EVEN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
+\texttt{FDIV.S} with the \texttt{dst} value 1 (\texttt{0x3F800000}) and the \texttt{src} value 3 (\texttt{0x40400000})
+writes \texttt{0x3EAAAAAB} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. With the \texttt{dst} value $-1$
+and the \texttt{src} value $+0$, \texttt{FDIV.S} generates \BedrockRef{isa/registers/STATE/FFLAGS#DZ}. When
 \BedrockRef{isa/registers/STATE/FSTATUS#DZ_EN} is 0, it writes $-\infty$ (\texttt{0xFF800000}). With the \texttt{dst}
 value $+0$ and the \texttt{src} value $-0$, it generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
 \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the default NaN \texttt{0x7FC00000}.
