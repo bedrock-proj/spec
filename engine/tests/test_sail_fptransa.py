@@ -260,3 +260,24 @@ def test_fsincosa_writes_both_results_after_testing_their_causes_together(
 ) -> None:
     tree = shared_tree(["fsincosa"])
     assert tree.evaluate(_sincos(src, results, fstatus), "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("instruction", "contract", "src", "result"),
+    [
+        # e^x is nondecreasing with e^0 = 1, so the result for 2^-127 is at least 1; 0x3F7FFFFF is below 1.
+        ("FETOXA", 12, "0x00400000", "0x3F7FFFFF"),
+        # cosh is at least 1.
+        ("FCOSHA", 9, "0x3F000000", "0x3F7FFFFF"),
+        # A finite arctan result is at most pi/2: 0x3FC90FDB is the least S value above pi/2, and 0x3FC90FDC is beyond.
+        ("FATANA", 7, POSITIVE_INFINITY, "0x3FC90FDC"),
+        # sin is increasing with sin(0) = 0, so the result for 0.5 is not negative.
+        ("FSINA", 1, "0x3F000000", "0xBEF57744"),
+    ],
+)
+def test_a_result_outside_the_properties_of_its_contract_is_rejected(
+    shared_tree: Any, instruction: str, contract: int, src: str, result: str
+) -> None:
+    # implementation-defined-values: the properties that one source and its result show.
+    with pytest.raises(AssertionError, match="properties of its contract"):
+        _run(shared_tree, instruction, src, [(contract, result)], "0x0000")
