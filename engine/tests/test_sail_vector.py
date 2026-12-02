@@ -841,6 +841,11 @@ _SRC = _vector("0x80000001_11111111_00000002_00000003")
         ("vmaxu", "0x80000001_12345678_FFFFFFFE_00000005"),
         ("vmins", "0x80000000_12345678_FFFFFFFE_00000003"),
         ("vminu", "0x80000000_12345678_00000002_00000003"),
+        # Modulo 2^32: 0x80000000 + 0x80000001 is 1 and 0xFFFFFFFE + 2 is 0.
+        ("vadd", "0x00000001_12345678_00000000_00000008"),
+        ("vsub", "0xFFFFFFFF_12345678_FFFFFFFC_00000002"),
+        # The low 32 bits of each product.
+        ("vmul", "0x80000000_12345678_FFFFFFFC_0000000F"),
     ],
 )
 def test_the_binary_element_operations_combine_the_active_elements(shared_tree: Any, name: str, expected: str) -> None:
@@ -889,6 +894,9 @@ def test_the_shifts_take_each_count_modulo_the_element_width(
         ("vctz", _DST, "0x0000001F_12345678_00000001_00000000"),
         ("vpopcnt", _DST, "0x00000001_12345678_0000001F_00000002"),
         ("vrevbyte", _DST, "0x00000080_12345678_FEFFFFFF_05000000"),
+        # The negation and the absolute value of -2^31 are -2^31.
+        ("vneg", _DST, "0x80000000_12345678_00000002_FFFFFFFB"),
+        ("vabs", _DST, "0x80000000_12345678_00000002_00000005"),
     ],
 )
 def test_the_unary_element_operations_replace_the_active_elements(
@@ -940,6 +948,159 @@ def test_a_memory_destination_rewrites_only_the_active_elements(shared_tree: Any
     """
     )
     expected = "(SINGLE_STEP, 0xFFFFFFFC00000006, 0x0000000112345678)"
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("vneg", "0x7FFFFFFF_11111111_00000002_FFFFFFFB"),
+        ("vabs", "0x7FFFFFFF_11111111_00000002_00000005"),
+    ],
+)
+def test_vneg_and_vabs_with_a_source_replace_the_active_destination_elements(
+    shared_tree: Any, name: str, expected: str
+) -> None:
+    tree = shared_tree([name])
+    source = _vector("0x80000001_99999999_FFFFFFFE_00000005")
+    scenario = _element_scenario(
+        f"P0 = {_ACTIVE}; V1 = {_SRC}; V2 = {source};",
+        f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, {expected.replace('_', '')})"
+
+
+@pytest.mark.parametrize(
+    ("name", "size", "predicate", "old", "source", "expected"),
+    [
+        # VADD.L with elements 0 and 2 active.
+        (
+            "vadd",
+            32,
+            "0x0101",
+            "0x22222222_7FFFFFFF_11111111_FFFFFFFF",
+            "0x00000001_00000001_00000001_00000001",
+            "0x22222222_80000000_11111111_00000000",
+        ),
+        # VSUB.W and VMUL.W with elements 0 through 3 active.
+        ("vsub", 16, "0x0055", "0x1234_8000_0000_0005", "0x1234_0001_0001_0003", "0x0000_7FFF_FFFF_0002"),
+        ("vmul", 16, "0x0055", "0x0003_7FFF_0100_FFFF", "0x0005_0002_0100_0003", "0x000F_FFFE_0000_FFFD"),
+        # VNEG.L and VABS.L with elements 0 and 2 active.
+        (
+            "vneg",
+            32,
+            "0x0101",
+            "0x12345678_12345678_12345678_12345678",
+            "0x22222222_80000000_11111111_00000001",
+            "0x12345678_80000000_12345678_FFFFFFFF",
+        ),
+        (
+            "vabs",
+            32,
+            "0x0101",
+            "0x12345678_12345678_12345678_12345678",
+            "0x22222222_80000000_11111111_FFFFFFFE",
+            "0x12345678_80000000_12345678_00000002",
+        ),
+    ],
+)
+def test_the_integer_element_operations_give_the_results_of_their_prose_examples(
+    shared_tree: Any, name: str, size: int, predicate: str, old: str, source: str, expected: str
+) -> None:
+    tree = shared_tree([name])
+    scenario = _element_scenario(
+        f"P0 = {_predicate(predicate)}; V1 = {_vector(old)}; V2 = {_vector(source)};",
+        f"{name.upper()}({size}, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, 0x{int(expected, 16):032X})"
+
+
+def _comparison_scenario(setup: str, call: str) -> str:
+    """A scenario at VLEN 128 that makes setup with every bit of P3 set, executes call and gives the event or
+    SINGLE_STEP and the low 32 bits of P3, zero-extended.
+    """
+    return f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          {VLEN_128}
+          P3 = {_predicate("0xFFFFFF")};
+          {setup}
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          (raised, sail_zero_extend(P3[31 .. 0], 64))
+        }}
+    """
+
+
+# For the size L, elements 0, 1 and 2 are active and element 3 is inactive. lhs - rhs: 1 - 2, 0x80000000 - 1 (less
+# signed, greater unsigned) and 5 - 5.
+_LHS = _vector("0x00000000_00000005_80000000_00000001")
+_RHS = _vector("0x00000000_00000005_00000001_00000002")
+
+
+@pytest.mark.parametrize(
+    ("cc", "expected"),
+    [
+        ("LT", "0x0011"),
+        ("ULT", "0x0001"),
+        ("EQ", "0x0100"),
+        ("NE", "0x0011"),
+        ("GE", "0x0100"),
+        ("UGE", "0x0110"),
+        ("GT", "0x0000"),
+        ("UGT", "0x0010"),
+        ("LE", "0x0111"),
+        ("ULE", "0x0101"),
+    ],
+)
+def test_vcmpcc_sets_the_active_elements_whose_condition_holds_and_clears_every_other_bit(
+    shared_tree: Any, cc: str, expected: str
+) -> None:
+    tree = shared_tree(["vcmpcc"])
+    scenario = _comparison_scenario(
+        f"P0 = {_predicate('0x0111')}; V1 = {_LHS}; V2 = {_RHS};",
+        f"VCMPcc(32, CONDITION_CODE_{cc}, PREDICATE(ref P0), VECTOR(ref V1), VECTOR(ref V2), PREDICATE(ref P3))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(SINGLE_STEP, 0x{int(expected, 16):016X})"
+
+
+def test_vcmpcc_reads_the_active_rhs_elements_from_memory(shared_tree: Any) -> None:
+    # The rhs at 0xFFFFF0 holds the elements of _RHS; element 3, at 0xFFFFFC, is inactive.
+    tree = shared_tree(["vcmpcc"])
+    scenario = PAGED + _comparison_scenario(
+        "paged(0x000000000080002D);"
+        " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0x0000000100000002);"
+        " let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x0000000000000005);"
+        f" P0 = {_predicate('0x0111')}; V1 = {_LHS};"
+        " let memory : address = implicit_location(ref DS, 0x0000000000FFFFF0);",
+        "VCMPcc(32, CONDITION_CODE_LT, PREDICATE(ref P0), VECTOR(ref V1), Memory(memory), PREDICATE(ref P3))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000011)"
+
+
+def test_vadd_to_memory_rewrites_the_active_elements_and_leaves_the_vector_state_unmodified(shared_tree: Any) -> None:
+    tree = shared_tree(["vadd"])
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64), bits(64), bits(1))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {VLEN_128}
+          let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);
+          let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);
+          P0 = {_ACTIVE};
+          V2 = {_SRC};
+          let memory : address = implicit_location(ref DS, 0x0000000000FFFFF0);
+          let raised : event = try {{
+            VADD(32, PREDICATE(ref P0), VECTOR(ref V2), Memory(memory));
+            SINGLE_STEP
+          }} catch {{ Event(found) => found }};
+          (raised, emulator_read(64, 0x0000000000FFFFF0, 8), emulator_read(64, 0x0000000000FFFFF8, 8),
+           VECTOR_STATE_MODIFIED)
+        }}
+    """
+    )
+    expected = "(SINGLE_STEP, 0x0000000000000008, 0x0000000112345678, 0b0)"
     assert tree.evaluate(scenario, "scenario()") == expected
 
 

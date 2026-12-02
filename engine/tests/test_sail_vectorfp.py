@@ -235,16 +235,21 @@ def _predicate(value: str) -> str:
     return f"sail_zero_extend({value}, sizeof(PREDICATE_width))"
 
 
-def _run(tree: Any, call: str, setup: str, fstatus: str = "0x0000") -> str:
-    """Makes setup, executes call, and gives the event or SINGLE_STEP, the low 128 bits of V1 and FFLAGS."""
+def _run(tree: Any, call: str, setup: str, fstatus: str = "0x0000", modified: bool = False) -> str:
+    """Makes setup, executes call, and gives the event or SINGLE_STEP, the low 128 bits of V1 and FFLAGS, then
+    FP_STATE_MODIFIED and VECTOR_STATE_MODIFIED when modified holds.
+    """
+    types, values = ("bits(128), bits(16)", "V1[127 .. 0], FFLAGS.bits")
+    if modified:
+        types, values = f"{types}, bits(1), bits(1)", f"{values}, FP_STATE_MODIFIED, VECTOR_STATE_MODIFIED"
     scenario = f"""
-        val scenario : unit -> (event, bits(128), bits(16))
+        val scenario : unit -> (event, {types})
         function scenario() = {{
           {_VECTOR_STATE}
           FSTATUS = Mk_FSTATUS_value({fstatus});
           {setup}
           let raised : event = {_caught(call)};
-          (raised, V1[127 .. 0], FFLAGS.bits)
+          (raised, {values})
         }}
     """
     return tree.evaluate(scenario, "scenario()")
@@ -601,3 +606,389 @@ def test_the_conversions_from_h_to_a_q_integer(shared_tree: Any, function: str, 
           P0 = {_predicate("0x0001")};
     """
     assert _run(tree, f"{function}(16, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))", setup) == expected
+
+
+# FSTATUS in the scenarios below: NX_EN 0x1, NV_EN 0x10, RM at bits 6..5 (TOWARD_ZERO 0x20, TOWARD_NEGATIVE 0x40,
+# TOWARD_POSITIVE 0x60), DAZ 0x100. FFLAGS: NX 0x1, OF 0x4, NV 0x10. S values: 1 is 0x3F800000, 2 is 0x40000000.
+
+
+@pytest.mark.parametrize(
+    ("fstatus", "expected"),
+    [
+        # Elements 0 through 2 active: 1 + 2^-24 is 1 with NX, +inf + -inf is the default NaN with NV, and 1 + -1 is
+        # +0, or -0 toward negative. Element 3 holds a signaling NaN and is inactive.
+        ("0x0000", "(SINGLE_STEP, 0x12345678000000007FC000003F800000, 0x0011, 0b1, 0b1)"),
+        ("0x0040", "(SINGLE_STEP, 0x12345678800000007FC000003F800000, 0x0011, 0b1, 0b1)"),
+        # NV_EN 1: the event leaves the destination, FFLAGS and both state marks.
+        ("0x0010", "(FLOATING_POINT_EXCEPTION, 0x123456783F8000007F8000003F800000, 0x0000, 0b0, 0b0)"),
+    ],
+)
+def test_vfadd_gives_the_results_of_its_prose_example(shared_tree: Any, fstatus: str, expected: str) -> None:
+    tree = shared_tree(["vfadd"])
+    setup = (
+        f"P0 = {_predicate('0x0111')}; V1 = {_vector('0x12345678_3F800000_7F800000_3F800000')};"
+        f" V2 = {_vector('0x7F800001_BF800000_FF800000_33800000')};"
+    )
+    call = "VFADD(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup, fstatus, modified=True) == expected
+
+
+@pytest.mark.parametrize(
+    ("fstatus", "expected"),
+    [
+        # 1 - 3 is -2, +inf - +inf is the default NaN with NV, and 0 - 0 is +0, or -0 toward negative.
+        ("0x0000", "(SINGLE_STEP, 0x12345678000000007FC00000C0000000, 0x0010, 0b1, 0b1)"),
+        ("0x0040", "(SINGLE_STEP, 0x12345678800000007FC00000C0000000, 0x0010, 0b1, 0b1)"),
+        ("0x0010", "(FLOATING_POINT_EXCEPTION, 0x12345678000000007F8000003F800000, 0x0000, 0b0, 0b0)"),
+    ],
+)
+def test_vfsub_gives_the_results_of_its_prose_example(shared_tree: Any, fstatus: str, expected: str) -> None:
+    tree = shared_tree(["vfsub"])
+    setup = (
+        f"P0 = {_predicate('0x0111')}; V1 = {_vector('0x12345678_00000000_7F800000_3F800000')};"
+        f" V2 = {_vector('0x00000000_00000000_7F800000_40400000')};"
+    )
+    call = "VFSUB(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup, fstatus, modified=True) == expected
+
+
+@pytest.mark.parametrize(
+    ("fstatus", "expected"),
+    [
+        # -0 * 5 is -0, a product past the largest finite value is +inf with OF and NX, or the largest finite value
+        # toward zero, and 0 * +inf is the default NaN with NV.
+        ("0x0000", "(SINGLE_STEP, 0x123456787FC000007F80000080000000, 0x0015, 0b1, 0b1)"),
+        ("0x0020", "(SINGLE_STEP, 0x123456787FC000007F7FFFFF80000000, 0x0015, 0b1, 0b1)"),
+    ],
+)
+def test_vfmul_gives_the_results_of_its_prose_example(shared_tree: Any, fstatus: str, expected: str) -> None:
+    tree = shared_tree(["vfmul"])
+    setup = (
+        f"P0 = {_predicate('0x0111')}; V1 = {_vector('0x12345678_00000000_71800000_80000000')};"
+        f" V2 = {_vector('0x00000000_7F800000_71800000_40A00000')};"
+    )
+    call = "VFMUL(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup, fstatus, modified=True) == expected
+
+
+@pytest.mark.parametrize(
+    ("name", "size", "dst", "src", "expected"),
+    [
+        # H: 1 + 1 is 2; D: 1 + 2 is 3, 3 - 1 is 2; H: 3 * 2 is 6. Element 0 only is active.
+        ("vfadd", 16, "0x3C00", "0x3C00", "0x00000000000000000000000000004000"),
+        ("vfadd", 64, "0x3FF0000000000000", "0x4000000000000000", "0x00000000000000004008000000000000"),
+        ("vfsub", 64, "0x4008000000000000", "0x3FF0000000000000", "0x00000000000000004000000000000000"),
+        ("vfmul", 16, "0x4200", "0x4000", "0x00000000000000000000000000004600"),
+    ],
+)
+def test_the_binary_floating_point_operations_take_each_element_size(
+    shared_tree: Any, name: str, size: int, dst: str, src: str, expected: str
+) -> None:
+    tree = shared_tree([name])
+    setup = f"P0 = {_predicate('0x0001')}; V1 = {_vector(dst)}; V2 = {_vector(src)};"
+    call = f"{name.upper()}({size}, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup, modified=True) == f"(SINGLE_STEP, {expected}, 0x0000, 0b0, 0b1)"
+
+
+# The 16 bytes at DS:0xFFFFF0: elements 0 and 1 are 1 and 2, elements 2 and 3 are inactive and hold a signaling NaN.
+_LOW = "0x400000003F800000"
+_HIGH = "0x7F80000112345678"
+
+
+def _memory_run(tree: Any, call: str, setup: str, fstatus: str = "0x0000") -> str:
+    """Makes setup with _LOW and _HIGH at DS:0xFFFFF0 and memory naming them, executes call, and gives the event or
+    SINGLE_STEP, the low 128 bits of V1, the two quadwords at 0xFFFFF0 and FFLAGS.
+    """
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(128), bits(64), bits(64), bits(16))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {_VECTOR_STATE}
+          FSTATUS = Mk_FSTATUS_value({fstatus});
+          let _ = emulator_write(64, 0x0000000000FFFFF0, 8, {_LOW});
+          let _ = emulator_write(64, 0x0000000000FFFFF8, 8, {_HIGH});
+          {setup}
+          let memory : address = implicit_location(ref DS, 0x0000000000FFFFF0);
+          let raised : event = {_caught(call)};
+          (raised, V1[127 .. 0], emulator_read(64, 0x0000000000FFFFF0, 8), emulator_read(64, 0x0000000000FFFFF8, 8),
+           FFLAGS.bits)
+        }}
+    """
+    )
+    return tree.evaluate(scenario, "scenario()")
+
+
+@pytest.mark.parametrize(
+    ("name", "low"),
+    [
+        # Each active memory element with 2: 1 + 2 and 2 + 2, 1 - 2 and 2 - 2, 1 * 2 and 2 * 2.
+        ("vfadd", "0x4080000040400000"),
+        ("vfsub", "0x00000000BF800000"),
+        ("vfmul", "0x4080000040000000"),
+    ],
+)
+def test_a_binary_floating_point_operation_to_memory_rewrites_only_the_active_elements(
+    shared_tree: Any, name: str, low: str
+) -> None:
+    tree = shared_tree([name])
+    setup = (
+        f"P0 = {_predicate('0x0011')}; V1 = {_vector('0x0')}; V2 = {_vector('0x40000000_40000000_40000000_40000000')};"
+    )
+    result = _memory_run(tree, f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V2), Memory(memory))", setup)
+    assert result == f"(SINGLE_STEP, 0x00000000000000000000000000000000, {low}, {_HIGH}, 0x0000)"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        # 2 with each active memory element: 2 + 1 and 2 + 2, 2 - 1 and 2 - 2, 2 * 1 and 2 * 2.
+        ("vfadd", "0x55555555555555554080000040400000"),
+        ("vfsub", "0x5555555555555555000000003F800000"),
+        ("vfmul", "0x55555555555555554080000040000000"),
+    ],
+)
+def test_a_binary_floating_point_operation_reads_the_active_elements_of_a_memory_source(
+    shared_tree: Any, name: str, expected: str
+) -> None:
+    tree = shared_tree([name])
+    setup = f"P0 = {_predicate('0x0011')}; V1 = {_vector('0x55555555_55555555_40000000_40000000')};"
+    result = _memory_run(tree, f"{name.upper()}(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))", setup)
+    assert result == f"(SINGLE_STEP, {expected}, {_LOW}, {_HIGH}, 0x0000)"
+
+
+@pytest.mark.parametrize(
+    ("name", "src", "expected"),
+    [
+        # Elements 0 through 2 active. VFNEG: +0, the default NaN and -1; VFABS: -2.5, -0 and 1.
+        ("vfneg", "0x11111111_BF800000_7FC00000_00000000", "0x123456783F800000FFC0000080000000"),
+        ("vfabs", "0x11111111_3F800000_80000000_C0200000", "0x123456783F8000000000000040200000"),
+    ],
+)
+def test_vfneg_and_vfabs_give_the_results_of_their_prose_examples(
+    shared_tree: Any, name: str, src: str, expected: str
+) -> None:
+    tree = shared_tree([name])
+    setup = (
+        f"P0 = {_predicate('0x0111')}; V1 = {_vector('0x12345678_12345678_12345678_12345678')}; V2 = {_vector(src)};"
+    )
+    call = f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup, modified=True) == f"(SINGLE_STEP, {expected}, 0x0000, 0b0, 0b1)"
+
+
+@pytest.mark.parametrize(
+    ("call", "dst", "expected"),
+    [
+        # DAZ 1: the subnormal keeps its bits, and the signaling NaN stays signaling and generates no NV.
+        ("VFNEG_IN_PLACE", "0x99999999_99999999_7F800001_00000001", "0x9999999999999999FF80000180000001"),
+        ("VFABS_IN_PLACE", "0x99999999_99999999_FF800001_80000001", "0x99999999999999997F80000100000001"),
+    ],
+)
+def test_vfneg_and_vfabs_change_only_the_sign_bit(shared_tree: Any, call: str, dst: str, expected: str) -> None:
+    tree = shared_tree([call.removesuffix("_IN_PLACE").lower()])
+    setup = f"P0 = {_predicate('0x0011')}; V1 = {_vector(dst)};"
+    result = _run(tree, f"{call}(32, PREDICATE(ref P0), VECTOR(ref V1))", setup, "0x0100", modified=True)
+    assert result == f"(SINGLE_STEP, {expected}, 0x0000, 0b0, 0b1)"
+
+
+@pytest.mark.parametrize(
+    ("call", "size", "predicate", "dst", "expected"),
+    [
+        # H elements 0 and 1: 1 and -inf; D element 0: -2.
+        ("VFNEG_IN_PLACE", 16, "0x0005", "0xFC00_3C00", "0x0000000000000000000000007C00BC00"),
+        ("VFABS_IN_PLACE", 64, "0x0001", "0xC000000000000000", "0x00000000000000004000000000000000"),
+    ],
+)
+def test_vfneg_and_vfabs_take_each_element_size(
+    shared_tree: Any, call: str, size: int, predicate: str, dst: str, expected: str
+) -> None:
+    tree = shared_tree([call.removesuffix("_IN_PLACE").lower()])
+    setup = f"P0 = {_predicate(predicate)}; V1 = {_vector(dst)};"
+    result = _run(tree, f"{call}({size}, PREDICATE(ref P0), VECTOR(ref V1))", setup, modified=True)
+    assert result == f"(SINGLE_STEP, {expected}, 0x0000, 0b0, 0b1)"
+
+
+@pytest.mark.parametrize(
+    ("name", "src", "low"),
+    [
+        # The source elements 0 and 1 are 1 and 2, or 1 and -2; the memory destination is written without a read.
+        ("vfneg", "0x00000000_00000000_40000000_3F800000", "0xC0000000BF800000"),
+        ("vfabs", "0x00000000_00000000_C0000000_3F800000", "0x400000003F800000"),
+    ],
+)
+def test_vfneg_and_vfabs_to_memory_store_only_the_active_elements(
+    shared_tree: Any, name: str, src: str, low: str
+) -> None:
+    tree = shared_tree([name])
+    setup = f"P0 = {_predicate('0x0011')}; V1 = {_vector('0x0')}; V2 = {_vector(src)};"
+    result = _memory_run(tree, f"{name.upper()}(32, PREDICATE(ref P0), VECTOR(ref V2), Memory(memory))", setup)
+    assert result == f"(SINGLE_STEP, 0x00000000000000000000000000000000, {low}, {_HIGH}, 0x0000)"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [("vfneg", "0x5555555555555555C0000000BF800000"), ("vfabs", "0x5555555555555555400000003F800000")],
+)
+def test_vfneg_and_vfabs_read_the_active_elements_of_a_memory_source(
+    shared_tree: Any, name: str, expected: str
+) -> None:
+    tree = shared_tree([name])
+    setup = f"P0 = {_predicate('0x0011')}; V1 = {_vector('0x55555555_55555555_55555555_55555555')};"
+    result = _memory_run(tree, f"{name.upper()}(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))", setup)
+    assert result == f"(SINGLE_STEP, {expected}, {_LOW}, {_HIGH}, 0x0000)"
+
+
+def _comparison(tree: Any, setup: str, call: str, fstatus: str = "0x0000") -> str:
+    """Makes setup with every bit of P3 set, executes call, and gives the event or SINGLE_STEP, the low 32 bits of P3
+    zero-extended, FFLAGS, FP_STATE_MODIFIED and VECTOR_STATE_MODIFIED.
+    """
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(16), bits(1), bits(1))
+        function scenario() = {{
+          {_VECTOR_STATE}
+          FSTATUS = Mk_FSTATUS_value({fstatus});
+          P3 = {_predicate("0xFFFFFF")};
+          {setup}
+          let raised : event = {_caught(call)};
+          (raised, sail_zero_extend(P3[31 .. 0], 64), FFLAGS.bits, FP_STATE_MODIFIED, VECTOR_STATE_MODIFIED)
+        }}
+    """
+    return tree.evaluate(scenario, "scenario()")
+
+
+# The VFCMPcc example: element 0 is less (1 and 2), element 1 unordered (a quiet NaN), element 2 equal (-0 and +0),
+# and element 3 inactive with a signaling NaN. The conditions in the order of their values: bit 0 greater, bit 1
+# equal, bit 2 less, bit 3 unordered.
+_LHS = "0x7F800001_80000000_7FC00000_3F800000"
+_RHS = "0x3F800000_00000000_3F800000_40000000"
+_CONDITIONS = ["F", "GT", "EQ", "GE", "LT", "LG", "LE", "OR", "UN", "UGT", "UEQ", "UGE", "ULT", "NE", "ULE", "T"]
+
+
+@pytest.mark.parametrize("value", range(16))
+def test_vfcmpcc_sets_the_active_elements_whose_relation_its_condition_holds(shared_tree: Any, value: int) -> None:
+    tree = shared_tree(["vfcmpcc"])
+    equal, less, unordered = (value >> 1 & 1, value >> 2 & 1, value >> 3 & 1)
+    bits = less | unordered << 4 | equal << 8
+    # A condition that holds for less but not for greater orders the operands: the quiet NaN generates NV.
+    invalid = (value >> 2 & 1) != (value & 1)
+    setup = f"P0 = {_predicate('0x0111')}; V1 = {_vector(_LHS)}; V2 = {_vector(_RHS)};"
+    call = (
+        f"VFCMPcc(32, FLOAT_CONDITION_{_CONDITIONS[value]}, PREDICATE(ref P0), VECTOR(ref V1), VECTOR(ref V2),"
+        " PREDICATE(ref P3))"
+    )
+    expected = f"(SINGLE_STEP, 0x{bits:016X}, 0x00{'10' if invalid else '00'}, 0b{int(invalid)}, 0b1)"
+    assert _comparison(tree, setup, call) == expected
+
+
+def test_vfcmpcc_raises_an_enabled_invalid_operation_before_it_writes_the_predicate(shared_tree: Any) -> None:
+    tree = shared_tree(["vfcmpcc"])
+    setup = f"P0 = {_predicate('0x0111')}; V1 = {_vector(_LHS)}; V2 = {_vector(_RHS)};"
+    call = "VFCMPcc(32, FLOAT_CONDITION_LT, PREDICATE(ref P0), VECTOR(ref V1), VECTOR(ref V2), PREDICATE(ref P3))"
+    expected = "(FLOATING_POINT_EXCEPTION, 0x0000000000FFFFFF, 0x0000, 0b0, 0b0)"
+    assert _comparison(tree, setup, call, "0x0010") == expected
+
+
+@pytest.mark.parametrize(("fstatus", "expected"), [("0x0000", "0x0000000000000000"), ("0x0100", "0x0000000000000001")])
+def test_vfcmpcc_compares_a_subnormal_as_zero_when_daz_is_set(shared_tree: Any, fstatus: str, expected: str) -> None:
+    # The subnormal 0x00000001 against -0: greater, or equal when DAZ is 1.
+    tree = shared_tree(["vfcmpcc"])
+    setup = f"P0 = {_predicate('0x0001')}; V1 = {_vector('0x00000001')}; V2 = {_vector('0x80000000')};"
+    call = "VFCMPcc(32, FLOAT_CONDITION_EQ, PREDICATE(ref P0), VECTOR(ref V1), VECTOR(ref V2), PREDICATE(ref P3))"
+    assert _comparison(tree, setup, call, fstatus) == f"(SINGLE_STEP, {expected}, 0x0000, 0b0, 0b1)"
+
+
+def test_vfcmpcc_writes_the_predicate_element_of_each_h_element(shared_tree: Any) -> None:
+    # H elements 0 (1 < 2) and 1 (2 < 1 is false); the predicate element of H element i is bit 2i.
+    tree = shared_tree(["vfcmpcc"])
+    setup = f"P0 = {_predicate('0x0005')}; V1 = {_vector('0x4000_3C00')}; V2 = {_vector('0x3C00_4000')};"
+    call = "VFCMPcc(16, FLOAT_CONDITION_LT, PREDICATE(ref P0), VECTOR(ref V1), VECTOR(ref V2), PREDICATE(ref P3))"
+    assert _comparison(tree, setup, call) == "(SINGLE_STEP, 0x0000000000000001, 0x0000, 0b0, 0b1)"
+
+
+def test_vfcmpcc_reads_the_active_rhs_elements_from_memory(shared_tree: Any) -> None:
+    # GE with lhs elements 2 and 2 against the memory elements 1 and 2; elements 2 and 3 are inactive.
+    tree = shared_tree(["vfcmpcc"])
+    call = "VFCMPcc(32, FLOAT_CONDITION_GE, PREDICATE(ref P0), VECTOR(ref V1), Memory(memory), PREDICATE(ref P3))"
+    scenario = (
+        PAGED
+        + f"""
+        val scenario : unit -> (event, bits(64), bits(16))
+        function scenario() = {{
+          paged(0x000000000080002D);
+          {_VECTOR_STATE}
+          FSTATUS = Mk_FSTATUS_value(0x0000);
+          let _ = emulator_write(64, 0x0000000000FFFFF0, 8, {_LOW});
+          let _ = emulator_write(64, 0x0000000000FFFFF8, 8, {_HIGH});
+          P0 = {_predicate("0x0011")};
+          P3 = {_predicate("0xFFFFFF")};
+          V1 = {_vector("0x7FC00000_7FC00000_40000000_40000000")};
+          let memory : address = implicit_location(ref DS, 0x0000000000FFFFF0);
+          let raised : event = {_caught(call)};
+          (raised, sail_zero_extend(P3[31 .. 0], 64), FFLAGS.bits)
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000011, 0x0000)"
+
+
+@pytest.mark.parametrize(
+    ("fstatus", "expected"),
+    [
+        # 2.5 and 4: toward positive gives 3 and 4 with NX, nearest even gives 2 and 4.
+        ("0x0060", "(SINGLE_STEP, 0x99999999999999994080000040400000, 0x0001, 0b1, 0b1)"),
+        ("0x0000", "(SINGLE_STEP, 0x99999999999999994080000040000000, 0x0001, 0b1, 0b1)"),
+        # NX_EN 1: the joined NX raises the event.
+        ("0x0061", "(FLOATING_POINT_EXCEPTION, 0x99999999999999994080000040200000, 0x0000, 0b0, 0b0)"),
+    ],
+)
+def test_vfint_gives_the_results_of_its_prose_example(shared_tree: Any, fstatus: str, expected: str) -> None:
+    tree = shared_tree(["vfint"])
+    setup = f"P0 = {_predicate('0x0011')}; V1 = {_vector('0x99999999_99999999_40800000_40200000')};"
+    call = "VFINT_IN_PLACE(32, PREDICATE(ref P0), VECTOR(ref V1))"
+    assert _run(tree, call, setup, fstatus, modified=True) == expected
+
+
+def test_vfint_rounds_the_special_values_of_each_active_element(shared_tree: Any) -> None:
+    # Toward positive: -0.25 is -0 with NX, the signaling NaN is the quiet NaN 0x7FC00001 with NV, +inf is +inf and the
+    # exact 4 generates no cause.
+    tree = shared_tree(["vfint"])
+    setup = (
+        f"P0 = {_predicate('0x1111')}; V1 = {_vector('0x0')}; V2 = {_vector('0x40800000_7F800000_7F800001_BE800000')};"
+    )
+    call = "VFINT(32, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    expected = "(SINGLE_STEP, 0x408000007F8000007FC0000180000000, 0x0011, 0b1, 0b1)"
+    assert _run(tree, call, setup, "0x0060", modified=True) == expected
+
+
+@pytest.mark.parametrize(
+    ("size", "src", "fstatus", "expected"),
+    [
+        # H 2.5 toward positive is 3; D -2.5 toward zero is -2.
+        (16, "0x4100", "0x0060", "0x00000000000000000000000000004200"),
+        (64, "0xC004000000000000", "0x0020", "0x0000000000000000C000000000000000"),
+    ],
+)
+def test_vfint_takes_each_element_size(shared_tree: Any, size: int, src: str, fstatus: str, expected: str) -> None:
+    tree = shared_tree(["vfint"])
+    setup = f"P0 = {_predicate('0x0001')}; V1 = {_vector('0x0')}; V2 = {_vector(src)};"
+    call = f"VFINT({size}, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1))"
+    assert _run(tree, call, setup, fstatus, modified=True) == f"(SINGLE_STEP, {expected}, 0x0001, 0b1, 0b1)"
+
+
+def test_vfint_reads_the_active_elements_of_a_memory_source(shared_tree: Any) -> None:
+    # The memory elements 1 and 2 are integral: no cause.
+    tree = shared_tree(["vfint"])
+    setup = f"P0 = {_predicate('0x0011')}; V1 = {_vector('0x55555555_55555555_55555555_55555555')};"
+    result = _memory_run(tree, "VFINT(32, PREDICATE(ref P0), Memory(memory), VECTOR(ref V1))", setup, "0x0020")
+    assert result == f"(SINGLE_STEP, 0x5555555555555555400000003F800000, {_LOW}, {_HIGH}, 0x0000)"
+
+
+def test_vfint_to_memory_stores_only_the_active_elements(shared_tree: Any) -> None:
+    # 2.5 and -2.5 toward zero are 2 and -2 with NX; elements 2 and 3 keep their bytes.
+    tree = shared_tree(["vfint"])
+    setup = (
+        f"P0 = {_predicate('0x0011')}; V1 = {_vector('0x0')}; V2 = {_vector('0x00000000_00000000_C0200000_40200000')};"
+    )
+    result = _memory_run(tree, "VFINT(32, PREDICATE(ref P0), VECTOR(ref V2), Memory(memory))", setup, "0x0020")
+    assert result == f"(SINGLE_STEP, 0x00000000000000000000000000000000, 0xC000000040000000, {_HIGH}, 0x0001)"
