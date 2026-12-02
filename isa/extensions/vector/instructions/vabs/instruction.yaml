@@ -1,35 +1,47 @@
+# Not in the list file: VABS has no encoding yet, and the user assigns it (U-120).
 name: VABS
 title: "Vector Absolute Value"
 description: Computes the absolute value of active integer elements.
 prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+implicit:
+  vstatus: {kind: register, register: isa/registers/STATE/VSTATUS}
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VABS reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form without $\mathtt{src}$ also the elements that VABS reads.'
 forms:
-  # VABS.{B|W|L|Q}(x) Pn(p), Vn(v)
+  # VABS.{B|W|L|Q}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
+    operation: VABS_IN_PLACE
     variants:
-      - {encoding: "1111101000000xxx1ppppvvvvv"}
+      # encoding: assigned by the user (U-120)
     fields:
-      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}]}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, dst]
-  # VABS.{B|W|L|Q}(x) Pn(p), <ea>(e), Vn(v)
+  # VABS.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111000000010010xxx0010ppppvvvvveeeeeee"}
+      # encoding: assigned by the user (U-120)
     fields:
-      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}]}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
       e: {name: src, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
+    implicit:
+      vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
-  # VABS.{B|W|L|Q}(x) Pn(p), Vn(v), <ea>(e)
+  # VABS.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
-      - {encoding: "1111111000000010010xxx0011ppppvvvvveeeeeee"}
+      # encoding: assigned by the user (U-120)
     fields:
-      x: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ, allowed: [{start: 0x0, end: 0x3}]}
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: govern, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
       v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
       e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
