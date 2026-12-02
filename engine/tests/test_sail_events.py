@@ -164,3 +164,21 @@ def test_a_floating_point_exception_reports_only_its_enabled_causes(shared_tree:
         }
     """
     assert tree.evaluate(scenario, "scenario()") == "(FLOATING_POINT_EXCEPTION, 0x0000000000000004)"
+
+
+def test_a_frame_address_failure_reports_the_address_of_the_failed_frame(shared_tree: Any) -> None:
+    # SYSCALL in supervisor mode enters on SS:SP, and SS covers no offset: the 64-byte basic frame would start at
+    # 0x88000 - 0x40. The segment check produces no linear address. The error code holds EVENT_AUX_VALID (bit 26) and
+    # FAULT_EA_VALID (bit 24); EVENT_AUX holds the event code of SYSTEM_CALL.
+    tree = shared_tree(["syscall"])
+    scenario = stepped(
+        encoded("0", "0000101"),
+        """SS = Mk_SEGMENT_value(sail_zeros(64));
+          DSS = Mk_SEGMENT_value(0x0000000000003FFE);
+          DSP = 0x0000000000070000;""",
+        f"({frame_is('EVENT_FRAME_ADDRESS_FAILURE')}, {frame_slot(0)}, {frame_slot(1)}, {frame_slot(2)},"
+        f" {frame_slot(3)} == sail_zero_extend(event_code(SYSTEM_CALL), 64))",
+        "(bool, bits(64), bits(64), bits(64), bool)",
+    )
+    expected = "(true, 0x0000000005000000, 0x0000000000087FC0, 0x0000000000000000, true)"
+    assert tree.evaluate(scenario, "scenario()") == expected

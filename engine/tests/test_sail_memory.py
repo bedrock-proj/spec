@@ -434,3 +434,52 @@ def test_movnt_stores_the_register_at_the_size_as_an_ordinary_store(shared_tree:
     """
     )
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+# MMIO: without paging, 0x9000 is a device address.
+_MMIO = """
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          platform_device_base = 0x0000000000009000;
+          platform_device_limit = 0x000000000000A000;
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          let _ = emulator_write(64, 0x0000000000009000, 8, 0x1111111111111111);
+"""
+
+
+def test_an_mmio_access_of_a_repeat_iteration_is_rejected(shared_tree: Any) -> None:
+    # The store of an iteration raises UNSUPPORTED_MMIO_OPERATION and the device keeps its value.
+    tree = shared_tree(["wrcr"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {{
+          {_MMIO}
+          REPEAT_CONTROL = [Mk_REPEAT_CONTROL_value(sail_zeros(64)) with ACTIVE = 0b1];
+          let raised : event = try {{
+            write_memory(implicit_location(ref DS, 0x0000000000009000), 0x2222222222222222);
+            SINGLE_STEP
+          }} catch {{ Event(e, _) => e }};
+          (raised, emulator_read(64, 0x0000000000009000, 8))
+        }}
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(UNSUPPORTED_MMIO_OPERATION, 0x1111111111111111)"
+
+
+def test_xchg_rejects_an_mmio_second_operand(shared_tree: Any) -> None:
+    # Form 1: XCHG.Q R1, [0x9000]. XCHG reads and writes the memory operand, so MMIO does not allow it (U-257).
+    tree = shared_tree(["xchg"])
+    scenario = f"""
+        val scenario : unit -> (event, bits(64), bits(64))
+        function scenario() = {{
+          {_MMIO}
+          R1 = 0x0000000000000033;
+          let raised : event = try {{
+            XCHG(64, GENERAL(ref R1), Memory(implicit_location(ref DS, 0x0000000000009000)));
+            SINGLE_STEP
+          }} catch {{ Event(e, _) => e }};
+          (raised, R1, emulator_read(64, 0x0000000000009000, 8))
+        }}
+    """
+    expected = "(UNSUPPORTED_MMIO_OPERATION, 0x0000000000000033, 0x1111111111111111)"
+    assert tree.evaluate(scenario, "scenario()") == expected

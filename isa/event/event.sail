@@ -50,3 +50,8 @@ function identity_set(identity, bit, identities) = {
 $[sail_helper "Events"]
 val post_interrupt : bits(24) -> unit
 function post_interrupt(identity) = interrupt_pending = identity_set(identity, bitone, interrupt_pending)
+
+// An NMI from its source: the source has posted it, with its selector, and its entry has not committed. A warm reset
+// discards it (U-275).
+register nmi_posted : bool
+register nmi_selector : bits(24)

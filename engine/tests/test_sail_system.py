@@ -257,6 +257,33 @@ def test_reset_applies_the_warm_reset_state(shared_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
+def test_a_warm_reset_discards_an_nmi_that_is_not_delivered(shared_tree: Any) -> None:
+    # U-275: an NMI posted while ECR.V is 0 is pending; after the reset, ECR.V is 0 again and NMI_P stays 0.
+    tree = shared_tree(["reset"])
+    scenario = (
+        ENTRY_STATE
+        + STEP_STATE
+        + f"""
+        val scenario : unit -> bits(1)
+        function scenario() = {{
+          ready();
+          step_ready();
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+          ECR = Mk_ECR_value(sail_zeros(64));
+          BOOTPC = 0x0000000000005000;
+          nmi_posted = true;
+          nmi_selector = 0x000001;
+          {store(0x2000, _RESET)}
+          PC = 0x0000000000002000;
+          step();
+          step();
+          ECR[NMI_P]
+        }}
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "0b0"
+
+
 def test_reset_in_user_mode_raises_privilege_violation(shared_tree: Any) -> None:
     tree = shared_tree(["reset"])
     scenario = execute_in_mode(_RESET, "0b0", "R1 = 0x0000000000000011;", "R1")

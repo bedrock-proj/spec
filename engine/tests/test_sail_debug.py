@@ -612,3 +612,82 @@ def test_the_entry_of_single_step_after_halt_ends_the_halted_state(shared_tree: 
         "(bool, bits(64), bool, bits(64))",
     )
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003002, false, 0x0000000000001000)"
+
+
+# The events that come after the trigger events (U-272) and the effects of the evaluation.
+
+
+def test_the_execution_breakpoint_of_bkpt_comes_before_explicit_breakpoint(shared_tree: Any) -> None:
+    # BKPT raises EXPLICIT_BREAKPOINT after it completes, so the match of its address raises its event first.
+    tree = shared_tree(["bkpt"])
+    scenario = stepped(
+        _BKPT,
+        _slot(3, 0x3000, 0x3001, X | S),
+        f"({frame_is('EXECUTION_BREAKPOINT')}, {FRAME_HEADER}.SAVED_PC)",
+        "(bool, bits(64))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003000)"
+
+
+def test_an_enabled_floating_point_cause_raises_no_event_during_the_evaluation(shared_tree: Any) -> None:
+    # The evaluation goes on past the exception check to the accesses after it.
+    tree = shared_tree(["wrcr"])
+    body = f"""
+          FSTATUS = [Mk_FSTATUS_value(sail_zeros(16)) with NX_EN = 0b1];
+          trigger_trial = true;
+          {_caught("fp_signal_causes({no_causes with NX = true});")}
+    """
+    assert _run(tree, "event", body) == "SINGLE_STEP"
+
+
+def test_an_mmio_load_during_the_evaluation_does_not_reach_the_device(shared_tree: Any) -> None:
+    # Without paging, 0x9000 is a device address, so the load is MMIO; the device holds 0x55.
+    tree = shared_tree(["wrcr"])
+    body = f"""
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          platform_device_base = 0x0000000000009000;
+          platform_device_limit = 0x000000000000A000;
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          {store(0x9000, bytes([0x55]))}
+          trigger_trial = true;
+          read_memory(8, implicit_location(ref DS, 0x0000000000009000))
+    """
+    assert _run(tree, "bits(8)", body) == "0x00"
+
+
+def test_a_gather_is_one_trace_unit_for_single_step(shared_tree: Any) -> None:
+    # Two executions complete elements 0 and 1; SINGLE_STEP follows the second with the next instruction as saved PC.
+    tree = shared_tree(["vgather"])
+    scenario = stepped(
+        _VGATHER,
+        f"""{_with_status("TF = 0b1")}
+          max_vlen_log2_quadwords = 1;
+          VSTATUS = Mk_VSTATUS_value(0x0001);
+          P0 = sail_zero_extend(0x0101, sizeof(PREDICATE_width));
+          P1 = sail_zeros(sizeof(PREDICATE_width));
+          V1 = sail_zeros(sizeof(VECTOR_width));
+          R1 = 0x0000000000005000; R2 = 0x0000000000000008;
+          {store(0x5000, bytes(range(16)))}""",
+        f"({frame_is('SINGLE_STEP')}, {FRAME_HEADER}.SAVED_PC, {FRAME_HEADER}.SAVED_SP, P1[15 .. 0])",
+        "(bool, bits(64), bits(64), bits(16))",
+        steps=2,
+    )
+    saved_pc = 0x3000 + len(_VGATHER)
+    assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{saved_pc:016X}, 0x0000000000088000, 0x0101)"
+
+
+def test_the_delivery_failure_of_a_trigger_event_saves_rf(shared_tree: Any) -> None:
+    # SS covers no offset, so the frame of the execution breakpoint fails and the delivery failure enters on DSS:DSP.
+    tree = shared_tree(["add"])
+    scenario = stepped(
+        _ADD_R1_R2,
+        f"""{_slot(3, 0x3000, 0x3001, X | S)}
+          SS = Mk_SEGMENT_value(sail_zeros(64));
+          DSS = Mk_SEGMENT_value(0x0000000000003FFE);
+          DSP = 0x0000000000070000;""",
+        f"({frame_is('EVENT_FRAME_ADDRESS_FAILURE')}, {_SAVED_RF})",
+        "(bool, bits(1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0b1)"

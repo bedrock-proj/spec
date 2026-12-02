@@ -3,10 +3,6 @@
 // iteration of a repeat in progress, else the next instruction. In the halted state the processor executes no
 // instruction; the delivery of an admitted NMI or interrupt ends the halted state.
 
-// An NMI from its source: the source has posted it, with its selector, and its entry has not committed.
-register nmi_posted : bool
-register nmi_selector : bits(24)
-
 val interrupt_admitted : unit -> bool
 function interrupt_admitted() =
   ECR[V] == 0b1 & STATUS[IE] == 0b1 & unsigned(STATUS[EDEPTH]) < unsigned(ECR[MAX_EDEPTH])
@@ -14,20 +10,23 @@ function interrupt_admitted() =
 
 // The evaluation of the triggers of a trace unit whose sampled STATUS.RF is 0, as the Evaluation Before the Effect
 // section of the Debug Events and Triggers chapter gives: while a slot is active, the instruction at address executes
-// once with no store, and then every register takes back its value. The result is the match of the lowest-numbered
-// slot, or None when no slot matches or an event of the instruction comes first.
-val evaluate_triggers : (instruction, bits(64)) -> option(trigger_hit)
-function evaluate_triggers(executing, address) =
+// once with no effect outside the registers, and then every register takes back its value. The execution address is
+// compared when execution is true: at the start of the trace unit. The result is the match of the lowest-numbered slot,
+// or None when no slot matches or an event of the instruction comes first. The events that come after the trigger
+// events (U-272) do not end the evaluation: FLOATING_POINT_EXCEPTION is not raised during it, and an event after the
+// instruction completes, whose saved PC is the following instruction, leaves the matches of the instruction.
+val evaluate_triggers : (instruction, bits(64), bool) -> option(trigger_hit)
+function evaluate_triggers(executing, address, execution) =
   if not(any_slot_active(trigger_slots)) then None()
   else {
     let saved = save_model_state();
     trigger_trial = true;
-    execution_trigger(address);
+    if execution then execution_trigger(address);
     let completes : bool = try {
       execute(executing);
       true
     } catch {
-      Event(_, _) => false,
+      Event(raised, _) => event_saved_pc(raised) == SAVED_PC_FOLLOWING,
     };
     let found = trigger_found;
     restore_model_state(saved);
@@ -55,24 +54,34 @@ function end_trace_unit(sampled) =
     deliver(exception_delivery(SINGLE_STEP, addresses, no_payload))
   }
 
+// The sampled STATUS of the trace unit of an instruction that continues in its next execution.
+register continued_status : option(STATUS_value) = None()
+
 // The next instruction: its fetch, its decode, the evaluation of its triggers and its execution, as one trace unit
 // that samples STATUS at its start. Sequential execution advances PC by the encoded length of the instruction: next_pc
 // is the address of the following instruction unless the instruction sets it. An event of the instruction is
 // delivered instead, and next_pc is then the address that the delivery sets, or PC. A REP or REPcc that starts a
-// repeat does not end its trace unit, which includes the first iteration.
+// repeat does not end its trace unit, which includes the first iteration. An instruction that continues keeps its
+// trace unit: its next execution takes the sampled STATUS and does not compare its address again.
 val execute_next : unit -> unit
 function execute_next() = {
   let start = PC;
-  let sampled = STATUS;
+  let (sampled, continued) : (STATUS_value, bool) = match continued_status {
+    Some(status) => (status, true),
+    None() => (STATUS, false),
+  };
+  continued_status = None();
+  instruction_continues = false;
   try {
     let next = fetch_instruction();
     set_next_pc(next_instruction_address());
-    let hit = if sampled[RF] == 0b0 then evaluate_triggers(next, start) else None();
+    let hit = if sampled[RF] == 0b0 then evaluate_triggers(next, start, not(continued)) else None();
     match hit {
       Some(found) => deliver_trigger(found, start),
       None() => {
         execute(next);
-        if not(repeating()) then end_trace_unit(sampled)
+        if instruction_continues then continued_status = Some(sampled)
+        else if not(repeating()) then end_trace_unit(sampled)
       },
     }
   } catch {
@@ -101,7 +110,7 @@ function iterate(body, counter) = {
   let sampled = STATUS;
   instruction_bytes = body.bytes;
   try {
-    let hit = if sampled[RF] == 0b0 then evaluate_triggers(body.decoded, PC) else None();
+    let hit = if sampled[RF] == 0b0 then evaluate_triggers(body.decoded, PC, true) else None();
     match hit {
       Some(found) => deliver_trigger(found, REPEAT_PC),
       None() => {
@@ -142,8 +151,10 @@ val step_at_boundary : unit -> unit
 function step_at_boundary() =
   if shutdown then ()
   else if nmi_posted & ECR[V] == 0b1 & STATUS[NI] == 0b0 then {
+    continued_status = None();
     if deliver_entered(source_delivery(EVENT_CLASS_NMI, nmi_selector, boundary_pc())) then nmi_posted = false
   } else if interrupt_admitted() then {
+    continued_status = None();
     let identity = interrupt_top();
     if deliver_entered(source_delivery(EVENT_CLASS_INTERRUPT, identity, boundary_pc())) then
       interrupt_pending = identity_set(identity, bitzero, interrupt_pending)

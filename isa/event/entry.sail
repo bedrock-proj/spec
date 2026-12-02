@@ -106,13 +106,35 @@ function slots_bits(count, slots) = {
   value
 }
 
+// The delivery-failure event of a failed check of an entry, with the addresses of the failed frame access that the
+// check produced, as the description of the delivery failure error code gives.
+struct entry_failure = {
+  stage : event,
+  fault_ea : option(bits(64)),
+  fault_linear : option(bits(64)),
+}
+
+val failed_stage : event -> option(entry_failure)
+function failed_stage(stage) = Some(struct {stage = stage, fault_ea = None(), fault_linear = None()})
+
+// A failed check of the frame access, with the addresses of the page payload of its event.
+val failed_frame : FRAME_payload -> option(entry_failure)
+function failed_frame(payload) = {
+  let code = Mk_PAGE_ERROR_CODE(payload.ERROR_CODE);
+  Some(struct {
+    stage = EVENT_FRAME_ADDRESS_FAILURE,
+    fault_ea = if code[FAULT_EA_VALID] == 0b1 then Some(payload.FAULT_EA) else None(),
+    fault_linear = if code[FAULT_LINEAR_VALID] == 0b1 then Some(payload.FAULT_LINEAR) else None(),
+  })
+}
+
 // One entry: the checks in the order of the Event Entry section, then the store and the changes as one transition.
-// The result is the delivery-failure event of a failed check, or None when the entry commits.
-val enter : delivery -> option(event)
+// The result is the failure of a failed check, or None when the entry commits.
+val enter : delivery -> option(entry_failure)
 function enter(event_delivery) = {
   let d = event_delivery;
   let user_origin = STATUS[EA] == 0b0 & STATUS[PM] == 0b0;
-  if not(valid_entry_address(EPC) & valid_segment(ECS) & valid_segment(EDS) & valid_segment(EXS)) then return Some(EVENT_ENTRY_STATE_FAILURE);
+  if not(valid_entry_address(EPC) & valid_segment(ECS) & valid_segment(EDS) & valid_segment(EXS)) then return failed_stage(EVENT_ENTRY_STATE_FAILURE);
   let (stack_segment, top) : (register(SEGMENT_value), bits(64)) =
     if d.failure & DFA == 0b0 then (ref DSS, DSP)
     else if user_origin then match d.stack {
@@ -121,7 +143,7 @@ function enter(event_delivery) = {
       EVENT_STACK_FAULT => (ref FSS, FSP),
     }
     else (ref SS, SP);
-  if not(valid_segment(*stack_segment)) then return Some(EVENT_STACK_STATE_FAILURE);
+  if not(valid_segment(*stack_segment)) then return failed_stage(EVENT_STACK_STATE_FAILURE);
   let saved_status = if d.trigger then [STATUS with RF = 0b1] else STATUS;
   let header : FRAME = struct {
     FRAME_CONTROL = event_frame_control([
@@ -145,25 +167,24 @@ function enter(event_delivery) = {
   let 'count = slot_count(slots);
   assert('count >= 0);
   let bytes = get_slice_int(64, 8 * count, 0);
-  var translations : list(translation) = [||];
   if count > 0 then {
     let location : address = implicit_location(stack_segment, top - bytes);
-    try {
-      translations = translate_access(location, 8 * count, ACCESS_STORE, false)
-    } catch {
-      Event(_, _) => return Some(EVENT_FRAME_ADDRESS_FAILURE),
+    let context = access_context_of(location, 8 * count, ACCESS_STORE, false);
+    let checked : checked_access = try check_access(context, 8 * count, ACCESS_STORE) catch {
+      Event(_, payload) => return failed_frame(payload),
     };
-    var rest = translations;
+    var rest = checked.translations;
     while not(is_empty(rest)) do {
       match rest {
         one :: others => {
-          if one.mmio_class | device(one.physical) then return Some(EVENT_FRAME_ADDRESS_FAILURE);
+          if one.mmio_class | device(one.physical) then
+            return failed_frame(page_payload(context, Some(checked.linear), 0b000));
           rest = others
         },
         [||] => (),
       }
     };
-    physical_write(8 * count, translations, slots_bits(count, slots))
+    physical_write(8 * count, checked.translations, slots_bits(count, slots))
   };
   if user_origin then {
     UPC = d.saved_pc;
@@ -207,29 +228,33 @@ val shuts_down : delivery -> bool
 function shuts_down(d) = (d.exception & ECR[V] == 0b0) | STATUS[EDEPTH] == 0xF
 
 // The delivery of an event. A failed entry makes no change, and the delivery-failure event of the failed stage
-// follows with the same context; its error code gives the event code of the failed delivery.
+// follows with the same context, a trigger event's saved STATUS.RF of 1 included; its error code gives the event code
+// of the failed delivery and the addresses of the failed frame access.
 // The result is true when the entry of the delivery itself commits.
 val deliver_entered : delivery -> bool
 function deliver_entered(d) = {
   if shuts_down(d) then { shutdown = true; false }
   else match enter(d) {
     None() => true,
-    Some(stage) => {
+    Some(failed) => {
       if DFA == 0b1 | d.failure then shutdown = true
       else {
         let failure : delivery = struct {
-          code = event_code(stage),
-          frame = event_frame_type(stage),
+          code = event_code(failed.stage),
+          frame = event_frame_type(failed.stage),
           stack = EVENT_STACK_FAULT,
           nmi = false,
           exception = true,
           failure = true,
-          trigger = false,
+          trigger = d.trigger,
           saved_pc = d.saved_pc,
           payload = struct {
-            ERROR_CODE = [Mk_DELIVERY_FAILURE_ERROR_CODE(sail_zeros(64)) with EVENT_AUX_VALID = 0b1].bits,
-            FAULT_EA = sail_zeros(64),
-            FAULT_LINEAR = sail_zeros(64),
+            ERROR_CODE = [Mk_DELIVERY_FAILURE_ERROR_CODE(sail_zeros(64)) with
+              EVENT_AUX_VALID = 0b1,
+              FAULT_EA_VALID = if is_some(failed.fault_ea) then 0b1 else 0b0,
+              FAULT_LINEAR_VALID = if is_some(failed.fault_linear) then 0b1 else 0b0].bits,
+            FAULT_EA = match failed.fault_ea { Some(ea) => ea, None() => sail_zeros(64) },
+            FAULT_LINEAR = match failed.fault_linear { Some(linear) => linear, None() => sail_zeros(64) },
             EVENT_AUX = sail_zero_extend(d.code, 64),
           },
         };
@@ -321,14 +346,16 @@ function event_return() = {
 }
 
 // A warm reset, as the Reset section of the Events chapter gives: each register and control register takes its warm
-// reset value, which ends the repeat state, the interrupt file clears each pending and enable bit, every trigger slot
-// is disabled and the TLBs are invalidated. Execution continues at the PC that the reset gives.
+// reset value, which ends the repeat state, the interrupt file clears each pending and enable bit, an NMI that is not
+// delivered is discarded (U-275), every trigger slot is disabled and the TLBs are invalidated. Execution continues at
+// the PC that the reset gives.
 $[sail_helper "Events"]
 val warm_reset : unit -> unit
 function warm_reset() = {
   warm_reset_registers();
   interrupt_pending = [||];
   interrupt_enabled = [||];
+  nmi_posted = false;
   disable_trigger_slots();
   invalidate_all();
   set_next_pc(PC)

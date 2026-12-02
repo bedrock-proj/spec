@@ -3,20 +3,9 @@
 
 register wait_monitor : option(bits(64)) = None()
 
-// The physical address of the first byte of an access whose translations list the last byte first.
-val start_physical : list(translation) -> bits(64)
-function start_physical(translations) = match translations {
-  [||] => {
-    assert(false, "an access has at least one byte");
-    sail_zeros(64)
-  },
-  [|only|] => only.physical,
-  _ :: rest => start_physical(rest),
-}
-
 $[sail_helper "Wait"]
-val monitored_read : forall 'n, 'n in {8, 16, 32, 64}. (implicit('n), address) -> (bits('n), bits(64))
-function monitored_read(width, location) = {
+val monitored_read : forall 'n, 'n in {8, 16, 32, 64}. (implicit('n), address, MEMORY_ORDER) -> (bits('n), bits(64))
+function monitored_read(width, location, _) = {
   let bytes = width / 8;
   assert(8 * bytes == width);
   let translations = translate_access(location, bytes, ACCESS_LOAD, user_domain());

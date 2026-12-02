@@ -439,6 +439,10 @@ function translate_bytes(linear, bytes, kind, user) = {
   found
 }
 
+// Whether a translated byte is MMIO: its leaf gives the MMIO class, or it is a device address without paging.
+val mmio_byte : translation -> bool
+function mmio_byte(one) = one.mmio_class | (not(one.paged) & device(one.physical))
+
 // The physical memory class check of the translated bytes of an access: a normal-class leaf to a device address raises
 // MEMORY_TYPE_FAULT. The result is true for an MMIO access.
 val mmio_access : list(translation) -> bool
@@ -449,7 +453,7 @@ function mmio_access(found) = {
   while not(is_empty(rest)) do {
     match rest {
       one :: others => {
-        if one.mmio_class | (not(one.paged) & device(one.physical)) then mmio = true;
+        if mmio_byte(one) then mmio = true;
         if one.paged & not(one.mmio_class) & device(one.physical) then normal_to_device = true;
         rest = others
       },
@@ -482,13 +486,15 @@ struct checked_access = {
   translations : list(translation),
 }
 
-// The checks of an access of the given kind, whose events report the context.
+// The checks of an access of the given kind, whose events report the context. MMIO allows one load or one store of 1,
+// 2, 4 or 8 bytes, and no access of a repeat iteration, as the Physical Memory Classes and MMIO section gives.
 val check_access : forall 'k, 'k > 0. (access_context, int('k), access_kind) -> checked_access
 function check_access(context, bytes, kind) = {
   let linear = checked_linear(context, bytes);
   let found = checked_translations(context, linear, bytes, kind);
   let mmio = checked_class(context, linear, found);
-  if mmio & ((kind != ACCESS_LOAD & kind != ACCESS_STORE) | not(bytes == 1 | bytes == 2 | bytes == 4 | bytes == 8))
+  if mmio & ((kind != ACCESS_LOAD & kind != ACCESS_STORE) | not(bytes == 1 | bytes == 2 | bytes == 4 | bytes == 8)
+             | REPEAT_CONTROL[ACTIVE] == 0b1)
   then raise_event_payload(UNSUPPORTED_MMIO_OPERATION, page_payload(context, Some(linear), 0b000));
   let aligned = unsigned(context.location.offset) % bytes == 0;
   if mmio & not(aligned) then raise_event_payload(MMIO_ALIGNMENT_FAULT, page_payload(context, Some(linear), 0b000));
@@ -556,27 +562,46 @@ function translate_aligned(location, bytes, alignment, kind, user) = {
   checked.translations
 }
 
-// The bytes of an access whose translations are the list, the last byte first.
-val physical_read : forall 'n, 'n >= 0. (int('n), list(translation)) -> bits(8 * 'n)
-function physical_read(bytes, translations) = {
-  var value : bits(8 * 'n) = sail_zeros(8 * bytes);
-  var rest = translations;
-  var byte : int = bytes - 1;
-  while not(is_empty(rest)) do {
-    match rest {
-      one :: others => {
-        value = set_slice_bits(8 * bytes, 8, value, 8 * byte, physical_read_byte(one.physical));
-        byte = byte - 1;
-        rest = others
-      },
-      [||] => (),
-    }
-  };
-  value
+// The physical address of the first byte of an access whose translations list the last byte first.
+val start_physical : list(translation) -> bits(64)
+function start_physical(translations) = match translations {
+  [||] => {
+    assert(false, "an access has at least one byte");
+    sail_zeros(64)
+  },
+  [|only|] => only.physical,
+  _ :: rest => start_physical(rest),
 }
 
-// A store through the translations: D in each leaf first, then the bytes. During the evaluation of the triggers a
-// store writes nothing.
+// The bytes of an access whose translations are the list, the last byte first. An MMIO access is one bus operation of
+// its bytes, as the Physical Memory Classes and MMIO section gives. During the evaluation of the triggers it does not
+// reach the device and reads 0.
+val physical_read : forall 'n, 'n >= 0. (int('n), list(translation)) -> bits(8 * 'n)
+function physical_read(bytes, translations) = match translations {
+  last :: _ if mmio_byte(last) => {
+    assert(bytes > 0);
+    if trigger_trial then sail_zeros(8 * bytes) else emulator_read(64, start_physical(translations), bytes)
+  },
+  _ => {
+    var value : bits(8 * 'n) = sail_zeros(8 * bytes);
+    var rest = translations;
+    var byte : int = bytes - 1;
+    while not(is_empty(rest)) do {
+      match rest {
+        one :: others => {
+          value = set_slice_bits(8 * bytes, 8, value, 8 * byte, physical_read_byte(one.physical));
+          byte = byte - 1;
+          rest = others
+        },
+        [||] => (),
+      }
+    };
+    value
+  },
+}
+
+// A store through the translations: D in each leaf first, then the bytes, or one bus operation of an MMIO access.
+// During the evaluation of the triggers a store writes nothing.
 val physical_write : forall 'n, 'n >= 0. (int('n), list(translation), bits(8 * 'n)) -> unit
 function physical_write(bytes, translations, value) = if not(trigger_trial) then {
   var rest = translations;
@@ -589,17 +614,26 @@ function physical_write(bytes, translations, value) = if not(trigger_trial) then
       [||] => (),
     }
   };
-  rest = translations;
-  var byte : int = bytes - 1;
-  while not(is_empty(rest)) do {
-    match rest {
-      one :: others => {
-        physical_write_byte(one.physical, slice(value, 8 * byte, 8));
-        byte = byte - 1;
-        rest = others
-      },
-      [||] => (),
-    }
+  match translations {
+    last :: _ if mmio_byte(last) => {
+      assert(bytes > 0);
+      let _ = emulator_write(64, start_physical(translations), bytes, value);
+      ()
+    },
+    _ => {
+      rest = translations;
+      var byte : int = bytes - 1;
+      while not(is_empty(rest)) do {
+        match rest {
+          one :: others => {
+            physical_write_byte(one.physical, slice(value, 8 * byte, 8));
+            byte = byte - 1;
+            rest = others
+          },
+          [||] => (),
+        }
+      }
+    },
   }
 }
 
@@ -674,29 +708,33 @@ union tlb_invalidation = {
 
 instantiation sail_tlbi with 'tlbi = tlb_invalidation
 
+// A TLB invalidation of the instruction. During the evaluation of the triggers it has no effect.
+val tlb_invalidate : tlb_invalidation -> unit
+function tlb_invalidate(invalidation) = if not(trigger_trial) then sail_tlbi(invalidation)
+
 // The context that the entries that are not global have under the current ASCR.
 val current_tlb_context : unit -> option(bits(16))
 function current_tlb_context() = if ASCR[AE] == 0b1 then Some(ASCR[ASID]) else None()
 
 $[sail_helper "Memory System"]
 val invalidate_all : unit -> unit
-function invalidate_all() = sail_tlbi(TLB_ALL())
+function invalidate_all() = tlb_invalidate(TLB_ALL())
 
 $[sail_helper "Memory System"]
 val invalidate_asid : bits(16) -> unit
-function invalidate_asid(asid) = sail_tlbi(TLB_ASID(asid))
+function invalidate_asid(asid) = tlb_invalidate(TLB_ASID(asid))
 
 $[sail_helper "Memory System"]
 val invalidate_page : bits(64) -> unit
-function invalidate_page(linear) = sail_tlbi(TLB_PAGE(linear, current_tlb_context()))
+function invalidate_page(linear) = tlb_invalidate(TLB_PAGE(linear, current_tlb_context()))
 
 $[sail_helper "Memory System"]
 val invalidate_untagged : unit -> unit
-function invalidate_untagged() = sail_tlbi(TLB_UNTAGGED())
+function invalidate_untagged() = tlb_invalidate(TLB_UNTAGGED())
 
 $[sail_helper "Memory System"]
 val invalidate_format : bits(3) -> unit
-function invalidate_format(selector) = sail_tlbi(TLB_FORMAT(selector))
+function invalidate_format(selector) = tlb_invalidate(TLB_FORMAT(selector))
 
 // The locality of a prefetch hint: data that the program uses again, or data that it uses once.
 enum prefetch_locality = {PREFETCH_TEMPORAL, PREFETCH_NON_TEMPORAL}

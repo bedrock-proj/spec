@@ -18,6 +18,6 @@ function VGATHER(size, govern, completion, address, dst) = {
     completed[i] = true;
     pending[i] = false;
     write(completion, predicate_value(size, completed));
-    if any_element(pending) then set_next_pc(PC)
+    if any_element(pending) then continue_instruction()
   }
 }

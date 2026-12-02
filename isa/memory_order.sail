@@ -101,7 +101,7 @@ instantiation sail_barrier with 'barrier = fence_kind
 
 $[sail_helper "Memory System"]
 val fence : fence_kind -> unit
-function fence(kind) = sail_barrier(kind)
+function fence(kind) = if not(trigger_trial) then sail_barrier(kind)
 
 // The cache-maintenance operations on one maintenance block: invalidate, write back, write back and invalidate, in the
 // data and unified caches of the coherence domain; invalidate, and write back then invalidate the instruction state, of
@@ -151,7 +151,10 @@ function cache_block(operation, location) =
 
 $[sail_helper "Memory System"]
 val maintain_cache : (cache_operation, address) -> unit
-function maintain_cache(operation, location) = sail_cache_op(cache_block(operation, location))
+function maintain_cache(operation, location) = {
+  let maintenance = cache_block(operation, location);
+  if not(trigger_trial) then sail_cache_op(maintenance)
+}
 
 // The linear address of the source operand of a TLB invalidation: the segment pre-translation of the byte at a memory
 // location, whose event reports no access, or the value of a register.

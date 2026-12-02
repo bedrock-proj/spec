@@ -22,6 +22,17 @@ $[sail_helper "Instructions"]
 val set_next_pc : bits(64) -> unit
 function set_next_pc(address) = next_pc = address
 
+// Whether the executing instruction stays at its address with work left, as a gather or a scatter with a pending
+// element does: its next execution continues the same trace unit.
+register instruction_continues : bool = false
+
+$[sail_helper "Instructions"]
+val continue_instruction : unit -> unit
+function continue_instruction() = {
+  set_next_pc(PC);
+  instruction_continues = true
+}
+
 $[sail_helper "Instructions"]
 val next_instruction_address : unit -> bits(64)
 function next_instruction_address() = PC + get_slice_int(64, instruction_bytes, 0)

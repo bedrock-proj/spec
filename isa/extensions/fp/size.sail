@@ -199,7 +199,8 @@ function fp_round(width, negative, magnitude) = fp_round_flushing(width, negativ
 
 // The exception rules before the write of a result: the generated causes join the causes of the conversion of an FEA
 // immediate source, and an enabled one raises FLOATING_POINT_EXCEPTION, whose error code holds each generated cause
-// that FSTATUS enables. The result is the joined causes.
+// that FSTATUS enables. The event comes after the trigger events of the instruction (U-272), so the evaluation of the
+// triggers goes on past it to the accesses that follow. The result is the joined causes.
 val fp_tested_causes : fp_causes -> fp_causes
 function fp_tested_causes(generated) = {
   let causes = fp_join(generated, fp_operand_causes);
@@ -210,7 +211,7 @@ function fp_tested_causes(generated) = {
     OF = if causes.OF then FSTATUS[OF_EN] else 0b0,
     UF = if causes.UF then FSTATUS[UF_EN] else 0b0,
     NX = if causes.NX then FSTATUS[NX_EN] else 0b0];
-  if enabled.bits != sail_zeros(64) then
+  if enabled.bits != sail_zeros(64) & not(trigger_trial) then
     raise_event_payload(FLOATING_POINT_EXCEPTION, {no_payload with ERROR_CODE = enabled.bits});
   causes
 }
