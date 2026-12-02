@@ -74,8 +74,8 @@ UNIT_INSTRUCTION_FILE = "instructions/instruction.sail"
 EXECUTION_FILE = "execution.sail"
 # The hooks of instruction execution that an instruction's EXECUTION_FILE can declare as <hook>_<INSTRUCTION>, by the
 # type of the value each takes. indirect_transfer follows a transfer of control to a target from a register or an EA
-# operand; fetched follows the decode of a fetched instruction.
-EXECUTION_HOOKS = {"indirect_transfer": None, "fetched": "instruction"}
+# operand; fetched follows the read of the record of a fetched instruction, before its decode.
+EXECUTION_HOOKS = {"indirect_transfer": None, "fetched": "instruction_record"}
 # The segment of a state record, as the Record Access section of the State Records chapter gives.
 STATE_RECORD_SEGMENT = "DS"
 # The attribute that puts a helper in a subsection of the Sail Helpers section.

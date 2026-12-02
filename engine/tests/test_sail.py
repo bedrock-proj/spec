@@ -1467,6 +1467,27 @@ def test_a_landing_on_an_instruction_other_than_cfiland_raises_indirect_landing_
     assert tree.evaluate(scenario, "scenario()") == "(INDIRECT_LANDING_VIOLATION, 0b0)"
 
 
+def test_the_landing_check_comes_before_the_decode_checks(shared_tree: Any) -> None:
+    # cfi/landing-check: byte 0xFC has the length field 15, which no encoding has. The fetch read the byte, so the
+    # landing check comes before the INVALID_OPCODE of the decode.
+    tree = shared_tree(["add", "cfiland"])
+    scenario = (
+        FETCH_STATE
+        + """
+        val scenario : unit -> (event, bits(1))
+        function scenario() = {
+          fetch_ready();
+          let _ = emulator_write(64, 0x0000000000003000, 1, 0xFC);
+          PC = 0x0000000000003000;
+          LANDING_PENDING = 0b1;
+          let raised : event = try { let _ = fetch_instruction(); SINGLE_STEP } catch { Event(e, _) => e };
+          (raised, LANDING_PENDING)
+        }
+    """
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(INDIRECT_LANDING_VIOLATION, 0b0)"
+
+
 def test_a_landing_on_bkpt_passes_the_landing_check(shared_tree: Any) -> None:
     # cfi/landing-check (U-262): the fetch of BKPT passes the landing check and clears LANDING_PENDING; BKPT then raises
     # EXPLICIT_BREAKPOINT as it always does.

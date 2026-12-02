@@ -351,6 +351,8 @@ class _Decode:
             if values is not None:
                 allowed.append(_within(f"opcode[{run.msb} .. {run.lsb}]", run.width, values))
         name = f"decode_{clause}_{number}"
+        if instruction.landing:
+            self.landings.append((space, fixed))
         self.matches.setdefault(space.name, []).append(
             (fixed, " & ".join(f"({test})" for test in [fixed, *allowed]), name)
         )
@@ -577,29 +579,37 @@ class _Decode:
                 run = framing.run(field)
                 value = f"unsigned(byte0[{run.msb + shift} .. {run.lsb + shift}])"
                 invalid = " | ".join(f"{value} == {item}" for item in self.table.length.invalid) or "false"
-                arm = (
-                    f"  if {test} then {{ if {invalid} then raise_event({self.events['default']});"
-                    f" {self.table.length.base} + {value} }} else"
-                )
+                length = f"Some({self.table.length.base} + {value})"
+                arm = f"  if {test} then {{ if {invalid} then None() else {length} }} else"
                 class_start = 16 - framing.width - 1
                 selected = f"head[{class_start} .. {class_start - self.table.class_bits + 1}]"
                 for item in space.classes or ():
+                    selects = f"{test} & {item.start} <= unsigned({selected}) & unsigned({selected}) <= {item.end}"
+                    self.space_tests.setdefault(space.name, []).append(selects)
                     space_arms.append(
-                        f"  if {test} & {item.start} <= unsigned({selected}) & unsigned({selected}) <= {item.end}"
+                        f"  if {selects}"
                         f" then {{ if length < {space.bytes} then raise_event({self.events['truncated']});"
                         f" decode_{space.name}(length, record) }} else"
                     )
             else:
-                arm = f"  if {test} then {space.bytes} else"
+                arm = f"  if {test} then Some({space.bytes}) else"
+                self.space_tests.setdefault(space.name, []).append(test)
                 space_arms.append(f"  if {test} then decode_{space.name}(length, record) else")
             if arm not in length_arms:
                 length_arms.append(arm)
         return [
-            "// The encoded length of an instruction from its byte 0.",
-            "val instruction_length : bits(8) -> int",
-            "function instruction_length(byte0) =",
+            "// The encoded length of an instruction from its byte 0, or None for a length that no encoding has.",
+            "val encoded_length : bits(8) -> option(int)",
+            "function encoded_length(byte0) =",
             *length_arms,
-            f"  raise_event({self.events['default']})",
+            "  None()",
+            "",
+            "// The encoded length of an instruction from its byte 0, as a decode check.",
+            "val instruction_length : bits(8) -> int",
+            "function instruction_length(byte0) = match encoded_length(byte0) {",
+            "  Some(length) => length,",
+            f"  None() => raise_event({self.events['default']}),",
+            "}",
             "",
             "val decode : instruction_record -> instruction",
             "function decode(record) = {",
@@ -616,6 +626,8 @@ class _Decode:
         self.clauses: list[str] = []
         self.structs: list[str] = []
         self.matches: dict[str, list[tuple[str, str, str]]] = {}
+        self.landings: list[tuple[OpcodeSpace, str]] = []
+        self.space_tests: dict[str, list[str]] = {}
         self.required: dict[str, list[tuple[BitPattern, tuple[CpuidField, ...], str]]] = {}
         profiles = [line for profile in self.profiles() for line in self.profile_lines(profile)]
         forms = []
@@ -661,7 +673,7 @@ class _Decode:
         for REPcc with another condition. landing_allowed(decoded): whether a fetch of the instruction passes the CFI
         landing check.
         """
-        privileges, repeats, landings = [], [], []
+        privileges, repeats = [], []
         for entity in self.spec.registry:
             if not isinstance(entity, Instruction):
                 continue
@@ -671,7 +683,6 @@ class _Decode:
                 pattern = f"{entity.identity}_FORM{number}" + ("(_)" if list(form.operands()) else "()")
                 privileges.append(f"  {pattern} => PRIVILEGE_{entity.privilege.name},")
                 repeats.append(f"  {pattern} => {allowed},")
-                landings.append(f"  {pattern} => {'true' if entity.landing else 'false'},")
         return [
             "// A decoded instruction and its encoded length in bytes.",
             "struct fetched_instruction = {decoded : instruction, bytes : int}",
@@ -688,10 +699,32 @@ class _Decode:
             *repeats,
             "}",
             "",
-            "val landing_allowed : instruction -> bool",
-            "function landing_allowed(decoded) = match decoded {",
-            *landings,
-            "}",
+            *self.landing_lines(),
+        ]
+
+    def landing_lines(self) -> list[str]:
+        """landing_allowed(record): whether the bytes of a fetched instruction are in the opcode space and have the
+        fixed bits of an encoding of an instruction that passes the CFI landing check, before its decode.
+        """
+        lines, tests = [], []
+        for number, (space, fixed) in enumerate(self.landings):
+            name = f"landing_encoding_{number}"
+            selects = " | ".join(f"({test})" for test in self.space_tests[space.name])
+            lines += [
+                f"val {name} : instruction_record -> bool",
+                f"function {name}(record) = {{",
+                "  let byte0 = record[7 .. 0];",
+                "  let head : bits(16) = record[7 .. 0] @ record[15 .. 8];",
+                f"  let opcode : bits({8 * space.bytes}) = {_opcode(space.bytes)};",
+                f"  ({selects}) & {fixed}",
+                "}",
+                "",
+            ]
+            tests.append(f"{name}(record)")
+        return [
+            *lines,
+            "val landing_allowed : instruction_record -> bool",
+            f"function landing_allowed(record) = {' | '.join(tests) or 'false'}",
             "",
         ]
 
@@ -870,9 +903,9 @@ class _Execute:
             "  },",
             "}",
             "",
-            "// The end of an instruction that an event stops: the registers of the changes take back their values, and",
-            "// the state that an operand evaluation of a profile keeps for the operation, which ea_discard_<PROFILE>",
-            "// beside the profile discards, does not stay.",
+            "// The end of an instruction that an event stops: the registers of the changes take back their values,",
+            "// and the state that an operand evaluation of a profile keeps for the operation, which",
+            "// ea_discard_<PROFILE> beside the profile discards, does not stay.",
             f"val ea_restore : {changes} -> unit",
             "function ea_restore(changed) = {",
             "  ea_restore_registers(changed);",

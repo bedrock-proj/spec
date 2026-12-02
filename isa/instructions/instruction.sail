@@ -38,25 +38,29 @@ val next_instruction_address : unit -> bits(64)
 function next_instruction_address() = PC + get_slice_int(64, instruction_bytes, 0)
 
 // The record of the instruction at address and its encoded length: byte 0 first, then every byte of its encoded length,
-// each through CS with the fetch checks of every byte before any byte is used. Bytes past its encoded length are 0.
+// each through CS with the fetch checks of every byte before any byte is used. Bytes past its encoded length are 0. A
+// byte 0 whose length no encoding has gives the record of byte 0 alone, which the decode then rejects.
 val fetch_record : bits(64) -> (instruction_record, int)
 function fetch_record(address) = {
   let start : address = implicit_location(ref CS, address);
   let byte0 : bits(8) = physical_read(1, translate_access(start, 1, ACCESS_FETCH, user_domain()));
-  let 'length = instruction_length(byte0);
+  let encoded : int = match encoded_length(byte0) {
+    Some(length) => length,
+    None() => 1,
+  };
+  let 'length = encoded;
   assert('length > 0 & 8 * 'length <= sizeof(instruction_record_bits));
   let bytes = physical_read(length, translate_access(start, length, ACCESS_FETCH, user_domain()));
   (sail_zero_extend(bytes, sizeof(instruction_record_bits)), length)
 }
 
-// The instruction at PC: its fetch, its decode, then the checks that each unit makes of the fetched instruction.
+// The instruction at PC: its fetch, the checks that each unit makes of the fetched bytes, then its decode.
 val fetch_instruction : unit -> instruction
 function fetch_instruction() = {
   let (record, length) = fetch_record(PC);
   instruction_bytes = length;
-  let next = decode(record);
-  fetched(next);
-  next
+  fetched(record);
+  decode(record)
 }
 
 // The repeat state beside REPEAT_CONTROL and REPEAT_PC, as the Repeat State section of the Repeated Scalar Execution
