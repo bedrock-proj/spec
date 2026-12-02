@@ -9,7 +9,7 @@ fields:
   A: {name: EVENT_AUX_VALID, description: "EVENT_AUX holds the final byte address of the failed access."}
   L: {name: FAULT_LINEAR_VALID, description: "FAULT_LINEAR was produced."}
   E: {name: FAULT_EA_VALID, description: "FAULT_EA was produced."}
-  O: {name: OPERAND, description: "Zero-based explicit operand ordinal. It is 0xff for an implicit fetch or stack access."}
+  O: {name: OPERAND, description: "Zero-based place of the explicit operand among the operands of the form, in syntax order. It is 0xff for an implicit access."}
   V: {name: WALK_LEVEL, description: "Zero before or outside a walk. The values 1 through 4 identify the PTE level."}
   T: {name: ATOMIC, description: "The access was an atomic read-modify-write."}
   U: {name: USER_DOMAIN, description: "The access selected the user-domain permission path."}
