@@ -10,3 +10,7 @@ function ea_float_immediate(width, ea) = {
   fp_operand_causes = fp_join(fp_operand_causes, converted.causes);
   Immediate(converted.value)
 }
+
+// The causes of a conversion of an instruction that an event stops before its operation do not stay for a later one.
+val ea_discard_FEA : unit -> unit
+function ea_discard_FEA() = fp_discard_operand_causes()

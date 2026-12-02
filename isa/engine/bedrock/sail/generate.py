@@ -19,6 +19,7 @@ from typing import Any
 
 from bedrock.control_register import ControlRegister
 from bedrock.debug import WORD_BITS, TriggerSlot
+from bedrock.ea.profile import EaProfile
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.event import Event
@@ -637,6 +638,19 @@ def _operand_groups(spec: IsaSpec) -> list[RegisterGroup]:
     return [entity for entity in spec.registry if isinstance(entity, RegisterGroup) and entity.path in used]
 
 
+def updated_group(spec: IsaSpec) -> RegisterGroup:
+    """The register group whose registers an EA autoupdate changes: the group of the base and index fields of the EA
+    forms.
+    """
+    for profile in spec.registry:
+        if isinstance(profile, EaProfile):
+            for form in profile.all_forms:
+                for field in form.register_fields().values():
+                    if field.name in ("base", "index"):
+                        return field.group.get()
+    raise LoadError("no EA form selects a base or index register")
+
+
 def _pair_groups(spec: IsaSpec) -> list[RegisterGroup]:
     """The register groups that a register pair operand selects from, in registry order."""
     used = {
@@ -682,18 +696,32 @@ def _operands(spec: IsaSpec, root: Path) -> list[str]:
     value, zero-extended or truncated to the register's width. A pair's value has its first register in the low half
     and its second in the high half, and a write gives both registers together. write_sign_extended sign-extends the
     value where write zero-extends it, as the Data in Registers section of the Data Formats chapter gives.
+    A register or a pair of the group that an EA autoupdate changes also has a variant <GROUP>_BEFORE_UPDATE or
+    <GROUP>_PAIR_BEFORE_UPDATE with the value that the operand evaluation read before a later autoupdate, as the
+    Operand Evaluation section of the Effective Address chapter gives: a read gives that value and a write writes the
+    register.
     """
+    updated = updated_group(spec).path
     variants, reads = [], []
     for group in _operand_groups(spec):
         held = _group_type(spec, group)
         variants.append(f"  {group.identity} : register({held}),")
         value = "*selected" if held.startswith("bits(") else "(*selected).bits"
         reads.append(f"  {group.identity}(selected) => sail_mask(width, {value}),")
+        if group.path == updated:
+            variants.append(f"  {group.identity}_BEFORE_UPDATE : (register({held}), bits({_group_bits(spec, group)})),")
+            reads.append(f"  {group.identity}_BEFORE_UPDATE((_, before)) => sail_mask(width, before),")
     for group in _pair_groups(spec):
         held = _group_type(spec, group)
         first, second = ("*first", "*second") if held.startswith("bits(") else ("(*first).bits", "(*second).bits")
         variants.append(f"  {group.identity}_PAIR : (register({held}), register({held})),")
         reads.append(f"  {group.identity}_PAIR((first, second)) => sail_mask(width, {second} @ {first}),")
+        if group.path == updated:
+            bits = 2 * _group_bits(spec, group)
+            variants.append(
+                f"  {group.identity}_PAIR_BEFORE_UPDATE : (register({held}), register({held}), bits({bits})),"
+            )
+            reads.append(f"  {group.identity}_PAIR_BEFORE_UPDATE((_, _, before)) => sail_mask(width, before),")
     zero = _write_arms(spec, root, lambda width: f"sail_mask({width}, value)")
     sign = _write_arms(spec, root, lambda width: f"get_slice_int({width}, signed(value), 0)")
     return [
@@ -742,8 +770,28 @@ def _operands(spec: IsaSpec, root: Path) -> list[str]:
 
 def _write_arms(spec: IsaSpec, root: Path, extended: Callable[[str], str]) -> list[str]:
     """The arms of a write of value to each register and register pair operand: extended(width) gives value extended
-    to width bits. A write to a group whose GROUP_FILE declares written_<GROUP> then calls it.
+    to width bits. A write to a group whose GROUP_FILE declares written_<GROUP> then calls it. A write to a
+    <GROUP>_BEFORE_UPDATE or <GROUP>_PAIR_BEFORE_UPDATE operand writes its register as the plain variant does.
     """
+    updated = updated_group(spec).identity
+    return [
+        arm for plain in _plain_write_arms(spec, root, extended) for arm in (plain, *_before_update_arm(plain, updated))
+    ]
+
+
+def _before_update_arm(arm: str, group: str) -> list[str]:
+    """The arm of the <GROUP>_BEFORE_UPDATE or <GROUP>_PAIR_BEFORE_UPDATE variant of a plain write arm of group."""
+    for plain, variant in (
+        (f"  {group}(selected) =>", f"  {group}_BEFORE_UPDATE((selected, _)) =>"),
+        (f"  {group}_PAIR((first, second)) =>", f"  {group}_PAIR_BEFORE_UPDATE((first, second, _)) =>"),
+    ):
+        if arm.startswith(plain):
+            return [variant + arm[len(plain) :]]
+    return []
+
+
+def _plain_write_arms(spec: IsaSpec, root: Path, extended: Callable[[str], str]) -> list[str]:
+    """The arms of a write to each register and register pair operand, as _write_arms gives them."""
     arms = []
     for group in _operand_groups(spec):
         held = _group_type(spec, group)

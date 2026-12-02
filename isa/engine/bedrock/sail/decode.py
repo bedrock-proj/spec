@@ -60,6 +60,7 @@ from bedrock.sail.generate import (
     _width_type,
     beside,
     form_function,
+    updated_group,
 )
 
 # The EA chapter's segment of a memory form without a segment field: SS for an SP base, CS for a PC base, else DS.
@@ -188,12 +189,7 @@ class _Decode:
         ]
 
     def general(self) -> RegisterGroup:
-        for profile in self.profiles():
-            for form in profile.all_forms:
-                for field in form.register_fields().values():
-                    if field.name in ("base", "index"):
-                        return field.group.get()
-        raise LoadError("no EA form selects a base or index register")
+        return updated_group(self.spec)
 
     def address(
         self, profile: EaProfile, form: EaForm, address: Address, pattern: BitPattern, source: str
@@ -776,6 +772,11 @@ class _Execute:
             for form in profile.forms
             if f"ea_{form.kind}" in _declared(self.root / beside(profile, EA_FILE))
         }
+        discards = [
+            f"ea_discard_{profile.identity}"
+            for profile in profiles
+            if f"ea_discard_{profile.identity}" in _declared(self.root / beside(profile, EA_FILE))
+        ]
         general = self.decode.register_type(self.decode.general())
         changes = f"list(({general}, bits(64)))"
 
@@ -860,13 +861,23 @@ class _Execute:
             "}",
             "",
             "// The registers of the changes take back their values before the instruction, the latest change first.",
-            f"val ea_restore : {changes} -> unit",
-            "function ea_restore(changed) = match changed {",
+            f"val ea_restore_registers : {changes} -> unit",
+            "function ea_restore_registers(changed) = match changed {",
             "  [||] => (),",
             "  (restored, value) :: rest => {",
             "    (*restored) = value;",
-            "    ea_restore(rest)",
+            "    ea_restore_registers(rest)",
             "  },",
+            "}",
+            "",
+            "// The end of an instruction that an event stops: the registers of the changes take back their values, and",
+            "// the state that an operand evaluation of a profile keeps for the operation, which ea_discard_<PROFILE>",
+            "// beside the profile discards, does not stay.",
+            f"val ea_restore : {changes} -> unit",
+            "function ea_restore(changed) = {",
+            "  ea_restore_registers(changed);",
+            *(f"  {hook}();" for hook in discards),
+            "  ()",
             "}",
             "",
         ]
@@ -921,7 +932,14 @@ class _Execute:
         ]
         latest = "changed_0"
         addresses = {}
-        for operand in form.operands():
+        # The operands in syntax order, each with the state that the operands before it left (Operand Evaluation
+        # section): an EA operand evaluates its address, and a register operand of the group that an autoupdate
+        # changes takes its value before a later EA operand evaluates.
+        written = [name.get() for name in form.syntax_order]
+        evaluated = [*written, *(operand for operand in form.operands() if operand not in written)]
+        updated = updated_group(self.spec).path
+        before: dict[str, str] = {}
+        for place, operand in enumerate(evaluated):
             if isinstance(operand, EaOperand) and operand.name in dict(signature):
                 scale = self.scale(instruction, operand, size)
                 lines.append(
@@ -930,9 +948,17 @@ class _Execute:
                 )
                 latest = f"changed_{operand.name}"
                 addresses[operand.name] = f"address_{operand.name}"
+            elif operand.name in dict(signature) and any(
+                isinstance(later, EaOperand) and later.name in dict(signature) for later in evaluated[place + 1 :]
+            ):
+                captured = self.before_update(operand, updated)
+                if captured is not None:
+                    lines.append(f"      let before_{operand.name} = {captured[0]};")
+                    before[operand.name] = captured[1].format(
+                        value=f"ops.{operand.name}", before=f"before_{operand.name}"
+                    )
         # The explicit_operand of each operand that can address memory: its number among the explicit operands and
         # among those that can address memory, in syntax order.
-        written = [name.get() for name in form.syntax_order]
         addressing = [operand for operand in written if isinstance(operand, AddressingMixin)]
         numbers = {
             operand.name: f"struct {{operand = {written.index(operand)}, memory_operand = {addressing.index(operand)}}}"
@@ -941,7 +967,7 @@ class _Execute:
         values = {
             param: str(size)
             if param not in operands
-            else self.argument(operands[param], kind, size, addresses, numbers)
+            else before.get(param, self.argument(operands[param], kind, size, addresses, numbers))
             for param, kind in signature
         }
         observes = instruction.repeat.repcc_observes if instruction.repeat is not None else None
@@ -959,6 +985,30 @@ class _Execute:
             *observed,
             "      ()",
         ]
+
+    def before_update(self, operand: Operand, updated: str) -> tuple[str, str] | None:
+        """For a register or register pair operand of the group that an EA autoupdate changes: the Sail value of the
+        operand now, and the argument that holds it, with {value} for the operand's field and {before} for the value.
+        None for another operand.
+        """
+        if isinstance(operand, RegisterPairOperand) and operand.group.get().path == updated:
+            group = operand.group.get().identity
+            return (
+                f"{{ let (first, second) = ops.{operand.name}; *second @ *first }}",
+                f"{{{{ let (first, second) = {{value}}; {group}_PAIR_BEFORE_UPDATE(first, second, {{before}}) }}}}",
+            )
+        if isinstance(operand, RegisterOperand):
+            group = operand.group.get()
+        elif isinstance(operand, FixedRegisterOperand):
+            group = _group(self.spec, operand.target.get())
+        else:
+            return None
+        if group.path != updated:
+            return None
+        return (
+            f"{{ let selected = ops.{operand.name}; *selected }}",
+            f"{group.identity}_BEFORE_UPDATE({{value}}, {{before}})",
+        )
 
     def scale(self, instruction: Instruction, operand: EaOperand, size: int | None) -> str:
         """The interpretation width of an EA operand in bytes, as a Sail expression. A register of a group whose width

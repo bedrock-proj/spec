@@ -1107,3 +1107,18 @@ def test_a_floating_point_result_writes_fflags_only_after_its_store(
     )
     expected = f"(SINGLE_STEP, {flags}, false)" if leaf == _WRITABLE else "(PAGE_PERMISSION_VIOLATION, 0x0000, true)"
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_the_immediate_causes_of_an_instruction_that_an_event_stops_do_not_stay(shared_tree: Any) -> None:
+    # The immdf 0.1 bound converts inexactly to S; the hi bound at the absolute address 0x2000 raises
+    # SEGMENT_BOUNDS_VIOLATION because DS covers no offset. The NX of the conversion does not stay for a later operation.
+    tree = shared_tree(["fbndii"])
+    setup = (
+        "FSTATUS = Mk_FSTATUS_value(0x0000); F1 = 0x000000003F800000; DS = Mk_SEGMENT_value(sail_zeros(64));"
+        f" let lo = FEA_decode({IMMDF}, sail_zeros(16), 0x3FB999999999999A);"
+        " let hi = FEA_decode(0b0011010, sail_zeros(16), 0x0000000000002000);"
+    )
+    scenario = _execute(
+        "FBNDII_FORM2", "size = 32, lo = lo, value = ref F1, hi = hi", setup, "if fp_operand_causes.NX then 0x0000000000000001 else 0x0000000000000000"
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(SEGMENT_BOUNDS_VIOLATION, 0x0000000000000000, 0x0000)"
