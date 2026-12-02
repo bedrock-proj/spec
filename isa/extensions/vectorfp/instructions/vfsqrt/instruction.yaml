@@ -16,7 +16,7 @@ implicit:
 operands:
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The elements that VFSQRT reads, in the forms that have it.'
-  dst: 'The location that receives the results, and in the form VFSQRT \texttt{Pn, Vn} also the elements that VFSQRT reads.'
+  dst: 'The location that receives the results, and in the form VFSQRT $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFSQRT reads.'
 forms:
   # VFSQRT.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG

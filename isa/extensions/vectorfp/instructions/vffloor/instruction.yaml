@@ -15,7 +15,7 @@ implicit:
 operands:
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The elements that VFFLOOR reads, in the forms that have it.'
-  dst: 'The location that receives the results, and in the form VFFLOOR \texttt{Pn, Vn} also the elements that VFFLOOR reads.'
+  dst: 'The location that receives the results, and in the form VFFLOOR $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFFLOOR reads.'
 forms:
   # VFFLOOR.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG

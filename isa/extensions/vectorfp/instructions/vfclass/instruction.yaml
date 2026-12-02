@@ -10,7 +10,7 @@ implicit:
 operands:
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The elements that VFCLASS classifies, in the forms that have it.'
-  dst: 'The location that receives the class bitmaps, and in the form VFCLASS \texttt{Pn, Vn} also the elements that VFCLASS classifies.'
+  dst: 'The location that receives the class bitmaps, and in the form VFCLASS $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFCLASS classifies.'
 forms:
   # VFCLASS.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG

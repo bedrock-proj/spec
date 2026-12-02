@@ -9,7 +9,7 @@ implicit:
 operands:
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The elements that VCTS reads, in the forms that have it.'
-  dst: 'The location that receives the results, and in the form VCTS \texttt{Pn, Vn} also the elements that VCTS reads.'
+  dst: 'The location that receives the results, and in the form VCTS $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VCTS reads.'
 forms:
   # VCTS.{B|W|L|Q}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
