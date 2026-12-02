@@ -43,9 +43,17 @@ function deliver_trigger(found, saved) = {
 }
 
 // The end of a trace unit that commits, as the Single Step and the Resume Flag section gives: with the STATUS sampled
-// at its start, a sampled STATUS.RF of 1 is cleared.
+// at its start, a sampled STATUS.RF of 1 is cleared; else a sampled STATUS.TF of 1 raises SINGLE_STEP. Its saved PC is
+// the start of the next trace unit: the REP or REPcc while the repeat goes on, else next_pc. The step delivers it before
+// it admits an NMI or an interrupt, as the Event Priority section of the Events chapter gives.
 val end_trace_unit : STATUS_value -> unit
-function end_trace_unit(sampled) = if sampled[RF] == 0b1 then STATUS[RF] = 0b0
+function end_trace_unit(sampled) =
+  if sampled[RF] == 0b1 then STATUS[RF] = 0b0
+  else if sampled[TF] == 0b1 then {
+    let next = if repeating() then REPEAT_PC else next_pc;
+    let addresses : exception_addresses = struct {instruction = PC, following = next, source = next};
+    deliver(exception_delivery(SINGLE_STEP, addresses, no_payload))
+  }
 
 // The next instruction: its fetch, its decode, the evaluation of its triggers and its execution, as one trace unit
 // that samples STATUS at its start. Sequential execution advances PC by the encoded length of the instruction: next_pc

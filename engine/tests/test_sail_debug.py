@@ -475,3 +475,130 @@ def test_a_gather_element_that_matches_keeps_the_elements_before_it(shared_tree:
     )
     expected = "(true, 0x0000000000003000, 0x0001, 0x00000000000000000706050403020100)"
     assert tree.evaluate(scenario, "scenario()") == expected
+
+
+# The trace unit: STATUS.RF and STATUS.TF.
+
+_WRSTATUS_R1 = encoded("110000", "11101101010010" + "0001")  # WRSTATUS R1
+
+
+def _with_status(fields: str) -> str:
+    """Sail that sets fields of STATUS in supervisor mode."""
+    return f"STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, {fields}];"
+
+
+def test_a_trace_unit_with_rf_raises_no_trigger_and_clears_rf(shared_tree: Any) -> None:
+    # The instruction at 0x3000 commits without the event of slot 3; executed again, it raises it.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_R1_R2,
+        f"{_slot(3, 0x3000, 0x3001, X | S)} {_with_status('RF = 0b1')}"
+        " R1 = 0x0000000000000011; R2 = 0x0000000000000022;",
+        f"""let after = (R2, STATUS[RF]);
+          PC = 0x0000000000003000;
+          step();
+          (after, {_is("EXECUTION_BREAKPOINT")}, {_HEADER}.SAVED_PC)""",
+        "((bits(64), bits(1)), bool, bits(64))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "((0x0000000000000033, 0b0), true, 0x0000000000003000)"
+
+
+def test_an_event_before_the_commit_keeps_rf(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_L_R1_TO_R3,
+        f"{_with_status('RF = 0b1')} DS = Mk_SEGMENT_value(sail_zeros(64));",
+        f"({_is('SEGMENT_BOUNDS_VIOLATION')}, {_SAVED_RF}, STATUS[RF])",
+        "(bool, bits(1), bits(1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0b1, 0b0)"
+
+
+def test_the_first_iteration_shares_the_trace_unit_of_the_start_of_the_repeat(shared_tree: Any) -> None:
+    # With RF 1 at the REP, the first iteration raises no event of slot 0 on the body at 0x3003 and clears RF; the
+    # second iteration raises it.
+    tree = shared_tree(["repcc", "add"])
+    scenario = _stepped(
+        _REP_R2 + _ADD_L_R3_INC_TO_R1,
+        f"""{_slot(0, 0x3003, 0x3004, X | S)} {_with_status("RF = 0b1")}
+          REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
+          {store(0x1000, bytes([1, 0, 0, 0, 2, 0, 0, 0]))}
+          R1 = 0x0000000000000000; R2 = 0x0000000000000005; R3 = 0x0000000000001000;""",
+        f"({_is('EXECUTION_BREAKPOINT')}, {_HEADER}.SAVED_PC, R1, {_SAVED_RF})",
+        "(bool, bits(64), bits(64), bits(1))",
+        steps=3,
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003000, 0x0000000000000001, 0b1)"
+
+
+def test_a_trace_unit_with_tf_raises_single_step_after_it_commits(shared_tree: Any) -> None:
+    # The saved PC is the next instruction, and the handler runs with TF 0.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_R1_R2,
+        f"{_with_status('TF = 0b1')} R1 = 0x0000000000000011; R2 = 0x0000000000000022;",
+        f"({_is('SINGLE_STEP')}, {_HEADER}.SAVED_PC, R2, STATUS[TF])",
+        "(bool, bits(64), bits(64), bits(1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003002, 0x0000000000000033, 0b0)"
+
+
+def test_the_instruction_after_wrstatus_sets_tf_raises_single_step(shared_tree: Any) -> None:
+    # WRSTATUS at 0x3000 samples TF 0; ADD at 0x3003 samples TF 1.
+    tree = shared_tree(["wrstatus", "add"])
+    scenario = _stepped(
+        _WRSTATUS_R1 + _ADD_R1_R2,
+        "R1 = sail_zero_extend([STATUS with TF = 0b1].bits, 64);",
+        f"""let after = (PC, STATUS[TF]);
+          step();
+          (after, {_is("SINGLE_STEP")}, {_HEADER}.SAVED_PC)""",
+        "((bits(64), bits(1)), bool, bits(64))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "((0x0000000000003003, 0b1), true, 0x0000000000003005)"
+
+
+def test_single_step_comes_before_an_nmi_that_is_pending_after_the_instruction(shared_tree: Any) -> None:
+    # The Event Priority section's example: the NMI enters at the boundary before the first instruction of the
+    # SINGLE_STEP handler at EPC.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_R1_R2,
+        _with_status("TF = 0b1"),
+        f"""let single_step = {_is("SINGLE_STEP")};
+          nmi_posted = true;
+          nmi_selector = 0x000002;
+          step();
+          (single_step, {_HEADER}.SAVED_PC)""",
+        "(bool, bits(64))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000001000)"
+
+
+def test_each_iteration_is_one_trace_unit_for_single_step(shared_tree: Any) -> None:
+    # The start of the repeat raises no SINGLE_STEP; the first iteration does, with the address of the REP while the
+    # repeat goes on.
+    tree = shared_tree(["repcc", "add"])
+    scenario = _stepped(
+        _REP_R2 + _ADD_L_R3_INC_TO_R1,
+        f"""{_with_status("TF = 0b1")}
+          REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
+          R1 = 0x0000000000000000; R2 = 0x0000000000000005; R3 = 0x0000000000001000;""",
+        f"""let after = (PC, REPEAT_CONTROL[ACTIVE]);
+          step();
+          (after, {_is("SINGLE_STEP")}, {_HEADER}.SAVED_PC, R2)""",
+        "((bits(64), bits(1)), bool, bits(64), bits(64))",
+    )
+    expected = "((0x0000000000003003, 0b1), true, 0x0000000000003000, 0x0000000000000004)"
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_a_trace_unit_that_ends_in_an_event_raises_no_single_step(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_L_R1_TO_R3,
+        f"{_with_status('TF = 0b1')} DS = Mk_SEGMENT_value(sail_zeros(64));",
+        f"({_is('SEGMENT_BOUNDS_VIOLATION')}, {_HEADER}.SAVED_SP)",
+        "(bool, bits(64))",
+    )
+    # The frame at SP is the only one: its saved SP is the SP before the instruction.
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000088000)"
