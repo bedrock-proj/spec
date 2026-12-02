@@ -1,5 +1,6 @@
-"""Sail scenarios of the payload of an event: the page error code, FAULT_EA and FAULT_LINEAR of an access, as the
-declarations of the event frame and the error codes and the Events chapter give them.
+"""Sail scenarios of the payload of an event: the page error code, FAULT_EA and FAULT_LINEAR of an access, and the
+floating-point exception error code, as the declarations of the event frame and the error codes and the Events chapter
+give them.
 """
 
 from __future__ import annotations
@@ -141,3 +142,25 @@ def test_an_access_event_reports_the_context_of_the_access(
     tree = shared_tree(["add"])
     assert tree.evaluate(_access(setup, call), "scenario()") == expected
 
+
+def test_a_floating_point_exception_reports_only_its_enabled_causes(shared_tree: Any) -> None:
+    # FMUL.S of 4 and 2^127 overflows and generates OF and NX; FSTATUS enables OF only.
+    tree = shared_tree(["fmul"])
+    scenario = """
+        val scenario : unit -> (event, bits(64))
+        function scenario() = {
+          FSTATUS = [Mk_FSTATUS_value(0x0000) with OF_EN = 0b1];
+          FFLAGS = Mk_FFLAGS_value(0x0000);
+          FP_STATE_MODIFIED = 0b0;
+          F1 = 0x0000000040800000;
+          F2 = 0x000000007F000000;
+          let operands : FMUL_FORM0_operands = struct {size = 32, src = ref F1, dst = ref F2};
+          try {
+            execute(FMUL_FORM0(operands));
+            (SINGLE_STEP, sail_zeros(64))
+          } catch {
+            Event(raised, payload) => (raised, payload.ERROR_CODE)
+          }
+        }
+    """
+    assert tree.evaluate(scenario, "scenario()") == "(FLOATING_POINT_EXCEPTION, 0x0000000000000004)"

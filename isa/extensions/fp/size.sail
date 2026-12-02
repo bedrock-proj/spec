@@ -198,14 +198,20 @@ val fp_round : forall 'n, 'n in {16, 32, 64}. (int('n), bool, real) -> fp_rounde
 function fp_round(width, negative, magnitude) = fp_round_flushing(width, negative, magnitude, FSTATUS[FTZ] == 0b1)
 
 // The exception rules before the write of a result: the generated causes join the causes of the conversion of an FEA
-// immediate source, and an enabled one raises FLOATING_POINT_EXCEPTION. The result is the joined causes.
+// immediate source, and an enabled one raises FLOATING_POINT_EXCEPTION, whose error code holds each generated cause
+// that FSTATUS enables. The result is the joined causes.
 val fp_tested_causes : fp_causes -> fp_causes
 function fp_tested_causes(generated) = {
   let causes = fp_join(generated, fp_operand_causes);
   fp_operand_causes = no_causes;
-  if (causes.NV & FSTATUS[NV_EN] == 0b1) | (causes.DZ & FSTATUS[DZ_EN] == 0b1) | (causes.OF & FSTATUS[OF_EN] == 0b1)
-     | (causes.UF & FSTATUS[UF_EN] == 0b1) | (causes.NX & FSTATUS[NX_EN] == 0b1)
-  then raise_event(FLOATING_POINT_EXCEPTION);
+  let enabled = [Mk_FLOATING_POINT_EXCEPTION_ERROR_CODE(sail_zeros(64)) with
+    NV = if causes.NV then FSTATUS[NV_EN] else 0b0,
+    DZ = if causes.DZ then FSTATUS[DZ_EN] else 0b0,
+    OF = if causes.OF then FSTATUS[OF_EN] else 0b0,
+    UF = if causes.UF then FSTATUS[UF_EN] else 0b0,
+    NX = if causes.NX then FSTATUS[NX_EN] else 0b0];
+  if enabled.bits != sail_zeros(64) then
+    raise_event_payload(FLOATING_POINT_EXCEPTION, {no_payload with ERROR_CODE = enabled.bits});
   causes
 }
 
