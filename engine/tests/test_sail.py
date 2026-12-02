@@ -2016,10 +2016,108 @@ def test_cpuid_gives_the_header_and_the_results_of_a_leaf(shared_tree: Any, sele
     # CPUID Feature Discovery chapter: Query Model section and the examples of the leaf descriptions.
     tree = shared_tree(["add"])
     setup = (
-        "CPUID_CACHE_TOPOLOGY_DESCRIPTORS = [|0x0000000000000185, 0x000000000000018B|];"
+        "maintenance_granule_bytes = 64;"
+        " CPUID_CACHE_TOPOLOGY_DESCRIPTORS = [|0x0000000000000185, 0x000000000000018B|];"
         " CPUID_BASE_IDENTITY_VENDOR_NAME = [|0x006B636F72646542|];"
         f" CPUID_BASE_IDENTITY_PROCESSOR_NAME = [|{', '.join(['0x0000000000000000'] * 8)}|];"
     )
+    assert tree.evaluate(_cpuid(setup, selector), "scenario()") == expected
+
+
+def test_architecture_id_is_0_whatever_the_implementation_value(shared_tree: Any) -> None:
+    # This specification is a definition before its release, so ARCHITECTURE_ID (bits 47..32) is 0.
+    tree = shared_tree(["add"])
+    setup = "CPUID_BASE_IDENTITY_IDENTITY = Mk_CPUID_BASE_IDENTITY_IDENTITY_value(0x0003FFFFFFFFFFFF);"
+    assert tree.evaluate(_cpuid(setup, "0x0000000000000001"), "scenario()") == "0x00030000FFFFFFFF"
+
+
+_NAMES = f"CPUID_BASE_IDENTITY_PROCESSOR_NAME = [|{', '.join(['0x0000000000000000'] * 8)}|];"
+
+
+@pytest.mark.parametrize(
+    ("setup", "selector"),
+    [
+        # VENDOR_ID with the final byte 0x7F.
+        ("CPUID_BASE_IDENTITY_IDENTITY = Mk_CPUID_BASE_IDENTITY_IDENTITY_value(0x007F000000000000);", "0x01"),
+        # A vendor name with a nonzero byte after its terminator: "B", 0, "e".
+        (f"CPUID_BASE_IDENTITY_VENDOR_NAME = [|0x0000000000650042|]; {_NAMES}", "0x03"),
+        # A vendor name with the overlong form 0xC0 0x80 of the zero code point.
+        (f"CPUID_BASE_IDENTITY_VENDOR_NAME = [|0x00000000000080C0|]; {_NAMES}", "0x03"),
+        # Two descriptors with the same level and type.
+        (
+            "maintenance_granule_bytes = 64;"
+            " CPUID_CACHE_TOPOLOGY_DESCRIPTORS = [|0x0000000000000185, 0x0000000000000185|];",
+            "0x0000000200010002",
+        ),
+        # A line of 128 bytes with a maintenance granule of 64 bytes.
+        (
+            "maintenance_granule_bytes = 64; CPUID_CACHE_TOPOLOGY_DESCRIPTORS = [|0x00000000000001C5|];",
+            "0x0000000200010002",
+        ),
+        # An atomicity granule of 12 bytes.
+        (
+            "CPUID_ACCESS_ATOMICITY_PARAMETERS = Mk_CPUID_ACCESS_ATOMICITY_PARAMETERS_value(0x000000000000000C);",
+            "0x0000000200040001",
+        ),
+        # TICKS_PER_SECOND 0.
+        ("CPUID_TIMEBASE_PARAMETERS = Mk_CPUID_TIMEBASE_PARAMETERS_value(sail_zeros(64));", "0x0000000200050001"),
+        # Neither LA45 nor LA56.
+        (
+            "CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS ="
+            " Mk_CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS_value(sail_zeros(64));",
+            "0x0000000200030002",
+        ),
+    ],
+)
+def test_cpuid_rejects_an_implementation_value_that_its_index_does_not_allow(
+    shared_tree: Any, setup: str, selector: str
+) -> None:
+    # implementation-defined-values: a value outside what the description of its index allows.
+    tree = shared_tree(["add"])
+    with pytest.raises(AssertionError, match="does not allow"):
+        tree.evaluate(_cpuid(setup, f"0x{int(selector, 16):016X}"), "scenario()")
+
+
+@pytest.mark.parametrize(
+    ("setup", "selector", "expected"),
+    [
+        # The vendor name U+10FFFF, the greatest code point: 0xF4 0x8F 0xBF 0xBF.
+        (f"CPUID_BASE_IDENTITY_VENDOR_NAME = [|0x00000000BFBF8FF4|]; {_NAMES}", "0x03", "0x00000000BFBF8FF4"),
+        # A line as large as the maintenance granule.
+        (
+            "maintenance_granule_bytes = 64; CPUID_CACHE_TOPOLOGY_DESCRIPTORS = [|0x0000000000000185|];",
+            "0x0000000200010002",
+            "0x185",
+        ),
+        # An atomicity granule of 4096 bytes.
+        (
+            "CPUID_ACCESS_ATOMICITY_PARAMETERS = Mk_CPUID_ACCESS_ATOMICITY_PARAMETERS_value(0x0000000000001000);",
+            "0x0000000200040001",
+            "0x1000",
+        ),
+    ],
+)
+def test_cpuid_takes_an_implementation_value_that_its_index_allows(
+    shared_tree: Any, setup: str, selector: str, expected: str
+) -> None:
+    tree = shared_tree(["add"])
+    result = tree.evaluate(_cpuid(setup, f"0x{int(selector, 16):016X}"), "scenario()")
+    assert result == f"0x{int(expected, 16):016X}"
+
+
+@pytest.mark.parametrize(
+    ("selector", "expected"),
+    [
+        ("0x8000000000000001", "0x0000000000001234"),  # the listed implementation-defined result
+        ("0x8000000000000002", "0x0000000000000000"),  # an implementation-defined selector that the list does not name
+        ("0x0000000000000000", "0x8000000000010012"),  # the root leaf: MAX_CLASS is the implementation-defined class
+    ],
+)
+def test_an_implementation_defined_class_gives_its_implementation_values(
+    shared_tree: Any, selector: str, expected: str
+) -> None:
+    tree = shared_tree(["add"])
+    setup = f"cpuid_implementation_results = [|(0x8000000000000001, 0x0000000000001234)|]; {_NAMES}"
     assert tree.evaluate(_cpuid(setup, selector), "scenario()") == expected
 
 

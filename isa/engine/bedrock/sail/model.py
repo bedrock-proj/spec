@@ -85,7 +85,9 @@ def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
     generated[1].write_text(functions(spec, root))
     generated[2].write_text(decode(spec))
     generated[3].write_text(execution(spec, root))
-    generated[4].write_text("\n".join(["// Generated from the declarations. Do not edit.", "", *cpuid.functions(spec)]))
+    generated[4].write_text(
+        "\n".join(["// Generated from the declarations. Do not edit.", "", *cpuid.functions(spec, root)])
+    )
     generated[5].write_text(execute(spec, root))
     own = [_relative(file, root) for file in generated]
 
@@ -107,6 +109,7 @@ def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
     _check_parameters(spec, root, before)
     read = [
         *before,
+        *cpuid.files(spec, root),
         own[4],
         *(beside(instruction, INSTRUCTION_FILE) for instruction in sail_instructions(spec, root)),
         own[5],

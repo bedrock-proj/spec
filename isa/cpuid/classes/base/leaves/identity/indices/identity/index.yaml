@@ -5,5 +5,5 @@ prose: [semantics]
 layout: "VVVVVVVVVVVVVVVVAAAAAAAAAAAAAAAAIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII"
 fields:
   I: {name: IMPLEMENTATION_ID, kind: number, description: "Microarchitecture number that the vendor of VENDOR_ID assigns."}
-  A: {name: ARCHITECTURE_ID, kind: number, description: "Base ISA definition that the processor implements."}
+  A: {name: ARCHITECTURE_ID, kind: number, value: 0, description: "Base ISA definition that the processor implements."}
   V: {name: VENDOR_ID, kind: number, description: "JEDEC JEP106 manufacturer code of the vendor."}
