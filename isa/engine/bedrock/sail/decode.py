@@ -930,12 +930,13 @@ class _Execute:
                 )
                 latest = f"changed_{operand.name}"
                 addresses[operand.name] = f"address_{operand.name}"
-        # The memory-operand number of each operand that can address memory, in operand order.
+        # The explicit_operand of each operand that can address memory: its number among the explicit operands and
+        # among those that can address memory, in syntax order.
+        written = [name.get() for name in form.syntax_order]
+        addressing = [operand for operand in written if isinstance(operand, AddressingMixin)]
         numbers = {
-            operand.name: number
-            for number, operand in enumerate(
-                operand for operand in form.operands() if isinstance(operand, AddressingMixin)
-            )
+            operand.name: f"struct {{operand = {written.index(operand)}, memory_operand = {addressing.index(operand)}}}"
+            for operand in addressing
         }
         values = {
             param: str(size)
@@ -983,7 +984,7 @@ class _Execute:
         return str(width.get().bytes)
 
     def argument(
-        self, operand: Operand, kind: str, size: int | None, addresses: dict[str, str], numbers: dict[str, int]
+        self, operand: Operand, kind: str, size: int | None, addresses: dict[str, str], numbers: dict[str, str]
     ) -> str:
         value = f"ops.{operand.name}"
         given = cpuid.operand_argument(self.spec, operand, "ops", numbers.get(operand.name))
@@ -998,7 +999,7 @@ class _Execute:
         if isinstance(operand, EaOperand):
             location = (
                 f"struct {{segment = {value}.segment, offset = {addresses[operand.name]},"
-                f" memory_operand = Some({numbers[operand.name]})}} : address"
+                f" explicit = Some({numbers[operand.name]} : explicit_operand)}} : address"
             )
             if kind == "address":
                 return f"({location})"

@@ -3,19 +3,26 @@
 // range, canonical linear address, the translation of each byte in increasing linear-address order, physical class,
 // MMIO access type, then alignment. It reads or writes memory only after every check.
 
-// A memory location: a segment and an offset in it. memory_operand is the memory-operand number of the explicit
-// operand that the location comes from, or None for an implicit access, as the memory watchpoint error code gives.
+// The place of the explicit operand that a location comes from, each number from 0 in the syntax order of its form:
+// among the explicit operands (the operand number of the page error code), and among the explicit operands that can
+// address memory (the operand number of the memory watchpoint error code).
+struct explicit_operand = {
+  operand : int,
+  memory_operand : int,
+}
+
+// A memory location: a segment and an offset in it, and its explicit operand, or None for an implicit access.
 struct address = {
   segment : register(SEGMENT_value),
   offset : bits(64),
-  memory_operand : option(int),
+  explicit : option(explicit_operand),
 }
 
 // The location of an access that no explicit memory operand gives: an implicit access, or an address that an
 // instruction computes.
 $[sail_helper "Address Translation"]
 val implicit_location : (register(SEGMENT_value), bits(64)) -> address
-function implicit_location(segment, offset) = struct {segment = segment, offset = offset, memory_operand = None()}
+function implicit_location(segment, offset) = struct {segment = segment, offset = offset, explicit = None()}
 
 enum access_kind = {ACCESS_LOAD, ACCESS_STORE, ACCESS_ATOMIC, ACCESS_FETCH}
 
@@ -391,7 +398,11 @@ function watch_access(location, linear, bytes, kind, user, mmio) = {
     ACCESS_ATOMIC => (true, true),
     ACCESS_FETCH => (false, false),
   };
-  if reads | writes then data_trigger(location.offset, linear, bytes, reads, writes, user, mmio, location.memory_operand)
+  let memory_operand : option(int) = match location.explicit {
+    Some(explicit) => Some(explicit.memory_operand),
+    None() => None(),
+  };
+  if reads | writes then data_trigger(location.offset, linear, bytes, reads, writes, user, mmio, memory_operand)
 }
 
 // The translation of each byte of an access of the given kind, after every check of the access and its trigger

@@ -105,7 +105,7 @@ struct element_address = {
   index : option(operand(VECTOR_width)),
   scaled : bool,
   displacement : bits(64),
-  memory_operand : int,
+  explicit : explicit_operand,
 }
 
 // The address of element index of the address operand for an element size of size bits.
@@ -129,7 +129,7 @@ function element_address_of(address, size, index) = {
   struct {
     segment = ref DS,
     offset = integer_bits(offset + as_unsigned(address.displacement)),
-    memory_operand = Some(address.memory_operand),
+    explicit = Some(address.explicit),
   }
 }
 

@@ -210,7 +210,7 @@ def _gather(setup: str, address: str, govern: str, completion: str, times: int) 
 
 
 _STRIDE = "struct {base = Some(GENERAL(ref R1)), stride = Some(GENERAL(ref R2)), index = None(), scaled = false,"
-_STRIDE += " displacement = sail_zeros(64), memory_operand = 0} : element_address"
+_STRIDE += " displacement = sail_zeros(64), explicit = struct {operand = 2, memory_operand = 0}} : element_address"
 _TWO_VALUES = """
           let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0x1111111111111111);
           let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x2222222222222222);
@@ -389,7 +389,7 @@ def test_the_index_forms_extend_the_index_element_as_their_table_row_gives(
           V2 = {_vector("0x00000000_00000000_00000000_0000FFF8")};
           let address : element_address =
             struct {{base = Some(GENERAL(ref R1)), stride = None(), index = {index}, scaled = {scaled},
-                     displacement = sail_zeros(64), memory_operand = 0}};
+                     displacement = sail_zeros(64), explicit = struct {{operand = 2, memory_operand = 0}}}};
           element_address_of(address, 16, 0).offset
         }}
     """

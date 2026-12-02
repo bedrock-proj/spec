@@ -346,6 +346,30 @@ def test_a_load_reports_its_effective_and_linear_address(shared_tree: Any) -> No
     assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{code:016X}, 0x0000000000000020, 0x0000000000010020)"
 
 
+# MOV.Q [R1 + 0], [R2 + 0]: two EA operands, each with a one-byte displacement.
+_MOV_MEMORY = encoded("110011", "1111000100" + "11" + "1000100" + "1001000", bytes([0, 0]))
+
+
+@pytest.mark.parametrize(
+    ("config", "address", "event", "operand"),
+    [
+        (R | S, 0x1000, "MEMORY_READ_WATCHPOINT", 0),  # the source, first in syntax order
+        (W | S, 0x2000, "MEMORY_WRITE_WATCHPOINT", 1),  # the destination
+    ],
+)
+def test_the_operand_of_a_watchpoint_counts_the_memory_operands_in_syntax_order(
+    shared_tree: Any, config: int, address: int, event: str, operand: int
+) -> None:
+    tree = shared_tree(["mov"])
+    scenario = _stepped(
+        _MOV_MEMORY,
+        f"{_slot(1, address, address + 8, config)} R1 = 0x0000000000001000; R2 = 0x0000000000002000;",
+        f"({_is(event)}, {_payload(0)})",
+        "(bool, bits(64))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{_watchpoint_code(1, 8, operand, 0):016X})"
+
+
 def test_the_lowest_numbered_matching_slot_raises_the_event(shared_tree: Any) -> None:
     # Slot 3 is written after slot 1.
     tree = shared_tree(["add"])
