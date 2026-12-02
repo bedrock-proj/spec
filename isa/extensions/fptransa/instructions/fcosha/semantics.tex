@@ -37,7 +37,8 @@ For example, \texttt{FCOSHA.S} reads \texttt{0x00400000}, the subnormal value $2
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSHA} uses $+0$
 and writes $+1$, which is \texttt{0x3F800000}, with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0,
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSHA} approximates $\cosh(2^{-127})$, which is slightly greater than
-1. With a bound of 1 ULP, the approximation is \texttt{0x3F7FFFFF}, \texttt{0x3F800000} or \texttt{0x3F800001}, and
+1. The bound of 1 ULP allows \texttt{0x3F7FFFFF}, \texttt{0x3F800000} and \texttt{0x3F800001}. The contract requires a
+result of at least 1, so the approximation is \texttt{0x3F800000} or \texttt{0x3F800001}, and
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FCOSHA} generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 For example, \texttt{FCOSHA.S} reads \texttt{0x42B40000}, which is 90. The magnitude of the reference value $\cosh(90)

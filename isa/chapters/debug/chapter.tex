@@ -170,6 +170,11 @@ does not suppress \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}. 
 \BedrockRef{isa/registers/STATE/STATUS#RF}. When an event occurs before the trace unit commits,
 \BedrockRef{isa/registers/STATE/STATUS#RF} stays 1.
 
+A trace unit that commits and then raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT} or
+\BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} raises no \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}. The
+entry of that event clears \BedrockRef{isa/registers/STATE/STATUS#TF}. A sampled \BedrockRef{isa/registers/STATE/STATUS#RF}
+of 1 is cleared before the entry saves \BedrockRef{isa/registers/STATE/STATUS}, as for every trace unit that commits.
+
 The entry of a trigger event sets \BedrockRef{isa/registers/STATE/STATUS#RF} in the saved
 \BedrockRef{isa/registers/STATE/STATUS}. After the return, \BedrockRef{isa/registers/STATE/STATUS#RF} is 1 for the trace
 unit of the instruction, so the instruction raises no trigger event. A handler that clears
