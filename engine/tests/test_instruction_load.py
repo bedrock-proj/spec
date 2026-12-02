@@ -10,6 +10,7 @@ from conftest import Tree
 
 from bedrock.errors import LoadError
 from bedrock.instruction.kind import INSTRUCTIONS
+from bedrock.isa import read_isa
 
 
 def test_add_loads_with_manual_encodings(spec: Any) -> None:
@@ -85,6 +86,12 @@ def test_register_field_holds_every_encoding_of_its_group(tree: Tree) -> None:
     tree.instruction("add", HEADER + register_form(encoding="000010zsssdddd"))
     with pytest.raises(LoadError, match="field s \\(src\\) is 3 bits; R8 encodes as 8"):
         tree.load()
+
+
+def test_reading_resolves_a_form_that_only_the_checks_reject(tree: Tree) -> None:
+    tree.instruction("add", HEADER + register_form(encoding="000010zsssdddd"))
+    add = read_isa(tree.root).base.content(INSTRUCTIONS).label("ADD")
+    assert add.forms[0].fields.label("s").group.get().path == "isa/registers/GENERAL"
 
 
 def test_opcode_space_length(tree: Tree) -> None:

@@ -114,6 +114,19 @@ def _contribute(context: LoadContext, origin: str, items: Any) -> None:
 
 
 def load_isa(spec_root: Path) -> IsaSpec:
+    context, spec = _read(spec_root)
+    _check(context, spec)
+    return spec
+
+
+def read_isa(spec_root: Path) -> IsaSpec:
+    """The declarations with their references resolved, before the checks of load_isa: a declaration that only a
+    check rejects (an encoding whose fields have the wrong widths) still reads.
+    """
+    return _read(spec_root)[1]
+
+
+def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
     context = LoadContext(spec_root)
     base = _unit(context, "isa/base.yaml", "isa", None)
     extensions: Collection[Any, Unit] = Collection((), ())
@@ -155,17 +168,20 @@ def load_isa(spec_root: Path) -> IsaSpec:
 
     resolve_all(context)
     spread_tbd(context.registry)
+    rules = {str(name): rule for _, name, rule in context.family(WidthRule).items()}
+    return context, IsaSpec(base, extensions, context.registry, rules)
+
+
+def _check(context: LoadContext, spec: IsaSpec) -> None:
     check_value_tables(context)
     check_prose(context)
-    check_collection(context, extensions, ExtensionCollection, None, extensions.path)
-    for unit in units:
+    check_collection(context, spec.extensions, ExtensionCollection, None, spec.extensions.path)
+    for unit in spec.units:
         for kind, content in unit.contents():
             if isinstance(kind, CollectionKind):
                 check_collection(context, content, kind.annotation, unit, content.path)
             else:
                 check_keys(context, content, content.path, unit)
-    for unit in units:
+    for unit in spec.units:
         for kind, content in unit.contents():
             kind.check(context, unit, content)
-    rules = {str(name): rule for _, name, rule in context.family(WidthRule).items()}
-    return IsaSpec(base, extensions, context.registry, rules)
