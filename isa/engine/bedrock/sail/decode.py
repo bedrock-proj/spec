@@ -739,10 +739,11 @@ def execute(spec: IsaSpec, root: Path) -> str:
     Sail function of the instruction with the decoded operands, as the Exception Order section of the Instruction
     Execution chapter and the Address Calculation section of the Effective Addresses chapter give. A form of an
     instruction without an instruction.sail, or whose operands do not give an argument of the function, stops the
-    model.
+    model. Before it come the functions that the extensions' Sail modules give after the Sail of every instruction.
     """
     builder = _Execute(spec, root)
-    return "\n".join(["// Generated from the declarations. Do not edit.", "", *builder.lines()])
+    lines = ["// Generated from the declarations. Do not edit.", "", *cpuid.extension_functions(spec), *builder.lines()]
+    return "\n".join(lines)
 
 
 def _signature(text: str, name: str) -> list[tuple[str, str]]:

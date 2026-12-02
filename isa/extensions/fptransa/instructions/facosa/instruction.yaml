@@ -13,15 +13,16 @@ fflags:
 accuracy_contract:
   contract_id: 6
   reference: '$\arccos(x)$ in radians'
+  notation: '\arccos({x})'
   domain: 'finite $x$ with $|x| \le 1$ after DAZ'
   special_values:
     - 'Source $+1$: the result is positive zero.'
     - "Finite source with magnitude greater than one, or either infinity: the result is the default NaN."
   anchors:
-    - '$\arccos(+1) = +0$'
+    - {source: '+1', result: '+0'}
   properties:
-    - 'monotonically decreasing on $[-1, 1]$'
-    - 'result is in $[0, \pi]$'
+    - {monotonic: nonincreasing, over: '[-1, 1]'}
+    - {range: '[0, pi]'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

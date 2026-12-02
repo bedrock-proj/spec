@@ -14,17 +14,18 @@ fflags:
 accuracy_contract:
   contract_id: 5
   reference: '$\arcsin(x)$ in radians'
+  notation: '\arcsin({x})'
   domain: 'finite $x$ with $|x| \le 1$ after DAZ'
   special_values:
     - "Zero source: the result is the source."
     - "Finite source with magnitude greater than one, or either infinity: the result is the default NaN."
   anchors:
-    - '$\arcsin(+0) = +0$'
-    - '$\arcsin(-0) = -0$'
+    - {source: '+0', result: '+0'}
+    - {source: '-0', result: '-0'}
   properties:
-    - "odd"
-    - 'monotonically increasing on $[-1, 1]$'
-    - 'result is in $[-\pi/2, \pi/2]$'
+    - {symmetry: odd}
+    - {monotonic: nondecreasing, over: '[-1, 1]'}
+    - {range: '[-pi/2, pi/2]'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

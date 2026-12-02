@@ -22,7 +22,7 @@ def tree(make_tree: Any) -> Tree:
 def test_contracts_follow_table_16_10(spec: Any) -> None:
     fsina = spec.registry.get("isa/extensions/FPTRANSA/instructions/FSINA").accuracy_contract
     assert (fsina.contract_id, fsina.reference) == (1, r"$\sin(x)$ in radians")
-    assert fsina.anchors == [r"$\sin(+0) = +0$", r"$\sin(-0) = -0$"]
+    assert fsina.anchor_texts() == [r"$\sin(+0) = +0$", r"$\sin(-0) = -0$"]
     assert spec.registry.get("isa/extensions/FPTRANSA/instructions/FLOG10A").accuracy_contract.contract_id == 19
 
 
@@ -46,4 +46,21 @@ def test_fptransa_instruction_needs_its_contract(tree: Tree) -> None:
 def test_contract_ids_do_not_repeat(tree: Tree) -> None:
     tree.replace(FCOSA, "contract_id: 2", "contract_id: 1")
     with pytest.raises(LoadError, match="key 0x1 in isa/extensions/FPTRANSA/cpuid/indices numbers"):
+        tree.load()
+
+
+def test_the_properties_of_a_contract_are_declarations_that_read_as_prose(spec: Any) -> None:
+    # U-276: FCOSA declares its symmetry, two monotonic intervals and its range.
+    fcosa = spec.registry.get("isa/extensions/FPTRANSA/instructions/FCOSA").accuracy_contract
+    assert fcosa.property_texts() == [
+        "even",
+        r"nondecreasing on $[-\pi/4, 0]$",
+        r"nonincreasing on $[0, \pi/4]$",
+        r"result is in $[\sqrt{2}/2, 1]$",
+    ]
+
+
+def test_a_contract_value_outside_the_notation_is_rejected(tree: Tree) -> None:
+    tree.replace(FCOSA, "{range: '[sqrt(2)/2, 1]'}", "{range: '[sqrt(3)/2, 1]'}")
+    with pytest.raises(LoadError, match="is not a contract value"):
         tree.load()

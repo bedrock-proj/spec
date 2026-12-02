@@ -135,6 +135,14 @@ def execute_checks(spec: IsaSpec, instruction: Instruction) -> list[str]:
     return [line for check in checks if check is not None for line in check(spec, instruction)]
 
 
+def extension_functions(spec: IsaSpec) -> list[str]:
+    """The Sail functions that the extensions' Sail modules give from their declarations, after the Sail of every
+    instruction: a function whose val the Sail of the extension declares.
+    """
+    given = [getattr(module, "functions", None) for module in _modules(spec)]
+    return [line for make in given if make is not None for line in make(spec)]
+
+
 def extension_declarations(spec: IsaSpec, table_type: Callable[[Any], str]) -> list[str]:
     """The Sail declarations that the extensions' Sail modules give from the extensions' own declaration kinds;
     table_type names the Sail type of a value table.

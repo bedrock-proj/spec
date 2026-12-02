@@ -13,17 +13,19 @@ fflags:
 accuracy_contract:
   contract_id: 2
   reference: '$\cos(x)$ in radians'
+  notation: '\cos({x})'
   domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
   special_values:
     - 'Infinite source or source magnitude above $\pi/4$: the result is the default NaN.'
     - "Zero source: the result is positive one."
   anchors:
-    - '$\cos(+0) = +1$'
-    - '$\cos(-0) = +1$'
+    - {source: '+0', result: '+1'}
+    - {source: '-0', result: '+1'}
   properties:
-    - "even"
-    - 'nondecreasing on $[-\pi/4, 0]$ and nonincreasing on $[0, \pi/4]$'
-    - 'result is in $[\sqrt{2}/2, 1]$'
+    - {symmetry: even}
+    - {monotonic: nondecreasing, over: '[-pi/4, 0]'}
+    - {monotonic: nonincreasing, over: '[0, pi/4]'}
+    - {range: '[sqrt(2)/2, 1]'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

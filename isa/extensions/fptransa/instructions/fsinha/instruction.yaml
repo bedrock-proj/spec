@@ -15,16 +15,18 @@ fflags:
 accuracy_contract:
   contract_id: 8
   reference: '$\sinh(x)$'
+  notation: '\sinh({x})'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
     - "Infinite or zero source: the result is the source."
   anchors:
-    - '$\sinh(+0) = +0$'
-    - '$\sinh(-0) = -0$'
-    - '$\sinh(\pm\infty) = \pm\infty$'
+    - {source: '+0', result: '+0'}
+    - {source: '-0', result: '-0'}
+    - {source: '+inf', result: '+inf'}
+    - {source: '-inf', result: '-inf'}
   properties:
-    - "odd"
-    - "monotonically increasing"
+    - {symmetry: odd}
+    - {monotonic: nondecreasing}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

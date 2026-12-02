@@ -15,18 +15,20 @@ fflags:
 accuracy_contract:
   contract_id: 14
   reference: '$2^x$'
+  notation: '2^{{x}}'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
     - 'Positive infinity: the result is $+\infty$.'
     - "Negative infinity: the result is positive zero."
     - "Zero source: the result is positive one."
   anchors:
-    - '$2^{\pm 0} = +1$'
-    - '$2^{+\infty} = +\infty$'
-    - '$2^{-\infty} = +0$'
+    - {source: '+0', result: '+1'}
+    - {source: '-0', result: '+1'}
+    - {source: '+inf', result: '+inf'}
+    - {source: '-inf', result: '+0'}
   properties:
-    - "nondecreasing for finite inputs"
-    - "result is nonnegative"
+    - {monotonic: nondecreasing}
+    - {range: '[0, +inf)'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

@@ -14,14 +14,16 @@ fflags:
 accuracy_contract:
   contract_id: 4
   reference: 'paired $\sin(x)$ and $\cos(x)$ in radians'
+  notation: ['\sin({x})', '\cos({x})']
   domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
   special_values:
     - 'Infinite source or source magnitude above $\pi/4$: both results are the default NaN.'
     - "Zero source: the sine result preserves the source zero and the cosine result is positive one."
   anchors:
-    - '$\sin(+0) = +0$ and $\cos(+0) = +1$'
-    - '$\sin(-0) = -0$ and $\cos(-0) = +1$'
-  properties:
+    - {source: '+0', result: ['+0', '+1']}
+    - {source: '-0', result: ['-0', '+1']}
+  properties: []
+  notes:
     - "the ULP bound applies independently to both results"
     - "the results may differ from the results of separate FSINA and FCOSA executions"
 implicit:

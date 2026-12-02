@@ -14,18 +14,21 @@ fflags:
 accuracy_contract:
   contract_id: 9
   reference: '$\cosh(x)$'
+  notation: '\cosh({x})'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
     - 'Infinite source: the result is $+\infty$.'
     - "Zero source: the result is positive one."
   anchors:
-    - '$\cosh(+0) = +1$'
-    - '$\cosh(-0) = +1$'
-    - '$\cosh(\pm\infty) = +\infty$'
+    - {source: '+0', result: '+1'}
+    - {source: '-0', result: '+1'}
+    - {source: '+inf', result: '+inf'}
+    - {source: '-inf', result: '+inf'}
   properties:
-    - "even"
-    - "nonincreasing below zero and nondecreasing above zero"
-    - 'result is at least $1$'
+    - {symmetry: even}
+    - {monotonic: nonincreasing, over: '(-inf, 0]'}
+    - {monotonic: nondecreasing, over: '[0, +inf)'}
+    - {range: '[1, +inf)'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

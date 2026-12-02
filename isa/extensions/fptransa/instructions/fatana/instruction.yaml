@@ -14,16 +14,17 @@ fflags:
 accuracy_contract:
   contract_id: 7
   reference: '$\arctan(x)$ in radians'
+  notation: '\arctan({x})'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
     - "Zero source: the result is the source."
   anchors:
-    - '$\arctan(+0) = +0$'
-    - '$\arctan(-0) = -0$'
+    - {source: '+0', result: '+0'}
+    - {source: '-0', result: '-0'}
   properties:
-    - "odd"
-    - "monotonically increasing"
-    - 'finite results are in $[-\pi/2, \pi/2]$'
+    - {symmetry: odd}
+    - {monotonic: nondecreasing}
+    - {range: '[-pi/2, pi/2]'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

@@ -15,6 +15,7 @@ fflags:
 accuracy_contract:
   contract_id: 17
   reference: '$\ln(1 + x)$, without an intermediate rounded addition'
+  notation: '\ln(1 + ({x}))'
   domain: 'finite $x \ge -1$ and positive infinity after DAZ; $-1$ is the DZ boundary'
   special_values:
     - 'Source equal to $-1$: the result is $-\infty$.'
@@ -22,11 +23,11 @@ accuracy_contract:
     - 'Positive infinity: the result is $+\infty$.'
     - "Zero source: the result is the source."
   anchors:
-    - '$\ln(1 + (+0)) = +0$'
-    - '$\ln(1 + (-0)) = -0$'
-    - '$\ln(1 + (-1)) = -\infty$'
+    - {source: '+0', result: '+0'}
+    - {source: '-0', result: '-0'}
+    - {source: '-1', result: '-inf'}
   properties:
-    - 'nondecreasing on $(-1, +\infty)$'
+    - {monotonic: nondecreasing, over: '(-1, +inf)'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

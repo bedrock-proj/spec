@@ -15,18 +15,19 @@ fflags:
 accuracy_contract:
   contract_id: 13
   reference: '$e^x - 1$, without an intermediate rounded exponential'
+  notation: 'e^{{x}} - 1'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
     - 'Positive infinity: the result is $+\infty$.'
     - 'Negative infinity: the result is $-1$.'
     - "Zero source: the result is the source."
   anchors:
-    - '$e^{+0} - 1 = +0$'
-    - '$e^{-0} - 1 = -0$'
-    - '$e^{-\infty} - 1 = -1$'
+    - {source: '+0', result: '+0'}
+    - {source: '-0', result: '-0'}
+    - {source: '-inf', result: '-1'}
   properties:
-    - "nondecreasing for finite inputs"
-    - 'result is at least $-1$'
+    - {monotonic: nondecreasing}
+    - {range: '[-1, +inf)'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

@@ -43,82 +43,31 @@ function fptransa_at_most(result, bound) =
     fp_is_infinite(below) | fptransa_value(below) < bound
   }
 
-// The magnitude of a finite result against sqrt(2)/2, the bound of sine and cosine on [-pi/4, pi/4], by its square.
-val fptransa_magnitude_at_most_root_half : forall 'n, 'n in {32, 64}. bits('n) -> bool
-function fptransa_magnitude_at_most_root_half(result) = {
-  let magnitude = 0b0 @ result[length(result) - 2 .. 0];
-  let value = fptransa_value(magnitude);
-  let half = to_real(1) / to_real(2);
-  if value * value <= half then true
-  else {
-    let below = fptransa_value(fptransa_next(magnitude, false));
-    below * below < half
-  }
+// A result within an interval of the format, whose ends are None for an infinity.
+val fptransa_in_range : forall 'n, 'n in {32, 64}. (bits('n), option(real), option(real)) -> bool
+function fptransa_in_range(result, low, high) = {
+  let above : bool = match low { Some(bound) => fptransa_at_least(result, bound), None() => true };
+  let below : bool = match high { Some(bound) => fptransa_at_most(result, bound), None() => true };
+  above & below
 }
 
-val fptransa_magnitude_at_least_root_half : forall 'n, 'n in {32, 64}. bits('n) -> bool
-function fptransa_magnitude_at_least_root_half(result) = {
-  let magnitude = 0b0 @ result[length(result) - 2 .. 0];
-  let value = fptransa_value(magnitude);
-  let half = to_real(1) / to_real(2);
-  let above = fptransa_next(magnitude, true);
-  value * value >= half | fp_is_infinite(above) | fptransa_value(above) * fptransa_value(above) > half
+// The side of an anchor f(anchor) = value that a monotonic function gives over the interval [low, high] of sources,
+// whose ends are None for an infinity: when the function is nondecreasing (increasing), a source in the interval above
+// the anchor has a result of at least value, and a source in the interval below it a result of at most value; when it is
+// nonincreasing, the other way.
+val fptransa_monotonic : forall 'n, 'n in {32, 64}. (real, option(real), option(real), real, bits('n), real, bool) -> bool
+function fptransa_monotonic(source, low, high, anchor, result, value, increasing) = {
+  let above : bool = match low { Some(bound) => source >= bound, None() => true };
+  let below : bool = match high { Some(bound) => source <= bound, None() => true };
+  let inside = above & below;
+  if not(inside) | source == anchor then true
+  else if (source > anchor) == increasing then fptransa_at_least(result, value)
+  else fptransa_at_most(result, value)
 }
 
-// The side of an anchor f(anchor) = value that a nondecreasing function gives: a source above the anchor has a result
-// of at least value, and a source below it a result of at most value.
-val fptransa_side : forall 'n, 'n in {32, 64}. (real, real, bits('n), real) -> bool
-function fptransa_side(source, anchor, result, value) =
-  if source > anchor then fptransa_at_least(result, value)
-  else if source < anchor then fptransa_at_most(result, value)
-  else true
-
-// The properties of a contract that one source and its result show, as the accuracy contract of each instruction gives
-// them: the range of the result, and the side of an anchor that the monotonicity of the function and the anchor give
-// together. Odd, even and the order of two sources need more than one result.
+// The properties of the contract of an instruction that one source and its result show, which the model generates from
+// the declaration of the contract (U-276).
 val fptransa_properties : forall 'n, 'n in {32, 64}. (int, bits('n), bits('n)) -> bool
-function fptransa_properties(contract, source, result) = {
-  let x = signed_value(fp_decode(source));
-  let zero = to_real(0);
-  let one = to_real(1);
-  let minus_one = zero - one;
-  let half_pi = 2.0 * quarter_pi();
-  match contract {
-    // FSINA: sin is increasing with sin(0) = 0, and the result is in [-sqrt(2)/2, sqrt(2)/2].
-    1 => fptransa_side(x, zero, result, zero) & fptransa_magnitude_at_most_root_half(result),
-    // FCOSA: the result is in [sqrt(2)/2, 1].
-    2 => fptransa_at_least(result, zero) & fptransa_magnitude_at_least_root_half(result)
-      & fptransa_at_most(result, one),
-    // FTANA: tan is increasing with tan(0) = 0, and the result is in [-1, 1].
-    3 => fptransa_side(x, zero, result, zero) & fptransa_at_least(result, minus_one) & fptransa_at_most(result, one),
-    // FASINA: arcsin is increasing with arcsin(0) = 0, and the result is in [-pi/2, pi/2].
-    5 => fptransa_side(x, zero, result, zero) & fptransa_at_least(result, zero - half_pi)
-      & fptransa_at_most(result, half_pi),
-    // FACOSA: the result is in [0, pi].
-    6 => fptransa_at_least(result, zero) & fptransa_at_most(result, 2.0 * half_pi),
-    // FATANA: arctan is increasing with arctan(0) = 0, and a finite result is in [-pi/2, pi/2].
-    7 => fptransa_side(x, zero, result, zero)
-      & (fp_is_infinite(result) | (fptransa_at_least(result, zero - half_pi) & fptransa_at_most(result, half_pi))),
-    // FSINHA, FATANHA, FETOXM1A, FLOGNP1A: increasing with the value 0 at 0; e^x - 1 is at least -1.
-    8 => fptransa_side(x, zero, result, zero),
-    11 => fptransa_side(x, zero, result, zero),
-    13 => fptransa_side(x, zero, result, zero) & fptransa_at_least(result, minus_one),
-    17 => fptransa_side(x, zero, result, zero),
-    // FCOSHA: the result is at least 1.
-    9 => fptransa_at_least(result, one),
-    // FTANHA: tanh is increasing with tanh(0) = 0, and the result is in [-1, 1].
-    10 => fptransa_side(x, zero, result, zero) & fptransa_at_least(result, minus_one) & fptransa_at_most(result, one),
-    // FETOXA, FTWOTOXA, FTENTOXA: nondecreasing with the value 1 at 0, and the result is nonnegative.
-    12 => fptransa_side(x, zero, result, one) & fptransa_at_least(result, zero),
-    14 => fptransa_side(x, zero, result, one) & fptransa_at_least(result, zero),
-    15 => fptransa_side(x, zero, result, one) & fptransa_at_least(result, zero),
-    // FLOGNA, FLOG2A, FLOG10A: nondecreasing with the value 0 at 1.
-    16 => fptransa_side(x, one, result, zero),
-    18 => fptransa_side(x, one, result, zero),
-    19 => fptransa_side(x, one, result, zero),
-    _ => true,
-  }
-}
 
 // The results that the implementation gives inside the contract domains, each with its contract ID. A scenario sets
 // them; the low bits of a result are the result in the format of the operation.

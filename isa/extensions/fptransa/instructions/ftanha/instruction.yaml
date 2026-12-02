@@ -14,18 +14,20 @@ fflags:
 accuracy_contract:
   contract_id: 10
   reference: '$\tanh(x)$'
+  notation: '\tanh({x})'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
     - "Infinite source: the result is one with the sign of the source."
     - "Zero source: the result is the source."
   anchors:
-    - '$\tanh(+0) = +0$'
-    - '$\tanh(-0) = -0$'
-    - '$\tanh(\pm\infty) = \pm 1$'
+    - {source: '+0', result: '+0'}
+    - {source: '-0', result: '-0'}
+    - {source: '+inf', result: '+1'}
+    - {source: '-inf', result: '-1'}
   properties:
-    - "odd"
-    - "monotonically increasing"
-    - 'result is in $[-1, 1]$'
+    - {symmetry: odd}
+    - {monotonic: nondecreasing}
+    - {range: '[-1, 1]'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

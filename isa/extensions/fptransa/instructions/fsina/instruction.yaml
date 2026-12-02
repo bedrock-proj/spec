@@ -14,17 +14,18 @@ fflags:
 accuracy_contract:
   contract_id: 1
   reference: '$\sin(x)$ in radians'
+  notation: '\sin({x})'
   domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
   special_values:
     - 'Infinite source or source magnitude above $\pi/4$: the result is the default NaN.'
     - "Zero source: the result is the source."
   anchors:
-    - '$\sin(+0) = +0$'
-    - '$\sin(-0) = -0$'
+    - {source: '+0', result: '+0'}
+    - {source: '-0', result: '-0'}
   properties:
-    - "odd"
-    - "monotonically increasing on the contract domain"
-    - 'result is in $[-\sqrt{2}/2, \sqrt{2}/2]$'
+    - {symmetry: odd}
+    - {monotonic: nondecreasing}
+    - {range: '[-sqrt(2)/2, sqrt(2)/2]'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

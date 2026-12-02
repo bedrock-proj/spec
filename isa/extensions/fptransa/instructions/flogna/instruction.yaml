@@ -14,6 +14,7 @@ fflags:
 accuracy_contract:
   contract_id: 16
   reference: '$\ln(x)$'
+  notation: '\ln({x})'
   domain: "positive finite values and positive infinity after DAZ; signed zero is the DZ boundary"
   special_values:
     - 'Zero source: the result is $-\infty$.'
@@ -21,11 +22,12 @@ accuracy_contract:
     - 'Positive infinity: the result is $+\infty$.'
     - "Unit source: the result is positive zero."
   anchors:
-    - '$\ln(+1) = +0$'
-    - '$\ln(\pm 0) = -\infty$'
-    - '$\ln(+\infty) = +\infty$'
+    - {source: '+1', result: '+0'}
+    - {source: '+0', result: '-inf'}
+    - {source: '-0', result: '-inf'}
+    - {source: '+inf', result: '+inf'}
   properties:
-    - "nondecreasing on the positive domain"
+    - {monotonic: nondecreasing, over: '(0, +inf)'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

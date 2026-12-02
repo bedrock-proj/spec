@@ -15,18 +15,20 @@ fflags:
 accuracy_contract:
   contract_id: 11
   reference: '$\operatorname{artanh}(x)$'
+  notation: '\operatorname{artanh}({x})'
   domain: 'finite $x$ with $|x| \le 1$ after DAZ'
   special_values:
     - "Zero source: the result is the source."
     - 'Source $+1$ or $-1$: the result is infinity with the sign of the source.'
     - "Finite source with magnitude greater than one, or either infinity: the result is the default NaN."
   anchors:
-    - '$\operatorname{artanh}(+0) = +0$'
-    - '$\operatorname{artanh}(-0) = -0$'
-    - '$\operatorname{artanh}(\pm 1) = \pm\infty$'
+    - {source: '+0', result: '+0'}
+    - {source: '-0', result: '-0'}
+    - {source: '+1', result: '+inf'}
+    - {source: '-1', result: '-inf'}
   properties:
-    - "odd"
-    - 'monotonically increasing on $(-1, 1)$'
+    - {symmetry: odd}
+    - {monotonic: nondecreasing, over: '(-1, 1)'}
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
