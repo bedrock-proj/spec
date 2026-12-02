@@ -10,7 +10,7 @@ implicit:
 operands:
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The elements that VABS reads, in the forms that have it.'
-  dst: 'The location that receives the results, and in the form without $\mathtt{src}$ also the elements that VABS reads.'
+  dst: 'The location that receives the results, and in the form VABS $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VABS reads.'
 forms:
   # VABS.{B|W|L|Q}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
