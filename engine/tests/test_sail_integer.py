@@ -26,7 +26,7 @@ def _run(shared_tree: Any, instruction: str, setup: str, call: str, result: str,
         val scenario : unit -> (event, {result_type})
         function scenario() = {{
           {setup}
-          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, {result})
         }}
     """
@@ -487,7 +487,7 @@ def test_cmp_reads_rhs_before_lhs(shared_tree: Any) -> None:
             CMP(64, Memory(implicit_location(ref DS, 0x0000000000812340)),
                 Memory(implicit_location(ref XS, 0x0000000000000000)));
             SINGLE_STEP
-          } catch { Event(found) => found }
+          } catch { Event(found, _) => found }
         }
     """
     )

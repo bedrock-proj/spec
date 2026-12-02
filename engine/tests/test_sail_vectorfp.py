@@ -28,7 +28,7 @@ _CFI_STATE = """
 
 
 def _caught(call: str) -> str:
-    return f"try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }}"
+    return f"try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }}"
 
 
 def test_cfissave_and_cfisrestore_move_the_key_through_the_record(shared_tree: Any) -> None:
@@ -96,7 +96,7 @@ def test_fpcall_installs_a_resident_continuation_that_pret_authenticates(
             FPCALL(Relative(0x0000000000002000));
             PRET();
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, next_pc, SP, LPA[A])
         }}
     """
@@ -118,7 +118,7 @@ def _long(between: str) -> str:
             {between}
             PLRET();
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, next_pc, SP, CS.bits)
         }}
     """

@@ -73,7 +73,7 @@ def test_vmov_stores_only_the_active_elements_after_checking_each_one(
           let raised : event = try {{
             VMOV(32, PREDICATE(ref P0), VECTOR(ref V1), Memory(memory));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, 0x0000000000FFFFF8, 8), emulator_read(64, 0x0000000001000000, 8))
         }}
     """
@@ -171,7 +171,7 @@ def test_ploop_builds_the_next_predicate_chunk(shared_tree: Any, remaining: str,
           let raised : event = try {{
             PLOOP(32, GENERAL(ref R1), GENERAL(ref R2), PREDICATE(ref P0), GENERAL(ref R3));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, P0[15 .. 0], R1, R2, next_pc)
         }}
     """
@@ -202,7 +202,7 @@ def _gather(setup: str, address: str, govern: str, completion: str, times: int) 
           let raised : event = try {{
 {calls}
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, V1[127 .. 0], P1[15 .. 0], next_pc)
         }}
     """
@@ -266,10 +266,10 @@ def _gather_after_fault(handler: str) -> str:
           V1 = {_vector("0x00000000_00000000_00000000_00000000")};
           P0 = {_predicate("0x0101")};
           P1 = {_predicate("0x0000")};
-          let first : event = try {{ {call} {call} SINGLE_STEP }} catch {{ Event(found) => found }};
+          let first : event = try {{ {call} {call} SINGLE_STEP }} catch {{ Event(found, _) => found }};
           assert(first == PAGE_NOT_PRESENT, "element 1 faults");
           {handler}
-          let raised : event = try {{ {call} SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call} SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, V1[127 .. 0], P1[15 .. 0], next_pc)
         }}
     """
@@ -332,7 +332,7 @@ def _scatter(base: int, govern: str, completion: str, times: int) -> str:
           let raised : event = try {{
 {calls}
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, {first}, 8), emulator_read(64, {second}, 8), P1[15 .. 0], next_pc)
         }}
     """
@@ -429,7 +429,7 @@ def test_vfsqrt_tests_the_joined_causes_of_its_active_elements(
           let raised : event = try {{
             VFSQRT_IN_PLACE(32, PREDICATE(ref P0), VECTOR(ref V1));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, V1[127 .. 0], FFLAGS.bits)
         }}
     """
@@ -493,7 +493,7 @@ def test_wait_arms_the_monitor_only_while_the_value_equals_expected(
           let raised : event = try {{
             WAIT(32, GENERAL(ref R1), implicit_location(ref DS, 0x0000000000812340));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, wait_monitor)
         }}
     """
@@ -529,7 +529,7 @@ def _protected(key: str, between: str) -> str:
             {between}
             PRET();
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, next_pc, SP)
         }}
     """
@@ -582,7 +582,7 @@ def test_a_return_that_does_not_match_its_call_applies_its_own_rules(
             {call}(Relative(0x0000000000002000));
             {ret}();
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, next_pc, SP)
         }}
     """
@@ -599,7 +599,7 @@ def test_pcall_with_a_zero_key_raises_invalid_control_transition(shared_tree: An
           LKH = sail_zeros(64);
           LKL = sail_zeros(64);
           let raised : event = try {{ PCALL(Relative(0x0000000000002000)); SINGLE_STEP }} catch {{
-            Event(found) => found
+            Event(found, _) => found
           }};
           (raised, SP)
         }}
@@ -629,7 +629,7 @@ def test_pret_authenticates_a_resident_continuation_against_ss_sp(shared_tree: A
           let pa = pointer_authentication(PA_NEAR, LPC, sail_zeros(64), 0x0000000000007FF0);
           LPA = [Mk_LPA_value(sail_zeros(64)) with A = 0b1, PA = pa];
           SP = {sp};
-          let raised : event = try {{ PRET(); SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ PRET(); SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, next_pc, SP)
         }}
     """
@@ -647,7 +647,7 @@ def _predicate_scenario(setup: str, call: str, result: str) -> str:
           PC = 0x0000000000003000;
           next_pc = 0x0000000000003008;
           {setup}
-          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, {result})
         }}
     """
@@ -814,7 +814,7 @@ def _element_scenario(setup: str, call: str) -> str:
         function scenario() = {{
           {VLEN_128}
           {setup}
-          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, V1[127 .. 0])
         }}
     """
@@ -942,7 +942,7 @@ def test_a_memory_destination_rewrites_only_the_active_elements(shared_tree: Any
           let raised : event = try {{
             VXOR(32, PREDICATE(ref P0), VECTOR(ref V2), Memory(memory));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, 0x0000000000FFFFF0, 8), emulator_read(64, 0x0000000000FFFFF8, 8))
         }}
     """
@@ -1025,7 +1025,7 @@ def _comparison_scenario(setup: str, call: str) -> str:
           {VLEN_128}
           P3 = {_predicate("0xFFFFFF")};
           {setup}
-          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, sail_zero_extend(P3[31 .. 0], 64))
         }}
     """
@@ -1094,7 +1094,7 @@ def test_vadd_to_memory_rewrites_the_active_elements_and_leaves_the_vector_state
           let raised : event = try {{
             VADD(32, PREDICATE(ref P0), VECTOR(ref V2), Memory(memory));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, 0x0000000000FFFFF0, 8), emulator_read(64, 0x0000000000FFFFF8, 8),
            VECTOR_STATE_MODIFIED)
         }}
@@ -1117,7 +1117,7 @@ def _general_scenario(setup: str, call: str, register: str) -> str:
         function scenario() = {{
           {VLEN_128}
           {setup}
-          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, {register})
         }}
     """
@@ -1386,7 +1386,7 @@ def _pmov(clause: str, setup: str, result: str) -> str:
             execute({clause}(struct {{src = {"ea" if clause.endswith("0") else "ref P1"},
               dst = {"ref P1" if clause.endswith("0") else "ea"}}}));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, {result}, R3)
         }}
     """
@@ -1471,7 +1471,7 @@ def test_vrestore_checks_the_reserved_bits_of_vstatus(shared_tree: Any) -> None:
           R1 = 0x0000000000002000;
           VSAVE(GENERAL(ref R1));
           let _ = emulator_write(64, 0x000000000000200A, 1, 0x09);
-          let raised : event = try {{ VRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ VRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, VSTATUS.bits)
         }}
     """
@@ -1512,7 +1512,7 @@ def test_a_vector_memory_operand_in_mmio_raises_after_the_translation_of_every_e
           let raised : event = try {{
             VMOV(32, PREDICATE(ref P0), VECTOR(ref V1), Memory(memory));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, 0x0000000000FFFFF8, 8))
         }}
     """
@@ -1558,7 +1558,7 @@ def test_pmov_raises_for_its_predicate_image_in_mmio(shared_tree: Any, call: str
           {VLEN_128}
           let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0xAAAAAAAAAAAAAAAA);
           P1 = {_predicate("0x1234")};
-          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, P1[15 .. 0], emulator_read(64, 0x0000000000FFFFF8, 8))
         }}
     """
@@ -1606,7 +1606,7 @@ def test_a_vector_floating_point_result_writes_fflags_only_after_its_store(
             {name}(32, PREDICATE(ref P0), VECTOR(ref {source}),
                    Memory(implicit_location(ref DS, 0x0000000000812340)));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, FFLAGS.bits, emulator_read(64, 0x0000000000812340, 8) == {memory})
         }}
     """

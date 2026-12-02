@@ -1,12 +1,24 @@
-// Raising an event. The entry that delivers it is in entry.sail.
+// Raising an event with the values of the payload slots of its frame, as the Frame Types and Payloads section of the
+// Events chapter gives. The entry that delivers it is in entry.sail.
 
 union exception = {
-  Event : event,
+  Event : (event, FRAME_payload),
+}
+
+// The payload of an event that produces no payload value: every slot is 0.
+let no_payload : FRAME_payload = struct {
+  ERROR_CODE = sail_zeros(64),
+  FAULT_EA = sail_zeros(64),
+  FAULT_LINEAR = sail_zeros(64),
+  EVENT_AUX = sail_zeros(64),
 }
 
 $[sail_helper "Events"]
 val raise_event : forall ('a : Type). event -> 'a
-function raise_event(raised) = throw(Event(raised))
+function raise_event(raised) = throw(Event(raised, no_payload))
+
+val raise_event_payload : forall ('a : Type). (event, FRAME_payload) -> 'a
+function raise_event_payload(raised, payload) = throw(Event(raised, payload))
 
 // The interrupt file of the logical processor, the source of maskable interrupts, which IDATA and ITOP view: a pending
 // bit and an enable bit for each interrupt identity. interrupt_pending holds the identities whose pending bit is 1, and

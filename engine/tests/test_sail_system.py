@@ -66,7 +66,7 @@ def _restore(record: list[tuple[str, int]], address: int) -> str:
           STATUS = Mk_STATUS_value(0x0000);
           {store(0x2000, data)}
           {newline.join(_set(register, value) for register, value in before)}
-          let raised : event = try {{ RESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ RESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, {_holds(record)}, {_holds(before)})
         }}
     """
@@ -184,7 +184,7 @@ def test_prefetch_makes_no_access(shared_tree: Any) -> None:
           DS = Mk_SEGMENT_value(sail_zeros(64));
           {store(0x2000, bytes(range(1, 9)))}
           let location : address = implicit_location(ref DS, 0x0000000000002000);
-          let raised : event = try {{ PREFETCH(location); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ PREFETCH(location); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, emulator_read(64, 0x0000000000002000, 8))
         }}
     """
@@ -349,7 +349,8 @@ def test_a_ptcr_write_checks_the_format_and_the_root(shared_tree: Any, formats: 
           PTCR = Mk_PTCR_value(sail_zeros(64));
           ASCR = Mk_ASCR_value(sail_zeros(64));
           CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS = Mk_CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS_value({formats});
-          let raised : event = try {{ write_control_register(0x0000, {value}); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ write_control_register(0x0000, {value}); SINGLE_STEP }}
+            catch {{ Event(e, _) => e }};
           (raised, PTCR.bits)
         }}
     """
@@ -386,7 +387,7 @@ def test_srestore_checks_the_saved_event_state(shared_tree: Any, record: str, ex
           UCTL = Mk_UCTL_value(sail_zeros(64));
           let _ = emulator_write(64, 0x0000000000002000, 8, {record});
           R1 = 0x0000000000002000;
-          let raised : event = try {{ SRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ SRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, STATUS.bits, DFA)
         }}
     """
@@ -531,7 +532,7 @@ def test_swpt_switches_the_page_table_and_clears_ascr(shared_tree: Any, source: 
             Mk_CPUID_ADDRESS_WIDTHS_TRANSLATION_FORMATS_value(sail_zeros(64)) with LA45 = 0b1
           ];
           R1 = {source};
-          let raised : event = try {{ SWPT(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ SWPT(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, PTCR.bits, ASCR.bits)
         }}
     """
@@ -559,7 +560,8 @@ def test_swpta_switches_the_page_table_with_a_context(shared_tree: Any, source: 
           ];
           R1 = {source};
           R2 = 0xFFFFFFFFFFFF1234;
-          let raised : event = try {{ SWPTA(GENERAL(ref R1), GENERAL(ref R2)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ SWPTA(GENERAL(ref R1), GENERAL(ref R2)); SINGLE_STEP }}
+            catch {{ Event(e, _) => e }};
           (raised, PTCR.bits, ASCR.bits)
         }}
     """
@@ -600,7 +602,7 @@ def test_wrseg_writes_a_valid_segment_value(shared_tree: Any, source: str, expec
           GS1 = Mk_SEGMENT_value(0x0000000000013FFE);
           R1 = {source};
           let raised : event = try {{ WRSEG(GENERAL(ref R1), SEGMENT(ref GS1)); SINGLE_STEP }}
-            catch {{ Event(e) => e }};
+            catch {{ Event(e, _) => e }};
           (raised, GS1.bits)
         }}
     """
@@ -661,7 +663,7 @@ def test_wrstatus_updates_ie_ni_tf_and_rf(shared_tree: Any, source: str, expecte
         function scenario() = {{
           STATUS = Mk_STATUS_value(0x0011);
           R1 = {source};
-          let raised : event = try {{ WRSTATUS(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ WRSTATUS(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, STATUS.bits)
         }}
     """

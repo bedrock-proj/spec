@@ -60,13 +60,6 @@ function exception_delivery(raised, addresses, payload) = {
   }
 }
 
-let no_payload : FRAME_payload = struct {
-  ERROR_CODE = sail_zeros(64),
-  FAULT_EA = sail_zeros(64),
-  FAULT_LINEAR = sail_zeros(64),
-  EVENT_AUX = sail_zeros(64),
-}
-
 // A maskable interrupt of the identity, or an NMI with the selector from its source. The saved PC is the address of
 // the next instruction that the interrupted context executes.
 val source_delivery : (event_class, bits(24), bits(64)) -> delivery
@@ -158,7 +151,7 @@ function enter(event_delivery) = {
     try {
       translations = translate_access(location, 8 * count, ACCESS_STORE, false)
     } catch {
-      Event(_) => return Some(EVENT_FRAME_ADDRESS_FAILURE),
+      Event(_, _) => return Some(EVENT_FRAME_ADDRESS_FAILURE),
     };
     var rest = translations;
     while not(is_empty(rest)) do {

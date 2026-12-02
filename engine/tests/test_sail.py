@@ -125,7 +125,7 @@ def test_a_write_to_a_read_only_control_register_names_no_control_register(share
             write_control_register(0x0300, 0x0000000000000020);
             false
           } catch {
-            Event(INVALID_CONTROL_SELECTOR) => ICAP.bits == 0x0000000000000010,
+            Event(INVALID_CONTROL_SELECTOR, _) => ICAP.bits == 0x0000000000000010,
             _ => false
           }
         }
@@ -139,7 +139,7 @@ def test_a_write_to_itop_names_no_control_register(shared_tree: Any) -> None:
     scenario = """
         val scenario : unit -> event
         function scenario() = {
-          try { write_control_register(0x0302, 0x0000000000000001); SINGLE_STEP } catch { Event(raised) => raised }
+          try { write_control_register(0x0302, 0x0000000000000001); SINGLE_STEP } catch { Event(raised, _) => raised }
         }
     """
     assert tree.evaluate(scenario, "scenario()") == "INVALID_CONTROL_SELECTOR"
@@ -162,7 +162,7 @@ def test_a_write_to_idata_through_bank_zero_names_no_control_register(shared_tre
         val scenario : unit -> event
         function scenario() = {
           ISEL = Mk_ISEL_value(0x0000000000000000);
-          try { write_control_register(0x0304, 0x0000000000000002); SINGLE_STEP } catch { Event(raised) => raised }
+          try { write_control_register(0x0304, 0x0000000000000002); SINGLE_STEP } catch { Event(raised, _) => raised }
         }
     """
     assert tree.evaluate(scenario, "scenario()") == "INVALID_CONTROL_SELECTOR"
@@ -176,7 +176,7 @@ def test_a_write_to_idata_with_the_bit_of_identity_zero_raises_reserved_control_
         function scenario() = {
           ICAP = Mk_ICAP_value(0x00000000000000FF);
           ISEL = Mk_ISEL_value(0x0000000000040000);
-          try { write_control_register(0x0304, 0x0000000000000001); SINGLE_STEP } catch { Event(raised) => raised }
+          try { write_control_register(0x0304, 0x0000000000000001); SINGLE_STEP } catch { Event(raised, _) => raised }
         }
     """
     assert tree.evaluate(scenario, "scenario()") == "RESERVED_CONTROL_BITS"
@@ -224,7 +224,7 @@ def test_vziplo_with_fewer_than_two_elements_raises_reserved_instruction_encodin
             VZIPLO(64, PREDICATE(ref P0), VECTOR(ref V2), VECTOR(ref V1));
             false
           } catch {
-            Event(RESERVED_INSTRUCTION_ENCODING) => V1 == before,
+            Event(RESERVED_INSTRUCTION_ENCODING, _) => V1 == before,
             _ => false
           }
         }
@@ -264,7 +264,7 @@ def test_a_translated_window_adds_the_base_and_checks_the_span(shared_tree: Any)
           let raised : event = try {
             let _ : bits(64) = read_memory(implicit_location(ref DS, 0x0000000000003FFC));
             SINGLE_STEP
-          } catch { Event(found) => found };
+          } catch { Event(found, _) => found };
           (value, raised)
         }
     """
@@ -280,7 +280,7 @@ def _segment_access(segment: str, offset: str, bytes_: int = 8) -> str:
         function scenario() = {{
           DS = Mk_SEGMENT_value({segment});
           try {{ Some(segment_linear_address(implicit_location(ref DS, {offset}), {bytes_})) }}
-          catch {{ Event(SEGMENT_BOUNDS_VIOLATION) => None() }}
+          catch {{ Event(SEGMENT_BOUNDS_VIOLATION, _) => None() }}
         }}
     """
 
@@ -395,7 +395,7 @@ def _rdcr(setup: str, selector: str) -> str:
           let raised : event = try {{
             value = read_control_register({selector});
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, value)
         }}
     """
@@ -453,7 +453,7 @@ def test_wrcr_to_ecs_rejects_a_reserved_segment_value(shared_tree: Any) -> None:
           let raised : event = try {
             write_control_register(0x0111, 0x0000000000020002);
             SINGLE_STEP
-          } catch { Event(found) => found };
+          } catch { Event(found, _) => found };
           (raised, ECS.bits)
         }
     """
@@ -486,7 +486,7 @@ def test_wrcr_to_an_event_stack_register_rejects_a_value_it_does_not_accept(
           let raised : event = try {{
             write_control_register({selector}, {value});
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, {read})
         }}
     """
@@ -522,7 +522,7 @@ def test_wrcr_to_epc_rejects_an_address_that_is_not_an_entry_address(shared_tree
           let raised : event = try {{
             write_control_register(0x0110, {value});
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, EPC)
         }}
     """
@@ -563,7 +563,7 @@ def _wrcr(setup: str, selector: str, value: str, read: str) -> str:
           let raised : event = try {{
             write_control_register({selector}, {value});
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, {read})
         }}
     """
@@ -687,7 +687,7 @@ def test_a_walk_ignores_sw_and_rejects_a_reserved_descriptor_bit(
           PTCR = Mk_PTCR_value(0x0000000000100005);
           let _ = emulator_write(64, 0x0000000000812345, 8, 0x0102030405060708);
           try {{ Some(read_memory(implicit_location(ref DS, 0x0000000000812345)) : bits(64)) }}
-          catch {{ Event(MALFORMED_PAGE_TABLE_ENTRY) => None() }}
+          catch {{ Event(MALFORMED_PAGE_TABLE_ENTRY, _) => None() }}
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == result
@@ -706,7 +706,7 @@ def test_a_store_through_a_disabled_segment_writes_no_byte(shared_tree: Any) -> 
           let raised : event = try {
             write_memory(implicit_location(ref DS, 0x0000000000000100), 0x1122334455667788);
             SINGLE_STEP
-          } catch { Event(found) => found };
+          } catch { Event(found, _) => found };
           (raised, emulator_read(64, 0x0000000000000100, 8))
         }
     """
@@ -727,7 +727,7 @@ def test_a_stack_record_that_leaves_the_segment_writes_no_byte(shared_tree: Any)
           let raised : event = try {
             write_stack([0x1111111111111111, 0x2222222222222222]);
             SINGLE_STEP
-          } catch { Event(found) => found };
+          } catch { Event(found, _) => found };
           (raised, emulator_read(64, 0x0000000000013FF4, 8), SP)
         }
     """
@@ -805,7 +805,7 @@ def test_a_stack_record_read_that_leaves_the_segment_changes_no_sp(shared_tree: 
           PTCR = Mk_PTCR_value(sail_zeros(64));
           SS = Mk_SEGMENT_value(0x0000000000011400);
           SP = 0x0000000000003FFC;
-          let raised : event = try { let _ = read_NEAR_RETURN(); SINGLE_STEP } catch { Event(found) => found };
+          let raised : event = try { let _ = read_NEAR_RETURN(); SINGLE_STEP } catch { Event(found, _) => found };
           (raised, SP)
         }
     """
@@ -889,7 +889,7 @@ def test_divmods_writes_the_truncated_quotient_and_the_remainder(
           let raised : event = try {{
             DIVMODS(8, GENERAL(ref R1), GENERAL(ref R2), GENERAL(ref R3));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, R2, R3)
         }}
     """
@@ -935,7 +935,7 @@ def test_ldp_loads_an_aligned_16_byte_value_into_the_pair(shared_tree: Any, offs
           let raised : event = try {{
             LDP(implicit_location(ref DS, {offset}), GENERAL_PAIR((ref R2, ref R3)));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, R2, R3)
         }}
     """
@@ -958,7 +958,7 @@ def test_a_misaligned_atomic_operand_raises_alignment_fault_and_writes_no_memory
             CMPXCHG(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), GENERAL(ref R2),
                     implicit_location(ref DS, 0x0000000000002004));
             SINGLE_STEP
-          } catch { Event(found) => found };
+          } catch { Event(found, _) => found };
           (raised, emulator_read(64, 0x0000000000002004, 8))
         }
     """
@@ -992,7 +992,7 @@ def test_fetchadd_returns_the_old_value_and_stores_the_sum(shared_tree: Any, lea
             let memory : address = implicit_location(ref DS, 0x0000000000812340);
             FETCHADD(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), memory);
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, 0x0000000000812340, 8), R1)
         }}
     """
@@ -1070,7 +1070,7 @@ def test_fcall_with_a_live_resident_continuation_raises_invalid_control_transiti
           {_LINK_STATE}
           LPC = 0x0000000000004005;
           LPA = Mk_LPA_value(0x8000000000000000);
-          let raised : event = try {{ FCALL(Relative(0x0000000000000010)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ FCALL(Relative(0x0000000000000010)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, LPC)
         }}
     """
@@ -1297,7 +1297,7 @@ def test_a_stacked_return_rejects_a_reserved_saved_xs(shared_tree: Any) -> None:
           };
           deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
           write_memory(implicit_location(ref SS, SP + 0x0000000000000038), 0x0000000000020002);
-          try { let _ = event_return(); SINGLE_STEP } catch { Event(raised) => raised }
+          try { let _ = event_return(); SINGLE_STEP } catch { Event(raised, _) => raised }
         }
     """
     )
@@ -1459,7 +1459,7 @@ def test_a_landing_on_an_instruction_other_than_cfiland_raises_indirect_landing_
           let _ = emulator_write(64, 0x0000000000003000, 2, 0x1283);
           PC = 0x0000000000003000;
           LANDING_PENDING = 0b1;
-          let raised : event = try { let _ = fetch_instruction(); SINGLE_STEP } catch { Event(e) => e };
+          let raised : event = try { let _ = fetch_instruction(); SINGLE_STEP } catch { Event(e, _) => e };
           (raised, LANDING_PENDING)
         }
     """
@@ -1527,7 +1527,7 @@ def test_the_first_fetch_after_eret_makes_the_landing_check(shared_tree: Any) ->
           };
           deliver(exception_delivery(PAGE_NOT_PRESENT, addresses, no_payload));
           let _ = event_return();
-          try { let _ = fetch_instruction(); SINGLE_STEP } catch { Event(e) => e }
+          try { let _ = fetch_instruction(); SINGLE_STEP } catch { Event(e, _) => e }
         }
     """
     )
@@ -1573,7 +1573,7 @@ def test_a_decode_event_of_a_supervisor_instruction_comes_before_the_privilege_c
           STATUS = [STATUS with PM = 0b0];
           {store(0x3000, invdcache)}
           PC = 0x0000000000003000;
-          try {{ execute(fetch_instruction()); SINGLE_STEP }} catch {{ Event(e) => e }}
+          try {{ execute(fetch_instruction()); SINGLE_STEP }} catch {{ Event(e, _) => e }}
         }}
     """
     )
@@ -1694,7 +1694,7 @@ def test_the_start_of_a_repeat_checks_the_body_also_when_the_counter_is_zero(
           PC = 0x0000000000003000;
           let instruction = fetch_instruction();
           STATUS = [STATUS with PM = {mode}];
-          try {{ execute(instruction); SINGLE_STEP }} catch {{ Event(e) => e }}
+          try {{ execute(instruction); SINGLE_STEP }} catch {{ Event(e, _) => e }}
         }}
     """
     )
@@ -1974,7 +1974,8 @@ def test_decode_raises_unavailable_instruction_extension_while_a_required_bit_is
             with FP = {available}];
           try {{
             match decode({_FADD_D}) {{ FADD_FORM0(_) => "true", _ => "false" }}
-          }} catch {{ Event(UNAVAILABLE_INSTRUCTION_EXTENSION) => "UNAVAILABLE_INSTRUCTION_EXTENSION", _ => "other" }}
+          }}
+            catch {{ Event(UNAVAILABLE_INSTRUCTION_EXTENSION, _) => "UNAVAILABLE_INSTRUCTION_EXTENSION", _ => "other" }}
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == f'"{expected}"'
@@ -1994,7 +1995,7 @@ def test_the_availability_check_comes_before_the_field_value_check(
         function scenario() = {{
           CPUID_BASE_INSTRUCTIONS_FEATURES = [Mk_CPUID_BASE_INSTRUCTIONS_FEATURES_value(sail_zeros(64))
             with BF = {available}];
-          try {{ let _ = decode({record}); SINGLE_STEP }} catch {{ Event(raised) => raised }}
+          try {{ let _ = decode({record}); SINGLE_STEP }} catch {{ Event(raised, _) => raised }}
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
@@ -2039,7 +2040,7 @@ def test_an_approximate_instruction_whose_contract_is_absent_raises_invalid_oper
           CPUID_FPTRANSA_FSINA = [Mk_CPUID_FPTRANSA_FSINA_value(0x0000000001000100) with PRESENT = {present}];
           F1 = 0x0000000000000011;
           F2 = 0x0000000000000022;
-          let raised : event = try {{ execute(decode({_FSINA_D})); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ execute(decode({_FSINA_D})); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, F2 == 0x0000000000000022)
         }}
     """
@@ -2114,9 +2115,9 @@ def test_invdcache_translates_its_address_before_the_event(shared_tree: Any, lea
         function scenario() = {{
           paged({leaf});
           let location : address = implicit_location(ref DS, 0x0000000000812345);
-          let raised : event = try {{ INVDCACHE(location); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ INVDCACHE(location); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           let block : bits(64) = try {{ cache_block(CACHE_INVALIDATE_DATA, location).block }} catch {{
-            Event(_) => sail_zeros(64)
+            Event(_, _) => sail_zeros(64)
           }};
           assert(emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708);
           (raised, block)
@@ -2225,7 +2226,7 @@ def test_rdcr_reads_the_control_register_of_its_selector(
           ];
           {setup}
           R2 = 0x0000000000000022;
-          let raised : event = try {{ RDCR({selector}, GENERAL(ref R2)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ RDCR({selector}, GENERAL(ref R2)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, R2)
         }}
     """
@@ -2276,7 +2277,8 @@ def test_tarm_arms_the_timer_or_posts_its_identity(
           interrupt_pending = [||];
           R1 = {deadline};
           R2 = {identity};
-          let raised : event = try {{ TARM(GENERAL(ref R1), GENERAL(ref R2)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ TARM(GENERAL(ref R1), GENERAL(ref R2)); SINGLE_STEP }}
+            catch {{ Event(e, _) => e }};
           (raised, DEADLINE, DEADLINE_CONTROL.bits, identity_in(0x000005, interrupt_pending))
         }}
     """
@@ -2364,7 +2366,7 @@ def test_save_writes_the_base_user_state_record(shared_tree: Any, address: int, 
           DS = Mk_SEGMENT_value(0x0000000000003FFE);
           {newline.join(setup for setup, _ in _USER_RECORD)}
           R1 = 0x{address:016X};
-          let raised : event = try {{ SAVE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ SAVE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, {check})
         }}
     """
@@ -2423,7 +2425,7 @@ def test_a_payload_table_operand_allows_only_the_values_of_its_table(
               FMOVCR_FORM0(o) => if o.fconst_id == FMOVCR_CONSTANT_PI then SINGLE_STEP else INVALID_OPCODE,
               _ => INVALID_OPCODE,
             }}
-          }} catch {{ Event(raised) => raised }}
+          }} catch {{ Event(raised, _) => raised }}
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected

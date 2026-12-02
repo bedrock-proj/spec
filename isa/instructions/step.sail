@@ -27,7 +27,7 @@ function evaluate_triggers(executing, address) =
       execute(executing);
       true
     } catch {
-      Event(_) => false,
+      Event(_, _) => false,
     };
     let found = trigger_found;
     restore_model_state(saved);
@@ -76,14 +76,14 @@ function execute_next() = {
       },
     }
   } catch {
-    Event(raised) => {
+    Event(raised, payload) => {
       let addresses : exception_addresses = struct {
         instruction = start,
         following = next_instruction_address(),
         source = start,
       };
       set_next_pc(start);
-      deliver(exception_delivery(raised, addresses, no_payload))
+      deliver(exception_delivery(raised, addresses, payload))
     },
   }
 }
@@ -117,10 +117,10 @@ function iterate(body, counter) = {
       },
     }
   } catch {
-    Event(raised) => {
+    Event(raised, payload) => {
       let addresses : exception_addresses = struct {instruction = REPEAT_PC, following = REPEAT_PC, source = REPEAT_PC};
       set_next_pc(REPEAT_PC);
-      deliver(exception_delivery(raised, addresses, no_payload))
+      deliver(exception_delivery(raised, addresses, payload))
     },
   }
 }

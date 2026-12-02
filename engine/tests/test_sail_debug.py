@@ -38,7 +38,7 @@ def _read(slot: int, bank: int) -> str:
 
 def _caught(statements: str) -> str:
     """A Sail expression: the event that statements raise, or SINGLE_STEP when they raise none."""
-    return f"try {{ {statements} SINGLE_STEP }} catch {{ Event(e) => e }}"
+    return f"try {{ {statements} SINGLE_STEP }} catch {{ Event(e, _) => e }}"
 
 
 def _run(tree: Any, result: str, body: str, slots: int = 4) -> str:

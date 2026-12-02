@@ -50,7 +50,7 @@ def _run(tree: Any, result: str, body: str) -> str:
 
 
 def _raised(call: str) -> str:
-    return f"let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(e) => e }};"
+    return f"let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(e, _) => e }};"
 
 
 # Branches.

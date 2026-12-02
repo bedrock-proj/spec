@@ -40,7 +40,7 @@ def _execute(instruction: str, src: str, results: list[tuple[int, str]], fstatus
           F1 = 0x00000000{src[2:]};
           F2 = sail_zeros(64);
           let raised : event = try {{ {instruction}(32, FLOAT(ref F1), FLOAT(ref F2)); SINGLE_STEP }} catch {{
-            Event(found) => found
+            Event(found, _) => found
           }};
           (raised, F2[31 .. 0], FFLAGS.bits)
         }}
@@ -231,7 +231,7 @@ def _sincos(src: str, results: list[str], fstatus: str) -> str:
           let raised : event = try {{
             FSINCOSA(32, FLOAT(ref F1), FLOAT(ref F2), FLOAT(ref F3));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, F2[31 .. 0], F3[31 .. 0], FFLAGS.bits)
         }}
     """

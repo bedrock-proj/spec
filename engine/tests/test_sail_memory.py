@@ -87,9 +87,9 @@ def test_a_cache_maintenance_other_than_invdcache_checks_a_load_of_one_byte(
         function scenario() = {{
           paged({leaf});
           let location : address = implicit_location(ref DS, 0x0000000000812345);
-          let raised : event = try {{ {call}(location); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ {call}(location); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           let block : bits(64) = try {{ cache_block({operation}, location).block }} catch {{
-            Event(_) => sail_zeros(64)
+            Event(_, _) => sail_zeros(64)
           }};
           assert(emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708);
           (raised, block)
@@ -159,7 +159,7 @@ def test_fetchxchg_stores_the_value_only_after_the_checks_of_the_atomic_access(
           let raised : event = try {{
             FETCHXCHG(32, MEMORY_ORDER_RELAXED, GENERAL(ref R1), implicit_location(ref DS, {offset}));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, 0x0000000000812340, 8), R1)
         }}
     """
@@ -184,7 +184,7 @@ def _cmpxchgp(expected_high: str, offset: str) -> str:
             CMPXCHGP(MEMORY_ORDER_SEQCST, GENERAL_PAIR((ref R2, ref R3)), GENERAL_PAIR((ref R4, ref R5)),
                      implicit_location(ref DS, {offset}));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, FLAGS.bits, emulator_read(64, 0x0000000000002000, 8), emulator_read(64, 0x0000000000002008, 8),
            R2, R3)
         }}
@@ -244,7 +244,7 @@ def test_stp_stores_the_pair_as_one_aligned_16_byte_value(shared_tree: Any, offs
           let raised : event = try {{
             STP(GENERAL_PAIR((ref R2, ref R3)), implicit_location(ref DS, {offset}));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, {offset}, 8), emulator_read(64, {offset} + 0x0000000000000008, 8))
         }}
     """
@@ -282,7 +282,7 @@ _XCHG = (
         else if form == 1 then XCHG(64, GENERAL(ref R1), Memory(location))
         else XCHG(64, Memory(location), GENERAL(ref R1));
         SINGLE_STEP
-      } catch { Event(found) => found };
+      } catch { Event(found, _) => found };
       (raised, R1, if form == 0 then R2 else emulator_read(64, 0x0000000000812340, 8))
     }
 """
@@ -324,7 +324,7 @@ _USER_MOVE = (
         else if instruction == 2 then MOVUU(64, Memory(current), Memory(user))
         else MOVUC(64, Memory(current), Memory(user));
         SINGLE_STEP
-      } catch { Event(found) => found };
+      } catch { Event(found, _) => found };
       (raised, R1, emulator_read(64, 0x0000000000812340, 8))
     }
 """
@@ -364,7 +364,7 @@ def test_movuc_writes_its_destination_in_the_current_domain(shared_tree: Any) ->
           let location : address = implicit_location(ref DS, 0x0000000000812340);
           R1 = 0x3333333333333333;
           let raised : event = try {{ MOVUC(64, GENERAL(ref R1), Memory(location)); SINGLE_STEP }} catch {{
-            Event(found) => found
+            Event(found, _) => found
           }};
           (raised, emulator_read(64, 0x0000000000812340, 8))
         }}
@@ -399,7 +399,7 @@ def test_prefetchnt_makes_no_access_and_raises_no_event(shared_tree: Any) -> Non
           let raised : event = try {
             PREFETCHNT(implicit_location(ref DS, 0x0000000000812345));
             SINGLE_STEP
-          } catch { Event(found) => found };
+          } catch { Event(found, _) => found };
           (raised, R1 == 0x0000000000000011 & emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708)
         }
     """
@@ -428,7 +428,7 @@ def test_movnt_stores_the_register_at_the_size_as_an_ordinary_store(shared_tree:
           let raised : event = try {{
             MOVNT(16, GENERAL(ref R1), Memory(implicit_location(ref DS, 0x0000000000812340)));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, 0x0000000000812340, 8))
         }}
     """

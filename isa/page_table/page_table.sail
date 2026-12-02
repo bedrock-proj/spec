@@ -125,7 +125,7 @@ $[sail_helper "Address Translation"]
 val segment_pre_translation : address -> option(bits(64))
 function segment_pre_translation(location) =
   try Some(segment_linear_address(location, 1)) catch {
-    Event(_) => None(),
+    Event(_, _) => None(),
   }
 
 val is_empty : forall ('a : Type). list('a) -> bool
@@ -539,7 +539,7 @@ function valid_entry_address(entry) = {
       let _ = translate_access(location, 1, ACCESS_FETCH, false);
       true
     } catch {
-      Event(_) => false,
+      Event(_, _) => false,
     }
   }
 }
@@ -604,7 +604,7 @@ function query_translation(linear) =
     else if representable(unsigned(linear)) then Some(linear)
     else None()
   } catch {
-    Event(_) => None(),
+    Event(_, _) => None(),
   }
 
 // The level of a page-table level number from 1 (L1) through 4 (L4).

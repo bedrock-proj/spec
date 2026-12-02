@@ -32,7 +32,7 @@ def _float_immediate(size: int, compact: str, payload: str, f1: str, fstatus: st
           let raised : event = try {{
             execute(FADD_FORM1(struct {{size = {size}, src = src, dst = ref F1}}));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, F1, FFLAGS.bits)
         }}
     """
@@ -83,7 +83,7 @@ def _register_form(form: int, size: int, source: str, before: str, read: str) ->
           let operands : FCVTS_FORM{form}_operands =
             struct {{size = {size}, src = ref {"R1" if form == 3 else "F1"}, dst = ref {read}}};
           let raised : event = try {{ execute(FCVTS_FORM{form}(operands)); SINGLE_STEP }} catch {{
-            Event(found) => found
+            Event(found, _) => found
           }};
           (raised, {read}, FFLAGS.bits)
         }}
@@ -142,7 +142,7 @@ def test_fcvts_to_h_writes_the_bytes_of_h_to_memory(shared_tree: Any, source: st
           let raised : event = try {{
             FCVTS_TO_FLOAT(16, FLOAT(ref F1), Memory(implicit_location(ref DS, 0x0000000000002000)));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, emulator_read(64, 0x0000000000002000, 2), FFLAGS.bits)
         }}
     """
@@ -173,7 +173,7 @@ def _execute(clause: str, fields: str, setup: str, result: str) -> str:
           {FP_STATE}
           {setup}
           let operands : {clause}_operands = struct {{{fields}}};
-          let raised : event = try {{ execute({clause}(operands)); SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ execute({clause}(operands)); SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, {result}, FFLAGS.bits)
         }}
     """
@@ -326,7 +326,7 @@ def _fsina(src: str, fstatus: str, results: str) -> str:
           F1 = 0x00000000{src[2:]};
           F2 = sail_zeros(64);
           let raised : event = try {{ FSINA(32, FLOAT(ref F1), FLOAT(ref F2)); SINGLE_STEP }} catch {{
-            Event(found) => found
+            Event(found, _) => found
           }};
           (raised, F2, FFLAGS.bits)
         }}
@@ -669,7 +669,7 @@ def test_the_writes_of_fp_status(shared_tree: Any, instruction: str, register: s
           R1 = 0xFFFFFFFFFFFFFFFF;
           let raised : event = try {{
             execute({instruction.upper()}_FORM0(struct {{src = ref R1}})); SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, sail_zero_extend({register}.bits, 64), FP_STATE_MODIFIED)
         }}
     """
@@ -726,7 +726,7 @@ def _direct(call: str, setup: str, result: str) -> str:
         function scenario() = {{
           {FP_STATE}
           {setup}
-          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, {result}, FFLAGS.bits)
         }}
     """
@@ -816,7 +816,7 @@ def test_fmovcc_takes_the_causes_of_an_fea_immediate_only_when_it_moves(
           let raised : event = try {{
             FMOVcc(32, {condition}, Immediate(0x3F800000), FLOAT(ref F2));
             SINGLE_STEP
-          }} catch {{ Event(found) => found }};
+          }} catch {{ Event(found, _) => found }};
           (raised, F2, FFLAGS.bits, fp_operand_causes.NX)
         }}
     """
@@ -881,7 +881,7 @@ def test_fmovcr_decodes_only_a_constant_id_of_its_table(make_tree: Any, constant
               FMOVCR_FORM0(fields) => match fields.fconst_id {{ FMOVCR_CONSTANT_NEG_ZERO => "NEG_ZERO", _ => "other" }},
               _ => "other",
             }}
-          }} catch {{ Event(RESERVED_INSTRUCTION_ENCODING) => "RESERVED_INSTRUCTION_ENCODING", _ => "event" }}
+          }} catch {{ Event(RESERVED_INSTRUCTION_ENCODING, _) => "RESERVED_INSTRUCTION_ENCODING", _ => "event" }}
         }}
     """
     assert tree.evaluate(scenario, "scenario()") == expected
@@ -974,7 +974,7 @@ def test_frestore_checks_only_the_slots_of_set_presence_bits(shared_tree: Any, p
           {_RECORD_MEMORY}
           {store(0x2000, data)}
           FFLAGS = Mk_FFLAGS_value(0x0007);
-          let raised : event = try {{ FRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ FRESTORE(GENERAL(ref R1)); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, FFLAGS.bits)
         }}
     """
@@ -1100,7 +1100,7 @@ def test_a_floating_point_result_writes_fflags_only_after_its_store(
           F4 = 0x3FF8000000000000;
           F5 = 0x0000000000003E00;
           F6 = 0x000000007F800001;
-          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found) => found }};
+          let raised : event = try {{ {call}; SINGLE_STEP }} catch {{ Event(found, _) => found }};
           (raised, FFLAGS.bits, emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708)
         }}
     """

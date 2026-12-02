@@ -83,7 +83,7 @@ def execute_in_mode(instruction: bytes, mode: str, setup: str, read: str) -> str
           PC = 0x0000000000003000;
           let instruction = fetch_instruction();
           STATUS = [STATUS with PM = {mode}];
-          let raised : event = try {{ execute(instruction); SINGLE_STEP }} catch {{ Event(e) => e }};
+          let raised : event = try {{ execute(instruction); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, {read})
         }}
     """
