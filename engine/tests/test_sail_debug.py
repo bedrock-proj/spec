@@ -584,3 +584,31 @@ def test_a_trace_unit_that_ends_in_an_event_raises_no_single_step(shared_tree: A
     )
     # The frame at SP is the only one: its saved SP is the SP before the instruction.
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000088000)"
+
+
+_BKPT = encoded("0", "0000111")
+_HALT = encoded("10", "10111000000000")
+
+
+def test_bkpt_commits_its_trace_unit_and_clears_rf(shared_tree: Any) -> None:
+    # U-273: BKPT completes, so a sampled RF of 1 is cleared before the entry saves STATUS, and no SINGLE_STEP follows.
+    tree = shared_tree(["bkpt"])
+    scenario = stepped(
+        _BKPT,
+        _with_status("RF = 0b1, TF = 0b1"),
+        f"({frame_is('EXPLICIT_BREAKPOINT')}, {FRAME_HEADER}.SAVED_PC, {_SAVED_RF})",
+        "(bool, bits(64), bits(1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003001, 0b0)"
+
+
+def test_the_entry_of_single_step_after_halt_ends_the_halted_state(shared_tree: Any) -> None:
+    # U-274: the SINGLE_STEP handler at EPC runs at once; the saved PC is the instruction after HALT.
+    tree = shared_tree(["halt"])
+    scenario = stepped(
+        _HALT,
+        _with_status("TF = 0b1"),
+        f"({frame_is('SINGLE_STEP')}, {FRAME_HEADER}.SAVED_PC, halted, PC)",
+        "(bool, bits(64), bool, bits(64))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003002, false, 0x0000000000001000)"

@@ -77,6 +77,9 @@ function execute_next() = {
     }
   } catch {
     Event(raised, payload) => {
+      // An event after the instruction completes (EXPLICIT_BREAKPOINT, SYSTEM_CALL) ends a trace unit that commits:
+      // a sampled RF of 1 is cleared, and its entry clears TF, so no SINGLE_STEP follows (U-273).
+      if event_saved_pc(raised) == SAVED_PC_FOLLOWING & sampled[RF] == 0b1 then STATUS[RF] = 0b0;
       let addresses : exception_addresses = struct {
         instruction = start,
         following = next_instruction_address(),
@@ -139,10 +142,8 @@ val step_at_boundary : unit -> unit
 function step_at_boundary() =
   if shutdown then ()
   else if nmi_posted & ECR[V] == 0b1 & STATUS[NI] == 0b0 then {
-    halted = false;
     if deliver_entered(source_delivery(EVENT_CLASS_NMI, nmi_selector, boundary_pc())) then nmi_posted = false
   } else if interrupt_admitted() then {
-    halted = false;
     let identity = interrupt_top();
     if deliver_entered(source_delivery(EVENT_CLASS_INTERRUPT, identity, boundary_pc())) then
       interrupt_pending = identity_set(identity, bitzero, interrupt_pending)

@@ -3,7 +3,7 @@
 // Shutdown: the logical processor executes no instruction until a platform reset.
 register shutdown : bool
 
-// The halted state: the logical processor fetches no instruction until it admits an NMI or a maskable interrupt.
+// The halted state: the logical processor fetches no instruction until an event enters (U-274).
 register halted : bool = false
 
 $[sail_helper "Events"]
@@ -197,7 +197,9 @@ function enter(event_delivery) = {
   if d.failure then DFA = 0b1;
   if d.nmi then ECR[NMI_P] = 0b0;
   REPEAT_CONTROL[ACTIVE] = 0b0;
+  halted = false;
   event_enter();
+  fence(FENCE_ALL);
   None()
 }
 
@@ -311,9 +313,11 @@ function event_return() = {
   let bank = UCTL[V] == 0b1;
   let direct = STATUS[PM] == 0b1 & STATUS[EA] == 0b0 & STATUS[EDEPTH] == 0x0 & STATUS[UO] == 0b0 & bank;
   let outer = STATUS[EA] == 0b1 & STATUS[EDEPTH] == 0x1 & STATUS[UO] == 0b1 & bank;
-  if direct | outer then bank_return()
-  else if STATUS[EA] == 0b1 then stacked_return()
-  else raise_event(INVALID_CONTROL_TRANSITION)
+  let flags : bits(16) = if direct | outer then bank_return()
+    else if STATUS[EA] == 0b1 then stacked_return()
+    else raise_event(INVALID_CONTROL_TRANSITION);
+  fence(FENCE_ALL);
+  flags
 }
 
 // A warm reset, as the Reset section of the Events chapter gives: each register and control register takes its warm
