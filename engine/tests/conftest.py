@@ -1,4 +1,7 @@
-"""Shared test trees. A tree copies the real spec but keeps only the instructions and extensions a test names."""
+"""Shared test trees. The tests read a copy of the spec in which every instruction member directory is a member: one
+that its listing does not name (U-120) is registered with temporary encodings (unlisted_instructions). A tree copies
+that copy but keeps only the instructions and extensions a test names.
+"""
 
 from __future__ import annotations
 
@@ -17,6 +20,7 @@ from tempfile import TemporaryDirectory
 from typing import TextIO
 
 import pytest
+from unlisted_instructions import register_unlisted
 
 from bedrock.document.sail import SailReference, sail_reference
 from bedrock.isa import IsaSpec, load_isa
@@ -55,9 +59,21 @@ def pytest_unconfigure(config: pytest.Config) -> None:
 
 
 @pytest.fixture(scope="session")
-def spec() -> IsaSpec:
-    """The real spec, loaded once. Tests only read it."""
-    return load_isa(SPEC)
+def spec_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The run's read-only copy of the spec with its unlisted instructions registered, made once per test run."""
+
+    def copy(directory: Path) -> None:
+        _copy_spec(directory)
+        register_unlisted(directory)
+        _read_only(directory / "isa")
+
+    return once(tmp_path_factory, "spec", copy)
+
+
+@pytest.fixture(scope="session")
+def spec(spec_root: Path) -> IsaSpec:
+    """The spec of spec_root, loaded once. Tests only read it."""
+    return load_isa(spec_root)
 
 
 def once(tmp_path_factory: pytest.TempPathFactory, name: str, build: Callable[[Path], None]) -> Path:
@@ -200,15 +216,23 @@ class SpecTree:
 
 
 class Tree(SpecTree):
-    """A copy of the spec in root that a test changes (see _link_spec for instructions and extensions)."""
+    """A copy in root, which a test changes, of source, the isa directory of a spec (see _link_spec for instructions
+    and extensions).
+    """
 
     def __init__(
-        self, root: Path, z3_memo: Path, instructions: Iterable[str] = (), extensions: Iterable[str] | None = None
+        self,
+        root: Path,
+        z3_memo: Path,
+        source: Path,
+        instructions: Iterable[str] = (),
+        extensions: Iterable[str] | None = None,
     ) -> None:
         super().__init__(root, z3_memo)
         with TemporaryDirectory() as links:
-            _link_spec(Path(links), SPEC / "isa", instructions, extensions)
+            _link_spec(Path(links), source, instructions, extensions)
             shutil.copytree(Path(links, "isa"), root / "isa", ignore=shutil.ignore_patterns("__pycache__"))
+        _writable(root / "isa")
 
     def write(self, relative: str, body: str) -> None:
         path = self.root / relative
@@ -277,6 +301,15 @@ def _read_only(directory: Path, directories: bool = True) -> None:
                 path.chmod(path.stat().st_mode & ~0o222)
 
 
+def _writable(directory: Path) -> None:
+    """Gives the owner write permission on directory and everything under it, which a copy of a read-only tree
+    lacks.
+    """
+    for here, _, files in os.walk(directory):
+        for path in [Path(here), *(Path(here, name) for name in files)]:
+            path.chmod(path.stat().st_mode | 0o200)
+
+
 def _z3_memo(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The z3 results that every Sail type check of this process (an xdist worker) reuses: a file of its own in the
     directory that BEDROCK_Z3_MEMO_DIR names, which outlives the run, or else a file in its temporary directory.
@@ -289,24 +322,19 @@ def _z3_memo(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture
-def make_tree(tmp_path: Path, tmp_path_factory: pytest.TempPathFactory) -> Callable[..., Tree]:
+def make_tree(tmp_path: Path, tmp_path_factory: pytest.TempPathFactory, spec_root: Path) -> Callable[..., Tree]:
     def make(instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> Tree:
-        return Tree(tmp_path, _z3_memo(tmp_path_factory), instructions, extensions)
+        return Tree(tmp_path, _z3_memo(tmp_path_factory), spec_root / "isa", instructions, extensions)
 
     return make
 
 
 @pytest.fixture(scope="session")
-def shared_tree(tmp_path_factory: pytest.TempPathFactory) -> Callable[..., SharedTree]:
+def shared_tree(tmp_path_factory: pytest.TempPathFactory, spec_root: Path) -> Callable[..., SharedTree]:
     """Makes the shared tree of the instructions and extensions (as make_tree takes them), once per test run."""
     trees: dict[tuple[tuple[str, ...], tuple[str, ...] | None], SharedTree] = {}
     z3_memo = _z3_memo(tmp_path_factory)
-
-    def copy(directory: Path) -> None:
-        _copy_spec(directory)
-        _read_only(directory / "isa")
-
-    spec_copy = once(tmp_path_factory, "spec", copy) / "isa"
+    spec_copy = spec_root / "isa"
 
     def make(instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> SharedTree:
         key = (tuple(sorted(set(instructions))), None if extensions is None else tuple(sorted(set(extensions))))

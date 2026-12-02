@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import SPEC, Tree, once
+from conftest import Tree, once
 
 from bedrock.document import INSTRUCTION_REFERENCE, ea, reference, renderer, select
 from bedrock.document.instruction import chosen_instructions
@@ -24,11 +24,11 @@ REFERENCE_LINKS = ("repcc",)
 
 
 @pytest.fixture(scope="session")
-def reference_text(spec: Any, tmp_path_factory: pytest.TempPathFactory) -> str:
-    """The reference that the real spec writes, written once per test run."""
+def reference_text(spec: Any, spec_root: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
+    """The reference that the spec of spec_root writes, written once per test run."""
 
     def build(output: Path) -> None:
-        write(reference(spec, SPEC), renderer(spec, SPEC), output)
+        write(reference(spec, spec_root), renderer(spec, spec_root), output)
 
     return (once(tmp_path_factory, "reference", build) / "main.tex").read_text()
 
