@@ -318,14 +318,15 @@ function event_return() = {
 }
 
 // A warm reset, as the Reset section of the Events chapter gives: each register and control register takes its warm
-// reset value, which ends the repeat state, the interrupt file clears each pending and enable bit and the TLBs are
-// invalidated. Execution continues at the PC that the reset gives.
+// reset value, which ends the repeat state, the interrupt file clears each pending and enable bit, every trigger slot
+// is disabled and the TLBs are invalidated. Execution continues at the PC that the reset gives.
 $[sail_helper "Events"]
 val warm_reset : unit -> unit
 function warm_reset() = {
   warm_reset_registers();
   interrupt_pending = [||];
   interrupt_enabled = [||];
+  disable_trigger_slots();
   invalidate_all();
   set_next_pc(PC)
 }

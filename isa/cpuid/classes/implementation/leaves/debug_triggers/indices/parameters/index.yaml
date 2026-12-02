@@ -4,4 +4,4 @@ description: "Debug-trigger slot count."
 prose: [semantics]
 layout: "________________________________________________SSSSSSSSSSSSSSSS"
 fields:
-  S: {name: SLOT_COUNT, kind: number, description: 'Exact number of slots that DTRSEL.SLOT accepts, at least 4.'}
+  S: {name: SLOT_COUNT, kind: number, parameter: trigger_slot_count, description: 'Exact number of slots that DTRSEL.SLOT accepts, at least 4.'}

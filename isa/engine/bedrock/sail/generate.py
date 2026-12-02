@@ -1,7 +1,7 @@
 """The Sail that the declarations give (U-012): register declarations, the enumerations of value tables and events,
-stack record types, the page-table descriptors, levels and paging formats, the operand type of instruction bodies and
-its reads and writes, the control-register write by selector (U-070, U-071), the FLAGS write of each instruction
-(U-119) and the stack record writes.
+stack record types, the page-table descriptors, levels and paging formats, the words of a trigger slot, the operand
+type of instruction bodies and its reads and writes, the control-register write by selector (U-070, U-071), the FLAGS
+write of each instruction (U-119) and the stack record writes.
 
 The Sail beside a control register's declaration (CONTROL_REGISTER_FILE) gives what its declaration does not, as
 functions with these names; the control-register write calls each one that the file declares:
@@ -18,6 +18,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from bedrock.control_register import ControlRegister
+from bedrock.debug import WORD_BITS, TriggerSlot
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.event import Event
@@ -108,7 +109,7 @@ def sail_instructions(spec: IsaSpec, root: Path) -> list[Instruction]:
 
 def declarations(spec: IsaSpec) -> str:
     """Types and state: registers, control registers, the privilege, value-table and event enumerations, stack record
-    structs, the page table, the operand widths and the CPUID results.
+    structs, the page table, the trigger slot, the operand widths and the CPUID results.
     """
     lines = ["// Generated from the declarations. Do not edit.", ""]
     constructors = _Constructors()
@@ -128,6 +129,8 @@ def declarations(spec: IsaSpec) -> str:
     for entity in spec.registry:
         if isinstance(entity, PageTable):
             lines += _page_table(spec, entity, constructors)
+        elif isinstance(entity, TriggerSlot):
+            lines += _trigger_slot(entity, constructors)
     lines += _operand_width(spec)
     lines += cpuid.declarations(spec)
     lines += cpuid.extension_declarations(spec, lambda table: _table_type(spec, table))
@@ -378,6 +381,64 @@ def _page_table(spec: IsaSpec, table: PageTable, constructors: _Constructors) ->
         "",
     ]
     return lines
+
+
+def _trigger_slot(slot: TriggerSlot, constructors: _Constructors) -> list[str]:
+    """bitfield <SLOT>_<WORD> and its reserved bits for each word with a layout; struct <SLOT> of the words, the zero
+    slot <SLOT>_zero and enum <SLOT>_WORD of the words, in bank order; the word of a bank, or None for a bank of no
+    word; the value of a word of a slot, and the slot with a word replaced by a value.
+    """
+    name = slot.identity
+    words = sorted(slot.words, key=lambda word: word.bank)
+    lines: list[str] = []
+    types = {}
+    for word in words:
+        if word.layout is None:
+            types[word.identity] = f"bits({WORD_BITS})"
+            continue
+        types[word.identity] = f"{name}_{word.identity}"
+        lines += _layout_bitfield(types[word.identity], word)
+    members = {word.identity: f"{name}_WORD_{word.identity}" for word in words}
+    constructors.add(slot.path, members.values())
+
+    def bits(word: str) -> str:
+        return f"slot.{word}" if types[word].startswith("bits(") else f"slot.{word}.bits"
+
+    def typed(word: str) -> str:
+        return "value" if types[word].startswith("bits(") else f"Mk_{types[word]}(value)"
+
+    def zero(word: str) -> str:
+        return (
+            f"sail_zeros({WORD_BITS})"
+            if types[word].startswith("bits(")
+            else f"Mk_{types[word]}(sail_zeros({WORD_BITS}))"
+        )
+
+    return [
+        *lines,
+        f"struct {name} = {{{', '.join(f'{word} : {kind}' for word, kind in types.items())}}}",
+        "",
+        f"let {name}_zero : {name} = struct {{{', '.join(f'{word} = {zero(word)}' for word in types)}}}",
+        "",
+        f"enum {name}_WORD = {{{', '.join(members.values())}}}",
+        "",
+        f"val {name}_word_of_bank : int -> option({name}_WORD)",
+        f"function {name}_word_of_bank(bank) = match bank {{",
+        *(f"  {word.bank} => Some({members[word.identity]})," for word in words),
+        "  _ => None(),",
+        "}",
+        "",
+        f"val {name}_word_value : ({name}, {name}_WORD) -> bits({WORD_BITS})",
+        f"function {name}_word_value(slot, word) = match word {{",
+        *(f"  {member} => {bits(word)}," for word, member in members.items()),
+        "}",
+        "",
+        f"val {name}_with_word : ({name}, {name}_WORD, bits({WORD_BITS})) -> {name}",
+        f"function {name}_with_word(slot, word, value) = match word {{",
+        *(f"  {member} => {{slot with {word} = {typed(word)}}}," for word, member in members.items()),
+        "}",
+        "",
+    ]
 
 
 def _layout_bitfield(name: str, declaration: Any) -> list[str]:

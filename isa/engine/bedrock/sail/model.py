@@ -42,7 +42,12 @@ SAIL = "sail"
 # Beside base.yaml: the settings of the model and the functions every part uses.
 SETTINGS = "base.sail"
 # Beside the declarations of state and memory, relative to a unit's root.
-STATE = ("event/event.sail", "page_table/page_table.sail", "stack_records/stack_record.sail")
+STATE = (
+    "event/event.sail",
+    "debug/trigger_slot.sail",
+    "page_table/page_table.sail",
+    "stack_records/stack_record.sail",
+)
 # Beside the declarations of operations, relative to a unit's root.
 OPERATIONS = (
     "condition_code.sail",
