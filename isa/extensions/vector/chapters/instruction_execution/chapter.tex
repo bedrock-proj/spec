@@ -24,9 +24,10 @@ execution continues with the remaining elements.
 The architecture does not specify which pending element an execution selects, or the order of the accesses. Each
 execution reads \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} again.
 
-An element-completion boundary is not an instruction retirement and not a debug-trace boundary. An asynchronous event
-can enter at an element-completion boundary. The saved \BedrockRef{isa/registers/SPECIAL/PC} is then the address of the
-instruction.
+An element-completion boundary is not an instruction retirement and not a debug-trace boundary. The executions of
+the instruction until it ends are one trace unit. An asynchronous event can enter at an element-completion boundary.
+The saved \BedrockRef{isa/registers/SPECIAL/PC} is then the address of the instruction. When an event enters before the
+instruction ends, the execution after the return starts a new trace unit.
 
 \subsubsection{Failures of an Element Access}\label{bedrock-section:instruction_execution:failures-of-an-element-access}
 

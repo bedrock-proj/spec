@@ -8,5 +8,12 @@ When \BedrockRef{isa/control_registers/PTCR#PE} is zero, ordinary memory accesse
 \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change
 \BedrockRef{isa/control_registers/PTCR}.
 
+\BedrockRef{isa/control_registers/PTCR#TT} takes only the values of its value table, whatever the value of
+\BedrockRef{isa/control_registers/PTCR#PE}, as the \nameref{bedrock-section:control_registers:field-values} section of
+the \nameref{bedrock-chapter:control_registers} chapter gives. For example, the reset value of
+\BedrockRef{isa/control_registers/PTCR} has \BedrockRef{isa/control_registers/PTCR#TT} \texttt{0b000}, which the table
+does not list. A \BedrockRef{isa/instructions/WRCR} that writes that value back raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+
 A successful \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/PTCR} commits the full register
 value. In the same step, it commits the TLB change that the changed fields select.

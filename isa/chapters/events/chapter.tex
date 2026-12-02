@@ -95,7 +95,7 @@ order:
 \begin{enumerate}
 \item The delivery-failure event of a delivery that failed.
 \item \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK}.
-\item \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT} of the instruction that completed.
+\item \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT} or \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} of the instruction that completed.
 \item \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} of the trace unit that completed.
 \item An \BedrockRef{isa/event/classes/NMI}.
 \item A maskable interrupt.
@@ -165,6 +165,7 @@ value are the same, and it gives both values otherwise. Each value is one of the
 A warm reset and a cold reset also make these changes:
 \begin{itemize}
 \item They end the repeat state.
+\item They discard an \BedrockRef{isa/event/classes/NMI} that the processor has not delivered.
 \item They invalidate the TLBs, the page-walk caches, decoded instructions and prefetched data of the logical processor.
 \item They keep the contents of the coherent data and instruction caches coherent.
 \end{itemize}

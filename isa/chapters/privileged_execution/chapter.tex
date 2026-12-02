@@ -1,10 +1,11 @@
 \section{Privileged Execution}\label{bedrock-chapter:privileged_execution}
 
 A logical processor runs in one of two privilege modes: user mode or supervisor mode.
-\BedrockRef{isa/registers/STATE/STATUS#PM} is 0 in user mode and 1 in supervisor mode. Only event entry and
-\BedrockRef{isa/instructions/ERET} change \BedrockRef{isa/registers/STATE/STATUS#PM}. Event entry sets
+\BedrockRef{isa/registers/STATE/STATUS#PM} is 0 in user mode and 1 in supervisor mode. Only event entry,
+\BedrockRef{isa/instructions/ERET} and a reset change \BedrockRef{isa/registers/STATE/STATUS#PM}. Event entry sets
 \BedrockRef{isa/registers/STATE/STATUS#PM} to 1, and \BedrockRef{isa/instructions/ERET} sets the mode of the context
-that it returns to.
+that it returns to. A reset gives \BedrockRef{isa/registers/STATE/STATUS} its reset value, as the
+\nameref{bedrock-section:events:reset} section of the \nameref{bedrock-chapter:events} chapter gives.
 
 \subsection{Privilege Modes}\label{bedrock-section:privileged_execution:privilege-modes}
 
@@ -83,7 +84,9 @@ The processor takes these steps in order for each entry:
 \BedrockRef{isa/control_registers/EXS}, the stack and the complete range of memory that the entry stores.
 \item The processor stores the data of the entry and makes all the changes of the entry as one transition.
 \end{enumerate}
-When a check or a store fails, the entry makes no change, and the processor delivers a delivery-failure event.
+When a check fails, the entry makes no change. When a store fails, the bytes that the entry stored before the
+failure stay in memory, and the entry makes no other change. In both cases, the processor delivers a delivery-failure
+event.
 
 \subsection{User-Origin Entry}\label{bedrock-section:privileged_execution:user-origin-entry}
 

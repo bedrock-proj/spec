@@ -106,7 +106,16 @@ For each instruction, the processor takes these steps in order:
 access.
 \item It evaluates the trigger slots.
 \end{enumerate}
-An event from steps 1 through 4 comes before a trigger event.
+An event from steps 1 through 4 comes before a trigger event. Step 1 includes the decode checks, the privilege check
+and each check of an operand value that the description of the instruction gives, such as the divisor check that raises
+\BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. A trigger event comes before
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} and before the events that occur after the
+instruction completes.
+
+For example, slot 0 is an execution breakpoint for the address of a \BedrockRef{isa/instructions/BKPT}. The processor
+raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} for the \BedrockRef{isa/instructions/BKPT}. After
+the return, the \BedrockRef{isa/instructions/BKPT} executes with \BedrockRef{isa/registers/STATE/STATUS#RF} 1 and
+raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}.
 
 A trigger event occurs before any memory access or device access of the instruction and before any result of the
 instruction commits. A matching access has no effect:

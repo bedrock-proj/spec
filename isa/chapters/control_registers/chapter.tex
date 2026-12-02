@@ -24,4 +24,11 @@ description of the register names reserved. Every reserved bit follows these rul
 \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS} and does not change the register.
 \end{itemize}
 
+\subsection{Field Values}\label{bedrock-section:control_registers:field-values}
+
+A field that names a value table takes the values that the table lists. Every other value of the field is reserved. A
+\BedrockRef{isa/instructions/WRCR} that writes a reserved value to such a field raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. The reset value of a
+field can be a reserved value. A \BedrockRef{isa/instructions/WRCR} cannot write that value back.
+
 \BedrockFragment{isa/control_registers}{formats}

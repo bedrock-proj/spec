@@ -30,8 +30,9 @@ ticks between them. For example, when one read gives \texttt{0xFFFFFFFFFFFFFFF0}
 \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL} holds the armed bit
 \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} and the interrupt identity
 \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#IDENTITY}. The timer is armed when
-\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} is 1. Of all instructions, only \BedrockRef{isa/instructions/TARM} and
-\BedrockRef{isa/instructions/TCANCEL} change the timer.
+\BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} is 1. Of all instructions, only \BedrockRef{isa/instructions/TARM},
+\BedrockRef{isa/instructions/TCANCEL} and \BedrockRef{isa/instructions/RESET} change the timer. The
+\nameref{bedrock-section:time:reset} section gives the change that \BedrockRef{isa/instructions/RESET} makes.
 
 When the timebase reaches the deadline of an armed timer, the timer expires. Expiry posts the identity of the timer to
 the interrupt file and clears \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} as one transition. After an

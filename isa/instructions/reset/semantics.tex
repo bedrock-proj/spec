@@ -5,7 +5,8 @@ commits, every earlier memory effect and every pending write-combining store of 
 effect of a younger instruction becomes visible before that commit. \BedrockRef{isa/instructions/RESET} then applies the
 warm reset to the executing logical processor, as the \nameref{bedrock-section:events:reset} section of the
 \nameref{bedrock-chapter:events} chapter gives. Execution continues at \BedrockRef{isa/control_registers/BOOTPC}.
-Instruction-fetch synchronization completes before the processor fetches the first instruction at \texttt{BOOTPC}.
+The warm reset invalidates the decoded instructions and the prefetched data of the logical processor before the
+processor fetches the first instruction at \texttt{BOOTPC}.
 \BedrockRef{isa/instructions/RESET} affects only the executing logical processor.
 
 For example, \BedrockRef{isa/instructions/RESET} is at \texttt{0x5000}, and \BedrockRef{isa/control_registers/BOOTPC}
