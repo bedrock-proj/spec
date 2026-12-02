@@ -943,7 +943,8 @@ def test_the_fmovcr_page_shows_its_constants_where_its_prose_places_them(make_tr
 
 def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_tree: Any, tmp_path: Path) -> None:
     # User answer of 2026-11-28: no Extension column; the meaning of an added field ends with the extension name.
-    tree: Tree = make_tree(["eret", "movuc", "reset", "wrcr", "wrstatus"])
+    # The Events chapter and its error codes link to these instructions.
+    tree: Tree = make_tree(["eret", "invdcache", "movuc", "reset", "wrcr", "wrstatus"])
     spec = tree.load()
     document = reference(spec, tree.root).only(["events"])
     text = write(document, renderer(spec, tree.root), tmp_path / "out").read_text()
