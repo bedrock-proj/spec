@@ -25,7 +25,7 @@ accuracy_contract:
     - '$2^{+\infty} = +\infty$'
     - '$2^{-\infty} = +0$'
   properties:
-    - "strictly increasing for finite inputs"
+    - "nondecreasing for finite inputs"
     - "result is nonnegative"
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}

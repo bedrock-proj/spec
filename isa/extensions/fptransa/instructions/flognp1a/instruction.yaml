@@ -26,7 +26,7 @@ accuracy_contract:
     - '$\ln(1 + (-0)) = -0$'
     - '$\ln(1 + (-1)) = -\infty$'
   properties:
-    - 'strictly increasing on $(-1, +\infty)$'
+    - 'nondecreasing on $(-1, +\infty)$'
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}

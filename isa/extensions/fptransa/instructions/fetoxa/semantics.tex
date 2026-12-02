@@ -38,8 +38,8 @@ For example, \texttt{FETOXA.S} reads \texttt{0x00400000}, the subnormal value $2
 and writes $+1$, which is \texttt{0x3F800000}, with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0,
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXA} approximates $e^{2^{-127}}$, which is slightly greater than 1.
 The bound of 1 ULP allows \texttt{0x3F7FFFFF}, \texttt{0x3F800000} and \texttt{0x3F800001}. The contract gives $+1$ at 0
-and a strictly increasing result, so the result for $2^{-127}$ is greater than $+1$. The approximation is
-\texttt{0x3F800001}, and
+and a nondecreasing result, so the result for $2^{-127}$ is at least $+1$. The approximation is \texttt{0x3F800000}
+or \texttt{0x3F800001}, and
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXA} generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 For example, \texttt{FETOXA.S} reads \texttt{0x42B20000}, which is 89. The magnitude of the reference value $e^{89}

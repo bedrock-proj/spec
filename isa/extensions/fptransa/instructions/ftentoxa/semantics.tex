@@ -40,8 +40,8 @@ For example, \texttt{FTENTOXA.S} reads \texttt{0x00400000}, the subnormal value 
 and writes $+1$, which is \texttt{0x3F800000}, with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0,
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} approximates $10^{2^{-127}}$, which is slightly greater than
 1. The bound of 1 ULP allows \texttt{0x3F7FFFFF}, \texttt{0x3F800000} and \texttt{0x3F800001}. The contract gives $+1$ at 0
-and a strictly increasing result, so the result for $2^{-127}$ is greater than $+1$. The approximation is
-\texttt{0x3F800001}, and
+and a nondecreasing result, so the result for $2^{-127}$ is at least $+1$. The approximation is \texttt{0x3F800000}
+or \texttt{0x3F800001}, and
 \BedrockRef{isa/extensions/FPTRANSA/instructions/FTENTOXA} generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
 
 For example, \texttt{FTENTOXA.S} reads \texttt{0x421C0000}, which is 39. The magnitude of the reference value $10^{39}$

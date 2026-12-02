@@ -25,7 +25,7 @@ accuracy_contract:
     - '$e^{-0} - 1 = -0$'
     - '$e^{-\infty} - 1 = -1$'
   properties:
-    - "strictly increasing for finite inputs"
+    - "nondecreasing for finite inputs"
     - 'result is at least $-1$'
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}

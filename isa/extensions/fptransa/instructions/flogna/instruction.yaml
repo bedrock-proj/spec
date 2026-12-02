@@ -25,7 +25,7 @@ accuracy_contract:
     - '$\ln(\pm 0) = -\infty$'
     - '$\ln(+\infty) = +\infty$'
   properties:
-    - "strictly increasing on the positive domain"
+    - "nondecreasing on the positive domain"
 implicit:
   fstatus: {kind: register, register: isa/registers/STATE/FSTATUS}
   fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
