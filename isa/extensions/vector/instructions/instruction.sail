@@ -8,7 +8,8 @@ function element_location(location, index, size) =
 
 // The translations of the active elements of an access to the vector at location, as one memory operand: the range
 // and canonical checks of every active element, then the translation of every active element, then the physical
-// memory class check of every active element. An active element in MMIO then raises UNSUPPORTED_MMIO_OPERATION.
+// memory class check of every active element. An active element in MMIO then raises UNSUPPORTED_MMIO_OPERATION. The
+// trigger evaluation of each active element follows.
 val element_translations : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}.
   (int('n), int('e), vector('n, bool), address, access_kind) -> vector('n, list(translation))
 function element_translations(count, size, active, location, kind) = {
@@ -22,6 +23,9 @@ function element_translations(count, size, active, location, kind) = {
   foreach (index from 0 to count - 1)
     if active[index] then if mmio_access(translations[index]) then mmio = true;
   if mmio then raise_event(UNSUPPORTED_MMIO_OPERATION);
+  foreach (index from 0 to count - 1)
+    if active[index] then
+      watch_access(element_location(location, index, size), linears[index], size / 8, kind, user_domain(), false);
   translations
 }
 

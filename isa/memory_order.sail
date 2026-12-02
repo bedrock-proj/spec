@@ -134,19 +134,20 @@ function maintenance_access(operation) = match operation {
 // The maintenance block of the byte at location: its translation with the checks of one byte of the access that the
 // operation needs, without alignment, then the physical address rounded down to the maintenance granule.
 val cache_block : (cache_operation, address) -> cache_maintenance
-function cache_block(operation, location) = match translate_access(location, 1, maintenance_access(operation), user_domain()) {
-  translated :: _ => {
-    let granule = maintenance_granule_bytes;
-    struct {
-      operation = operation,
-      block = get_slice_int(64, (unsigned(translated.physical) / granule) * granule, 0),
-    }
-  },
-  [||] => {
-    assert(false, "the translation of one byte gives one translation");
-    struct {operation = operation, block = sail_zeros(64)}
-  },
-}
+function cache_block(operation, location) =
+  match translate_without_access(location, 1, maintenance_access(operation), user_domain()) {
+    translated :: _ => {
+      let granule = maintenance_granule_bytes;
+      struct {
+        operation = operation,
+        block = get_slice_int(64, (unsigned(translated.physical) / granule) * granule, 0),
+      }
+    },
+    [||] => {
+      assert(false, "the translation of one byte gives one translation");
+      struct {operation = operation, block = sail_zeros(64)}
+    },
+  }
 
 $[sail_helper "Memory System"]
 val maintain_cache : (cache_operation, address) -> unit

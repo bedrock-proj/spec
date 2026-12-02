@@ -361,26 +361,62 @@ function mmio_access(found) = {
   mmio
 }
 
-// The translation of each byte of an access of the given kind, after every check of the access. The list holds the
-// last byte first.
-val translate_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
-function translate_access(location, bytes, kind, user) = {
-  let found = translate_bytes(checked_linear(location, bytes), bytes, kind, user);
+// An access after every check: the linear address of its first byte, whether it is MMIO, and the translation of each
+// byte, the last byte first.
+struct checked_access = {
+  linear : bits(64),
+  mmio : bool,
+  translations : list(translation),
+}
+
+val check_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> checked_access
+function check_access(location, bytes, kind, user) = {
+  let linear = checked_linear(location, bytes);
+  let found = translate_bytes(linear, bytes, kind, user);
   let mmio = mmio_access(found);
   if mmio & ((kind != ACCESS_LOAD & kind != ACCESS_STORE) | not(bytes == 1 | bytes == 2 | bytes == 4 | bytes == 8))
   then raise_event(UNSUPPORTED_MMIO_OPERATION);
   let aligned = unsigned(location.offset) % bytes == 0;
   if mmio & not(aligned) then raise_event(MMIO_ALIGNMENT_FAULT);
-  found
+  struct {linear = linear, mmio = mmio, translations = found}
 }
 
-// The translation of an access that MMIO does not allow, after every check of the access: the read of an operand that
-// its instruction also writes, and the access of an element of a vector instruction. An MMIO access raises
-// UNSUPPORTED_MMIO_OPERATION after the physical memory class check.
+// The trigger evaluation of an access after its checks, as the Matching section of the Debug Events and Triggers
+// chapter gives: a load reads, a store writes and an atomic access does both. An instruction fetch takes no part.
+val watch_access : forall 'k, 'k > 0. (address, bits(64), int('k), access_kind, bool, bool) -> unit
+function watch_access(location, linear, bytes, kind, user, mmio) = {
+  let (reads, writes) : (bool, bool) = match kind {
+    ACCESS_LOAD => (true, false),
+    ACCESS_STORE => (false, true),
+    ACCESS_ATOMIC => (true, true),
+    ACCESS_FETCH => (false, false),
+  };
+  if reads | writes then data_trigger(location.offset, linear, bytes, reads, writes, user, mmio, location.memory_operand)
+}
+
+// The translation of each byte of an access of the given kind, after every check of the access and its trigger
+// evaluation. The list holds the last byte first.
+val translate_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
+function translate_access(location, bytes, kind, user) = {
+  let checked = check_access(location, bytes, kind, user);
+  watch_access(location, checked.linear, bytes, kind, user, checked.mmio);
+  checked.translations
+}
+
+// The translation of an access that the instruction does not make, with every check of that access: the address that
+// WAKE resolves and the block of a cache-maintenance operation. It takes no part in trigger matching.
+val translate_without_access : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
+function translate_without_access(location, bytes, kind, user) = check_access(location, bytes, kind, user).translations
+
+// The translation of an access that MMIO does not allow, after every check of the access and its trigger evaluation:
+// the read of an operand that its instruction also writes, and the access of an element of a vector instruction. An
+// MMIO access raises UNSUPPORTED_MMIO_OPERATION after the physical memory class check.
 val translate_without_mmio : forall 'k, 'k > 0. (address, int('k), access_kind, bool) -> list(translation)
 function translate_without_mmio(location, bytes, kind, user) = {
-  let found = translate_bytes(checked_linear(location, bytes), bytes, kind, user);
+  let linear = checked_linear(location, bytes);
+  let found = translate_bytes(linear, bytes, kind, user);
   if mmio_access(found) then raise_event(UNSUPPORTED_MMIO_OPERATION);
+  watch_access(location, linear, bytes, kind, user, false);
   found
 }
 
@@ -413,9 +449,10 @@ function physical_read(bytes, translations) = {
   value
 }
 
-// A store through the translations: D in each leaf first, then the bytes.
+// A store through the translations: D in each leaf first, then the bytes. During the evaluation of the triggers a
+// store writes nothing.
 val physical_write : forall 'n, 'n >= 0. (int('n), list(translation), bits(8 * 'n)) -> unit
-function physical_write(bytes, translations, value) = {
+function physical_write(bytes, translations, value) = if not(trigger_trial) then {
   var rest = translations;
   while not(is_empty(rest)) do {
     match rest {

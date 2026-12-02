@@ -13,8 +13,9 @@ function enter_halted_state() = halted = true
 // The stack pair that a user-origin entry loads.
 enum event_stack = {EVENT_STACK_SYSTEM_CALL, EVENT_STACK_INTERRUPT, EVENT_STACK_FAULT}
 
-// What an entry delivers. failure is true for a delivery-failure event, and exception for an event of the exception
-// class.
+// What an entry delivers. failure is true for a delivery-failure event, exception for an event of the exception
+// class, and trigger for an event of a trigger slot, whose entry saves STATUS.RF as 1 (the Single Step and the Resume
+// Flag section of the Debug Events and Triggers chapter).
 struct delivery = {
   code : bits(32),
   frame : frame_type,
@@ -22,6 +23,7 @@ struct delivery = {
   nmi : bool,
   exception : bool,
   failure : bool,
+  trigger : bool,
   saved_pc : bits(64),
   payload : FRAME_payload,
 }
@@ -52,6 +54,7 @@ function exception_delivery(raised, addresses, payload) = {
     nmi = false,
     exception = true,
     failure = false,
+    trigger = false,
     saved_pc = saved,
     payload = payload,
   }
@@ -74,6 +77,7 @@ function source_delivery(source, selector, next) = struct {
   nmi = source == EVENT_CLASS_NMI,
   exception = false,
   failure = false,
+  trigger = false,
   saved_pc = next,
   payload = no_payload,
 }
@@ -125,10 +129,11 @@ function enter(event_delivery) = {
     }
     else (ref SS, SP);
   if not(valid_segment(*stack_segment)) then return Some(EVENT_STACK_STATE_FAILURE);
+  let saved_status = if d.trigger then [STATUS with RF = 0b1] else STATUS;
   let header : FRAME = struct {
     FRAME_CONTROL = event_frame_control([
       Mk_FRAME_FRAME_CONTROL(sail_zeros(64)) with
-        STATUS = STATUS.bits,
+        STATUS = saved_status.bits,
         FLAGS = FLAGS.bits,
         SAVED_DFA = DFA,
         FRAME_TYPE = frame_type_code(d.frame),
@@ -174,7 +179,7 @@ function enter(event_delivery) = {
     UDS = DS;
     USS = SS;
     UXS = XS;
-    UCTL = [UCTL with FLAGS = FLAGS.bits, STATUS = STATUS.bits, V = 0b1];
+    UCTL = [UCTL with FLAGS = FLAGS.bits, STATUS = saved_status.bits, V = 0b1];
     UINFO = Mk_UINFO_value(event_user_info([UINFO with EVENT_CODE = d.code].bits))
   };
   SS = *stack_segment;
@@ -224,6 +229,7 @@ function deliver_entered(d) = {
           nmi = false,
           exception = true,
           failure = true,
+          trigger = false,
           saved_pc = d.saved_pc,
           payload = struct {
             ERROR_CODE = [Mk_DELIVERY_FAILURE_ERROR_CODE(sail_zeros(64)) with EVENT_AUX_VALID = 0b1].bits,

@@ -32,6 +32,6 @@ function arm_monitor(physical) = wait_monitor = Some(physical)
 $[sail_helper "Wait"]
 val wake_monitor : address -> unit
 function wake_monitor(location) = {
-  let physical = start_physical(translate_access(location, 1, ACCESS_LOAD, user_domain()));
+  let physical = start_physical(translate_without_access(location, 1, ACCESS_LOAD, user_domain()));
   if wait_monitor == Some(physical) then wait_monitor = None()
 }

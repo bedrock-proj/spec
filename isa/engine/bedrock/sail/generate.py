@@ -1,7 +1,7 @@
 """The Sail that the declarations give (U-012): register declarations, the enumerations of value tables and events,
 stack record types, the page-table descriptors, levels and paging formats, the words of a trigger slot, the operand
 type of instruction bodies and its reads and writes, the control-register write by selector (U-070, U-071), the FLAGS
-write of each instruction (U-119) and the stack record writes.
+write of each instruction (U-119), the stack record writes and the state of the model.
 
 The Sail beside a control register's declaration (CONTROL_REGISTER_FILE) gives what its declaration does not, as
 functions with these names; the control-register write calls each one that the file declares:
@@ -81,6 +81,8 @@ STATE_RECORD_SEGMENT = "DS"
 HELPER = '$[sail_helper "{area}"]'
 
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# A register declaration of a Sail file: its name and type.
+_REGISTER = re.compile(r"^register\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+?)\s*(?:=.*)?$", re.M)
 
 
 def beside(declaration: Entity, name: str) -> str:
@@ -178,6 +180,31 @@ def execution(spec: IsaSpec, root: Path) -> str:
             lines.append(HELPER.format(area="Instructions"))
         lines += [f"val {hook} : {takes or 'unit'} -> unit", f"function {hook}({parameter}) = {body}", ""]
     return "\n".join(lines)
+
+
+def model_state(texts: Iterable[str]) -> str:
+    """struct model_state of every register that the Sail texts declare, save_model_state() and
+    restore_model_state(state). The evaluation of the triggers of a trace unit (instructions/step.sail) executes
+    the instruction once and then gives every register back its value.
+    """
+    registers = [found for text in texts for found in _REGISTER.findall(text)]
+    return "\n".join(
+        [
+            "// Generated from the files of the model. Do not edit.",
+            "",
+            f"struct model_state = {{{', '.join(f'{name} : {kind}' for name, kind in registers)}}}",
+            "",
+            "val save_model_state : unit -> model_state",
+            f"function save_model_state() = struct {{{', '.join(f'{name} = {name}' for name, _ in registers)}}}",
+            "",
+            "val restore_model_state : model_state -> unit",
+            "function restore_model_state(state) = {",
+            *(f"  {name} = state.{name};" for name, _ in registers),
+            "  ()",
+            "}",
+            "",
+        ]
+    )
 
 
 def execution_files(spec: IsaSpec, root: Path) -> list[str]:

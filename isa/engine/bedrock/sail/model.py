@@ -1,13 +1,13 @@
 """The files of the Sail model in the order Sail reads them, and the Sail documentation bundle of the model.
 
-Sail needs a definition before its use. The model is read in eight steps: the base settings, the generated types and
+Sail needs a definition before its use. The model is read in this order: the base settings, the generated types and
 state, the Sail beside the declarations of state and memory (with each register group's group.sail and each control
 register's control_register.sail), the generated functions and decode, the Sail of each instruction that acts on the
 execution of other instructions with the generated functions that call it, the Sail beside the declarations of
 operations, the generated CPUID results, which read the implementation parameters that the Sail before them declares,
-each instruction's instruction.sail, then the generated execution of a decoded instruction and the step from one
-instruction to the next. A unit's file is read when it exists at its known path (U-019); no directory is
-listed.
+each instruction's instruction.sail, then the generated execution of a decoded instruction, the generated state of the
+model, which holds every register that the files before it declare, and the step from one instruction to the next. A
+unit's file is read when it exists at its known path (U-019); no directory is listed.
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ from bedrock.sail.generate import (
     execution_files,
     functions,
     group_files,
+    model_state,
     sail_instructions,
 )
 
@@ -62,7 +63,15 @@ OPERATIONS = (
 EXECUTION_LOOP = ("instructions/step.sail",)
 BUNDLE = "doc.json"
 # The files that the model generates from the declarations, in the directory that write_model writes.
-GENERATED = ("declarations.sail", "functions.sail", "decode.sail", "execution.sail", "cpuid.sail", "execute.sail")
+GENERATED = (
+    "declarations.sail",
+    "functions.sail",
+    "decode.sail",
+    "execution.sail",
+    "cpuid.sail",
+    "execute.sail",
+    "state.sail",
+)
 
 
 def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
@@ -96,13 +105,14 @@ def write_model(spec: IsaSpec, root: Path, directory: Path) -> list[str]:
         *present(OPERATIONS),
     ]
     _check_parameters(spec, root, before)
-    return [
+    read = [
         *before,
         own[4],
         *(beside(instruction, INSTRUCTION_FILE) for instruction in sail_instructions(spec, root)),
         own[5],
-        *present(EXECUTION_LOOP),
     ]
+    generated[6].write_text(model_state((root / file).read_text() for file in read))
+    return [*read, own[6], *present(EXECUTION_LOOP)]
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,5 @@
-"""Sail scenarios of the debug triggers: the trigger slots through DTRSEL and DTRDATA, as the Debug Events and Triggers
-chapter and the descriptions of DTRSEL and DTRDATA give them.
+"""Sail scenarios of the debug triggers: the trigger slots through DTRSEL and DTRDATA, matching and the trigger events,
+and the trace unit, as the Debug Events and Triggers chapter and the descriptions of DTRSEL and DTRDATA give them.
 """
 
 from __future__ import annotations
@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from sail_scenarios import ALL_EXTENSIONS, ENTRY_STATE, STEP_STATE, encoded, store
 
 DTRSEL = 0x0400
 DTRDATA = 0x0401
@@ -184,3 +185,293 @@ def test_clearing_only_valid_disables_an_active_slot(shared_tree: Any) -> None:
           (raised, {_read(2, CONFIG)}, trigger_slot_active(trigger_slot(2)))
     """
     assert _run(tree, "(event, bits(64), bool)", body) == "(SINGLE_STEP, 0x0000000000000018, false)"
+
+
+# Matching and the trigger events. CONFIG bits: VALID, MATCH_EXECUTE, MATCH_READ, MATCH_WRITE, MATCH_USER,
+# MATCH_SUPERVISOR.
+V, X, R, W, U, S = 0x01, 0x02, 0x04, 0x08, 0x10, 0x20
+
+
+def _slot(slot: int, low: int, high: int, config: int) -> str:
+    """Sail that stages and activates slot with the range [low, high) and config."""
+    return _write(slot, LOW, low) + _write(slot, HIGH, high) + _write(slot, CONFIG, config | V)
+
+
+def _watchpoint_code(slot: int, size: int, operand: int, user: int) -> int:
+    """The memory watchpoint error code of a match that is not MMIO: LINEAR_VALID, USER_DOMAIN, ACCESS_SIZE, OPERAND
+    and TRIGGER_SLOT."""
+    return 1 << 42 | user << 40 | size << 24 | operand << 16 | slot
+
+
+_ADD_R1_R2 = encoded("10", "00001" + "1" + "0001" + "0010")  # ADD.Q R1, R2
+_ADD_L_R1_TO_R3 = encoded("110001", "00001" + "10" + "0001" + "1001100", bytes([0]))  # ADD.L R1, [R3 + 0]
+_ADD_L_R3_TO_R1 = encoded("110001", "01001" + "10" + "0001" + "1001100", bytes([0]))  # ADD.L [R3 + 0], R1
+_ADD_Q_R3_TO_R1 = encoded("110001", "01001" + "11" + "0001" + "1001100", bytes([0]))  # ADD.Q [R3 + 0], R1
+# ADD.L [R3++], R1: the EXT escape with one descriptor byte, BASEPOSTINC of R3.
+_ADD_L_R3_INC_TO_R1 = encoded("110001", "01001" + "10" + "0001" + "0110100", bytes([0x9C]))
+_CALL = encoded("110010", "111011110000000010", bytes([0x10, 0x00]))  # CALL +0x10
+_REP_R2 = encoded("110000", "1110111110" + "0000" + "0010")  # REP R2
+# VGATHER.Q P0, P1, [R1 + R2], V1
+_VGATHER = encoded("110011", "111111100000010000" + "11" + "0" + "0001" + "0000" + "0001" + "0010" + "00001")
+
+# The frame of a supervisor-origin entry at SP: its header, then the payload slots.
+_HEADER = "FRAME_of_bits(emulator_read(64, SP, 64))"
+_SAVED_RF = f"Mk_STATUS_value(Mk_FRAME_FRAME_CONTROL({_HEADER}.FRAME_CONTROL)[STATUS])[RF]"
+
+
+def _payload(slot: int) -> str:
+    return f"emulator_read(64, SP + 0x{64 + 8 * slot:016X}, 8)"
+
+
+def _is(event: str) -> str:
+    """A Sail condition: the frame at SP is the frame of event."""
+    return f"{_HEADER}.EVENT_INFO[31 .. 0] == event_code({event})"
+
+
+def _stepped(code: bytes, setup: str, read: str, result: str, steps: int = 1, user: bool = False) -> str:
+    """A scenario with code at 0x3000, DS and SS over every offset, SP 0x88000 and four trigger slots, in supervisor
+    mode, or user mode with user. It makes setup, takes steps steps and gives read.
+    """
+    status = "Mk_STATUS_value(0x0000)" if user else "[Mk_STATUS_value(0x0000) with PM = 0b1]"
+    return (
+        ENTRY_STATE
+        + STEP_STATE
+        + f"""
+        val scenario : unit -> {result}
+        function scenario() = {{
+          ready();
+          step_ready();
+          {ALL_EXTENSIONS}
+          STATUS = {status};
+          ECR = [Mk_ECR_value(sail_zeros(64)) with V = 0b1, MAX_EDEPTH = 0xF];
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          SP = 0x0000000000088000;
+          trigger_slot_count = 4;
+          trigger_slots = [||];
+          DTRSEL = Mk_DTRSEL_value(sail_zeros(64));
+          {store(0x3000, code)}
+          PC = 0x0000000000003000;
+          {setup}
+          foreach (i from 1 to {steps}) step();
+          {read}
+        }}
+    """
+    )
+
+
+def test_an_execution_match_raises_execution_breakpoint_before_the_instruction(shared_tree: Any) -> None:
+    # The saved PC is the instruction, the saved RF is 1, the handler runs with RF 0 and ADD has no effect.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_R1_R2,
+        f"{_slot(3, 0x3000, 0x3001, X | S)} R1 = 0x0000000000000011; R2 = 0x0000000000000022;",
+        f"({_is('EXECUTION_BREAKPOINT')}, {_HEADER}.SAVED_PC, {_SAVED_RF}, {_payload(0)}, R2, STATUS[RF])",
+        "(bool, bits(64), bits(1), bits(64), bits(64), bits(1))",
+    )
+    expected = "(true, 0x0000000000003000, 0b1, 0x0000000000000003, 0x0000000000000022, 0b0)"
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_a_user_mode_execution_match_saves_rf_in_the_user_context_bank(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_R1_R2,
+        _slot(3, 0x3000, 0x3001, X | U),
+        "(UINFO[EVENT_CODE] == event_code(EXECUTION_BREAKPOINT), UPC, Mk_STATUS_value(UCTL[STATUS])[RF],"
+        " emulator_read(64, SP, 8))",
+        "(bool, bits(64), bits(1), bits(64))",
+        user=True,
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003000, 0b1, 0x0000000000000003)"
+
+
+def test_an_execution_in_another_domain_does_not_match(shared_tree: Any) -> None:
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_R1_R2,
+        f"{_slot(3, 0x3000, 0x3001, X | U)} R1 = 0x0000000000000011; R2 = 0x0000000000000022;",
+        "(R2, PC)",
+        "(bits(64), bits(64))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(0x0000000000000033, 0x0000000000003002)"
+
+
+def test_a_store_with_a_byte_in_the_range_raises_memory_write_watchpoint(shared_tree: Any) -> None:
+    # The chapter's example: slot 2 watches user-domain writes to [0x1000, 0x1008); a 4-byte user-mode store to 0x1006
+    # writes 0x1006 and 0x1007 in the range. The user-origin entry puts the payload at SP, and the store writes nothing.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_L_R1_TO_R3,
+        f"{_WATCHPOINT} R1 = 0x0000000000000001; R3 = 0x0000000000001006;"
+        f" {store(0x1006, bytes([0x10, 0x20, 0x30, 0x40]))}",
+        "(UINFO[EVENT_CODE] == event_code(MEMORY_WRITE_WATCHPOINT), emulator_read(64, SP, 8),"
+        " emulator_read(64, SP + 0x0000000000000008, 8), emulator_read(64, SP + 0x0000000000000010, 8),"
+        " emulator_read(64, 0x0000000000001006, 4))",
+        "(bool, bits(64), bits(64), bits(64), bits(32))",
+        user=True,
+    )
+    code = _watchpoint_code(2, 4, 0, 1)
+    expected = f"(true, 0x{code:016X}, 0x0000000000001006, 0x0000000000001006, 0x40302010)"
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+@pytest.mark.parametrize(
+    ("code", "address"),
+    [
+        (_ADD_L_R1_TO_R3, 0x1008),  # a store after the range
+        (_ADD_L_R3_TO_R1, 0x1004),  # a load in the range of a write watchpoint
+    ],
+)
+def test_an_access_outside_the_range_or_of_another_kind_does_not_match(
+    shared_tree: Any, code: bytes, address: int
+) -> None:
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        code, f"{_WATCHPOINT} R1 = 0x0000000000000001; R3 = 0x{address:016X};", "PC", "bits(64)", user=True
+    )
+    assert tree.evaluate(scenario, "scenario()") == "0x0000000000003004"
+
+
+def test_a_load_reports_its_effective_and_linear_address(shared_tree: Any) -> None:
+    # DS is a translated window from base 0x10000: the effective address 0x20 has the linear address 0x10020. The
+    # source is the only EA operand of the form, so its memory-operand number is 0.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_Q_R3_TO_R1,
+        f"{_slot(1, 0x20, 0x28, R | S)} DS = Mk_SEGMENT_value(0x0000000000013FFE); R3 = 0x0000000000000020;",
+        f"({_is('MEMORY_READ_WATCHPOINT')}, {_payload(0)}, {_payload(1)}, {_payload(2)})",
+        "(bool, bits(64), bits(64), bits(64))",
+    )
+    code = _watchpoint_code(1, 8, 0, 0)
+    assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{code:016X}, 0x0000000000000020, 0x0000000000010020)"
+
+
+def test_the_lowest_numbered_matching_slot_raises_the_event(shared_tree: Any) -> None:
+    # Slot 3 is written after slot 1.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_L_R1_TO_R3,
+        f"{_slot(1, 0x1004, 0x1005, W | S)} {_slot(3, 0x1000, 0x2000, W | S)} R3 = 0x0000000000001004;",
+        f"({_is('MEMORY_WRITE_WATCHPOINT')}, {_payload(0)})",
+        "(bool, bits(64))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{_watchpoint_code(1, 4, 0, 0):016X})"
+
+
+def test_an_event_of_an_access_check_comes_before_a_trigger_event(shared_tree: Any) -> None:
+    # The instruction matches an execution slot, and DS covers no offset.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_L_R1_TO_R3,
+        f"{_slot(0, 0x3000, 0x3001, X | S)} DS = Mk_SEGMENT_value(sail_zeros(64));",
+        _is("SEGMENT_BOUNDS_VIOLATION"),
+        "bool",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "true"
+
+
+def test_a_matching_stack_write_leaves_sp_and_pc_unchanged(shared_tree: Any) -> None:
+    # CALL writes the continuation to the 8 bytes below SP, an implicit access.
+    tree = shared_tree(["call"])
+    scenario = _stepped(
+        _CALL,
+        _slot(2, 0x87FF8, 0x88000, W | S),
+        f"({_is('MEMORY_WRITE_WATCHPOINT')}, {_payload(0)}, {_HEADER}.SAVED_SP, {_HEADER}.SAVED_PC)",
+        "(bool, bits(64), bits(64), bits(64))",
+    )
+    code = _watchpoint_code(2, 8, 0xFF, 0)
+    assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{code:016X}, 0x0000000000088000, 0x0000000000003000)"
+
+
+def test_the_frame_of_an_event_entry_does_not_match(shared_tree: Any) -> None:
+    # Slot 1 watches the stack where the entry writes the frame of the execution breakpoint of slot 2.
+    tree = shared_tree(["add"])
+    scenario = _stepped(
+        _ADD_R1_R2,
+        f"{_slot(1, 0x80000, 0x88000, W | S)} {_slot(2, 0x3000, 0x3001, X | S)}",
+        f"({_is('EXECUTION_BREAKPOINT')}, {_payload(0)}, shutdown)",
+        "(bool, bits(64), bool)",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000000002, false)"
+
+
+@pytest.mark.parametrize(
+    ("access", "matches"),
+    [
+        ("let _ : bits(8) = read_memory(implicit_location(ref DS, 0x0000000000001000))", "true"),
+        ("maintain_cache(CACHE_INVALIDATE_DATA, implicit_location(ref DS, 0x0000000000001000))", "false"),
+        ("wake_monitor(implicit_location(ref DS, 0x0000000000001000))", "false"),
+    ],
+)
+def test_only_an_access_that_the_instruction_makes_matches(shared_tree: Any, access: str, matches: str) -> None:
+    # During the evaluation of the triggers, a load records a match; a cache-maintenance operation and the address
+    # that WAKE resolves make no access.
+    tree = shared_tree(["wrcr"])
+    body = f"""
+          pabits = 40;
+          PTCR = Mk_PTCR_value(sail_zeros(64));
+          platform_device_base = sail_zeros(64);
+          platform_device_limit = sail_zeros(64);
+          maintenance_granule_bytes = 64;
+          STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
+          DS = Mk_SEGMENT_value(0x0000000000003FFE);
+          {_slot(0, 0x1000, 0x1001, R | W | S)}
+          trigger_trial = true;
+          {access};
+          is_some(trigger_found)
+    """
+    assert _run(tree, "bool", body) == matches
+
+
+def test_an_iteration_that_matches_keeps_the_iterations_before_it(shared_tree: Any) -> None:
+    # REP R2, (ADD.L [R3++], R1): the third iteration reads 0x1008, in the range of slot 1. Two iterations add 1 and 2
+    # and leave the counter 3; the event saves the address of the REP.
+    tree = shared_tree(["repcc", "add"])
+    scenario = _stepped(
+        _REP_R2 + _ADD_L_R3_INC_TO_R1,
+        f"""{_slot(1, 0x1008, 0x100C, R | S)}
+          REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
+          {store(0x1000, bytes([1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0]))}
+          R1 = 0x0000000000000000; R2 = 0x0000000000000005; R3 = 0x0000000000001000;""",
+        f"({_is('MEMORY_READ_WATCHPOINT')}, {_HEADER}.SAVED_PC, R1, R2, R3)",
+        "(bool, bits(64), bits(64), bits(64), bits(64))",
+        steps=4,
+    )
+    expected = "(true, 0x0000000000003000, 0x0000000000000003, 0x0000000000000003, 0x0000000000001008)"
+    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_the_address_of_a_rep_matches_when_the_repeat_starts(shared_tree: Any) -> None:
+    tree = shared_tree(["repcc", "add"])
+    scenario = _stepped(
+        _REP_R2 + _ADD_L_R3_INC_TO_R1,
+        f"""{_slot(0, 0x3000, 0x3001, X | S)}
+          REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
+          R2 = 0x0000000000000005; R3 = 0x0000000000001000;""",
+        f"({_is('EXECUTION_BREAKPOINT')}, {_HEADER}.SAVED_PC, R2, REPEAT_CONTROL[ACTIVE])",
+        "(bool, bits(64), bits(64), bits(1))",
+    )
+    assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003000, 0x0000000000000005, 0b0)"
+
+
+def test_a_gather_element_that_matches_keeps_the_elements_before_it(shared_tree: Any) -> None:
+    # VGATHER.Q of elements 0 and 1 at 0x5000 and 0x5008: the first execution completes element 0, and the second
+    # matches the read watchpoint of element 1.
+    tree = shared_tree(["vgather"])
+    scenario = _stepped(
+        _VGATHER,
+        f"""{_slot(1, 0x5008, 0x5010, R | S)}
+          max_vlen_log2_quadwords = 1;
+          VSTATUS = Mk_VSTATUS_value(0x0001);
+          VECTOR_STATE_MODIFIED = 0b0;
+          P0 = sail_zero_extend(0x0101, sizeof(PREDICATE_width));
+          P1 = sail_zeros(sizeof(PREDICATE_width));
+          V1 = sail_zeros(sizeof(VECTOR_width));
+          R1 = 0x0000000000005000; R2 = 0x0000000000000008;
+          {store(0x5000, bytes(range(16)))}""",
+        f"({_is('MEMORY_READ_WATCHPOINT')}, {_HEADER}.SAVED_PC, P1[15 .. 0], V1[127 .. 0])",
+        "(bool, bits(64), bits(16), bits(128))",
+        steps=2,
+    )
+    expected = "(true, 0x0000000000003000, 0x0001, 0x00000000000000000706050403020100)"
+    assert tree.evaluate(scenario, "scenario()") == expected

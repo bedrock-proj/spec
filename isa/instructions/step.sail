@@ -12,16 +12,61 @@ function interrupt_admitted() =
   ECR[V] == 0b1 & STATUS[IE] == 0b1 & unsigned(STATUS[EDEPTH]) < unsigned(ECR[MAX_EDEPTH])
   & interrupt_top() != sail_zeros(24)
 
-// The next instruction: its fetch, its decode and its execution. Sequential execution advances PC by the encoded
-// length of the instruction: next_pc is the address of the following instruction unless the instruction sets it. An
-// event of the instruction is delivered instead, and next_pc is then the address that the delivery sets, or PC.
+// The evaluation of the triggers of a trace unit whose sampled STATUS.RF is 0, as the Evaluation Before the Effect
+// section of the Debug Events and Triggers chapter gives: while a slot is active, the instruction at address executes
+// once with no store, and then every register takes back its value. The result is the match of the lowest-numbered
+// slot, or None when no slot matches or an event of the instruction comes first.
+val evaluate_triggers : (instruction, bits(64)) -> option(trigger_hit)
+function evaluate_triggers(executing, address) =
+  if not(any_slot_active(trigger_slots)) then None()
+  else {
+    let saved = save_model_state();
+    trigger_trial = true;
+    execution_trigger(address);
+    let completes : bool = try {
+      execute(executing);
+      true
+    } catch {
+      Event(_) => false,
+    };
+    let found = trigger_found;
+    restore_model_state(saved);
+    if completes then found else None()
+  }
+
+// The event of a trigger match, before any effect of the instruction, with the saved PC saved.
+val deliver_trigger : (trigger_hit, bits(64)) -> unit
+function deliver_trigger(found, saved) = {
+  let addresses : exception_addresses = struct {instruction = saved, following = saved, source = saved};
+  set_next_pc(saved);
+  deliver({exception_delivery(found.raised, addresses, found.payload) with trigger = true})
+}
+
+// The end of a trace unit that commits, as the Single Step and the Resume Flag section gives: with the STATUS sampled
+// at its start, a sampled STATUS.RF of 1 is cleared.
+val end_trace_unit : STATUS_value -> unit
+function end_trace_unit(sampled) = if sampled[RF] == 0b1 then STATUS[RF] = 0b0
+
+// The next instruction: its fetch, its decode, the evaluation of its triggers and its execution, as one trace unit
+// that samples STATUS at its start. Sequential execution advances PC by the encoded length of the instruction: next_pc
+// is the address of the following instruction unless the instruction sets it. An event of the instruction is
+// delivered instead, and next_pc is then the address that the delivery sets, or PC. A REP or REPcc that starts a
+// repeat does not end its trace unit, which includes the first iteration.
 val execute_next : unit -> unit
 function execute_next() = {
   let start = PC;
+  let sampled = STATUS;
   try {
     let next = fetch_instruction();
     set_next_pc(next_instruction_address());
-    execute(next)
+    let hit = if sampled[RF] == 0b0 then evaluate_triggers(next, start) else None();
+    match hit {
+      Some(found) => deliver_trigger(found, start),
+      None() => {
+        execute(next);
+        if not(repeating()) then end_trace_unit(sampled)
+      },
+    }
   } catch {
     Event(raised) => {
       let addresses : exception_addresses = struct {
@@ -36,24 +81,32 @@ function execute_next() = {
 }
 
 // One iteration of the repeat in progress, as the Iterations and Repeat Condition sections of the Repeated Scalar
-// Execution chapter give: the body, the decrement of the counter, whose writes by the body have no effect, and the test
-// of the condition on the flags of the observed value, as one commit step. An event of the iteration saves the address
-// of the REP or REPcc.
+// Execution chapter give: the evaluation of the triggers of the body, then the body, the decrement of the counter,
+// whose writes by the body have no effect, and the test of the condition on the flags of the observed value, as one
+// commit step and one trace unit. An event of the iteration saves the address of the REP or REPcc.
 val iterate : (fetched_instruction, operand(64)) -> unit
 function iterate(body, counter) = {
   let before = read(counter);
+  let sampled = STATUS;
   instruction_bytes = body.bytes;
   try {
-    execute(body.decoded);
-    let remaining = before - 0x0000000000000001;
-    write(counter, remaining);
-    let z = flag_bit(repeat_observed == sail_zeros(64));
-    let n = [repeat_observed[repeat_observed_bits - 1]];
-    let condition = CONDITION_CODE_bits_backwards(REPEAT_CONTROL[CONDITION]);
-    if remaining != sail_zeros(64) & condition_test(condition, z, n, 0b0, 0b0) then set_next_pc(PC)
-    else {
-      REPEAT_CONTROL[ACTIVE] = 0b0;
-      set_next_pc(next_instruction_address())
+    let hit = if sampled[RF] == 0b0 then evaluate_triggers(body.decoded, PC) else None();
+    match hit {
+      Some(found) => deliver_trigger(found, REPEAT_PC),
+      None() => {
+        execute(body.decoded);
+        let remaining = before - 0x0000000000000001;
+        write(counter, remaining);
+        let z = flag_bit(repeat_observed == sail_zeros(64));
+        let n = [repeat_observed[repeat_observed_bits - 1]];
+        let condition = CONDITION_CODE_bits_backwards(REPEAT_CONTROL[CONDITION]);
+        if remaining != sail_zeros(64) & condition_test(condition, z, n, 0b0, 0b0) then set_next_pc(PC)
+        else {
+          REPEAT_CONTROL[ACTIVE] = 0b0;
+          set_next_pc(next_instruction_address())
+        };
+        end_trace_unit(sampled)
+      },
     }
   } catch {
     Event(raised) => {
