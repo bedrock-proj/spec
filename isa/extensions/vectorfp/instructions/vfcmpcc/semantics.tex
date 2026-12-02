@@ -1,9 +1,71 @@
-For each active element, VFCMPcc compares the element of \texttt{lhs} with the element of \texttt{rhs} with the same
-index. The register form reads both elements from vector registers. The memory form reads each active element of
-\texttt{rhs} from its \BedrockRef{isa/extensions/VECTOR/VEA} location. The condition is a floating-point condition, as
-the \nameref{bedrock-section:flags:floating-point-conditions} section of the \nameref{bedrock-chapter:flags} chapter
-gives. The condition tests the relation of the element of \texttt{lhs} to the element of \texttt{rhs} in the format of
-the element size.
+\BedrockSemanticsItem{Effect}
+For each active element $i$, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} compares element $i$ of
+\texttt{lhs} with element $i$ of \texttt{rhs}. The relation of element $i$ of \texttt{lhs} to element $i$ of
+\texttt{rhs} is greater, equal, less or unordered, as the \nameref{bedrock-section:flags:floating-point-comparisons}
+section of the \nameref{bedrock-chapter:flags} chapter defines it. The condition that \texttt{cc} selects is true when
+its bit for that relation is 1, as the \nameref{bedrock-section:flags:floating-point-conditions} section gives.
+Predicate element $i$ of the result is 1 when element $i$ is active and the condition is true. Otherwise, predicate
+element $i$ is 0. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} writes the result to \texttt{dst}, as the
+\nameref{bedrock-section:data_formats:predicates} section of the \nameref{bedrock-chapter:data_formats} chapter gives
+for a predicate result. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} sets a flag in
+\BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-VFCMPcc writes a complete predicate value to \texttt{dst}. The result of an element is 1 when its governing bit is 1
-and the condition is true for that element. VFCMPcc writes 0 to every other bit of \texttt{dst}.
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section,
+except that its predicate element of the result is 0.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} gives a relation for each active element and no floating-point
+value. It does not apply the rounding, \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and NaN-result steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} other than \BedrockRef{isa/registers/STATE/FSTATUS#DAZ}
+changes the relation. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, a subnormal element compares as a zero of
+its sign. Positive zero and negative zero are equal. An element generates the causes that the
+\nameref{bedrock-section:flags:floating-point-conditions} section gives for a comparison under a floating-point
+condition. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} joins the causes of all active elements into one
+set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
+
+For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
+are active, and element 3 is inactive. Elements 0, 1, 2 and 3 of \texttt{lhs} are 1 (\texttt{0x3F800000}), the quiet NaN
+\texttt{0x7FC00000}, $-0$ (\texttt{0x80000000}) and the signaling NaN \texttt{0x7F800001}. Elements 0, 1, 2 and 3 of
+\texttt{rhs} are 2 (\texttt{0x40000000}), 1, $+0$ (\texttt{0x00000000}) and 1. The relations of elements 0, 1 and 2 are
+less, unordered and equal. Element 3 generates no cause because it is inactive. With the condition
+\BedrockRef{isa/extensions/FP/FLOAT_CONDITION#NE}, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} writes a
+predicate with bits 0 and 4 set and generates no cause. With the condition
+\BedrockRef{isa/extensions/FP/FLOAT_CONDITION#EQ}, it writes a predicate with only bit 8 set. With the condition
+\BedrockRef{isa/extensions/FP/FLOAT_CONDITION#LT}, the condition is true for element 0, and the quiet NaN of element 1
+generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} writes a predicate with only bit 0 set and sets
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 1, it raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} and does not change \texttt{dst}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{rhs} is one load of its active elements. The
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives the address of each element and the checks of
+each access. The accesses use the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each element that the operand accesses. A memory operand with an active element in MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} accesses memory, as the
+\nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCMPcc} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

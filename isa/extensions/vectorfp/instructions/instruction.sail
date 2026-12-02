@@ -254,3 +254,114 @@ function to_integer_conversions(width, source_width, is_signed, active, sources,
     };
   struct {values = results, causes = causes}
 }
+
+
+// The sum first + second of each selected pair of elements, first before second in operand order, by the rules of
+// FADD.
+$[sail_helper "Vector Floating-Point"]
+val element_sums : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e)), vector('n, bits('e))) -> fp_elements('n, 'e)
+function element_sums(active, firsts, seconds) = {
+  var results = firsts;
+  var causes = no_causes;
+  foreach (index from 0 to length(firsts) - 1)
+    if active[index] then {
+      let sum = fp_add(firsts[index], seconds[index]);
+      results[index] = sum.value;
+      causes = fp_join(causes, sum.causes)
+    };
+  struct {values = results, causes = causes}
+}
+
+// The difference minuend - subtrahend of each selected pair of elements, by the rules of FSUB.
+$[sail_helper "Vector Floating-Point"]
+val element_differences : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e)), vector('n, bits('e))) -> fp_elements('n, 'e)
+function element_differences(active, minuends, subtrahends) = {
+  var results = minuends;
+  var causes = no_causes;
+  foreach (index from 0 to length(minuends) - 1)
+    if active[index] then {
+      let difference = fp_subtract(minuends[index], subtrahends[index]);
+      results[index] = difference.value;
+      causes = fp_join(causes, difference.causes)
+    };
+  struct {values = results, causes = causes}
+}
+
+// The product of each selected pair of elements, first before second in operand order, by the rules of FMUL.
+$[sail_helper "Vector Floating-Point"]
+val element_products : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e)), vector('n, bits('e))) -> fp_elements('n, 'e)
+function element_products(active, firsts, seconds) = {
+  var results = firsts;
+  var causes = no_causes;
+  foreach (index from 0 to length(firsts) - 1)
+    if active[index] then {
+      let product = fp_multiply(firsts[index], seconds[index]);
+      results[index] = product.value;
+      causes = fp_join(causes, product.causes)
+    };
+  struct {values = results, causes = causes}
+}
+
+// Each selected element rounded to an integral value in the direction of FSTATUS.RM, by the rules of FINT: a finite
+// element whose result is not equal to it generates NX.
+$[sail_helper "Vector Floating-Point"]
+val element_current_integrals : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (vector('n, bool), vector('n, bits('e))) -> fp_elements('n, 'e)
+function element_current_integrals(active, sources) = {
+  var results = sources;
+  var causes = no_causes;
+  foreach (index from 0 to length(sources) - 1)
+    if active[index] then {
+      let source = fp_decode(sources[index]);
+      let integral = fp_round_integral_toward(FSTATUS_RM_bits(FSTATUS[RM]), sources[index]);
+      let inexact = source.class_of == FP_FINITE & fp_magnitude(integral.value) != source.magnitude;
+      results[index] = integral.value;
+      causes = fp_join(causes, {integral.causes with NX = inexact})
+    };
+  struct {values = results, causes = causes}
+}
+
+// The predicate elements of a vector floating-point comparison and their joined causes.
+struct fp_predicate_elements('n : Int) = {
+  values : vector('n, bool),
+  causes : fp_causes,
+}
+
+// For each selected element, whether the floating-point condition is true for the relation of the element of lefts to
+// the element of rights, as the Floating-Point Conditions section of the Flags and Condition Codes chapter gives. An
+// unselected element gives false. A signaling NaN generates NV, and so does a quiet NaN when the condition is true for
+// exactly one of less and greater.
+$[sail_helper "Vector Floating-Point"]
+val element_conditions : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (FLOAT_CONDITION, vector('n, bool), vector('n, bits('e)), vector('n, bits('e))) -> fp_predicate_elements('n)
+function element_conditions(condition, active, lefts, rights) = {
+  let relations = FLOAT_CONDITION_bits_forwards(condition);
+  let ordering = relations[2] != relations[0];
+  var results : vector('n, bool) = vector_init(false);
+  var causes = no_causes;
+  foreach (index from 0 to length(lefts) - 1)
+    if active[index] then {
+      let x = fp_decode(lefts[index]);
+      let y = fp_decode(rights[index]);
+      let relation = fp_relation_of(x, y);
+      let bit : range(0, 3) = match relation {FP_GREATER => 0, FP_EQUAL => 1, FP_LESS => 2, FP_UNORDERED => 3};
+      results[index] = relations[bit] == bitone;
+      let invalid = signaling_nan(x) | signaling_nan(y) | (relation == FP_UNORDERED & ordering);
+      causes = fp_join(causes, {no_causes with NV = invalid})
+    };
+  struct {values = results, causes = causes}
+}
+
+// The predicate value of the elements of results to destination at the element size, after the exception rules: an
+// enabled cause raises FLOATING_POINT_EXCEPTION and nothing is written, and otherwise the causes accrue in FFLAGS.
+$[sail_helper "Vector Floating-Point"]
+val write_fp_predicate : forall 'n 'e, 'n >= 1 & 'e in {16, 32, 64}.
+  (int('e), operand(PREDICATE_width), fp_predicate_elements('n)) -> unit
+function write_fp_predicate(size, destination, results) = {
+  let causes = fp_tested_causes(results.causes);
+  write(destination, predicate_value(size, results.values));
+  fp_accrued_causes(causes)
+}
