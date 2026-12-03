@@ -15,6 +15,7 @@ from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
+from bedrock.instruction.operand.mixin.addressing import AddressingMixin, Scale
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
 from bedrock.register.width import WidthRule
@@ -126,8 +127,17 @@ class Context:
         """
         if not isinstance(operand, WidthMixin):
             return None
-        bits = operand.value_bits(self.size.bits if self.size is not None else None, self.where)
+        bits = operand.value_bits(self.size_bits, self.where)
         return None if isinstance(bits, WidthRule) else bits
+
+    def scale(self, operand: AddressingMixin) -> Scale:
+        """What a scaled index of the operand is multiplied by."""
+        return operand.scale(self.size_bits, self.where)
+
+    @property
+    def size_bits(self) -> int | None:
+        """The operation size in bits; None without one."""
+        return self.size.bits if self.size is not None else None
 
 
 class OperandRenderer[O: Operand](ABC):

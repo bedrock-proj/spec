@@ -10,7 +10,7 @@ from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.mixin.addressing import AddressingMixin
-from bedrock.instruction.operand.mixin.width import Width, WidthMixin
+from bedrock.instruction.operand.mixin.width import Width
 from bedrock.instruction.operand.place import Place
 from bedrock.ref import Ref
 
@@ -23,7 +23,7 @@ class EaRole(StrEnum):
     CONTROL_TARGET = "control_target"
 
 
-class EaOperand(AddressingMixin, WidthMixin, Operand):
+class EaOperand(AddressingMixin, Operand):
     """An operand encoded by the compact field of an EA profile. width is the interpretation width (and index scale).
 
     A memory value as wide as a register operand of the form (a register pair in LDP, a predicate value in PMOV)

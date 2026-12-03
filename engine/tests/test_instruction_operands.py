@@ -8,6 +8,8 @@ import pytest
 from conftest import Tree, with_placeholder_roles
 
 from bedrock.errors import LoadError
+from bedrock.instruction import Instruction
+from bedrock.instruction.operand.mixin.addressing import AddressingMixin, ScaleBytes, ScaleGroup
 from bedrock.size.kind import SIZE
 
 FEATURES = "isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES"
@@ -179,3 +181,24 @@ def test_address_parts_are_not_listed(tree: Tree) -> None:
     replace(tree, "syntax_order: [address, body]", "syntax_order: [address, body, base]")
     with pytest.raises(LoadError, match="must list exactly the operands \\['address', 'body'\\]"):
         tree.load()
+
+
+def _addressing(spec: Any, mnemonic: str) -> AddressingMixin:
+    (instruction,) = [found for found in spec.registry.all(Instruction) if found.name == mnemonic]
+    return next(found for form in instruction.forms for found in form.operands() if isinstance(found, AddressingMixin))
+
+
+def test_scale_of_a_sized_ea_operand_is_its_width_in_bytes(spec: Any) -> None:
+    # ADD.L 5, [DS:R1 + R2 * 4 + 16]: the scale of the L operand is 4 (Instruction Statements section).
+    assert _addressing(spec, "ADD").scale(32, "test") == ScaleBytes(4)
+
+
+def test_scale_of_an_ea_operand_with_an_implementation_width_is_its_group(spec: Any) -> None:
+    # PMOV's EA operand has the width of a predicate register, which the implementation gives (U-285).
+    scale = _addressing(spec, "PMOV").scale(None, "test")
+    assert isinstance(scale, ScaleGroup) and scale.group.identity == "PREDICATE"
+
+
+def test_scale_of_a_vector_address_is_the_element_width(spec: Any) -> None:
+    # VGATHER.B P1, P2, [R1 + V3 * 1], V4: the index is scaled by the element width, 1 byte for B.
+    assert _addressing(spec, "VGATHER").scale(8, "test") == ScaleBytes(1)

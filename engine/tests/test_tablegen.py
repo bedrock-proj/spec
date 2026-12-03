@@ -113,7 +113,7 @@ def test_an_ea_operand_without_width_and_with_immediate_forms_is_an_error(
     (pmov,) = [found for found in spec.registry.all(Instruction) if found.name == "PMOV"]
     operand = next(found for found in pmov.forms[0].operands() if isinstance(found, EaOperand))
     monkeypatch.setattr(operand, "exclude", [])
-    with pytest.raises(LoadError, match="EA operand src has no width"):
+    with pytest.raises(LoadError, match="EA operand src has an immediate form and no fixed width"):
         generate(spec)
 
 

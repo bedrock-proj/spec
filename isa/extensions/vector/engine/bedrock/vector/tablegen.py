@@ -6,6 +6,7 @@ from typing import Any
 
 from bedrock.ea.address import ADDRESS_BITS
 from bedrock.instruction.operand import Operand
+from bedrock.instruction.operand.mixin.addressing import ScaleBytes
 from bedrock.tablegen.operand import Context, OperandRenderer, Renderers
 from bedrock.tablegen.operand.value import immediate_operand
 from bedrock.vector.operand.address import AddressOperand
@@ -33,9 +34,8 @@ class AddressRenderer(OperandRenderer[AddressOperand]):
             part = slot.get()
             text, written = renderers.of(part, context.where).written(part, context, renderers)
             if slot is operand.index and operand.scaled:
-                width = context.width(operand)
-                assert width is not None
-                text += f" * {width // 8}"
+                scale = context.scale(operand)
+                text += f" * {scale.bytes if isinstance(scale, ScaleBytes) else scale.group.identity}"
             terms.append(text)
             parts += written
         return "[" + " + ".join(terms) + "]", parts

@@ -8,13 +8,13 @@ from pydantic import model_validator
 from bedrock.instruction.operand import Lookup, Operand, bind_name
 from bedrock.instruction.operand.group.register import RegisterOperand
 from bedrock.instruction.operand.mixin.addressing import AddressingMixin
-from bedrock.instruction.operand.mixin.width import Width, WidthMixin
+from bedrock.instruction.operand.mixin.width import Width
 from bedrock.instruction.operand.place import Place
 from bedrock.local_name import LocalName
 from bedrock.vector.operand.displacement import DisplacementOperand
 
 
-class AddressOperand(AddressingMixin, WidthMixin, Operand):
+class AddressOperand(AddressingMixin, Operand):
     """A per-element address built from other operands of the form (VGATHER, VSCATTER; manual 23.5.1 address forms).
 
     base and stride or index name register operands; scaled multiplies the index by the element width; displacement
