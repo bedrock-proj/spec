@@ -18,8 +18,6 @@ from bedrock.isa import IsaSpec
 from bedrock.slot.named import NamedSlot
 from bedrock.slot_record.slot import RegisterSlot
 
-CLASS_SHIFT = 24
-
 SAVED_PC_WORDS = {
     SavedPc.INSTRUCTION: "Instruction",
     SavedPc.FOLLOWING: "Next instruction",
@@ -28,23 +26,21 @@ SAVED_PC_WORDS = {
 }
 
 
-def code(event_class: EventClass, event: Event) -> int:
-    """The 32-bit event code: the class value above the 24-bit selector."""
-    return event_class.value << CLASS_SHIFT | event.selector
-
-
 def classes(render: Render, declared: Collection[Any, EventClass]) -> str:
-    """Each class: its value, its name, how its selectors are assigned and the frame type of its events."""
-    return render.template("event_classes.tex.j2", classes=list(declared))
+    """Each class: its value, its name, how its selectors are assigned and the frame type of its events, which a class
+    whose selectors this specification assigns leaves to each event.
+    """
+    rows = [(event_class, event_class.shared_frame_type()) for event_class in declared]
+    return render.template("event_classes.tex.j2", rows=rows)
 
 
 def events(render: Render, declared: Collection[Any, EventClass], spec: IsaSpec) -> str:
     """Each event of every unit with a fixed code, in code order, with its frame type and error-code layout."""
     names = {unit.path: "" if unit is spec.base else unit.name for unit in spec.units}
     rows = [
-        (code(event_class, event), event, event.error_layout, names[spec.registry.origin(event.path)])
+        (event_class.code(event), event, event.error_layout, names[spec.registry.origin(event.path)])
         for event_class in declared
-        for event in event_class.events
+        for event in event_class.declared_events()
     ]
     return render.template("events.tex.j2", rows=sorted(rows, key=lambda row: row[0]), saved_pc=SAVED_PC_WORDS)
 
@@ -86,7 +82,7 @@ def own_error_codes(render: Render, declared: Collection[Any, EventClass]) -> st
     found = [
         (event, layout)
         for event_class in declared
-        for event in event_class.events
+        for event in event_class.declared_events()
         if (layout := event.error_layout) is not None and event.error_code == OWN
     ]
     return "\n".join(_error_code(render, layout, [event]) for event, layout in found)

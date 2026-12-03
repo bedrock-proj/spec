@@ -10,7 +10,7 @@ from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.errors import LoadError
 from bedrock.event.error_code import ErrorCode
-from bedrock.event.event_class import EventClass, SelectorPolicy
+from bedrock.event.event_class import EventClass
 from bedrock.event.frame import EventFrame
 from bedrock.event.frame_type import FrameType
 from bedrock.key.keys import Keys
@@ -45,20 +45,7 @@ class FrameTypeKind(CollectionKind[Unit, FrameType]):
 class EventClassKind(CollectionKind[Unit, EventClass]):
     def check(self, context: LoadContext, unit: Unit, classes: Collection[Any, EventClass]) -> None:
         for event_class in classes:
-            if event_class.selector_policy is SelectorPolicy.FIXED:
-                if event_class.frame_type is not None:
-                    raise LoadError(f"{event_class.path}: a fixed-selector class gives frame types in its events")
-            else:
-                if len(event_class.events):
-                    raise LoadError(f"{event_class.path}: only a fixed-selector class declares events")
-                if event_class.frame_type is None or event_class.frame_type.get().payload_slots:
-                    raise LoadError(f"{event_class.path}: a class without events gives a frame type without payload")
-            for event in event_class.events:
-                layout = event.error_layout
-                if bool(event.frame_type.get().payload_slots) != (layout is not None):
-                    raise LoadError(
-                        f"{event.path}: an event has an error code exactly when its frame type has a payload"
-                    )
+            event_class.check(context)
 
 
 EVENT_CLASSES = EventClassKind(

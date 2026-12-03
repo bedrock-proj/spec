@@ -146,19 +146,21 @@ def test_only_a_fixed_class_declares_events(tree: Tree) -> None:
         "isa/event/classes/interrupt/tick/event.yaml",
         "name: TICK\ndescription: t\nselector: 1\nframe_type: isa/event/frame_types/BASIC\nsaved_pc: instruction\n",
     )
-    with pytest.raises(LoadError, match="INTERRUPT: only a fixed-selector class declares events"):
+    with pytest.raises(
+        LoadError, match="INTERRUPT: only a class whose selectors this specification assigns declares events"
+    ):
         tree.load()
 
 
 def test_a_class_without_events_gives_a_frame_type(tree: Tree) -> None:
     tree.replace("isa/event/classes/nmi/class.yaml", "frame_type: isa/event/frame_types/BASIC\n", "")
-    with pytest.raises(LoadError, match="NMI: a class without events gives a frame type without payload"):
+    with pytest.raises(LoadError, match=r"(?s)nmi/class.yaml: .*SuppliedClass\nframe_type\n  Field required"):
         tree.load()
 
 
 def test_a_class_frame_type_has_no_payload(tree: Tree) -> None:
     tree.replace("isa/event/classes/nmi/class.yaml", "frame_types/BASIC", "frame_types/ERROR")
-    with pytest.raises(LoadError, match="NMI: a class without events gives a frame type without payload"):
+    with pytest.raises(LoadError, match="NMI: the frame type of a class without events has no payload"):
         tree.load()
 
 
@@ -168,7 +170,15 @@ def test_a_fixed_class_gives_frame_types_in_its_events(tree: Tree) -> None:
         "selector_policy: fixed\n",
         "selector_policy: fixed\nframe_type: isa/event/frame_types/BASIC\n",
     )
-    with pytest.raises(LoadError, match="EXCEPTION: a fixed-selector class gives frame types in its events"):
+    with pytest.raises(
+        LoadError, match=r"(?s)exception/class.yaml: .*AssignedClass\nframe_type\n  Extra inputs are not permitted"
+    ):
+        tree.load()
+
+
+def test_a_selector_policy_the_manual_does_not_define(tree: Tree) -> None:
+    tree.replace("isa/event/classes/nmi/class.yaml", "selector_policy: source", "selector_policy: posted")
+    with pytest.raises(LoadError, match="selector_policy 'posted' is not one of fixed, identity and source"):
         tree.load()
 
 

@@ -1,5 +1,5 @@
 \begin{BedrockReferenceTable}{Event Classes}{L{0.70in}L{1.20in}L{2.60in}L{0.90in}}{\textbf{Value} & \textbf{Class} & \textbf{Selectors} & \textbf{Frame}}
-<% for event_class in classes %>
-  \BedrockAnchor{<< event_class.path|label >>}\texttt{<< "0x{:02X}".format(event_class.value) >>} & \texttt{<< event_class.name|tex >><< event_class|tbd >>} & << event_class.description|tex >> & <% if event_class.frame_type is none %>each event<% else %>\BedrockLink{<< event_class.frame_type.get().path|label >>}{\texttt{<< event_class.frame_type.get().name|tex >>}}<% endif %>\\
+<% for event_class, frame_type in rows %>
+  \BedrockAnchor{<< event_class.path|label >>}\texttt{<< "0x{:02X}".format(event_class.value) >>} & \texttt{<< event_class.name|tex >><< event_class|tbd >>} & << event_class.description|tex >> & <% if frame_type is none %>each event<% else %>\BedrockLink{<< frame_type.path|label >>}{\texttt{<< frame_type.name|tex >>}}<% endif %>\\
 <% endfor %>
 \end{BedrockReferenceTable}
