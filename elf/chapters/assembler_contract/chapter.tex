@@ -1,0 +1,20 @@
+\section{Assembler Contract}\label{bedrock-chapter:assembler_contract}
+
+The default ABI of a Bedrock assembler is \texttt{bedrock-elf}.
+
+\subsection{Strict Mode}\label{bedrock-section:assembler_contract:strict-mode}
+
+In strict mode, an assembler:
+\begin{itemize}
+\item accepts only the source grammar of the Bedrock Programmer's Reference Manual;
+\item rejects a symbol reference without a relocation annotation in a field for which
+\nameref{bedrock-section:relocations:relocation-uses} selects no relocation;
+\item rejects an encoding that is not canonical.
+\end{itemize}
+
+\subsection{Relaxation}\label{bedrock-section:assembler_contract:relaxation}
+
+An assembler may select the width of the payload of a branch or a call when it knows the target. It may encode an
+address materialization with a 32-bit, 16-bit or 8-bit payload instead of a 64-bit payload when the result of the
+relocation fits the shorter field. It encodes an instruction longer than its shortest encoding only when the source
+requests the length.

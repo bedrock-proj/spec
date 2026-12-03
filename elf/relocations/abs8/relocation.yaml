@@ -1,0 +1,9 @@
+name: R_BEDROCK_ABS8
+number: 1
+description: "Absolute address in an 8-bit data word."
+calculation: "symbol + addend"
+bits: 8
+overflow: check
+notation: abs8
+places:
+  - data

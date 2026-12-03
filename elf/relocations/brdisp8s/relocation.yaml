@@ -1,0 +1,15 @@
+name: R_BEDROCK_BRDISP8S
+number: 17
+description: "Branch target in an 8-bit displacement."
+calculation: "symbol + addend - next_pc"
+bits: 8
+signed: true
+overflow: check
+notation: brdisp8s
+places:
+  - operand: relative_target
+    instructions:
+      - isa/instructions/JMP
+      - isa/instructions/Jcc
+      - isa/instructions/CMPJcc
+      - isa/instructions/TESTJcc

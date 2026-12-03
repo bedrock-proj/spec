@@ -1,0 +1,10 @@
+name: R_BEDROCK_TLSDESC_GOTPCREL32S
+number: 41
+description: "PC-relative address of the TLS descriptor in a 32-bit displacement."
+calculation: "tlsdesc(symbol) + addend - place"
+bits: 32
+signed: true
+overflow: check
+notation: tlsdesc_gotpcrel32s
+places:
+  - {form: isa/EA/PCDISP}

@@ -1,0 +1,16 @@
+name: R_BEDROCK_CALL32S
+number: 21
+description: "Call target in a 32-bit displacement."
+calculation: "symbol + addend - next_pc"
+bits: 32
+signed: true
+overflow: check
+notation: call32s
+places:
+  - operand: relative_target
+    instructions:
+      - isa/instructions/CALL
+      - isa/instructions/CALLcc
+      - isa/instructions/FCALL
+      - isa/extensions/CFI/instructions/PCALL
+      - isa/extensions/CFI/instructions/FPCALL

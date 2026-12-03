@@ -1,0 +1,13 @@
+name: R_BEDROCK_GOTOFF32S
+number: 27
+description: "Offset from the GOT base in a 32-bit field."
+calculation: "symbol + addend - got_base"
+bits: 32
+signed: true
+overflow: check
+notation: gotoff32s
+places:
+  - {form: isa/EA/GPRDISP}
+  - {form: isa/EA/EXT}
+  - {operand: immediate}
+  - {form: isa/EA/IMM}

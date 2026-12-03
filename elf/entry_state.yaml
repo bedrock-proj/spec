@@ -1,0 +1,10 @@
+identifier: ENTRY_STATE
+name: "program entry state"
+description: "The state at the transfer to the entry point that holds for every implementation language."
+pc: {register: isa/registers/SPECIAL/PC}
+stack: {register: isa/registers/SPECIAL/SP, align: 16}
+segments: [isa/registers/SEGMENT/CS, isa/registers/SEGMENT/DS, isa/registers/SEGMENT/SS]
+tls_base: isa/registers/SEGMENT/GS0
+cleared: [isa/registers/STATE/FLAGS, isa/registers/STATE/FFLAGS, isa/registers/STATE/FSTATUS]
+readiness: "The relocations of the image are complete and its executable bytes are published."
+stack_payload: "An external process-entry ABI defines the contents of the entry stack and the initial arguments."

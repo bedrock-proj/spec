@@ -1,0 +1,13 @@
+name: R_BEDROCK_GOTOFF64
+number: 28
+description: "Offset from the GOT base in a 64-bit field."
+calculation: "symbol + addend - got_base"
+bits: 64
+signed: true
+overflow: wrap
+notation: gotoff64
+places:
+  - {form: isa/EA/GPRDISP}
+  - {form: isa/EA/EXT}
+  - {operand: immediate}
+  - {form: isa/EA/IMM}

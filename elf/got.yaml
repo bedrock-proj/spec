@@ -1,0 +1,8 @@
+identifier: GOT
+name: "global offset table reserved entries"
+description: "The entries at the start of the global offset table of a loaded object."
+align: 8
+slots:
+  _DYNAMIC: {description: "Address of the dynamic section."}
+  RESERVED_1: {name: reserved, description: "Zero."}
+  RESERVED_2: {name: reserved, description: "Zero."}

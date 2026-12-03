@@ -1,0 +1,11 @@
+name: R_BEDROCK_IMM16S
+number: 6
+description: "Absolute value in a 16-bit immediate."
+calculation: "symbol + addend"
+bits: 16
+signed: true
+overflow: check
+notation: imm16s
+places:
+  - {operand: immediate}
+  - {form: isa/EA/IMM}

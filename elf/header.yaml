@@ -1,0 +1,16 @@
+identifier: HEADER
+name: "ELF header"
+description: "The ELF header values of a Bedrock ELF file."
+machine: {name: EM_BEDROCK, value: 0xffb0}
+flags: 0
+identification:
+  EI_MAG: ELFMAG
+  EI_CLASS: ELFCLASS64
+  EI_DATA: ELFDATA2LSB
+  EI_VERSION: EV_CURRENT
+  EI_OSABI: ELFOSABI_NONE
+  EI_ABIVERSION: 0
+sizes:
+  e_ehsize: 64
+  e_phentsize: 56
+  e_shentsize: 64

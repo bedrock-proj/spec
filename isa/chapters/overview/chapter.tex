@@ -6,21 +6,7 @@ This document is the specification of the Bedrock instruction set architecture (
 build on the ISA. The four core ABI layers are above the ISA, and each core layer builds on the layers below it. The
 platform or operating-system ABI spans the four core layers and constrains them. The shaded layer is the subject of this
 document.
-\begin{BedrockListedTikzDiagram}{2.6in}{1in}{1in}{Architecture and ABI Layers}
-\tikzset{
-  bedrockLayer/.style={bedrockFlowNode,minimum width=2.80in,minimum height=0.26in,font=\scriptsize\bfseries},
-}
-\node[bedrockLayer] at (0,0) {1. Binary Format ABI};
-\node[bedrockLayer] at (0,0.34) {2. Language ABI};
-\node[bedrockLayer] at (0,0.68) {3. Language Standard Library ABI};
-\node[bedrockLayer] at (0,1.02) {4. Application ABI};
-\node[font=\scriptsize\bfseries] at (0,1.27) {Core ABI layers};
-\draw[bedrockFlowNode] (1.55,-0.13) rectangle (2.40,1.15);
-\node[align=center] at (1.975,0.51) {\textbf{Platform / OS ABI}\\spans layers\\1 through 4};
-\node[bedrockFlowMemory,minimum width=3.80in,minimum height=0.36in,align=center] at (0.50,-0.43)
-  {\textbf{Architecture / ISA specification}\\this document};
-\draw[bedrockFlowArrow] (-1.60,-0.13) -- node[left,align=right] {higher-level\\ABI layers} (-1.60,1.15);
-\end{BedrockListedTikzDiagram}
+\BedrockAbiLayersDiagram{0}
 
 \subsection{Scope}\label{bedrock-section:overview:scope}
 

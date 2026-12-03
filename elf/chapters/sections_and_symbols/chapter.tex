@@ -1,0 +1,17 @@
+\section{Sections and Symbols}\label{bedrock-chapter:sections_and_symbols}
+
+Bedrock uses the standard ELF sections with their generic meanings. The standard section types and the flags
+\texttt{SHF\_WRITE}, \texttt{SHF\_ALLOC}, \texttt{SHF\_EXECINSTR} and \texttt{SHF\_TLS} have their generic meanings.
+
+\subsection{Symbol Model}\label{bedrock-section:sections_and_symbols:symbol-model}
+
+The field \texttt{st\_info} holds the binding and the type of a symbol in the generic ELF encoding. Bedrock supports the
+bindings local, global and weak, and the visibilities default, hidden and protected. The symbol types notype, object,
+function, TLS, ifunc, section and file have their generic ELF meanings. The bits of \texttt{st\_other} outside the
+visibility are reserved and are zero.
+
+A function symbol names the first instruction of a callable entry. An object symbol names the first byte of the storage
+of the object.
+
+In an \texttt{ET\_REL} object, \texttt{st\_value} is the byte offset of the symbol from the start of the section that
+defines it. After the final link, \texttt{st\_value} is the pre-segment virtual address of the symbol.
