@@ -191,6 +191,13 @@ def test_a_base_size_has_no_format(tree: Tree) -> None:
         tree.load()
 
 
+def test_a_size_is_as_wide_as_its_format(tree: Tree) -> None:
+    # The tree has no EA form of FP, so no form selects the size: the load checks every size that has a format.
+    extension(tree, "fp", size=FP_SIZES.replace("bytes: 4, format: binary32", "bytes: 2, format: binary32"))
+    with pytest.raises(LoadError, match=r"isa/extensions/fp/size\.yaml: (.|\n)*\bS\.format\n  Value error, .*\b16\b"):
+        tree.load()
+
+
 def test_size_set_row_can_point_at_a_size_of_another_unit(tree: Tree) -> None:
     sizes = """\
     name: SIZE

@@ -26,8 +26,6 @@ def _formats(table: SizeTable) -> list[tuple[Size, FloatFormat]]:
     for size in sorted(table.sizes, key=lambda size: size.bytes, reverse=True):
         # FP adds format to Size (extension.py), so the base type does not declare it.
         chosen: FloatFormat = getattr(size, "format")  # noqa: B009
-        if chosen.bits != size.bytes * 8:
-            raise ValueError(f"{size.path} is {size.bytes * 8} bits, but {chosen} is {chosen.bits}")
         found.append((size, chosen))
     return found
 
