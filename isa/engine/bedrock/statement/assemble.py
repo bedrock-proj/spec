@@ -33,7 +33,9 @@ type Value = int | float | Symbol
 
 @dataclass(frozen=True)
 class PayloadField:
-    """A payload that the statement names: its notation, its offset in the instruction and its width."""
+    """A payload whose value a symbol of the statement gives: its notation (disp64, imm32s), its offset in the
+    instruction and its width.
+    """
 
     name: str
     offset: int
@@ -42,7 +44,7 @@ class PayloadField:
 
 @dataclass(frozen=True)
 class Encoded:
-    """The bytes of an encoded statement and the payloads it names."""
+    """The bytes of an encoded statement and the payloads whose values its symbols give."""
 
     data: bytes
     payloads: tuple[PayloadField, ...]
@@ -94,7 +96,7 @@ class Assembler:
         return Encoded(data, tuple(payloads))
 
     def _bytes(self, encoding: Encoding, values: _Values, requested: int | None) -> tuple[bytes, list[PayloadField]]:
-        """The bytes of the encoding, and the payloads that symbols name."""
+        """The bytes of the encoding, and the payloads whose values symbols give."""
         template = encoding.template
         form = template.instruction.forms[template.form]
         space = form.opcode_space.get()
@@ -116,13 +118,14 @@ class Assembler:
                 data += _big(_filled(descriptor, values.ea_fields.get(owner, {})))
         named: list[PayloadField] = []
         for owner in owners:
-            bits = values.eas[owner].payload
-            if bits:
-                data += _payload(values.ea_payloads.get(owner, 0), bits, len(data), named)
+            ea = values.eas[owner]
+            if ea.payload_name is not None:
+                payload = _Payload(ea.payload_name, ea.payload, len(data))
+                data += payload.encoded(values.ea_payloads.get(owner, 0), named)
         for operand in form.payload:
-            data += _payload(
-                values.payloads.get(operand.name, 0), template.variant.bits[operand.name], len(data), named
-            )
+            bits = template.variant.bits[operand.name]
+            payload = _Payload(operand.notation(bits), bits, len(data))
+            data += payload.encoded(values.payloads.get(operand.name, 0), named)
         assert len(data) == encoding.length, f"{encoding.describe()}: {len(data)} bytes"
         return data + bytes(length - len(data)), named
 
@@ -196,11 +199,19 @@ def _big(bits: str) -> bytes:
     return int(bits, 2).to_bytes(len(bits) // BYTE, "big")
 
 
-def _payload(value: Value, bits: int, offset: int, named: list[PayloadField]) -> bytes:
-    """A payload of bits bits at offset, little-endian; a symbol's payload is zero and is added to named."""
-    if isinstance(value, Symbol):
-        named.append(PayloadField(value.text, offset, bits))
-        return bytes(bits // BYTE)
-    if isinstance(value, float):
-        return struct.pack(f"<{FORMATS[bits]}", value)
-    return (value % (1 << bits)).to_bytes(bits // BYTE, "little")
+@dataclass(frozen=True)
+class _Payload:
+    """A payload of the encoding: its notation, its width and its offset."""
+
+    name: str
+    bits: int
+    offset: int
+
+    def encoded(self, value: Value, named: list[PayloadField]) -> bytes:
+        """The value little-endian; a symbol's payload is zero, and the payload is added to named."""
+        if isinstance(value, Symbol):
+            named.append(PayloadField(self.name, self.offset, self.bits))
+            return bytes(self.bits // BYTE)
+        if isinstance(value, float):
+            return struct.pack(f"<{FORMATS[self.bits]}", value)
+        return (value % (1 << self.bits)).to_bytes(self.bits // BYTE, "little")

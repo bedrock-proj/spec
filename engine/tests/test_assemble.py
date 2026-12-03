@@ -67,17 +67,17 @@ def test_statement_in_parentheses_follows(assembler: Assembler) -> None:
 
 
 def test_symbol_takes_the_width_it_is_given(assembler: Assembler) -> None:
-    # 111000 (L = 8: 11 bytes), 111001 z=1 (Q) 1010, EA 00101 11 (PCDISP, 64-bit displacement), then the displacement.
+    # 111000 (L = 8: 11 bytes), 111001 z=1 (Q) 1010, EA 00101 11 (PCDISP, disp64), then the displacement.
     found = assembler.assemble("JMP.Q [PC + target]", {"target": 64})
     assert found.data == bytes([0b1110_0011, 0b1001_1101, 0b0001_0111]) + bytes(8)
-    assert found.payloads == (PayloadField("target", 3, 64),)
+    assert found.payloads == (PayloadField("disp64", 3, 64),)
 
 
 def test_symbol_in_a_payload_operand_of_the_form(assembler: Assembler) -> None:
-    # 110100 (L = 4: 7 bytes), 111011110000000011 (CALL with a 32-bit relative target), then the target.
+    # 110100 (L = 4: 7 bytes), 111011110000000011 (CALL with the relative target imm32s), then the target.
     found = assembler.assemble("CALL function", {"function": 32})
     assert found.data == bytes([0b1101_0011, 0b1011_1100, 0b0000_0011]) + bytes(4)
-    assert found.payloads == (PayloadField("function", 3, 32),)
+    assert found.payloads == (PayloadField("imm32s", 3, 32),)
 
 
 def test_symbol_without_a_width(assembler: Assembler) -> None:
