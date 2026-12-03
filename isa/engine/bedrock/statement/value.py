@@ -55,10 +55,6 @@ class Names(Values):
         return Names(frozenset({self.sample()}))
 
 
-# The widths of a payload that can take a value the assembler does not know.
-PAYLOAD_BITS = (8, 16, 32, 64, 128)
-
-
 @dataclass(frozen=True, order=True)
 class Unknown:
     """A value the assembler does not know, which a relocation writes into a payload of bits bits (the Assembler
@@ -97,11 +93,6 @@ class Integers(Values):
         """Every known value."""
         return _KNOWN
 
-    @classmethod
-    def every(cls) -> Integers:
-        """Every value, known or not."""
-        return _EVERY
-
     def __and__(self, other: Integers) -> Integers:
         found = [
             (max(low, other_low), min(high, other_high))
@@ -127,6 +118,10 @@ class Integers(Values):
     def __contains__(self, value: int) -> bool:
         return any(low <= value <= high for low, high in self.intervals)
 
+    def symbols(self, widths: frozenset[int]) -> Integers:
+        """The values, with only the unknown values whose payload widths holds."""
+        return Integers(self.intervals, frozenset(found for found in self.unknown if found.bits in widths))
+
     def sample(self) -> str:
         if not self.intervals:
             found = min(self.unknown)
@@ -144,9 +139,6 @@ class Integers(Values):
 
 
 _KNOWN = Integers(((-(1 << 128), 1 << 128),))
-_EVERY = Integers(
-    _KNOWN.intervals, frozenset(Unknown(bits, relative) for bits in PAYLOAD_BITS for relative in (False, True))
-)
 
 
 class TokenValues(Values):

@@ -10,9 +10,12 @@ from typing import Any
 import pytest
 from conftest import Tree
 
+from bedrock.elf.abi import load_elf
+from bedrock.elf.relocation import Relocation
 from bedrock.isa import read_isa
 from bedrock.register import Register
 from bedrock.statement.__main__ import main
+from bedrock.statement.assemble import Assembler
 from bedrock.statement.encodings import Encoding, Template, templates
 from bedrock.statement.parse import read, taking
 from bedrock.statement.ties import ties
@@ -115,6 +118,14 @@ def probe_ties(tree: Tree, forms: str) -> list[str]:
     return [tie.describe() for tie in ties(templates(read_isa(tree.root).registry))]
 
 
+def test_assembler_rejects_a_line_with_two_shortest_encodings(make_tree: Any) -> None:
+    tree = make_tree()
+    tree.instruction("probe", HEADER + SHORT_A + SHORT_B)
+    assembler = Assembler(read_isa(tree.root).registry)
+    with pytest.raises(ValueError, match="2 encodings are the shortest"):
+        assembler.assemble("PROBE PAIR0")
+
+
 def test_two_forms_of_one_length_that_take_one_line(make_tree: Any) -> None:
     (found,) = probe_ties(make_tree(), SHORT_A + SHORT_B)
     assert found.splitlines()[0] == "PROBE PAIR0  (2 bytes)"
@@ -138,10 +149,13 @@ def test_length_request_compares_only_extended_forms(make_tree: Any) -> None:
 
 
 def test_no_line_of_the_specification_has_two_shortest_encodings(
-    spec_templates: tuple[list[Template], frozenset[str]],
+    spec_root: Path, spec_templates: tuple[list[Template], frozenset[str]]
 ) -> None:
-    # Units add forms to each other's mnemonics and spellings can meet, so the encodings of a line are checked whole.
-    found = ties(spec_templates[0])
+    # Units add forms to each other's mnemonics and spellings can meet, so the encodings of a line are checked whole. A
+    # symbol takes a payload of a width that an ELF ABI relocation has (Assembler Contract chapter).
+    relocations = load_elf(spec_root).registry.all(Relocation)
+    widths = frozenset(found.bits for found in relocations if isinstance(found.bits, int) and found.bits)
+    found = ties(spec_templates[0], widths)
     assert not found, "\n".join(tie.describe() for tie in found)
 
 

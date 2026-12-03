@@ -11,12 +11,12 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 
 from bedrock.statement.encodings import Encoding, Template, Way
-from bedrock.statement.line import meet, uncovered
-from bedrock.statement.value import Values
+from bedrock.statement.line import Hole, Part, meet, uncovered
+from bedrock.statement.value import Integers, Values
 
 # The shape of each operand of a line.
 Shape = tuple[tuple[str, ...], ...]
@@ -38,9 +38,27 @@ class Tie:
         return "\n".join([f"{line}  ({self.length} bytes)", *(f"  {found.describe()}" for found in self.encodings)])
 
 
-def ties(found: Sequence[Template]) -> list[Tie]:
-    """Every tie: first for lines without a length request, then for lines with one."""
+def ties(found: Sequence[Template], widths: frozenset[int] | None = None) -> list[Tie]:
+    """Every tie: first for lines without a length request, then for lines with one. widths are the payload widths
+    that take a symbol, which a relocation writes; None takes a symbol in a payload of every width.
+    """
+    if widths is not None:
+        found = [_symbols(template, widths) for template in found]
     return _ties(found, False) + _ties([template for template in found if template.extended], True)
+
+
+def _symbols(template: Template, widths: frozenset[int]) -> Template:
+    """The template with each place taking a symbol only in a payload whose width widths holds."""
+
+    def part(found: Part) -> Part:
+        if isinstance(found, Hole) and isinstance(found.values, Integers):
+            return found.taking(found.values.symbols(widths))
+        return found
+
+    groups = tuple(
+        tuple(Way(tuple(part(item) for item in way.parts), way.eas) for way in group) for group in template.groups
+    )
+    return replace(template, groups=groups)
 
 
 def _ties(found: Sequence[Template], requested: bool) -> list[Tie]:

@@ -52,7 +52,7 @@ class Hole:
 
     The place of an expression has a second axis, the distance from the instruction address to the value. An operand
     that takes a target address encodes that distance, which the instruction address decides; any other operand takes
-    every distance.
+    every distance. A symbol's distance is not known, so the distance axis holds only known values.
     """
 
     values: Values
@@ -67,7 +67,7 @@ class Hole:
         """The values of the place, then for an expression its distances."""
         if not isinstance(self.values, Integers):
             return (self.values,)
-        return (self.values, self.distance if self.distance is not None else Integers.every())
+        return (self.values, self.distance if self.distance is not None else Integers.known())
 
     def taking(self, values: Values) -> Hole:
         return replace(self, values=values)
@@ -107,7 +107,7 @@ class Box:
             written = value.sample() if value is not None else item
             if item == EXPRESSION:
                 distance = next(samples)
-                if distance != Integers.every():
+                if distance != Integers.known():
                     notes.append(_at(written, distance))
             if item in SPACED:
                 text += f" {written} "
