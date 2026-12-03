@@ -21,8 +21,6 @@ from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind
 
-DATA_MODEL = "c/abi/DATA_MODEL"
-
 # The short type names that signatures use, each with the C type it stands for.
 ABBREVIATIONS: dict[str, str] = {
     "i128": "__int128",
@@ -100,9 +98,7 @@ class Helper(Entity):
 
 class HelperCollectionKind(CollectionKind[Any, Helper]):
     def check(self, context: LoadContext, owner: Any, helpers: Collection[Any, Helper]) -> None:
-        model = context.registry.get(DATA_MODEL)
-        if not isinstance(model, DataModel):
-            raise LoadError(f"{helpers.path}: the helpers need the data model {DATA_MODEL}")
+        model = context.registry.one(DataModel)
         known = set(model.types) | set(ABBREVIATIONS)
         replaced: dict[tuple[str, tuple[str, ...]], str] = {}
         for helper in helpers:

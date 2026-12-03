@@ -20,9 +20,8 @@ from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind
 from bedrock.loader.registry import Registry
+from bedrock.operand_table.memory_order import MemoryOrderTable
 from bedrock.ref import Ref
-
-MEMORY_ORDER = "isa/MEMORY_ORDER"
 
 
 class Pattern(StrEnum):
@@ -79,7 +78,7 @@ class AtomicLowering(Entity):
 
 
 def _check_atomic(registry: Registry, lowerings: Iterable[AtomicLowering]) -> None:
-    table = registry.get(MEMORY_ORDER)
+    table = registry.one(MemoryOrderTable)
     for operation in lowerings:
         for lowering in operation.lowerings():
             instruction = lowering.instruction()

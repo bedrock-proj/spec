@@ -37,3 +37,12 @@ def test_plt_call_with_a_direct_relocation(tmp_path: Path) -> None:
     )
     with pytest.raises(LoadError, match="the plt call goes through the PLT"):
         load_c_abi(root)
+
+
+def test_direct_call_of_another_instruction(tmp_path: Path) -> None:
+    root = c_abi_tree(tmp_path)
+    replace(
+        root / "c/abi/call_relocation.yaml", "instruction: isa/instructions/CALL", "instruction: isa/instructions/Jcc"
+    )
+    with pytest.raises(LoadError, match="R_BEDROCK_CALL32S has no place for the direct call"):
+        load_c_abi(root)
