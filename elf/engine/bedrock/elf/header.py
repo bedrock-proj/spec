@@ -9,9 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from bedrock.entity import Entity
 from bedrock.loader.kind import DeclarationKind
 
-# The gABI constants each e_ident field takes (System V gABI, ELF Header, e_ident). The NONE values of EI_CLASS,
-# EI_DATA and EI_VERSION mark an invalid file and are not among them.
-ElfMagic = Literal["ELFMAG"]
+# The gABI constants each e_ident field takes (System V gABI, ELF Header, e_ident,
+# https://www.sco.com/developers/gabi/latest/ch4.eheader.html, read 2026-12-03). The NONE values of EI_CLASS, EI_DATA
+# and EI_VERSION mark an invalid file and are not among them.
 ElfClass = Literal["ELFCLASS32", "ELFCLASS64"]
 ElfData = Literal["ELFDATA2LSB", "ELFDATA2MSB"]
 ElfVersion = Literal["EV_CURRENT"]
@@ -20,6 +20,7 @@ ElfOsAbi = Literal[
     "ELFOSABI_HPUX",
     "ELFOSABI_NETBSD",
     "ELFOSABI_GNU",
+    "ELFOSABI_LINUX",
     "ELFOSABI_SOLARIS",
     "ELFOSABI_AIX",
     "ELFOSABI_IRIX",
@@ -50,7 +51,10 @@ class Identification(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    EI_MAG: ElfMagic
+    EI_MAG0: Literal["ELFMAG0"]
+    EI_MAG1: Literal["ELFMAG1"]
+    EI_MAG2: Literal["ELFMAG2"]
+    EI_MAG3: Literal["ELFMAG3"]
     EI_CLASS: ElfClass
     EI_DATA: ElfData
     EI_VERSION: ElfVersion

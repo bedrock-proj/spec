@@ -4,7 +4,10 @@ description: "The ELF header values of a Bedrock ELF file."
 machine: {name: EM_BEDROCK, value: 0xffb0}
 flags: 0
 identification:
-  EI_MAG: ELFMAG
+  EI_MAG0: ELFMAG0
+  EI_MAG1: ELFMAG1
+  EI_MAG2: ELFMAG2
+  EI_MAG3: ELFMAG3
   EI_CLASS: ELFCLASS64
   EI_DATA: ELFDATA2LSB
   EI_VERSION: EV_CURRENT
