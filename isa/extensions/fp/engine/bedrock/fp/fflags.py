@@ -7,6 +7,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 
+from bedrock.loader.context import validation
 from bedrock.register import Register
 
 # FP declares FFLAGS in the base state group; its fields are the names fflags takes.
@@ -42,7 +43,8 @@ class FFlags(BaseModel):
 
     @model_validator(mode="after")
     def _fields(self, info: ValidationInfo) -> Self:
-        register = info.context["load"].registry.get(FFLAGS) if info.context is not None else None
+        context = validation(info)
+        register = context.load.registry.get(FFLAGS) if context is not None else None
         if not isinstance(register, Register):
             raise ValueError(f"fflags needs {FFLAGS}")
         fields = [field.name for field in register.fields]

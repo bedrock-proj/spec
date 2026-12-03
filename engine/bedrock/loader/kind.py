@@ -19,7 +19,7 @@ from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.layout import LayoutMixin
-from bedrock.loader.context import LoadContext
+from bedrock.loader.context import LoadContext, Validation
 from bedrock.loader.registration import register
 from bedrock.value_table import ValueTable
 from bedrock.value_table.owner import ValueTableOwnerMixin
@@ -286,7 +286,7 @@ def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
     for name in sorted(written):
         try:
             members: Collection[Any, Any] = TypeAdapter(fields[name].annotation).validate_python(
-                addition.data[name], context={"load": context, "origin": addition.origin}
+                addition.data[name], context=Validation(context, addition.origin)
             )
         except ValidationError as error:
             raise LoadError(f"{addition.relative}: {error}") from None

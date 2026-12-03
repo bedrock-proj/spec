@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationInfo
 from bedrock.errors import LoadError
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.loader.context import Validation, validation
 from bedrock.local_name import LocalName
 from bedrock.statement.spelled import Spelled, Writing
 
@@ -85,12 +86,13 @@ class Operand(BaseModel):
         return self.kind.replace("_", " ").capitalize()
 
 
-def parse_operand(place: Place, value: Any, context: Any) -> Operand:
+def parse_operand(place: Place, value: Any, context: Validation) -> Operand:
     """The operand type the unit sees for place and kind validates the value."""
-    if isinstance(value, Operand):
-        return value
-    load, origin = context["load"], context["origin"]
-    kinds = {kind: model for (where, kind), model in load.visible_members(Operand, origin).items() if where is place}
+    kinds = {
+        kind: model
+        for (where, kind), model in context.load.visible_members(Operand, context.origin).items()
+        if where is place
+    }
     kind = value.get("kind") if isinstance(value, dict) else None
     if kind not in kinds:
         raise ValueError(f"a {place} operand has kind {', '.join(sorted(kinds))}, not {kind!r}")
@@ -102,7 +104,12 @@ def operand_at(place: Place) -> PlainValidator:
     """Validates an operand at place."""
 
     def parse(value: Any, info: ValidationInfo) -> Operand:
-        return parse_operand(place, value, info.context)
+        if isinstance(value, Operand):
+            return value
+        context = validation(info)
+        if context is None:
+            raise ValueError(f"a {place} operand is chosen by kind only while loading")
+        return parse_operand(place, value, context)
 
     return PlainValidator(parse)
 

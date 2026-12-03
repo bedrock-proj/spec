@@ -25,7 +25,7 @@ from bedrock.key.name import Name
 from bedrock.key.pattern import Pattern
 from bedrock.key.scope import CollectionScope
 from bedrock.key.slot import Slot
-from bedrock.loader.context import LoadContext
+from bedrock.loader.context import LoadContext, validation
 from bedrock.local_name import LocalName
 from bedrock.opcode_space import OpcodeSpace
 from bedrock.ref import Ref
@@ -95,8 +95,9 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
 
     @model_validator(mode="after")
     def _remember_origin(self, info: ValidationInfo) -> Form:
-        if info.context is not None:
-            self._origin = info.context["origin"]
+        context = validation(info)
+        if context is not None:
+            self._origin = context.origin
         return self
 
     @property
