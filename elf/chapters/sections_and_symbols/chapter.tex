@@ -1,7 +1,14 @@
 \section{Sections and Symbols}\label{bedrock-chapter:sections_and_symbols}
 
-Every standard section type, and the flags \texttt{SHF\_WRITE}, \texttt{SHF\_ALLOC}, \texttt{SHF\_EXECINSTR} and
-\texttt{SHF\_TLS}, mean what the System V ABI defines.
+Every standard section type and every standard section flag means what the System V ABI defines.
+
+\subsection{Special Sections}\label{bedrock-section:sections_and_symbols:special-sections}
+
+\texttt{.got} and \texttt{.got.plt} hold the global offset table (GOT). Each of them is an \texttt{SHT\_PROGBITS}
+section with \texttt{SHF\_ALLOC} and \texttt{SHF\_WRITE}. \texttt{.plt} holds the procedure linkage table (PLT). It is
+an \texttt{SHT\_PROGBITS} section with \texttt{SHF\_ALLOC} and \texttt{SHF\_EXECINSTR}. \texttt{.eh\_frame} holds the
+unwind information of \nameref{bedrock-chapter:debugging}. It is an \texttt{SHT\_PROGBITS} section with
+\texttt{SHF\_ALLOC}.
 
 \subsection{Symbol Model}\label{bedrock-section:sections_and_symbols:symbol-model}
 
@@ -14,9 +21,40 @@ one of these values in each attribute, with the meaning that the System V ABI gi
 \end{itemize}
 The architecture-specific bits of \texttt{st\_other} are reserved. A producer writes 0 to them.
 
+A global or weak symbol that names a function has the type function or ifunc. A global or weak symbol that names an
+object has the type object or TLS. An undefined symbol has the type notype or the type of its definition. A linker
+supplies a PLT entry or a veneer only for a symbol of the type function or ifunc.
+
 The value of a function symbol is the address of the instruction where a call to the function starts executing. The
 value of an object symbol is the address of the lowest byte of the object.
 
 \texttt{st\_value} counts bytes. In an \texttt{ET\_REL} file it counts from the start of the section that defines the
 symbol. In a linked file it is the pre-segment virtual address of the symbol. An ordinary function symbol keeps this
 pre-segment address form, and an ordinary object symbol keeps this byte address form.
+
+The value of an ifunc symbol is the address of its resolver. A resolver is a function that returns a near-call entry
+address. The platform ABI gives the arguments of a resolver. In a linked program, each reference to an ifunc symbol
+reaches the address that its resolver returns. The loader calls the resolver when it applies the dynamic relocation of
+the reference.
+
+A weak symbol that the final link and the load leave undefined has the value 0.
+
+An assembler or a linker may replace a reference to a local symbol with a reference to another symbol of the same
+section. It then changes the addend by the distance between the two symbols. It does so only when all of these
+conditions are true:
+\begin{itemize}
+\item Both symbols have the type function, or neither has.
+\item The debugging information does not describe the local symbol.
+\item The object does not have to keep exact symbol information for a later tool.
+\item In a section with \texttt{SHF\_MERGE}, the other symbol is the section symbol and the addend of the reference is
+0.
+\end{itemize}
+
+\subsection{Merged Sections}\label{bedrock-section:sections_and_symbols:merged-sections}
+
+In a section with \texttt{SHF\_MERGE}, a linker may merge equal objects that relocations use, and it may remove each
+object that no relocation uses. A relocation uses an object in these cases:
+\begin{itemize}
+\item It names the section symbol, and its addend gives an address in the object.
+\item It names another symbol of the section. The used object is the object at that symbol, whatever the addend is.
+\end{itemize}

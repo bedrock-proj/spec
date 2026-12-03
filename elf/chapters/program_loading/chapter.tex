@@ -6,13 +6,18 @@ A loader builds the memory image of a program from its \texttt{PT\_LOAD} segment
 
 A loader runs an \texttt{ET\_EXEC} image, or an \texttt{ET\_DYN} image whose entry point rule in
 \nameref{bedrock-section:object_format:entry-point-semantics} is for an executable. When the image has a
-\texttt{PT\_INTERP}, the loader starts the interpreter that it names. Each loadable segment starts at an address that is
-a multiple of its \texttt{p\_align}. A loader does not load an image with a \texttt{PT\_LOAD} whose \texttt{p\_align} is
+\texttt{PT\_INTERP}, the loader starts the interpreter that it names.
+
+In each \texttt{PT\_LOAD}, \texttt{p\_vaddr} and \texttt{p\_offset} have the same remainder modulo \texttt{p\_align}. A
+loader places each segment of an \texttt{ET\_EXEC} image at its \texttt{p\_vaddr}. It places each segment of an
+\texttt{ET\_DYN} image at the load base plus its \texttt{p\_vaddr}, and one load base applies to all segments of the
+image. The load base is a multiple of the largest \texttt{p\_align} of the image. No two \texttt{PT\_LOAD} segments of
+an image cover the same page of the page size that the image is linked for. A loader does not load an image with a \texttt{PT\_LOAD} whose \texttt{p\_align} is
 below 4096.
 
 The file supplies the first \texttt{p\_filesz} bytes of a segment. Each byte after them, up to \texttt{p\_memsz}, is 0
 in memory. The first zero byte may be at any address. Each object and each section in the segment has the alignment
-that its own header states.
+that its own header states. A byte of a mapped page that no segment covers has an unspecified value.
 
 \subsection{Page Permissions}\label{bedrock-section:program_loading:page-permissions}
 
@@ -48,7 +53,8 @@ These all use pre-segment virtual addresses with the same meaning:
 
 The functions of an executable image and of its ordinary shared objects share one linkage domain. A function symbol of
 any of them is a near-call entry address. The ordinary dynamic-linking contract covers near calls. A linker supplies a veneer for a transfer that changes
-\BedrockRef{isa/registers/SEGMENT/CS}, and the veneer is the near-call entry address of that transfer.
+\BedrockRef{isa/registers/SEGMENT/CS}, and the veneer is the near-call entry address of that transfer. A veneer keeps every register that a call through a PLT entry
+keeps, except \BedrockRef{isa/registers/SEGMENT/CS}.
 
 \subsection{Program Entry State}\label{bedrock-section:program_loading:program-entry-state}
 

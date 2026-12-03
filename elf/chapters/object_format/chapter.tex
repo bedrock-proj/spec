@@ -5,6 +5,10 @@ A Bedrock object is an ELF file whose identification is the one that
 \texttt{ET\_REL}, an executable image as \texttt{ET\_EXEC}, and a shared or position-independent image as
 \texttt{ET\_DYN}.
 
+A Bedrock ELF file follows the System V ABI wherever this document gives no rule of its own. Bedrock defines no value
+in the processor-specific ranges of section indexes, section types, section flags, segment types, segment flags and
+dynamic tags. Each value in these ranges is reserved.
+
 A Bedrock object has no \texttt{SHT\_REL} section. Each of its relocation sections is \texttt{SHT\_RELA}, holds
 \texttt{Elf64\_Rela} entries, and has a name that starts with \texttt{.rela}. Ordinary symbols are in \texttt{.symtab},
 and their names are in \texttt{.strtab}.
@@ -16,10 +20,12 @@ defines for that field.
 
 \BedrockFragment{elf/HEADER}{identification}
 
+A consumer rejects a file whose \texttt{e\_ident} differs from the table in any field.
+
 \subsection{ELF Header Values}\label{bedrock-section:object_format:elf-header-values}
 
-The table gives the machine and the baseline flags of a Bedrock ELF file. A consumer accepts the baseline value of
-\texttt{e\_flags} and rejects every other value.
+The table gives the machine and the baseline flags of a Bedrock ELF file. A consumer rejects a file whose
+\texttt{e\_machine} is not the machine of the table or whose \texttt{e\_flags} is not the baseline value.
 
 \BedrockFragment{elf/HEADER}{fields}
 
@@ -39,6 +45,7 @@ The table gives what \texttt{e\_entry} holds in each type of ELF file.
 \subsection{Program Header Policy}\label{bedrock-section:object_format:program-header-policy}
 
 A Bedrock image uses \texttt{PT\_LOAD}, \texttt{PT\_DYNAMIC}, \texttt{PT\_INTERP}, \texttt{PT\_NOTE} and
-\texttt{PT\_TLS} with no meaning of its own. \texttt{p\_flags} is a sum of \texttt{PF\_X} (1), \texttt{PF\_W} (2) and
+\texttt{PT\_TLS} with no meaning of its own. It may also use \texttt{PT\_GNU\_RELRO} and \texttt{PT\_GNU\_EH\_FRAME}
+with the meaning that the GNU extensions to the System V ABI give them. \texttt{p\_flags} is a sum of \texttt{PF\_X} (1), \texttt{PF\_W} (2) and
 \texttt{PF\_R} (4). The \texttt{p\_align} of a \texttt{PT\_LOAD} is a power of two. It is at least the page size that the
 image is linked for, and that page size is at least 4096 bytes.

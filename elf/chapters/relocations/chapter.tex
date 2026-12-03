@@ -3,6 +3,15 @@
 Each entry of a relocation section gives a place, a symbol, a type and an addend. The type decides which field at the
 place the relocation writes and how it computes the value.
 
+A static relocation is a relocation of an \texttt{ET\_REL} file, and a static linker computes it. A dynamic relocation
+is a relocation of an \texttt{ET\_EXEC} or \texttt{ET\_DYN} file, and a loader computes it. For each static relocation,
+a static linker writes the field, or it emits a dynamic relocation that gives the same result at load time. The
+relocation sections that \texttt{DT\_RELA} and \texttt{DT\_JMPREL} name hold only dynamic relocations. A dynamic
+relocation has one of these types: \BedrockRef{elf/relocations/R_BEDROCK_NONE}, \BedrockRef{elf/relocations/R_BEDROCK_ABS64}, \BedrockRef{elf/relocations/R_BEDROCK_RELATIVE},
+\BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT}, \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT}, \BedrockRef{elf/relocations/R_BEDROCK_COPY},
+\BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE} and \BedrockRef{elf/relocations/R_BEDROCK_TLSDESC}. A loader does not load an image that has a dynamic relocation
+of any other type.
+
 \subsection{Expression Model}\label{bedrock-section:relocations:expression-model}
 
 Each static relocation computes $\mathit{symbol} + \mathit{addend}$ and then adjusts it by what its calculation
@@ -20,12 +29,15 @@ address of the field.
 
 A calculation is modulo $2^{64}$, as the effective-address sum of the Bedrock Programmer's Reference Manual is.
 The field of a relocation has the width and the signedness that
-\nameref{bedrock-section:relocations:relocation-types} gives. When the result of the calculation is outside the range of
-the field, the Overflow column of that table gives what happens:
+\nameref{bedrock-section:relocations:relocation-types} gives. An $N$-bit field holds the result when the
+extension of its low $N$ bits to 64 bits equals the result. A signed field uses sign extension, and an unsigned field
+uses zero extension. When the field does not hold the result, the Overflow column of that table gives what happens:
 \begin{itemize}
 \item error: the linker rejects the relocation, and the link fails.
 \item wraps: the field holds the low bits of the result.
 \end{itemize}
+For example, a signed 32-bit field holds the result \texttt{0xffffffff80000000}, and it does not hold the result
+\texttt{0x80000000}.
 
 An instruction adds such a field to the address of its byte zero. The relocation measures from the field. The assembler
 adds the difference to the ELF addend.
@@ -47,7 +59,8 @@ calculations. The table gives each name and each function.
 \subsection{Relocation Types}\label{bedrock-section:relocations:relocation-types}
 
 The table gives each relocation type. Type is the value of the type in \texttt{r\_info}. Field is the width and the
-signedness of the field that the relocation writes. A relocation whose Field is none writes no field.
+signedness of the field that the relocation writes. A relocation whose Field is none writes no field. A static linker supports every type that the table
+gives. Each other type is reserved. A linker or a loader rejects a relocation of a reserved type.
 
 \BedrockFragment{elf/relocations}{types}
 
@@ -70,12 +83,17 @@ implement the thread-local storage models.
 
 A relocation writes its field only at the places that the table gives:
 \begin{itemize}
-\item A data word is a word in a section, of the width of the field.
+\item A data word is a word in a section, of the width of the field. It may start at any byte address, and it holds
+its value in little-endian byte order.
 \item An immediate operand or a target operand is the field of an operand of that kind in an instruction encoding. A
 field that the encoding holds outside the payload is a place only when it is one whole byte of the instruction.
 \item The payload of an effective-address form is its displacement, its absolute address or its immediate.
 \item An instruction is the place of a relocation without a field. Its place is byte zero of that instruction.
 \end{itemize}
+\BedrockRef{elf/relocations/R_BEDROCK_NONE} writes no field. It makes the section that holds its place depend on the
+section that defines its symbol. A linker that keeps the section of the place also keeps the defining section. Two
+relocations of an object have the same place only when one of them is \BedrockRef{elf/relocations/R_BEDROCK_NONE}.
+
 Notation is the relocation annotation that selects the relocation in assembler source. A relocation whose Notation is
 none is not in assembler source.
 
@@ -83,7 +101,8 @@ none is not in assembler source.
 
 A symbol reference followed by \texttt{@} and a notation selects that relocation. The notation of a relocation is its
 name without \texttt{R\_BEDROCK\_}, in lowercase. For example, \texttt{msg@gotpcrel32s} selects
-\BedrockRef{elf/relocations/R_BEDROCK_GOTPCREL32S}.
+\BedrockRef{elf/relocations/R_BEDROCK_GOTPCREL32S}. A reference with \texttt{got\_base\_pcrel32s} or
+\texttt{got\_base\_pcrel64} names \texttt{\_GLOBAL\_OFFSET\_TABLE\_}.
 
 A symbol reference can have no annotation and a value that the assembler does not know. The assembler then selects the
 relocation that meets all of these conditions:

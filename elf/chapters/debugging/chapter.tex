@@ -1,6 +1,7 @@
 \section{Debugging and Unwind Encoding}\label{bedrock-chapter:debugging}
 
-Every source language and every unwind producer uses the DWARF register numbers of this chapter. The table gives the
+Debugging information and unwind information of a Bedrock object use the DWARF format. Every source language and
+every unwind producer uses the DWARF register numbers of this chapter. The table gives the
 number of each register. A number that the table gives as reserved names no register. The column of the return
 address in a CIE is the register whose status names the CIE return-address register.
 
@@ -11,3 +12,7 @@ A register whose status names an extension has its number only in a program that
 An unwind description that saves a vector register or a predicate register describes the whole value of the register
 at the current VLEN. The saved location of a predicate register holds the packed value, whose size in bytes is the size
 of the register at the current VLEN.
+
+A Bedrock object holds its unwind information in \texttt{.eh\_frame}, in the format that the Linux Standard Base gives
+for \texttt{.eh\_frame}. \texttt{.debug\_frame} has the format of the DWARF standard. Bedrock defines no DWARF address
+class other than \texttt{DW\_ADDR\_none}.

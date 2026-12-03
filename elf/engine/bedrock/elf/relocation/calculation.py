@@ -28,7 +28,7 @@ class Word:
 
 VOCABULARY: tuple[Word, ...] = (
     Word("symbol", "Run-time byte address of the symbol that the relocation names, after symbol resolution."),
-    Word("addend", "Addend of the Elf64_Rela entry."),
+    Word("addend", "Addend of the relocation entry."),
     Word("place", "Run-time byte address of the relocation field."),
     Word("section_base", "Run-time byte address of the start of the section that defines the symbol."),
     Word("symbol_size", "Byte size of the resolved symbol."),
@@ -36,7 +36,7 @@ VOCABULARY: tuple[Word, ...] = (
     Word("got_base", "Run-time byte address of the global offset table of the loaded object."),
     Word("got", "Run-time byte address of the global offset table slot of the symbol.", ("symbol",)),
     Word("plt", "Run-time byte address of the procedure linkage table entry of the symbol.", ("symbol",)),
-    Word("tls", "Byte offset of the thread-local symbol from the thread-local storage base in GS0.", ("symbol",)),
+    Word("tls", "Byte offset of the thread-local symbol from the thread-local storage base.", ("symbol",)),
     Word("tlsdesc", "Run-time byte address of the TLS descriptor of the thread-local symbol.", ("symbol",)),
     Word("resolver", "Run-time byte address that the resolver function at address x returns.", ("x",)),
     Word("copy", "Copy of the bytes of the resolved symbol.", ("symbol", "symbol_size")),

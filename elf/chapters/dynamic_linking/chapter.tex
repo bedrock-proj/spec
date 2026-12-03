@@ -6,22 +6,56 @@ linkage table (PLT) of each loaded object follow this chapter.
 \subsection{Dynamic Linking Rules}\label{bedrock-section:dynamic_linking:dynamic-linking-rules}
 
 A loader handles ordinary functions, indirect functions (ifunc), copy relocations and
-\BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE}. It applies each \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} and
-\BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE} of the program and of its shared objects first. Only then does it run
-a constructor or transfer control to the entry point. Calls between the objects of the program are near calls and near
+\BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE}. It applies every relocation of the program and of its shared objects before it runs a
+constructor or transfers control to the entry point. Calls between the objects of the program are near calls and near
 returns in the linkage domain. \texttt{\_GLOBAL\_OFFSET\_TABLE\_} is the address of the GOT base.
+\texttt{DT\_PLTGOT} holds the address of the GOT base. \texttt{DT\_PLTREL} holds \texttt{DT\_RELA}. The relocation section
+that \texttt{DT\_JMPREL} names holds each \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} of the object.
+
+Only an executable image has \BedrockRef{elf/relocations/R_BEDROCK_COPY}. Its symbol names an object that a shared object
+defines. The loader first applies the dynamic relocations of the defining object. It then copies
+$\mathit{symbol\_size}$ bytes of the definition to the place. The place is then the definition of the symbol, and the
+loader binds every reference to the symbol in every object to the place. A loader does not load the image when the
+definition is larger than the object at the place.
 
 \subsection{GOT and PLT Model}\label{bedrock-section:dynamic_linking:got-and-plt-model}
 
-Each slot of the GOT holds one 64-bit address that position-independent code or the loader reads. A relocation
-whose calculation uses $\operatorname{got}(\mathit{symbol})$ needs a GOT slot for its symbol. The link allocates that
-slot in the GOT of the object, or uses the slot that the symbol already has. Each PLT entry is code that a near call can target. A relocation
-whose calculation uses $\operatorname{plt}(\mathit{symbol})$ takes the PLT entry of its symbol as the target of a
-call. A function address in the GOT or the PLT is a near-call entry address.
+The GOT of an object is its \texttt{.got} and its \texttt{.got.plt}. The reserved entries are at the start of
+\texttt{.got.plt}, and the GOT base is the address of entry 0. A GOT slot may be below the GOT base, and an offset from
+the GOT base is then negative.
+
+Each slot of the GOT is 8-byte aligned and holds one 64-bit address that position-independent code or the loader
+reads. A relocation whose calculation uses $\operatorname{got}(\mathit{symbol})$ needs a GOT slot for its symbol. The
+link allocates that slot in the GOT of the object, or uses the slot that the symbol already has. In a linked image, the
+link writes a slot when the final binding fixes its value. Otherwise the link emits one dynamic relocation for the slot:
+\begin{itemize}
+\item \BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT} when another object defines the symbol or can preempt it.
+\item \BedrockRef{elf/relocations/R_BEDROCK_RELATIVE} when the image defines the symbol, no other object can preempt it,
+and its type is not ifunc.
+\item \BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE} when the image defines the symbol, no other object can preempt it,
+and its type is ifunc.
+\end{itemize}
+
+Each PLT entry is code that a near call can target. A linker computes $\operatorname{plt}(\mathit{symbol})$ as
+$\mathit{symbol}$ when the final binding defines the symbol in the image, no other object can preempt it, and its type
+is not ifunc. For each other symbol, the linker makes a PLT entry in the image, and
+$\operatorname{plt}(\mathit{symbol})$ is the address of that entry. A branch or call relocation, from
+\BedrockRef{elf/relocations/R_BEDROCK_BRDISP8S} through \BedrockRef{elf/relocations/R_BEDROCK_CALL32S}, computes its calculation with
+$\operatorname{plt}(\mathit{symbol})$ in place of $\mathit{symbol}$. A function address in the GOT or the PLT is a
+near-call entry address.
+
+\subsection{Function Addresses}\label{bedrock-section:dynamic_linking:function-addresses}
+
+An executable image may take the address of a function that a shared object defines with a relocation that does not
+use $\operatorname{got}(\mathit{symbol})$. The PLT entry of that function in the executable is then the address of the
+function. The dynamic symbol of the function in the executable has that address as its value, the section index
+\texttt{SHN\_UNDEF} and the type function. The loader binds every reference to the function in every object to that
+address. The only exception is the \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} of that PLT entry, which binds to
+the definition in the shared object.
 
 \subsection{GOT Reserved Entries}\label{bedrock-section:dynamic_linking:got-reserved-entries}
 
-The table gives the entries at the start of the GOT.
+The table gives the reserved entries at the GOT base.
 
 \BedrockFragment{elf/GOT}{entries}
 
@@ -40,5 +74,7 @@ entry address of the symbol in the slot before it publishes the slot, and the sl
 
 A call through a PLT entry keeps these registers unchanged: \BedrockRef{isa/registers/GENERAL/R0} through
 \BedrockRef{isa/registers/GENERAL/R7}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F0} through
-\BedrockRef{isa/extensions/FP/registers/FLOAT/F7}, \BedrockRef{isa/registers/SEGMENT/GS1} through
-\BedrockRef{isa/registers/SEGMENT/GS4}, \BedrockRef{isa/registers/STATE/FLAGS} and every segment register.
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F7}, \BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V0} through
+\BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V7}, \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P0}
+through \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P3}, \BedrockRef{isa/registers/STATE/FLAGS} and every
+segment register.

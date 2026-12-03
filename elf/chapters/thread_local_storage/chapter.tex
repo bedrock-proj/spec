@@ -65,7 +65,8 @@ before it: \BedrockRef{isa/registers/SEGMENT/GS0}, \BedrockRef{isa/registers/GEN
 \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P8} through
 \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P15}.
 
-The linkage protocol catalog identifies the registers that a resolver may change. A resolver that cannot resolve the
+The call may change each general, floating-point, vector and predicate register that this list does not give, and
+\BedrockRef{isa/registers/STATE/FLAGS}. It keeps each other register. A resolver that cannot resolve the
 variable does not return.
 
 \subsection{TLSDESC Relocations}\label{bedrock-section:thread_local_storage:tlsdesc-relocations}
