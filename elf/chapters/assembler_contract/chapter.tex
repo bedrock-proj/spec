@@ -7,8 +7,7 @@ The default ABI of a Bedrock assembler is \texttt{bedrock-elf}.
 In strict mode, an assembler:
 \begin{itemize}
 \item accepts only the source grammar of the Bedrock Programmer's Reference Manual;
-\item rejects a symbol reference without a relocation annotation in a field for which
-\nameref{bedrock-section:relocations:relocation-uses} selects no relocation;
+\item requires an explicit relocation annotation on an ambiguous symbolic operand;
 \item rejects an encoding that is not canonical.
 \end{itemize}
 

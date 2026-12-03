@@ -1,9 +1,9 @@
 \section{ELF Object Format}\label{bedrock-chapter:object_format}
 
 A Bedrock object is an ELF file whose identification is the one that
-\nameref{bedrock-section:object_format:elf-identification} gives. Its \texttt{e\_type} is \texttt{ET\_REL} for an
-object that a linker reads, \texttt{ET\_EXEC} for an image at a fixed address, or \texttt{ET\_DYN} for a shared object
-or a position-independent image.
+\nameref{bedrock-section:object_format:elf-identification} gives. A producer may emit a relocatable object as
+\texttt{ET\_REL}, an executable image as \texttt{ET\_EXEC}, and a shared or position-independent image as
+\texttt{ET\_DYN}.
 
 A Bedrock object has no \texttt{SHT\_REL} section. Each of its relocation sections is \texttt{SHT\_RELA}, holds
 \texttt{Elf64\_Rela} entries, and has a name that starts with \texttt{.rela}. Ordinary symbols are in \texttt{.symtab},

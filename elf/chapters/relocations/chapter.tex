@@ -18,6 +18,7 @@ the address that follows the instruction.
 \item An absolute field gets nothing subtracted. A section-relative field gets the start of the section subtracted.
 \end{itemize}
 
+A calculation is modulo $2^{64}$, as the effective-address sum of the Bedrock Programmer's Reference Manual is.
 The field of a relocation has the width and the signedness that
 \nameref{bedrock-section:relocations:relocation-types} gives. When the result of the calculation is outside the range of
 the field, the Overflow column of that table gives what happens:

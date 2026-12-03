@@ -24,6 +24,7 @@ def permissions(render: Render, permissions: SegmentPermissions) -> str:
             "|".join(_code(flag) for flag in mapping.flags),
             _code(mapping.am.get().name),
             ", ".join(_code(ref.get().name) for ref in mapping.set),
+            escape(mapping.description),
         )
         for mapping in permissions.mappings
     ]

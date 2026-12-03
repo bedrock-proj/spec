@@ -10,7 +10,7 @@ numbers:
   - {number: 32, registers: {start: isa/extensions/FP/registers/FLOAT/F0, end: isa/extensions/FP/registers/FLOAT/F15}}
   - {number: 48, registers: {start: isa/registers/SEGMENT/CS, end: isa/registers/SEGMENT/GS4}}
   - {number: 57, registers: {start: isa/registers/STATE/FFLAGS, end: isa/registers/STATE/FSTATUS}}
-  - {number: 64, registers: {start: isa/extensions/VECTOR/registers/VECTOR/V0,
+  - {number: 64, requires: isa/extensions/VECTOR, registers: {start: isa/extensions/VECTOR/registers/VECTOR/V0,
                              end: isa/extensions/VECTOR/registers/VECTOR/V31}}
-  - {number: 96, registers: {start: isa/extensions/VECTOR/registers/PREDICATE/P0,
+  - {number: 96, requires: isa/extensions/VECTOR, registers: {start: isa/extensions/VECTOR/registers/PREDICATE/P0,
                              end: isa/extensions/VECTOR/registers/PREDICATE/P15}}

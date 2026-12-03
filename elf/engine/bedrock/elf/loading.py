@@ -74,6 +74,7 @@ class PermissionMapping(BaseModel):
     flags: list[Flag] = Field(min_length=1)
     am: Ref[TableValue]
     set: list[Ref[BitField]]
+    description: str
 
 
 class SegmentPermissions(Entity):

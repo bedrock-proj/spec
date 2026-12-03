@@ -1,5 +1,5 @@
-A program of the high model is a static image at a high address. A reference from the image to itself reaches its
-target with a signed 32-bit displacement from the instruction or from the image base. Data comes from the GOT through
+A program of the high model is a static image at a high address. A reference from the image to itself may reach
+its target with a signed 32-bit displacement from the instruction or from the image base. Data comes from the GOT through
 a PC-relative displacement, or from an address relative to the image base when it is in range. The GOT and the PLT
-belong to the image. A linker may use a 32-bit payload for a reference whose target is within range after final
+belong to the image or are relative to its base. A linker may use a 32-bit payload for a reference whose target is within range after final
 placement, and a full-width or base-relative sequence is always valid.

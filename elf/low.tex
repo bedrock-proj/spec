@@ -1,5 +1,5 @@
 A program of the low model is a static image, and every named function and variable in it has an address from
-\texttt{0x00000000} through \texttt{0x7fffffff}. Every such address fits a signed 32-bit field. Branches and calls use
-32-bit relative targets, and data references use 32-bit absolute or base-relative payloads. The image has no GOT and
-no PLT. After final placement, a linker may encode a transfer or an address with a shorter payload that holds the
+\texttt{0x00000000} through \texttt{0x7fffffff}. Branches and calls use
+32-bit relative targets, and data references use 32-bit absolute or base-relative payloads. The image may omit the GOT
+and the PLT. After final placement, a linker may encode a transfer or an address with a shorter payload that holds the
 result.

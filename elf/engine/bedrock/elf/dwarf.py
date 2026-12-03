@@ -14,14 +14,18 @@ from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 from bedrock.register import Register
 from bedrock.register.range import RegisterRange
+from bedrock.unit import Unit
 
 
 class DwarfNumber(BaseModel):
-    """The DWARF number of one register, or the first number of a range."""
+    """The DWARF number of one register, or the first number of a range. requires is the extension that must be present
+    for the number to be assigned; without it, the number is assigned in every program.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     number: int = Field(ge=0)
+    requires: Ref[Unit] | None = None
 
     def registers(self, registry: Registry) -> list[Register]:
         """The registers in number order. Needs resolved references."""

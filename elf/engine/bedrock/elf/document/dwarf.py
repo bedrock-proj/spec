@@ -9,18 +9,14 @@ from bedrock.generator.latex import escape
 
 
 def numbers(render: Render, dwarf: DwarfNumbers, spec: ElfSpec) -> str:
-    """Rows of numbers, registers and status, in number order. A register of an extension shows the extension."""
-    names = {unit.path: unit.name for unit in spec.isa.extensions}
+    """Rows of numbers, registers and status, in number order."""
     rows: list[tuple[str, str, str]] = []
     following = 0
     for entry in sorted(dwarf.numbers, key=lambda entry: entry.number):
         registers = entry.registers(spec.registry)
         if entry.number > following:
             rows.append((_span(following, entry.number - 1), "none", "reserved"))
-        status = ["assigned"]
-        owner = spec.registry.origin(registers[0].path)
-        if owner in names:
-            status = [f"{names[owner]} extension"]
+        status = [f"{entry.requires.get().name} extension present" if entry.requires is not None else "assigned"]
         if dwarf.return_address.get() in registers:
             status.append("CIE return-address register")
         shown = [rf"\texttt{{{escape(register.name)}}}" for register in registers]

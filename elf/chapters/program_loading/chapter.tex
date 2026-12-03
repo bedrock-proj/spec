@@ -27,7 +27,8 @@ AM column, and each field of the last column is 1. A loader does not load an ima
 
 Every address that an ELF file holds is a pre-segment virtual address. This applies to \texttt{e\_entry},
 \texttt{p\_vaddr}, symbol values, relocation places and the code and data addresses that a link resolves. Such an
-address, used in any way that this document permits, reaches the byte that the link meant. The loader maps each linear range that the image uses to its physical pages with
+address keeps its arithmetic and linkage meaning on every path that this document permits, and an access through
+it reaches the intended byte of the intended object. The loader maps each linear range that the image uses to its physical pages with
 the \texttt{AM} and \texttt{U} values that \nameref{bedrock-section:program_loading:page-permissions} gives.
 
 At the transfer to the entry point:
@@ -40,7 +41,7 @@ Dynamic linking, calls between modules, thread-local storage access, unwinding, 
 generates at run time, and pointers shared between modules all use pre-segment virtual addresses with the same meaning.
 
 The functions of an executable image and of its ordinary shared objects share one linkage domain. A function symbol of
-any of them is a near-call entry address. A linker supplies a veneer for a transfer that changes
+any of them is a near-call entry address. The ordinary dynamic-linking contract covers near calls. A linker supplies a veneer for a transfer that changes
 \BedrockRef{isa/registers/SEGMENT/CS}, and the veneer is the near-call entry address of that transfer.
 
 \subsection{Program Entry State}\label{bedrock-section:program_loading:program-entry-state}
