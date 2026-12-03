@@ -1,0 +1,72 @@
+\section{C Memory Model}\label{bedrock-chapter:c_memory_model}
+
+This chapter gives the lowering of the C memory model to the memory operations and the ordering instructions of
+Bedrock. The memory model of the Bedrock Programmer's Reference Manual gives the atomicity and the alignment of
+accesses, the memory orders of instructions and the global sequentially consistent order. This ABI gives the atomic
+objects that it supports and the lowering of the C operations on them.
+
+\subsection{Atomic Objects}\label{bedrock-section:c_memory_model:atomic-objects}
+
+The native lock-free set holds the integer objects and the pointer objects of 1, 2, 4 or 8 bytes whose address is a
+multiple of their size. \texttt{\_\_atomic\_always\_lock\_free} is true only for these sizes. A \texttt{float} or a
+\texttt{double} atomic object at a multiple of its size is lock-free as well, and it lowers as the integer object of its
+size. A read-modify-write on such an object is a loop of \BedrockRef{isa/instructions/CMPXCHG}. Before each new
+attempt, the loop restores the \BedrockRef{isa/registers/STATE/FFLAGS} that the attempt before it changed.
+
+The operations on every other atomic object call the atomic library, with the names and the calling sequences of the
+GCC and LLVM \texttt{libatomic} ABI, such as \texttt{\_\_atomic\_load\_16} and \texttt{\_\_atomic\_compare\_exchange}.
+Such objects are aggregates, 16-byte objects and objects whose address is not a multiple of their size. An operation
+on a 16-byte atomic object calls the library also when the processor has \BedrockRef{isa/instructions/CMPXCHGP}. The
+library chooses whether it uses \texttt{CMPXCHGP}, \BedrockRef{isa/instructions/LDP} and
+\BedrockRef{isa/instructions/STP}.
+
+\subsection{Native Atomic Primitives}\label{bedrock-section:c_memory_model:native-atomic-primitives}
+
+The table gives the lowering of each C operation on an object of the native lock-free set. The middle column is the
+lowering that every processor runs. The last column is the lowering that a compiler can use where an optional
+instruction group gives its instruction. An ordered access is an aligned access with the sequence that the
+\nameref{bedrock-section:c_memory_model:memory-order-mapping} gives for its C order.
+
+\BedrockFragment{c/abi/atomic_primitives}{lowerings}
+
+A compiler uses a lowering of the last column only when the memory model gives it the same or a stronger order than
+the lowering of the middle column. Lowerings of the two columns can then act on the same object in one program, and an
+ELF object carries no mark of the lowering it uses. For example, a sequentially consistent store as a
+\BedrockRef{isa/instructions/FETCHXCHG} with the order \texttt{SEQCST} and a sequentially consistent load as
+\BedrockRef{isa/instructions/AFENCE}, load, \texttt{AFENCE} both take part in the global sequentially consistent order.
+
+\subsection{Memory Order Mapping}\label{bedrock-section:c_memory_model:memory-order-mapping}
+
+The table gives, for each C order, the order operand of an atomic instruction and the sequences of a load, a store and
+a thread fence. In a sequence, \emph{load} and \emph{store} stand for the access of the C operation. A C order that
+does not allow a load or a store has \emph{not allowed} in that column.
+
+\BedrockFragment{c/abi/MEMORY_ORDER}{orders}
+
+A compare-and-exchange takes the order that joins its success order and its failure order in the order lattice. The
+numeric codes of the orders play no part. Consume counts as acquire, the join of acquire and release is acquire-release,
+and sequentially consistent covers every other order. A failure only reads memory. A successful write starts or
+continues a release sequence. A \texttt{CMPXCHG} with the order \texttt{SEQCST} whose comparison fails takes part in
+the global sequentially consistent order as a sequentially consistent load.
+
+\subsection{Volatile, Device and Executable Memory}\label{bedrock-section:c_memory_model:volatile-device-and-executable-memory}
+
+A volatile access keeps the number and the order of the accesses that the program performs. A volatile access to a
+scalar at a multiple of its size is one access of the width of its type. A volatile access to a bit-field reads or
+writes its whole allocation unit once, and a compiler does not merge it with a neighboring access.
+
+The memory order of a C atomic operation orders only accesses to normal memory. Only \texttt{AFENCE} orders an access
+to normal memory with an access to device memory. A C thread fence other than a relaxed fence is an \texttt{AFENCE},
+so it orders device accesses as well. \BedrockRef{isa/instructions/MOVACQ}, \BedrockRef{isa/instructions/MOVREL} and
+the order operand of an atomic instruction do not. For example, code that writes a descriptor to normal memory and
+then a doorbell to device memory puts a sequentially consistent thread fence between the two stores.
+
+The C target interface gives the operation that publishes executable bytes. A relocation agent completes that
+operation before it transfers control to the instructions that it changed.
+
+\subsection{Fetch Read-Modify-Write Lowering}\label{bedrock-section:c_memory_model:fetch-read-modify-write-lowering}
+
+The table gives the atomic instruction of each C fetch operation. The instruction takes the order operand that the
+\nameref{bedrock-section:c_memory_model:memory-order-mapping} gives for the C order.
+
+\BedrockFragment{c/abi/rmw_lowerings}{lowerings}

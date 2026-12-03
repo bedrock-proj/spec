@@ -3,3 +3,5 @@
 - data_model
 - register_convention
 - calling_convention
+- freestanding_c_binding
+- c_memory_model

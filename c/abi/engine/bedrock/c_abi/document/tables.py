@@ -117,7 +117,7 @@ def _lowering(lowering: Lowering) -> str:
     if isinstance(lowering, InstructionLowering):
         return instruction
     if lowering.pattern is Pattern.ORDERED_ACCESS:
-        return f"aligned {instruction} access with the sequence of the C order"
+        return f"ordered {instruction} access"
     return f"loop of {instruction}"
 
 
