@@ -78,11 +78,12 @@ class Box:
         samples = iter(values if values is not None else self.values)
         text, notes = "", []
         for item in self.shape:
-            written = next(samples).sample() if item.startswith("<") else item
+            value = next(samples) if item.startswith("<") else None
+            written = value.sample() if value is not None else item
             if item == EXPRESSION:
                 distance = next(samples)
                 if distance != Integers.every():
-                    notes.append(f"{written} is {distance.sample()} from the instruction address")
+                    notes.append(_at(written, distance))
             if item in SPACED:
                 text += f" {written} "
             elif item == SEPARATOR:
@@ -91,6 +92,13 @@ class Box:
                 text += written
         line = f"{spelling} {text}" if text else spelling
         return line + (f" ; {'; '.join(notes)}" if notes else "")
+
+
+def _at(written: str, distance: Values) -> str:
+    """Where the instruction is for a target address written as written, distance away from it."""
+    if written.lstrip("-").isdigit() and distance.sample().lstrip("-").isdigit():
+        return f"the instruction is at {int(written) - int(distance.sample())}"
+    return f"{written} is {distance.sample()} from the instruction"
 
 
 def meet(first: Sequence[Values], second: Sequence[Values]) -> tuple[Values, ...] | None:
