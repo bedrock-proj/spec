@@ -82,13 +82,13 @@ def load_element(
     """Validates one element file of the owner at origin, registers it at <collection>/<name> and loads its member
     directories.
     """
-    found = read_element(context, element, data, relative, directory, parent, origin)
+    found = _read_element(context, element, data, relative, directory, parent, origin)
     if isinstance(found, Entity):
         place_element(context, found, child_path(collection, found.identity), origin, directory, relative)
     return found
 
 
-def read_element(
+def _read_element(
     context: LoadContext, element: Any, data: Any, relative: str, directory: str, parent: Any, origin: str
 ) -> Entity | Addition:
     """The declaration one element file of the owner at origin holds, not yet registered, or the addition it makes.

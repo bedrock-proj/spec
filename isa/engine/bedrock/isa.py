@@ -18,7 +18,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
-from bedrock.loader.element import members, place_element, read_element
+from bedrock.loader.element import members, place_element
 from bedrock.loader.family import kind_literal
 from bedrock.loader.kind import Kind
 from bedrock.loader.pipeline import load_owners
@@ -54,9 +54,7 @@ class IsaSpec(Spec):
 
 def _unit[U: Unit](context: LoadContext, model: type[U], relative: str, directory: str, path: str | None) -> U:
     """The base has path isa; an extension has path isa/extensions/<name>. A unit is its own owner."""
-    unit = read_element(context, model, context.read(relative) or {}, relative, directory, None, BASE)
-    if not isinstance(unit, model):
-        raise LoadError(f"{relative}: a unit declaration does not add to another declaration")
+    unit = context.validate(model, context.read(relative) or {}, relative, BASE)
     own = BASE if path is None else child_path(path, unit.identity)
     place_element(context, unit, own, own, directory, relative)
     return unit
