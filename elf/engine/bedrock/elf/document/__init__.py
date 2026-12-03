@@ -17,7 +17,7 @@ from bedrock.elf.linking import PltEntry
 from bedrock.elf.loading import EntryPointRules, EntryState, SegmentPermissions
 from bedrock.elf.relocation.kind import RELOCATIONS
 from bedrock.elf.slot_list import SlotList
-from bedrock.elf.tls import TlsDescriptor, TlsModels
+from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import ANCHOR, Document, Render
@@ -43,6 +43,7 @@ def fragments(spec: ElfSpec) -> list[Fragment]:
         Fragment(SlotList, "entries", linking.got),
         Fragment(PltEntry, "layout", lambda render, found: linking.plt(render, found, spec)),
         Fragment(TlsModels, "models", linking.models),
+        Fragment(ThreadControlBlock, "slots", linking.tcb),
         Fragment(TlsDescriptor, "slots", linking.descriptor),
         Fragment(TlsDescriptor, "relaxation", lambda render, found: linking.relaxation(render, found, spec)),
         Fragment(CodeModels, "models", code_model.table),

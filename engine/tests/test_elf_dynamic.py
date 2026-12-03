@@ -1,4 +1,4 @@
-"""GOT, PLT, TLS models and the TLS descriptor."""
+"""GOT, PLT, TLS models, the TLS descriptor and the thread control block."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from elf_tree import SPEC, elf_tree, replace
 from bedrock.elf.abi import load_elf
 from bedrock.elf.linking import PltEntry
 from bedrock.elf.slot_list import SlotList
-from bedrock.elf.tls import TlsDescriptor
+from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor
 from bedrock.errors import LoadError
 
 
@@ -76,4 +76,19 @@ def test_tls_model_names_a_missing_relocation(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
     replace(root / "elf/tls.yaml", "R_BEDROCK_TLS_OFFSET64]", "R_BEDROCK_TLS_OFFSET16]")
     with pytest.raises(LoadError, match="TLS_OFFSET16: no declaration"):
+        load_elf(root)
+
+
+def test_thread_control_block_offsets() -> None:
+    tcb = load_elf(SPEC).registry.get("elf/TCB")
+    assert isinstance(tcb, ThreadControlBlock)
+    placed, size = tcb.layout()
+    assert [(slot.name, slot.offset) for slot in placed] == [("self", 0), ("reserved", 8)]
+    assert size == 16
+
+
+def test_thread_control_block_names_a_slot_twice(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/tcb.yaml", "  reserved:", "  self:")
+    with pytest.raises(LoadError, match="duplicate key"):
         load_elf(root)

@@ -1,0 +1,7 @@
+identifier: TCB
+name: "thread control block"
+description: "The words at the TLS base of a thread."
+align: 16
+slots:
+  self: {description: "Pre-segment virtual address of this thread control block."}
+  reserved: {description: "Reserved for the run-time system."}

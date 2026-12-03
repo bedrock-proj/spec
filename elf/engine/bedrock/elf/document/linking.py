@@ -1,5 +1,5 @@
-"""The dynamic linking and TLS tables: the GOT reserved entries, the PLT entry, the TLS models, the TLS descriptor and
-the relaxation of its sequences.
+"""The dynamic linking and TLS tables: the GOT reserved entries, the PLT entry, the TLS models, the thread control
+block, the TLS descriptor and the relaxation of its sequences.
 """
 
 from __future__ import annotations
@@ -7,7 +7,7 @@ from __future__ import annotations
 from bedrock.elf.abi import ElfSpec
 from bedrock.elf.linking import PltEntry
 from bedrock.elf.slot_list import SlotList
-from bedrock.elf.tls import TlsDescriptor, TlsModels
+from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape
 from bedrock.instruction.assemble import Encoded
@@ -41,6 +41,10 @@ def got(render: Render, slot_list: SlotList) -> str:
 
 def descriptor(render: Render, descriptor: TlsDescriptor) -> str:
     return slots(render, descriptor, "TLS Descriptor", False)
+
+
+def tcb(render: Render, tcb: ThreadControlBlock) -> str:
+    return slots(render, tcb, "Thread Control Block", False)
 
 
 def plt(render: Render, entry: PltEntry, spec: ElfSpec) -> str:

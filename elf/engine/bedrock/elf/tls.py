@@ -1,5 +1,5 @@
-"""Thread-local storage: the relocations of each TLS model (U-163), and the TLS descriptor with its call sequences and
-their local-exec relaxation (U-161, U-283).
+"""Thread-local storage: the relocations of each TLS model (U-163), the TLS descriptor with its call sequences and
+their local-exec relaxation (U-161, U-283), and the thread control block at the TLS base (U-161, U-235).
 """
 
 from __future__ import annotations
@@ -82,5 +82,10 @@ class TlsDescriptorKind(DeclarationKind[object, TlsDescriptor]):
                 raise LoadError(f"{descriptor.path}: the call of a descriptor sequence has its marker relocation")
 
 
+class ThreadControlBlock(SlotList):
+    """The thread control block at offset 0 of the TLS segment. The TLS block of the executable follows it."""
+
+
 TLS_MODELS = DeclarationKind("tls", "tls.yaml", TlsModels)
 TLS_DESCRIPTOR = TlsDescriptorKind("tlsdesc", "tlsdesc.yaml", TlsDescriptor)
+TCB = DeclarationKind("tcb", "tcb.yaml", ThreadControlBlock)
