@@ -6,8 +6,8 @@ from pydantic import model_validator
 
 from bedrock.ea.form.compact import CompactVariant, IntegerCompactForm
 from bedrock.errors import LoadError
-from bedrock.statement.line import Hole
-from bedrock.statement.spelled import EaWriting, Spelled
+from bedrock.statement.line import Hole, ToEa
+from bedrock.statement.spelled import EaEncoding, EaWriting, Spelled
 from bedrock.statement.value import field_integers
 
 
@@ -34,8 +34,11 @@ class ImmediateForm(IntegerCompactForm[CompactVariant]):
             payload = encoding.payload
             assert payload is not None
             values = field_integers(payload.bits, payload.signed, writing.width, None, unknown=True)
-            name = f"{self.name} {self.payload_name(payload)}"
-            found.append(Spelled((Hole(values, (writing.owner,)),), payload.bits // 8, name))
+            owner = writing.owner
+            chosen = EaEncoding(
+                owner, self.name, encoding.pattern, payload=payload.bits, payload_name=self.payload_name(payload)
+            )
+            found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), chosen))
         return found
 
     @model_validator(mode="after")

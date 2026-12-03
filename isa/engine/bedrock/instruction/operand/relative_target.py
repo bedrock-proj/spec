@@ -6,7 +6,7 @@ from typing import ClassVar, Literal
 from bedrock.ea.address import ADDRESS_BITS
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
-from bedrock.statement.line import Hole
+from bedrock.statement.line import Hole, ToOperand
 from bedrock.statement.spelled import Spelled, Writing
 from bedrock.statement.value import Integers, Unknown, field_integers, integer_name
 from bedrock.value_constraint import ValueConstraintMixin
@@ -37,7 +37,7 @@ class RelativeTargetOperand(ValueConstraintMixin, Operand):
         )
         if self.name not in writing.payload:
             target = Integers.known()
-        return [Spelled((Hole(target, (self.name,), distance=distance),))]
+        return [Spelled((Hole(target, (self.name,), distance=distance, into=ToOperand(self.name)),))]
 
     def summary(self) -> str:
         return "Signed displacement from the instruction address"

@@ -7,8 +7,8 @@ from pydantic import model_validator
 
 from bedrock.ea.address import ADDRESS_BITS, Address
 from bedrock.ea.form.compact import CompactVariant, IntegerCompactForm
-from bedrock.statement.line import Hole, Part, Token
-from bedrock.statement.spelled import EaWriting, Spelled
+from bedrock.statement.line import Hole, Part, ToEa, Token
+from bedrock.statement.spelled import EaEncoding, EaWriting, Spelled
 from bedrock.statement.value import field_integers
 
 
@@ -37,7 +37,7 @@ class MemoryForm(IntegerCompactForm[CompactVariant]):
 
     def spelled(self, writing: EaWriting) -> list[Spelled]:
         found: list[Spelled] = []
-        owners = (writing.owner,)
+        owner = writing.owner
         for encoding in self.encodings():
             payload = encoding.payload
             values = (
@@ -47,12 +47,17 @@ class MemoryForm(IntegerCompactForm[CompactVariant]):
             )
             if self.role is PayloadRole.ABSOLUTE:
                 assert values is not None
-                writings: list[tuple[Part, ...]] = [(Token("["), Hole(values, owners), Token("]"))]
+                writings: list[tuple[Part, ...]] = [(Token("["), Hole(values, (owner,), into=ToEa(owner)), Token("]"))]
             else:
-                writings = self.address.spelled(self.register_fields(), values, writing.scale, owners)
-            name = self.name if payload is None else f"{self.name} {self.payload_name(payload)}"
-            size = 0 if payload is None else payload.bits // 8
-            found += [Spelled(parts, size, name) for parts in writings]
+                writings = self.address.spelled(self.register_fields(), values, writing.scale, owner)
+            chosen = EaEncoding(
+                owner,
+                self.name,
+                encoding.pattern,
+                payload=0 if payload is None else payload.bits,
+                payload_name=None if payload is None else self.payload_name(payload),
+            )
+            found += [Spelled(parts, chosen) for parts in writings]
         return found
 
     @model_validator(mode="after")

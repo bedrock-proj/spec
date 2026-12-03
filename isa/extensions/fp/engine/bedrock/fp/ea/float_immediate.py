@@ -9,8 +9,8 @@ from bedrock.errors import LoadError
 from bedrock.fp.ea.float_payload import FloatPayload
 from bedrock.fp.float_format import FloatFormat
 from bedrock.size import Size
-from bedrock.statement.line import Hole
-from bedrock.statement.spelled import EaWriting, Spelled
+from bedrock.statement.line import Hole, ToEa
+from bedrock.statement.spelled import EaEncoding, EaWriting, Spelled
 from bedrock.statement.value import FloatClass, Floats
 
 # The letter of a floating-point immediate's format in its notation: immsf, immdf (manual 6.1.1).
@@ -55,8 +55,11 @@ class FloatImmediateForm(CompactForm[CompactVariant, FloatPayload]):
             payload = encoding.payload
             assert payload is not None
             classes = frozenset(_class(format_) for format_ in formats if format_.bits <= payload.bits)
-            name = f"{self.name} {self.payload_name(payload)}"
-            found.append(Spelled((Hole(Floats(classes), (writing.owner,)),), payload.bits // 8, name))
+            owner = writing.owner
+            chosen = EaEncoding(
+                owner, self.name, encoding.pattern, payload=payload.bits, payload_name=self.payload_name(payload)
+            )
+            found.append(Spelled((Hole(Floats(classes), (owner,), into=ToEa(owner)),), chosen))
         return found
 
     @model_validator(mode="after")

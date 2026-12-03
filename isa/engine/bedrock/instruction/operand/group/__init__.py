@@ -8,6 +8,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.register.group_selector import GroupSelectorMixin
 from bedrock.register.width import WidthRule
+from bedrock.statement.line import ToOperand
 from bedrock.statement.spelled import Spelled, Writing, register_hole
 from bedrock.value_constraint import ValueConstraintMixin
 
@@ -36,7 +37,9 @@ class GroupOperand(GroupSelectorMixin, ValueConstraintMixin, WidthMixin, Operand
         return notation
 
     def spelled(self, writing: Writing) -> Sequence[Spelled]:
-        hole = register_hole(self.group.get(), writing.allowed.get(self.name), (self.name,), self.per_value)
+        hole = register_hole(
+            self.group.get(), writing.allowed.get(self.name), (self.name,), self.per_value, into=ToOperand(self.name)
+        )
         return [Spelled((hole,))]
 
     def named_width(self, size: int | None, where: str) -> int | WidthRule | None:

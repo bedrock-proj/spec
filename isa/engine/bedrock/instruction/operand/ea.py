@@ -108,7 +108,7 @@ def _ways(profile: Same, excluded: frozenset[str], writing: EaWriting) -> tuple[
                 length = encoding.variant.descriptor_bytes
                 for extended in forms:
                     if isinstance(extended, ExtendedForm) and extended.descriptor_length() == length:
-                        ways += extended.spelled_after(writing, encoding.payload)
+                        ways += extended.spelled_after(writing, encoding.pattern, encoding.payload)
         elif not isinstance(form, ExtendedForm):
             ways += form.spelled(writing)
     return tuple(ways)

@@ -13,7 +13,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from itertools import product
 
-from bedrock.statement.encodings import Encoding, Template
+from bedrock.statement.encodings import Body, Bound, Encoding, Symbol, Template
 from bedrock.statement.line import Hole, Part, Token
 from bedrock.statement.value import Floats, Integers, Names, Statements
 
@@ -76,9 +76,14 @@ def taking(found: Sequence[Template], statement: Statement, registers: frozenset
                 for index, item in enumerate(positions[start : start + width])
                 for token in ((",",) if index else ()) + item
             ]
-            chosen.append([way for way in group if reading.matches(way.parts, tuple(tokens))])
+            chosen.append(
+                [(way, bound) for way in group if (bound := reading.matches(way.parts, tuple(tokens))) is not None]
+            )
             start += width
-        encodings += [Encoding(template, ways) for ways in product(*chosen)]
+        encodings += [
+            Encoding(template, tuple(way for way, _ in picked), tuple(bound for _, bound in picked))
+            for picked in product(*chosen)
+        ]
     if requested is not None:
         encodings = [encoding for encoding in encodings if encoding.length <= requested]
     return sorted(encodings, key=lambda encoding: encoding.length)
@@ -153,74 +158,83 @@ class _Reading:
     address: int
     size: int | None
 
-    def matches(self, parts: Sequence[Part], tokens: tuple[str, ...]) -> bool:
+    def matches(self, parts: Sequence[Part], tokens: tuple[str, ...]) -> tuple[Bound, ...] | None:
+        """The value that the tokens give each place of the parts, in order; None when they do not write the parts."""
         if not parts:
-            return not tokens
+            return None if tokens else ()
         part, rest = parts[0], parts[1:]
         if isinstance(part, Token):
-            return bool(tokens) and tokens[0] == part.text and self.matches(rest, tokens[1:])
+            return self.matches(rest, tokens[1:]) if tokens and tokens[0] == part.text else None
         values = part.values
         if isinstance(values, Integers):
-            return any(
-                self._expression(part, tokens[:end]) and self.matches(rest, tokens[end:])
-                for end in range(1, len(tokens) + 1)
-            )
+            for end in range(1, len(tokens) + 1):
+                value = self._expression(part, tokens[:end])
+                found = self.matches(rest, tokens[end:]) if value is not None else None
+                if value is not None and found is not None:
+                    return (value, *found)
+            return None
         if not tokens:
-            return False
+            return None
+        taken: Bound | None = None
         if isinstance(values, Names):
-            taken = tokens[0].upper() in values.names and not tokens[0].startswith("`")
+            if tokens[0].upper() in values.names and not tokens[0].startswith("`"):
+                taken = tokens[0].upper()
         elif isinstance(values, Floats):
             taken = self._float(values, tokens[0])
-        else:
-            taken = isinstance(values, Statements) and tokens[0].startswith("(")
-        return taken and self.matches(rest, tokens[1:])
+        elif isinstance(values, Statements) and tokens[0].startswith("("):
+            taken = Body(tokens[0].removeprefix("(").removesuffix(")").strip())
+        found = self.matches(rest, tokens[1:]) if taken is not None else None
+        return None if taken is None or found is None else (taken, *found)
 
-    def _expression(self, hole: Hole, tokens: tuple[str, ...]) -> bool:
-        """An optional sign and terms with + or - between them, of a value that the hole takes."""
+    def _expression(self, hole: Hole, tokens: tuple[str, ...]) -> int | Symbol | None:
+        """The value of an optional sign and terms with + or - between them, when the hole takes it; a term that
+        names a symbol makes the value one the assembler does not know.
+        """
         assert isinstance(hole.values, Integers)
         items = list(tokens)
         sign = items.pop(0) if items and items[0] in ("+", "-") else "+"
-        value, unknown = 0, False
+        value, terms = 0, []
         while items:
             term = items.pop(0)
             if INTEGER.fullmatch(term):
                 value += int(term, 0) * (-1 if sign == "-" else 1)
             elif (NAME.fullmatch(term) and term.split("@")[0].upper() not in self.registers) or QUOTED.fullmatch(term):
-                unknown = True
+                terms.append(term)
             else:
-                return False
+                return None
             if items:
                 sign = items.pop(0)
                 if sign not in ("+", "-") or not items:
-                    return False
+                    return None
         relative = hole.distance is not None
-        if unknown:
-            return any(found.relative == relative for found in hole.values.unknown)
+        if terms:
+            taken = any(found.relative == relative for found in hole.values.unknown)
+            return Symbol(" ".join(tokens), tuple(terms)) if taken else None
         if relative:
             assert hole.distance is not None
-            return value in hole.values and value - self.address in hole.distance
-        return value in hole.values
+            return value if value in hole.values and value - self.address in hole.distance else None
+        return value if value in hole.values else None
 
-    def _float(self, values: Floats, token: str) -> bool:
-        """A floating-point value in the format of the operation size, which a payload of the hole holds exactly."""
+    def _float(self, values: Floats, token: str) -> float | None:
+        """A floating-point value in the format of the operation size, when a payload of the hole holds it exactly."""
         if self.size not in FORMATS:
-            return False
+            return None
         code = FORMATS[self.size]
         if token.startswith("!"):
             pattern = int(token[1:], 0)
             if pattern >= 1 << self.size:
-                return False
+                return None
             (value,) = struct.unpack(f"<{code}", pattern.to_bytes(self.size // 8, "little"))
         elif FLOAT.fullmatch(token.lstrip("+-")):
             text = token.lstrip("+-")
             number = float.fromhex(text) if text[:2] in ("0x", "0X") else float(text)
             (value,) = struct.unpack(f"<{code}", struct.pack(f"<{code}", -number if token.startswith("-") else number))
         else:
-            return False
+            return None
         narrowest = next(
             bits for bits, format_ in sorted(FORMATS.items()) if bits <= self.size and _exact(value, format_)
         )
-        return any(found.bits == narrowest for found in values.classes)
+        return value if any(found.bits == narrowest for found in values.classes) else None
 
 
 def _exact(value: float, format_: str) -> bool:

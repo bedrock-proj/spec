@@ -11,7 +11,7 @@ from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import Payload
 from bedrock.key.pattern import Pattern
 from bedrock.loader.context import LoadContext
-from bedrock.statement.spelled import EaWriting, Spelled
+from bedrock.statement.spelled import EaEncoding, EaWriting, Spelled
 from bedrock.statement.value import field_integers
 from bedrock.unit.scope import EaDescriptorPattern
 
@@ -33,19 +33,25 @@ class ExtendedForm(EaForm):
         """The displacement is the one the EXT escape selects."""
         return [self.address.notation(self.register_fields(), "displacement")]
 
-    def spelled_after(self, writing: EaWriting, displacement: Payload | None) -> list[Spelled]:
-        """Each way a line writes the form after an escape whose displacement is displacement (None: no
-        displacement).
+    def spelled_after(self, writing: EaWriting, escape: BitPattern, displacement: Payload | None) -> list[Spelled]:
+        """Each way a line writes the form after the escape encoding escape, whose displacement is displacement (None:
+        no displacement).
         """
         values = (
             None
             if displacement is None
             else field_integers(displacement.bits, displacement.signed, ADDRESS_BITS, None, unknown=True)
         )
-        writings = self.address.spelled(self.register_fields(), values, writing.scale, (writing.owner,))
-        size = self.descriptor_length() + (0 if displacement is None else displacement.bits // 8)
-        name = f"{self.name} {'no displacement' if displacement is None else displacement.notation('disp')}"
-        return [Spelled(parts, size, name) for parts in writings]
+        writings = self.address.spelled(self.register_fields(), values, writing.scale, writing.owner)
+        chosen = EaEncoding(
+            writing.owner,
+            self.name,
+            escape,
+            self.encoding,
+            payload=0 if displacement is None else displacement.bits,
+            payload_name=None if displacement is None else displacement.notation("disp"),
+        )
+        return [Spelled(parts, chosen) for parts in writings]
 
     def descriptor_length(self) -> int:
         return self.encoding.width // 8

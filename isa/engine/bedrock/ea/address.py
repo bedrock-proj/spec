@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from bedrock.ref import Ref
 from bedrock.register import Register
-from bedrock.statement.line import Hole, Part, Token
+from bedrock.statement.line import Hole, Part, ToEa, Token
 from bedrock.statement.spelled import address, fixed_register_hole, register_hole
 from bedrock.statement.value import Integers
 
@@ -70,15 +70,15 @@ class Address(BaseModel):
         fields: Mapping[str, EaRegisterField],
         displacement: Integers | None,
         scale: Integers,
-        owners: tuple[str, ...],
+        owner: str,
     ) -> list[tuple[Part, ...]]:
-        """The parts of each way a line writes the address, as notation() writes it with names and values in place
-        of the register fields, the scale and the displacement.
+        """The parts of each way a line writes the address of the EA operand owner, as notation() writes it with
+        names and values in place of the register fields, the scale and the displacement.
         """
-        segment = None if self.segment is None else _hole(self.segment, fields, owners)
-        base = None if self.base is None else _parts(self.base, fields, owners)
-        index = None if self.index is None else _parts(self.index, fields, owners)
-        return address(segment, base, index, scale if index is not None else None, displacement, owners)
+        segment = None if self.segment is None else _hole(self.segment, fields, owner)
+        base = None if self.base is None else _parts(self.base, fields, owner)
+        index = None if self.index is None else _parts(self.index, fields, owner)
+        return address(segment, base, index, scale if index is not None else None, displacement, owner)
 
     def letters(self) -> set[str]:
         named = [self.segment, getattr(self.base, "field", None), getattr(self.index, "field", None)]
@@ -104,19 +104,19 @@ def _register(register: FieldRegister | FixedRegister, fields: Mapping[str, EaRe
     return name
 
 
-def _hole(letter: str, fields: Mapping[str, EaRegisterField], owners: tuple[str, ...]) -> Hole:
+def _hole(letter: str, fields: Mapping[str, EaRegisterField], owner: str) -> Hole:
     field = fields[letter]
-    return register_hole(field.group.get(), None, owners, field.per_value)
+    return register_hole(field.group.get(), None, (owner,), field.per_value, ToEa(owner, letter))
 
 
 def _parts(
-    register: FieldRegister | FixedRegister, fields: Mapping[str, EaRegisterField], owners: tuple[str, ...]
+    register: FieldRegister | FixedRegister, fields: Mapping[str, EaRegisterField], owner: str
 ) -> tuple[Part, ...]:
     if isinstance(register, FieldRegister):
-        hole = _hole(register.field, fields, owners)
+        hole = _hole(register.field, fields, owner)
     else:
         target = register.target.get()
-        hole = fixed_register_hole(target.name, owners)
+        hole = fixed_register_hole(target.name, (owner,))
     if register.update is Update.POST_INC:
         return (hole, Token("++"))
     if register.update is Update.PRE_DEC:

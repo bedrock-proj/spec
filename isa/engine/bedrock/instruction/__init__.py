@@ -79,16 +79,19 @@ class Instruction(Entity, AttachmentOwnerMixin):
         """The state the form uses without a place in syntax or encoding: the mnemonic's, then the form's own."""
         return [*self.implicit, *form.implicit]
 
-    def spellings(self, form: Form, where: str) -> list[str]:
+    def spellings(self, form: Form, where: str) -> dict[str, dict[str, int]]:
         """The mnemonic as written for form: the name with its mnemonic operand's name replaced by each name of a
-        value the operand allows (SETcc → SETEQ, SETZ, …). Needs resolved references.
+        value the operand allows (SETcc → SETEQ, SETZ, …), then each alias. Each spelling gives the value it selects
+        for the mnemonic operand, by the operand's name. Needs resolved references.
         """
         operand = form.mnemonic_operand(where)
         if operand is None:
-            return [self.name]
-        return [self.name.replace(operand.name, name) for name in operand.allowed_names(where)] + [
-            alias.name for alias in self.aliases
-        ]
+            return {self.name: {}}
+        values = operand.table.get().values
+        found = {
+            self.name.replace(operand.name, name): {operand.name: values[name]} for name in operand.allowed_names(where)
+        }
+        return found | {alias.name: {operand.name: values[alias.value]} for alias in self.aliases}
 
     def check_mnemonic(self, form: Form, where: str) -> None:
         """The lowercase part of the name is exactly the name of the form's mnemonic operand, written once."""

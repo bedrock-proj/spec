@@ -10,7 +10,7 @@ from bedrock.instruction.operand.mixin.number import NumberMixin
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
 from bedrock.register.width import WidthRule
-from bedrock.statement.line import Hole
+from bedrock.statement.line import Hole, ToOperand
 from bedrock.statement.spelled import Spelled, Writing
 from bedrock.statement.value import field_integers, integer_name
 from bedrock.value_constraint import ValueConstraintMixin
@@ -52,7 +52,7 @@ class ImmediateOperand(NumberMixin, ValueConstraintMixin, WidthMixin, Operand):
             writing.allowed.get(self.name),
             self.name in writing.payload,
         )
-        return [Spelled((Hole(values, (self.name,)),))]
+        return [Spelled((Hole(values, (self.name,), into=ToOperand(self.name)),))]
 
     def summary(self) -> str:
         if self.value is ImmediateValue.ENUMERATION:

@@ -8,7 +8,7 @@ from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
 from bedrock.ref import Ref
-from bedrock.statement.line import Hole
+from bedrock.statement.line import Hole, ToOperand
 from bedrock.statement.spelled import Spelled, Writing
 from bedrock.statement.value import field_integers, integer_name
 
@@ -40,7 +40,7 @@ class CpuidIndexOperand(Operand):
             writing.allowed.get(self.name),
             self.name in writing.payload,
         )
-        return [Spelled((Hole(values, (self.name,)),))]
+        return [Spelled((Hole(values, (self.name,), into=ToOperand(self.name)),))]
 
     def value_signed(self) -> bool:
         return False
