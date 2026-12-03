@@ -14,7 +14,7 @@ from bedrock.errors import LoadError
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register.group import RegisterGroup
-from bedrock.tablegen.register import register_name
+from bedrock.tablegen.register import Registers, register_name
 from bedrock.tablegen.td import Record, code, identifier, string
 
 KINDS = {
@@ -73,23 +73,39 @@ def _mask_value(pattern: str) -> tuple[int, int]:
     return mask, value
 
 
-def _address(address: Address | None, pattern: str) -> list[str]:
-    """segment, base, fixed base, base update, index and index update fields of an encoding row."""
-    segment = _run(pattern, address.segment) if address is not None and address.segment is not None else (0, 0)
+def _field_class(form: EaForm, letter: str | None) -> str:
+    """The register class ID of the group that a register field selects from, or 0 without a field."""
+    if letter is None:
+        return code("0")
+    group = form.register_fields()[letter].group.get()
+    return code(f"Bedrock::{Registers.group_class(group)}RegClassID")
+
+
+def _address(form: EaForm, address: Address | None, pattern: str) -> list[str]:
+    """The segment, base and index fields of an encoding row: lowest bit, width and class of each, the fixed base and
+    the updates.
+    """
+    segment = address.segment if address is not None else None
     base = address.base if address is not None else None
     index = address.index if address is not None else None
-    base_run = _run(pattern, base.field) if isinstance(base, FieldRegister) else (0, 0)
+    base_letter = base.field if isinstance(base, FieldRegister) else None
+    index_letter = index.field if index is not None else None
+    segment_run = _run(pattern, segment) if segment is not None else (0, 0)
+    base_run = _run(pattern, base_letter) if base_letter is not None else (0, 0)
+    index_run = _run(pattern, index_letter) if index_letter is not None else (0, 0)
     fixed = f"Bedrock::{register_name(base.target.get())}" if isinstance(base, FixedRegister) else "Bedrock::NoRegister"
-    index_run = _run(pattern, index.field) if index is not None else (0, 0)
     return [
-        str(segment[0]),
-        str(segment[1]),
+        str(segment_run[0]),
+        str(segment_run[1]),
+        _field_class(form, segment),
         str(base_run[0]),
         str(base_run[1]),
+        _field_class(form, base_letter),
         code(fixed),
         UPDATES[base.update if base is not None else None],
         str(index_run[0]),
         str(index_run[1]),
+        _field_class(form, index_letter),
         UPDATES[index.update if index is not None else None],
     ]
 
@@ -123,6 +139,7 @@ def _form_rows(profile: EaProfile, index: int, form: EaForm) -> list[Record]:
         for found in form.encodings():
             payload = found.payload
             payload_bits = 0 if payload is None else payload.bits
+            signed = 1 if getattr(payload, "signed", False) else 0
             descriptor = getattr(found.variant, "descriptor_bytes", None) or 0
             pattern = found.pattern.text
             rows.append(
@@ -132,13 +149,16 @@ def _form_rows(profile: EaProfile, index: int, form: EaForm) -> list[Record]:
                     form,
                     profile.compact_bits,
                     pattern,
-                    [str(descriptor), str(payload_bits)] + _address(getattr(form, "address", None), pattern),
+                    [str(descriptor), str(payload_bits), str(signed)]
+                    + _address(form, getattr(form, "address", None), pattern),
                 )
             )
         return rows
     if isinstance(form, ExtendedForm):
         pattern = form.encoding.text
-        return [_row(profile, index, form, len(pattern), pattern, ["0", "0"] + _address(form.address, pattern))]
+        return [
+            _row(profile, index, form, len(pattern), pattern, ["0", "0", "0"] + _address(form, form.address, pattern))
+        ]
     raise LoadError(f"{form.path}: the TableGen generator cannot write the encodings of {type(form).__name__}")
 
 
@@ -156,8 +176,8 @@ def records(spec: IsaSpec) -> list[Record]:
             Record(
                 "",
                 [
-                    f"BedrockOpcodeSpace<{string(space.name)}, {len(framing)}, {mask}, {value}, {has}, {low}, {high}, "
-                    f"{space.bytes}>"
+                    f"BedrockOpcodeSpace<{string(space.name)}, {len(framing)}, {mask}, {value}, {has}, "
+                    f"{table.class_bits}, {low}, {high}, {space.bytes}>"
                 ],
             )
         )

@@ -10,6 +10,7 @@ from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
+from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.place import Place
 from bedrock.tablegen.feature import Features
 from bedrock.tablegen.operand import Choice, Context, Definitions, Renderers
@@ -17,6 +18,8 @@ from bedrock.tablegen.td import Record, bits, dag, identifier, string
 
 # The bit of the header that the code emitter fills: the length field of an extended framing.
 UNSET = "?"
+# The MCInst operands of an EA operand (BedrockEAOperand in the target's BedrockClasses.td).
+EA_SUB_OPERANDS = 6
 
 
 @dataclass(frozen=True)
@@ -90,10 +93,14 @@ def _lets(header: list[_Bit], widths: dict[str, int]) -> list[str]:
 
 
 class Instructions:
-    def __init__(self, renderers: Renderers, definitions: Definitions, features: Features) -> None:
+    def __init__(self, renderers: Renderers, definitions: Definitions, features: Features, length_field: str) -> None:
         self.renderers = renderers
         self.definitions = definitions
         self.features = features
+        # The letter of the length field in an extended framing.
+        self.length_field = length_field
+        # The header lengths in bits of the records written so far.
+        self.widths: set[int] = set()
 
     def records(self, instruction: Instruction) -> Iterator[Record]:
         for form_index, form in enumerate(instruction.forms):
@@ -140,16 +147,15 @@ class Instructions:
         for operand in form.operands():
             if operand.name not in choices and operand.name not in listed:
                 raise LoadError(f"{where}: the TableGen generator has no place for {operand.name}, which is not listed")
-        widths = {
-            name: variant.encoding.run(letter).width
-            for letter, found in form.fields.labelled()
-            for name in [found.name]
-        }
+        widths = {found.name: variant.encoding.run(letter).width for letter, found in form.fields.labelled()}
         body = [
             f"bits<{widths[operand.name] if context.place(operand) is Place.FIELD else 0}> {operand.name};"
             for _, operand in operands
         ]
         body += _lets(header, widths)
+        body += _payload_order(form, variant, [operand for _, operand in operands], where)
+        if self.length_field in form.opcode_space.get().framing.text:
+            body.append("let HasLength = 1;")
         predicates = [self.features.predicate(field) for field in form.requirements]
         if predicates:
             body.append(f"let Predicates = [{', '.join(predicates)}];")
@@ -159,11 +165,47 @@ class Instructions:
             + [identifier(choice.name) for choice in choices.values()]
         )
         ins = dag("ins", [f"{kind}:${operand.name}" for kind, operand in operands])
+        self.widths.add(len(header))
         return Record(name, [f"{header_class(len(header))}<(outs), {ins}, {string(text)}>"], body)
+
+
+# The TSFlags slots of the payload order: four EA operands and four other payloads; NONE marks an empty slot.
+SLOTS = 4
+NONE = 31
+
+
+def _payload_order(form: Form, variant: FormVariant, listed: list[Operand], where: str) -> list[str]:
+    """let lines for EAOperands and Payloads: the MCInst operand index of each EA operand and of each other payload,
+    in the order that the form declares them (manual, Encoding chapter, Payload Order).
+    """
+    index: dict[str, int] = {}
+    position = 0
+    for operand in listed:
+        index[operand.name] = position
+        position += EA_SUB_OPERANDS if isinstance(operand, EaOperand) else 1
+    eas = [index[operand.name] for operand in form.fields if isinstance(operand, EaOperand)]
+    payloads = [
+        index[operand.name]
+        | ((variant.bits[operand.name] // 8).bit_length() - 1) << 5
+        | (1 if getattr(operand, "signed", False) else 0) << 7
+        for operand in form.payload
+    ]
+    if len(eas) > SLOTS or len(payloads) > SLOTS or position > NONE:
+        raise LoadError(f"{where}: the payload order of the form does not fit the TSFlags slots")
+    ea_value = sum((eas[slot] if slot < len(eas) else NONE) << (5 * slot) for slot in range(SLOTS))
+    payload_value = sum((payloads[slot] if slot < len(payloads) else NONE) << (8 * slot) for slot in range(SLOTS))
+    return [f"let EAOperands = {ea_value};", f"let Payloads = {payload_value};"]
 
 
 def header_class(bits: int) -> str:
     return f"BedrockInst{bits}"
+
+
+def decoder_tables(widths: set[int]) -> list[Record]:
+    """For each header length that some record has, the decoder table that TableGen writes for it."""
+    return [
+        Record("", [f"BedrockDecoderTable<{width // 8}, [{{DecoderTableBedrock{width}}}]>"]) for width in sorted(widths)
+    ]
 
 
 def header_classes(widths: set[int]) -> str:

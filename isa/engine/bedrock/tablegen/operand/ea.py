@@ -24,7 +24,9 @@ class EaRenderer(OperandRenderer[EaOperand]):
             raise LoadError(f"{context.where}: EA operand {operand.name} has no width")
         names = sorted(identifier(form.identity) for form in forms if form.path in excluded)
         kind = f"EA{profile_name(profile)}W{width}" + "".join("No" + name for name in names)
+        # The enum value of a kind is the order in which the records first use it.
+        index = context.definitions.number(kind + "Kind")
         context.definitions.define(
-            kind + "Kind", f"BedrockEAOperandKind<{string(profile_name(profile))}, {mask}, {width}>"
+            kind + "Kind", f"BedrockEAOperandKind<{index}, {string(profile_name(profile))}, {mask}, {width}>"
         )
         return context.definitions.define(kind, f"BedrockEAOperand<{string(kind + 'Kind')}>")

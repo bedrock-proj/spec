@@ -12,7 +12,7 @@ from bedrock.instruction.kind import InstructionKind
 from bedrock.isa import IsaSpec
 from bedrock.tablegen import REPRESENTATIVE, table
 from bedrock.tablegen.feature import Features
-from bedrock.tablegen.instruction import Instructions, header_classes
+from bedrock.tablegen.instruction import Instructions, decoder_tables, header_classes
 from bedrock.tablegen.operand import Definitions, OperandRenderer, Renderers
 from bedrock.tablegen.operand.ea import EaRenderer
 from bedrock.tablegen.operand.register import FixedRegisterRenderer, RegisterRenderer
@@ -66,7 +66,7 @@ def generate(spec: IsaSpec) -> dict[str, str]:
     registers = Registers(spec)
     definitions = Definitions(registers)
     features = Features(spec, every)
-    builder = Instructions(renderers, definitions, features)
+    builder = Instructions(renderers, definitions, features, table.opcode_space_table(spec).length.field)
     records = [
         record for instruction in every if instruction.name in REPRESENTATIVE for record in builder.records(instruction)
     ]
@@ -77,6 +77,7 @@ def generate(spec: IsaSpec) -> dict[str, str]:
         "BedrockGenTables.td": file(table.records(spec)),
         "BedrockGenOperands.td": file(definitions.records.values()),
         "BedrockGenInstructions.td": file(
-            records, header_classes({space.bytes * 8 for space in table.opcode_space_table(spec).spaces})
+            records + decoder_tables(builder.widths),
+            header_classes({space.bytes * 8 for space in table.opcode_space_table(spec).spaces}),
         ),
     }

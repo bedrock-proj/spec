@@ -38,6 +38,11 @@ class Definitions:
 
     registers: Registers
     records: dict[str, Record] = field(default_factory=dict)
+    numbers: dict[str, int] = field(default_factory=dict)
+
+    def number(self, name: str) -> int:
+        """A number for the name, the same each time, given in the order of first use."""
+        return self.numbers.setdefault(name, len(self.numbers))
 
     def define(self, name: str, *parents: str) -> str:
         record = Record(name, list(parents))

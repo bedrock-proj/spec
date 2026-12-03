@@ -33,13 +33,14 @@ class Registers:
             for register in group.members
         ]
         self._types = {register.path: _type(group) for group in self.groups for register in group.members}
+        # A field selects only a register that has an encoding; one without (CS) only a fixed operand names.
         self.records += [
             Record(
                 self.group_class(group),
-                [f"BedrockRegClass<[{_type(group)}], {dag('add', map(register_name, group.members))}>"],
+                [f"BedrockRegClass<[{_type(group)}], {dag('add', map(register_name, selectable))}>"],
             )
             for group in self.groups
-            if len(group.members)
+            if (selectable := [register for register in group.members if register.encoding is not None])
         ]
         self._fixed: dict[str, Record] = {}
 
