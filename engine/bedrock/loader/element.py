@@ -81,6 +81,17 @@ def load_element(
 ) -> Entity | Addition:
     """Validates one element file of the owner at origin, registers it at <collection>/<name> and loads its member
     directories.
+    """
+    found = read_element(context, element, data, relative, directory, parent, origin)
+    if isinstance(found, Entity):
+        place_element(context, found, child_path(collection, found.identity), origin, directory, relative)
+    return found
+
+
+def read_element(
+    context: LoadContext, element: Any, data: Any, relative: str, directory: str, parent: Any, origin: str
+) -> Entity | Addition:
+    """The declaration one element file of the owner at origin holds, not yet registered, or the addition it makes.
 
     element.select may pick a subtype from the data and the parent. A child collection is a field the element type
     lists in children; its members are in member directories, not in the element file.
@@ -93,12 +104,19 @@ def load_element(
     children = chosen.children
     if isinstance(data, dict) and (written := sorted(set(children) & set(data))):
         raise LoadError(f"{relative}: {', '.join(written)} are member directories, not fields of the file")
-    entity = context.validate(chosen, data, relative, origin)
-    register(context, entity, child_path(collection, entity.identity), origin)
+    entity: Entity = context.validate(chosen, data, relative, origin)
+    return entity
+
+
+def place_element(context: LoadContext, entity: Entity, path: str, origin: str, directory: str, relative: str) -> None:
+    """Registers the declaration read from relative at path as the owner at origin declares it, binds its prose and
+    loads the files it names and its member directories.
+    """
+    register(context, entity, path, origin)
     bind_prose(context, entity, directory, relative)
     entity._file = relative
     _load_attachments(context, entity, directory, origin)
-    for name, layout in children.items():
+    for name, layout in type(entity).children.items():
         annotation = type(entity).model_fields[name].annotation
         if not layout.required and not context.exists(layout.listing_file(directory)):
             child: Collection[Any, Any] = Collection((), ())
@@ -106,7 +124,6 @@ def load_element(
         else:
             child = load_directory(context, layout, directory, member_type(annotation), entity.path, entity, origin)
         setattr(entity, name, child)
-    return entity
 
 
 def _load_attachments(context: LoadContext, entity: Entity, directory: str, origin: str) -> None:

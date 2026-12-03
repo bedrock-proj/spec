@@ -15,6 +15,12 @@ from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.size.kind import SIZE
 
 
+def test_each_unit_knows_its_own_file(spec: Any) -> None:
+    fp = spec.extensions.label("FP")
+    assert (spec.base.source_file, spec.base.root) == ("isa/base.yaml", "isa")
+    assert (fp.source_file, fp.root) == ("isa/extensions/fp/extension.yaml", "isa/extensions/fp")
+
+
 def test_extensions_load_with_their_sizes(spec: Any) -> None:
     fp, vector = spec.extensions.label("FP"), spec.extensions.label("VECTOR")
 

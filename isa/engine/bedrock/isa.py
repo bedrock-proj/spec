@@ -13,21 +13,17 @@ from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.ea.form import EaForm
 from bedrock.ea.update import UpdateAmount
-from bedrock.entity import spread_tbd
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
-from bedrock.loader.addition import apply_additions
 from bedrock.loader.context import LoadContext
-from bedrock.loader.element import members
+from bedrock.loader.element import members, place_element, read_element
 from bedrock.loader.family import kind_literal
-from bedrock.loader.kind import CollectionKind, Kind
-from bedrock.loader.prose import bind_prose, check_prose
-from bedrock.loader.references import resolve_all
-from bedrock.loader.registration import check_collection, check_keys, register
+from bedrock.loader.kind import Kind
+from bedrock.loader.pipeline import load_owners
+from bedrock.loader.registration import check_collection
 from bedrock.loader.registry import Registry
-from bedrock.loader.value_tables import check_value_tables
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table import OperandTable
 from bedrock.path import child_path
@@ -36,6 +32,8 @@ from bedrock.schema_extension import SchemaExtension
 from bedrock.spec import Spec
 from bedrock.unit import ExtensionUnit, Unit
 
+# The base unit's path and the directory of its files.
+BASE = "isa"
 BASE_MODULE = "bedrock.base"
 # An extension's engine code is isa/extensions/<dir>/engine/bedrock/<dir>/, entered through extension.py.
 ENGINE_PART = "extension"
@@ -56,11 +54,11 @@ class IsaSpec(Spec):
 
 def _unit[U: Unit](context: LoadContext, model: type[U], relative: str, directory: str, path: str | None) -> U:
     """The base has path isa; an extension has path isa/extensions/<name>. A unit is its own owner."""
-    unit = context.validate(model, context.read(relative) or {}, relative, "isa")
-    own = "isa" if path is None else child_path(path, unit.identity)
-    register(context, unit, own, own)
-    bind_prose(context, unit, directory, relative)
-    unit._root = directory
+    unit = read_element(context, model, context.read(relative) or {}, relative, directory, None, BASE)
+    if not isinstance(unit, model):
+        raise LoadError(f"{relative}: a unit declaration does not add to another declaration")
+    own = BASE if path is None else child_path(path, unit.identity)
+    place_element(context, unit, own, own, directory, relative)
     return unit
 
 
@@ -103,25 +101,23 @@ def _contribute(context: LoadContext, origin: str, items: Any) -> None:
 
 
 def load_isa(spec_root: Path) -> IsaSpec:
-    context, spec = _read(spec_root)
-    _check(context, spec)
-    return spec
+    return _load(spec_root, check=True)
 
 
 def read_isa(spec_root: Path) -> IsaSpec:
     """The declarations with their references resolved, before the checks of load_isa: a declaration that only a
     check rejects (an encoding whose fields have the wrong widths) still reads.
     """
-    return _read(spec_root)[1]
+    return _load(spec_root, check=False)
 
 
-def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
+def _load(spec_root: Path, *, check: bool) -> IsaSpec:
     context = LoadContext(spec_root)
-    base = _unit(context, Unit, "isa/base.yaml", "isa", None)
+    base = _unit(context, Unit, "isa/base.yaml", BASE, None)
     extensions: Collection[Any, ExtensionUnit] = Collection((), ())
-    extensions.path, extensions.layout = "isa/extensions", EXTENSIONS
-    if context.exists(EXTENSIONS.listing_file("isa")):
-        for directory, relative in members(context, EXTENSIONS, "isa"):
+    extensions.path, extensions.layout = child_path(BASE, "extensions"), EXTENSIONS
+    if context.exists(EXTENSIONS.listing_file(BASE)):
+        for directory, relative in members(context, EXTENSIONS, BASE):
             unit = _unit(context, ExtensionUnit, relative, directory, extensions.path)
             extensions.add(unit, unit.identity)
     units = (base, *extensions)
@@ -143,32 +139,12 @@ def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
         if module is not None:
             _contribute(context, unit.path, getattr(module, "CONTRIBUTIONS", ()))
 
-    # Kind by kind across all units, so a kind can look up declarations of the kinds before it.
     kinds: list[tuple[str, Kind[Unit, Any]]] = [(origin, kind) for origin, _, kind in context.family(Kind).items()]
-    for origin, kind in kinds:
-        for unit in units:
-            if origin in visible[unit.path]:
-                content = kind.load(context, unit)
-                if content is not None:
-                    unit._contents[kind] = content
-        apply_additions(context)
-
-    resolve_all(context)
-    spread_tbd(context.registry)
-    return context, IsaSpec(base, extensions, context.registry)
-
-
-def _check(context: LoadContext, spec: IsaSpec) -> None:
-    context.registry.one(OpcodeSpaceTable)
-    check_value_tables(context)
-    check_prose(context)
-    check_collection(context, spec.extensions, ExtensionCollection, None, spec.extensions.path)
-    for unit in spec.units:
-        for kind, content in unit.contents():
-            if isinstance(kind, CollectionKind):
-                check_collection(context, content, kind.annotation, unit, content.path)
-            else:
-                check_keys(context, content, content.path, unit)
-    for unit in spec.units:
-        for kind, content in unit.contents():
-            kind.check(context, unit, content)
+    contents = load_owners(context, units, kinds, check=check)
+    for unit in units:
+        unit._contents = contents[unit.path]
+    spec = IsaSpec(base, extensions, context.registry)
+    if check:
+        context.registry.one(OpcodeSpaceTable)
+        check_collection(context, spec.extensions, ExtensionCollection, None, spec.extensions.path)
+    return spec

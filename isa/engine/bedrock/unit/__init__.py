@@ -20,13 +20,12 @@ class Unit(Entity):
     description: str | None = None
     depends: list[Ref[ExtensionUnit]] = []
 
-    _root: str = PrivateAttr(default="")
     _contents: dict[Kind[Any, Any], Any] = PrivateAttr(default_factory=dict)
 
     @property
     def root(self) -> str:
-        """The directory of this unit's files (isa for the base)."""
-        return self._root
+        """The directory of this unit's files, which holds its own file (isa for the base)."""
+        return str(PurePosixPath(self.source_file).parent)
 
     def content[C](self, kind: Kind[Unit, C]) -> C | None:
         return self._contents.get(kind)
