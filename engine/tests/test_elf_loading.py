@@ -29,6 +29,20 @@ def test_execute_only_segment_selects_the_execute_access_value() -> None:
     assert mapping.am.get() is spec.registry.get("isa/PAGE_TABLE/AM#X")
 
 
+def test_meaning_of_each_kind() -> None:
+    rules = load_elf(SPEC).registry.get("elf/ENTRY_POINT")
+    assert isinstance(rules, EntryPointRules)
+    meaning = rules.kinds[EntryKind.LOAD_BIAS_RELATIVE].description
+    assert meaning == "pre-segment virtual address relative to the load base"
+
+
+def test_kind_without_its_meaning(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/entry_point.yaml", '  absolute: {description: "absolute pre-segment virtual address"}\n', "")
+    with pytest.raises(LoadError, match="kinds gives the meaning of each kind"):
+        load_elf(root)
+
+
 def test_et_dyn_rule_without_its_image(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
     replace(

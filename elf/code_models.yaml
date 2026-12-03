@@ -1,7 +1,6 @@
 identifier: CODE_MODELS
 name: "code models"
 description: "The placement that each code model assumes and how its code reaches code and data."
-prose: [low, small, medium, high, large]
 models:
   low:
     placement: "A static image whose named code and data are at addresses from 0x00000000 through 0x7effffff."

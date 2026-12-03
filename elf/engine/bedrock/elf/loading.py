@@ -28,11 +28,12 @@ class EntryKind(StrEnum):
     LOAD_BIAS_RELATIVE = "load_bias_relative"
 
 
-ENTRY_MEANINGS = {
-    EntryKind.ZERO: "0",
-    EntryKind.ABSOLUTE: "absolute pre-segment virtual address",
-    EntryKind.LOAD_BIAS_RELATIVE: "pre-segment virtual address relative to the load base",
-}
+class EntryMeaning(BaseModel):
+    """What the e_entry of a kind holds, in the words of the entry point table."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    description: str = Field(min_length=1)
 
 
 class EntryRule(BaseModel):
@@ -52,11 +53,16 @@ class EntryRule(BaseModel):
 
 
 class EntryPointRules(Entity):
+    """The meaning of each kind of e_entry, and the kind of each file type."""
+
     description: str
+    kinds: dict[EntryKind, EntryMeaning]
     rules: list[EntryRule]
 
     @model_validator(mode="after")
     def _once(self) -> Self:
+        if set(self.kinds) != set(EntryKind):
+            raise ValueError(f"kinds gives the meaning of each kind: {', '.join(EntryKind)}")
         keys = [(rule.type, rule.image) for rule in self.rules]
         if len(set(keys)) != len(keys):
             raise ValueError("a file type and image has one rule")

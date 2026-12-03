@@ -4,7 +4,7 @@ program entry state.
 
 from __future__ import annotations
 
-from bedrock.elf.loading import ENTRY_MEANINGS, EntryPointRules, EntryState, SectionFlags, SegmentPermissions
+from bedrock.elf.loading import EntryPointRules, EntryState, SectionFlags, SegmentPermissions
 from bedrock.generator.document import Render
 from bedrock.generator.latex import code, escape
 
@@ -12,7 +12,7 @@ IMAGES = {"executable": "executable", "shared_object": "shared object", None: "a
 
 
 def entry_point(render: Render, rules: EntryPointRules) -> str:
-    rows = [(code(rule.type), IMAGES[rule.image], ENTRY_MEANINGS[rule.kind]) for rule in rules.rules]
+    rows = [(code(rule.type), IMAGES[rule.image], rules.kinds[rule.kind].description) for rule in rules.rules]
     return render.template("entry_point.tex.j2", rules=rules, rows=rows, prose=render.prose(rules))
 
 

@@ -2,6 +2,10 @@ identifier: ENTRY_POINT
 name: "entry point rules"
 description: "The meaning of e_entry in each type of ELF file."
 prose: [entry_point]
+kinds:
+  zero: {description: "0"}
+  absolute: {description: "absolute pre-segment virtual address"}
+  load_bias_relative: {description: "pre-segment virtual address relative to the load base"}
 rules:
   - {type: ET_REL, kind: zero}
   - {type: ET_EXEC, kind: absolute}

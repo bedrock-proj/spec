@@ -4,9 +4,9 @@ of each model is the prose file of the same name beside the declaration.
 
 from __future__ import annotations
 
-from typing import Self
+from typing import ClassVar
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from bedrock.elf.relocation import Relocation
 from bedrock.entity import Entity
@@ -23,16 +23,12 @@ class CodeModel(BaseModel):
 
 
 class CodeModels(Entity):
-    """Each code model by its name; prose names one file per model, in model order."""
+    """Each code model by its name. The name of each model names its prose file, <name>.tex beside the declaration."""
 
     description: str
     models: dict[str, CodeModel] = Field(min_length=1)
 
-    @model_validator(mode="after")
-    def _prose(self) -> Self:
-        if list(self.prose) != list(self.models):
-            raise ValueError("prose names the file of each model, in model order")
-        return self
+    prose_fields: ClassVar[tuple[str, ...]] = ("prose", "models")
 
 
 CODE_MODELS = DeclarationKind("code_models", "code_models.yaml", CodeModels)

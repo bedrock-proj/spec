@@ -13,7 +13,7 @@ def table(render: Render, models: CodeModels) -> str:
 
 
 def details(render: Render, models: CodeModels) -> str:
-    texts = render.prose(models)
+    texts = render.prose(models, "models")
     sections = [
         (name, re.sub(r"[^a-z0-9]+", "-", f"{name} model details"), text, model)
         for (name, model), text in zip(models.models.items(), texts, strict=True)

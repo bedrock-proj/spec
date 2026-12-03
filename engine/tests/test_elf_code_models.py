@@ -28,10 +28,14 @@ def test_missing_relocation(tmp_path: Path) -> None:
         load_elf(root)
 
 
-def test_prose_of_each_model(tmp_path: Path) -> None:
+def test_each_model_names_its_prose_file() -> None:
+    models = load_elf(SPEC).registry.get("elf/CODE_MODELS")
+    assert isinstance(models, CodeModels)
+    assert models.prose_files_of("models") == tuple(f"elf/{name}.tex" for name in models.models)
+
+
+def test_model_without_its_prose_file(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
-    replace(
-        root / "elf/code_models.yaml", "prose: [low, small, medium, high, large]", "prose: [low, small, medium, high]"
-    )
-    with pytest.raises(LoadError, match="prose names the file of each model"):
+    (root / "elf/large.tex").unlink()
+    with pytest.raises(LoadError, match="models names large"):
         load_elf(root)
