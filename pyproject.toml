@@ -89,13 +89,13 @@ forbidden_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.notation", "bedrock.opcode_space", "bedrock.operand_table",
     "bedrock.page_table", "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record",
-    "bedrock.stack_record", "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term",
-    "bedrock.unit", "bedrock.value_constraint", "bedrock.variant", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
-    "bedrock.document", "bedrock.tablegen", "bedrock.generator", "bedrock.elf", "bedrock.c_abi",
+    "bedrock.stack_record", "bedrock.state_record", "bedrock.table_values", "bedrock.term", "bedrock.unit",
+    "bedrock.value_constraint", "bedrock.variant", "bedrock.statement", "bedrock.document", "bedrock.generator",
+    "bedrock.tablegen", "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.elf", "bedrock.c_abi",
 ]
 
 [[tool.importlinter.contracts]]
-name = "The ISA engine does not know an extension's engine"
+name = "The ISA model does not know an extension's engine"
 type = "forbidden"
 source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
@@ -107,19 +107,28 @@ source_modules = [
 forbidden_modules = ["bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
 
 [[tool.importlinter.contracts]]
-name = "The ISA model does not know the document and TableGen generators or the assembler"
+name = "The base consumers do not know an extension's engine"
+type = "forbidden"
+source_modules = ["bedrock.statement", "bedrock.document", "bedrock.tablegen"]
+forbidden_modules = ["bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
+
+[[tool.importlinter.contracts]]
+name = "The ISA model does not know the generators or the assembler"
 type = "forbidden"
 source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.notation", "bedrock.opcode_space", "bedrock.operand_table",
     "bedrock.page_table", "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record",
     "bedrock.stack_record", "bedrock.state_record", "bedrock.table_values", "bedrock.term", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.variant",
-    "bedrock.fp.condition", "bedrock.fp.constant", "bedrock.fp.ea", "bedrock.fp.extension", "bedrock.fp.fflags",
-    "bedrock.fp.float_format", "bedrock.fptransa.accuracy", "bedrock.fptransa.extension", "bedrock.vector.extension",
-    "bedrock.vector.operand", "bedrock.vector.width",
+    "bedrock.value_constraint", "bedrock.variant", "bedrock.fp.condition", "bedrock.fp.constant", "bedrock.fp.ea",
+    "bedrock.fp.extension", "bedrock.fp.fflags", "bedrock.fp.float_format", "bedrock.fptransa.accuracy",
+    "bedrock.fptransa.extension", "bedrock.vector.extension", "bedrock.vector.operand", "bedrock.vector.width",
 ]
-forbidden_modules = ["bedrock.document", "bedrock.tablegen", "bedrock.generator", "bedrock.statement"]
+forbidden_modules = [
+    "bedrock.statement", "bedrock.document", "bedrock.generator", "bedrock.tablegen", "bedrock.fp.document",
+    "bedrock.fp.statement", "bedrock.fp.tablegen", "bedrock.fptransa.document", "bedrock.vector.statement",
+    "bedrock.vector.tablegen",
+]
 
 [[tool.importlinter.contracts]]
 name = "The common generator does not know the ISA"
@@ -129,10 +138,19 @@ forbidden_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.notation", "bedrock.opcode_space", "bedrock.operand_table",
     "bedrock.page_table", "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record",
-    "bedrock.stack_record", "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term",
-    "bedrock.unit", "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
-    "bedrock.fptransa", "bedrock.vector", "bedrock.elf", "bedrock.c_abi",
+    "bedrock.stack_record", "bedrock.state_record", "bedrock.table_values", "bedrock.term", "bedrock.unit",
+    "bedrock.value_constraint", "bedrock.variant", "bedrock.statement", "bedrock.document", "bedrock.tablegen",
+    "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.elf", "bedrock.c_abi",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Only the document generators use the common generator"
+type = "forbidden"
+source_modules = [
+    "bedrock.statement", "bedrock.tablegen", "bedrock.fp.statement", "bedrock.fp.tablegen", "bedrock.vector.statement",
+    "bedrock.vector.tablegen",
+]
+forbidden_modules = ["bedrock.generator"]
 
 [[tool.importlinter.contracts]]
 name = "The ISA does not know the ELF ABI"
@@ -141,9 +159,9 @@ source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.notation", "bedrock.opcode_space", "bedrock.operand_table",
     "bedrock.page_table", "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record",
-    "bedrock.stack_record", "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term",
-    "bedrock.unit", "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
-    "bedrock.fptransa", "bedrock.vector",
+    "bedrock.stack_record", "bedrock.state_record", "bedrock.table_values", "bedrock.term", "bedrock.unit",
+    "bedrock.value_constraint", "bedrock.variant", "bedrock.statement", "bedrock.document", "bedrock.tablegen",
+    "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
 ]
 forbidden_modules = ["bedrock.elf"]
 
@@ -154,17 +172,28 @@ source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.notation", "bedrock.opcode_space", "bedrock.operand_table",
     "bedrock.page_table", "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record",
-    "bedrock.stack_record", "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term",
-    "bedrock.unit", "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
-    "bedrock.fptransa", "bedrock.vector", "bedrock.elf",
+    "bedrock.stack_record", "bedrock.state_record", "bedrock.table_values", "bedrock.term", "bedrock.unit",
+    "bedrock.value_constraint", "bedrock.variant", "bedrock.statement", "bedrock.document", "bedrock.tablegen",
+    "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.elf",
 ]
 forbidden_modules = ["bedrock.c_abi"]
 
 [[tool.importlinter.contracts]]
-name = "The TableGen generator does not know the document generator"
+name = "The ELF and C ABI models do not know their documents"
 type = "forbidden"
-source_modules = ["bedrock.tablegen"]
-forbidden_modules = ["bedrock.document", "bedrock.generator"]
+source_modules = [
+    "bedrock.elf.abi", "bedrock.elf.code_model", "bedrock.elf.dwarf", "bedrock.elf.header", "bedrock.elf.kinds",
+    "bedrock.elf.linking", "bedrock.elf.loading", "bedrock.elf.property", "bedrock.elf.relocation",
+    "bedrock.elf.slot_list", "bedrock.elf.statement", "bedrock.elf.tls", "bedrock.c_abi.abi", "bedrock.c_abi.atomic",
+    "bedrock.c_abi.call_relocation", "bedrock.c_abi.data_model", "bedrock.c_abi.helper", "bedrock.c_abi.kinds",
+    "bedrock.c_abi.memory_order", "bedrock.c_abi.preservation", "bedrock.c_abi.returns",
+]
+forbidden_modules = ["bedrock.elf.document", "bedrock.c_abi.document"]
+
+[[tool.importlinter.contracts]]
+name = "The ISA consumers do not know each other"
+type = "independence"
+modules = ["bedrock.statement", "bedrock.document", "bedrock.tablegen"]
 
 [[tool.importlinter.contracts]]
 name = "No package imports its siblings in a cycle"
