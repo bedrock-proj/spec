@@ -100,7 +100,9 @@ the code that a linker may relax and keep the values that a relaxation changes, 
 \nameref{bedrock-section:relocations:linker-relaxation} gives.
 \end{itemize}
 
-The image base of an image is the lowest run-time address of a \texttt{PT\_LOAD} segment of that image.
+The image base of an image is the lowest run-time address of a \texttt{PT\_LOAD} segment of that image. A static
+linker defines the hidden symbol \texttt{\_\_executable\_start} with the image base as its value. Code gets the image
+base with a PC-relative reference to that symbol.
 
 A static linker resolves \BedrockRef{elf/relocations/R_BEDROCK_TLS_MODULE_OFFSET32} and
 \BedrockRef{elf/relocations/R_BEDROCK_TLS_MODULE_OFFSET64} only when the image that it links defines the symbol. For

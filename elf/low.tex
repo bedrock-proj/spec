@@ -1,5 +1,5 @@
-A program of the low model is a static image, and every named function and variable in it has an address from
-\texttt{0x00000000} through \texttt{0x7effffff}. Branches and calls use
+A program of the low model is a static image, and every named function and variable in it has an address in the
+range that the table gives. Branches and calls use
 32-bit relative targets, and data references use 32-bit absolute or base-relative payloads. The image may omit the GOT
 and the PLT. A linker may relax a transfer or an address to a shorter encoding as
 \nameref{bedrock-section:relocations:linker-relaxation} gives.
