@@ -172,8 +172,8 @@ def field_meanings(spec: IsaSpec) -> dict[str, str]:
         meanings[path] = (
             f"{escape(feature.description)}\\newline 1: {named} can be used.\\newline 0: these raise {unavailable}."
         )
-    for register in spec.registry:
-        if isinstance(register, Register) and register.availability is not None:
+    for register in spec.registry.all(Register):
+        if register.availability is not None:
             present = register.availability.get()
             name = reference(register.path, register.name)
             meanings[present.path] = (

@@ -16,9 +16,7 @@ def declarations(spec: IsaSpec, table_type: Callable[[Any], str]) -> list[str]:
     is 64, as the rows of the table give them.
     """
     lines: list[str] = []
-    for table in spec.registry:
-        if not isinstance(table, FloatConstantTable):
-            continue
+    for table in spec.registry.all(FloatConstantTable):
         name = table_type(table)
         lines += [
             HELPER,

@@ -80,7 +80,7 @@ def test_width_rule_comes_from_a_unit_it_depends_on(tree: Tree) -> None:
 
 def test_a_read_group_has_the_width_rule_that_its_width_names(spec_root: Path) -> None:
     # read_isa stops before the checks; the statement command reads the spec that way.
-    groups = [entity for entity in read_isa(spec_root).registry if isinstance(entity, RegisterGroup)]
+    groups = read_isa(spec_root).registry.all(RegisterGroup)
     rules = {group.width: group.rule for group in groups if group.bits is None}
     assert sorted(rules) == ["MAX_VLEN", "MAX_VLEN/8"]
     assert all(rule is not None and rule.name == width for width, rule in rules.items())

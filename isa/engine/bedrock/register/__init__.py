@@ -7,7 +7,9 @@ from enum import StrEnum
 from pydantic import Field
 
 from bedrock.cpuid.field import CpuidField
+from bedrock.errors import LoadError
 from bedrock.format.formatted import FormattedLayoutMixin
+from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 from bedrock.reset import ResetState
 from bedrock.value_table.owner import ValueTableOwnerMixin
@@ -34,3 +36,11 @@ class Register(ResetState, FormattedLayoutMixin, ValueTableOwnerMixin):
     @property
     def number(self) -> int | None:
         return self.encoding
+
+
+def flags_register(registry: Registry) -> Register:
+    """The one register whose role is flags."""
+    found = [register for register in registry.all(Register) if register.role is RegisterRole.FLAGS]
+    if len(found) != 1:
+        raise LoadError(f"one register has role flags, not {[register.path for register in found]}")
+    return found[0]

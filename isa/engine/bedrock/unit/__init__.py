@@ -70,4 +70,4 @@ class Unit(Entity):
 
 def extensions(registry: Registry) -> list[Unit]:
     """The units with an availability bit, in the order they were read."""
-    return [entity for entity in registry if isinstance(entity, Unit) and entity.availability is not None]
+    return [entity for entity in registry.all(Unit) if entity.availability is not None]

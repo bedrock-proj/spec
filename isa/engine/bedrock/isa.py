@@ -25,6 +25,7 @@ from bedrock.loader.kind import CollectionKind, Kind, apply_additions, bind_pros
 from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys, register
 from bedrock.loader.registry import Registry
+from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table import OperandTable
 from bedrock.register.width import WidthRule
 from bedrock.schema_extension import SchemaExtension
@@ -159,6 +160,7 @@ def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
 
 
 def _check(context: LoadContext, spec: IsaSpec) -> None:
+    context.registry.one(OpcodeSpaceTable)
     check_value_tables(context)
     check_prose(context)
     check_collection(context, spec.extensions, ExtensionCollection, None, spec.extensions.path)

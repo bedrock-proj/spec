@@ -210,17 +210,16 @@ def check_value_tables(context: LoadContext) -> None:
     references.
     """
     checked: set[int] = set()
-    for entity in context.registry:
-        if isinstance(entity, ValueTableOwnerMixin):
-            for layout in _layouts(entity):
-                if layout.layout is None:
-                    continue
-                for letter, field in layout.fields.labelled():
-                    if field.values is not None:
-                        _check_values(field, field.values.get(), entity.tables, layout.layout.run(letter).width)
-                        checked.add(id(field))
-    for entity in context.registry:
-        if isinstance(entity, BitField) and entity.values is not None and id(entity) not in checked:
+    for entity in context.registry.all(ValueTableOwnerMixin):
+        for layout in _layouts(entity):
+            if layout.layout is None:
+                continue
+            for letter, field in layout.fields.labelled():
+                if field.values is not None:
+                    _check_values(field, field.values.get(), entity.tables, layout.layout.run(letter).width)
+                    checked.add(id(field))
+    for entity in context.registry.all(BitField):
+        if entity.values is not None and id(entity) not in checked:
             raise LoadError(f"{entity.path}: {entity.values.path} is not a value table its declaration lists")
 
 

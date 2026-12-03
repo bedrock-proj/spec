@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from bedrock.document.bit_diagram import Segment, diagram_bytes
-from bedrock.document.instruction import every_instruction, form_view
+from bedrock.document.instruction import form_view
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
 from bedrock.generator.document import Render
@@ -67,7 +67,7 @@ def record(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
     }
     payloads |= {
         bits // 8
-        for instruction in every_instruction(spec)
+        for instruction in spec.registry.all(Instruction)
         for form in instruction.forms
         for variant in form.variants
         for bits in variant.bits.values()
@@ -136,7 +136,7 @@ def examples(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
     order, as that instruction's page draws it (manual 5.5).
     """
     chosen: dict[str, tuple[Instruction, int]] = {}
-    for instruction in every_instruction(spec):
+    for instruction in spec.registry.all(Instruction):
         for index, form in enumerate(instruction.forms):
             chosen.setdefault(form.opcode_space.path, (instruction, index))
     parts = []

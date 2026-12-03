@@ -40,7 +40,7 @@ def _check_selectors(context: LoadContext, table: PageTable) -> None:
     if not len(table.formats):
         return
     rows = [paging.selector.get() for paging in table.formats]
-    values = next(entity for entity in context.registry if isinstance(entity, ValueTable) and rows[0] in entity.rows)
+    values = next(entity for entity in context.registry.all(ValueTable) if rows[0] in entity.rows)
     for paging, row in zip(table.formats, rows, strict=True):
         if row not in values.rows:
             raise LoadError(f"{paging.path}: {row.path} is not in {values.path}")

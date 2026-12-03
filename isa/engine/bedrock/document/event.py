@@ -69,7 +69,7 @@ def _slot(render: Render, offset: int, slot: Any) -> tuple[str, str, str | None,
 
 def frame_types(render: Render, declared: Collection[Any, FrameType], spec: IsaSpec) -> str:
     """Each frame type: its code, its payload slots, the payload bytes and the frame size it allocates."""
-    header = next(entity for entity in spec.registry if isinstance(entity, EventFrame))
+    header = spec.registry.one(EventFrame)
     _, header_bytes = header.layout()
     rows = [(frame_type, frame_type.frame_size(header_bytes)) for frame_type in declared]
     return render.template("event_frame_types.tex.j2", rows=rows)
@@ -94,8 +94,8 @@ def own_error_codes(render: Render, declared: Collection[Any, EventClass]) -> st
 
 def _users(spec: IsaSpec) -> dict[str, list[Event]]:
     found: dict[str, list[Event]] = {}
-    for entity in spec.registry:
-        if isinstance(entity, Event) and (layout := entity.error_layout) is not None:
+    for entity in spec.registry.all(Event):
+        if (layout := entity.error_layout) is not None:
             found.setdefault(layout.path, []).append(entity)
     return found
 

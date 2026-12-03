@@ -22,17 +22,15 @@ from bedrock.loader.kind import CollectionKind
 from bedrock.loader.registry import Registry
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.ref import Ref
-from bedrock.register import Register, RegisterRole
+from bedrock.register import flags_register
 from bedrock.unit import Unit, extensions
 from bedrock.unit.scope import Mnemonic
 
 
 class InstructionKind(CollectionKind[Unit, Instruction]):
     def check(self, context: LoadContext, unit: Unit, instructions: Collection[Any, Instruction]) -> None:
-        flags = _flags_fields(context)
-        attached = {
-            id(table): owner for owner in context.registry if isinstance(owner, Instruction) for table in owner.tables
-        }
+        flags = [field.name for field in flags_register(context.registry).bit_layout.fields]
+        attached = {id(table): owner for owner in context.registry.all(Instruction) for table in owner.tables}
         availability = {
             unit.availability.path for unit in extensions(context.registry) if unit.availability is not None
         }
@@ -50,16 +48,6 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
                 _check_implicit(instruction, form, where)
                 _check_predicates(form.required_cpuid, availability, where)
                 form.require(form_requirements(context.registry, instruction, form))
-
-
-def _flags_fields(context: LoadContext) -> list[str]:
-    """The field names of the one register whose role is flags."""
-    found = [
-        entity for entity in context.registry if isinstance(entity, Register) and entity.role is RegisterRole.FLAGS
-    ]
-    if len(found) != 1:
-        raise LoadError(f"one register has role flags, not {[entity.path for entity in found]}")
-    return [field.name for field in found[0].bit_layout.fields]
 
 
 def _check_flags(instruction: Instruction, fields: list[str]) -> None:

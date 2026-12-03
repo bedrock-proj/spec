@@ -617,10 +617,9 @@ class Cases:
         implementation's; the ISA assigns none of it.
         """
         taken: dict[str, list[BitPattern]] = {}
-        for entity in self.spec.registry:
-            if isinstance(entity, Instruction):
-                for form in entity.forms:
-                    taken.setdefault(form.opcode_space.get().name, []).extend(form.bit_patterns())
+        for entity in self.spec.registry.all(Instruction):
+            for form in entity.forms:
+                taken.setdefault(form.opcode_space.get().name, []).extend(form.bit_patterns())
         generator = random.Random(SEED)
         for space in self.table.spaces:
             if space.custom:
@@ -841,8 +840,8 @@ _LLVM_UPDATES = {"EANoUpdate": "none", "EAPostIncrement": "post_inc", "EAPreDecr
 def _ea_form(spec: IsaSpec, profile: str, form: str) -> EaForm:
     (found,) = [
         candidate
-        for entity in spec.registry
-        if isinstance(entity, EaProfile) and entity.identity == profile
+        for entity in spec.registry.all(EaProfile)
+        if entity.identity == profile
         for candidate in entity.all_forms
         if candidate.identity == form
     ]
@@ -1257,7 +1256,7 @@ class Comparison:
         llvm: Llvm,
         tmp_path_factory: pytest.TempPathFactory,
     ) -> None:
-        (self.table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
+        self.table = spec.registry.one(OpcodeSpaceTable)
         self.instructions = instructions
         self.cases = Cases(spec, self.table, instructions)
         self.normal = Normal(spec, instructions)
@@ -1362,7 +1361,7 @@ def _report(lines: list[str], count: int) -> str:
 
 @pytest.fixture(scope="module")
 def instructions(spec: IsaSpec) -> list[Instruction]:
-    return [entity for entity in spec.registry if isinstance(entity, Instruction) and entity.name in LISTED]
+    return [entity for entity in spec.registry.all(Instruction) if entity.name in LISTED]
 
 
 @pytest.fixture(scope="module")
@@ -1394,7 +1393,7 @@ def comparison(
     llvm_build: Path,
     tmp_path_factory: pytest.TempPathFactory,
 ) -> Iterator[Comparison]:
-    (table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
+    table = spec.registry.one(OpcodeSpaceTable)
     requirements = _requirements(instructions)
     setup = "".join(f"  {cpuid.predicate(spec, field).replace(' == ', ' = ')};\n" for field in requirements)
     decoders: list[SailDecoder] = []

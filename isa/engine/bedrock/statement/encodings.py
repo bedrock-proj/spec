@@ -112,13 +112,12 @@ class Encoding:
 
 def templates(registry: Registry) -> list[Template]:
     """The templates of every instruction in the registry. Needs resolved references."""
-    table = next(entity for entity in registry if isinstance(entity, OpcodeSpaceTable))
+    table = registry.one(OpcodeSpaceTable)
     found: list[Template] = []
     memo = _Memo()
-    for instruction in registry:
-        if isinstance(instruction, Instruction):
-            for index, form in enumerate(instruction.forms):
-                found += _form(registry, table, instruction, index, form, memo)
+    for instruction in registry.all(Instruction):
+        for index, form in enumerate(instruction.forms):
+            found += _form(registry, table, instruction, index, form, memo)
     return found
 
 

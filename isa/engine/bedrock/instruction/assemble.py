@@ -66,12 +66,10 @@ def assemble(registry: Registry, statement: str) -> Encoded:
         raise ValueError(f"{statement!r} is not an instruction statement")
     mnemonic, size = parsed["mnemonic"], parsed["size"]
     operands = _split(parsed["operands"])
-    instruction = next(
-        (entity for entity in registry if isinstance(entity, Instruction) and entity.name == mnemonic), None
-    )
+    instruction = next((entity for entity in registry.all(Instruction) if entity.name == mnemonic), None)
     if instruction is None:
         raise ValueError(f"{statement!r}: no instruction {mnemonic}")
-    table = next(entity for entity in registry if isinstance(entity, OpcodeSpaceTable))
+    table = registry.one(OpcodeSpaceTable)
     requested = int(parsed["length"]) if parsed["length"] is not None else None
     found = [
         match

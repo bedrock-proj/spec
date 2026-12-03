@@ -55,9 +55,7 @@ class OperandPlace(Place):
     instructions: list[Ref[Instruction]] = []
 
     def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
-        chosen = [ref.get() for ref in self.instructions] or [
-            entity for entity in registry if isinstance(entity, Instruction)
-        ]
+        chosen = [ref.get() for ref in self.instructions] or registry.all(Instruction)
         for instruction in chosen:
             for bits in _operand_widths(instruction, self.operand):
                 yield instruction.path, bits

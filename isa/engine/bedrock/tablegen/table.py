@@ -11,7 +11,6 @@ from bedrock.ea.address import Address, FieldRegister, FixedRegister, Update
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
 from bedrock.ea.form.extended import ExtendedForm
-from bedrock.ea.kind import EaKind
 from bedrock.ea.profile import EaProfile
 from bedrock.errors import LoadError
 from bedrock.isa import IsaSpec
@@ -31,16 +30,6 @@ KINDS = {
 UPDATES = {None: "EANoUpdate", Update.POST_INC: "EAPostIncrement", Update.PRE_DEC: "EAPreDecrement"}
 
 
-def opcode_space_table(spec: IsaSpec) -> OpcodeSpaceTable:
-    table = spec.base.content(next(kind for kind, _ in spec.base.contents() if kind.name == "opcode_space"))
-    assert isinstance(table, OpcodeSpaceTable)
-    return table
-
-
-def profiles(spec: IsaSpec) -> list[EaProfile]:
-    return [content for unit in spec.units for kind, content in unit.contents() if isinstance(kind, EaKind)]
-
-
 def profile_name(profile: EaProfile) -> str:
     return identifier(profile.identity)
 
@@ -51,7 +40,7 @@ def pointer_group(spec: IsaSpec) -> RegisterGroup:
         form.register_fields()[address.base.field].group.get().path: form.register_fields()[
             address.base.field
         ].group.get()
-        for profile in profiles(spec)
+        for profile in spec.registry.all(EaProfile)
         for form in profile.all_forms
         if (address := form.memory_address()) is not None and isinstance(address.base, FieldRegister)
     }
@@ -145,7 +134,7 @@ def _form_rows(profile: EaProfile, index: int, form: EaForm, kinds: Mapping[str,
 
 def records(spec: IsaSpec, kinds: Mapping[str, str]) -> list[Record]:
     """The opcode spaces, the length field and the EA encodings; kinds maps each EA form kind to its TableGen class."""
-    table = opcode_space_table(spec)
+    table = spec.registry.one(OpcodeSpaceTable)
     found: list[Record] = []
     for space in table.spaces:
         framing = space.framing
@@ -171,6 +160,6 @@ def records(spec: IsaSpec, kinds: Mapping[str, str]) -> list[Record]:
     low, width = run.lsb + 8 - framing.width, run.width
     (invalid,) = length.invalid
     found.append(Record("", [f"BedrockLengthField<{low}, {width}, {length.base}, {invalid}>"]))
-    for profile in profiles(spec):
+    for profile in spec.registry.all(EaProfile):
         found.extend(_encoding_rows(profile, kinds))
     return found

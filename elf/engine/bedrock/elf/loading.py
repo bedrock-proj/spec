@@ -94,7 +94,7 @@ class SegmentPermissions(Entity):
 class SegmentPermissionsKind(DeclarationKind[object, SegmentPermissions]):
     def check(self, context: LoadContext, owner: object, permissions: SegmentPermissions) -> None:
         """Each mapping sets fields of one descriptor, and its AM value is a row of a field of that descriptor."""
-        descriptors = [entity for entity in context.registry if isinstance(entity, Descriptor)]
+        descriptors = context.registry.all(Descriptor)
         for mapping in permissions.mappings:
             fields = [ref.get() for ref in mapping.set]
             owner_of = [

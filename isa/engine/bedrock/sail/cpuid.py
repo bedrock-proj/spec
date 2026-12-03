@@ -168,7 +168,7 @@ def _declared_result(owner: str, index: CpuidIndex) -> _Result:
 
 
 def _leaves(spec: IsaSpec) -> list[_Leaf]:
-    classes = [entity for entity in spec.registry if isinstance(entity, CpuidClass)]
+    classes = spec.registry.all(CpuidClass)
     leaves = []
     for cpuid_class in classes:
         for leaf in cpuid_class.leaves:
@@ -248,8 +248,8 @@ def declarations(spec: IsaSpec) -> list[str]:
 
 def parameters(spec: IsaSpec) -> Iterator[tuple[str, str]]:
     """Each CPUID field that a parameter gives, by its path, with the name of the parameter."""
-    for entity in spec.registry:
-        if isinstance(entity, CpuidField) and entity.parameter is not None:
+    for entity in spec.registry.all(CpuidField):
+        if entity.parameter is not None:
             yield entity.path, entity.parameter
 
 
@@ -349,8 +349,8 @@ def files(spec: IsaSpec, root: Path) -> list[str]:
     found = [
         beside(entity, VALID_FILE)
         for kind in (CpuidLeaf, CpuidIndex)
-        for entity in spec.registry
-        if isinstance(entity, kind) and (root / beside(entity, VALID_FILE)).is_file()
+        for entity in spec.registry.all(kind)
+        if (root / beside(entity, VALID_FILE)).is_file()
     ]
     return list(dict.fromkeys(found))
 
@@ -461,11 +461,11 @@ def _index_registers(spec: IsaSpec) -> list[str]:
     of the index. While the predicate is 0 the read raises the unavailable event of the decode, and an index of no such
     register raises the reserved-value event of the decode.
     """
-    (table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
+    table = spec.registry.one(OpcodeSpaceTable)
     unavailable, reserved = table.unavailable_event.get().identity, table.reserved_value_event.get().identity
     leaves: dict[str, list[str]] = {}
-    for entity in spec.registry:
-        if not isinstance(entity, Register) or entity.availability is None:
+    for entity in spec.registry.all(Register):
+        if entity.availability is None:
             continue
         field = entity.availability.get()
         index = spec.registry.get(field.path.split("#")[0])

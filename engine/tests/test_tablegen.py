@@ -110,7 +110,7 @@ def test_an_ea_operand_without_width_and_with_immediate_forms_is_an_error(
 ) -> None:
     # PMOV's EA takes the width of a predicate register, which the implementation gives, and excludes the immediate
     # form; with that form, the payload of an immediate would have no width.
-    (pmov,) = [found for found in spec.registry if isinstance(found, Instruction) and found.name == "PMOV"]
+    (pmov,) = [found for found in spec.registry.all(Instruction) if found.name == "PMOV"]
     operand = next(found for found in pmov.forms[0].operands() if isinstance(found, EaOperand))
     monkeypatch.setattr(operand, "exclude", [])
     with pytest.raises(LoadError, match="EA operand src has no width"):

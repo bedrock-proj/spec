@@ -69,7 +69,7 @@ def register_unlisted(root: Path) -> None:
     if not placeholders:
         return
 
-    forms = [form for entity in read_isa(root).registry if isinstance(entity, Instruction) for form in entity.forms]
+    forms = [form for entity in read_isa(root).registry.all(Instruction) for form in entity.forms]
     taken: dict[str, list[Pattern[Any]]] = {}
     for form in forms:
         if form.variants[0].encoding.text not in placeholders:

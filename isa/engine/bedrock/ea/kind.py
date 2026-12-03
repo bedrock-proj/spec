@@ -46,9 +46,7 @@ class EaKind(DeclarationKind[Unit, EaProfile]):
         for shared in profile.shared:
             form = shared.get()
             owner = next(
-                found.path
-                for found in context.registry
-                if isinstance(found, EaProfile) and any(own is form for own in found.forms)
+                found.path for found in context.registry.all(EaProfile) if any(own is form for own in found.forms)
             )
             if first is None:
                 first = (form.path, owner)

@@ -29,3 +29,15 @@ class Registry:
 
     def __iter__(self) -> Iterator[Entity]:
         return iter(self._entities.values())
+
+    def all[E](self, kind: type[E]) -> list[E]:
+        """The entities of type kind, in the order they were registered."""
+        return [entity for entity in self._entities.values() if isinstance(entity, kind)]
+
+    def one[E](self, kind: type[E]) -> E:
+        """The one entity of type kind; the spec declares exactly one."""
+        found = self.all(kind)
+        if len(found) != 1:
+            paths = [path for path, entity in self._entities.items() if isinstance(entity, kind)]
+            raise LoadError(f"{', '.join(paths) or 'the spec'}: one {kind.__name__} is declared, not {len(found)}")
+        return found[0]

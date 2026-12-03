@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from bedrock.collection import Collection
-from bedrock.document.instruction import every_instruction, table_users
+from bedrock.document.instruction import table_users
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
@@ -21,13 +21,13 @@ def conditions(render: Render, table: ConditionCodeTable) -> str:
 
 def flag_writers(render: Render, instructions: Collection[Any, Instruction], spec: IsaSpec) -> str:
     """Every instruction of every unit that writes FLAGS, by name."""
-    found = [instruction for instruction in every_instruction(spec) if instruction.flags.writes]
+    found = [instruction for instruction in spec.registry.all(Instruction) if instruction.flags.writes]
     return render.template("instruction_list.tex.j2", instructions=sorted(found, key=lambda found: found.name))
 
 
 def flag_readers(render: Render, instructions: Collection[Any, Instruction], spec: IsaSpec) -> str:
     """Every instruction of every unit that reads FLAGS, by name."""
-    found = [instruction for instruction in every_instruction(spec) if instruction.flags.read is not None]
+    found = [instruction for instruction in spec.registry.all(Instruction) if instruction.flags.read is not None]
     return render.template("instruction_list.tex.j2", instructions=sorted(found, key=lambda found: found.name))
 
 

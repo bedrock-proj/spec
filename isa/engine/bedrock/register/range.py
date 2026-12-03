@@ -29,4 +29,4 @@ class RegisterRange(BaseModel):
 
 def group_of(registry: Registry, register: Register) -> RegisterGroup:
     """The group a register is a member of, its own or the one another unit added it to."""
-    return next(group for group in registry if isinstance(group, RegisterGroup) and register in group.members)
+    return next(group for group in registry.all(RegisterGroup) if register in group.members)

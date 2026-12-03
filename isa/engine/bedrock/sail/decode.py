@@ -75,14 +75,9 @@ HEAD_BITS = 14
 
 
 def decode(spec: IsaSpec) -> str:
-    table = _opcode_table(spec)
+    table = spec.registry.one(OpcodeSpaceTable)
     builder = _Decode(spec, table)
     return "\n".join(["// Generated from the declarations. Do not edit.", "", *builder.lines()])
-
-
-def _opcode_table(spec: IsaSpec) -> OpcodeSpaceTable:
-    (table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
-    return table
 
 
 def _bits(value: int, width: int) -> str:
@@ -159,19 +154,17 @@ class _Decode:
 
     # Effective addresses.
 
-    def profiles(self) -> list[EaProfile]:
-        return [entity for entity in self.spec.registry if isinstance(entity, EaProfile)]
-
     @staticmethod
     def form_name(form: EaForm) -> str:
         parent = form.path.rsplit("/", 1)[0].rsplit("/", 1)[-1]
         return f"{parent}_{form.identity}"
 
     def ea_types(self) -> list[str]:
-        forms = {self.form_name(form): None for profile in self.profiles() for form in profile.all_forms}
+        profiles = self.spec.registry.all(EaProfile)
+        forms = {self.form_name(form): None for profile in profiles for form in profile.all_forms}
         general = self.register_type(self.general())
         return [
-            f"enum ea_profile = {{{', '.join(f'EA_PROFILE_{profile.identity}' for profile in self.profiles())}}}",
+            f"enum ea_profile = {{{', '.join(f'EA_PROFILE_{profile.identity}' for profile in profiles)}}}",
             f"enum ea_form = {{{', '.join(forms)}}}",
             f"enum ea_update = {{{', '.join(_UPDATE.values())}}}",
             "",
@@ -689,12 +682,11 @@ class _Decode:
         self.matches: dict[str, list[tuple[str, str, str]]] = {}
         self.landings: list[tuple[OpcodeSpace, str]] = []
         self.required: dict[str, list[tuple[BitPattern, tuple[CpuidField, ...], str]]] = {}
-        profiles = [line for profile in self.profiles() for line in self.profile_lines(profile)]
+        profiles = [line for profile in self.spec.registry.all(EaProfile) for line in self.profile_lines(profile)]
         forms = []
-        for entity in self.spec.registry:
-            if isinstance(entity, Instruction):
-                for number, form in enumerate(entity.forms):
-                    forms += self.form_lines(entity, number, form)
+        for entity in self.spec.registry.all(Instruction):
+            for number, form in enumerate(entity.forms):
+                forms += self.form_lines(entity, number, form)
         spaces = [line for space in self.table.spaces for line in self.space_lines(space)]
         record = 8 * self.table.max_length
         return [
@@ -734,9 +726,7 @@ class _Decode:
         landing check.
         """
         privileges, repeats = [], []
-        for entity in self.spec.registry:
-            if not isinstance(entity, Instruction):
-                continue
+        for entity in self.spec.registry.all(Instruction):
             repeat = entity.repeat
             allowed = "false" if repeat is None or not repeat.rep else "true" if repeat.repcc_observes else "rep"
             for number, form in enumerate(entity.forms):
@@ -837,18 +827,17 @@ class _Execute:
     def __init__(self, spec: IsaSpec, root: Path) -> None:
         self.spec = spec
         self.root = root
-        self.decode = _Decode(spec, _opcode_table(spec))
+        self.decode = _Decode(spec, spec.registry.one(OpcodeSpaceTable))
 
     def lines(self) -> list[str]:
         arms = []
-        for entity in self.spec.registry:
-            if isinstance(entity, Instruction):
-                file = self.root / beside(entity, INSTRUCTION_FILE)
-                text = file.read_text() if file.is_file() else None
-                for number, form in enumerate(entity.forms):
-                    name = form_function(entity, form)
-                    signature = _signature(text, name) if text is not None else None
-                    arms += self.form_arm(entity, number, form, name, signature)
+        for entity in self.spec.registry.all(Instruction):
+            file = self.root / beside(entity, INSTRUCTION_FILE)
+            text = file.read_text() if file.is_file() else None
+            for number, form in enumerate(entity.forms):
+                name = form_function(entity, form)
+                signature = _signature(text, name) if text is not None else None
+                arms += self.form_arm(entity, number, form, name, signature)
         return [
             *self.ea_lines(),
             "val execute : instruction -> unit",
@@ -859,7 +848,7 @@ class _Execute:
         ]
 
     def ea_lines(self) -> list[str]:
-        profiles = self.decode.profiles()
+        profiles = self.spec.registry.all(EaProfile)
         valued = {
             self.decode.form_name(form): f"ea_{form.kind}"
             for profile in profiles
