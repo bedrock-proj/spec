@@ -1,4 +1,11 @@
-name: FLOAT_CONDITION
+identifier: FLOAT_CONDITION
+name: "floating-point condition"
+layout: "uleg"
+fields:
+  u: {name: UNORDERED, description: "Unordered: at least one value is a NaN."}
+  l: {name: LESS, ordering: true, description: "Less than."}
+  e: {name: EQUAL, description: "Equal."}
+  g: {name: GREATER, ordering: true, description: "Greater than."}
 rows:
   - {value: 0b0000, name: F, description: "Never true."}
   - {value: 0b0001, name: GT, description: "Greater than (IEEE 754 compareSignalingGreater)."}

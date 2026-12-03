@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from bedrock.document.instruction import InstructionSection, Mark, flag_block
-from bedrock.document.layout import fits
+from bedrock.document.layout import fits, named, render_layout
 from bedrock.fp.condition import FloatConditionTable
 from bedrock.fp.constant import FloatConstantTable
 from bedrock.fp.fflags import FFlagEffect, FFlags
@@ -78,9 +78,15 @@ def format_fields(render: Render, table: SizeTable) -> str:
 
 
 def conditions(render: Render, table: FloatConditionTable) -> str:
-    """Each floating-point condition: its value, its name, the relations in which it is true and its meaning."""
-    rows = [(row, ", ".join(relation.name.lower() for relation in row.relations()) or "none") for row in table.rows]
-    return render.template("float_conditions.tex.j2", rows=rows, width=table.width)
+    """The layout of a condition value, then each floating-point condition: its value, its name, the relations in
+    which it is true and its meaning.
+    """
+    assert table.layout is not None
+    layout = render_layout(render, named(table, "Value"), table.layout, dict(table.fields.labelled()))
+    rows = [
+        (row, ", ".join(relation.name.lower() for relation in table.relations(row)) or "none") for row in table.rows
+    ]
+    return render.template("float_conditions.tex.j2", layout=layout, rows=rows, width=table.layout.width)
 
 
 def constants(render: Render, table: FloatConstantTable) -> str:

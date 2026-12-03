@@ -39,16 +39,10 @@ less, equal and unordered.
 \subsubsection{Floating-Point Conditions}\label{bedrock-section:flags:floating-point-conditions}
 
 A floating-point condition is a test of the relation of two floating-point values. It does not read
-\BedrockRef{isa/registers/STATE/FLAGS}. A floating-point condition operand encodes the condition in 4 bits, and each bit
-stands for one relation:
-\begin{itemize}
-\item Bit 0 stands for greater.
-\item Bit 1 stands for equal.
-\item Bit 2 stands for less.
-\item Bit 3 stands for unordered.
-\end{itemize}
-The condition is true when the bit of the relation of the two values is 1. The table gives each condition. The True
-for column gives the relations of its 1 bits.
+\BedrockRef{isa/registers/STATE/FLAGS}. A floating-point condition operand encodes the condition in a
+value that has one bit for each relation. The figure gives the bit of each relation. The condition is true when the bit
+of the relation of the two values is 1. The table gives each condition. The True for column gives the relations of its
+1 bits.
 \BedrockFragment{isa/extensions/FP/FLOAT_CONDITION}{conditions}
 
 A condition whose name starts with \texttt{U} is also true for unordered. The complement of a condition has each of its
