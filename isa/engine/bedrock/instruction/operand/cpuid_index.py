@@ -11,7 +11,6 @@ from bedrock.ref import Ref
 from bedrock.statement.line import Hole
 from bedrock.statement.spelled import Spelled, Writing
 from bedrock.statement.value import field_integers
-from bedrock.value_set import ValueRange
 
 
 class CpuidIndexOperand(Operand):
@@ -24,11 +23,11 @@ class CpuidIndexOperand(Operand):
 
     def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:
         self.check_bits(width, where)
-        return frozenset(value for index in self.leaf.get().indices for value in _values(index.index))
+        return frozenset(value for index in self.leaf.get().indices for value in index.span.values())
 
     def check_bits(self, bits: int, where: str) -> None:
         for index in self.leaf.get().indices:
-            if max(_values(index.index)) >= 1 << bits:
+            if index.span.end >= 1 << bits:
                 raise LoadError(f"{where}: {self.name} is {bits} bits; {index.path} does not fit")
 
     def spelled(self, writing: Writing) -> Sequence[Spelled]:
@@ -42,7 +41,3 @@ class CpuidIndexOperand(Operand):
 
     def summary(self) -> str:
         return f"Index of the CPUID leaf {self.leaf.get().name}"
-
-
-def _values(index: int | ValueRange) -> range:
-    return range(index, index + 1) if isinstance(index, int) else range(index.start, index.end + 1)

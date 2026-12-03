@@ -212,6 +212,6 @@ def index_text(index: int | ValueRange) -> str:
 
 def index_span(indices: Collection[Any, CpuidIndex]) -> str:
     """The indices a leaf defines, from its header at 0 (manual Table 16-3)."""
-    ends = [index.index if isinstance(index.index, int) else index.index.end for index in indices]
+    ends = [index.span.end for index in indices]
     top = max(ends, default=0)
     return "0x0000" if top == 0 else f"0x0000--0x{top:04X}"

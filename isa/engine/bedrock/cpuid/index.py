@@ -25,7 +25,7 @@ class CpuidIndex(Entity, LayoutMixin[CpuidField], ValueTableOwnerMixin):
 
     @model_validator(mode="after")
     def _result(self) -> Self:
-        if (self.index if isinstance(self.index, int) else self.index.start) < 1:
+        if self.span.start < 1:
             raise ValueError("index 0 is the leaf header; a declared index starts at 1")
         if self.layout is None:
             raise ValueError("a CPUID index needs the layout of its result")
@@ -39,3 +39,8 @@ class CpuidIndex(Entity, LayoutMixin[CpuidField], ValueTableOwnerMixin):
     @property
     def number(self) -> int | ValueRange:
         return self.index
+
+    @property
+    def span(self) -> ValueRange:
+        """The indices this result covers: the range, or the one index as a range of one."""
+        return ValueRange(start=self.index, end=self.index) if isinstance(self.index, int) else self.index

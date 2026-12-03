@@ -39,7 +39,7 @@ def _value_set(items: ValueSet, table: Mapping[str, int] | None, what: str) -> s
     values: set[int] = set()
     for item in items:
         if isinstance(item, ValueRange):
-            values.update(range(item.start, item.end + 1))
+            values.update(item.values())
         elif table is None:
             raise LoadError(f"{what} has no value table, so it names values only by range")
         elif item in table:

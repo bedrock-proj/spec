@@ -48,7 +48,7 @@ class OpcodeSpace(Entity):
         """
         if self.classes is None:
             return Pattern(BitPattern.parse(FREE * self.bits))
-        values = frozenset(value for item in self.classes for value in range(item.start, item.end + 1))
+        values = frozenset(value for item in self.classes for value in item.values())
         bits = CLASS * self.class_bits + FREE * (self.bits - self.class_bits)
         return Pattern(BitPattern.parse(bits), {CLASS: values})
 

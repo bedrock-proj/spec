@@ -315,7 +315,7 @@ def _header(leaf: _Leaf, leaves: list[_Leaf], valid: set[str]) -> list[str]:
     counted = []
     for result in leaf.results:
         if isinstance(result.index, ValueRange):
-            size = result.index.end - result.index.start + 1
+            size = len(result.index.values())
             checks.append(
                 f'  assert(cpuid_count({result.register}) <= {size}, "{result.register}: more than {size} results");'
             )
