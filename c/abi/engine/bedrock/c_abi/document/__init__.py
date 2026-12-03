@@ -37,6 +37,7 @@ def fragments(spec: CAbiSpec) -> list[Fragment]:
         Fragment(HELPERS, "int128", lambda render, found: tables.helpers(render, found, HelperKind.INT128)),
         Fragment(HELPERS, "conversion", lambda render, found: tables.helpers(render, found, HelperKind.CONVERSION)),
         Fragment(HELPERS, "complex", lambda render, found: tables.helpers(render, found, HelperKind.COMPLEX)),
+        Fragment(HELPERS, "binary128", lambda render, found: tables.helpers(render, found, HelperKind.BINARY128)),
         Fragment(HELPERS, "abbreviations", tables.abbreviations),
         Fragment(CallRelocations, "forms", tables.call_relocations),
         Fragment(

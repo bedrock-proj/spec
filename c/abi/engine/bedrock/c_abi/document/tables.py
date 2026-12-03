@@ -97,6 +97,7 @@ def helpers(render: Render, collection: Collection[object, Helper], kind: Helper
         HelperKind.INT128: r"\texttt{\_\_int128} Arithmetic and Shift Helpers",
         HelperKind.CONVERSION: r"\texttt{\_\_int128} and Floating-Point Conversion Helpers",
         HelperKind.COMPLEX: "Complex Arithmetic Helpers",
+        HelperKind.BINARY128: "Binary128 Helpers",
     }
     return render.template("helpers.tex.j2", title=titles[kind], rows=rows)
 

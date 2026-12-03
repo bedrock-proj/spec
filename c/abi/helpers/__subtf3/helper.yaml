@@ -1,0 +1,5 @@
+name: __subtf3
+kind: binary128
+operation: "Subtract"
+signature: "_Float128(_Float128, _Float128)"
+replaces: {operator: subtract, types: [_Float128]}

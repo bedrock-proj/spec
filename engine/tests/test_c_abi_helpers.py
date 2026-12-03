@@ -38,3 +38,11 @@ def test_signature_that_does_not_parse(tmp_path: Path) -> None:
     replace(root / "c/abi/helpers/__multi3/helper.yaml", '"i128(i128, i128)"', '"i128 i128, i128"')
     with pytest.raises(LoadError, match="__multi3"):
         load_c_abi(root)
+
+
+def test_addtf3_adds_binary128_values() -> None:
+    helper = load_c_abi(SPEC).registry.get("c/abi/helpers/__addtf3")
+    assert isinstance(helper, Helper)
+    assert helper.kind is HelperKind.BINARY128
+    assert helper.signature == CSignature("_Float128", ("_Float128", "_Float128"))
+    assert helper.replaces.operator is Operator.ADD

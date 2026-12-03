@@ -29,6 +29,8 @@ ABBREVIATIONS: dict[str, str] = {
     "u128": "unsigned __int128",
     "c32": "float _Complex",
     "c64": "double _Complex",
+    "u32": "unsigned int",
+    "u64": "unsigned long",
 }
 
 _SIGNATURE = re.compile(r"(?P<result>\w+)\((?P<parameters>\w+(?:, \w+)*)\)")
@@ -56,11 +58,14 @@ class HelperKind(StrEnum):
     INT128 = "int128"
     CONVERSION = "conversion"
     COMPLEX = "complex"
+    BINARY128 = "binary128"
 
 
 class Operator(StrEnum):
     """The C operators that a helper stands in for."""
 
+    ADD = "add"
+    SUBTRACT = "subtract"
     MULTIPLY = "multiply"
     DIVIDE = "divide"
     REMAINDER = "remainder"
@@ -68,6 +73,13 @@ class Operator(StrEnum):
     SHIFT_RIGHT_ARITHMETIC = "shift_right_arithmetic"
     SHIFT_RIGHT_LOGICAL = "shift_right_logical"
     CONVERT = "convert"
+    EQUAL = "equal"
+    NOT_EQUAL = "not_equal"
+    LESS = "less"
+    LESS_EQUAL = "less_equal"
+    GREATER = "greater"
+    GREATER_EQUAL = "greater_equal"
+    UNORDERED = "unordered"
 
 
 class Replaces(BaseModel):
