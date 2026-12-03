@@ -112,6 +112,21 @@ function bitfield_signed(value, position, width) = {
   get_slice_int(length(value), if field >= pow2(width - 1) then field - pow2(width) else field, 0)
 }
 
+// Bit Fields section of the Data Formats chapter: a signed extraction sign-extends the value of the bit field, so its
+// low w bits are the field and each other bit is the sign bit V[p + w - 1].
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
+private val prop_bitfield_signed_extraction : (bits(16), bits(4), bits(4)) -> bool
+function prop_bitfield_signed_extraction(value, p, w) = {
+  let position = unsigned(p);
+  let width = unsigned(w) + 1;
+  if position + width > 16 then true else {
+    let extracted = bitfield_signed(value, position, width);
+    let low = get_slice_int(16, pow2(width) - 1, 0);
+    let high : bits(16) = if shift_right(value, position + width - 1)[0] == bitone then not_vec(low) else sail_zeros(16);
+    and_vec(extracted, low) == bitfield_unsigned(value, position, width) & and_vec(extracted, not_vec(low)) == high
+  }
+}
+
 // V with V[position + width - 1 .. position] replaced by the low width bits of source.
 $[sail_helper "Bit Fields"]
 val bitfield_insert : forall 'n, 'n in {8, 16, 32, 64}. (bits('n), int, int, bits('n)) -> bits('n)
