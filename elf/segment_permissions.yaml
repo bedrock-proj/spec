@@ -1,0 +1,12 @@
+identifier: SEGMENT_PERMISSIONS
+name: "segment permission mapping"
+description: "The leaf descriptor that the flags of each accepted PT_LOAD select."
+mappings:
+  - {flags: [PF_R], am: isa/PAGE_TABLE/AM#R, set: [isa/PAGE_TABLE#LEAF.P, isa/PAGE_TABLE#LEAF.U],
+     description: "Readable user page."}
+  - {flags: [PF_R, PF_W], am: isa/PAGE_TABLE/AM#RW, set: [isa/PAGE_TABLE#LEAF.P, isa/PAGE_TABLE#LEAF.U],
+     description: "Readable and writable user page."}
+  - {flags: [PF_R, PF_X], am: isa/PAGE_TABLE/AM#RX, set: [isa/PAGE_TABLE#LEAF.P, isa/PAGE_TABLE#LEAF.U],
+     description: "Readable and executable user page."}
+  - {flags: [PF_X], am: isa/PAGE_TABLE/AM#X, set: [isa/PAGE_TABLE#LEAF.P, isa/PAGE_TABLE#LEAF.U],
+     description: "Executable user page."}

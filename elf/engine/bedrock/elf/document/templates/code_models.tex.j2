@@ -1,0 +1,6 @@
+\BedrockAnchor{<< models.path|label >>}%
+\begin{BedrockReferenceTable}{Code Models}{L{0.65in}L{2.45in}L{2.30in}}{\textbf{Model} & \textbf{Placement} & \textbf{Default Access}}
+<% for name, model in models.models.items() %>
+  << name >> & << model.placement|tex >> & << model.access|tex >>\\
+<% endfor %>
+\end{BedrockReferenceTable}

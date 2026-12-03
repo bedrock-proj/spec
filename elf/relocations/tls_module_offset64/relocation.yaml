@@ -1,0 +1,9 @@
+name: R_BEDROCK_TLS_MODULE_OFFSET64
+number: 49
+description: "Offset of a thread-local symbol in the TLS segment of its object, in a 64-bit data word."
+calculation: "tls_module_offset(symbol) + addend"
+bits: 64
+overflow: wrap
+notation: tls_module_offset64
+places:
+  - data

@@ -1,0 +1,8 @@
+name: R_BEDROCK_SET16
+number: 65
+description: "Sets a 16-bit label difference to an address."
+calculation: "symbol + addend"
+bits: 16
+overflow: wrap
+places:
+  - data

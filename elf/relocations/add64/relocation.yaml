@@ -1,0 +1,8 @@
+name: R_BEDROCK_ADD64
+number: 57
+description: "Adds an address to a 64-bit label difference."
+calculation: "field + symbol + addend"
+bits: 64
+overflow: wrap
+places:
+  - data

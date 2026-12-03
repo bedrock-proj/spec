@@ -1,0 +1,18 @@
+\section{Scope}\label{bedrock-chapter:scope}
+
+The Bedrock ELF ABI is the contract between the producers and the consumers of Bedrock ELF files: compilers,
+assemblers, linkers, loaders, debuggers and unwinders. It covers the format of objects and images, relocation, program
+loading, dynamic linking, thread-local storage and code models. The registers, instructions, effective-address forms
+and page-table entries that it names are those of the Bedrock Programmer's Reference Manual. Contracts of a source
+language or of an application interface are outside it.
+
+\subsection{Contract Position}\label{bedrock-section:scope:contract-position}
+
+The figure shows the layers that build on the Bedrock instruction set architecture (ISA). The four core ABI layers are
+above the ISA, and each core layer builds on the layers below it. The platform or operating-system ABI spans the four
+core layers and constrains them. The shaded layer is the subject of this document.
+\BedrockAbiLayersDiagram{1}
+
+\subsection{Profile}\label{bedrock-section:scope:profile}
+
+The name of the contract that this document defines is the profile \texttt{bedrock-elf}.

@@ -1,0 +1,3 @@
+identifier: NEAR_CALL_ENTRY_ADDRESS
+name: "near-call entry address"
+definition: "A pre-segment code address that a CALL in the current linkage domain can reach and a RET can return from."

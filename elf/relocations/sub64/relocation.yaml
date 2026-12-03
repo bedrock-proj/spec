@@ -1,0 +1,8 @@
+name: R_BEDROCK_SUB64
+number: 61
+description: "Subtracts an address from a 64-bit label difference."
+calculation: "field - symbol - addend"
+bits: 64
+overflow: wrap
+places:
+  - data

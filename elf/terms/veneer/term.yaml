@@ -1,0 +1,2 @@
+name: "veneer"
+definition: "A near-call entry that a linker or loader supplies for a transfer that an ordinary CALL cannot make."

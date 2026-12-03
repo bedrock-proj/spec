@@ -1,0 +1,7 @@
+name: R_BEDROCK_RELAX
+number: 52
+description: "Marks a reference that the linker may relax."
+calculation: "0"
+bits: 0
+places:
+  - relocation

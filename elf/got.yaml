@@ -1,0 +1,17 @@
+identifier: GOT
+name: "global offset table"
+description: "The reserved entries at the base of the global offset table of a loaded object, and the relaxations of the instructions that read a slot."
+align: 8
+slots:
+  _DYNAMIC: {description: "Address of the dynamic section."}
+  RESERVED_1: {name: reserved, description: "Zero."}
+  RESERVED_2: {name: reserved, description: "Zero."}
+relaxations:
+  - original: {assembly: "MOV.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
+    relaxed: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}
+  - original: {assembly: "MOV.Q [PC + disp64], R0", relocation: elf/relocations/R_BEDROCK_GOTPCREL64}
+    relaxed: {assembly: "LEA.Q [PC + disp64], R0", relocation: elf/relocations/R_BEDROCK_PCREL64}
+  - original: {assembly: "CALL [PC + disp32s]", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
+    relaxed: {assembly: "CALL imm32s", relocation: elf/relocations/R_BEDROCK_CALL32S}
+  - original: {assembly: "JMP.Q [PC + disp32s]", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
+    relaxed: {assembly: "JMP imm32s", relocation: elf/relocations/R_BEDROCK_BRDISP32S}

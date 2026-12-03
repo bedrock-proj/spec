@@ -1,0 +1,9 @@
+name: R_BEDROCK_SECTION_REL64
+number: 23
+description: "Offset from the start of the defining section in a 64-bit data word."
+calculation: "symbol + addend - section_base"
+bits: 64
+overflow: wrap
+notation: section_rel64
+places:
+  - data
