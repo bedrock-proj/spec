@@ -1,6 +1,6 @@
 # Bedrock ISA specification
 
-This repository holds the specification of the Bedrock instruction set architecture. The specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The engine in this repository loads and checks the declarations, generates the Sail model, and builds the reference manual.
+This repository holds the specification of the Bedrock instruction set architecture and the Bedrock ELF ABI. The ISA specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The ELF ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA. The engine in this repository loads and checks the declarations, generates the Sail model, and builds the reference manual and the ELF ABI document.
 
 ## Layout
 
@@ -13,6 +13,8 @@ The table lists what each directory holds.
 | `engine/` | The engine core, which loads declarations and checks their keys and references without knowledge of the ISA, and the tests in `engine/tests/` |
 | `isa/engine/` | The ISA engine, which loads the base and the extensions and generates the Sail model and the reference manual |
 | `isa/extensions/*/engine/` | The parts of the ISA engine that an extension adds |
+| `elf/` | The ELF ABI: its declarations and prose |
+| `elf/engine/` | The ELF ABI engine, which loads the ELF ABI on top of the ISA and builds its document |
 | `generator/` | The document writer and the LaTeX build, without knowledge of the ISA |
 | `style/` | The LaTeX style of the reference manual |
 
@@ -73,6 +75,16 @@ The `--chapter NAME` option keeps only the named chapter. The `--instruction NAM
 ```bash
 python3 -m bedrock.document . build/preview --instruction ADD
 ```
+
+## ELF ABI document
+
+This command writes `build/elf/main.tex` and builds `build/elf/main.pdf` with `latexmk`. A LaTeX warning in the log of the last run fails the build.
+
+```bash
+python3 -m bedrock.elf.document . build/elf
+```
+
+The `--chapter NAME` option keeps only the named chapter, and can occur more than once. With it, one `pdflatex` run builds the PDF for a quick look, and the build does not fail on warnings.
 
 ## License
 
