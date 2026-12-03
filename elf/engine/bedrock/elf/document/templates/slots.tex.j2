@@ -1,0 +1,13 @@
+\BedrockAnchor{<< slot_list.path|label >>}The entries take << size >> bytes and are << slot_list.align >>-byte aligned.
+<% if indexed %>
+\begin{BedrockReferenceTable}{<< caption >>}{L{0.55in}L{0.65in}L{1.30in}L{2.90in}}{\textbf{Entry} & \textbf{Offset} & \textbf{Name} & \textbf{Meaning}}
+<% for index, offset, slot in rows %>
+  << index >> & \texttt{<< offset >>} & \texttt{<< slot.name|tex >>} & << slot.description|tex >>\\
+<% endfor %>
+<% else %>
+\begin{BedrockReferenceTable}{<< caption >>}{L{0.65in}L{1.30in}L{3.45in}}{\textbf{Offset} & \textbf{Name} & \textbf{Meaning}}
+<% for index, offset, slot in rows %>
+  \texttt{<< offset >>} & \texttt{<< slot.name|tex >>} & << slot.description|tex >>\\
+<% endfor %>
+<% endif %>
+\end{BedrockReferenceTable}

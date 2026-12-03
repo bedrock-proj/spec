@@ -24,7 +24,7 @@ def main_tex(tmp_path_factory: pytest.TempPathFactory) -> str:
 
 def test_chapter_order() -> None:
     chapters = [Path(files[0]).parent.name for files in reference(load_elf(SPEC), SPEC).chapters]
-    assert chapters.index("sections_and_symbols") < chapters.index("relocations") < chapters.index("debugging")
+    assert chapters.index("sections_and_symbols") < chapters.index("relocations") < chapters.index("dynamic_linking")
 
 
 def test_isa_declaration_shows_its_name_without_an_anchor(main_tex: str) -> None:

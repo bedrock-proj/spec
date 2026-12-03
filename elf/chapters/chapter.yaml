@@ -1,7 +1,11 @@
 - scope
 - terminology
 - object_format
+- program_loading
 - sections_and_symbols
 - relocations
+- dynamic_linking
+- thread_local_storage
+- code_models
 - debugging
 - assembler_contract

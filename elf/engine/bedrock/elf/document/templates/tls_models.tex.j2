@@ -1,0 +1,6 @@
+\BedrockAnchor{<< models.path|label >>}%
+\begin{BedrockReferenceTable}{TLS Relocation Families}{L{1.20in}L{4.20in}}{\textbf{Model} & \textbf{Relocations}}
+<% for name, relocations in rows %>
+  << name >> & <% for relocation in relocations %>\BedrockLink{<< relocation.path|label >>}{\BedrockBreakableName{<< relocation.name|tex >>}}<% if not loop.last %>, <% endif %><% endfor %>\\
+<% endfor %>
+\end{BedrockReferenceTable}

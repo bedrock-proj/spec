@@ -9,10 +9,15 @@ from bedrock.collection import Collection
 from bedrock.document import TEMPLATES as ISA_TEMPLATES
 from bedrock.document.term import terms
 from bedrock.elf.abi import ElfSpec
-from bedrock.elf.document import dwarf, header, relocation
+from bedrock.elf.code_model import CodeModels
+from bedrock.elf.document import code_model, dwarf, header, linking, loading, relocation
 from bedrock.elf.dwarf import DwarfNumbers
 from bedrock.elf.header import Header
+from bedrock.elf.linking import PltEntry
+from bedrock.elf.loading import EntryPointRules, EntryState, SegmentPermissions
 from bedrock.elf.relocation.kind import RELOCATIONS
+from bedrock.elf.slot_list import SlotList
+from bedrock.elf.tls import TlsDescriptor, TlsModels
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import ANCHOR, Document, Render
@@ -32,6 +37,16 @@ def fragments(spec: ElfSpec) -> list[Fragment]:
         Fragment(RELOCATIONS, "types", relocation.types),
         Fragment(RELOCATIONS, "use", relocation.use),
         Fragment(DwarfNumbers, "numbers", lambda render, found: dwarf.numbers(render, found, spec)),
+        Fragment(EntryPointRules, "rules", loading.entry_point),
+        Fragment(SegmentPermissions, "mappings", loading.permissions),
+        Fragment(EntryState, "state", loading.entry_state),
+        Fragment(SlotList, "entries", linking.got),
+        Fragment(PltEntry, "layout", lambda render, found: linking.plt(render, found, spec)),
+        Fragment(TlsModels, "models", linking.models),
+        Fragment(TlsDescriptor, "slots", linking.descriptor),
+        Fragment(TlsDescriptor, "relaxation", lambda render, found: linking.relaxation(render, found, spec)),
+        Fragment(CodeModels, "models", code_model.table),
+        Fragment(CodeModels, "details", code_model.details),
         Fragment(TERMS, "terms", terms),
     ]
 

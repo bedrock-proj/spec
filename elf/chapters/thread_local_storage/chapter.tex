@@ -1,0 +1,106 @@
+\section{Thread-Local Storage}\label{bedrock-chapter:thread_local_storage}
+
+Thread-local storage (TLS) is addressed through the segment register \BedrockRef{isa/registers/SEGMENT/GS0}. A TLS
+reference that stays in the program and has an offset that is constant at link time uses the local-exec model. A TLS
+reference that crosses the boundary of a dynamic object, that may be preempted, or that otherwise needs resolution at
+run time uses the TLSDESC model.
+
+\subsection{TLS Base Model}\label{bedrock-section:thread_local_storage:tls-base-model}
+
+\BedrockRef{isa/registers/SEGMENT/GS0} is the TLS base register. A TLS offset goes through the segment pre-translation
+of \BedrockRef{isa/registers/SEGMENT/GS0} before page-table translation. The local-exec model encodes a byte offset
+from the base of \BedrockRef{isa/registers/SEGMENT/GS0} that is constant at link time. The TLSDESC model resolves the
+offset at run time. The table gives the relocations of each model.
+
+\BedrockFragment{elf/TLS}{models}
+
+The address of a TLS object is a pre-segment pointer to the instance of the object of the current thread. Every path
+that the ABI permits, through \BedrockRef{isa/registers/SEGMENT/GS0} or through ordinary data, resolves the pointer to
+the same byte of that instance. A copy of the pointer in another thread still points to the instance of the thread
+that took the address. The pointer becomes invalid when that thread ends or when the shared object that defines the
+object is unloaded.
+
+\subsection{Model Selection}\label{bedrock-section:thread_local_storage:model-selection}
+
+These rules select the model of a TLS reference:
+\begin{itemize}
+\item A reference to a TLS symbol that the same program image defines may use local-exec when the offset of the symbol
+from \BedrockRef{isa/registers/SEGMENT/GS0} is constant at link time.
+\item A reference from a shared object, and a reference to a TLS symbol that may be preempted, use TLSDESC.
+\item A linker may relax a TLSDESC sequence to local-exec when the binding and the final placement of the symbol make
+its offset from \BedrockRef{isa/registers/SEGMENT/GS0} constant.
+\end{itemize}
+A source expression $S + k$ uses the descriptor of $S$, and the caller adds $k$ to the offset that the descriptor
+returns. The descriptor relocations name the symbol $S$.
+
+\subsection{TLSDESC Entry}\label{bedrock-section:thread_local_storage:tlsdesc-entry}
+
+A TLS descriptor is an entry in \texttt{.got}. The table gives its words.
+
+\BedrockFragment{elf/TLSDESC}{slots}
+
+The loader resolves the binding of the symbol, writes both words, and completes the memory ordering that publishes
+the pair before application code can observe it. After the loader publishes the pair, neither word changes, and
+\texttt{PT\_GNU\_RELRO} may protect them. The function word may hold a near-call address that only the loader uses.
+
+The argument word belongs to the implementation of the function. A fast function may load the argument word, at offset
+8 from the address in \BedrockRef{isa/registers/GENERAL/R0}, and return it. An opaque token is metadata of the loader
+and stays valid while the object that defines the TLS symbol is loaded. A resolver may look up or allocate storage for
+each thread.
+
+\subsection{TLSDESC Call ABI}\label{bedrock-section:thread_local_storage:tlsdesc-call-abi}
+
+The canonical sequence of a TLS descriptor access is the descriptor statement and then the call statement of
+\nameref{bedrock-section:thread_local_storage:tlsdesc-local-exec-relaxation}, with no instruction between them. The
+displacement of the descriptor statement takes the relocation of the descriptor. For example,
+\texttt{LEA.Q [PC + x@tlsdesc\_gotpcrel32s], R0} followed by \texttt{CALL [R0]} calls the descriptor of \texttt{x}.
+
+The descriptor statement places the address of the descriptor in \BedrockRef{isa/registers/GENERAL/R0}. The call reads
+the near-call target at offset 0 of the descriptor and keeps \BedrockRef{isa/registers/GENERAL/R0}, so the called
+function receives the address of the descriptor in \BedrockRef{isa/registers/GENERAL/R0}.
+
+The function returns in \BedrockRef{isa/registers/GENERAL/R0} a valid signed byte offset from the TLS base in
+\BedrockRef{isa/registers/SEGMENT/GS0}. Offset 0 is valid. The function preserves
+\BedrockRef{isa/registers/SEGMENT/GS0}, \BedrockRef{isa/registers/GENERAL/R8} through
+\BedrockRef{isa/registers/GENERAL/R15}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F8} through
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F15}, \BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V16} through
+\BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V31}, and
+\BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P8} through
+\BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P15}. When resolution fails, the resolver does not return.
+
+\subsection{TLSDESC Relocations}\label{bedrock-section:thread_local_storage:tlsdesc-relocations}
+
+\BedrockRef{elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S} and \BedrockRef{elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL64}
+apply to the displacement of the descriptor statement and give the address of the descriptor of an \texttt{STT\_TLS}
+symbol. The source expression has the TLS addend 0, so the ELF addend is the offset of the field in the instruction.
+
+\BedrockRef{elf/relocations/R_BEDROCK_TLSDESC_CALL} names the same TLS symbol as the descriptor relocation of the
+statement before it. Its addend is 0, and its place is byte zero of the call statement that follows the descriptor
+statement. Only the static linker reads it. A producer places no label and no control-flow target on either statement
+of a sequence that a linker may relax.
+
+\BedrockRef{elf/relocations/R_BEDROCK_TLSDESC} applies only to an \texttt{STT\_TLS} symbol. Its addend is 0, and its
+place is offset 0 of an aligned descriptor. The loader writes the function and argument words of the symbol to the
+descriptor. A link or a load rejects a weak TLS symbol that does not resolve to a definition. A weak TLS symbol that
+resolves to a definition is handled like any other symbol.
+
+A linker merges two descriptors only when they name the same resolved binding and have the addend 0. When a reference
+that the linker does not relax remains, the final dynamic link emits one aligned descriptor in \texttt{.got} with its
+\BedrockRef{elf/relocations/R_BEDROCK_TLSDESC}, and the loader writes the descriptor before it publishes it. A fully
+static executable relaxes every TLSDESC reference, and a reference that remains makes the link fail. When the linker
+relaxes every reference, the final link discards the descriptor and its relocation.
+
+\subsection{TLSDESC Local-Exec Relaxation}\label{bedrock-section:thread_local_storage:tlsdesc-local-exec-relaxation}
+
+A linker may relax a sequence only after the final binding shows that the symbol cannot be preempted and that its
+offset from the TLS base is constant at link time. The relaxation replaces the whole sequence with the relaxed
+statement and keeps the size of the section and the address of every following instruction. The table gives each
+sequence, its length in bytes, and the relaxed statement with the length request that keeps that length. The relaxed
+relocation applies to the immediate of the relaxed statement with the addend 0. The length request fills the rest of
+the relaxed instruction with zero bytes. A relaxation of a 32-bit descriptor sequence applies only when the offset fits
+in a signed 32-bit immediate.
+
+\BedrockFragment{elf/TLSDESC}{relaxation}
+
+The linker consumes both relocations of the sequence. The relaxation removes the call, so it removes the clobbers of a
+call and any stack use of the resolver. Code relies only on the returned offset and on the preserved state.
