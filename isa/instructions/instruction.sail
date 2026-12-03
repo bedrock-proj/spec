@@ -46,7 +46,7 @@ val fetch_record : bits(64) -> (instruction_record, int)
 function fetch_record(address) = {
   let start : address = implicit_location(ref CS, address);
   let byte0 : bits(8) = physical_read(1, translate_access(start, 1, ACCESS_FETCH, user_domain()));
-  let encoded : int = match encoded_length(byte0) {
+  let encoded : int = match encoded_length(byte0[7 .. 2]) {
     Some(length) => length,
     None() => 1,
   };
