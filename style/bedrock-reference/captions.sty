@@ -5,6 +5,7 @@
 \newcommand{\BedrockFormatCaption}[1]{\BedrockCaption{Format: #1}}
 \newcommand{\BedrockSchemaCaption}[1]{\BedrockCaption{Schema: #1}}
 \newcommand{\BedrockFigureCaption}[1]{%
+  \global\let\BedrockDocumentHasFigure\relax
   \refstepcounter{BedrockFigure}\phantomsection\addcontentsline{lof}{figure}{\protect\numberline{\theBedrockFigure}#1}%
   \par\smallskip\centerline{\small\bfseries Figure \theBedrockFigure. #1}\smallskip}
 \newcommand{\BedrockFigureCaptionAndLabel}[2]{%

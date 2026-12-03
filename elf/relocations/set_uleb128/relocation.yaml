@@ -1,0 +1,8 @@
+name: R_BEDROCK_SET_ULEB128
+number: 67
+description: "Sets a ULEB128 label difference to an address."
+calculation: "symbol + addend"
+bits: uleb128
+overflow: check
+places:
+  - data

@@ -1,0 +1,10 @@
+A program of the small model is position-independent. Each use site reaches its local functions, its nearby data,
+the GOT and the PLT with a signed 32-bit displacement. The displacement is from the instruction or from a base
+register. Branches and calls
+use 32-bit relative targets. A data address comes from a 32-bit PC-relative displacement, or from a GOT slot that a
+32-bit PC-relative displacement reaches.
+
+A static linker may replace a GOT access with a direct access as \nameref{bedrock-section:dynamic_linking:got-relaxation}
+gives. It may replace a TLSDESC access as
+\nameref{bedrock-section:thread_local_storage:tlsdesc-local-exec-relaxation} gives. A static linker may also relax a
+relative reference to a shorter encoding as \nameref{bedrock-section:relocations:linker-relaxation} gives.

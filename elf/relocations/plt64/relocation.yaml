@@ -1,0 +1,9 @@
+name: R_BEDROCK_PLT64
+number: 33
+description: "Address of the PLT entry in a 64-bit data word."
+calculation: "plt(symbol) + addend"
+bits: 64
+overflow: wrap
+notation: plt64
+places:
+  - data

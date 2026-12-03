@@ -1,0 +1,7 @@
+<% for name, slug, text, model in sections %>
+\subsection{<< name >> Model Details}\label{bedrock-section:code_models:<< slug >>}
+
+<< text >>
+The default relocations of the << name >> model are <% for ref in model.relocations %><% set relocation = ref.get() %>\BedrockLink{<< relocation.path|label >>}{\BedrockBreakableName{<< relocation.name|tex >>}}<% if loop.revindex == 2 %> and <% elif not loop.last %>, <% endif %><% endfor %>.
+
+<% endfor %>

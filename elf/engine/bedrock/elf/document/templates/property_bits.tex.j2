@@ -1,0 +1,8 @@
+<% for caption, users, rows in tables %>
+The table gives the bits of << users|join(" and ") >>.
+\begin{BedrockReferenceTable}{Program Property << caption >>}{L{2.85in}L{0.45in}L{2.10in}}{\textbf{Name} & \textbf{Bit} & \textbf{Meaning}}
+<% for name, number, meaning in rows %>
+  << name >> & << number >> & << meaning >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endfor %>

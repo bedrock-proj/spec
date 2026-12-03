@@ -1,0 +1,3 @@
+identifier: LOAD_BASE
+name: "load base"
+definition: "The run-time address that a loader adds to the symbol values and relative relocations of a shared or position-independent image that it loads."

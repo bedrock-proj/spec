@@ -1,0 +1,14 @@
+name: R_BEDROCK_IMAGE_REL64
+number: 51
+description: "Offset from the image base in a 64-bit field."
+calculation: "symbol + addend - image_base"
+bits: 64
+signed: true
+overflow: wrap
+notation: image_rel64
+places:
+  - {form: isa/EA/GPRDISP}
+  - {form: isa/EA/EXT}
+  - {operand: immediate}
+  - {form: isa/EA/IMM}
+  - data

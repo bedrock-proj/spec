@@ -1,0 +1,8 @@
+name: R_BEDROCK_SET32
+number: 66
+description: "Sets a 32-bit label difference to an address."
+calculation: "symbol + addend"
+bits: 32
+overflow: wrap
+places:
+  - data

@@ -1,0 +1,12 @@
+name: R_BEDROCK_TLS_OFFSET32S
+number: 39
+description: "Local-exec offset from the TLS base in a 32-bit field."
+calculation: "tls(symbol) + addend"
+bits: 32
+signed: true
+overflow: check
+notation: tls_offset32s
+places:
+  - {operand: immediate}
+  - {form: isa/EA/IMM}
+  - {form: isa/EA/EXT}

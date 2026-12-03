@@ -1,0 +1,154 @@
+\section{Dynamic Linking}\label{bedrock-chapter:dynamic_linking}
+
+A dynamically linked Bedrock program binds every symbol at load time. The global offset table (GOT) and the procedure
+linkage table (PLT) of each loaded object follow this chapter.
+
+\subsection{Dynamic Linking Rules}\label{bedrock-section:dynamic_linking:dynamic-linking-rules}
+
+A loader handles ordinary functions, indirect functions (ifunc), copy relocations and
+\BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE}. It applies every relocation of the program and of its shared objects
+before it runs a constructor or transfers control to the entry point. The place of each dynamic relocation is in a
+\texttt{PT\_LOAD} with \texttt{PF\_W}. A static linker rejects a dynamic relocation in any other segment. A loader does
+not load an image with \texttt{DT\_TEXTREL}.
+
+Calls and returns between the objects of the program are in the linkage domain. They use the continuation form that
+\nameref{bedrock-section:object_format:program-properties} gives.
+
+\texttt{\_GLOBAL\_OFFSET\_TABLE\_} is the address of the GOT base. \texttt{DT\_PLTGOT} holds the address of the GOT
+base. \texttt{DT\_PLTREL} holds \texttt{DT\_RELA}. The relocation section that \texttt{DT\_JMPREL} names holds each
+\BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} of the object.
+
+Only an executable image has \BedrockRef{elf/relocations/R_BEDROCK_COPY}. Its symbol names an object that a shared object
+defines. The loader first applies the dynamic relocations of the defining object. It then copies
+$\mathit{symbol\_size}$ bytes of the definition to the place. The place is then the definition of the symbol. The
+loader binds every reference to the symbol in every object to the place. When the definition is larger than the object
+at the place, a loader does not load the image.
+
+\subsection{GOT and PLT Model}\label{bedrock-section:dynamic_linking:got-and-plt-model}
+
+The GOT of an object is its \texttt{.got} and its \texttt{.got.plt}. The reserved entries are at the start of
+\texttt{.got.plt}. The GOT base is the address of entry 0. A GOT slot may be below the GOT base. The offset of such a
+slot from the GOT base is negative.
+
+Each slot of the GOT is 8-byte aligned and holds one 64-bit address that position-independent code or the loader
+reads. A relocation whose calculation uses $\operatorname{got}(\mathit{symbol})$ needs a GOT slot for its symbol. The
+link allocates that slot in the GOT of the object, or uses the slot that the symbol already has. In a linked image,
+when the final binding fixes the value of a slot, the static linker writes that value to the slot. Otherwise, the static linker emits one
+dynamic relocation for the slot:
+\begin{itemize}
+\item \BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT} when another object defines the symbol or can preempt it.
+\item \BedrockRef{elf/relocations/R_BEDROCK_RELATIVE} when the image defines the symbol, no other object can preempt it,
+and its type is not \texttt{STT\_GNU\_IFUNC}.
+\item \BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE} when the image defines the symbol, no other object can preempt it,
+and its type is \texttt{STT\_GNU\_IFUNC}.
+\end{itemize}
+
+Each PLT entry is code that a near call can target. A static linker computes $\operatorname{plt}(\mathit{symbol})$ as
+$\mathit{symbol}$ when all of these conditions hold:
+\begin{itemize}
+\item The final binding defines the symbol in the image.
+\item No other object can preempt the symbol.
+\item The type of the symbol is not \texttt{STT\_GNU\_IFUNC}.
+\end{itemize}
+For each other symbol, the static linker makes a PLT entry in the image, and $\operatorname{plt}(\mathit{symbol})$ is the
+address of that entry. A branch or call relocation, from \BedrockRef{elf/relocations/R_BEDROCK_BRDISP8S} through
+\BedrockRef{elf/relocations/R_BEDROCK_CALL32S}, uses $\operatorname{plt}(\mathit{symbol})$ in place of
+$\mathit{symbol}$ in its calculation. A function address in the GOT or the PLT is a near-call entry address.
+
+\subsection{Function Addresses}\label{bedrock-section:dynamic_linking:function-addresses}
+
+When a shared object defines a function, an executable image may take the address of that function with a relocation
+that does not use $\operatorname{got}(\mathit{symbol})$. The PLT entry of that function in the executable is then the
+address of the function. The dynamic symbol of the function in the executable has that address as its value, the
+section index \texttt{SHN\_UNDEF} and the type \texttt{STT\_FUNC}. The loader binds every reference to the function in every
+object to that address. The \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} of that PLT entry is the only exception.
+It binds to the definition in the shared object.
+
+\subsection{GOT Reserved Entries}\label{bedrock-section:dynamic_linking:got-reserved-entries}
+
+The table gives the reserved entries at the GOT base.
+
+\BedrockFragment{elf/GOT}{entries}
+
+\subsection{PLT Layout}\label{bedrock-section:dynamic_linking:plt-layout}
+
+An ordinary PLT entry has one of two forms. When the \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_AND} of an image has
+\texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, each PLT entry of the image has the CFI form. Each PLT entry of any
+other image has the default form. The tables give the contents of each form. Bytes gives
+the encoding of each instruction without its payload. In both forms, the addend of the relocation is the offset of its
+field from the start of the instruction, as \nameref{bedrock-section:relocations:expression-model} requires.
+
+\BedrockFragment{elf/PLT}{layout}
+
+The jump of a PLT entry reads an 8-byte aligned GOT slot of its symbol. That slot is a slot of \texttt{.got.plt} that
+\BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} fills, or the slot of \texttt{.got} that
+\BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT} fills for the same symbol. A static linker uses the slot of \texttt{.got} only
+when the type of the symbol is not \texttt{STT\_GNU\_IFUNC} and the PLT entry is not the address of the function under
+\nameref{bedrock-section:dynamic_linking:function-addresses}. The object then has no
+\BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} for that PLT entry.
+
+The loader stores the near-call entry address of
+the symbol in the slot before it publishes the slot, and the slot does not change after that.
+\texttt{PT\_GNU\_RELRO} may cover the slot. The PLT entry and the slot are both inside the bounds of
+\BedrockRef{isa/registers/SEGMENT/CS}.
+
+A call through a PLT entry keeps these registers unchanged: \BedrockRef{isa/registers/GENERAL/R0} through
+\BedrockRef{isa/registers/GENERAL/R7}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F0} through
+\BedrockRef{isa/extensions/FP/registers/FLOAT/F7}, \BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V0} through
+\BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V7}, \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P0}
+through \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P3}, \BedrockRef{isa/registers/STATE/FLAGS} and every
+segment register.
+
+\subsection{GOT Relaxation}\label{bedrock-section:dynamic_linking:got-relaxation}
+
+A GOT relaxation replaces an instruction that reads the GOT slot of a symbol with an instruction that uses the address
+of the symbol. A static linker relaxes a GOT reference only when all of these conditions hold:
+\begin{itemize}
+\item \BedrockRef{elf/relocations/R_BEDROCK_RELAX} marks the relocation of the reference.
+\item The final binding defines the symbol in the image.
+\item No other object can preempt the symbol.
+\item The type of the symbol is not \texttt{STT\_GNU\_IFUNC}.
+\item In an \texttt{ET\_DYN} image, the section index of the symbol is not \texttt{SHN\_ABS}.
+\item The source addend of the reference is 0.
+\item The result of the replacement relocation fits its field.
+\end{itemize}
+
+When the source addend is 0, the ELF addend of the reference is $\delta$ of
+\nameref{bedrock-section:relocations:expression-model}. Byte 0 of the instruction is then at the place minus the ELF
+addend.
+
+The table gives each instruction that a static linker can relax, with its relocation and its length in bytes. It also gives
+the instruction and the relocation that replace it. The table shows \BedrockRef{isa/registers/GENERAL/R0} in place of
+each register operand.
+
+The replacement instruction occupies the bytes of the original instruction. Its field is at the same offset as the
+field of the original instruction. It has the register operands of the original instruction. The replacement
+relocation has the symbol, the place and the ELF addend of the original relocation.
+
+\BedrockFragment{elf/GOT}{relaxations}
+
+When no reference to the GOT slot of a symbol remains after relaxation, a static linker creates no GOT slot for that symbol.
+
+\subsection{Landing Requirements}\label{bedrock-section:dynamic_linking:landing-requirements}
+
+In an object with \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, each address that an indirect control transfer can
+reach starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND}. The following rules apply to these instructions:
+\begin{itemize}
+\item The producer of a relocatable object puts \BedrockRef{isa/extensions/CFI/instructions/CFILAND} at each address
+that an indirect control transfer of the same object reaches. It also puts one at each address that leaves the object.
+The addresses that leave the object include the address of each symbol that a static linker can put in
+\texttt{.dynsym}.
+\item The resolver or the fast function that the function word of a TLS descriptor names starts with
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND}. This rule also applies to a function that only the loader
+defines.
+\item A static linker makes each PLT entry in the CFI form of \nameref{bedrock-section:dynamic_linking:plt-layout}.
+\item When an indirect control transfer can reach a veneer of a static linker, that veneer starts with
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND}.
+\item When a veneer of a static linker reaches a target in the same image with an indirect control transfer, and that
+target does not start with \BedrockRef{isa/extensions/CFI/instructions/CFILAND}, the static linker makes a second
+veneer. The second veneer starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND} and reaches the target with
+a direct control transfer. The first veneer reaches the second veneer in place of the target.
+\end{itemize}
+When a static linker proves that no indirect control transfer reaches the address of a
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND}, it may replace that
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND} with a \BedrockRef{isa/instructions/NOP}.

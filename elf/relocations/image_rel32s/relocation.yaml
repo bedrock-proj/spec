@@ -1,0 +1,14 @@
+name: R_BEDROCK_IMAGE_REL32S
+number: 50
+description: "Offset from the image base in a 32-bit field."
+calculation: "symbol + addend - image_base"
+bits: 32
+signed: true
+overflow: check
+notation: image_rel32s
+places:
+  - {form: isa/EA/GPRDISP}
+  - {form: isa/EA/EXT}
+  - {operand: immediate}
+  - {form: isa/EA/IMM}
+  - data

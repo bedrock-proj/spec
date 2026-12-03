@@ -1,0 +1,8 @@
+name: R_BEDROCK_ADD8
+number: 54
+description: "Adds an address to an 8-bit label difference."
+calculation: "field + symbol + addend"
+bits: 8
+overflow: wrap
+places:
+  - data

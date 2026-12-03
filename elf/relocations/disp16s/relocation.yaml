@@ -1,0 +1,12 @@
+name: R_BEDROCK_DISP16S
+number: 10
+description: "Absolute address in a 16-bit EA payload."
+calculation: "symbol + addend"
+bits: 16
+signed: true
+overflow: check
+notation: disp16s
+places:
+  - {form: isa/EA/GPRDISP}
+  - {form: isa/EA/SPDISP}
+  - {form: isa/EA/EXT}
