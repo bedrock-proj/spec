@@ -8,7 +8,6 @@ overflow: wrap
 notation: gotoff64
 places:
   - {form: isa/EA/GPRDISP}
-  - {form: isa/EA/SPDISP}
   - {form: isa/EA/EXT}
   - {operand: immediate}
   - {form: isa/EA/IMM}
