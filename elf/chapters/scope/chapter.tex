@@ -1,10 +1,16 @@
 \section{Scope}\label{bedrock-chapter:scope}
 
 This document defines the binary-format contract of Bedrock for ELF objects, linking, relocation, loading, dynamic
-linking, thread-local storage and code models. It is the Binary Format ABI, the lowest of the ABI layers that the
-Architecture and ABI Layers figure of the Bedrock Programmer's Reference Manual shows. The Bedrock Programmer's
-Reference Manual defines the registers, instructions, effective-address forms and page-table entries that this document
-names. Each language binding and each application interface defines its own higher-level contract.
+linking, thread-local storage and code models. The Bedrock Programmer's Reference Manual defines the registers,
+instructions, effective-address forms and page-table entries that this document names. Each language binding and each
+application interface defines its own higher-level contract.
+
+\subsection{Contract Position}\label{bedrock-section:scope:contract-position}
+
+The figure shows the layers that build on the Bedrock instruction set architecture (ISA). The four core ABI layers are
+above the ISA, and each core layer builds on the layers below it. The platform or operating-system ABI spans the four
+core layers and constrains them. The shaded layer is the subject of this document.
+\BedrockAbiLayersDiagram{1}
 
 \subsection{Profile}\label{bedrock-section:scope:profile}
 
