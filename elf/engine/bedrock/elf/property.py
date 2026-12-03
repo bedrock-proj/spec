@@ -14,7 +14,7 @@ from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
 from bedrock.ref import Ref
-from bedrock.unit import Unit
+from bedrock.unit import Unit, extensions
 
 # The pr_type values that the GNU property note reserves for processor-specific properties (GNU gABI extensions,
 # "Program Loading and Dynamic Linking", NT_GNU_PROPERTY_TYPE_0,
@@ -151,7 +151,6 @@ class ProgramProperties(Entity):
 class PropertiesKind(DeclarationKind[object, ProgramProperties]):
     def check(self, context: LoadContext, owner: object, properties: ProgramProperties) -> None:
         """A set of extension bits has one bit for each ISA extension."""
-        extensions = [entity for entity in context.registry if isinstance(entity, Unit) and entity.availability]
         for bit_set in properties.bit_sets:
             named = [bit.extension.get() for bit in bit_set.bits if isinstance(bit, ExtensionBit)]
             if not named:
@@ -159,7 +158,7 @@ class PropertiesKind(DeclarationKind[object, ProgramProperties]):
             for index, unit in enumerate(named):
                 if any(unit is other for other in named[:index]):
                     raise LoadError(f"{properties.path}: {unit.path} has two bits in the {bit_set.name}")
-            for extension in extensions:
+            for extension in extensions(context.registry):
                 if not any(extension is unit for unit in named):
                     raise LoadError(f"{properties.path}: {extension.path} has no bit in the {bit_set.name}")
 
