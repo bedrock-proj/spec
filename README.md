@@ -1,6 +1,6 @@
 # Bedrock ISA specification
 
-This repository holds the specification of the Bedrock instruction set architecture and the Bedrock ELF ABI. The ISA specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The ELF ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA. The engine in this repository loads and checks the declarations, generates the Sail model, and builds the reference manual and the ELF ABI document.
+This repository holds the specification of the Bedrock instruction set architecture and the Bedrock ELF ABI. The ISA specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The ELF ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA. The engine in this repository loads and checks the declarations, generates the Sail model and the TableGen records of the LLVM target, and builds the reference manual and the ELF ABI document.
 
 ## Layout
 
@@ -11,7 +11,7 @@ The table lists what each directory holds.
 | `isa/` | The base instruction set: its declarations, Sail and prose |
 | `isa/extensions/` | One directory for each extension, with the same kinds of files as the base |
 | `engine/` | The engine core, which loads declarations and checks their keys and references without knowledge of the ISA, and the tests in `engine/tests/` |
-| `isa/engine/` | The ISA engine, which loads the base and the extensions and generates the Sail model and the reference manual |
+| `isa/engine/` | The ISA engine, which loads the base and the extensions and generates the Sail model, the TableGen records and the reference manual |
 | `isa/extensions/*/engine/` | The parts of the ISA engine that an extension adds |
 | `elf/` | The ELF ABI: its declarations and prose |
 | `elf/engine/` | The ELF ABI engine, which loads the ELF ABI on top of the ISA and builds its document |
@@ -23,6 +23,7 @@ The table lists what each directory holds.
 - Python 3.13 or later
 - Sail 0.20.2 and Z3 on `PATH`, for the Sail model, the tests and the reference manual
 - `latexmk` and `pdflatex`, for the reference manual
+- CMake, Ninja and a C++ compiler, for the checks of the LLVM target
 
 ## Installation
 
@@ -85,6 +86,54 @@ python3 -m bedrock.elf.document . build/elf
 ```
 
 The `--chapter NAME` option keeps only the named chapter, and can occur more than once. With it, one `pdflatex` run builds the PDF for a quick look, and the build does not fail on warnings.
+
+## LLVM TableGen
+
+The Bedrock target of the `bedrock` branch of [bedrock-proj/llvm-project](https://github.com/bedrock-proj/llvm-project) reads its registers, features, encoding tables and instruction records from TableGen files that the engine generates. The target keeps them in `llvm/lib/Target/Bedrock/Generated/`.
+
+This command writes the files to `build/tablegen`:
+
+```bash
+python3 -m bedrock.tablegen . build/tablegen
+```
+
+This command writes them to the target of an llvm-project checkout and removes the generated files that the specification no longer has:
+
+```bash
+python3 -m bedrock.tablegen . --llvm-project ../llvm-project
+```
+
+With `--check`, the command writes nothing. It lists each file of the checkout that differs from the specification and exits with a nonzero status if there is one:
+
+```bash
+python3 -m bedrock.tablegen . --llvm-project ../llvm-project --check
+```
+
+### Checks of the LLVM target
+
+The checks of the target need a build of the llvm-project checkout. This command configures a build in `../llvm-project/build` with only the Bedrock target:
+
+```bash
+cmake -S ../llvm-project/llvm -B ../llvm-project/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD= -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=Bedrock
+```
+
+This command builds the tools that the checks run. The build runs `llvm-tblgen` on the generated files:
+
+```bash
+ninja -C ../llvm-project/build llvm-mc llvm-config FileCheck not count
+```
+
+The lit tests of the target assemble and disassemble instructions with `llvm-mc`:
+
+```bash
+../llvm-project/build/bin/llvm-lit ../llvm-project/llvm/test/MC/Bedrock ../llvm-project/llvm/test/MC/Disassembler/Bedrock
+```
+
+The tests with the `llvm` marker compare the decoder of the Sail model with the disassembler of the build that `BEDROCK_LLVM_BUILD` names. A run without `-m llvm` leaves them out. A run with `-m llvm` fails when `BEDROCK_LLVM_BUILD` is not set.
+
+```bash
+BEDROCK_LLVM_BUILD=../llvm-project/build python3 -m pytest -m llvm
+```
 
 ## License
 

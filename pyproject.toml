@@ -37,7 +37,10 @@ dev-mode-dirs = [
 [tool.pytest.ini_options]
 testpaths = ["engine/tests"]
 pythonpath = ["engine", "isa/engine", "generator", "elf/engine"]
-addopts = "-n auto"
+addopts = "-n auto -m 'not llvm'"
+markers = [
+    "llvm: needs the LLVM build that BEDROCK_LLVM_BUILD names; run with -m llvm",
+]
 
 [tool.ruff]
 line-length = 120
@@ -64,7 +67,7 @@ forbidden_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
     "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
-    "bedrock.document", "bedrock.generator", "bedrock.elf",
+    "bedrock.document", "bedrock.generator", "bedrock.tablegen", "bedrock.elf",
 ]
 
 [[tool.importlinter.contracts]]
@@ -78,14 +81,14 @@ source_modules = [
 forbidden_modules = ["bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
 
 [[tool.importlinter.contracts]]
-name = "The ISA engine does not know the document generator"
+name = "The ISA engine does not know the document and TableGen generators"
 type = "forbidden"
 source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
     "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
 ]
-forbidden_modules = ["bedrock.document", "bedrock.generator"]
+forbidden_modules = ["bedrock.document", "bedrock.generator", "bedrock.tablegen"]
 
 [[tool.importlinter.contracts]]
 name = "The common generator does not know the ISA"
@@ -95,7 +98,7 @@ forbidden_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
     "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
-    "bedrock.document", "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.elf",
+    "bedrock.document", "bedrock.tablegen", "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.elf",
 ]
 
 [[tool.importlinter.contracts]]
@@ -108,3 +111,9 @@ source_modules = [
     "bedrock.document", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
 ]
 forbidden_modules = ["bedrock.elf"]
+
+[[tool.importlinter.contracts]]
+name = "The TableGen generator does not know the document generator"
+type = "forbidden"
+source_modules = ["bedrock.tablegen"]
+forbidden_modules = ["bedrock.document", "bedrock.generator"]
