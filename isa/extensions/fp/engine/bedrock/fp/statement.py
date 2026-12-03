@@ -12,6 +12,7 @@ from bedrock.errors import LoadError
 from bedrock.fp.ea.float_immediate import FloatImmediateForm
 from bedrock.fp.ea.float_payload import FloatPayload
 from bedrock.fp.float_format import FloatFormat
+from bedrock.instruction.record import EaChoice
 from bedrock.statement.ea import spelled
 from bedrock.statement.line import Hole, ToEa
 from bedrock.statement.parse import FLOAT, INTEGER
@@ -43,10 +44,8 @@ def _float_immediate(form: FloatImmediateForm, writing: EaWriting) -> list[Spell
         )
         named = frozenset() if payload.format is operand else frozenset({payload.size.name})
         values = Floats(classes, named, operand, payload)
-        chosen = EaEncoding(
-            owner, form.name, encoding.pattern, payload=payload.bits, payload_name=form.payload_name(payload)
-        )
-        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), chosen))
+        choice = EaChoice(form.name, encoding.pattern, payload=payload.bits, payload_name=form.payload_name(payload))
+        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), EaEncoding(owner, choice)))
     return found
 
 

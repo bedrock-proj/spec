@@ -18,6 +18,7 @@ from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.form.field import EaRegisterField
 from bedrock.ea.profile import EaProfile
 from bedrock.errors import LoadError
+from bedrock.instruction.record import EaChoice
 from bedrock.statement.line import Hole, Part, ToEa, Token
 from bedrock.statement.spelled import EaEncoding, EaWriting, Same, Spelled, address, fixed_register_hole, register_hole
 from bedrock.statement.value import Integers, field_integers
@@ -61,10 +62,8 @@ def _immediate(form: ImmediateForm, writing: EaWriting) -> list[Spelled]:
         payload = encoding.payload
         assert payload is not None
         values = field_integers(payload.bits, payload.signed, writing.width, None, unknown=True)
-        chosen = EaEncoding(
-            owner, form.name, encoding.pattern, payload=payload.bits, payload_name=form.payload_name(payload)
-        )
-        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), chosen))
+        choice = EaChoice(form.name, encoding.pattern, payload=payload.bits, payload_name=form.payload_name(payload))
+        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), EaEncoding(owner, choice)))
     return found
 
 
@@ -82,14 +81,13 @@ def _memory(form: MemoryForm, writing: EaWriting) -> list[Spelled]:
             writings: list[tuple[Part, ...]] = [(Token("["), Hole(values, (owner,), into=ToEa(owner)), Token("]"))]
         else:
             writings = _address(form.address, form.register_fields(), values, writing.scale, owner)
-        chosen = EaEncoding(
-            owner,
+        choice = EaChoice(
             form.name,
             encoding.pattern,
             payload=0 if payload is None else payload.bits,
             payload_name=None if payload is None else form.payload_name(payload),
         )
-        found += [Spelled(parts, chosen) for parts in writings]
+        found += [Spelled(parts, EaEncoding(owner, choice)) for parts in writings]
     return found
 
 
@@ -105,11 +103,13 @@ def _after(form: ExtendedForm, writing: EaWriting, escape: BitPattern, displacem
     writings = _address(form.address, form.register_fields(), values, writing.scale, writing.owner)
     chosen = EaEncoding(
         writing.owner,
-        form.name,
-        escape,
-        form.encoding,
-        payload=0 if displacement is None else displacement.bits,
-        payload_name=None if displacement is None else displacement.notation("disp"),
+        EaChoice(
+            form.name,
+            escape,
+            form.encoding,
+            payload=0 if displacement is None else displacement.bits,
+            payload_name=None if displacement is None else displacement.notation("disp"),
+        ),
     )
     return [Spelled(parts, chosen) for parts in writings]
 

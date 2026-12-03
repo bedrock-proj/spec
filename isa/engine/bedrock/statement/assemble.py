@@ -1,10 +1,9 @@
 """The bytes of a line of assembler source, from the encoding that the statement model chooses (Encoding chapter).
 
 Without a length request the encoding is the shortest that takes the line; with one, the shortest extended form
-(Assembly Length section). The bytes are the framing with the encoded length and the form's encoding with each field
-set, then the payloads in Payload Order (Bit and Byte Order section), then zero padding to the requested length. A
-statement in parentheses (the instruction that REPcc repeats) follows as an encoding of its own. A symbol takes the
-payload width that the caller gives it, and its payload is zero: a relocation writes the value.
+(Assembly Length section). The bytes are the instruction record of that encoding at the encoded length. A statement in
+parentheses (the instruction that REPcc repeats) follows as an encoding of its own. A symbol takes the payload width
+that the caller gives it, and its payload is zero: a relocation writes the value.
 """
 
 from __future__ import annotations
@@ -13,7 +12,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
-from bedrock.bits import BitPattern
 from bedrock.loader.registry import Registry
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
@@ -22,7 +20,6 @@ from bedrock.statement.line import Hole, ToOperand
 from bedrock.statement.parse import read, taking
 from bedrock.statement.spelled import EaEncoding
 
-BYTE = 8
 NO_WIDTHS: Mapping[str, int] = MappingProxyType({})
 
 # The value that goes into a field or a payload: an integer (a register's field value, a distance, the bits an
@@ -95,44 +92,31 @@ class Assembler:
         return Encoded(data, tuple(payloads))
 
     def _bytes(self, encoding: Encoding, values: _Values, requested: int | None) -> tuple[bytes, list[PayloadField]]:
-        """The bytes of the encoding, and the payloads whose values symbols give."""
+        """The bytes of the encoding's record, and the payloads whose values symbols give: a symbol's payload is zero,
+        and a relocation writes the value.
+        """
         template = encoding.template
         form = template.instruction.forms[template.form]
-        space = form.opcode_space.get()
-        length = requested if requested is not None else encoding.length
-        framing = space.framing
-        if self.table.extended(space):
-            framing = framing.with_value(self.table.length.field, length - self.table.length.base)
-        fields = dict(values.fields)
-        owners = [operand.name for operand in form.fields if operand.name in values.eas]
-        for owner in owners:
-            ea = values.eas[owner]
-            inside = values.ea_fields.get(owner, {})
-            compact = _filled(ea.compact, {} if ea.descriptor is not None else inside)
-            fields[values.letters[owner]] = int(compact, 2)
-        data = _big(_filled(framing, {}) + _filled(template.variant.encoding, fields))
-        for owner in owners:
-            descriptor = values.eas[owner].descriptor
-            if descriptor is not None:
-                data += _big(_filled(descriptor, values.ea_fields.get(owner, {})))
+        record = form.record(template.variant, {owner: ea.choice for owner, ea in values.eas.items()})
+        assert record.length == encoding.length, f"{encoding.describe()}: a record of {record.length} bytes"
+        length = requested if requested is not None else record.length
         named: list[PayloadField] = []
-        for owner in owners:
-            ea = values.eas[owner]
-            if ea.payload_name is not None:
-                payload = _Payload(ea.payload_name, ea.payload, len(data))
-                data += payload.encoded(values.ea_payloads.get(owner, 0), named)
-        for operand in form.payload:
-            bits = template.variant.bits[operand.name]
-            payload = _Payload(operand.notation(bits), bits, len(data))
-            data += payload.encoded(values.payloads.get(operand.name, 0), named)
-        assert len(data) == encoding.length, f"{encoding.describe()}: {len(data)} bytes"
-        return data + bytes(length - len(data)), named
+        payloads: dict[str, int] = {}
+        for payload in record.payloads:
+            value = values.payloads.get(payload.operand, 0)
+            if isinstance(value, Symbol):
+                named.append(PayloadField(payload.name, payload.offset, payload.bits))
+                value = 0
+            payloads[payload.operand] = value
+        framing = self.table.framing(form.opcode_space.get(), length)
+        return record.encode(framing, values.fields, values.ea_fields, payloads, length), named
 
 
 @dataclass
 class _Values:
-    """The values that a line gives one encoding: each field of the form by its letter, each payload of the form by
-    its operand's name, the EA encoding of each EA operand with its fields and payload, and the statements that follow.
+    """The values that a line gives one encoding: each field of the form by its letter, each payload by the name of
+    its operand (an EA operand for the payload of its EA encoding), the EA encoding of each EA operand with its fields,
+    and the statements that follow.
     """
 
     letters: Mapping[str, str]
@@ -140,7 +124,6 @@ class _Values:
     payloads: dict[str, Value] = field(default_factory=dict)
     eas: dict[str, EaEncoding] = field(default_factory=dict)
     ea_fields: dict[str, dict[str, int]] = field(default_factory=dict)
-    ea_payloads: dict[str, Value] = field(default_factory=dict)
     bodies: list[str] = field(default_factory=list)
 
     @classmethod
@@ -179,36 +162,7 @@ class _Values:
         if isinstance(into, ToOperand):
             self.operand(into.name, value)
         elif into.letter is None:
-            self.ea_payloads[into.owner] = value
+            self.payloads[into.owner] = value
         else:
             assert isinstance(value, int), f"{into.owner}: an EA field holds an integer"
             self.ea_fields.setdefault(into.owner, {})[into.letter] = value
-
-
-def _filled(pattern: BitPattern, values: Mapping[str, int]) -> str:
-    """The bits of the pattern with each field set to its value at the field's width, and reserved bits 0."""
-    for letter, value in values.items():
-        pattern = pattern.with_value(letter, value % (1 << pattern.run(letter).width))
-    assert not pattern.letters, f"{pattern.text}: no value for {sorted(pattern.letters)}"
-    return pattern.text.replace("_", "0")
-
-
-def _big(bits: str) -> bytes:
-    """A bit string in instruction-stream order."""
-    return int(bits, 2).to_bytes(len(bits) // BYTE, "big")
-
-
-@dataclass(frozen=True)
-class _Payload:
-    """A payload of the encoding: its notation, its width and its offset."""
-
-    name: str
-    bits: int
-    offset: int
-
-    def encoded(self, value: Value, named: list[PayloadField]) -> bytes:
-        """The value little-endian; a symbol's payload is zero, and the payload is added to named."""
-        if isinstance(value, Symbol):
-            named.append(PayloadField(self.name, self.offset, self.bits))
-            return bytes(self.bits // BYTE)
-        return (value % (1 << self.bits)).to_bytes(self.bits // BYTE, "little")

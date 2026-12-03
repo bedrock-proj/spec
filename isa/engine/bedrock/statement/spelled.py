@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from types import MappingProxyType
 
-from bedrock.bits import BitPattern
 from bedrock.instruction.operand.mixin.addressing import Scale, ScaleGroup
+from bedrock.instruction.record import EaChoice
 from bedrock.register.group import RegisterGroup
 from bedrock.register.width import WidthRule
 from bedrock.statement.line import Destination, Hole, Part, ToEa, Token
@@ -45,28 +45,21 @@ class EaWriting:
 
 @dataclass(frozen=True)
 class EaEncoding:
-    """The EA encoding that a way chooses for the EA operand owner: the EA form named form, the compact encoding with
-    its size field set (the EXT escape before an extended form), the extended descriptor, and the payload of payload
-    bits named payload_name (0 and None: no payload).
-    """
+    """The EA encoding that a way chooses for the EA operand owner."""
 
     owner: str
-    form: str
-    compact: BitPattern
-    descriptor: BitPattern | None = None
-    payload: int = 0
-    payload_name: str | None = None
+    choice: EaChoice
 
     @property
     def bytes(self) -> int:
-        """The bytes it adds after the opcode space: the descriptor and the payload."""
-        return (self.descriptor.width if self.descriptor is not None else 0) // 8 + self.payload // 8
+        return self.choice.bytes
 
     def describe(self) -> str:
         """The EA form and its payload."""
-        if self.payload_name is not None:
-            return f"{self.form} {self.payload_name}"
-        return f"{self.form} no displacement" if self.descriptor is not None else self.form
+        choice = self.choice
+        if choice.payload_name is not None:
+            return f"{choice.form} {choice.payload_name}"
+        return f"{choice.form} no displacement" if choice.descriptor is not None else choice.form
 
 
 @dataclass(frozen=True)

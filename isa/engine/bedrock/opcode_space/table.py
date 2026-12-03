@@ -4,6 +4,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from bedrock.bits import BitPattern
 from bedrock.collection import Collection
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
@@ -81,6 +82,17 @@ class OpcodeSpaceTable(Entity):
             return frozenset()
         width = space.framing.run(self.length.field).width
         return frozenset(self.length.base + value for value in self.length.values(width))
+
+    def framing(self, space: OpcodeSpace, length: int) -> BitPattern:
+        """The framing of an instruction of length bytes in space: the length field holds the value that encodes
+        length, and a framing without the field is the space's own. Raises ValueError when the field gives no such
+        length.
+        """
+        if not self.extended(space):
+            return space.framing
+        if length not in self.lengths(space):
+            raise ValueError(f"the length field of {space.name} gives no length of {length} bytes")
+        return space.framing.with_value(self.length.field, length - self.length.base)
 
     @property
     def max_length(self) -> int:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from typing import Annotated, Any
 
 from pydantic import ConfigDict, Field, PrivateAttr, ValidationInfo, model_validator
@@ -19,6 +19,7 @@ from bedrock.instruction.operand.place import Place
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.operand_sum import OperandSum
 from bedrock.instruction.overlap import Overlap
+from bedrock.instruction.record import Descriptor, EaChoice, EaField, InstructionRecord, RecordPayload
 from bedrock.key.bit_range import BitRange
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
@@ -176,6 +177,33 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
         if not isinstance(found[0], TableOperand):
             raise LoadError(f"{where}: {found[0].name} is written into the mnemonic but selects no table row")
         return found[0]
+
+    def record(self, variant: FormVariant, eas: Mapping[str, EaChoice]) -> InstructionRecord:
+        """The record of variant with eas giving the EA encoding of each EA operand by its name (Payload Order
+        section): each extended descriptor, then each payload that an EA encoding selects, then the form's payloads,
+        each group in the order that the form declares its operands. Needs resolved references.
+        """
+        offset = self.opcode_space.get().bytes
+        fields = tuple(
+            EaField(letter, operand.name, eas[operand.name])
+            for letter, operand in self.fields.labelled()
+            if operand.name in eas
+        )
+        descriptors: list[Descriptor] = []
+        for found in fields:
+            if found.choice.descriptor is not None:
+                descriptors.append(Descriptor(found.operand, found.choice.descriptor, offset))
+                offset += found.choice.descriptor.width // 8
+        payloads: list[RecordPayload] = []
+        for found in fields:
+            if found.choice.payload_name is not None:
+                payloads.append(RecordPayload(found.choice.payload_name, found.operand, found.choice.payload, offset))
+                offset += found.choice.payload // 8
+        for operand in self.payload:
+            bits = variant.bits[operand.name]
+            payloads.append(RecordPayload(operand.notation(bits), operand.name, bits, offset))
+            offset += bits // 8
+        return InstructionRecord(variant.encoding, fields, tuple(descriptors), tuple(payloads), offset)
 
     def opcode_key(self, variant: FormVariant, where: str) -> Pattern[OpcodePattern]:
         """The key in the opcode space, with the values each field allows. Needs resolved references."""
