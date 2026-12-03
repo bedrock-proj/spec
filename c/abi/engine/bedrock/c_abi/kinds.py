@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from bedrock.c_abi.atomic import ATOMIC_PRIMITIVES, RMW_LOWERINGS
+from bedrock.c_abi.call_relocation import CALL_RELOCATIONS
 from bedrock.c_abi.data_model import DATA_MODEL
 from bedrock.c_abi.helper import HELPERS
 from bedrock.c_abi.memory_order import MEMORY_ORDERS
@@ -17,6 +18,7 @@ KINDS: tuple[Kind[Any, Any], ...] = (
     PRESERVATION,
     RETURNS,
     HELPERS,
+    CALL_RELOCATIONS,
     MEMORY_ORDERS,
     ATOMIC_PRIMITIVES,
     RMW_LOWERINGS,
