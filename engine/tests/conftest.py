@@ -175,9 +175,9 @@ def _link_spec(root: Path, source: Path, instructions: Iterable[str], extensions
 def _copy_spec(root: Path) -> None:
     """Copies the isa directory of the spec into root, without its engine and Python caches."""
 
-    def ignore(directory: str, names: list[str]) -> list[str]:
+    def ignore(directory: str, names: list[str]) -> set[str]:
         return (
-            ["engine", "__pycache__"]
+            {"engine", "__pycache__"}
             if Path(directory) == SPEC / "isa"
             else shutil.ignore_patterns("__pycache__")(directory, names)
         )

@@ -67,9 +67,12 @@ class Span:
 
 @dataclass(frozen=True)
 class Callout:
-    """A field too narrow for its name: the name sits depth levels below the row, on side r or l of its line."""
+    """A field too narrow for its name, whose top bit is msb: the name sits depth levels below the row, on side r or l
+    of its line.
+    """
 
-    span: Span
+    msb: int
+    field: BitField
     depth: int
     side: str
 
@@ -105,31 +108,30 @@ def callouts(parts: list[Span], width: int) -> list[Callout]:
     the left end and names in the right half on the right from the right end; every name on the left from the left
     end; every name on the right from the right end.
     """
-    lines: list[tuple[float, Span]] = []
+    lines: list[tuple[float, int, BitField]] = []
     position = 0
     for span in parts:
         if span.field is not None and not fits(span.field.name, span.width):
-            lines.append((position + span.width / 2, span))
+            lines.append((position + span.width / 2, span.msb, span.field))
         position += span.width
     halves = [(entry, "l") for entry in lines if entry[0] < width / 2]
     halves += [(entry, "r") for entry in reversed(lines) if entry[0] >= width / 2]
     orders = [halves, [(entry, "l") for entry in lines], [(entry, "r") for entry in reversed(lines)]]
     found = [placed for placed in (_place(order, len(lines), width) for order in orders) if placed is not None]
     if lines and not found:
-        names = ", ".join(span.field.name for _, span in lines if span.field is not None)
+        names = ", ".join(field.name for _, _, field in lines)
         raise ValueError(f"no room below the diagram for the names {names}")
     return min(found, key=lambda placed: max((callout.depth for callout in placed), default=0)) if found else []
 
 
-def _place(order: list[tuple[tuple[float, Span], str]], count: int, width: int) -> list[Callout] | None:
+def _place(order: list[tuple[tuple[float, int, BitField], str]], count: int, width: int) -> list[Callout] | None:
     margin = (PAGE_BITS - width) / 2
-    unplaced = {line for (line, _), _ in order}
+    unplaced = {line for (line, _, _), _ in order}
     placed: list[tuple[float, float, float, int]] = []  # (line x, name left, name right, depth)
     result = []
-    for (line, span), side in order:
-        assert span.field is not None
+    for (line, msb, field), side in order:
         unplaced.discard(line)
-        size = STUB + SEPARATION * 2 + len(span.field.name) * CHARACTER / CELL
+        size = STUB + SEPARATION * 2 + len(field.name) * CHARACTER / CELL
         left, right = (line - size, line) if side == "l" else (line, line + size)
         if left < -margin or right > width + margin or any(left <= other <= right for other in unplaced):
             return None
@@ -149,7 +151,7 @@ def _place(order: list[tuple[tuple[float, Span], str]], count: int, width: int) 
         if depth is None:
             return None
         placed.append((line, left, right, depth))
-        result.append(Callout(span, depth, side))
+        result.append(Callout(msb, field, depth, side))
     return result
 
 
@@ -166,7 +168,7 @@ def render_layout(
     field that an extension adds ends with the name of the extension in parentheses.
     """
     parts = spans(layout, fields)
-    named = {callout.span.msb: callout for callout in callouts(parts, layout.width)}
+    named = {callout.msb: callout for callout in callouts(parts, layout.width)}
     shown: list[tuple[str, Span, Callout | None]] = []
     for span in parts:
         if span.field is None:

@@ -64,7 +64,7 @@ import subprocess
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 import pytest
 from conftest import once
@@ -363,7 +363,7 @@ def _registers(form: EaForm, pattern: BitPattern) -> dict[str, int]:
     }
 
 
-def _splits(operand: Operand) -> bool:
+def _splits(operand: Operand) -> TypeGuard[SizeOperand | TableOperand]:
     """LLVM writes the value of the operand into the record's mnemonic and so makes a record for each value."""
     return isinstance(operand, SizeOperand) or (
         isinstance(operand, TableOperand) and operand.syntax_place in SPLIT_PLACES
@@ -564,14 +564,13 @@ class Cases:
         yield Case(f"{name}: baseline", baseline.data, body, (instruction.identity, number))
         split = [letter for letter, operand in form.fields.labelled() if _splits(operand)]
         domains = [_domain(variant.encoding.run(letter).width) for letter in split]
-        for values in itertools.product(*domains, *([bodies] if bodies else [])):
-            chosen = dict(zip(split, values, strict=False))
+        for values in itertools.product(*domains):
+            chosen = dict(zip(split, values, strict=True))
             spelled = ", ".join(f"{letter}={value}" for letter, value in chosen.items())
-            if bodies:
-                body_name, body_data = values[-1]
-                yield case(f"{spelled}, body {body_name}", chosen, body_=body_data)
-            else:
+            if not bodies:
                 yield case(spelled, chosen)
+            for body_name, body_data in bodies:
+                yield case(f"{spelled}, body {body_name}", chosen, body_=body_data)
         for letter, operand in form.fields.labelled():
             if letter in split or isinstance(operand, EaOperand):
                 continue
@@ -739,7 +738,7 @@ class Normal:
         )
 
 
-def _split_value(operand: Operand, name: str) -> object:
+def _split_value(operand: FixedSizeOperand | SizeOperand | TableOperand, name: str) -> object:
     if isinstance(operand, FixedSizeOperand):
         size = operand.size.get()
         if size.name != name:

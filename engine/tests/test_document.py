@@ -390,9 +390,9 @@ def test_the_cpuid_chapters(reference_text: str) -> None:
 def test_a_name_too_wide_for_its_field_hangs_from_a_leader_line(spec: Any) -> None:
     status = spec.registry.get("isa/registers/STATE/STATUS")
     placed = callouts(spans(status.layout, dict(status.fields.labelled())), status.layout.width)
-    assert {callout.span.field.name for callout in placed} == {"UO", "EDEPTH", "IE", "PM", "RF", "TF", "NI", "EA"}
+    assert {callout.field.name for callout in placed} == {"UO", "EDEPTH", "IE", "PM", "RF", "TF", "NI", "EA"}
     # No two names at one depth overlap: each depth holds names in distinct columns.
-    depths = [(callout.depth, callout.span.msb) for callout in placed]
+    depths = [(callout.depth, callout.msb) for callout in placed]
     assert len(depths) == len(set(depths))
 
 
