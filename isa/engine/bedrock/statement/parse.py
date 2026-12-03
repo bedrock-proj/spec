@@ -54,14 +54,18 @@ def read(line: str) -> Statement:
 
 def taking(found: Sequence[Template], statement: Statement, registers: frozenset[str], address: int) -> list[Encoding]:
     """The encodings that take the statement, shortest first. With a length request, only extended forms whose
-    required length the request holds take it. registers are the register names, which no expression names.
+    length field gives the requested length and whose required length the request holds take it. registers are the
+    register names, which no expression names. Raises ValueError when no length field gives the requested length.
     """
+    requested = statement.requested
+    if requested is not None and not any(requested in template.lengths for template in found):
+        raise ValueError(f"LEN {requested}: no length field gives a length of {requested} bytes")
     positions = _positions(statement.tokens)
     encodings: list[Encoding] = []
     for template in found:
         if statement.spelling not in template.spellings or len(positions) != template.positions:
             continue
-        if statement.requested is not None and not template.extended:
+        if requested is not None and requested not in template.lengths:
             continue
         reading = _Reading(registers, address, template.size.bits if template.size is not None else None)
         start, chosen = 0, []
@@ -75,8 +79,8 @@ def taking(found: Sequence[Template], statement: Statement, registers: frozenset
             chosen.append([way for way in group if reading.matches(way.parts, tuple(tokens))])
             start += width
         encodings += [Encoding(template, ways) for ways in product(*chosen)]
-    if statement.requested is not None:
-        encodings = [encoding for encoding in encodings if encoding.length <= statement.requested]
+    if requested is not None:
+        encodings = [encoding for encoding in encodings if encoding.length <= requested]
     return sorted(encodings, key=lambda encoding: encoding.length)
 
 

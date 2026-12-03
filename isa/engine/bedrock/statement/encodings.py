@@ -60,8 +60,9 @@ class Way:
 
 @dataclass(frozen=True, eq=False)
 class Template:
-    """A variant of a form at one operation size. base is the opcode space and the payloads of the form; groups lists
-    the ways of each group of operands, in syntax order.
+    """A variant of a form at one operation size. base is the opcode space and the payloads of the form; lengths are
+    the encoded lengths that the length field of its opcode space gives (none without one); groups lists the ways of
+    each group of operands, in syntax order.
     """
 
     instruction: Instruction
@@ -70,10 +71,15 @@ class Template:
     size: Size | None
     spellings: frozenset[str]
     base: int
-    extended: bool
+    lengths: frozenset[int]
     requirements: frozenset[str]
     payloads: tuple[str, ...]
     groups: tuple[tuple[Way, ...], ...]
+
+    @property
+    def extended(self) -> bool:
+        """The opcode space has the length field, so a length request can lengthen the encoding."""
+        return bool(self.lengths)
 
     @property
     def positions(self) -> int:
@@ -172,7 +178,7 @@ def _form(
                 size,
                 spellings,
                 space.bytes + sum(variant.bits.values()) // 8,
-                table.extended(space),
+                table.lengths(space),
                 requirements,
                 trailing,
                 tuple(groups),
