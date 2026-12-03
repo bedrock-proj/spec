@@ -116,7 +116,7 @@ def _field_width(operand: Any, letter: str, where: str) -> int:
     """The narrowest field that the operand takes."""
     for width in range(1, PLACEHOLDER_BITS + 1):
         try:
-            operand.field_values(letter, width, where)
+            operand.check_field(letter, width, where)
         except LoadError:
             continue
         return width

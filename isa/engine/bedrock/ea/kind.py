@@ -33,8 +33,7 @@ class EaKind(DeclarationKind[Unit, EaProfile]):
                     assert field is not None
                     field.check_field_width(letter, pattern.run(letter).width, form.path)
             if isinstance(form, CompactForm):
-                # Each value of the size field selects a payload.
-                form.encodings()
+                form.check_payloads()
 
     @staticmethod
     def _check_shared(context: LoadContext, profile: EaProfile) -> None:

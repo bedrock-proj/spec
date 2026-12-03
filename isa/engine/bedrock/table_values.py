@@ -14,13 +14,14 @@ class TableValuesMixin[T: ValueTable[Any]](ValueConstraintMixin):
     table: Ref[T]
 
     def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:
-        self._check_width(width, f"{where}: field {letter}")
         return self.constrained_values(self.table.get().values, width, f"{where}: {self.name}")
 
     def payload_values(self, bits: int, where: str) -> frozenset[int] | None:
         """A payload holds more bits than the table: a value outside the rows it allows is reserved."""
-        self.check_bits(bits, where)
         return self.constrained_values(self.table.get().values, bits, f"{where}: {self.name}")
+
+    def check_field(self, letter: str, width: int, where: str) -> None:
+        self._check_width(width, f"{where}: field {letter}")
 
     def check_bits(self, bits: int, where: str) -> None:
         self._check_width(bits, f"{where}: {self.name}")

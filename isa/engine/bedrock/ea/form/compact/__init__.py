@@ -83,6 +83,15 @@ class CompactForm[V: CompactVariant, P](EaForm):
         """The payload of a size the size field selects."""
         raise NotImplementedError
 
+    def check_payloads(self) -> None:
+        """The form has a payload for each size its size field selects. Needs resolved references."""
+        for variant in self.variants:
+            sized = self._sized(variant)
+            if sized is not None:
+                letter, field = sized
+                for _, size in field.sizes(letter, variant.encoding.run(letter).width, self.path):
+                    self.payload(size)
+
     def encodings(self) -> list[CompactEncoding[V, P]]:
         """Each variant with its size field at each value the field takes, in table order. Needs resolved references."""
         found: list[CompactEncoding[V, P]] = []

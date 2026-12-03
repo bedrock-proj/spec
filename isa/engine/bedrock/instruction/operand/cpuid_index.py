@@ -22,8 +22,10 @@ class CpuidIndexOperand(Operand):
     leaf: Ref[CpuidLeaf]
 
     def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:
-        self.check_bits(width, where)
         return frozenset(value for index in self.leaf.get().indices for value in index.span.values())
+
+    def check_field(self, letter: str, width: int, where: str) -> None:
+        self.check_bits(width, where)
 
     def check_bits(self, bits: int, where: str) -> None:
         for index in self.leaf.get().indices:

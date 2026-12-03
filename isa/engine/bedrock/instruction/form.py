@@ -142,7 +142,8 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
         return self
 
     def check(self, where: str) -> None:
-        """Encodings fit the opcode space, payload widths fit their operands, syntax_order lists the list operands.
+        """Encodings fit the opcode space, fields and payload widths fit their operands, syntax_order lists the list
+        operands.
 
         syntax_order lists the operands written in the operand list, except those written inside another. Needs
         resolved references: a table operand's place comes from its table.
@@ -150,6 +151,8 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
         space = self.opcode_space.get()
         for variant in self.variants:
             space.check(variant.encoding, where)
+            for letter, field in self.fields.labelled():
+                field.check_field(letter, variant.encoding.run(letter).width, where)
             for name, bits in variant.bits.items():
                 operand = self.payload.label(name)
                 assert operand is not None

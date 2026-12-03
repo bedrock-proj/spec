@@ -47,7 +47,7 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
                 instruction.check_mnemonic(form, where)
                 for operand in form.operands():
                     if isinstance(operand, GroupOperand):
-                        operand.notation(None)
+                        operand.check_syntax(where)
                 _check_own_tables(instruction, form, attached, where)
                 _check_implicit(instruction, form, where)
                 _check_predicates(form.required_cpuid, availability, where)

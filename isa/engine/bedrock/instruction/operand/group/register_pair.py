@@ -12,11 +12,12 @@ class RegisterPairOperand(GroupOperand):
 
     places: ClassVar = frozenset({Place.FIELD})
     per_value: ClassVar[int] = 2
+    syntax_field: ClassVar[str] = "pair_notation"
 
     kind: Literal["register_pair"]
 
-    def notation(self, bits: int | None) -> str:
-        return self._group_notation(self.group.get().pair_notation, "pair_notation")
+    def group_syntax(self) -> str | None:
+        return self.group.get().pair_notation
 
     def named_width(self, size: int | None, where: str) -> int | str:
         """Both registers of the pair."""
