@@ -24,7 +24,12 @@ The stack grows toward lower addresses. Just before the call instruction, \Bedro
 modulo 16 is 8 for \texttt{CALL} and \texttt{FCALL} and 0 for \texttt{PCALL} and \texttt{FPCALL}. So at the entry of
 every callee, \texttt{SP} is a multiple of 16, and the first stack argument is at \texttt{[SP+16]}. The figures show
 the stack at the entry of a callee that \texttt{CALL} entered and of a callee that \texttt{PCALL} entered. Each row is
-one 8-byte word, and the offsets are from \texttt{SP} at the entry.
+one 8-byte word, and the offsets are from \texttt{SP} at the entry. After \texttt{CALL}, the word at \texttt{[SP]}
+holds the return PC, and the word at \texttt{[SP+8]} is alignment padding. After \texttt{PCALL}, the 16 bytes at
+\texttt{[SP]} hold the protected near return record. \texttt{FCALL} and \texttt{FPCALL} move \texttt{SP} by the same
+amount as \texttt{CALL} and \texttt{PCALL}, but they write no stack memory. After them, the return address is in
+\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA}, and the words below the first stack
+argument hold unspecified values.
 
 \BedrockFragment{isa/stack_records/NEAR_RETURN}{callee_entry}
 
@@ -113,7 +118,8 @@ of the arguments belong to the callee, and the callee can write them. For exampl
 
 \subsection{Return Values}\label{bedrock-section:calling_convention:return-values}
 
-The table gives the register rule of each kind of result.
+The table gives the register rule of each kind of result. A register pair written as \texttt{R1:R0} holds the high
+64 bits in \texttt{R1} and the low 64 bits in \texttt{R0}.
 
 \BedrockFragment{c/abi/RETURN}{kinds}
 
@@ -149,8 +155,9 @@ slot for an aggregate. Then it adds 16 to the pointer.
 \item \texttt{va\_end} has no instruction.
 \end{itemize}
 
-A call without a prototype takes the default argument promotions and then follows the assignment procedure. The type
-of the callee must be compatible with the promoted types, as C requires.
+A call without a prototype takes the default argument promotions and then follows the assignment procedure. A
+scalable argument of such a call becomes INDIRECT first. The type of the callee must be compatible with the promoted
+types, as C requires.
 
 \subsection{Tail Transfers}\label{bedrock-section:calling_convention:tail-transfers}
 

@@ -40,7 +40,7 @@ The bits above bit N$-$1 hold the sign extension of a signed value and zeros for
 
 \subsection{Pointers}\label{bedrock-section:data_model:pointers}
 
-An object pointer and a function pointer hold a pre-segment address. Object pointer types and function pointer types
+An object pointer and a function pointer hold a pre-segment virtual address. Object pointer types and function pointer types
 stay separate C type categories, although their representations have the same size and alignment. The null pointer
 has the address 0, and every bit of its representation is 0. A pointer result with the address 0 is the null pointer.
 

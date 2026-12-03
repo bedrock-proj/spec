@@ -15,8 +15,8 @@ The table gives the volatile and the preserved registers of each kind of state.
 
 A callee saves preserved floating-point registers with \BedrockRef{isa/extensions/FP/instructions/FPUSHP} and
 \BedrockRef{isa/extensions/FP/instructions/FPOPP}, or with other instructions that have the same effect. Each of the
-two instructions moves one register pair. A callee saves only the pairs that hold a preserved register that it
-changes. A prologue that saves more than one pair pushes them in increasing pair index, and its epilogue pops them in
+two instructions moves one register pair. The preserved pairs are \texttt{FPAIR4} through \texttt{FPAIR7}. A callee
+saves only the pairs that hold a preserved register that it changes. A prologue that saves more than one pair pushes them in increasing pair index, and its epilogue pops them in
 decreasing pair index. For example, a function that changes \texttt{F9} and \texttt{F12} starts with
 \texttt{FPUSHP FPAIR4} and \texttt{FPUSHP FPAIR6}, and it ends with \texttt{FPOPP FPAIR6} and
 \texttt{FPOPP FPAIR4}.
@@ -35,8 +35,8 @@ rules of the stack. C code sees \BedrockRef{isa/registers/SPECIAL/PC} only as th
 
 \BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SEGMENT/DS}, \BedrockRef{isa/registers/SEGMENT/SS}
 and \BedrockRef{isa/registers/SEGMENT/XS} hold the code, data, stack and context segments of the program.
-\BedrockRef{isa/registers/SEGMENT/GS0} holds the segment of thread-local storage and can use the translated-window
-mode. The other general segment registers are scratch registers.
+\BedrockRef{isa/registers/SEGMENT/GS0} holds the segment of thread-local storage and can hold a translated
+window. The other general segment registers are scratch registers.
 
 \subsection{C Address-Space Context}\label{bedrock-section:register_convention:c-address-space-context}
 
@@ -52,7 +52,7 @@ path that the ABI allows. A pointer one past the end of an object takes part in 
 uses only addresses inside the object.
 \item Function pointers, call entries, return addresses, ELF symbols and relocations, dynamic linkage, stack pointers,
 pointers from the runtime, thread-local addresses, signal and nonlocal-jump contexts, unwind records and the addresses
-that a debugger shows all use pre-segment addresses.
+that a debugger shows all use pre-segment virtual addresses.
 \item A change of the segment or page-table context keeps these rules, as one architectural transition, for the
 program.
 \item Every C object and the address one past its end have nonzero 64-bit addresses. The largest address one past the
@@ -66,8 +66,9 @@ A callee returns with the \BedrockRef{isa/registers/STATE/FSTATUS} and the
 \BedrockRef{isa/registers/STATE/VSTATUS} that it had at its entry. These registers hold the rounding mode, the
 floating-point exception enables, the VLEN and the other control fields of the caller. An interface that gives its outgoing floating-point
 environment or VLEN returns with those values instead. \BedrockRef{isa/registers/STATE/FFLAGS} accumulates
-floating-point status, and a floating-point operation in a callee can set its flags. The C target interface gives the
-access to these registers from C.
+floating-point status, and a floating-point operation in a callee can set its flags. Code that needs a saved
+floating-point environment saves and restores it through the floating-point environment interface of the runtime.
+The C target interface gives the access to these registers from C.
 
 \subsection{Other State}\label{bedrock-section:register_convention:other-state}
 
