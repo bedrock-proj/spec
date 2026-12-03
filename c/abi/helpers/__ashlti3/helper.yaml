@@ -1,0 +1,5 @@
+name: __ashlti3
+kind: int128
+operation: "Shift left"
+signature: "i128(i128, int)"
+replaces: {operator: shift_left, types: [i128]}

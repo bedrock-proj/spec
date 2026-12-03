@@ -1,0 +1,5 @@
+name: __letf2
+kind: binary128
+operation: "Less or equal"
+signature: "long(_Float128, _Float128)"
+replaces: {operator: less_equal, types: [_Float128]}

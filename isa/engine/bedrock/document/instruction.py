@@ -20,7 +20,6 @@ from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.fixed_size import FixedSizeOperand
-from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.privilege import Privilege
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.isa import IsaSpec
@@ -105,15 +104,7 @@ def every_instruction(spec: IsaSpec) -> list[Instruction]:
 
 def table_users(spec: IsaSpec, table: object) -> list[Instruction]:
     """Every instruction of every unit with an operand that selects a value of the table, by name."""
-    found = [
-        instruction
-        for instruction in every_instruction(spec)
-        if any(
-            isinstance(operand, TableOperand) and operand.table.get() is table
-            for form in instruction.forms
-            for operand in form.operands()
-        )
-    ]
+    found = [instruction for instruction in every_instruction(spec) if instruction.selects(table)]
     return sorted(found, key=lambda found: found.name)
 
 

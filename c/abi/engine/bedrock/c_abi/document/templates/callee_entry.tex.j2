@@ -1,0 +1,10 @@
+\begin{BedrockListedStackFrameDiagram}{<< title >>}
+<% for offset, content in rows %>
+<% if offset == "SP" %>  \BedrockStackFrameSPSlot{SP}{<< content >>}
+<% else %>  \BedrockStackFrameSlot{<< offset >>}{<< content >>}
+<% endif %><% endfor %>
+<% for offset, content in padding %>  \BedrockStackFramePayload{<< offset >>}{<< content >>}
+<% endfor %>
+<% for offset, content in argument %>  \BedrockStackFrameSlot{<< offset >>}{<< content >>}
+<% endfor %>
+\end{BedrockListedStackFrameDiagram}

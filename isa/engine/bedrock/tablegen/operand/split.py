@@ -10,6 +10,7 @@ from bedrock.instruction.operand.size import SizeOperand
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.tablegen.operand import Choice, Context, OperandRenderer
+from bedrock.tablegen.operand.value import immediate_operand
 
 # Where a mnemonic takes the condition of an operand written into it (Jcc, REPcc).
 CONDITION = "cc"
@@ -50,17 +51,27 @@ class FixedSizeRenderer(OperandRenderer[FixedSizeOperand]):
 
 
 class TableRenderer(OperandRenderer[TableOperand]):
-    operand_type = TableOperand
+    """A table value in the mnemonic (JNE) or in a /name suffix after the other suffixes (CMPXCHG.Q/ACQUIRE) splits
+    the form. A table value in the operand list (FMOVCR's constant ID) is an operand that a line writes as an
+    expression.
+    """
 
-    def choices(self, operand: TableOperand, context_where: str) -> list[Choice]:
-        if operand.syntax_place is not SyntaxPlace.MNEMONIC:
-            raise LoadError(f"{context_where}: the TableGen generator writes only a table operand in the mnemonic")
+    operand_type = TableOperand
+    splitting = (SyntaxPlace.MNEMONIC, SyntaxPlace.ORDER)
+
+    def choices(self, operand: TableOperand, context_where: str) -> list[Choice] | None:
+        if operand.syntax_place is SyntaxPlace.LIST:
+            return None
+        if operand.syntax_place not in self.splitting:
+            raise LoadError(f"{context_where}: the TableGen generator has no place for a {operand.syntax_place} table")
         return [Choice(value, name, aliases=row.names()[1:]) for value, name, row in _rows(operand, context_where)]
 
     def mnemonic(self, operand: TableOperand, text: str, choice: Choice) -> str:
+        if operand.syntax_place is SyntaxPlace.ORDER:
+            return text + "/" + choice.name
         if text.count(CONDITION) != 1:
             raise LoadError(f"mnemonic {text} does not show where {operand.name} goes with one {CONDITION}")
         return text.replace(CONDITION, choice.name)
 
     def operand(self, operand: TableOperand, context: Context) -> str:
-        raise AssertionError("a table operand in the mnemonic splits the form")
+        return immediate_operand(operand, context, False, 0)

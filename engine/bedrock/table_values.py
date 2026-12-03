@@ -19,6 +19,11 @@ class TableValuesMixin[T: ValueTable[Any]](ValueConstraintMixin):
             raise LoadError(f"{where}: field {letter} is {width} bits; {source.path} needs {source.width}")
         return self.constrained_values(source.values, width, f"{where}: {self.name}")
 
+    def payload_values(self, bits: int, where: str) -> frozenset[int] | None:
+        """A payload holds more bits than the table: a value outside the rows it allows is reserved."""
+        self.check_bits(bits, where)
+        return self.constrained_values(self.table.get().values, bits, f"{where}: {self.name}")
+
     def check_bits(self, bits: int, where: str) -> None:
         source = self.table.get()
         if source.width > bits:

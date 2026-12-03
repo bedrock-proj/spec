@@ -1,0 +1,16 @@
+identifier: RETURN
+name: "C return registers"
+description: "Where a callee leaves each kind of result."
+kinds:
+  "integer or pointer of at most 64 bits": {registers: [isa/registers/GENERAL/R0]}
+  "128-bit integer, or _BitInt(N) with N from 65 through 128": {registers: [isa/registers/GENERAL/R0, isa/registers/GENERAL/R1]}
+  "binary128": {registers: [isa/registers/GENERAL/R0, isa/registers/GENERAL/R1]}
+  "real floating point of at most 64 bits": {registers: [isa/extensions/FP/registers/FLOAT/F0]}
+  "complex": {real: isa/extensions/FP/registers/FLOAT/F0, imaginary: isa/extensions/FP/registers/FLOAT/F1}
+  "scalable vector": {registers: [isa/extensions/VECTOR/registers/VECTOR/V0]}
+  "scalable predicate": {registers: [isa/extensions/VECTOR/registers/PREDICATE/P0]}
+  "aggregate or fixed-length vector of at most 16 bytes":
+    {registers: [isa/registers/GENERAL/R0, isa/registers/GENERAL/R1], max_bytes: 16}
+  "larger aggregate or fixed-length vector": {sret: true}
+  "_BitInt(N) with N larger than 128": {sret: true}
+  "compound scalable value": {sret: true}

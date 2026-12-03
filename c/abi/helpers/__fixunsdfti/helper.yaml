@@ -1,0 +1,5 @@
+name: __fixunsdfti
+kind: conversion
+operation: "Binary64 to unsigned"
+signature: "u128(double)"
+replaces: {operator: convert, types: [double, u128]}

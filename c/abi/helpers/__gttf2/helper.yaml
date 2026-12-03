@@ -1,0 +1,5 @@
+name: __gttf2
+kind: binary128
+operation: "Greater"
+signature: "long(_Float128, _Float128)"
+replaces: {operator: greater, types: [_Float128]}

@@ -1,0 +1,5 @@
+name: __fixunstfti
+kind: binary128
+operation: "Binary128 to unsigned 128-bit"
+signature: "u128(_Float128)"
+replaces: {operator: convert, types: [_Float128, u128]}

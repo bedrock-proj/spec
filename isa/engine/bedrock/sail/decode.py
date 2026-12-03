@@ -499,10 +499,12 @@ class _Decode:
             return f"{raw}[{ControlRegister.selector_bits - 1} .. 0]"
         signed = isinstance(operand, RelativeTargetOperand) or (isinstance(operand, NumberMixin) and operand.signed)
         if isinstance(operand, TableOperand):
-            # A payload holds more bits than the table: a value outside the table is reserved (Decode Results).
+            # A value that the payload does not take is reserved (Decode Results).
             source = operand.table.get()
             name = _table_type(self.spec, source)
-            arms = ", ".join(f"{_bits(row.value, bits)} => {name}_{row.names()[0]}" for row in source.rows)
+            taken = operand.payload_values(bits, operand.name)
+            rows = [row for row in source.rows if taken is None or row.value in taken]
+            arms = ", ".join(f"{_bits(row.value, bits)} => {name}_{row.names()[0]}" for row in rows)
             return f"(match {raw}[{bits - 1} .. 0] {{{arms}, _ => raise_event({self.events['reserved']})}})"
         if bits == 64:
             return raw

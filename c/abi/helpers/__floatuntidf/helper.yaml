@@ -1,0 +1,5 @@
+name: __floatuntidf
+kind: conversion
+operation: "Unsigned to binary64"
+signature: "double(u128)"
+replaces: {operator: convert, types: [u128, double]}

@@ -1,0 +1,3 @@
+name: atomic_fetch_or
+description: "ORs the operand into the object atomically and returns the old value."
+lowering: {mnemonic: isa/instructions/FETCHOR}

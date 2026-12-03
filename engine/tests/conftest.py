@@ -77,6 +77,41 @@ def spec(spec_root: Path) -> IsaSpec:
     return load_isa(spec_root)
 
 
+# The environment variable that names the llvm-project build of a test with the llvm marker (design D7).
+LLVM_BUILD = "BEDROCK_LLVM_BUILD"
+# The memory that one xdist worker of the llvm tests needs: the decode comparison keeps a Sail interpreter of the
+# whole model, about 2.3 GB at its largest.
+LLVM_WORKER_BYTES = 5 * 2**29
+
+
+def pytest_xdist_auto_num_workers(config: pytest.Config) -> int | None:
+    """With -n auto, a run that selects the llvm tests takes no more workers than the available memory holds; any
+    other run takes the default of one worker per processor.
+    """
+    selection = config.getoption("markexpr") or ""
+    if "llvm" not in selection or selection.strip() == "not llvm":
+        return None
+    meminfo = Path("/proc/meminfo")
+    if not meminfo.is_file():
+        return None
+    available = re.search(r"^MemAvailable:\s+(\d+) kB$", meminfo.read_text(), re.MULTILINE)
+    if available is None:
+        return None
+    return max(1, min(os.cpu_count() or 1, int(available[1]) * 1024 // LLVM_WORKER_BYTES))
+
+
+@pytest.fixture(scope="session")
+def llvm_build() -> Path:
+    """The llvm-project build directory that BEDROCK_LLVM_BUILD names; a test that needs it fails without it."""
+    value = os.environ.get(LLVM_BUILD)
+    if not value:
+        pytest.fail(f"{LLVM_BUILD} names no llvm-project build directory")
+    build = Path(value)
+    if not (build / "bin/llvm-mc").is_file():
+        pytest.fail(f"{build} has no bin/llvm-mc")
+    return build
+
+
 def once(tmp_path_factory: pytest.TempPathFactory, name: str, build: Callable[[Path], None]) -> Path:
     """The directory name that build fills, built once per test run: every xdist worker of the run gets the same
     directory.

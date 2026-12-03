@@ -1,0 +1,5 @@
+name: atomic_load
+description: "An aligned load with the sequence of its C order."
+lowering: {pattern: ordered_access, uses: isa/instructions/MOV}
+alternatives:
+  - {pattern: ordered_access, uses: isa/instructions/MOVACQ}

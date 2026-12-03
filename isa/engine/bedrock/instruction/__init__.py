@@ -16,6 +16,7 @@ from bedrock.instruction.flags import Flags
 from bedrock.instruction.form import Form
 from bedrock.instruction.operand import Operand, named_operands, operand_at
 from bedrock.instruction.operand.place import Place
+from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.privilege import Privilege
 from bedrock.instruction.repeat import ComputedResult, Repeat
 from bedrock.key.name import Name
@@ -55,6 +56,14 @@ class Instruction(Entity, AttachmentOwnerMixin):
     @property
     def tables(self) -> list[OperandTable[Any]]:
         return list(self._tables)
+
+    def selects(self, table: object) -> bool:
+        """An operand of a form selects a value of table. Needs resolved references."""
+        return any(
+            isinstance(operand, TableOperand) and operand.table.get() is table
+            for form in self.forms
+            for operand in form.operands()
+        )
 
     def attachments(self) -> list[Attachment]:
         return [Attachment(file, OperandTable, self._tables.append) for file in self.operand_tables]
