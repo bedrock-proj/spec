@@ -4,8 +4,8 @@ description: "The placement that each code model assumes and how its code reache
 prose: [low, small, medium, high, large]
 models:
   low:
-    placement: "Static addresses from 0x00000000 through 0x7fffffff."
-    access: "Signed 32-bit absolute data and direct transfers."
+    placement: "A static image whose named code and data are at addresses from 0x00000000 through 0x7fffffff."
+    access: "Signed 32-bit payloads hold absolute data addresses and direct transfer targets."
     relocations:
       - elf/relocations/R_BEDROCK_ABS32S
       - elf/relocations/R_BEDROCK_IMM32S
@@ -22,7 +22,7 @@ models:
       - elf/relocations/R_BEDROCK_PLT32S
       - elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S
   medium:
-    placement: "Code, GOT and PLT are in one signed 32-bit window; data is anywhere."
+    placement: "Code, GOT and PLT share one signed 32-bit window, and data may be at any address."
     access: "Direct code access, and 64-bit data addresses from the GOT."
     relocations:
       - elf/relocations/R_BEDROCK_BRDISP32S
@@ -41,8 +41,8 @@ models:
       - elf/relocations/R_BEDROCK_ABS64
       - elf/relocations/R_BEDROCK_DISP64
   large:
-    placement: "Any address in the 64-bit address space."
-    access: "Full-width address materialization and indirect transfers."
+    placement: "Code and data may be at any 64-bit address."
+    access: "Code builds full 64-bit addresses and transfers control through them."
     relocations:
       - elf/relocations/R_BEDROCK_ABS64
       - elf/relocations/R_BEDROCK_PCREL64

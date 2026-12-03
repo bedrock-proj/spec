@@ -7,4 +7,4 @@ segments: [isa/registers/SEGMENT/CS, isa/registers/SEGMENT/DS, isa/registers/SEG
 tls_base: isa/registers/SEGMENT/GS0
 cleared: [isa/registers/STATE/FLAGS, isa/registers/STATE/FFLAGS, isa/registers/STATE/FSTATUS]
 readiness: "The relocations of the image are complete and its executable bytes are published."
-stack_payload: "An external process-entry ABI defines the contents of the entry stack and the initial arguments."
+stack_payload: "The contents of the entry stack and the meaning of the initial arguments belong to an external process-entry ABI."

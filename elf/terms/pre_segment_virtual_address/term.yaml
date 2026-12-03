@@ -1,3 +1,3 @@
 identifier: PRE_SEGMENT_VIRTUAL_ADDRESS
 name: "pre-segment virtual address"
-definition: "The address that ELF symbols, relocations, function addresses and data pointers use, before segment pre-translation."
+definition: "An address before segment pre-translation. ELF symbols, relocations, ordinary function addresses and ordinary data pointers hold such addresses."

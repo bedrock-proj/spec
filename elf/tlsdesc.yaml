@@ -3,7 +3,7 @@ name: "TLS descriptor"
 description: "The two words of a TLS descriptor in the global offset table."
 align: 16
 slots:
-  function: {description: "Near-call address of the resolver or of the fast function."}
+  function: {description: "Near-call address that the descriptor call reaches: a resolver or a fast function."}
   argument: {description: "Signed offset from the TLS base in GS0, or an opaque token of the resolver."}
 sequences:
   - descriptor: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S}
