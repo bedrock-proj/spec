@@ -173,6 +173,7 @@ jobs:
           restore-keys: z3-memo-document-
       - run: python -m bedrock.document . build/doc
       - run: python -m bedrock.elf.document . build/elf
+      - run: python -m bedrock.c_abi.document . build/c-abi
       - uses: actions/upload-artifact@v7
         with:
           name: reference
@@ -181,3 +182,7 @@ jobs:
         with:
           name: elf-abi
           path: build/elf/main.pdf
+      - uses: actions/upload-artifact@v7
+        with:
+          name: c-abi
+          path: build/c-abi/main.pdf
