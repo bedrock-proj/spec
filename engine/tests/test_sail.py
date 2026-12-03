@@ -11,13 +11,14 @@ from sail_scenarios import (
     FETCH_STATE,
     PAGED,
     STEP_STATE,
+    as_record,
     encoded,
     execute_in_mode,
-    instruction_record,
     store,
 )
 
 from bedrock.errors import LoadError
+from bedrock.statement.assemble import Assembler
 
 
 def _areas(reference: Any) -> Any:
@@ -1098,64 +1099,64 @@ def test_fcall_with_a_live_resident_continuation_raises_invalid_control_transiti
 
 _GENERAL = "R1 = 0x0000000000000011; R2 = 0x0000000000000022; R3 = 0x0000000000000033;"
 _FLOAT = ALL_EXTENSIONS + " F1 = 0x0000000000000011; F2 = 0x0000000000000022; F3 = 0x0000000000000033;"
+# Each line is at address 0.
 _DECODES = {
-    # ADD.Q R1, R2: the short form; z selects Q in SIZE_LQ.
+    # The short form; z selects Q in SIZE_LQ.
     "add": (
         _GENERAL,
-        instruction_record("10", "00001100010010"),
+        "ADD.Q R1, R2",
         "ADD_FORM1(o) => o.size == 64 & *(o.src) == R1 & *(o.dst) == R2",
     ),
-    # JEQ with the 8-bit displacement -2.
+    # The 8-bit displacement -2.
     "jcc": (
         "",
-        instruction_record("10", "11001011111110"),
+        "JEQ -2",
         "Jcc_FORM0(o) => o.cc == CONDITION_CODE_EQ & o.target == 0xFFFFFFFFFFFFFFFE",
     ),
-    # CALL with the 16-bit displacement 0x10: 3 + L bytes with L = 2.
+    # The 16-bit displacement 0x10: 3 + L bytes with L = 2.
     "call": (
         "",
-        instruction_record("110010", "111011110000000010", bytes([0x10, 0x00])),
+        "CALL 0x10",
         "CALL_FORM0(o) => o.target == 0x0000000000000010",
     ),
-    # CMPXCHG.Q/ACQUIRE R1, R2, [R3]: the EA field selects the GPR form with base R3.
+    # The EA field selects the GPR form with base R3.
     "cmpxchg": (
         _GENERAL + " DS = Mk_SEGMENT_value(0x0000000000000005);",
-        instruction_record("110010", "1111110001010011001000100100000011"),
+        "CMPXCHG.Q/ACQUIRE R1, R2, [R3]",
         "CMPXCHG_FORM0(o) => o.size == 64 & o.order == MEMORY_ORDER_ACQUIRE & *(o.expected) == R1"
         " & *(o.desired) == R2 & o.memory.form == EA_GPR & (*(o.memory.segment)).bits == DS.bits"
         " & (match o.memory.base { Some(r) => *r == R3, None() => false })",
     ),
-    # WRCR R1, 0x0300.
     "wrcr": (
         _GENERAL,
-        instruction_record("110010", "111011010100010001", bytes([0x00, 0x03])),
+        "WRCR R1, 0x0300",
         "WRCR_FORM0(o) => *(o.src) == R1 & o.dst == 0x0300",
     ),
-    # FADD.D F1, F2.
     "fadd": (
         _FLOAT,
-        instruction_record("110000", "101000101000010010"),
+        "FADD.D F1, F2",
         "FADD_FORM0(o) => o.size == 64 & *(o.src) == F1 & *(o.dst) == F2",
     ),
-    # FMADD.S F1, F2, F3.
     "fmadd": (
         _FLOAT,
-        instruction_record("110001", "11111001100101000100100011"),
+        "FMADD.S F1, F2, F3",
         "FMADD_FORM0(o) => o.size == 32 & *(o.lhs) == F1 & *(o.rhs) == F2 & *(o.dst) == F3",
     ),
-    # VZIPLO.Q P1, V2, V3.
     "vziplo": (
         ALL_EXTENSIONS + " P1 = sail_ones(sizeof(PREDICATE_width)); V2 = sail_ones(sizeof(VECTOR_width));",
-        instruction_record("110010", "1111110111101011111000010001000011"),
+        "VZIPLO.Q P1, V2, V3",
         "VZIPLO_FORM0(o) => o.size == 64 & *(o.govern) == P1 & *(o.src) == V2 & *(o.dst) == V3",
     ),
 }
 
 
 @pytest.mark.parametrize("member", sorted(_DECODES))
-def test_decode_gives_the_form_and_the_operands_of_an_encoding(shared_tree: Any, member: str) -> None:
+def test_decode_gives_the_form_and_the_operands_of_an_encoding(
+    shared_tree: Any, assembler: Assembler, member: str
+) -> None:
     # U-012: the decode of each representative encoding, generated from the encoding declarations.
-    setup, record, arm = _DECODES[member]
+    setup, line, arm = _DECODES[member]
+    record = as_record(assembler.assemble(line).data)
     tree = shared_tree([member])
     scenario = f"""
         val scenario : unit -> bool
@@ -1599,34 +1600,29 @@ def test_the_first_fetch_after_eret_makes_the_landing_check(shared_tree: Any) ->
     assert tree.evaluate(scenario, "scenario()") == "INDIRECT_LANDING_VIOLATION"
 
 
-_WRCR_ITHRESH = encoded("110010", "111011010100010001", bytes([0x01, 0x03]))  # WRCR R1, ITHRESH
-
-
 @pytest.mark.parametrize(
-    ("instruction", "mode", "expected"),
+    ("line", "mode", "expected"),
     [
-        # privilege-check: a supervisor instruction in user mode raises PRIVILEGE_VIOLATION and changes nothing.
-        (_WRCR_ITHRESH, "0b0", "(PRIVILEGE_VIOLATION, 0x0000000000000000)"),
-        (_WRCR_ITHRESH, "0b1", "(SINGLE_STEP, 0x0000000000000011)"),
+        # privilege-check: a supervisor instruction in user mode raises PRIVILEGE_VIOLATION and changes nothing. 0x0301
+        # is the selector of ITHRESH.
+        ("WRCR R1, 0x0301", "0b0", "(PRIVILEGE_VIOLATION, 0x0000000000000000)"),
+        ("WRCR R1, 0x0301", "0b1", "(SINGLE_STEP, 0x0000000000000011)"),
         # The privilege check comes before the operand checks: an unassigned selector in user mode.
-        (
-            encoded("110010", "111011010100010001", bytes([0xFF, 0x7F])),
-            "0b0",
-            "(PRIVILEGE_VIOLATION, 0x0000000000000000)",
-        ),
+        ("WRCR R1, 0x7FFF", "0b0", "(PRIVILEGE_VIOLATION, 0x0000000000000000)"),
     ],
 )
 def test_the_execution_checks_the_privilege_of_the_instruction(
-    shared_tree: Any, instruction: bytes, mode: str, expected: str
+    shared_tree: Any, assembler: Assembler, line: str, mode: str, expected: str
 ) -> None:
     tree = shared_tree(["wrcr"])
     setup = "ITHRESH = Mk_ITHRESH_value(sail_zeros(64)); R1 = 0x0000000000000011;"
+    instruction = assembler.assemble(line).data
     assert tree.evaluate(execute_in_mode(instruction, mode, setup, "ITHRESH.bits"), "scenario()") == expected
 
 
 def test_a_decode_event_of_a_supervisor_instruction_comes_before_the_privilege_check(shared_tree: Any) -> None:
     # privilege-check: in user mode, INVDCACHE with the EA value 0011001, which U-268 leaves unassigned, raises the
-    # decode event.
+    # decode event. No line of the assembler gives that EA value.
     tree = shared_tree(["invdcache"])
     invdcache = encoded("110010", "11101000100" + "0011001")
     scenario = (
@@ -1645,13 +1641,8 @@ def test_a_decode_event_of_a_supervisor_instruction_comes_before_the_privilege_c
     assert tree.evaluate(scenario, "scenario()") == "INVALID_ADDRESSING_FORM"
 
 
-def _rep(condition: str, counter: str) -> bytes:
-    """REPcc with a condition and a counter register, as 4-bit values."""
-    return encoded("110000", "1110111110" + condition + counter)
-
-
-def _repeat(body: bytes, setup: str, steps: int, read: str, condition: str = "0000") -> str:
-    """A scenario with REPcc R2 (condition) at 0x3000 and body after it: setup, then steps steps; it gives read."""
+def _repeat(code: bytes, setup: str, steps: int, read: str) -> str:
+    """A scenario with code, a REPcc and its body, at 0x3000: setup, then steps steps; it gives read."""
     return (
         FETCH_STATE
         + f"""
@@ -1668,7 +1659,7 @@ def _repeat(body: bytes, setup: str, steps: int, read: str, condition: str = "00
           LKL = sail_zeros(64);
           LANDING_PENDING = 0b0;
           REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
-          {store(0x3000, _rep(condition, "0010") + body)}
+          {store(0x3000, code)}
           PC = 0x0000000000003000;
           {setup}
           foreach (i from 1 to {steps}) step();
@@ -1678,38 +1669,33 @@ def _repeat(body: bytes, setup: str, steps: int, read: str, condition: str = "00
     )
 
 
-_ADD_R2_R5 = encoded("10", "00001" + "1" + "0010" + "0101")  # ADD.Q R2, R5
-_ADD_R5_R2 = encoded("10", "00001" + "1" + "0101" + "0010")  # ADD.Q R5, R2
-_ADD_R1_R5 = encoded("10", "00001" + "1" + "0001" + "0101")  # ADD.Q R1, R5
-
-
 @pytest.mark.parametrize(
-    ("body", "setup", "steps", "expected"),
+    ("line", "setup", "steps", "expected"),
     [
-        # Iterations: REP R2, ADD.Q R2, R5 with R2 3 and R5 10 reads R2 as 3, 2 and 1; R5 becomes 16 and R2 0.
+        # Iterations: REP R2, (ADD.Q R2, R5) with R2 3 and R5 10 reads R2 as 3, 2 and 1; R5 becomes 16 and R2 0.
         (
-            _ADD_R2_R5,
+            "REP R2, (ADD.Q R2, R5)",
             "R2 = 0x0000000000000003; R5 = 0x000000000000000A;",
             4,
             "(0x0000000000000010, 0x0000000000000000, 0x0000000000003005, 0b0)",
         ),
         # With ADD.Q R5, R2 the body writes the counter register; that write has no effect.
         (
-            _ADD_R5_R2,
+            "REP R2, (ADD.Q R5, R2)",
             "R2 = 0x0000000000000003; R5 = 0x000000000000000A;",
             4,
             "(0x000000000000000A, 0x0000000000000000, 0x0000000000003005, 0b0)",
         ),
         # Starting a Repeat: a zero counter executes no iteration and continues after the body.
         (
-            _ADD_R2_R5,
+            "REP R2, (ADD.Q R2, R5)",
             "R2 = 0x0000000000000000; R5 = 0x000000000000000A;",
             1,
             "(0x000000000000000A, 0x0000000000000000, 0x0000000000003005, 0b0)",
         ),
         # Repeat State: while the repeat is in progress, PC holds the address of the body.
         (
-            _ADD_R2_R5,
+            "REP R2, (ADD.Q R2, R5)",
             "R2 = 0x0000000000000003; R5 = 0x000000000000000A;",
             2,
             "(0x000000000000000D, 0x0000000000000002, 0x0000000000003003, 0b1)",
@@ -1717,37 +1703,39 @@ _ADD_R1_R5 = encoded("10", "00001" + "1" + "0001" + "0101")  # ADD.Q R1, R5
     ],
 )
 def test_rep_executes_its_body_as_many_times_as_the_counter_holds(
-    shared_tree: Any, body: bytes, setup: str, steps: int, expected: str
+    shared_tree: Any, assembler: Assembler, line: str, setup: str, steps: int, expected: str
 ) -> None:
     tree = shared_tree(["repcc", "add"])
-    scenario = _repeat(body, setup, steps, "(R5, R2, PC, REPEAT_CONTROL[ACTIVE])")
+    scenario = _repeat(assembler.assemble(line).data, setup, steps, "(R5, R2, PC, REPEAT_CONTROL[ACTIVE])")
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_repne_ends_after_the_iteration_whose_observed_value_is_zero(shared_tree: Any) -> None:
-    # Repeat Condition: ADD observes its destination. REPNE R2, ADD.Q R1, R5 with R1 = -1 and R5 = 2 writes 1, then 0;
-    # Z of the second observed value is 1, so NE is false and the repeat ends with R2 14.
+def test_repne_ends_after_the_iteration_whose_observed_value_is_zero(shared_tree: Any, assembler: Assembler) -> None:
+    # Repeat Condition: ADD observes its destination. REPNE R2, (ADD.Q R1, R5) with R1 = -1 and R5 = 2 writes 1, then
+    # 0; Z of the second observed value is 1, so NE is false and the repeat ends with R2 14.
     tree = shared_tree(["repcc", "add"])
     setup = "R1 = 0xFFFFFFFFFFFFFFFF; R2 = 0x0000000000000010; R5 = 0x0000000000000002;"
-    scenario = _repeat(_ADD_R1_R5, setup, 3, "(R5, R2, PC, REPEAT_CONTROL[ACTIVE])", condition="0011")
+    code = assembler.assemble("REPNE R2, (ADD.Q R1, R5)").data
+    scenario = _repeat(code, setup, 3, "(R5, R2, PC, REPEAT_CONTROL[ACTIVE])")
     assert tree.evaluate(scenario, "scenario()") == (
         "(0x0000000000000000, 0x000000000000000E, 0x0000000000003005, 0b0)"
     )
 
 
 @pytest.mark.parametrize(
-    ("body", "mode", "expected"),
+    ("line", "mode", "expected"),
     [
         # Starting a Repeat step 3: SYSCALL is not repeat eligible, although the counter is zero.
-        (bytes([0x05]), "0b1", "RESERVED_INSTRUCTION_ENCODING"),
+        ("REP R2, (SYSCALL)", "0b1", "RESERVED_INSTRUCTION_ENCODING"),
         # Step 4: MOVUC is a supervisor instruction, and the processor is in user mode.
-        (encoded("110000", "10010" + "11" + "001" + "0001" + "0010"), "0b0", "PRIVILEGE_VIOLATION"),
+        ("REP R2, (MOVUC.Q R1, R2)", "0b0", "PRIVILEGE_VIOLATION"),
     ],
 )
 def test_the_start_of_a_repeat_checks_the_body_also_when_the_counter_is_zero(
-    shared_tree: Any, body: bytes, mode: str, expected: str
+    shared_tree: Any, assembler: Assembler, line: str, mode: str, expected: str
 ) -> None:
     tree = shared_tree(["repcc", "syscall", "movuc"])
+    code = assembler.assemble(line).data
     scenario = (
         FETCH_STATE
         + f"""
@@ -1755,7 +1743,7 @@ def test_the_start_of_a_repeat_checks_the_body_also_when_the_counter_is_zero(
         function scenario() = {{
           fetch_ready();
           R2 = sail_zeros(64);
-          {store(0x3000, _rep("0000", "0010") + body)}
+          {store(0x3000, code)}
           PC = 0x0000000000003000;
           let instruction = fetch_instruction();
           STATUS = [STATUS with PM = {mode}];
@@ -1766,10 +1754,13 @@ def test_the_start_of_a_repeat_checks_the_body_also_when_the_counter_is_zero(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_an_interrupt_between_two_iterations_saves_the_address_of_the_rep(shared_tree: Any) -> None:
+def test_an_interrupt_between_two_iterations_saves_the_address_of_the_rep(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # Events During a Repeat: the boundary between two iterations admits an interrupt; the saved PC is the REP at
     # 0x3000, the counter holds its value after the first iteration, and the entry ends the repeat.
     tree = shared_tree(["repcc", "add"])
+    code = assembler.assemble("REP R2, (ADD.Q R2, R5)").data
     scenario = (
         ENTRY_STATE
         + f"""
@@ -1792,7 +1783,7 @@ def test_an_interrupt_between_two_iterations_saves_the_address_of_the_rep(shared
           R2 = 0x0000000000000003;
           R5 = 0x000000000000000A;
           SP = 0x0000000000007000;
-          {store(0x3000, _rep("0000", "0010") + _ADD_R2_R5)}
+          {store(0x3000, code)}
           PC = 0x0000000000003000;
           step();
           step();
@@ -1806,17 +1797,22 @@ def test_an_interrupt_between_two_iterations_saves_the_address_of_the_rep(shared
     assert tree.evaluate(scenario, "scenario()") == "(0x0000000000003000, 0x0000000000000002, 0b0)"
 
 
-def test_the_execution_of_an_unprivileged_instruction_in_user_mode_raises_no_privilege_event(shared_tree: Any) -> None:
+def test_the_execution_of_an_unprivileged_instruction_in_user_mode_raises_no_privilege_event(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     tree = shared_tree(["add"])
-    add = encoded("10", "00001100010010")  # ADD.Q R1, R2
+    add = assembler.assemble("ADD.Q R1, R2").data
     scenario = execute_in_mode(add, "0b0", "R1 = 0x0000000000000011; R2 = 0x0000000000000022;", "R2")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000033)"
 
 
-def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fetch_after_eret(shared_tree: Any) -> None:
+def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fetch_after_eret(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # cfi/landing-check: an admitted interrupt at the boundary before the landing check saves LANDING_PENDING and clears
     # the pending bit of its identity; after ERET the fetch at the returned PC makes the check.
     tree = shared_tree(["add", "cfiland"])
+    add = assembler.assemble("ADD.Q R1, R2").data
     scenario = (
         ENTRY_STATE
         + f"""
@@ -1831,7 +1827,7 @@ def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fet
           interrupt_pending = [|0x000003|];
           interrupt_enabled = [|0x000003|];
           nmi_posted = false;
-          {store(0x2000, encoded("10", "00001100010010"))}
+          {store(0x2000, add)}
           PC = 0x0000000000002000;
           SP = 0x0000000000088000;
           LANDING_PENDING = 0b1;
@@ -1852,24 +1848,26 @@ def test_an_interrupt_before_the_landing_check_leaves_the_check_to_the_first_fet
     assert tree.evaluate(scenario, "scenario()") == f"(0b0, 0b0, 0b1, 0x01000003, 0x{code:08X})"
 
 
-def test_the_step_executes_the_representative_instructions_in_order(shared_tree: Any) -> None:
+def test_the_step_executes_the_representative_instructions_in_order(shared_tree: Any, assembler: Assembler) -> None:
     # U-012: each step fetches, decodes and executes the instruction at PC and advances PC by its length, or moves to
     # the target of a taken transfer.
+    # WRCR R1, 0x0301 writes ITHRESH. JEQ.Q R4 moves to the CALL at 0x4000.
     program = [
-        encoded("10", "00001100010010"),  # ADD.Q R1, R2
-        encoded("110010", "1111110001010011001000100100000011"),  # CMPXCHG.Q/ACQUIRE R1, R2, [R3]
-        encoded("110010", "111011010100010001", bytes([0x01, 0x03])),  # WRCR R1, ITHRESH
-        encoded("110000", "101000101000010010"),  # FADD.D F1, F2
-        encoded("110001", "11111001100101000100100011"),  # FMADD.S F1, F2, F3
-        encoded("110010", "1111110111101011111000010001000011"),  # VZIPLO.Q P1, V2, V3
-        encoded("110001", "11110110011000001" + "1" + "0010" + "0100"),  # JEQ.Q R4
+        "ADD.Q R1, R2",
+        "CMPXCHG.Q/ACQUIRE R1, R2, [R3]",
+        "WRCR R1, 0x0301",
+        "FADD.D F1, F2",
+        "FMADD.S F1, F2, F3",
+        "VZIPLO.Q P1, V2, V3",
+        "JEQ.Q R4",
     ]
     stores = []
     address = 0x3000
-    for data in program:
+    for line in program:
+        data = assembler.assemble(line, address=address).data
         stores.append(store(address, data))
         address += len(data)
-    stores.append(store(0x4000, encoded("110010", "111011110000000010", bytes([0x10, 0x00]))))  # CALL +0x10
+    stores.append(store(0x4000, assembler.assemble("CALL 0x4010", address=0x4000).data))
     tree = shared_tree(["add", "cmpxchg", "wrcr", "fadd", "fmadd", "vziplo", "jcc", "call"])
     newline = "\n          "
     scenario = f"""
@@ -1932,12 +1930,12 @@ def test_the_step_executes_the_representative_instructions_in_order(shared_tree:
     ],
 )
 def test_a_step_of_a_relative_jcc_moves_pc_to_its_next_instruction(
-    shared_tree: Any, flags: int, displacement: int, expected: int
+    shared_tree: Any, assembler: Assembler, flags: int, displacement: int, expected: int
 ) -> None:
     # U-221, U-012: a relative Jcc executes through the step; PC takes the address that the instruction gives, also when
     # that address is its own.
     tree = shared_tree(["jcc"])
-    jcc = encoded("10", "11" + "0010" + f"{displacement:08b}")
+    jcc = assembler.assemble(f"JEQ {0x3000 + displacement:#x}", address=0x3000).data
     scenario = f"""
         val scenario : unit -> bits(64)
         function scenario() = {{
@@ -2121,22 +2119,20 @@ def test_an_implementation_defined_class_gives_its_implementation_values(
     assert tree.evaluate(_cpuid(setup, selector), "scenario()") == expected
 
 
-_FADD_D = instruction_record("110000", "101000101000010010")  # FADD.D F1, F2
-
-
 @pytest.mark.parametrize(("available", "expected"), [("0b0", "UNAVAILABLE_INSTRUCTION_EXTENSION"), ("0b1", "true")])
 def test_decode_raises_unavailable_instruction_extension_while_a_required_bit_is_0(
-    shared_tree: Any, available: str, expected: str
+    shared_tree: Any, assembler: Assembler, available: str, expected: str
 ) -> None:
     # generated-declarations: the FP availability bit decides whether FADD decodes.
     tree = shared_tree(["fadd"])
+    record = as_record(assembler.assemble("FADD.D F1, F2").data)
     scenario = f"""
         val scenario : unit -> string
         function scenario() = {{
           CPUID_EXTENSION_DIRECTORY_FEATURES = [Mk_CPUID_EXTENSION_DIRECTORY_FEATURES_value(sail_zeros(64))
             with FP = {available}];
           try {{
-            match decode({_FADD_D}) {{ FADD_FORM0(_) => "true", _ => "false" }}
+            match decode({record}) {{ FADD_FORM0(_) => "true", _ => "false" }}
           }}
             catch {{ Event(UNAVAILABLE_INSTRUCTION_EXTENSION, _) => "UNAVAILABLE_INSTRUCTION_EXTENSION", _ => "other" }}
         }}
@@ -2150,9 +2146,10 @@ def test_decode_raises_unavailable_instruction_extension_while_a_required_bit_is
 def test_the_availability_check_comes_before_the_field_value_check(
     shared_tree: Any, available: str, expected: str
 ) -> None:
-    # Decode Results section items 5 and 6: BFEXTU.B with lsb 4 and width 7, whose sum is not below 8.
+    # Decode Results section items 5 and 6: BFEXTU.B with lsb 4 and width 7, whose sum is not below 8. The assembler
+    # gives no line with that sum.
     tree = shared_tree(["bfextu"])
-    record = instruction_record("110010", "111111000010" + "00" + "000100" + "000111" + "0001" + "0010")
+    record = as_record(encoded("110010", "111111000010" + "00" + "000100" + "000111" + "0001" + "0010"))
     scenario = f"""
         val scenario : unit -> event
         function scenario() = {{
@@ -2176,14 +2173,11 @@ def test_two_forms_with_the_same_fixed_bits_require_the_same_cpuid_bits(make_tre
         tree.reference()
 
 
-_FSINA_D = instruction_record("110001", "11111001111010100100010010")  # FSINA.D F1, F2
-
-
 @pytest.mark.parametrize(
     ("present", "expected"), [("0b0", "(INVALID_OPERAND_RELATION, true)"), ("0b1", "(SINGLE_STEP, false)")]
 )
 def test_an_approximate_instruction_whose_contract_is_absent_raises_invalid_operand_relation(
-    make_tree: Any, present: str, expected: str
+    make_tree: Any, assembler: Assembler, present: str, expected: str
 ) -> None:
     # FPTRANSA Discovery section: PRESENT clear raises the event before any access to an operand.
     tree = make_tree(["fsina"])
@@ -2194,6 +2188,8 @@ def test_an_approximate_instruction_whose_contract_is_absent_raises_invalid_oper
         function FSINA(size, src, dst) = write(dst, read(src))
         """,
     )
+    # The tree changes the semantics of FSINA and not its encodings.
+    record = as_record(assembler.assemble("FSINA.D F1, F2").data)
     scenario = f"""
         val scenario : unit -> (event, bool)
         function scenario() = {{
@@ -2203,7 +2199,7 @@ def test_an_approximate_instruction_whose_contract_is_absent_raises_invalid_oper
           CPUID_FPTRANSA_FSINA = [Mk_CPUID_FPTRANSA_FSINA_value(0x0000000001000100) with PRESENT = {present}];
           F1 = 0x0000000000000011;
           F2 = 0x0000000000000022;
-          let raised : event = try {{ execute(decode({_FSINA_D})); SINGLE_STEP }} catch {{ Event(e, _) => e }};
+          let raised : event = try {{ execute(decode({record})); SINGLE_STEP }} catch {{ Event(e, _) => e }};
           (raised, F2 == 0x0000000000000022)
         }}
     """
@@ -2306,11 +2302,9 @@ def test_the_tlb_context_of_invpage_is_the_asid_while_ae_is_1(shared_tree: Any, 
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-_SYSCALL = encoded("0", "0000101")
-_ERET = encoded("0", "0000100")
-
-
-def test_syscall_enters_system_call_and_eret_returns_through_the_user_context_bank(shared_tree: Any) -> None:
+def test_syscall_enters_system_call_and_eret_returns_through_the_user_context_bank(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # The System Calls example through the step: SYSCALL at 0x400010 enters at EPC with UPC 0x400011, UINFO 3 and SP
     # from SSP; ERET at EPC returns to 0x400011 with the saved FLAGS and SP.
     tree = shared_tree(["syscall", "eret"])
@@ -2325,8 +2319,8 @@ def test_syscall_enters_system_call_and_eret_returns_through_the_user_context_ba
           STATUS = Mk_STATUS_value(0x0000);
           FLAGS = Mk_FLAGS_value(0x0005);
           SP = 0x0000000000007000;
-          {store(0x400010, _SYSCALL)}
-          {store(0x1000, _ERET)}
+          {store(0x400010, assembler.assemble("SYSCALL").data)}
+          {store(0x1000, assembler.assemble("ERET").data)}
           PC = 0x0000000000400010;
           step();
           let entered = PC == 0x0000000000001000 & UPC == 0x0000000000400011 & UINFO.bits == 0x0000000000000003
@@ -2536,7 +2530,7 @@ def test_save_writes_the_base_user_state_record(shared_tree: Any, address: int, 
     assert tree.evaluate(scenario, "scenario()") == f"({expected}, true)"
 
 
-def test_syscall_in_supervisor_mode_stores_a_frame(shared_tree: Any) -> None:
+def test_syscall_in_supervisor_mode_stores_a_frame(shared_tree: Any, assembler: Assembler) -> None:
     # System Calls section: in supervisor mode, SYSCALL makes a supervisor-origin entry, which stores the BASIC frame
     # below SP with the saved PC after SYSCALL and does not change the user context bank.
     tree = shared_tree(["syscall", "eret"])
@@ -2551,7 +2545,7 @@ def test_syscall_in_supervisor_mode_stores_a_frame(shared_tree: Any) -> None:
           STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1];
           UPC = 0x0000000000000777;
           SP = 0x0000000000088000;
-          {store(0x2000, _SYSCALL)}
+          {store(0x2000, assembler.assemble("SYSCALL").data)}
           PC = 0x0000000000002000;
           step();
           let header = FRAME_of_bits(emulator_read(64, SP, 64));
@@ -2563,23 +2557,9 @@ def test_syscall_in_supervisor_mode_stores_a_frame(shared_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-@pytest.mark.parametrize(
-    ("constant", "expected"),
-    [
-        # FMOVCR.S F2 with the ID 0x10, PI in the constant table.
-        (0x10, "SINGLE_STEP"),
-        # Decode Results item 6: an ID that the table does not give is a value that the operand does not allow, also
-        # one whose low six bits are the ID of a constant (0x41 is not NEG_ZERO).
-        (0x0A, "RESERVED_INSTRUCTION_ENCODING"),
-        (0x41, "RESERVED_INSTRUCTION_ENCODING"),
-    ],
-)
-def test_a_payload_table_operand_allows_only_the_values_of_its_table(
-    shared_tree: Any, constant: int, expected: str
-) -> None:
-    tree = shared_tree(["fmovcr"])
-    record = instruction_record("110001", "11101100100" + "0" + "00" + "0010", bytes([constant]))
-    scenario = f"""
+def _fmovcr_decode(record: str) -> str:
+    """A scenario that decodes record: SINGLE_STEP for FMOVCR of PI, the event of the decode, or INVALID_OPCODE."""
+    return f"""
         val scenario : unit -> event
         function scenario() = {{
           {ALL_EXTENSIONS}
@@ -2591,4 +2571,20 @@ def test_a_payload_table_operand_allows_only_the_values_of_its_table(
           }} catch {{ Event(raised, _) => raised }}
         }}
     """
-    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_a_payload_table_operand_allows_a_value_of_its_table(shared_tree: Any, assembler: Assembler) -> None:
+    # The ID 0x10, PI in the constant table.
+    tree = shared_tree(["fmovcr"])
+    record = as_record(assembler.assemble("FMOVCR.S 0x10, F2").data)
+    assert tree.evaluate(_fmovcr_decode(record), "scenario()") == "SINGLE_STEP"
+
+
+@pytest.mark.parametrize("constant", [0x0A, 0x41])
+def test_a_payload_table_operand_allows_only_the_values_of_its_table(shared_tree: Any, constant: int) -> None:
+    # Decode Results item 6: an ID that the table does not give is a value that the operand does not allow, also one
+    # whose low six bits are the ID of a constant (0x41 is not NEG_ZERO). The assembler gives no line with such an ID,
+    # so the bytes of FMOVCR.S <constant>, F2 are written here.
+    tree = shared_tree(["fmovcr"])
+    record = as_record(encoded("110001", "11101100100" + "0" + "00" + "0010", bytes([constant])))
+    assert tree.evaluate(_fmovcr_decode(record), "scenario()") == "RESERVED_INSTRUCTION_ENCODING"

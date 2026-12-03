@@ -7,7 +7,9 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from sail_scenarios import encoded, execute_in_mode
+from sail_scenarios import execute_in_mode
+
+from bedrock.statement.assemble import Assembler
 
 # Stack memory through a segment that covers every offset, with SP at 0x8000 and the instruction at 0x3000, three bytes
 # long; no resident link and no CFI key.
@@ -56,10 +58,10 @@ def _raised(call: str) -> str:
 # Branches.
 
 
-def test_a_relative_jmp_moves_to_its_address_plus_the_displacement(shared_tree: Any) -> None:
-    # JMP +0x10 (imm8s) at 0x3000.
+def test_a_relative_jmp_moves_to_its_address_plus_the_displacement(shared_tree: Any, assembler: Assembler) -> None:
+    # JMP to 0x3010 at 0x3000: the displacement 0x10 (imm8s).
     tree = shared_tree(["jmp"])
-    jmp = encoded("10", "100100" + "00010000")
+    jmp = assembler.assemble("JMP 0x3010", address=0x3000).data
     assert tree.evaluate(execute_in_mode(jmp, "0b0", "", "next_pc"), "scenario()") == (
         "(SINGLE_STEP, 0x0000000000003010)"
     )
@@ -368,10 +370,10 @@ def test_lret_with_a_reserved_cs_in_its_record_changes_nothing(shared_tree: Any)
 # Stack.
 
 
-def test_push_cs_writes_the_value_of_cs(shared_tree: Any) -> None:
+def test_push_cs_writes_the_value_of_cs(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["push"])
     read = "emulator_read(64, 0x0000000000007FF8, 8)"
-    scenario = execute_in_mode(encoded("0", "0001101"), "0b0", _STACK_SETUP, read)
+    scenario = execute_in_mode(assembler.assemble("PUSH CS").data, "0b0", _STACK_SETUP, read)
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000003FFE)"
 
 
@@ -480,10 +482,10 @@ def test_wrflags_writes_the_flags_of_the_low_16_bits_of_its_source(shared_tree: 
     assert _run(tree, "bits(16)", body) == "0x0005"
 
 
-def test_setf_replaces_flags_with_its_bitmap(shared_tree: Any) -> None:
+def test_setf_replaces_flags_with_its_bitmap(shared_tree: Any, assembler: Assembler) -> None:
     # SETF with the bitmap 0b1010, Z and C.
     tree = shared_tree(["setf"])
-    setf = encoded("110000", "11101110010001" + "1010")
+    setf = assembler.assemble("SETF 0b1010").data
     scenario = execute_in_mode(setf, "0b0", "FLAGS = Mk_FLAGS_value(0x0005);", "sail_zero_extend(FLAGS.bits, 64)")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x000000000000000A)"
 
@@ -491,12 +493,12 @@ def test_setf_replaces_flags_with_its_bitmap(shared_tree: Any) -> None:
 # Moves.
 
 
-def test_nop_changes_no_register_or_flag(shared_tree: Any) -> None:
+def test_nop_changes_no_register_or_flag(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["nop"])
     setup = "R1 = 0x0000000000000011; FLAGS = Mk_FLAGS_value(0x0003); SP = 0x0000000000008000;"
     kept = "R1 == 0x0000000000000011 & SP == 0x0000000000008000 & FLAGS.bits == 0x0003"
     read = f"if {kept} then 0x0000000000000001 else 0x0000000000000000"
-    scenario = execute_in_mode(encoded("0", "0000001"), "0b0", setup, read)
+    scenario = execute_in_mode(assembler.assemble("NOP").data, "0b0", setup, read)
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000000001)"
 
 
@@ -528,10 +530,10 @@ def test_lea_of_a_register_writes_its_value_at_the_size(shared_tree: Any) -> Non
     assert _run(tree, "bits(64)", body) == "0x0000000080001234"
 
 
-def test_mov_q_rn_sp_writes_the_register_to_sp(shared_tree: Any) -> None:
-    # MOV.Q R1, SP.
+def test_mov_q_rn_sp_writes_the_register_to_sp(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["mov"])
-    scenario = execute_in_mode(encoded("0", "1010001"), "0b0", "R1 = 0x0000000000006000;", "SP")
+    mov = assembler.assemble("MOV.Q R1, SP").data
+    scenario = execute_in_mode(mov, "0b0", "R1 = 0x0000000000006000;", "SP")
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0000000000006000)"
 
 

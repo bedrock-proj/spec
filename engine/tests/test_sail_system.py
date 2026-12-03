@@ -7,9 +7,7 @@ from typing import Any
 import pytest
 from sail_scenarios import ENTRY_STATE, FETCH_STATE, PAGED, STEP_STATE, encoded, execute_in_mode, stepped, store
 
-_HALT = encoded("10", "10111000000000")
-_RESET = encoded("10", "10111000000001")
-_ADD_R1_R2 = encoded("10", "00001100010010")  # ADD.Q R1, R2
+from bedrock.statement.assemble import Assembler
 
 # The slots of the base user-state record from the lowest address: the register of each slot and its slot value.
 _USER_SLOTS = [
@@ -116,11 +114,12 @@ def test_restore_of_a_saved_record_gives_back_the_saved_state(shared_tree: Any) 
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def _halted(setup: str, wake: str) -> str:
+def _halted(assembler: Assembler, setup: str, wake: str) -> str:
     """A scenario that executes HALT at 0x2000 in supervisor mode, makes setup, takes one more step, then makes wake
     and takes one more step. It gives PC and the halted state after each of those steps, and the saved PC of the frame
     at SP.
     """
+    code = assembler.assemble("HALT").data + assembler.assemble("ADD.Q R1, R2").data
     return (
         ENTRY_STATE
         + STEP_STATE
@@ -137,7 +136,7 @@ def _halted(setup: str, wake: str) -> str:
           SP = 0x0000000000088000;
           R1 = 0x0000000000000001;
           R2 = 0x0000000000000002;
-          {store(0x2000, _HALT + _ADD_R1_R2)}
+          {store(0x2000, code)}
           PC = 0x0000000000002000;
           step();
           {setup}
@@ -159,18 +158,21 @@ def _halted(setup: str, wake: str) -> str:
         ("interrupt_pending = [|0x000003|];", "interrupt_enabled = [|0x000003|];"),
     ],
 )
-def test_halt_stops_fetch_until_an_event_is_admitted(shared_tree: Any, setup: str, wake: str) -> None:
+def test_halt_stops_fetch_until_an_event_is_admitted(
+    shared_tree: Any, assembler: Assembler, setup: str, wake: str
+) -> None:
     # HALT: after HALT the processor fetches no instruction; ADD at the continuation does not execute. An admitted
     # interrupt or NMI leaves the halted state and is delivered with the continuation, 0x2002, as its saved PC. Time
     # chapter example: a pending identity whose enable bit is 0 is not admissible, and the processor stays halted.
     tree = shared_tree(["halt", "add"])
-    found = tree.evaluate(_halted(setup, wake), "scenario()")
+    found = tree.evaluate(_halted(assembler, setup, wake), "scenario()")
     assert found == "(0x0000000000002002, true, 0x0000000000001000, false, 0x0000000000002002)"
 
 
-def test_halt_in_user_mode_raises_privilege_violation(shared_tree: Any) -> None:
+def test_halt_in_user_mode_raises_privilege_violation(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["halt"])
-    scenario = execute_in_mode(_HALT, "0b0", "halted = false;", "if halted then 0x0000000000000001 else sail_zeros(64)")
+    halt = assembler.assemble("HALT").data
+    scenario = execute_in_mode(halt, "0b0", "halted = false;", "if halted then 0x0000000000000001 else sail_zeros(64)")
     assert tree.evaluate(scenario, "scenario()") == "(PRIVILEGE_VIOLATION, 0x0000000000000000)"
 
 
@@ -191,37 +193,49 @@ def test_prefetch_makes_no_access(shared_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x0807060504030201)"
 
 
-def _rdpmc(counter: int) -> bytes:
-    return encoded("110010", "11101101000101" + "0011", counter.to_bytes(2, "little"))  # RDPMC <counter>, R3
-
-
-@pytest.mark.parametrize(
-    ("counter", "present", "expected"),
-    [
-        (2, "0x0000000000000001", "(SINGLE_STEP, 0x0000000000001234)"),
-        (2, "0x0000000000000000", "(UNAVAILABLE_INSTRUCTION_EXTENSION, 0x0000000000000055)"),
-        (0, "0x0000000000000001", "(RESERVED_INSTRUCTION_ENCODING, 0x0000000000000055)"),
-        (4, "0x0000000000000001", "(RESERVED_INSTRUCTION_ENCODING, 0x0000000000000055)"),
-    ],
-)
-def test_rdpmc_reads_the_counter_of_its_id_in_user_mode(
-    shared_tree: Any, counter: int, present: str, expected: str
-) -> None:
-    # RDPMC and the PERFORMANCE_COUNTERS leaf: ID 2 selects INSTRET, which user mode reads. A counter whose PRESENT is
-    # 0 and an ID that selects no counter (0, the leaf header, and 4) raise their events and leave R3 unchanged.
-    tree = shared_tree(["rdpmc"])
-    setup = (
+def _rdpmc_setup(present: str) -> str:
+    """INSTRET 0x1234 with the PRESENT bit of its PERFORMANCE_COUNTERS index, and R3 0x55."""
+    return (
         f"CPUID_PERFORMANCE_COUNTERS_INSTRET = Mk_CPUID_PERFORMANCE_COUNTERS_INSTRET_value({present});"
         " INSTRET = 0x0000000000001234; R3 = 0x0000000000000055;"
     )
-    assert tree.evaluate(execute_in_mode(_rdpmc(counter), "0b0", setup, "R3"), "scenario()") == expected
 
 
-def test_reset_applies_the_warm_reset_state(shared_tree: Any) -> None:
+@pytest.mark.parametrize(
+    ("present", "expected"),
+    [
+        ("0x0000000000000001", "(SINGLE_STEP, 0x0000000000001234)"),
+        ("0x0000000000000000", "(UNAVAILABLE_INSTRUCTION_EXTENSION, 0x0000000000000055)"),
+    ],
+)
+def test_rdpmc_reads_the_counter_of_its_id_in_user_mode(
+    shared_tree: Any, assembler: Assembler, present: str, expected: str
+) -> None:
+    # RDPMC and the PERFORMANCE_COUNTERS leaf: ID 2 selects INSTRET, which user mode reads. A counter whose PRESENT is
+    # 0 raises its event and leaves R3 unchanged.
+    tree = shared_tree(["rdpmc"])
+    rdpmc = assembler.assemble("RDPMC 2, R3").data
+    assert tree.evaluate(execute_in_mode(rdpmc, "0b0", _rdpmc_setup(present), "R3"), "scenario()") == expected
+
+
+@pytest.mark.parametrize("counter", [0, 4])
+def test_rdpmc_of_an_id_that_selects_no_counter_raises_reserved_instruction_encoding(
+    shared_tree: Any, counter: int
+) -> None:
+    # An ID that selects no counter (0, the leaf header, and 4) leaves R3 unchanged. The assembler gives no encoding
+    # with such an ID, so the bytes of RDPMC <counter>, R3 are written here.
+    tree = shared_tree(["rdpmc"])
+    rdpmc = encoded("110010", "11101101000101" + "0011", counter.to_bytes(2, "little"))
+    found = tree.evaluate(execute_in_mode(rdpmc, "0b0", _rdpmc_setup("0x0000000000000001"), "R3"), "scenario()")
+    assert found == "(RESERVED_INSTRUCTION_ENCODING, 0x0000000000000055)"
+
+
+def test_reset_applies_the_warm_reset_state(shared_tree: Any, assembler: Assembler) -> None:
     # RESET and the Reset sections of the Events and Time chapters: execution resumes at BOOTPC; R1, FLAGS and the
     # counters take 0, STATUS takes 0x10 and CS 0x3FFE; the timebase, BOOTPC and the implementation value of ICAP keep
     # their values; the deadline timer is disarmed and the interrupt file clears its pending and enable bits.
     tree = shared_tree(["reset"])
+    reset = assembler.assemble("RESET").data
     scenario = (
         ENTRY_STATE
         + STEP_STATE
@@ -242,7 +256,7 @@ def test_reset_applies_the_warm_reset_state(shared_tree: Any) -> None:
           interrupt_pending = [|0x000003|];
           interrupt_enabled = [|0x000003|];
           CS = Mk_SEGMENT_value(0x0000000000003F7E);
-          {store(0x2000, _RESET)}
+          {store(0x2000, reset)}
           PC = 0x0000000000002000;
           step();
           (PC, R1, FLAGS.bits, INSTRET, STATUS.bits, CS.bits, TIMEBASE, BOOTPC, DEADLINE_CONTROL[ARMED],
@@ -257,9 +271,10 @@ def test_reset_applies_the_warm_reset_state(shared_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_a_warm_reset_discards_an_nmi_that_is_not_delivered(shared_tree: Any) -> None:
+def test_a_warm_reset_discards_an_nmi_that_is_not_delivered(shared_tree: Any, assembler: Assembler) -> None:
     # U-275: an NMI posted while ECR.V is 0 is pending; after the reset, ECR.V is 0 again and NMI_P stays 0.
     tree = shared_tree(["reset"])
+    reset = assembler.assemble("RESET").data
     scenario = (
         ENTRY_STATE
         + STEP_STATE
@@ -273,7 +288,7 @@ def test_a_warm_reset_discards_an_nmi_that_is_not_delivered(shared_tree: Any) ->
           BOOTPC = 0x0000000000005000;
           nmi_posted = true;
           nmi_selector = 0x000001;
-          {store(0x2000, _RESET)}
+          {store(0x2000, reset)}
           PC = 0x0000000000002000;
           step();
           step();
@@ -284,16 +299,16 @@ def test_a_warm_reset_discards_an_nmi_that_is_not_delivered(shared_tree: Any) ->
     assert tree.evaluate(scenario, "scenario()") == "0b0"
 
 
-def test_reset_in_user_mode_raises_privilege_violation(shared_tree: Any) -> None:
+def test_reset_in_user_mode_raises_privilege_violation(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["reset"])
-    scenario = execute_in_mode(_RESET, "0b0", "R1 = 0x0000000000000011;", "R1")
+    scenario = execute_in_mode(assembler.assemble("RESET").data, "0b0", "R1 = 0x0000000000000011;", "R1")
     assert tree.evaluate(scenario, "scenario()") == "(PRIVILEGE_VIOLATION, 0x0000000000000011)"
 
 
-def test_trace_changes_no_architectural_state(shared_tree: Any) -> None:
+def test_trace_changes_no_architectural_state(shared_tree: Any, assembler: Assembler) -> None:
     # TRACE: the marker goes to the implementation trace stream; FLAGS and the registers keep their values.
     tree = shared_tree(["trace"])
-    trace = encoded("110010", "111011110000001010", bytes([0x34, 0x12]))  # TRACE 0x1234
+    trace = assembler.assemble("TRACE 0x1234").data
     setup = "FLAGS = Mk_FLAGS_value(0x000F); R1 = 0x0000000000000011;"
     read = "sail_zero_extend(FLAGS.bits, 64) + R1"
     assert (
@@ -301,12 +316,7 @@ def test_trace_changes_no_architectural_state(shared_tree: Any) -> None:
     )
 
 
-def _rep(condition: str, counter: str) -> bytes:
-    """REPcc with a condition and a counter register, as 4-bit values."""
-    return encoded("110000", "1110111110" + condition + counter)
-
-
-def test_a_repeat_observes_a_written_memory_operand_without_reading_it(make_tree: Any) -> None:
+def test_a_repeat_observes_a_written_memory_operand_without_reading_it(make_tree: Any, assembler: Assembler) -> None:
     # Repeat Condition section: the observed value of an operand that the body writes is the value that it writes. A
     # body that only stores to a write-only page (AM W) completes its iteration; observing its destination makes no
     # load, so no PAGE_PERMISSION_VIOLATION follows and the processor does not shut down.
@@ -318,7 +328,8 @@ def test_a_repeat_observes_a_written_memory_operand_without_reading_it(make_tree
         function ADD(size, src, dst) = write(dst, read(src))
         """,
     )
-    body = encoded("110001", "00001" + "11" + "0001" + "1001100", bytes([0]))  # ADD.Q R1, [R3 + 0]
+    # The tree changes the semantics of ADD and not its encodings.
+    code = assembler.assemble("REP R2, (ADD.Q R1, [R3 + 0])").data
     scenario = (
         FETCH_STATE
         + PAGED
@@ -336,7 +347,7 @@ def test_a_repeat_observes_a_written_memory_operand_without_reading_it(make_tree
           LKL = sail_zeros(64);
           LANDING_PENDING = 0b0;
           REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
-          {store(0x3000, _rep("0000", "0010") + body)}
+          {store(0x3000, code)}
           PC = 0x0000000000003000;
           R1 = 0x0000000000001234;
           R2 = 0x0000000000000001;
@@ -440,34 +451,31 @@ def test_ssave_writes_the_base_supervisor_state_record(shared_tree: Any) -> None
 
 
 @pytest.mark.parametrize(
-    ("instruction", "encoding", "expected"),
+    ("instruction", "line", "expected"),
     [
-        ("relax", encoded("0", "0001000"), "(SINGLE_STEP, 0x0000000000000011)"),
-        ("yield", encoded("0", "0001001"), "(SINGLE_STEP, 0x0000000000000011)"),
-        ("bkpt", encoded("0", "0000111"), "(EXPLICIT_BREAKPOINT, 0x0000000000000011)"),
-        ("illegal", encoded("0", "0000000"), "(EXPLICIT_ILLEGAL_INSTRUCTION, 0x0000000000000011)"),
+        ("relax", "RELAX", "(SINGLE_STEP, 0x0000000000000011)"),
+        ("yield", "YIELD", "(SINGLE_STEP, 0x0000000000000011)"),
+        ("bkpt", "BKPT", "(EXPLICIT_BREAKPOINT, 0x0000000000000011)"),
+        ("illegal", "ILLEGAL", "(EXPLICIT_ILLEGAL_INSTRUCTION, 0x0000000000000011)"),
     ],
 )
 def test_the_hints_and_the_explicit_events_in_user_mode(
-    shared_tree: Any, instruction: str, encoding: bytes, expected: str
+    shared_tree: Any, assembler: Assembler, instruction: str, line: str, expected: str
 ) -> None:
     # RELAX and YIELD change no register; BKPT raises EXPLICIT_BREAKPOINT and ILLEGAL raises
     # EXPLICIT_ILLEGAL_INSTRUCTION.
     tree = shared_tree([instruction])
+    encoding = assembler.assemble(line).data
     assert tree.evaluate(execute_in_mode(encoding, "0b0", "R1 = 0x0000000000000011;", "R1"), "scenario()") == expected
 
 
 @pytest.mark.parametrize(
-    ("instruction", "encoding"),
-    [
-        ("invtlb", encoded("110000", "111011110000000101")),
-        ("invasid", encoded("110010", "111011110000000100", bytes([0x34, 0x12]))),
-        ("tcancel", encoded("10", "10111000000010")),
-    ],
+    ("instruction", "line"),
+    [("invtlb", "INVTLB"), ("invasid", "INVASID 0x1234"), ("tcancel", "TCANCEL")],
 )
 @pytest.mark.parametrize(("mode", "event"), [("0b1", "SINGLE_STEP"), ("0b0", "PRIVILEGE_VIOLATION")])
 def test_the_supervisor_tlb_and_timer_instructions(
-    shared_tree: Any, instruction: str, encoding: bytes, mode: str, event: str
+    shared_tree: Any, assembler: Assembler, instruction: str, line: str, mode: str, event: str
 ) -> None:
     # INVTLB, INVASID and TCANCEL execute in supervisor mode; TCANCEL disarms the deadline timer and keeps the pending
     # identities of the interrupt file. User mode raises PRIVILEGE_VIOLATION and changes nothing.
@@ -481,7 +489,7 @@ def test_the_supervisor_tlb_and_timer_instructions(
         "sail_zero_extend(DEADLINE_CONTROL[ARMED], 64)"
         " + (if is_empty(interrupt_pending) then 0x0000000000000002 else 0x0000000000000000)"
     )
-    found = tree.evaluate(execute_in_mode(encoding, mode, setup, read), "scenario()")
+    found = tree.evaluate(execute_in_mode(assembler.assemble(line).data, mode, setup, read), "scenario()")
     assert found == f"({event}, 0x{int(armed, 2):016X})"
 
 
@@ -699,16 +707,16 @@ def test_wrstatus_updates_ie_ni_tf_and_rf(shared_tree: Any, source: str, expecte
 
 # Performance counters, the timebase and the cold reset.
 
-# ADD.L R1, [R3 + 0]: with DS over no offset, its load raises SEGMENT_BOUNDS_VIOLATION.
-_ADD_L_R3_TO_R1 = encoded("110001", "00001" + "10" + "0001" + "1001100", bytes([0]))
-
 
 @pytest.mark.parametrize(("enabled", "counted"), [("0b1", "0x0000000000000011"), ("0b0", "0x0000000000000010")])
-def test_instret_counts_a_committed_instruction_while_pmc_en_is_1(shared_tree: Any, enabled: str, counted: str) -> None:
-    # ADD.Q R1, R2 commits; the ADD.L after it faults and does not count.
+def test_instret_counts_a_committed_instruction_while_pmc_en_is_1(
+    shared_tree: Any, assembler: Assembler, enabled: str, counted: str
+) -> None:
+    # ADD.Q R1, R2 commits; the ADD.L R1, [R3 + 0] after it faults and does not count: with DS over no offset, its load
+    # raises SEGMENT_BOUNDS_VIOLATION.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2 + _ADD_L_R3_TO_R1,
+        assembler.assemble("ADD.Q R1, R2").data + assembler.assemble("ADD.L R1, [R3 + 0]").data,
         f"""PMC = [Mk_PMC_value(sail_zeros(64)) with EN = {enabled}];
           INSTRET = 0x0000000000000010;
           R3 = 0x0000000000001000;""",
@@ -781,10 +789,10 @@ def test_a_cold_reset_applies_the_cold_reset_state_with_the_platform_values(shar
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_instret_counts_bkpt_which_completes_before_its_event(shared_tree: Any) -> None:
+def test_instret_counts_bkpt_which_completes_before_its_event(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["bkpt"])
     scenario = stepped(
-        encoded("0", "0000111"),
+        assembler.assemble("BKPT").data,
         "PMC = [Mk_PMC_value(sail_zeros(64)) with EN = 0b1]; INSTRET = sail_zeros(64);",
         "INSTRET",
         "bits(64)",
@@ -792,11 +800,11 @@ def test_instret_counts_bkpt_which_completes_before_its_event(shared_tree: Any) 
     assert tree.evaluate(scenario, "scenario()") == "0x0000000000000001"
 
 
-def test_instret_counts_each_committed_iteration(shared_tree: Any) -> None:
+def test_instret_counts_each_committed_iteration(shared_tree: Any, assembler: Assembler) -> None:
     # REP R2, (ADD.Q R1, R2) with R2 = 2: the REP and its two iterations commit, one in each step.
     tree = shared_tree(["repcc", "add"])
     scenario = stepped(
-        encoded("110000", "1110111110" + "0000" + "0010") + _ADD_R1_R2,
+        assembler.assemble("REP R2, (ADD.Q R1, R2)").data,
         """PMC = [Mk_PMC_value(sail_zeros(64)) with EN = 0b1]; INSTRET = sail_zeros(64);
           REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64)); R2 = 0x0000000000000002;""",
         "INSTRET",

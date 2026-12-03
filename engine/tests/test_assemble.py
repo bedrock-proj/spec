@@ -7,13 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from bedrock.isa import IsaSpec
 from bedrock.statement.assemble import Assembler, PayloadField
-
-
-@pytest.fixture(scope="module")
-def assembler(spec: IsaSpec) -> Assembler:
-    return Assembler(spec.registry)
 
 
 @pytest.mark.parametrize(

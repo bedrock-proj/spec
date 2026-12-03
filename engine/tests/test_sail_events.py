@@ -8,7 +8,9 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from sail_scenarios import FRAME_HEADER, PAGED, encoded, frame_is, frame_slot, stepped
+from sail_scenarios import FRAME_HEADER, PAGED, frame_is, frame_slot, stepped
+
+from bedrock.statement.assemble import Assembler
 
 # The page error code values: ACCESS NONE, READ, WRITE, EXECUTE; ACCESS_SIZE UNAVAILABLE, B, W, L, Q.
 NONE, READ, WRITE, EXECUTE = 0, 1, 2, 3
@@ -61,11 +63,11 @@ _READ_L = "let _ : bits(32) = read_memory(implicit_location(ref DS, {address}))"
 _WINDOW = "DS = Mk_SEGMENT_value(0x0000000000803FFE);"
 
 
-def test_a_basic_event_has_no_payload_slot(shared_tree: Any) -> None:
+def test_a_basic_event_has_no_payload_slot(shared_tree: Any, assembler: Assembler) -> None:
     # WRCR R1 to the unassigned selector 0x7FFF: the BASIC frame is the header alone, 8 slots of 8 bytes.
     tree = shared_tree(["wrcr"])
     scenario = stepped(
-        encoded("110010", "111011010100010001", bytes([0xFF, 0x7F])),
+        assembler.assemble("WRCR R1, 0x7FFF").data,
         "",
         f"({frame_is('INVALID_CONTROL_SELECTOR')},"
         f" unsigned(Mk_FRAME_FRAME_CONTROL({FRAME_HEADER}.FRAME_CONTROL)[FRAME_SIZE]))",
@@ -74,11 +76,11 @@ def test_a_basic_event_has_no_payload_slot(shared_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "(true, 8)"
 
 
-def test_the_frame_holds_the_page_payload_of_an_explicit_operand(shared_tree: Any) -> None:
+def test_the_frame_holds_the_page_payload_of_an_explicit_operand(shared_tree: Any, assembler: Assembler) -> None:
     # ADD.L R1, [R3 + 0] reads its destination, the second explicit operand, through DS, which covers no offset.
     tree = shared_tree(["add"])
     scenario = stepped(
-        encoded("110001", "00001" + "10" + "0001" + "1001100", bytes([0])),
+        assembler.assemble("ADD.L R1, [R3 + 0]").data,
         "DS = Mk_SEGMENT_value(sail_zeros(64)); R3 = 0x0000000000001006;",
         f"({frame_is('SEGMENT_BOUNDS_VIOLATION')}, {frame_slot(0)}, {frame_slot(1)}, {frame_slot(2)})",
         "(bool, bits(64), bits(64), bits(64))",
@@ -166,13 +168,15 @@ def test_a_floating_point_exception_reports_only_its_enabled_causes(shared_tree:
     assert tree.evaluate(scenario, "scenario()") == "(FLOATING_POINT_EXCEPTION, 0x0000000000000004)"
 
 
-def test_a_frame_address_failure_reports_the_address_of_the_failed_frame(shared_tree: Any) -> None:
+def test_a_frame_address_failure_reports_the_address_of_the_failed_frame(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # SYSCALL in supervisor mode enters on SS:SP, and SS covers no offset: the 64-byte basic frame would start at
     # 0x88000 - 0x40. The segment check produces no linear address. The error code holds EVENT_AUX_VALID (bit 26) and
     # FAULT_EA_VALID (bit 24); EVENT_AUX holds the event code of SYSTEM_CALL.
     tree = shared_tree(["syscall"])
     scenario = stepped(
-        encoded("0", "0000101"),
+        assembler.assemble("SYSCALL").data,
         """SS = Mk_SEGMENT_value(sail_zeros(64));
           DSS = Mk_SEGMENT_value(0x0000000000003FFE);
           DSP = 0x0000000000070000;""",

@@ -1,17 +1,14 @@
-"""Sail scenario helpers that the Sail model tests share: the bytes and record of an encoding, stores to physical
-memory, the state that a fetch, a step, an event entry or a paged access needs.
+"""Sail scenario helpers that the Sail model tests share: the record of an instruction, the bytes of an encoding that
+the assembler does not give, stores to physical memory, the state that a fetch, a step, an event entry or a paged
+access needs.
 """
 
 from __future__ import annotations
 
 
-def instruction_record(framing: str, opcode: str, payload: bytes = b"") -> str:
-    """The instruction record of an encoding: framing and opcode bits from bit 7 of byte 0, then the payload bytes,
-    byte i in bits 8i + 7 .. 8i of a 136-bit value.
-    """
-    bits = framing + opcode
-    data = int(bits, 2).to_bytes(len(bits) // 8, "big") + payload
-    return f"0x{sum(byte << 8 * index for index, byte in enumerate(data)):034X}"
+def as_record(data: bytes) -> str:
+    """The instruction record of the bytes of an instruction: byte i in bits 8i + 7 .. 8i of a 136-bit value."""
+    return f"0x{int.from_bytes(data, 'little'):034X}"
 
 
 # An implementation with every extension of the directory.
@@ -57,7 +54,9 @@ FETCH_STATE = """
 
 
 def encoded(framing: str, opcode: str, payload: bytes = b"") -> bytes:
-    """The bytes of an encoding in memory order: framing and opcode bits from bit 7 of byte 0, then the payload."""
+    """The bytes of an encoding in memory order: framing and opcode bits from bit 7 of byte 0, then the payload. For an
+    encoding that the assembler does not give: a value that its operand does not allow.
+    """
     bits = framing + opcode
     return int(bits, 2).to_bytes(len(bits) // 8, "big") + payload
 

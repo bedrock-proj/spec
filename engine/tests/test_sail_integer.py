@@ -8,7 +8,9 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from sail_scenarios import PAGED, encoded, stepped, store
+from sail_scenarios import PAGED, stepped, store
+
+from bedrock.statement.assemble import Assembler
 
 # The state of a scenario that reads or writes memory: data at physical address 0x2000 through DS, without paging.
 _MEMORY = """
@@ -693,12 +695,14 @@ def test_a_memory_operand_that_is_only_read_is_one_load_in_mmio(shared_tree: Any
     assert result == "(SINGLE_STEP, 0x00000000000000F0, 0x00000000000000F3)"
 
 
-def test_a_register_operand_before_an_ea_operand_reads_the_value_before_the_autoupdate(shared_tree: Any) -> None:
+def test_a_register_operand_before_an_ea_operand_reads_the_value_before_the_autoupdate(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # ADD.L R3, [R3++] (the EXT escape with one descriptor byte, BASEPOSTINC of R3): the operands evaluate in syntax
     # order, so src is R3 before the EA operand increments it (Operand Evaluation section of the EA chapter).
     tree = shared_tree(["add"])
     scenario = stepped(
-        encoded("110001", "00001" + "10" + "0011" + "0110100", bytes([0x9C])),
+        assembler.assemble("ADD.L R3, [R3++]").data,
         f"R3 = 0x0000000000001000; {store(0x1000, bytes([5, 0, 0, 0]))}",
         "(emulator_read(64, 0x0000000000001000, 4), R3)",
         "(bits(32), bits(64))",

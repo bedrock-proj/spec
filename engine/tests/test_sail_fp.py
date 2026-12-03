@@ -5,9 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from sail_scenarios import PAGED, instruction_record, store
+from sail_scenarios import PAGED, as_record, encoded, store
 
 from bedrock.errors import LoadError
+from bedrock.statement.assemble import Assembler
 
 FP_STATE = """
           FSTATUS = Mk_FSTATUS_value(0x0000);
@@ -859,19 +860,11 @@ def test_fmovcr_writes_the_encoding_that_the_constant_table_gives(
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-@pytest.mark.parametrize(
-    ("constant_id", "expected"),
-    [
-        (0x01, '"NEG_ZERO"'),
-        # Decode Results item 9: the whole payload is the ID, so 0x41 is not NEG_ZERO and 0x0A is not in the table.
-        (0x41, '"RESERVED_INSTRUCTION_ENCODING"'),
-        (0x0A, '"RESERVED_INSTRUCTION_ENCODING"'),
-    ],
-)
-def test_fmovcr_decodes_only_a_constant_id_of_its_table(make_tree: Any, constant_id: int, expected: str) -> None:
-    tree = make_tree(["fmovcr"])
-    record = instruction_record("110001", "11101100100" + "0" + "00" + "0010", bytes([constant_id]))  # FMOVCR.S id, F2
-    scenario = f"""
+def _fmovcr_decode(record: str) -> str:
+    """A scenario that decodes record: "NEG_ZERO" for FMOVCR of NEG_ZERO, "RESERVED_INSTRUCTION_ENCODING", or another
+    string.
+    """
+    return f"""
         val scenario : unit -> string
         function scenario() = {{
           CPUID_EXTENSION_DIRECTORY_FEATURES = [Mk_CPUID_EXTENSION_DIRECTORY_FEATURES_value(sail_zeros(64))
@@ -884,7 +877,21 @@ def test_fmovcr_decodes_only_a_constant_id_of_its_table(make_tree: Any, constant
           }} catch {{ Event(RESERVED_INSTRUCTION_ENCODING, _) => "RESERVED_INSTRUCTION_ENCODING", _ => "event" }}
         }}
     """
-    assert tree.evaluate(scenario, "scenario()") == expected
+
+
+def test_fmovcr_decodes_a_constant_id_of_its_table(make_tree: Any, assembler: Assembler) -> None:
+    tree = make_tree(["fmovcr"])
+    record = as_record(assembler.assemble("FMOVCR.S 0x01, F2").data)
+    assert tree.evaluate(_fmovcr_decode(record), "scenario()") == '"NEG_ZERO"'
+
+
+@pytest.mark.parametrize("constant_id", [0x41, 0x0A])
+def test_fmovcr_decodes_only_a_constant_id_of_its_table(make_tree: Any, constant_id: int) -> None:
+    # Decode Results item 9: the whole payload is the ID, so 0x41 is not NEG_ZERO and 0x0A is not in the table. The
+    # assembler gives no line with such an ID, so the bytes of FMOVCR.S <constant_id>, F2 are written here.
+    tree = make_tree(["fmovcr"])
+    record = as_record(encoded("110001", "11101100100" + "0" + "00" + "0010", bytes([constant_id])))
+    assert tree.evaluate(_fmovcr_decode(record), "scenario()") == '"RESERVED_INSTRUCTION_ENCODING"'
 
 
 _RECORD_MEMORY = """

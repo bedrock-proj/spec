@@ -7,7 +7,9 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from sail_scenarios import FRAME_HEADER, encoded, frame_is, frame_slot, stepped, store
+from sail_scenarios import FRAME_HEADER, frame_is, frame_slot, stepped, store
+
+from bedrock.statement.assemble import Assembler
 
 DTRSEL = 0x0400
 DTRDATA = 0x0401
@@ -203,25 +205,16 @@ def _watchpoint_code(slot: int, size: int, operand: int, user: int) -> int:
     return 1 << 42 | user << 40 | size << 24 | operand << 16 | slot
 
 
-_ADD_R1_R2 = encoded("10", "00001" + "1" + "0001" + "0010")  # ADD.Q R1, R2
-_ADD_L_R1_TO_R3 = encoded("110001", "00001" + "10" + "0001" + "1001100", bytes([0]))  # ADD.L R1, [R3 + 0]
-_ADD_L_R3_TO_R1 = encoded("110001", "01001" + "10" + "0001" + "1001100", bytes([0]))  # ADD.L [R3 + 0], R1
-_ADD_Q_R3_TO_R1 = encoded("110001", "01001" + "11" + "0001" + "1001100", bytes([0]))  # ADD.Q [R3 + 0], R1
-# ADD.L [R3++], R1: the EXT escape with one descriptor byte, BASEPOSTINC of R3.
-_ADD_L_R3_INC_TO_R1 = encoded("110001", "01001" + "10" + "0001" + "0110100", bytes([0x9C]))
-_CALL = encoded("110010", "111011110000000010", bytes([0x10, 0x00]))  # CALL +0x10
-_REP_R2 = encoded("110000", "1110111110" + "0000" + "0010")  # REP R2
-# VGATHER.Q P0, P1, [R1 + R2], V1
-_VGATHER = encoded("110011", "111111100000010000" + "11" + "0" + "0001" + "0000" + "0001" + "0010" + "00001")
-
 _SAVED_RF = f"Mk_STATUS_value(Mk_FRAME_FRAME_CONTROL({FRAME_HEADER}.FRAME_CONTROL)[STATUS])[RF]"
 
 
-def test_an_execution_match_raises_execution_breakpoint_before_the_instruction(shared_tree: Any) -> None:
+def test_an_execution_match_raises_execution_breakpoint_before_the_instruction(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # The saved PC is the instruction, the saved RF is 1, the handler runs with RF 0 and ADD has no effect.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2,
+        assembler.assemble("ADD.Q R1, R2").data,
         f"{_slot(3, 0x3000, 0x3001, X | S)} R1 = 0x0000000000000011; R2 = 0x0000000000000022;",
         f"({frame_is('EXECUTION_BREAKPOINT')}, {FRAME_HEADER}.SAVED_PC, {_SAVED_RF}, {frame_slot(0)}, R2, STATUS[RF])",
         "(bool, bits(64), bits(1), bits(64), bits(64), bits(1))",
@@ -230,10 +223,10 @@ def test_an_execution_match_raises_execution_breakpoint_before_the_instruction(s
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_a_user_mode_execution_match_saves_rf_in_the_user_context_bank(shared_tree: Any) -> None:
+def test_a_user_mode_execution_match_saves_rf_in_the_user_context_bank(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2,
+        assembler.assemble("ADD.Q R1, R2").data,
         _slot(3, 0x3000, 0x3001, X | U),
         "(UINFO[EVENT_CODE] == event_code(EXECUTION_BREAKPOINT), UPC, Mk_STATUS_value(UCTL[STATUS])[RF],"
         " emulator_read(64, SP, 8))",
@@ -243,10 +236,10 @@ def test_a_user_mode_execution_match_saves_rf_in_the_user_context_bank(shared_tr
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003000, 0b1, 0x0000000000000003)"
 
 
-def test_an_execution_in_another_domain_does_not_match(shared_tree: Any) -> None:
+def test_an_execution_in_another_domain_does_not_match(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2,
+        assembler.assemble("ADD.Q R1, R2").data,
         f"{_slot(3, 0x3000, 0x3001, X | U)} R1 = 0x0000000000000011; R2 = 0x0000000000000022;",
         "(R2, PC)",
         "(bits(64), bits(64))",
@@ -254,12 +247,14 @@ def test_an_execution_in_another_domain_does_not_match(shared_tree: Any) -> None
     assert tree.evaluate(scenario, "scenario()") == "(0x0000000000000033, 0x0000000000003002)"
 
 
-def test_a_store_with_a_byte_in_the_range_raises_memory_write_watchpoint(shared_tree: Any) -> None:
+def test_a_store_with_a_byte_in_the_range_raises_memory_write_watchpoint(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # The chapter's example: slot 2 watches user-domain writes to [0x1000, 0x1008); a 4-byte user-mode store to 0x1006
     # writes 0x1006 and 0x1007 in the range. The user-origin entry puts the payload at SP, and the store writes nothing.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_L_R1_TO_R3,
+        assembler.assemble("ADD.L R1, [R3 + 0]").data,
         f"{_WATCHPOINT} R1 = 0x0000000000000001; R3 = 0x0000000000001006;"
         f" {store(0x1006, bytes([0x10, 0x20, 0x30, 0x40]))}",
         "(UINFO[EVENT_CODE] == event_code(MEMORY_WRITE_WATCHPOINT), emulator_read(64, SP, 8),"
@@ -274,38 +269,35 @@ def test_a_store_with_a_byte_in_the_range_raises_memory_write_watchpoint(shared_
 
 
 @pytest.mark.parametrize(
-    ("code", "address"),
+    ("line", "address"),
     [
-        (_ADD_L_R1_TO_R3, 0x1008),  # a store after the range
-        (_ADD_L_R3_TO_R1, 0x1004),  # a load in the range of a write watchpoint
+        ("ADD.L R1, [R3 + 0]", 0x1008),  # a store after the range
+        ("ADD.L [R3 + 0], R1", 0x1004),  # a load in the range of a write watchpoint
     ],
 )
 def test_an_access_outside_the_range_or_of_another_kind_does_not_match(
-    shared_tree: Any, code: bytes, address: int
+    shared_tree: Any, assembler: Assembler, line: str, address: int
 ) -> None:
     tree = shared_tree(["add"])
+    code = assembler.assemble(line).data
     scenario = stepped(
         code, f"{_WATCHPOINT} R1 = 0x0000000000000001; R3 = 0x{address:016X};", "PC", "bits(64)", user=True
     )
     assert tree.evaluate(scenario, "scenario()") == "0x0000000000003004"
 
 
-def test_a_load_reports_its_effective_and_linear_address(shared_tree: Any) -> None:
+def test_a_load_reports_its_effective_and_linear_address(shared_tree: Any, assembler: Assembler) -> None:
     # DS is a translated window from base 0x10000: the effective address 0x20 has the linear address 0x10020. The
     # source is the only EA operand of the form, so its memory-operand number is 0.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_Q_R3_TO_R1,
+        assembler.assemble("ADD.Q [R3 + 0], R1").data,
         f"{_slot(1, 0x20, 0x28, R | S)} DS = Mk_SEGMENT_value(0x0000000000013FFE); R3 = 0x0000000000000020;",
         f"({frame_is('MEMORY_READ_WATCHPOINT')}, {frame_slot(0)}, {frame_slot(1)}, {frame_slot(2)})",
         "(bool, bits(64), bits(64), bits(64))",
     )
     code = _watchpoint_code(1, 8, 0, 0)
     assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{code:016X}, 0x0000000000000020, 0x0000000000010020)"
-
-
-# MOV.Q [R1 + 0], [R2 + 0]: two EA operands, each with a one-byte displacement.
-_MOV_MEMORY = encoded("110011", "1111000100" + "11" + "1000100" + "1001000", bytes([0, 0]))
 
 
 @pytest.mark.parametrize(
@@ -316,11 +308,12 @@ _MOV_MEMORY = encoded("110011", "1111000100" + "11" + "1000100" + "1001000", byt
     ],
 )
 def test_the_operand_of_a_watchpoint_counts_the_memory_operands_in_syntax_order(
-    shared_tree: Any, config: int, address: int, event: str, operand: int
+    shared_tree: Any, assembler: Assembler, config: int, address: int, event: str, operand: int
 ) -> None:
+    # Two EA operands, each with a one-byte displacement.
     tree = shared_tree(["mov"])
     scenario = stepped(
-        _MOV_MEMORY,
+        assembler.assemble("MOV.Q [R1 + 0], [R2 + 0]").data,
         f"{_slot(1, address, address + 8, config)} R1 = 0x0000000000001000; R2 = 0x0000000000002000;",
         f"({frame_is(event)}, {frame_slot(0)})",
         "(bool, bits(64))",
@@ -328,11 +321,11 @@ def test_the_operand_of_a_watchpoint_counts_the_memory_operands_in_syntax_order(
     assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{_watchpoint_code(1, 8, operand, 0):016X})"
 
 
-def test_the_lowest_numbered_matching_slot_raises_the_event(shared_tree: Any) -> None:
+def test_the_lowest_numbered_matching_slot_raises_the_event(shared_tree: Any, assembler: Assembler) -> None:
     # Slot 3 is written after slot 1.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_L_R1_TO_R3,
+        assembler.assemble("ADD.L R1, [R3 + 0]").data,
         f"{_slot(1, 0x1004, 0x1005, W | S)} {_slot(3, 0x1000, 0x2000, W | S)} R3 = 0x0000000000001004;",
         f"({frame_is('MEMORY_WRITE_WATCHPOINT')}, {frame_slot(0)})",
         "(bool, bits(64))",
@@ -340,11 +333,11 @@ def test_the_lowest_numbered_matching_slot_raises_the_event(shared_tree: Any) ->
     assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{_watchpoint_code(1, 4, 0, 0):016X})"
 
 
-def test_an_event_of_an_access_check_comes_before_a_trigger_event(shared_tree: Any) -> None:
+def test_an_event_of_an_access_check_comes_before_a_trigger_event(shared_tree: Any, assembler: Assembler) -> None:
     # The instruction matches an execution slot, and DS covers no offset.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_L_R1_TO_R3,
+        assembler.assemble("ADD.L R1, [R3 + 0]").data,
         f"{_slot(0, 0x3000, 0x3001, X | S)} DS = Mk_SEGMENT_value(sail_zeros(64));",
         frame_is("SEGMENT_BOUNDS_VIOLATION"),
         "bool",
@@ -352,11 +345,11 @@ def test_an_event_of_an_access_check_comes_before_a_trigger_event(shared_tree: A
     assert tree.evaluate(scenario, "scenario()") == "true"
 
 
-def test_a_matching_stack_write_leaves_sp_and_pc_unchanged(shared_tree: Any) -> None:
-    # CALL writes the continuation to the 8 bytes below SP, an implicit access.
+def test_a_matching_stack_write_leaves_sp_and_pc_unchanged(shared_tree: Any, assembler: Assembler) -> None:
+    # CALL to 0x3010 at 0x3000 writes the continuation to the 8 bytes below SP, an implicit access.
     tree = shared_tree(["call"])
     scenario = stepped(
-        _CALL,
+        assembler.assemble("CALL 0x3010", address=0x3000).data,
         _slot(2, 0x87FF8, 0x88000, W | S),
         f"({frame_is('MEMORY_WRITE_WATCHPOINT')}, {frame_slot(0)}, {FRAME_HEADER}.SAVED_SP, {FRAME_HEADER}.SAVED_PC)",
         "(bool, bits(64), bits(64), bits(64))",
@@ -365,11 +358,11 @@ def test_a_matching_stack_write_leaves_sp_and_pc_unchanged(shared_tree: Any) -> 
     assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{code:016X}, 0x0000000000088000, 0x0000000000003000)"
 
 
-def test_the_frame_of_an_event_entry_does_not_match(shared_tree: Any) -> None:
+def test_the_frame_of_an_event_entry_does_not_match(shared_tree: Any, assembler: Assembler) -> None:
     # Slot 1 watches the stack where the entry writes the frame of the execution breakpoint of slot 2.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2,
+        assembler.assemble("ADD.Q R1, R2").data,
         f"{_slot(1, 0x80000, 0x88000, W | S)} {_slot(2, 0x3000, 0x3001, X | S)}",
         f"({frame_is('EXECUTION_BREAKPOINT')}, {frame_slot(0)}, shutdown)",
         "(bool, bits(64), bool)",
@@ -405,12 +398,12 @@ def test_only_an_access_that_the_instruction_makes_matches(shared_tree: Any, acc
     assert _run(tree, "bool", body) == matches
 
 
-def test_an_iteration_that_matches_keeps_the_iterations_before_it(shared_tree: Any) -> None:
+def test_an_iteration_that_matches_keeps_the_iterations_before_it(shared_tree: Any, assembler: Assembler) -> None:
     # REP R2, (ADD.L [R3++], R1): the third iteration reads 0x1008, in the range of slot 1. Two iterations add 1 and 2
     # and leave the counter 3; the event saves the address of the REP.
     tree = shared_tree(["repcc", "add"])
     scenario = stepped(
-        _REP_R2 + _ADD_L_R3_INC_TO_R1,
+        assembler.assemble("REP R2, (ADD.L [R3++], R1)").data,
         f"""{_slot(1, 0x1008, 0x100C, R | S)}
           REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
           {store(0x1000, bytes([1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0]))}
@@ -423,10 +416,10 @@ def test_an_iteration_that_matches_keeps_the_iterations_before_it(shared_tree: A
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_the_address_of_a_rep_matches_when_the_repeat_starts(shared_tree: Any) -> None:
+def test_the_address_of_a_rep_matches_when_the_repeat_starts(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["repcc", "add"])
     scenario = stepped(
-        _REP_R2 + _ADD_L_R3_INC_TO_R1,
+        assembler.assemble("REP R2, (ADD.L [R3++], R1)").data,
         f"""{_slot(0, 0x3000, 0x3001, X | S)}
           REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
           R2 = 0x0000000000000005; R3 = 0x0000000000001000;""",
@@ -436,12 +429,12 @@ def test_the_address_of_a_rep_matches_when_the_repeat_starts(shared_tree: Any) -
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003000, 0x0000000000000005, 0b0)"
 
 
-def test_a_gather_element_that_matches_keeps_the_elements_before_it(shared_tree: Any) -> None:
+def test_a_gather_element_that_matches_keeps_the_elements_before_it(shared_tree: Any, assembler: Assembler) -> None:
     # VGATHER.Q of elements 0 and 1 at 0x5000 and 0x5008: the first execution completes element 0, and the second
     # matches the read watchpoint of element 1.
     tree = shared_tree(["vgather"])
     scenario = stepped(
-        _VGATHER,
+        assembler.assemble("VGATHER.Q P0, P1, [R1 + R2], V1").data,
         f"""{_slot(1, 0x5008, 0x5010, R | S)}
           max_vlen_log2_quadwords = 1;
           VSTATUS = Mk_VSTATUS_value(0x0001);
@@ -461,19 +454,17 @@ def test_a_gather_element_that_matches_keeps_the_elements_before_it(shared_tree:
 
 # The trace unit: STATUS.RF and STATUS.TF.
 
-_WRSTATUS_R1 = encoded("110000", "11101101010010" + "0001")  # WRSTATUS R1
-
 
 def _with_status(fields: str) -> str:
     """Sail that sets fields of STATUS in supervisor mode."""
     return f"STATUS = [Mk_STATUS_value(0x0000) with PM = 0b1, {fields}];"
 
 
-def test_a_trace_unit_with_rf_raises_no_trigger_and_clears_rf(shared_tree: Any) -> None:
+def test_a_trace_unit_with_rf_raises_no_trigger_and_clears_rf(shared_tree: Any, assembler: Assembler) -> None:
     # The instruction at 0x3000 commits without the event of slot 3; executed again, it raises it.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2,
+        assembler.assemble("ADD.Q R1, R2").data,
         f"{_slot(3, 0x3000, 0x3001, X | S)} {_with_status('RF = 0b1')}"
         " R1 = 0x0000000000000011; R2 = 0x0000000000000022;",
         f"""let after = (R2, STATUS[RF]);
@@ -485,10 +476,10 @@ def test_a_trace_unit_with_rf_raises_no_trigger_and_clears_rf(shared_tree: Any) 
     assert tree.evaluate(scenario, "scenario()") == "((0x0000000000000033, 0b0), true, 0x0000000000003000)"
 
 
-def test_an_event_before_the_commit_keeps_rf(shared_tree: Any) -> None:
+def test_an_event_before_the_commit_keeps_rf(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_L_R1_TO_R3,
+        assembler.assemble("ADD.L R1, [R3 + 0]").data,
         f"{_with_status('RF = 0b1')} DS = Mk_SEGMENT_value(sail_zeros(64));",
         f"({frame_is('SEGMENT_BOUNDS_VIOLATION')}, {_SAVED_RF}, STATUS[RF])",
         "(bool, bits(1), bits(1))",
@@ -496,12 +487,14 @@ def test_an_event_before_the_commit_keeps_rf(shared_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "(true, 0b1, 0b0)"
 
 
-def test_the_first_iteration_shares_the_trace_unit_of_the_start_of_the_repeat(shared_tree: Any) -> None:
+def test_the_first_iteration_shares_the_trace_unit_of_the_start_of_the_repeat(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # With RF 1 at the REP, the first iteration raises no event of slot 0 on the body at 0x3003 and clears RF; the
     # second iteration raises it.
     tree = shared_tree(["repcc", "add"])
     scenario = stepped(
-        _REP_R2 + _ADD_L_R3_INC_TO_R1,
+        assembler.assemble("REP R2, (ADD.L [R3++], R1)").data,
         f"""{_slot(0, 0x3003, 0x3004, X | S)} {_with_status("RF = 0b1")}
           REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
           {store(0x1000, bytes([1, 0, 0, 0, 2, 0, 0, 0]))}
@@ -513,11 +506,11 @@ def test_the_first_iteration_shares_the_trace_unit_of_the_start_of_the_repeat(sh
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003000, 0x0000000000000001, 0b1)"
 
 
-def test_a_trace_unit_with_tf_raises_single_step_after_it_commits(shared_tree: Any) -> None:
+def test_a_trace_unit_with_tf_raises_single_step_after_it_commits(shared_tree: Any, assembler: Assembler) -> None:
     # The saved PC is the next instruction, and the handler runs with TF 0.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2,
+        assembler.assemble("ADD.Q R1, R2").data,
         f"{_with_status('TF = 0b1')} R1 = 0x0000000000000011; R2 = 0x0000000000000022;",
         f"({frame_is('SINGLE_STEP')}, {FRAME_HEADER}.SAVED_PC, R2, STATUS[TF])",
         "(bool, bits(64), bits(64), bits(1))",
@@ -525,11 +518,11 @@ def test_a_trace_unit_with_tf_raises_single_step_after_it_commits(shared_tree: A
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003002, 0x0000000000000033, 0b0)"
 
 
-def test_the_instruction_after_wrstatus_sets_tf_raises_single_step(shared_tree: Any) -> None:
+def test_the_instruction_after_wrstatus_sets_tf_raises_single_step(shared_tree: Any, assembler: Assembler) -> None:
     # WRSTATUS at 0x3000 samples TF 0; ADD at 0x3003 samples TF 1.
     tree = shared_tree(["wrstatus", "add"])
     scenario = stepped(
-        _WRSTATUS_R1 + _ADD_R1_R2,
+        assembler.assemble("WRSTATUS R1").data + assembler.assemble("ADD.Q R1, R2").data,
         "R1 = sail_zero_extend([STATUS with TF = 0b1].bits, 64);",
         f"""let after = (PC, STATUS[TF]);
           step();
@@ -539,12 +532,14 @@ def test_the_instruction_after_wrstatus_sets_tf_raises_single_step(shared_tree: 
     assert tree.evaluate(scenario, "scenario()") == "((0x0000000000003003, 0b1), true, 0x0000000000003005)"
 
 
-def test_single_step_comes_before_an_nmi_that_is_pending_after_the_instruction(shared_tree: Any) -> None:
+def test_single_step_comes_before_an_nmi_that_is_pending_after_the_instruction(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # The Event Priority section's example: the NMI enters at the boundary before the first instruction of the
     # SINGLE_STEP handler at EPC.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2,
+        assembler.assemble("ADD.Q R1, R2").data,
         _with_status("TF = 0b1"),
         f"""let single_step = {frame_is("SINGLE_STEP")};
           nmi_posted = true;
@@ -556,12 +551,12 @@ def test_single_step_comes_before_an_nmi_that_is_pending_after_the_instruction(s
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000001000)"
 
 
-def test_each_iteration_is_one_trace_unit_for_single_step(shared_tree: Any) -> None:
+def test_each_iteration_is_one_trace_unit_for_single_step(shared_tree: Any, assembler: Assembler) -> None:
     # The start of the repeat raises no SINGLE_STEP; the first iteration does, with the address of the REP while the
     # repeat goes on.
     tree = shared_tree(["repcc", "add"])
     scenario = stepped(
-        _REP_R2 + _ADD_L_R3_INC_TO_R1,
+        assembler.assemble("REP R2, (ADD.L [R3++], R1)").data,
         f"""{_with_status("TF = 0b1")}
           REPEAT_CONTROL = Mk_REPEAT_CONTROL_value(sail_zeros(64));
           R1 = 0x0000000000000000; R2 = 0x0000000000000005; R3 = 0x0000000000001000;""",
@@ -574,10 +569,10 @@ def test_each_iteration_is_one_trace_unit_for_single_step(shared_tree: Any) -> N
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
-def test_a_trace_unit_that_ends_in_an_event_raises_no_single_step(shared_tree: Any) -> None:
+def test_a_trace_unit_that_ends_in_an_event_raises_no_single_step(shared_tree: Any, assembler: Assembler) -> None:
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_L_R1_TO_R3,
+        assembler.assemble("ADD.L R1, [R3 + 0]").data,
         f"{_with_status('TF = 0b1')} DS = Mk_SEGMENT_value(sail_zeros(64));",
         f"({frame_is('SEGMENT_BOUNDS_VIOLATION')}, {FRAME_HEADER}.SAVED_SP)",
         "(bool, bits(64))",
@@ -586,15 +581,11 @@ def test_a_trace_unit_that_ends_in_an_event_raises_no_single_step(shared_tree: A
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000088000)"
 
 
-_BKPT = encoded("0", "0000111")
-_HALT = encoded("10", "10111000000000")
-
-
-def test_bkpt_commits_its_trace_unit_and_clears_rf(shared_tree: Any) -> None:
+def test_bkpt_commits_its_trace_unit_and_clears_rf(shared_tree: Any, assembler: Assembler) -> None:
     # U-273: BKPT completes, so a sampled RF of 1 is cleared before the entry saves STATUS, and no SINGLE_STEP follows.
     tree = shared_tree(["bkpt"])
     scenario = stepped(
-        _BKPT,
+        assembler.assemble("BKPT").data,
         _with_status("RF = 0b1, TF = 0b1"),
         f"({frame_is('EXPLICIT_BREAKPOINT')}, {FRAME_HEADER}.SAVED_PC, {_SAVED_RF})",
         "(bool, bits(64), bits(1))",
@@ -602,11 +593,11 @@ def test_bkpt_commits_its_trace_unit_and_clears_rf(shared_tree: Any) -> None:
     assert tree.evaluate(scenario, "scenario()") == "(true, 0x0000000000003001, 0b0)"
 
 
-def test_the_entry_of_single_step_after_halt_ends_the_halted_state(shared_tree: Any) -> None:
+def test_the_entry_of_single_step_after_halt_ends_the_halted_state(shared_tree: Any, assembler: Assembler) -> None:
     # U-274: the SINGLE_STEP handler at EPC runs at once; the saved PC is the instruction after HALT.
     tree = shared_tree(["halt"])
     scenario = stepped(
-        _HALT,
+        assembler.assemble("HALT").data,
         _with_status("TF = 0b1"),
         f"({frame_is('SINGLE_STEP')}, {FRAME_HEADER}.SAVED_PC, halted, PC)",
         "(bool, bits(64), bool, bits(64))",
@@ -617,11 +608,13 @@ def test_the_entry_of_single_step_after_halt_ends_the_halted_state(shared_tree: 
 # The events that come after the trigger events (U-272) and the effects of the evaluation.
 
 
-def test_the_execution_breakpoint_of_bkpt_comes_before_explicit_breakpoint(shared_tree: Any) -> None:
+def test_the_execution_breakpoint_of_bkpt_comes_before_explicit_breakpoint(
+    shared_tree: Any, assembler: Assembler
+) -> None:
     # BKPT raises EXPLICIT_BREAKPOINT after it completes, so the match of its address raises its event first.
     tree = shared_tree(["bkpt"])
     scenario = stepped(
-        _BKPT,
+        assembler.assemble("BKPT").data,
         _slot(3, 0x3000, 0x3001, X | S),
         f"({frame_is('EXECUTION_BREAKPOINT')}, {FRAME_HEADER}.SAVED_PC)",
         "(bool, bits(64))",
@@ -657,11 +650,12 @@ def test_an_mmio_load_during_the_evaluation_does_not_reach_the_device(shared_tre
     assert _run(tree, "bits(8)", body) == "0x00"
 
 
-def test_a_gather_is_one_trace_unit_for_single_step(shared_tree: Any) -> None:
+def test_a_gather_is_one_trace_unit_for_single_step(shared_tree: Any, assembler: Assembler) -> None:
     # Two executions complete elements 0 and 1; SINGLE_STEP follows the second with the next instruction as saved PC.
     tree = shared_tree(["vgather"])
+    vgather = assembler.assemble("VGATHER.Q P0, P1, [R1 + R2], V1").data
     scenario = stepped(
-        _VGATHER,
+        vgather,
         f"""{_with_status("TF = 0b1")}
           max_vlen_log2_quadwords = 1;
           VSTATUS = Mk_VSTATUS_value(0x0001);
@@ -674,15 +668,15 @@ def test_a_gather_is_one_trace_unit_for_single_step(shared_tree: Any) -> None:
         "(bool, bits(64), bits(64), bits(16))",
         steps=2,
     )
-    saved_pc = 0x3000 + len(_VGATHER)
+    saved_pc = 0x3000 + len(vgather)
     assert tree.evaluate(scenario, "scenario()") == f"(true, 0x{saved_pc:016X}, 0x0000000000088000, 0x0101)"
 
 
-def test_the_delivery_failure_of_a_trigger_event_saves_rf(shared_tree: Any) -> None:
+def test_the_delivery_failure_of_a_trigger_event_saves_rf(shared_tree: Any, assembler: Assembler) -> None:
     # SS covers no offset, so the frame of the execution breakpoint fails and the delivery failure enters on DSS:DSP.
     tree = shared_tree(["add"])
     scenario = stepped(
-        _ADD_R1_R2,
+        assembler.assemble("ADD.Q R1, R2").data,
         f"""{_slot(3, 0x3000, 0x3001, X | S)}
           SS = Mk_SEGMENT_value(sail_zeros(64));
           DSS = Mk_SEGMENT_value(0x0000000000003FFE);
