@@ -134,6 +134,12 @@ def test_own_error_code_needs_its_file(tree: Tree) -> None:
         tree.load()
 
 
+def test_the_keys_of_an_own_error_code_are_checked(tree: Tree) -> None:
+    tree.replace("isa/event/classes/exception/machine_check/source.yaml", "{value: 1,", "{value: 0,")
+    with pytest.raises(LoadError, match="key 0x0 in .*MACHINE_CHECK_ERROR_CODE/SOURCE numbers conflicts"):
+        tree.load()
+
+
 def test_only_a_fixed_class_declares_events(tree: Tree) -> None:
     tree.write("isa/event/classes/interrupt/event.yaml", "- tick\n")
     tree.write(

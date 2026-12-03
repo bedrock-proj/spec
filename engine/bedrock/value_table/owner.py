@@ -26,3 +26,6 @@ class ValueTableOwnerMixin(BaseModel, AttachmentOwnerMixin):
 
     def attachments(self) -> list[Attachment]:
         return [Attachment(file, ValueTable[TableValue], self._tables.append) for file in self.value_tables]
+
+    def attached(self) -> list[Any]:
+        return self.tables

@@ -68,6 +68,9 @@ class Instruction(Entity, AttachmentOwnerMixin):
     def attachments(self) -> list[Attachment]:
         return [Attachment(file, OperandTable, self._tables.append) for file in self.operand_tables]
 
+    def attached(self) -> list[Any]:
+        return self.tables
+
     @model_validator(mode="before")
     @classmethod
     def _implicit_names(cls, data: Any) -> Any:

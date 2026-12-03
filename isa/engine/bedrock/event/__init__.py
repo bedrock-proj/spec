@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, PrivateAttr
 
@@ -42,6 +42,9 @@ class Event(Entity, AttachmentOwnerMixin):
 
     def attachments(self) -> list[Attachment]:
         return [Attachment("error_code", ErrorCode, self._bind)] if self.error_code == OWN else []
+
+    def attached(self) -> list[Any]:
+        return [self._own_error_code] if self._own_error_code is not None else []
 
     def _bind(self, error_code: ErrorCode) -> None:
         self._own_error_code = error_code

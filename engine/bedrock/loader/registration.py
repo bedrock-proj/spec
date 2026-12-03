@@ -6,13 +6,13 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from bedrock.attachment import AttachmentOwnerMixin
 from bedrock.collection import Collection, KeySpec
 from bedrock.collection.emits_keys import EmitsKeysMixin
 from bedrock.collection.layout import IN_FILE
 from bedrock.entity import Entity
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
-from bedrock.value_table.owner import ValueTableOwnerMixin
 
 
 def register(context: LoadContext, entity: Entity, path: str, origin: str) -> None:
@@ -39,9 +39,9 @@ def check_keys(context: LoadContext, model: BaseModel, where: str, parent: Any) 
             for item in value:
                 if isinstance(item, BaseModel):
                     check_keys(context, item, where, model)
-    if isinstance(model, ValueTableOwnerMixin):
-        for table in model.tables:
-            check_keys(context, table, table.path, model)
+    if isinstance(model, AttachmentOwnerMixin):
+        for attached in model.attached():
+            check_keys(context, attached, attached.path, model)
     if isinstance(model, EmitsKeysMixin):
         for emitted in model.emitted_keys(context, parent, where):
             context.space(emitted.scope, emitted.owner, emitted.key.noun).add(emitted.key, emitted.where)

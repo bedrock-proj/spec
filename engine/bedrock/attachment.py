@@ -33,4 +33,9 @@ class AttachmentOwnerMixin:
     """A declaration that names the declarations attached to it."""
 
     def attachments(self) -> list[Attachment]:
+        """The files to read and where each declaration read from them is kept."""
+        return []
+
+    def attached(self) -> list[Any]:
+        """The declarations read from the files that attachments names, once they are read."""
         return []

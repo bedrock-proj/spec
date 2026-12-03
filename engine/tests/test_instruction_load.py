@@ -389,6 +389,13 @@ def test_extension_adds_forms_to_a_base_instruction(make_tree: Any) -> None:
     assert len(add.forms) == 11 and add.forms[10].fields.label("s").group.get().identity == "FLOAT"
 
 
+def test_the_keys_of_an_instruction_operand_table_are_checked(make_tree: Any) -> None:
+    tree = make_tree(instructions=["fmovcr"])
+    tree.replace("isa/extensions/fp/instructions/fmovcr/constant.yaml", "{value: 0x01,", "{value: 0x00,")
+    with pytest.raises(LoadError, match="key 0x0 in .*FMOVCR/CONSTANT numbers conflicts"):
+        tree.load()
+
+
 def test_added_forms_follow_the_adding_unit(make_tree: Any) -> None:
     tree = make_tree(instructions=["add"])
     tree.write(
