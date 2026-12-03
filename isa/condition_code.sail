@@ -23,7 +23,7 @@ function condition_test(condition, z, n, c, v) = match condition {
 }
 
 // Conditions section of the Flags and Condition Codes chapter: each condition and its pair are opposite.
-$[property]
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
 private val prop_condition_pairs : (bits(1), bits(1), bits(1), bits(1)) -> bool
 function prop_condition_pairs(z, n, c, v) =
   condition_test(CONDITION_CODE_T, z, n, c, v) != condition_test(CONDITION_CODE_F, z, n, c, v)

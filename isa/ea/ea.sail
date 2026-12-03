@@ -12,7 +12,7 @@ function ea_immediate(width, ea) = Immediate(sail_mask(width, ea.payload))
 
 // Compact Encodings section of the Effective Addresses chapter: in every compact encoding with a payload, the field d in
 // bits 1 through 0 gives the size of the payload.
-$[property]
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
 private val prop_compact_payload_size : bits(7) -> bool
 function prop_compact_payload_size(compact) =
   try {

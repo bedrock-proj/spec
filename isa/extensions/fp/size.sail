@@ -592,7 +592,7 @@ function fp_class_bitmap(value) = {
 
 // Value Classes section of the Data Formats chapter: the exponent and the trailing significand select exactly one
 // class, so the class bitmap of a value has exactly one bit.
-$[property]
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
 private val prop_class_bitmap_one_bit : bits(16) -> bool
 function prop_class_bitmap_one_bit(value) = {
   let bitmap = fp_class_bitmap(value);

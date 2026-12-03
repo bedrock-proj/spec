@@ -80,7 +80,7 @@ function sign_extend(width, value) = sail_sign_extend(value, width)
 
 // Extension and Truncation section of the Data Formats chapter: zero- and sign-extension keep the unsigned and the
 // signed value.
-$[property]
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
 private val prop_extension_values : (bits(8), bits(16), bits(32)) -> bool
 function prop_extension_values(b, w, l) =
   unsigned(zero_extend(64, b)) == unsigned(b) & signed(sign_extend(64, b)) == signed(b)
@@ -117,7 +117,7 @@ val reverse_bytes : forall 'n, 'n in {16, 32, 64}. bits('n) -> bits('n)
 function reverse_bytes(value) = reverse_endianness(value)
 
 // Effect of REVBYTE: byte k of the result is byte N - 1 - k of the value of N bytes.
-$[property]
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
 private val prop_reverse_bytes_order : (bits(16), bits(32), bits(64)) -> bool
 function prop_reverse_bytes_order(w, l, q) = {
   let rw = reverse_bytes(w);
