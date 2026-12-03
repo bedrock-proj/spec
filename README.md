@@ -1,6 +1,6 @@
 # Bedrock ISA specification
 
-This repository holds the specification of the Bedrock instruction set architecture and the Bedrock ELF ABI. The ISA specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The ELF ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA. The engine in this repository loads and checks the declarations, generates the Sail model and the TableGen records of the LLVM target, and builds the reference manual and the ELF ABI document.
+This repository holds the specification of the Bedrock instruction set architecture, the Bedrock ELF ABI and the Bedrock C ABI. The ISA specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The ELF ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA. The C ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA and the ELF ABI. The engine in this repository loads and checks the declarations, generates the Sail model and the TableGen records of the LLVM target, and builds the reference manual, the ELF ABI document and the C ABI document.
 
 ## Layout
 
@@ -15,6 +15,8 @@ The table lists what each directory holds.
 | `isa/extensions/*/engine/` | The parts of the ISA engine that an extension adds |
 | `elf/` | The ELF ABI: its declarations and prose |
 | `elf/engine/` | The ELF ABI engine, which loads the ELF ABI on top of the ISA and builds its document |
+| `c/abi/` | The C ABI: its declarations, prose and example assembly |
+| `c/abi/engine/` | The C ABI engine, which loads the C ABI on top of the ELF ABI and builds its document |
 | `generator/` | The document writer and the LaTeX build, without knowledge of the ISA |
 | `style/` | The LaTeX style of the reference manual |
 
@@ -86,6 +88,16 @@ python3 -m bedrock.elf.document . build/elf
 ```
 
 The `--chapter NAME` option keeps only the named chapter, and can occur more than once. With it, one `pdflatex` run builds the PDF for a quick look, and the build does not fail on warnings.
+
+## C ABI document
+
+This command writes `build/c-abi/main.tex` and builds `build/c-abi/main.pdf` with `latexmk`. A LaTeX warning in the log of the last run fails the build.
+
+```bash
+python3 -m bedrock.c_abi.document . build/c-abi
+```
+
+The `--chapter NAME` option works as it does for the ELF ABI document.
 
 ## Encodings of assembler source
 

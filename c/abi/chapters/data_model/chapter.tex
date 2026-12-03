@@ -1,0 +1,116 @@
+\section{Data Model}\label{bedrock-chapter:data_model}
+
+The C data model of Bedrock is LP64: \texttt{int} has 32 bits, and \texttt{long} and pointers have 64 bits. Every
+object representation is little-endian. No scalar type requires an alignment larger than 16 bytes.
+
+\subsection{Scalar Types}\label{bedrock-section:data_model:scalar-types}
+
+The table gives the size of each C type in bits and its alignment in bytes. The row \texttt{void *} stands for every
+object pointer type, and the row \texttt{void (*)(void)} stands for every function pointer type.
+
+\BedrockFragment{c/abi/DATA_MODEL}{types}
+
+\subsection{Integer Types}\label{bedrock-section:data_model:integer-types}
+
+Plain \texttt{char} is signed. \texttt{size\_t} and \texttt{uintmax\_t} are \texttt{unsigned long}, and
+\texttt{ptrdiff\_t} and \texttt{intmax\_t} are \texttt{long}. \texttt{wchar\_t} is a signed integer type.
+\texttt{wint\_t}, \texttt{char16\_t} and \texttt{char32\_t} are unsigned integer types. \texttt{CHAR\_BIT} is 8.
+
+An enumeration without a fixed underlying type has the representation of \texttt{int} when \texttt{int} holds every
+value of the enumeration. Otherwise it has the representation of the first type of \texttt{unsigned int},
+\texttt{long} and \texttt{unsigned long} that holds every value. An enumeration with a fixed underlying type
+\texttt{T} has the representation of \texttt{T}.
+
+A stored \texttt{\_Bool} holds 0 or 1. The representation of false has every bit clear. The representation of true
+has bit 0 set and every other bit clear.
+
+\texttt{\_\_int128} and \texttt{unsigned \_\_int128} place their low 64-bit word at the lower address. An ordinary load
+or store of a 128-bit integer can be two 64-bit memory accesses.
+
+\texttt{\_BitInt(N)} and \texttt{unsigned \_BitInt(N)} have a size and an alignment that depend on N:
+\begin{itemize}
+\item When N is at most 64, they have the size and the alignment of the smallest standard integer type that holds N
+bits.
+\item When N is from 65 through 128, they have 16 bytes and an alignment of 16, and their low 64-bit word is at
+the lower address.
+\item When N is larger than 128, they are 16-byte chunks with an alignment of 16. The chunk with the lowest bits is at
+the lowest address.
+\end{itemize}
+The bits above bit N$-$1 hold the sign extension of a signed value and zeros for an unsigned value. For example,
+\texttt{\_BitInt(200)} has 32 bytes, and its bits 200 through 255 are copies of bit 199.
+
+\subsection{Pointers}\label{bedrock-section:data_model:pointers}
+
+An object pointer and a function pointer hold a pre-segment virtual address. Object pointer types and function pointer types
+stay separate C type categories, although their representations have the same size and alignment. The null pointer
+has the address 0, and every bit of its representation is 0. A pointer result with the address 0 is the null pointer.
+
+\subsection{Floating-Point Types}\label{bedrock-section:data_model:floating-point-types}
+
+\texttt{float} is IEEE 754 binary32. \texttt{double} and \texttt{long double} are IEEE 754 binary64.
+\texttt{long double} stays a C type of its own, separate from \texttt{double}. \texttt{\_Float16} is binary16, and
+\texttt{\_\_bf16} is the bfloat16 format, which has the upper 16 bits of the binary32 format. Arithmetic on
+\texttt{\_Float16} and \texttt{\_\_bf16} converts the operands to \texttt{float}. \texttt{\_Float128} is binary128 and
+places its low 64-bit word at the lower address. This ABI does not define the decimal floating-point types or the
+imaginary types.
+
+A complex object holds its real part and then its imaginary part. Each part has the representation of the real type
+of the complex type.
+
+\subsection{Scalable Types}\label{bedrock-section:data_model:scalable-types}
+
+These rules apply when the VECTOR extension is present. Let B be the VLEN in bytes that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects:
+\begin{itemize}
+\item A vector object holds B bytes and has an alignment of 16.
+\item A predicate object holds the B/8 bytes of the packed predicate and then padding up to a multiple of 16 bytes. It
+has an alignment of 16, and the padding holds unspecified values.
+\item A private spill slot of a vector register is a vector object, and a private spill slot of a predicate register
+is a predicate object.
+\end{itemize}
+The VLEN at the time that code makes a scalable object sets the size of that object. For example, with a VLEN of 256
+bits, a vector object has 32 bytes, and a predicate object holds 4 bytes of the predicate in 16 bytes.
+
+\subsection{Fixed-Length Vector Types}\label{bedrock-section:data_model:fixed-length-vector-types}
+
+A vector type that the GNU attribute \texttt{vector\_size(N)} declares has N bytes. Its alignment is the smaller of N
+and 16. Its elements are in index order from the lowest address.
+
+\subsection{Aggregate Layout}\label{bedrock-section:data_model:aggregate-layout}
+
+Aggregates use the sizes and the alignments of the scalar types:
+\begin{itemize}
+\item The members of a structure are in declaration order, each at the next offset that its alignment allows.
+\item The alignment of a union is the largest alignment of its members. The size of a union is the largest size of
+its members, rounded up to a multiple of its alignment.
+\item The elements of an array follow one another, each with the size of its type.
+\item The size of an aggregate is a multiple of its alignment.
+\item The alignment of an aggregate is the largest alignment of its members, and an alignment that
+\texttt{\_Alignas} requests counts as the alignment of its member.
+\end{itemize}
+
+A flexible array member adds no bytes to the size of its structure. Its offset is a multiple of the alignment of its
+element type, and that alignment counts in the alignment of the structure.
+
+Packed aggregates, \texttt{\#pragma pack}, empty structures and arrays of length 0 have no calling or layout contract
+in this ABI.
+
+\subsection{Bit-Fields}\label{bedrock-section:data_model:bit-fields}
+
+A bit-field is in an allocation unit that has the size and the alignment of the declared type of the bit-field:
+\begin{itemize}
+\item The fields of a unit start at its lowest bit.
+\item A field does not cross the boundary of its unit.
+\item Consecutive fields share a unit only when their declared types are the same type after typedef expansion.
+\item A field of another type, or a field that does not fit in the bits that remain, closes the unit. The next unit
+starts at the next offset that the alignment of the new field allows.
+\item The width of a field is at most the width of its declared type.
+\end{itemize}
+
+An unnamed bit-field of a nonzero width uses bits as a named field does. An unnamed bit-field does not add to the
+alignment of its aggregate. A bit-field of width 0 closes the unit and moves the next field to the next boundary of
+its declared type, and it uses no bytes. The rules of aggregate layout apply after the bit-fields have their places.
+
+A bit-field with an external contract has the declared type \texttt{\_Bool}, \texttt{signed int}, \texttt{unsigned int}
+or a typedef of one of these types. A plain \texttt{int} bit-field is \texttt{signed int}. This ABI gives no calling or
+layout contract for a bit-field of another declared type.

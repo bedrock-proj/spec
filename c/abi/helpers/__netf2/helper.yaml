@@ -1,0 +1,5 @@
+name: __netf2
+kind: binary128
+operation: "Not equal"
+signature: "long(_Float128, _Float128)"
+replaces: {operator: not_equal, types: [_Float128]}

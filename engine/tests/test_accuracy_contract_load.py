@@ -64,3 +64,11 @@ def test_a_contract_value_outside_the_notation_is_rejected(tree: Tree) -> None:
     tree.replace(FCOSA, "{range: '[sqrt(2)/2, 1]'}", "{range: '[sqrt(3)/2, 1]'}")
     with pytest.raises(LoadError, match="is not a contract value"):
         tree.load()
+
+
+def test_anchor_has_a_result_for_each_notation(make_tree: Any) -> None:
+    tree = make_tree(instructions=["fsincosa"])
+    fsincosa = "isa/extensions/fptransa/instructions/fsincosa/instruction.yaml"
+    tree.replace(fsincosa, "{source: '-0', result: ['-0', '+1']}", "{source: '-0', result: '-0'}")
+    with pytest.raises(LoadError, match="contract 4: an anchor needs one result for each notation"):
+        tree.load()

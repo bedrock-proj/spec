@@ -19,7 +19,7 @@ from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
 from bedrock.size import Size
 from bedrock.tablegen.register import Registers
-from bedrock.tablegen.td import Record
+from bedrock.tablegen.td import Record, field_name
 
 
 @dataclass(frozen=True)
@@ -41,10 +41,31 @@ class Definitions:
     registers: Registers
     records: dict[str, Record] = field(default_factory=dict)
     numbers: dict[str, int] = field(default_factory=dict)
+    # Each set of values that an operand allows, by its number; 0 is every value.
+    allowed: dict[frozenset[int], int] = field(default_factory=dict)
 
     def number(self, name: str) -> int:
         """A number for the name, the same each time, given in the order of first use."""
         return self.numbers.setdefault(name, len(self.numbers))
+
+    def allowed_set(self, values: frozenset[int] | None) -> int:
+        """The number of a set of allowed values, from 1 in the order of first use, or 0 for every value."""
+        return 0 if values is None else self.allowed.setdefault(values, len(self.allowed) + 1)
+
+    def allowed_records(self) -> list[Record]:
+        """A BedrockAllowedValue row for each run of consecutive values of each set (design D3)."""
+        rows = []
+        for values, number in self.allowed.items():
+            ordered = sorted(values)
+            start = previous = ordered[0]
+            for value in ordered[1:] + [None]:
+                if value is not None and value == previous + 1:
+                    previous = value
+                    continue
+                rows.append(Record("", [f"BedrockAllowedValue<{number}, {start}, {previous}>"]))
+                if value is not None:
+                    start = previous = value
+        return rows
 
     def define(self, name: str, *parents: str) -> str:
         record = Record(name, list(parents))
@@ -95,6 +116,15 @@ class Context:
         letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
         return self.variant.encoding.run(letter).width
 
+    def allowed(self, operand: Operand) -> frozenset[int] | None:
+        """The values that decode takes for the operand in this variant, as the Sail decode checks them; None is every
+        value.
+        """
+        if self.place(operand) is Place.PAYLOAD:
+            return operand.payload_values(self.variant.bits[operand.name], self.where)
+        letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
+        return operand.field_values(letter, self.variant.encoding.run(letter).width, self.where)
+
     def width(self, operand: Operand) -> int | None:
         """The bits of the value that the operand reads or writes, or None when it states no width."""
         if not isinstance(operand, WidthMixin):
@@ -129,6 +159,12 @@ class OperandRenderer[O: Operand](ABC):
     @abstractmethod
     def operand(self, operand: O, context: Context) -> str:
         """The TableGen operand type of the operand in the record."""
+
+    def written(self, operand: O, context: Context, renderers: Renderers) -> tuple[str, list[tuple[str, Operand]]]:
+        """The asm string of the operand's place in the syntax and the record operands in it, each with its TableGen
+        operand type: the operand itself, unless it is written as other operands of the form (an address).
+        """
+        return "$" + field_name(operand.name), [(self.operand(operand, context), operand)]
 
 
 class Renderers:

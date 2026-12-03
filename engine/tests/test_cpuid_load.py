@@ -90,3 +90,10 @@ def test_what_a_tbd_declaration_holds_is_tbd(tree: Tree) -> None:
     leaf = "isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY"
     assert spec.registry.get(f"{leaf}/DESCRIPTORS#LEVEL").tbd
     assert not spec.registry.get(f"{leaf}/MAINTENANCE#MAINTENANCE_GRANULE_BYTES").tbd
+
+
+def test_value_fits_its_field(tree: Tree) -> None:
+    descriptors = f"{CLASSES}/implementation/leaves/cache_topology/indices/descriptors"
+    tree.replace(f"{descriptors}/type.yaml", "{value: 3, name: UNIFIED", "{value: 4, name: UNIFIED")
+    with pytest.raises(LoadError, match=r"UNIFIED: value 4 does not fit .*DESCRIPTORS.*TYPE \(2 bits\)"):
+        tree.load()

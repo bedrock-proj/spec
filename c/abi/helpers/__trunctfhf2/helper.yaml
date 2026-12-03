@@ -1,0 +1,5 @@
+name: __trunctfhf2
+kind: binary128
+operation: "Binary128 to binary16"
+signature: "_Float16(_Float128)"
+replaces: {operator: convert, types: [_Float128, _Float16]}

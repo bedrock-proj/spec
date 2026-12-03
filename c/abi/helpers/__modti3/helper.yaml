@@ -1,0 +1,5 @@
+name: __modti3
+kind: int128
+operation: "Signed remainder"
+signature: "i128(i128, i128)"
+replaces: {operator: remainder, types: [i128]}

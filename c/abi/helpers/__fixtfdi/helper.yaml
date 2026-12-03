@@ -1,0 +1,5 @@
+name: __fixtfdi
+kind: binary128
+operation: "Binary128 to signed 64-bit"
+signature: "long(_Float128)"
+replaces: {operator: convert, types: [_Float128, long]}

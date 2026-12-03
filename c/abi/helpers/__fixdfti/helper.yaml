@@ -1,0 +1,5 @@
+name: __fixdfti
+kind: conversion
+operation: "Binary64 to signed"
+signature: "i128(double)"
+replaces: {operator: convert, types: [double, i128]}

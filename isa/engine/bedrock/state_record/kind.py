@@ -12,15 +12,15 @@ from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind, load_element
 from bedrock.register.width import WidthRule
 from bedrock.state_record import StateRecord
-from bedrock.unit import Unit as IsaUnit
+from bedrock.unit import Unit
 
 
-class StateRecordKind(CollectionKind[IsaUnit, StateRecord]):
+class StateRecordKind(CollectionKind[Unit, StateRecord]):
     """The two record places of an owner. Which ones it has is known from which files exist."""
 
     files = ("user", "supervisor")
 
-    def load(self, context: LoadContext, unit: IsaUnit) -> Collection[Any, StateRecord] | None:
+    def load(self, context: LoadContext, unit: Unit) -> Collection[Any, StateRecord] | None:
         directory = self.layout.root(unit.root)
         found = [file for file in self.files if context.exists(f"{directory}/{file}.yaml")]
         if not found:
@@ -34,7 +34,7 @@ class StateRecordKind(CollectionKind[IsaUnit, StateRecord]):
             records.add(record, record.identity)
         return records
 
-    def check(self, context: LoadContext, unit: IsaUnit, records: Collection[Any, StateRecord]) -> None:
+    def check(self, context: LoadContext, unit: Unit, records: Collection[Any, StateRecord]) -> None:
         rules = context.visible_members(WidthRule, unit.path)
         for record in records:
             record.check_slots(context, rules)

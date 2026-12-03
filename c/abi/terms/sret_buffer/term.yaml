@@ -1,0 +1,3 @@
+identifier: SRET_BUFFER
+name: "sret buffer"
+definition: "Storage that the caller allocates for a result that the return registers do not hold. The caller passes its address, and the callee writes the result there."

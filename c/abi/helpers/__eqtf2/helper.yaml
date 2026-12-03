@@ -1,0 +1,5 @@
+name: __eqtf2
+kind: binary128
+operation: "Equal"
+signature: "long(_Float128, _Float128)"
+replaces: {operator: equal, types: [_Float128]}

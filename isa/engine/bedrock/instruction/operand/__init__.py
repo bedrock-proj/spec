@@ -63,6 +63,10 @@ class Operand(BaseModel):
         """The values an encoding field takes for this operand; None takes every value. Needs resolved references."""
         return None
 
+    def payload_values(self, bits: int, where: str) -> frozenset[int] | None:
+        """The values a payload of bits takes for this operand at decode; None takes every value."""
+        return None
+
     def check_bits(self, bits: int, where: str) -> None:
         """A payload operand's width in one variant of its form. Needs resolved references."""
 

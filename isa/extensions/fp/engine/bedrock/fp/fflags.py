@@ -40,10 +40,6 @@ class FFlags(BaseModel):
     rules: dict[str, Annotated[str, Field(min_length=1)]] = {}
     source: Annotated[str, Field(min_length=1)] | None = None
 
-    @property
-    def writes(self) -> bool:
-        return any(effect != FFlagEffect.UNCHANGED for effect in self.write.values())
-
     @model_validator(mode="after")
     def _fields(self, info: ValidationInfo) -> Self:
         register = info.context["load"].registry.get(FFLAGS) if info.context is not None else None

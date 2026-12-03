@@ -1,0 +1,5 @@
+name: __floattitf
+kind: binary128
+operation: "Signed 128-bit to binary128"
+signature: "_Float128(i128)"
+replaces: {operator: convert, types: [i128, _Float128]}

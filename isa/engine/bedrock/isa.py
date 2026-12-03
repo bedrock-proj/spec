@@ -33,7 +33,7 @@ from bedrock.unit import Unit
 
 BASE_MODULE = "bedrock.base"
 # An extension's engine code is isa/extensions/<dir>/engine/bedrock/<dir>/, entered through extension.py.
-EXTENSION_MODULE = "bedrock.{directory}.extension"
+ENGINE_PART = "extension"
 EXTENSIONS = DirectoryLayout("extensions", "extension", "extension")
 ExtensionCollection = Collection[Name[CollectionScope], Unit]
 
@@ -86,7 +86,7 @@ def _engine(spec_root: Path, unit: Unit) -> ModuleType | None:
         return None
     if str(engine) not in sys.path:
         sys.path.append(str(engine))
-    return importlib.import_module(EXTENSION_MODULE.format(directory=Path(unit.root).name))
+    return unit.engine_module(ENGINE_PART)
 
 
 def _contribute(context: LoadContext, origin: str, items: Any) -> None:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 from dataclasses import replace
 from functools import cache, partial
 from pathlib import Path
@@ -44,6 +43,7 @@ from bedrock.generator.document import ANCHOR, Document, Render
 from bedrock.generator.latex import environment, label
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
+from bedrock.loader.listing import read_listing
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.operand_table.memory_order import MemoryOrderTable
@@ -86,19 +86,13 @@ FRAGMENTS = (
 TEMPLATES = Path(__file__).parent / "templates"
 # The chapter directory of the instruction entries, in the base and in each extension that has instructions.
 INSTRUCTION_REFERENCE = "instruction_reference"
-# An extension's own part of the document, if its engine has one: bedrock.<directory>.document with any of
-# FRAGMENTS, INSTRUCTION_SECTIONS and TEMPLATES (the directory of its templates).
-EXTENSION_MODULE = "bedrock.{directory}.document"
+# An extension's own part of the document, if its engine has one: its module document with any of FRAGMENTS,
+# INSTRUCTION_SECTIONS and TEMPLATES (the directory of its templates).
+ENGINE_PART = "document"
 
 
 def _extension_modules(spec: IsaSpec) -> list[ModuleType]:
-    modules = []
-    for unit in spec.extensions:
-        try:
-            modules.append(importlib.import_module(EXTENSION_MODULE.format(directory=Path(unit.root).name)))
-        except ModuleNotFoundError:
-            continue
-    return modules
+    return [module for unit in spec.extensions if (module := unit.engine_module(ENGINE_PART)) is not None]
 
 
 def fragments(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> list[Fragment]:
@@ -195,11 +189,10 @@ def reference(spec: IsaSpec, root: Path) -> Document:
     joined: dict[str, list[str]] = {}
     anchors = {}
     for unit in spec.units:
-        listing = root / unit.root / "chapters/chapter.yaml"
-        if not listing.is_file():
+        listing = f"{unit.root}/chapters/chapter.yaml"
+        if not (root / listing).is_file():
             continue
-        names = [line[2:].strip() for line in listing.read_text().splitlines() if line.startswith("- ")]
-        for number, name in enumerate(names):
+        for number, name in enumerate(read_listing(root, listing)):
             file = f"{unit.root}/chapters/{name}/chapter.tex"
             if number == 0 and unit is not spec.base:
                 anchors[file] = label(unit.path)

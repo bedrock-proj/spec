@@ -9,11 +9,11 @@ An interval is written as `[low, high]`, with a parenthesis at an open end.
 from __future__ import annotations
 
 import re
-from decimal import Decimal, getcontext
+from decimal import Decimal, localcontext
 from fractions import Fraction
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from bedrock.collection.emits_keys import EmitsKeysMixin, EmittedKey
 from bedrock.cpuid.fixed_field import FixedField
@@ -35,12 +35,11 @@ _VALUE = re.compile(
 )
 _INTERVAL = re.compile(r"(?P<open>[\[(])\s*(?P<low>[^,\s]+)\s*,\s*(?P<high>\S+?)\s*(?P<close>[\])])")
 # The constants, to more digits than any format resolves.
-getcontext().prec = 60
-_CONSTANTS = {
-    "1": Fraction(1),
-    "pi": Fraction(Decimal("3.14159265358979323846264338327950288419716939937510582097494459")),
-    "sqrt(2)": Fraction(Decimal(2).sqrt()),
-}
+with localcontext(prec=60):
+    _CONSTANTS = {
+        "pi": Fraction(Decimal("3.14159265358979323846264338327950288419716939937510582097494459")),
+        "sqrt(2)": Fraction(Decimal(2).sqrt()),
+    }
 
 
 def _checked(text: str) -> str:
@@ -194,6 +193,12 @@ class AccuracyContract(BaseModel, EmitsKeysMixin):
     properties: list[Property]
     notes: list[str] = []
 
+    @model_validator(mode="after")
+    def _anchor_results(self) -> Self:
+        if any(len(anchor.results()) != len(self.notations()) for anchor in self.anchors):
+            raise ValueError(f"contract {self.contract_id}: an anchor needs one result for each notation")
+        return self
+
     def notations(self) -> list[str]:
         return [self.notation] if isinstance(self.notation, str) else self.notation
 
@@ -201,8 +206,6 @@ class AccuracyContract(BaseModel, EmitsKeysMixin):
         """Each anchor in LaTeX: the reference function at the source, and its result."""
         texts = []
         for anchor in self.anchors:
-            if len(anchor.results()) != len(self.notations()):
-                raise ValueError(f"contract {self.contract_id}: an anchor needs one result for each notation")
             source = value_tex(anchor.source)
             texts.append(
                 " and ".join(

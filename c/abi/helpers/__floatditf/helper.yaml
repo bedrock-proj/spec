@@ -1,0 +1,5 @@
+name: __floatditf
+kind: binary128
+operation: "Signed 64-bit to binary128"
+signature: "_Float128(long)"
+replaces: {operator: convert, types: [long, _Float128]}

@@ -1,0 +1,5 @@
+name: __getf2
+kind: binary128
+operation: "Greater or equal"
+signature: "long(_Float128, _Float128)"
+replaces: {operator: greater_equal, types: [_Float128]}
