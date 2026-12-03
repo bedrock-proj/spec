@@ -20,7 +20,10 @@ defines for that field.
 
 \BedrockFragment{elf/HEADER}{identification}
 
-A consumer rejects a file whose \texttt{e\_ident} differs from the table in any field.
+A file that has a symbol of the type ifunc (\nameref{bedrock-section:sections_and_symbols:symbol-model}) holds
+\texttt{ELFOSABI\_GNU} in \texttt{EI\_OSABI}. Each other file holds \texttt{ELFOSABI\_NONE} in \texttt{EI\_OSABI}. A
+consumer rejects a file whose \texttt{e\_ident} holds, in any field, a value that the table does not give for that
+field.
 
 \subsection{ELF Header Values}\label{bedrock-section:object_format:elf-header-values}
 

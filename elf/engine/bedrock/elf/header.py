@@ -46,6 +46,15 @@ class Machine(BaseModel):
     value: int = Field(ge=0, lt=1 << 16)
 
 
+class OsAbi(BaseModel):
+    """The EI_OSABI value of a file (default) and of a file that has an ifunc symbol (gnu)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    default: ElfOsAbi
+    gnu: Literal["ELFOSABI_GNU"]
+
+
 class Identification(BaseModel):
     """Each e_ident field, in gABI order, and the gABI constant it holds."""
 
@@ -58,7 +67,7 @@ class Identification(BaseModel):
     EI_CLASS: ElfClass
     EI_DATA: ElfData
     EI_VERSION: ElfVersion
-    EI_OSABI: ElfOsAbi
+    EI_OSABI: OsAbi
     EI_ABIVERSION: int = Field(ge=0, lt=1 << 8)
 
 
