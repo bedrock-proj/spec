@@ -18,7 +18,6 @@ class PageTableKind(DeclarationKind[Unit, PageTable]):
         for descriptor in table.descriptors:
             if descriptor.layout is None or descriptor.layout.width != ADDRESS_BITS:
                 raise LoadError(f"{descriptor.path}: a descriptor has a {ADDRESS_BITS}-bit layout")
-            descriptor.check_values()
         _check_selectors(context, table)
 
 

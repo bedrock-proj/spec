@@ -18,12 +18,6 @@ from bedrock.unit import Unit
 from bedrock.unit.scope import FormatName, RegisterGroupName
 
 
-class FormatKind(CollectionKind[Unit, Format]):
-    def check(self, context: LoadContext, unit: Unit, formats: Collection[Any, Format]) -> None:
-        for item in formats:
-            item.check_values()
-
-
 class RegisterKind(CollectionKind[Unit, RegisterGroup]):
     def check(self, context: LoadContext, unit: Unit, groups: Collection[Any, RegisterGroup]) -> None:
         rules = context.visible_members(WidthRule, unit.path)
@@ -42,7 +36,6 @@ class RegisterKind(CollectionKind[Unit, RegisterGroup]):
                     raise LoadError(
                         f"{register.path}: layout is {layout.width} bits; {group.path} registers are {group.width}"
                     )
-                register.check_values()
                 if (
                     register.availability is not None
                     and register.availability.get().kind is not CpuidFieldKind.PREDICATE
@@ -52,7 +45,7 @@ class RegisterKind(CollectionKind[Unit, RegisterGroup]):
                     )
 
 
-REGISTER_FORMATS = FormatKind(
+REGISTER_FORMATS = CollectionKind[Unit, Format](
     "registers/formats",
     DirectoryLayout("registers/formats", "format", "format"),
     Collection[Name[FormatName], Format],
