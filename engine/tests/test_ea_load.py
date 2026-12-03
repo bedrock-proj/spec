@@ -190,7 +190,7 @@ def test_fea_and_vea_follow_sections_6_1_1_and_6_1_2(spec: Any) -> None:
 def test_float_immediate_is_an_fp_form_kind(tree: Tree) -> None:
     body = (SPEC / "isa/extensions/fp/ea/forms/imm/form.yaml").read_text()
     tree.write("isa/ea/forms/imm/form.yaml", body)
-    with pytest.raises(LoadError, match="an EA form of BASE has kind"):
+    with pytest.raises(LoadError, match="BASE EA form kind .float_immediate. is not one of"):
         tree.load()
 
 
@@ -226,7 +226,7 @@ def test_float_immediate_is_not_a_vector_form_kind(tree: Tree) -> None:
     body = (SPEC / "isa/extensions/fp/ea/forms/imm/form.yaml").read_text()
     tree.write("isa/extensions/vector/ea/forms/imm/form.yaml", body)
     tree.append("isa/extensions/vector/ea/forms/form.yaml", "imm")
-    with pytest.raises(LoadError, match="an EA form of VECTOR has kind"):
+    with pytest.raises(LoadError, match="VECTOR EA form kind .float_immediate. is not one of"):
         tree.load()
 
 

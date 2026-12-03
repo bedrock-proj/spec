@@ -7,7 +7,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, get_args
+from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
@@ -20,6 +20,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
+from bedrock.loader.family import kind_literal
 from bedrock.loader.kind import CollectionKind, Kind, apply_additions, bind_prose, check_prose, check_value_tables
 from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys, register
@@ -100,11 +101,9 @@ def _contribute(context: LoadContext, origin: str, items: Any) -> None:
         elif isinstance(item, WidthRule):
             context.family(WidthRule).add(origin, item.name, item)
         elif isinstance(item, type) and issubclass(item, EaForm):
-            (kind,) = get_args(item.model_fields["kind"].annotation)
-            context.family(EaForm).add(origin, kind, item)
+            context.family(EaForm).add(origin, kind_literal(item), item)
         elif isinstance(item, type) and issubclass(item, OperandTable):
-            (kind,) = get_args(item.model_fields["kind"].annotation)
-            context.family(OperandTable).add(origin, kind, item)
+            context.family(OperandTable).add(origin, kind_literal(item), item)
         elif isinstance(item, type) and issubclass(item, Operand):
             for place in item.places:
                 context.family(Operand).add(origin, (place, item.kind_name()), item)

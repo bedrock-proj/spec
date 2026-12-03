@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping, Sequence
-from typing import Any, ClassVar, get_args
+from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationInfo
 
@@ -11,6 +11,7 @@ from bedrock.errors import LoadError
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.loader.context import Validation, validation
+from bedrock.loader.family import kind_literal
 from bedrock.local_name import LocalName
 from bedrock.register.width import WidthRule
 from bedrock.statement.spelled import Spelled, Writing
@@ -33,8 +34,7 @@ class Operand(BaseModel):
 
     @classmethod
     def kind_name(cls) -> str:
-        (kind,) = get_args(cls.model_fields["kind"].annotation)
-        return str(kind)
+        return kind_literal(cls)
 
     @property
     def syntax_place(self) -> SyntaxPlace:
@@ -100,15 +100,13 @@ class Operand(BaseModel):
 
 def parse_operand(place: Place, value: Any, context: Validation) -> Operand:
     """The operand type the unit sees for place and kind validates the value."""
-    kinds = {
-        kind: model
-        for (where, kind), model in context.load.visible_members(Operand, context.origin).items()
-        if where is place
-    }
     kind = value.get("kind") if isinstance(value, dict) else None
-    if kind not in kinds:
-        raise ValueError(f"a {place} operand has kind {', '.join(sorted(kinds))}, not {kind!r}")
-    operand: Operand = kinds[kind].model_validate(value, context=context)
+    try:
+        model: type[Operand] = context.load.member(Operand, (place, kind), context.origin, "operand place and kind")
+    except LoadError as error:
+        # A validator reports through ValueError, so the load names the file and the field.
+        raise ValueError(str(error)) from None
+    operand: Operand = model.model_validate(value, context=context)
     return operand
 
 

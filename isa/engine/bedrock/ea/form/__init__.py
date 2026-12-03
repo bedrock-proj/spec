@@ -50,13 +50,9 @@ class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
 
     @classmethod
     def select(cls, data: Any, parent: Any, context: LoadContext, origin: str, relative: str) -> type[EaForm]:
-        kinds = context.visible_members(EaForm, origin)
         kind = data.get("kind") if isinstance(data, dict) else None
-        if kind not in kinds:
-            unit = context.registry.get(origin)
-            raise LoadError(
-                f"{relative}: an EA form of {unit.name if unit else origin} has kind {', '.join(map(str, kinds))}, "
-                f"not {kind!r}"
-            )
-        chosen: type[EaForm] = kinds[kind]
+        unit = context.registry.get(origin)
+        chosen: type[EaForm] = context.member(
+            EaForm, kind, origin, f"{relative}: {unit.name if unit else origin} EA form kind"
+        )
         return chosen

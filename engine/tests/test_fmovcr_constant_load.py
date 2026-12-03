@@ -51,7 +51,7 @@ def test_a_listed_table_file_exists(make_tree: Any) -> None:
 def test_a_table_kind_is_one_the_unit_sees(make_tree: Any) -> None:
     tree: Tree = make_tree(["fmovcr"])
     tree.replace(f"{FMOVCR}/constant.yaml", "kind: float_constant", "kind: other")
-    with pytest.raises(LoadError, match="has kind float_constant, not 'other'"):
+    with pytest.raises(LoadError, match="instruction table kind 'other' is not one of float_constant"):
         tree.load()
 
 

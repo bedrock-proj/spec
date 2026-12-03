@@ -16,7 +16,11 @@ from bedrock.unit.scope import EaProfileName
 class EaKind(DeclarationKind[Unit, EaProfile]):
     def check(self, context: LoadContext, unit: Unit, profile: EaProfile) -> None:
         context.space(EaProfileName, None, Name.noun).add(Name(profile.identity), profile.path)
-        profile.update.resolve(context.visible_members(UpdateAmount, unit.path), profile.path)
+        update = profile.update
+        update.use_amounts(
+            context.member(UpdateAmount, update.base, unit.path, f"{profile.path}: base update"),
+            context.member(UpdateAmount, update.index, unit.path, f"{profile.path}: index update"),
+        )
         self._check_shared(context, profile)
         escapes = {length for form in profile.all_forms for length in form.escape_lengths()}
         for form in profile.all_forms:

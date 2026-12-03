@@ -74,7 +74,7 @@ def test_width_rule_comes_from_a_unit_it_depends_on(tree: Tree) -> None:
     tree.write(
         "isa/registers/special/group.yaml", "name: SPECIAL\ndescription: test\nwidth: MAX_VLEN\nencoded: false\n"
     )
-    with pytest.raises(LoadError, match="no width rule MAX_VLEN for BASE"):
+    with pytest.raises(LoadError, match="BASE width rule .MAX_VLEN. is not one of"):
         tree.load()
 
 

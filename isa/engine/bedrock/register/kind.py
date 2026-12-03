@@ -24,14 +24,11 @@ class RegisterKind(CollectionKind[Unit, RegisterGroup]):
         groups = super().load(context, owner)
         if groups is None:
             return None
-        rules = context.visible_members(WidthRule, owner.path)
         for group in groups:
             if group.bits is None:
-                if group.width not in rules:
-                    raise LoadError(
-                        f"{group.path}: no width rule {group.width} for {owner.name} or the units it depends on"
-                    )
-                group.use_rule(rules[group.width])
+                group.use_rule(
+                    context.member(WidthRule, group.width, owner.path, f"{group.path}: {owner.name} width rule")
+                )
         return groups
 
     def check(self, context: LoadContext, unit: Unit, groups: Collection[Any, RegisterGroup]) -> None:
