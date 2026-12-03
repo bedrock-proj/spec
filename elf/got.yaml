@@ -7,11 +7,11 @@ slots:
   RESERVED_1: {name: reserved, description: "Zero."}
   RESERVED_2: {name: reserved, description: "Zero."}
 relaxations:
-  - original: {assembly: "MOV.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
-    relaxed: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}
-  - original: {assembly: "MOV.Q [PC + disp64], R0", relocation: elf/relocations/R_BEDROCK_GOTPCREL64}
-    relaxed: {assembly: "LEA.Q [PC + disp64], R0", relocation: elf/relocations/R_BEDROCK_PCREL64}
-  - original: {assembly: "CALL [PC + disp32s]", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
-    relaxed: {assembly: "CALL imm32s", relocation: elf/relocations/R_BEDROCK_CALL32S}
-  - original: {assembly: "JMP.Q [PC + disp32s]", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
-    relaxed: {assembly: "JMP imm32s", relocation: elf/relocations/R_BEDROCK_BRDISP32S}
+  - original: {assembly: "MOV.Q [PC + symbol@gotpcrel32s], R0", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
+    relaxed: {assembly: "LEA.Q [PC + symbol@pcrel32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}
+  - original: {assembly: "MOV.Q [PC + symbol@gotpcrel64], R0", relocation: elf/relocations/R_BEDROCK_GOTPCREL64}
+    relaxed: {assembly: "LEA.Q [PC + symbol@pcrel64], R0", relocation: elf/relocations/R_BEDROCK_PCREL64}
+  - original: {assembly: "CALL [PC + function@gotpcrel32s]", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
+    relaxed: {assembly: "CALL function@call32s", relocation: elf/relocations/R_BEDROCK_CALL32S}
+  - original: {assembly: "JMP.Q [PC + function@gotpcrel32s]", relocation: elf/relocations/R_BEDROCK_GOTPCREL32S}
+    relaxed: {assembly: "JMP function@brdisp32s", relocation: elf/relocations/R_BEDROCK_BRDISP32S}

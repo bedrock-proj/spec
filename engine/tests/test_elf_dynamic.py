@@ -50,8 +50,8 @@ def test_got_relaxation_changes_the_width(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
     replace(
         root / "elf/got.yaml",
-        'relaxed: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}',
-        'relaxed: {assembly: "LEA.Q [PC + disp64], R0", relocation: elf/relocations/R_BEDROCK_PCREL64}',
+        'relaxed: {assembly: "LEA.Q [PC + symbol@pcrel32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}',
+        'relaxed: {assembly: "LEA.Q [PC + symbol@pcrel64], R0", relocation: elf/relocations/R_BEDROCK_PCREL64}',
     )
     with pytest.raises(LoadError, match="32-bit .* 64-bit"):
         load_elf(root)
@@ -59,7 +59,7 @@ def test_got_relaxation_changes_the_width(tmp_path: Path) -> None:
 
 def test_got_relaxation_changes_the_length(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
-    replace(root / "elf/got.yaml", '"LEA.Q [PC + disp32s], R0"', '"LEN 8, LEA.Q [PC + disp32s], R0"')
+    replace(root / "elf/got.yaml", '"LEA.Q [PC + symbol@pcrel32s], R0"', '"LEN 8, LEA.Q [PC + symbol@pcrel32s], R0"')
     with pytest.raises(LoadError, match="7 bytes .* 8 bytes"):
         load_elf(root)
 
@@ -68,8 +68,8 @@ def test_got_relaxation_without_a_relocation(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
     replace(
         root / "elf/got.yaml",
-        'relaxed: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}',
-        'relaxed: {assembly: "LEA.Q [PC + disp32s], R0"}',
+        'relaxed: {assembly: "LEA.Q [PC + symbol@pcrel32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}',
+        'relaxed: {assembly: "LEA.Q [PC + symbol@pcrel32s], R0"}',
     )
     with pytest.raises(LoadError, match="has no relocation"):
         load_elf(root)
@@ -97,9 +97,20 @@ def test_plt_forms_fill_the_entry() -> None:
             for offset, statement, encoded in layout.statements
         ]
     assert placed == {
-        "default": [(0, "JMP.Q [PC + disp64]", [(3, 64)])],
-        "CFI": [(0, "CFILAND", []), (1, "JMP.Q [PC + disp64]", [(3, 64)])],
+        "default": [(0, "JMP.Q [PC + function@gotpcrel64]", [(3, 64)])],
+        "CFI": [(0, "CFILAND", []), (1, "JMP.Q [PC + function@gotpcrel64]", [(3, 64)])],
     }
+
+
+def test_plt_statement_whose_notation_is_not_its_relocation(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/plt.yaml",
+        'statements:\n      - {assembly: "JMP.Q [PC + function@gotpcrel64]"',
+        'statements:\n      - {assembly: "JMP.Q [PC + function@pcrel64]"',
+    )
+    with pytest.raises(LoadError, match="@pcrel64, but its relocation R_BEDROCK_GOTPCREL64 is @gotpcrel64"):
+        load_elf(root)
 
 
 def test_plt_form_longer_than_the_entry(tmp_path: Path) -> None:
@@ -226,10 +237,10 @@ def test_relaxed_statement_longer_than_the_sequence(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
     replace(
         root / "elf/tlsdesc.yaml",
-        'relaxed: {assembly: "MOV.Q imm32s, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET32S}',
-        'relaxed: {assembly: "MOV.Q imm64, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET64}',
+        '"MOV.Q descriptor@tls_offset32s, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET32S}',
+        '"MOV.Q descriptor@tls_offset64, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET64}',
     )
-    with pytest.raises(LoadError, match="LEN 10, MOV.Q imm64, R0.: no encoding takes it"):
+    with pytest.raises(LoadError, match="LEN 10, MOV.Q descriptor@tls_offset64, R0.: no encoding takes it"):
         load_elf(root)
 
 

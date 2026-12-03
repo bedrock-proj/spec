@@ -6,9 +6,9 @@ align: 16
 forms:
   - name: "default"
     statements:
-      - {assembly: "JMP.Q [PC + disp64]", relocation: elf/relocations/R_BEDROCK_GOTPCREL64}
+      - {assembly: "JMP.Q [PC + function@gotpcrel64]", relocation: elf/relocations/R_BEDROCK_GOTPCREL64}
   - name: "CFI"
     statements:
       - {assembly: "CFILAND"}
-      - {assembly: "JMP.Q [PC + disp64]", relocation: elf/relocations/R_BEDROCK_GOTPCREL64}
+      - {assembly: "JMP.Q [PC + function@gotpcrel64]", relocation: elf/relocations/R_BEDROCK_GOTPCREL64}
 padding: "NOP"
