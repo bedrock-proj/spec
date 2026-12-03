@@ -25,6 +25,10 @@ from bedrock.stack_record import StackRecord
 from bedrock.term.kind import TERMS
 
 TEMPLATES = Path(__file__).parent / "templates"
+# The path prefix of an example in \BedrockFragment, the tag of its fragment, and the directory of its source.
+EXAMPLES = "c/abi/examples"
+EXAMPLE = object()
+EXAMPLES_DIRECTORY = "c/abi/chapters/calling_convention_examples"
 
 
 def fragments(spec: CAbiSpec) -> list[Fragment]:
@@ -50,12 +54,20 @@ def fragments(spec: CAbiSpec) -> list[Fragment]:
             RMW_LOWERINGS, "lowerings", lambda render, found: tables.lowerings(render, found, "C Fetch RMW Lowering")
         ),
         Fragment(StackRecord, "callee_entry", tables.callee_entry),
+        Fragment(EXAMPLE, "listing", tables.listing),
         Fragment(TERMS, "terms", terms),
     ]
 
 
-def lookup(spec: CAbiSpec) -> Lookup:
-    """A path names a declaration of any specification, or a collection of the C ABI (tagged with its kind)."""
+def example_file(root: Path, name: str) -> Path:
+    """The assembly source of an example of the Calling Convention Examples chapter."""
+    return root / EXAMPLES_DIRECTORY / f"{name}.s"
+
+
+def lookup(spec: CAbiSpec, root: Path) -> Lookup:
+    """A path names a declaration of any specification, a collection of the C ABI (tagged with its kind), or an example
+    (c/abi/examples/<name>, tagged EXAMPLE).
+    """
     collections: dict[str, tuple[Any, Any]] = {
         content.path: (content, kind)
         for kind, content in spec.contents.items()
@@ -64,7 +76,14 @@ def lookup(spec: CAbiSpec) -> Lookup:
 
     def find(path: str) -> tuple[Any, Any] | None:
         entity = spec.registry.get(path)
-        return (entity, None) if entity is not None else collections.get(path)
+        if entity is not None:
+            return entity, None
+        if (
+            path.startswith(EXAMPLES + "/")
+            and (file := example_file(root, path.removeprefix(EXAMPLES + "/"))).is_file()
+        ):
+            return file, EXAMPLE
+        return collections.get(path)
 
     return find
 
@@ -74,7 +93,7 @@ def renderer(spec: CAbiSpec, root: Path) -> Render:
     to an ISA or ELF ABI declaration shows its name, since the document has no anchor for it.
     """
     env = environment([TEMPLATES, ISA_TEMPLATES, COMMON_TEMPLATES])
-    return Render(root, env, spec.own(), lookup(spec), fragments(spec))
+    return Render(root, env, spec.own(), lookup(spec, root), fragments(spec))
 
 
 def reference(spec: CAbiSpec, root: Path) -> Document:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from pathlib import Path
 
 from bedrock.c_abi.atomic import AtomicLowering, InstructionLowering, Lowering, Pattern
 from bedrock.c_abi.call_relocation import CallForm, CallRelocations
@@ -164,3 +165,13 @@ def callee_entry(render: Render, record: StackRecord) -> str:
     argument = [(f"+{ARGUMENT_OFFSET}", "first stack argument, if present")]
     title = f"Stack at Callee Entry with the {record.name.title()}"
     return render.template("callee_entry.tex.j2", title=title, rows=rows, padding=padding, argument=argument)
+
+
+def listing(render: Render, file: Path) -> str:
+    """An assembly source as code lines, each indent a fixed space."""
+    lines = []
+    for line in file.read_text().splitlines():
+        body = line.lstrip(" ")
+        indent = r"\hspace*{2em}" if len(body) < len(line) else ""
+        lines.append(indent + escape(body))
+    return render.template("listing.tex.j2", lines=lines)

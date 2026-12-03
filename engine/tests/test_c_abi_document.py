@@ -85,3 +85,8 @@ def test_callee_entry_after_pcall_has_no_padding(spec: CAbiSpec) -> None:
     assert r"\BedrockStackFrameSlot{+8}{\texttt{PA}}" in text
     assert "alignment padding" not in text
     assert r"\BedrockStackFrameSlot{+16}{first stack argument, if present}" in text
+
+
+def test_example_listing_comes_from_its_source_file(main_tex: str) -> None:
+    assert r"\hspace*{2em}PUSHP PAIR4\par" in main_tex
+    assert r"\hspace*{2em}REP R1, (ADD.L [R2++], R0)\par" in main_tex
