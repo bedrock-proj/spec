@@ -506,7 +506,7 @@ class Cases:
             size = limit.below.get()
             assert isinstance(size, SizeOperand)
             (row,) = [row for row in size.table.get().rows if row.value == fields[letters[size.name]]]
-            bits = row.target.bytes * 8
+            bits = row.target.bits
             if fields[a] + fields[b] >= bits:
                 fields[a] = (bits - 1) // 2
                 fields[b] = bits - 1 - fields[a]
@@ -1034,10 +1034,10 @@ def _split_value(operand: Operand, name: str) -> object:
         size = operand.size.get()
         if size.name != name:
             raise ValueError(f"{operand.name} is {size.name}, not {name}")
-        return size.bytes * 8
+        return size.bits
     (row,) = [row for row in operand.table.get().rows if row.names()[0] == name]
     if isinstance(operand, SizeOperand):
-        return row.target.bytes * 8
+        return row.target.bits
     return name
 
 

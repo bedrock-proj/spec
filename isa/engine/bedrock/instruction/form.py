@@ -90,6 +90,12 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
     def operand(self, name: str) -> Operand | None:
         return next((operand for operand in self.operands() if operand.name == name), None)
 
+    def widths(self, variant: FormVariant) -> dict[str, int]:
+        """The bits of each field and payload operand in variant: a field's run in the encoding, a payload's bits."""
+        widths = {operand.name: variant.encoding.run(letter).width for letter, operand in self.fields.labelled()}
+        widths.update(variant.bits)
+        return widths
+
     _origin: str = PrivateAttr(default="")
     _requirements: tuple[CpuidField, ...] = PrivateAttr(default=())
 

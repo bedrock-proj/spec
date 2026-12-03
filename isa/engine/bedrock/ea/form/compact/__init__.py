@@ -192,7 +192,7 @@ class IntegerCompactForm[V: CompactVariant](CompactForm[V, Payload]):
         raise NotImplementedError
 
     def payload(self, size: Size) -> Payload:
-        return Payload(size.bytes * 8)
+        return Payload(size.bits)
 
     def payload_name(self, payload: Payload) -> str:
         return payload.notation(self.prefix())

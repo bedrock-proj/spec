@@ -110,19 +110,16 @@ class Context:
 
     def field_bits(self, operand: Operand) -> int:
         """The bits of a field operand in this variant, or the payload bits of a payload operand."""
-        if self.place(operand) is Place.PAYLOAD:
-            return self.variant.bits[operand.name]
-        letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
-        return self.variant.encoding.run(letter).width
+        return self.form.widths(self.variant)[operand.name]
 
     def allowed(self, operand: Operand) -> frozenset[int] | None:
         """The values that decode takes for the operand in this variant, as the Sail decode checks them; None is every
         value.
         """
         if self.place(operand) is Place.PAYLOAD:
-            return operand.payload_values(self.variant.bits[operand.name], self.where)
+            return operand.payload_values(self.field_bits(operand), self.where)
         letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
-        return operand.field_values(letter, self.variant.encoding.run(letter).width, self.where)
+        return operand.field_values(letter, self.field_bits(operand), self.where)
 
     def width(self, operand: Operand) -> int | None:
         """The bits of the value that the operand reads or writes, or None when it states no width or the implementation
@@ -130,7 +127,7 @@ class Context:
         """
         if not isinstance(operand, WidthMixin):
             return None
-        bits = operand.value_bits(self.size.bytes * 8 if self.size is not None else None, self.where)
+        bits = operand.value_bits(self.size.bits if self.size is not None else None, self.where)
         return None if isinstance(bits, str) else bits
 
 

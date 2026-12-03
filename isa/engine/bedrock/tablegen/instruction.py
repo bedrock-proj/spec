@@ -155,7 +155,7 @@ class Instructions:
         for operand in form.operands():
             if operand.name not in choices and operand.name not in listed:
                 raise LoadError(f"{where}: the TableGen generator has no place for {operand.name}, which is not listed")
-        widths = {found.name: variant.encoding.run(letter).width for letter, found in form.fields.labelled()}
+        widths = form.widths(variant)
         body = [
             f"bits<{widths[operand.name] if context.place(operand) is Place.FIELD else 0}> {field_name(operand.name)};"
             for _, operand in operands
@@ -276,7 +276,7 @@ def _relations(name: str, form: Form, listed: list[Operand], choices: dict[str, 
         size = choices[limit.below.get().name].size
         if size is None:
             raise LoadError(f"{where}: the sum of {first.name} and {second.name} has no operation size")
-        rows.append(f"{name}, 1, {index[first.name]}, {index[second.name]}, {size.bytes * 8}")
+        rows.append(f"{name}, 1, {index[first.name]}, {index[second.name]}, {size.bits}")
     return [Record("", [f"BedrockOperandRelation<{row}>"]) for row in rows]
 
 

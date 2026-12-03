@@ -682,7 +682,7 @@ def _operand_width(spec: IsaSpec) -> list[str]:
     pair operand selects from. Every group counts, so the Sail of a unit can read an operand of its group whether or
     not an instruction of the model selects from it.
     """
-    widths = {entity.bytes * 8 for entity in spec.registry if isinstance(entity, Size)}
+    widths = {entity.bits for entity in spec.registry if isinstance(entity, Size)}
     widths |= {_group_bits(spec, group) for group in spec.registry if isinstance(group, RegisterGroup)}
     for group in spec.registry:
         if isinstance(group, RegisterGroup) and isinstance(group.width, str) and group.width in spec.width_rules:

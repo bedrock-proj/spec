@@ -23,7 +23,7 @@ class FixedSizeOperand(Operand):
         return SyntaxPlace.SUFFIX
 
     def named_width(self, size: int | None, where: str) -> int | str:
-        return self.size.get().bytes * 8
+        return self.size.get().bits
 
     def summary(self) -> str:
         return f"Operation size: {self.size.get().name}"

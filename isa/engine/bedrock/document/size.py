@@ -27,17 +27,14 @@ def subfields(render: Render, table: SizeTable) -> str:
     are the extension that a write of the size defines.
     """
     ordered = sorted(table.sizes, key=lambda size: size.bytes, reverse=True)
-    width = ordered[0].bytes * 8
-    rows = [(size.name, width - size.bytes * 8, size.bytes * 8) for size in ordered]
+    width = ordered[0].bits
+    rows = [(size.name, width - size.bits, size.bits) for size in ordered]
     return render.template("size_subfields.tex.j2", width=width, rows=rows)
 
 
 def integer_ranges(render: Render, table: SizeTable) -> str:
     """The values each size of the table holds as an unsigned and as a signed integer."""
-    rows = [
-        (size, (1 << size.bytes * 8) - 1, -(1 << size.bytes * 8 - 1), (1 << size.bytes * 8 - 1) - 1)
-        for size in table.sizes
-    ]
+    rows = [(size, (1 << size.bits) - 1, -(1 << size.bits - 1), (1 << size.bits - 1) - 1) for size in table.sizes]
     return render.template("integer_ranges.tex.j2", rows=rows)
 
 

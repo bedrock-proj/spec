@@ -63,7 +63,7 @@ def taking(found: Sequence[Template], statement: Statement, registers: frozenset
             continue
         if statement.requested is not None and not template.extended:
             continue
-        reading = _Reading(registers, address, template.size.bytes * 8 if template.size is not None else None)
+        reading = _Reading(registers, address, template.size.bits if template.size is not None else None)
         start, chosen = 0, []
         for group in template.groups:
             width = len(group[0].positions)

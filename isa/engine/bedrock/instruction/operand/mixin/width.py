@@ -39,5 +39,5 @@ class WidthMixin(BaseModel):
         if self.width is None:
             return None
         if isinstance(self.width, Ref):
-            return self.width.get().bytes * 8
+            return self.width.get().bits
         return self.width.get().named_width(size, where)

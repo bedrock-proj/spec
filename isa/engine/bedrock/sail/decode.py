@@ -462,7 +462,7 @@ class _Decode:
 
     def field_value(self, operand: Operand, raw: str, width: int, sizes: dict[str, str]) -> str:
         if isinstance(operand, SizeOperand):
-            arms = ", ".join(f"{_bits(row.value, width)} => {row.target.bytes * 8}" for row in operand.table.get().rows)
+            arms = ", ".join(f"{_bits(row.value, width)} => {row.target.bits}" for row in operand.table.get().rows)
             value = f"match {raw} {{{arms}, _ => raise_event({self.events['reserved']})}}"
             sizes[operand.name] = f"({value})"
             return f"({value})"
@@ -506,7 +506,7 @@ class _Decode:
 
     def fixed_value(self, operand: Operand) -> str:
         if isinstance(operand, FixedSizeOperand):
-            return str(operand.size.get().bytes * 8)
+            return str(operand.size.get().bits)
         if isinstance(operand, FixedImmediateOperand):
             return str(operand.value)
         if isinstance(operand, FixedRegisterOperand):
@@ -1003,7 +1003,7 @@ class _Execute:
         size = sizes[0]
         arms = []
         for row in size.table.get().rows:
-            bits = row.target.bytes * 8
+            bits = row.target.bits
             arms += [f"    {bits} => {{", *self.call(instruction, form, name, operands, signature, bits), "    },"]
         reserved = self.decode.events["reserved"]
         return [f"  {pattern} => match ops.{size.name} {{", *arms, f"    _ => raise_event({reserved}),", "  },"]
@@ -1124,7 +1124,7 @@ class _Execute:
             if isinstance(operand, SizeOperand) and size is not None:
                 return str(size)
             if isinstance(operand, FixedSizeOperand):
-                return str(operand.size.get().bytes * 8)
+                return str(operand.size.get().bits)
             return value
         if isinstance(operand, EaOperand):
             location = (

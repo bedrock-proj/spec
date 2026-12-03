@@ -268,8 +268,7 @@ def syntax(instruction: Instruction, form: Form, where: str) -> list[str]:
             text += "/" + operand.name
     lines = []
     for variant in form.variants:
-        widths = {operand.name: variant.encoding.run(letter).width for letter, operand in form.fields.labelled()}
-        widths.update(variant.bits)
+        widths = form.widths(variant)
         payload = {operand.name for operand in form.payload}
         listed = [name.get().written(widths, payload) for name in form.syntax_order]
         lines.append(text + (" " + ", ".join(listed) if listed else ""))
