@@ -202,6 +202,8 @@ def _compact(form: CompactForm, text: str) -> Iterator[tuple[int, list[tuple[str
     for encoding in form.encodings():
         payload = form.payload_name(encoding.payload) if encoding.payload is not None else None
         notation = form.notation(encoding.variant, payload)
+        if notation is None:
+            continue
         expression = re.escape(notation)
         for placeholder, (letter, _) in registers.items():
             expression = expression.replace(re.escape(placeholder), f"(?P<{letter}>[A-Za-z0-9]+)")

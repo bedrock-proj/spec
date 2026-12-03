@@ -21,10 +21,12 @@ class EscapeForm(IntegerCompactForm[EscapeVariant]):
     def prefix(self) -> str:
         return "disp"
 
-    def notation(self, variant: EscapeVariant, payload: str | None) -> str:
-        """What the encoding selects: the descriptor byte count and the displacement. An escape has no assembler
-        notation of its own.
-        """
+    def notation(self, variant: EscapeVariant, payload: str | None) -> None:
+        """An escape has no assembler notation of its own."""
+        return None
+
+    def encoding_summary(self, variant: EscapeVariant, payload: str | None) -> str:
+        """The descriptor byte count and the displacement."""
         length = f"{variant.descriptor_bytes} byte{'s' if variant.descriptor_bytes > 1 else ''}"
         return f"EXT ({length}, {payload if payload is not None else 'no displacement'})"
 

@@ -123,23 +123,36 @@ class CompactForm[V: CompactVariant, P](EaForm):
         """The name of the payload whose size field letter selects the size: disp(d), imm(d)f."""
         raise NotImplementedError
 
-    def notation(self, variant: V, payload: str | None) -> str:
-        """The notation of an encoding of the variant, with payload as the name of its payload."""
+    def notation(self, variant: V, payload: str | None) -> str | None:
+        """The notation of an encoding of the variant, with payload as the name of its payload; None when the encoding
+        has no notation of its own (EXT: the extended form that follows it writes the operand).
+        """
+        raise NotImplementedError
+
+    def encoding_summary(self, variant: V, payload: str | None) -> str:
+        """What an encoding of the variant without a notation selects, as the index table says it, with payload as the
+        name of its payload.
+        """
         raise NotImplementedError
 
     def notations(self) -> list[str]:
-        """The assembler notation of each encoding, as manual Table 6-1 and 6.3 write it."""
-        return [
+        """The assembler notation of each encoding that has one, as manual Table 6-1 and 6.3 write it."""
+        notations = (
             self.notation(found.variant, self.payload_name(found.payload) if found.payload is not None else None)
             for found in self.encodings()
-        ]
+        )
+        return [notation for notation in notations if notation is not None]
 
-    def field_notations(self) -> list[str]:
+    def field_payload_name(self, variant: V) -> str | None:
+        """The name of the variant's payload with the letter of the size field in parentheses for its size: disp(d);
+        None when the variant appends no payload.
+        """
+        sized = self._sized(variant)
+        return self.size_name(sized[0]) if sized is not None else None
+
+    def field_notations(self) -> list[str | None]:
         """The notation of each variant, with the letter of the size field in parentheses for the payload size."""
-        return [
-            self.notation(variant, self.size_name(sized[0]) if (sized := self._sized(variant)) else None)
-            for variant in self.variants
-        ]
+        return [self.notation(variant, self.field_payload_name(variant)) for variant in self.variants]
 
     def emitted_keys(self, context: LoadContext, parent: Any, where: str) -> list[EmittedKey]:
         return [

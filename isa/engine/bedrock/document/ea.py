@@ -31,12 +31,15 @@ SEGMENT_GROUP = "isa/registers/SEGMENT"
 
 @dataclass(frozen=True)
 class IndexRow:
-    """One row of an index table: an encoding, the values it takes, its notation and its form."""
+    """One row of an index table: an encoding, the values it takes, its notation or, for an encoding without one, what
+    it selects (summary), and its form.
+    """
 
     bits: str
     values: str
-    notation: str
+    notation: str | None
     form: EaForm
+    summary: str | None = None
 
 
 @dataclass(frozen=True)
@@ -71,7 +74,8 @@ def compact(render: Render, profile: EaProfile) -> str:
                 if encoding.variant is variant
                 for value in encoding.pattern.values_in(profile.compact_bits - 1, 0)
             )
-            found.append((values, IndexRow(variant.encoding.text, _values(values), notation, form)))
+            summary = None if notation is not None else form.encoding_summary(variant, form.field_payload_name(variant))
+            found.append((values, IndexRow(variant.encoding.text, _values(values), notation, form, summary)))
     rows = [row for _, row in sorted(found, key=lambda pair: pair[0])]
     return render.template("ea_compact.tex.j2", profile=profile, rows=rows)
 
@@ -152,11 +156,11 @@ def _update_name(address: Address) -> str:
 
 
 def _rows(form: EaForm) -> list[tuple[str, str]]:
-    """Each compact variant, labelled with its notation when the form has more than one."""
+    """Each compact variant, labelled with its notation when the form has more than one and the variant has one."""
     patterns = form.bit_patterns()
     if len(patterns) == 1 or not isinstance(form, CompactForm):
         return [("", pattern.text) for pattern in patterns]
-    return list(zip(form.field_notations(), (pattern.text for pattern in patterns), strict=True))
+    return [(notation or "", pattern.text) for notation, pattern in zip(form.field_notations(), patterns, strict=True)]
 
 
 def _payload(form: EaForm) -> str:
