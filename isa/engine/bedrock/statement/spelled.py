@@ -12,8 +12,6 @@ from bedrock.register.width import WidthRule
 from bedrock.statement.line import Hole, Part, Token
 from bedrock.statement.value import Integers, Names
 
-# The width of a displacement, of the distance to a relative target and of an address (Instruction Statements).
-
 
 @dataclass(frozen=True)
 class Writing:
