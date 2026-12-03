@@ -1,0 +1,14 @@
+identifier: TLSDESC
+name: "TLS descriptor"
+description: "The two words of a TLS descriptor in the global offset table."
+align: 16
+slots:
+  function: {description: "Near-call address of the resolver or of the fast function."}
+  argument: {description: "Signed offset from the TLS base in GS0, or an opaque token of the resolver."}
+sequences:
+  - descriptor: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S}
+    call: {assembly: "CALL [R0]", relocation: elf/relocations/R_BEDROCK_TLSDESC_CALL}
+    relaxed: {assembly: "MOV.Q imm32s, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET32S}
+  - descriptor: {assembly: "LEA.Q [PC + disp64], R0", relocation: elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL64}
+    call: {assembly: "CALL [R0]", relocation: elf/relocations/R_BEDROCK_TLSDESC_CALL}
+    relaxed: {assembly: "MOV.Q imm64, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET64}

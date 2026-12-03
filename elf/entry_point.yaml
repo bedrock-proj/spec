@@ -1,0 +1,9 @@
+identifier: ENTRY_POINT
+name: "entry point rules"
+description: "The meaning of e_entry in each type of ELF file."
+prose: [entry_point]
+rules:
+  - {type: ET_REL, kind: zero}
+  - {type: ET_EXEC, kind: absolute}
+  - {type: ET_DYN, image: executable, kind: load_bias_relative}
+  - {type: ET_DYN, image: shared_object, kind: zero}

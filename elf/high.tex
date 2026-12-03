@@ -1,0 +1,5 @@
+The high model is a static image at high addresses. Internal code uses direct signed 32-bit transfers or addressing
+relative to the image base. Data uses a PC-relative GOT reference, or a reference relative to the image base when the
+data is in range. The GOT and the PLT are local to the image or relative to its base. A compact internal reference is
+valid when the final placement puts its target in the signed 32-bit range, and the full-width and base-relative
+sequences stay valid.

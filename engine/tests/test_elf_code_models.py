@@ -1,0 +1,37 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from elf_tree import SPEC, elf_tree, replace
+
+from bedrock.elf.abi import load_elf
+from bedrock.elf.code_model import CodeModels
+from bedrock.errors import LoadError
+
+
+def test_models_and_their_relocations() -> None:
+    models = load_elf(SPEC).registry.get("elf/CODE_MODELS")
+    assert isinstance(models, CodeModels)
+    assert list(models.models) == ["low", "small", "medium", "high", "large"]
+    assert [ref.get().name for ref in models.models["large"].relocations][1] == "R_BEDROCK_PCREL64"
+
+
+def test_missing_relocation(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/code_models.yaml",
+        "      - elf/relocations/R_BEDROCK_PCREL64\n",
+        "      - elf/relocations/R_BEDROCK_PCREL128\n",
+    )
+    with pytest.raises(LoadError, match="PCREL128: no declaration"):
+        load_elf(root)
+
+
+def test_prose_of_each_model(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/code_models.yaml", "prose: [low, small, medium, high, large]", "prose: [low, small, medium, high]"
+    )
+    with pytest.raises(LoadError, match="prose names the file of each model"):
+        load_elf(root)
