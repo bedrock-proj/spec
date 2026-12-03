@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from bedrock.c_abi.data_model import BYTE
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
@@ -14,8 +15,6 @@ from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 from bedrock.register import Register
 from bedrock.register.range import group_of
-
-WORD_BYTES = 8
 
 
 class InRegisters(BaseModel):
@@ -42,7 +41,9 @@ class Components(BaseModel):
 
 
 class ObjectBytes(BaseModel):
-    """An object of at most max_bytes: its bytes in increasing address order through the registers in turn."""
+    """An object of at most max_bytes: its bytes in increasing address order through the registers in turn. max_bytes
+    is the bytes of the registers together.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
@@ -84,6 +85,17 @@ def _consecutive(registers: list[Register], registry: Registry) -> bool:
     return members[start : start + len(registers)] == registers
 
 
+def _check_bytes(returns: Returns, kind: str, rule: ObjectBytes, registers: list[Register], registry: Registry) -> None:
+    group = group_of(registry, registers[0])
+    bits = group.bits
+    if bits is None:
+        raise LoadError(f"{returns.path}: {kind!r} holds object bytes in {group.path}, whose width is a width rule")
+    if rule.max_bytes != bits // BYTE * len(registers):
+        raise LoadError(
+            f"{returns.path}: {kind!r} holds {rule.max_bytes} bytes in {len(registers)} registers of {bits} bits"
+        )
+
+
 class ReturnsKind(DeclarationKind[object, Returns]):
     def check(self, context: LoadContext, owner: object, returns: Returns) -> None:
         for kind, rule in returns.kinds.items():
@@ -91,8 +103,8 @@ class ReturnsKind(DeclarationKind[object, Returns]):
             if len(registers) > 1 and not _consecutive(registers, context.registry):
                 held = ", ".join(register.path for register in registers)
                 raise LoadError(f"{returns.path}: {kind!r} holds {held}, which do not follow each other in one group")
-            if isinstance(rule, ObjectBytes) and rule.max_bytes != WORD_BYTES * len(registers):
-                raise LoadError(f"{returns.path}: {kind!r} holds {rule.max_bytes} bytes in {len(registers)} words")
+            if isinstance(rule, ObjectBytes):
+                _check_bytes(returns, kind, rule, registers, context.registry)
 
 
 RETURNS = ReturnsKind("returns", "return.yaml", Returns)

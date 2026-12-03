@@ -38,6 +38,11 @@ def test_general_registers_volatile_is_the_rest(spec: CAbiSpec) -> None:
     assert names(general.kept(spec.registry)) == [f"R{n}" for n in range(8, 16)]
 
 
+def test_group_row_holds_every_register_of_the_group(spec: CAbiSpec) -> None:
+    vector = row(spec, "Vector registers")
+    assert names(vector.members(spec.registry)) == [f"V{n}" for n in range(32)]
+
+
 def test_segment_rows(spec: CAbiSpec) -> None:
     segment = row(spec, "Segment registers")
     assert names(segment.kept(spec.registry)) == ["CS", "DS", "SS", "XS", "GS0"]

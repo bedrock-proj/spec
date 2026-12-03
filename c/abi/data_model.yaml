@@ -1,6 +1,6 @@
 identifier: DATA_MODEL
 name: "C data model"
-description: "The size and the alignment of each C type."
+description: "The size and the alignment of each C type, and the short type names that helper signatures use."
 types:
   _Bool: {bits: 8, align: 1}
   char: {bits: 8, align: 1}
@@ -32,3 +32,10 @@ types:
   float _Complex: {bits: 64, align: 4}
   double _Complex: {bits: 128, align: 8}
   long double _Complex: {bits: 128, align: 8}
+abbreviations:
+  i128: "__int128"
+  u128: "unsigned __int128"
+  c32: "float _Complex"
+  c64: "double _Complex"
+  u32: "unsigned int"
+  u64: "unsigned long"

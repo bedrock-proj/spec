@@ -8,7 +8,7 @@ from pathlib import Path
 from bedrock.c_abi.atomic import AtomicLowering, InstructionLowering, Lowering, Pattern
 from bedrock.c_abi.call_relocation import CallForm, CallRelocations
 from bedrock.c_abi.data_model import DataModel
-from bedrock.c_abi.helper import ABBREVIATIONS, Helper, HelperKind
+from bedrock.c_abi.helper import Helper, HelperKind
 from bedrock.c_abi.memory_order import COrders, Step
 from bedrock.c_abi.preservation import Preservation
 from bedrock.c_abi.returns import Components, Indirect, InRegisters, ObjectBytes, Returns
@@ -103,8 +103,8 @@ def helpers(render: Render, collection: Collection[object, Helper], kind: Helper
     return render.template("helpers.tex.j2", title=titles[kind], rows=rows)
 
 
-def abbreviations(render: Render, collection: Collection[object, Helper]) -> str:
-    rows = [(code(short), code(full)) for short, full in ABBREVIATIONS.items()]
+def abbreviations(render: Render, model: DataModel) -> str:
+    rows = [(code(short), code(full)) for short, full in model.abbreviations.items()]
     return render.template("abbreviations.tex.j2", rows=rows)
 
 

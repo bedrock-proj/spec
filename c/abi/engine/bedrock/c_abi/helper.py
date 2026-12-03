@@ -21,16 +21,6 @@ from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind
 
-# The short type names that signatures use, each with the C type it stands for.
-ABBREVIATIONS: dict[str, str] = {
-    "i128": "__int128",
-    "u128": "unsigned __int128",
-    "c32": "float _Complex",
-    "c64": "double _Complex",
-    "u32": "unsigned int",
-    "u64": "unsigned long",
-}
-
 _SIGNATURE = re.compile(r"(?P<result>\w+)\((?P<parameters>\w+(?:, \w+)*)\)")
 
 
@@ -98,8 +88,7 @@ class Helper(Entity):
 
 class HelperCollectionKind(CollectionKind[Any, Helper]):
     def check(self, context: LoadContext, owner: Any, helpers: Collection[Any, Helper]) -> None:
-        model = context.registry.one(DataModel)
-        known = set(model.types) | set(ABBREVIATIONS)
+        known = context.registry.one(DataModel).signature_types()
         replaced: dict[tuple[str, tuple[str, ...]], str] = {}
         for helper in helpers:
             for name in (*helper.signature.types(), *helper.replaces.types):

@@ -37,13 +37,13 @@ def fragments(spec: CAbiSpec) -> list[Fragment]:
     return [
         ANCHOR,
         Fragment(DataModel, "types", tables.data_model),
+        Fragment(DataModel, "abbreviations", tables.abbreviations),
         Fragment(Preservation, "rows", lambda render, found: tables.preservation(render, found, registry)),
         Fragment(Returns, "kinds", tables.returns),
         Fragment(HELPERS, "int128", lambda render, found: tables.helpers(render, found, HelperKind.INT128)),
         Fragment(HELPERS, "conversion", lambda render, found: tables.helpers(render, found, HelperKind.CONVERSION)),
         Fragment(HELPERS, "complex", lambda render, found: tables.helpers(render, found, HelperKind.COMPLEX)),
         Fragment(HELPERS, "binary128", lambda render, found: tables.helpers(render, found, HelperKind.BINARY128)),
-        Fragment(HELPERS, "abbreviations", tables.abbreviations),
         Fragment(CallRelocations, "forms", tables.call_relocations),
         Fragment(
             ATOMIC_PRIMITIVES,

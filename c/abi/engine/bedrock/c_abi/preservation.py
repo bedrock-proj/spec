@@ -4,6 +4,8 @@ other registers of the row are volatile.
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from bedrock.entity import Entity
@@ -13,13 +15,16 @@ from bedrock.loader.kind import DeclarationKind
 from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 from bedrock.register import Register
+from bedrock.register.group import RegisterGroup
 from bedrock.register.range import RegisterRange
 
 type Registers = list[Ref[Register] | RegisterRange]
 
 
-def expand(registers: Registers, registry: Registry) -> list[Register]:
-    """The registers, each range spread in its group's order. Needs resolved references."""
+def expand(registers: Ref[RegisterGroup] | Registers, registry: Registry) -> list[Register]:
+    """The registers, a group or each range in its group's order. Needs resolved references."""
+    if isinstance(registers, Ref):
+        return list(registers.get().members)
     return [
         register
         for item in registers
@@ -28,12 +33,12 @@ def expand(registers: Registers, registry: Registry) -> list[Register]:
 
 
 class PreservationRow(BaseModel):
-    """One kind of state: its registers, and the ones a callee preserves."""
+    """One kind of state: its registers, a whole group or a list, and the ones a callee preserves."""
 
     model_config = ConfigDict(extra="forbid")
 
     state: str = Field(min_length=1)
-    registers: Registers = Field(min_length=1)
+    registers: Ref[RegisterGroup] | Annotated[Registers, Field(min_length=1)]
     preserved: Registers = []
 
     def members(self, registry: Registry) -> list[Register]:

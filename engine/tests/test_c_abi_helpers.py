@@ -33,6 +33,13 @@ def test_type_that_the_data_model_lacks(tmp_path: Path) -> None:
         load_c_abi(root)
 
 
+def test_short_type_name_comes_from_the_data_model(tmp_path: Path) -> None:
+    root = c_abi_tree(tmp_path)
+    replace(root / "c/abi/data_model.yaml", '  u32: "unsigned int"\n', "")
+    with pytest.raises(LoadError, match="'u32' is not a type of the data model"):
+        load_c_abi(root)
+
+
 def test_signature_that_does_not_parse(tmp_path: Path) -> None:
     root = c_abi_tree(tmp_path)
     replace(root / "c/abi/helpers/__multi3/helper.yaml", '"i128(i128, i128)"', '"i128 i128, i128"')

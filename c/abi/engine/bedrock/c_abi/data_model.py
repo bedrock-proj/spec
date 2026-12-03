@@ -1,8 +1,10 @@
-"""The C data model (U-153): each C type's size in bits and its alignment in bytes."""
+"""The C data model (U-153): each C type's size in bits and its alignment in bytes, and the short type names that
+helper signatures use.
+"""
 
 from __future__ import annotations
 
-from typing import Self
+from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -30,10 +32,24 @@ class TypeLayout(BaseModel):
 
 
 class DataModel(Entity):
-    """Each C type by its name, in the order of the document's table."""
+    """Each C type by its name, in the order of the document's table, and each short type name of the helper
+    signatures with the C type it stands for.
+    """
 
     description: str
     types: dict[str, TypeLayout] = Field(min_length=1)
+    abbreviations: dict[Annotated[str, Field(pattern=r"^\w+$")], str] = {}
+
+    @model_validator(mode="after")
+    def _abbreviations(self) -> Self:
+        for short in self.abbreviations:
+            if short in self.types:
+                raise ValueError(f"abbreviation {short!r} is the name of a type")
+        return self
+
+    def signature_types(self) -> set[str]:
+        """The type names a helper signature can use: the C types and their short names."""
+        return set(self.types) | set(self.abbreviations)
 
 
 DATA_MODEL = DeclarationKind("data_model", "data_model.yaml", DataModel)

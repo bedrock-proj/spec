@@ -47,5 +47,5 @@ def test_registers_that_do_not_follow_each_other(tmp_path: Path) -> None:
 def test_object_bytes_that_the_registers_cannot_hold(tmp_path: Path) -> None:
     root = c_abi_tree(tmp_path)
     replace(root / "c/abi/return.yaml", "max_bytes: 16", "max_bytes: 24")
-    with pytest.raises(LoadError, match="24 bytes in 2 words"):
+    with pytest.raises(LoadError, match="24 bytes in 2 registers of 64 bits"):
         load_c_abi(root)
