@@ -13,6 +13,7 @@ from bedrock.ea.form.field import EaSizeField
 from bedrock.key.pattern import Pattern
 from bedrock.loader.context import LoadContext
 from bedrock.size import Size
+from bedrock.statement.value import integer_name
 from bedrock.unit.scope import EaCompactPattern
 from bedrock.variant import Variant
 
@@ -41,7 +42,7 @@ class Payload:
 
     def notation(self, prefix: str) -> str:
         """prefix, the width and s for a signed payload: disp8s, abs64, imm32s."""
-        return f"{prefix}{self.bits}{'s' if self.signed else ''}"
+        return integer_name(prefix, self.bits, self.signed)
 
 
 class CompactVariant(Variant):

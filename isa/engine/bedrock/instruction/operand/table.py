@@ -24,9 +24,14 @@ class TableOperand(TableValuesMixin[OperandTable[Any]], Operand):
     def syntax_place(self) -> SyntaxPlace:
         return self.table.get().syntax_place
 
+    def value_signed(self) -> bool:
+        return False
+
     def spelled(self, writing: Writing) -> Sequence[Spelled]:
         """An expression with the value of a row of the table."""
-        values = field_integers(writing.bits[self.name], False, None, writing.allowed.get(self.name), False)
+        values = field_integers(
+            writing.bits[self.name], self.value_signed(), None, writing.allowed.get(self.name), False
+        )
         return [Spelled((Hole(values, (self.name,)),))]
 
     def summary(self) -> str:

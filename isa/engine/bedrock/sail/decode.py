@@ -27,7 +27,6 @@ from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.control_register import ControlRegisterOperand
-from bedrock.instruction.operand.cpuid_index import CpuidIndexOperand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.fixed_immediate import FixedImmediateOperand
 from bedrock.instruction.operand.fixed_register import FixedRegisterOperand
@@ -312,7 +311,7 @@ class _Decode:
             return "effective_address"
         if isinstance(operand, ControlRegisterOperand):
             return f"bits({ControlRegister.selector_bits})"
-        if isinstance(operand, (NumberMixin, RelativeTargetOperand, CpuidIndexOperand)):
+        if operand.value_signed() is not None:
             return "bits(64)"
         if isinstance(operand, NextInstructionOperand) or operand.parts:
             return "unit"
@@ -477,12 +476,9 @@ class _Decode:
             return f"{self.select(operand.group.get(), width)}({raw})"
         if isinstance(operand, EaOperand):
             return raw
-        if isinstance(operand, NumberMixin):
-            return f"sail_{'sign' if operand.signed else 'zero'}_extend({raw}, 64)" if width < 64 else raw
-        if isinstance(operand, RelativeTargetOperand):
-            return f"sail_sign_extend({raw}, 64)" if width < 64 else raw
-        if isinstance(operand, CpuidIndexOperand):
-            return f"sail_zero_extend({raw}, 64)" if width < 64 else raw
+        signed = operand.value_signed()
+        if signed is not None:
+            return f"sail_{'sign' if signed else 'zero'}_extend({raw}, 64)" if width < 64 else raw
         raise LoadError(f"{operand.name}: no decode for a field operand of the kind {type(operand).__name__}")
 
     def payload_type(self, operand: Operand) -> str:
@@ -495,7 +491,7 @@ class _Decode:
     def payload_value(self, operand: Operand, raw: str, bits: int) -> str:
         if isinstance(operand, ControlRegisterOperand):
             return f"{raw}[{ControlRegister.selector_bits - 1} .. 0]"
-        signed = isinstance(operand, RelativeTargetOperand) or (isinstance(operand, NumberMixin) and operand.signed)
+        signed = operand.value_signed() is True
         if isinstance(operand, TableOperand):
             # A value that the payload does not take is reserved (Decode Results).
             source = operand.table.get()

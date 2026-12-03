@@ -76,6 +76,12 @@ class Operand(BaseModel):
     def check_bits(self, bits: int, where: str) -> None:
         """A payload operand's width in one variant of its form. Needs resolved references."""
 
+    def value_signed(self) -> bool | None:
+        """Whether the encoded bits read as an integer are two's complement; None when they are not an integer (a
+        register, a table, an EA, a size).
+        """
+        return None
+
     def spelled(self, writing: Writing) -> Sequence[Spelled]:
         """Each way a line of assembler source writes the operand (Instruction Statements section)."""
         raise LoadError(f"{writing.where}: a line of assembler source does not write {self.name} ({self.kind})")

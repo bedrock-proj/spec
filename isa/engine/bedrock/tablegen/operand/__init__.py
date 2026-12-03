@@ -147,10 +147,6 @@ class OperandRenderer[O: Operand](ABC):
         """The mnemonic with the choice of a splitting operand written into it."""
         return text
 
-    def signed_payload(self, operand: O) -> bool:
-        """Whether the operand's payload is a two's-complement value that its reader sign-extends."""
-        return bool(getattr(operand, "signed", False))
-
     def record_lines(self, operand: O, context: Context) -> list[str]:
         """Lines that the operand adds to the body of its record."""
         return []

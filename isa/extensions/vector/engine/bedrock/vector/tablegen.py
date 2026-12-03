@@ -45,7 +45,7 @@ class DisplacementRenderer(OperandRenderer[DisplacementOperand]):
     operand_type = DisplacementOperand
 
     def operand(self, operand: DisplacementOperand, context: Context) -> str:
-        return immediate_operand(operand, context, operand.signed, ADDRESS_BITS)
+        return immediate_operand(operand, context, operand.value_signed(), ADDRESS_BITS)
 
 
 RENDERERS: tuple[OperandRenderer[Any], ...] = (AddressRenderer(), DisplacementRenderer())

@@ -161,7 +161,7 @@ class Instructions:
             for _, operand in operands
         ]
         body += _lets(header, widths)
-        signed = {operand.name for operand in form.payload if self.renderers.of(operand, where).signed_payload(operand)}
+        signed = {operand.name for operand in form.payload if operand.value_signed()}
         body += _payload_order(form, variant, [operand for _, operand in operands], signed, where)
         if self.length_field in form.opcode_space.get().framing.letters:
             body.append("let HasLength = 1;")
