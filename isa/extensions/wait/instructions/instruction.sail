@@ -6,8 +6,7 @@ register wait_monitor : option(bits(64)) = None()
 $[sail_helper "Wait"]
 val monitored_read : forall 'n, 'n in {8, 16, 32, 64}. (implicit('n), address, MEMORY_ORDER) -> (bits('n), bits(64))
 function monitored_read(width, location, _) = {
-  let bytes = width / 8;
-  assert(8 * bytes == width);
+  let bytes = byte_count(width);
   let translations = translate_access(location, bytes, ACCESS_LOAD, user_domain());
   (physical_read(bytes, translations), start_physical(translations))
 }

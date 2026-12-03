@@ -6,8 +6,7 @@
 $[sail_helper "Memory"]
 val atomic_compare_swap : forall 'n, 'n in {8, 16, 32, 64, 128}. (address, bits('n), bits('n), MEMORY_ORDER) -> bits('n)
 function atomic_compare_swap(location, expected, desired, _) = {
-  let bytes = length(expected) / 8;
-  assert(8 * bytes == length(expected));
+  let bytes = byte_count(length(expected));
   let translations = translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, user_domain());
   let observed : bits('n) = physical_read(bytes, translations);
   if observed == expected then physical_write(bytes, translations, desired);
@@ -19,15 +18,14 @@ function atomic_compare_swap(location, expected, desired, _) = {
 $[sail_helper "Memory"]
 val atomic_read : forall 'n, 'n in {8, 16, 32, 64}. (implicit('n), address, MEMORY_ORDER) -> bits('n)
 function atomic_read(width, location, _) = {
-  let bytes = width / 8;
+  let bytes = byte_count(width);
   physical_read(bytes, translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, user_domain()))
 }
 
 $[sail_helper "Memory"]
 val atomic_write : forall 'n, 'n in {8, 16, 32, 64}. (address, bits('n)) -> unit
 function atomic_write(location, value) = {
-  let bytes = length(value) / 8;
-  assert(8 * bytes == length(value));
+  let bytes = byte_count(length(value));
   physical_write(bytes, translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, user_domain()), value)
 }
 
@@ -43,8 +41,7 @@ function write_release(location, value) = write_memory(location, value)
 $[sail_helper "Memory"]
 val write_aligned_memory : forall 'n, operand_width('n). (address, bits('n)) -> unit
 function write_aligned_memory(location, value) = {
-  let bytes = length(value) / 8;
-  assert(8 * bytes == length(value));
+  let bytes = byte_count(length(value));
   physical_write(bytes, translate_aligned(location, bytes, bytes, ACCESS_STORE, user_domain()), value)
 }
 
@@ -54,8 +51,7 @@ $[sail_helper "Memory"]
 val read_user : forall 'n, operand_width('n). (implicit('n), operand('n)) -> bits('n)
 function read_user(width, source) = match source {
   Memory(location) => {
-    let bytes = width / 8;
-    assert(8 * bytes == width);
+    let bytes = byte_count(width);
     physical_read(bytes, translate_access(location, bytes, ACCESS_LOAD, true))
   },
   _ => read(source),
@@ -65,8 +61,7 @@ $[sail_helper "Memory"]
 val write_user : forall 'n, operand_width('n). (operand('n), bits('n)) -> unit
 function write_user(destination, value) = match destination {
   Memory(location) => {
-    let bytes = length(value) / 8;
-    assert(8 * bytes == length(value));
+    let bytes = byte_count(length(value));
     physical_write(bytes, translate_access(location, bytes, ACCESS_STORE, true), value)
   },
   _ => write(destination, value),
