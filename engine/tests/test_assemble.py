@@ -36,6 +36,18 @@ def test_register_of_an_ea_form() -> None:
     assert assemble(spec().registry, "CALL [R0]").data == bytes([0b1100_0011, 0b1010_0001, 0b0000_0000])
 
 
+def test_payload_operand_of_the_form() -> None:
+    # 110100 (L = 4: 7 bytes), 111011110000000011 (CALL with a 32-bit relative target), then the target.
+    found = assemble(spec().registry, "CALL imm32s")
+    assert found.data == bytes([0b1101_0011, 0b1011_1100, 0b0000_0011]) + bytes(4)
+    assert found.payloads == (PayloadField("imm32s", 3, 32),)
+
+
+def test_payload_operand_width_that_no_variant_has() -> None:
+    with pytest.raises(ValueError, match="no form of CALL"):
+        assemble(spec().registry, "CALL imm64s")
+
+
 def test_length_request_pads_with_zero_bytes() -> None:
     plain = assemble(spec().registry, "MOV.Q imm32s, R0")
     padded = assemble(spec().registry, "LEN 11, MOV.Q imm32s, R0")

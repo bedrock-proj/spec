@@ -2,9 +2,9 @@
 
 A statement is an optional length request (LEN n,), a mnemonic with its size suffix and operands in the syntax order
 of a form. An operand is a register name, an EA operand in the notation of a compact EA form ([PC + disp64], [R0],
-imm32s), or a fixed register. A payload the notation names (disp64, imm32s) is encoded as zero: the statement gives
-where a relocation writes it. Of the forms that encode the statement, the encoding of the shortest required length is
-the result (U-279).
+imm32s), a fixed register, or a payload operand of the form in its notation (imm32s for a 32-bit relative target). A
+payload the notation names (disp64, imm32s) is encoded as zero: the statement gives where a relocation writes it. Of
+the forms that encode the statement, the encoding of the shortest required length is the result (U-279).
 """
 
 from __future__ import annotations
@@ -124,8 +124,14 @@ def _matches(
     if len(operands) != len(form.syntax_order):
         return
     choices: list[list[tuple[BitPattern, list[tuple[str, int]]]]] = [[(encoding, [])]]
+    named: dict[str, str] = {}
     for name, text in zip(form.syntax_order, operands, strict=True):
         letter, operand = _operand(form, name.name)
+        if name.name in variant.bits:
+            if text != operand.notation(variant.bits[name.name]):
+                return
+            named[name.name] = text
+            continue
         choices.append(
             [
                 (pattern, [*payloads, *more])
@@ -133,8 +139,13 @@ def _matches(
                 for pattern, more in _operand_encodings(registry, operand, letter, pattern, text)
             ]
         )
+    if any(operand.name not in named for operand in form.payload):
+        return
+    # The payloads of the form follow the EA payloads, in the order the form declares them (Payload Order).
+    trailing = [(named[operand.name], variant.bits[operand.name]) for operand in form.payload]
     space = form.opcode_space.get()
     for pattern, payloads in choices[-1]:
+        payloads = [*payloads, *trailing]
         if pattern.runs:
             continue
         required = space.bytes + sum(bits for _, bits in payloads) // BYTE
