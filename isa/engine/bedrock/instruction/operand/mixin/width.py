@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from bedrock.instruction.operand import Lookup, Operand
 from bedrock.local_name import LocalName
 from bedrock.ref import Ref
+from bedrock.register.width import WidthRule
 from bedrock.size import Size
 
 # The width an operand's value is read or written at: an operation-size operand of the same form, or a fixed size.
@@ -32,9 +33,9 @@ class WidthMixin(BaseModel):
                 raise ValueError(f"{self.width.name} is not {self.width_targets} (width of {self.name})")
             self.width.bind(target)
 
-    def value_bits(self, size: int | None, where: str) -> int | str | None:
-        """The bits of the value that the operand reads or writes when the operation size is size bits; the name of a
-        width rule when the implementation sets the width; None when the operand states no width.
+    def value_bits(self, size: int | None, where: str) -> int | WidthRule | None:
+        """The bits of the value that the operand reads or writes when the operation size is size bits; the width rule
+        when the implementation sets the width; None when the operand states no width.
         """
         if self.width is None:
             return None

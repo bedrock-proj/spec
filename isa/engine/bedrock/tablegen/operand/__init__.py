@@ -17,6 +17,7 @@ from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
+from bedrock.register.width import WidthRule
 from bedrock.size import Size
 from bedrock.tablegen.register import Registers
 from bedrock.tablegen.td import Record, field_name
@@ -128,7 +129,7 @@ class Context:
         if not isinstance(operand, WidthMixin):
             return None
         bits = operand.value_bits(self.size.bits if self.size is not None else None, self.where)
-        return None if isinstance(bits, str) else bits
+        return None if isinstance(bits, WidthRule) else bits
 
 
 class OperandRenderer[O: Operand](ABC):

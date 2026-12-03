@@ -46,6 +46,7 @@ from bedrock.opcode_space import OpcodeSpace
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
 from bedrock.register.group import RegisterGroup
+from bedrock.register.width import WidthRule
 from bedrock.sail import cpuid
 from bedrock.sail.generate import (
     HELPER,
@@ -1108,8 +1109,8 @@ class _Execute:
         the width that the rule gives when the instruction executes.
         """
         bits = operand.value_bits(size, instruction.path)
-        if isinstance(bits, str):
-            return f"byte_count({self.spec.width_rules[bits].sail_bits()})"
+        if isinstance(bits, WidthRule):
+            return f"byte_count({bits.sail_bits()})"
         assert bits is not None, f"{instruction.path}: an EA operand states its width"
         return str(bits // 8)
 

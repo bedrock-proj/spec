@@ -259,9 +259,9 @@ def _group(spec: IsaSpec, register: Register) -> RegisterGroup:
 
 def _group_bits(spec: IsaSpec, group: RegisterGroup) -> int:
     """The bits of a group's registers. A width rule gives the storage of the widest value the rule allows."""
-    if isinstance(group.width, int):
-        return group.width
-    rule = spec.width_rules.get(group.width)
+    if group.bits is not None:
+        return group.bits
+    rule = group.rule
     if rule is None:
         raise LoadError(f"{group.path}: no engine gives the width rule {group.width}")
     return max(rule.bits(value) for value in rule.values)
@@ -271,8 +271,8 @@ def _width_type(spec: IsaSpec, group: RegisterGroup) -> tuple[list[str], str]:
     """The declarations a group's width needs and the bits type of its registers. A width rule's storage is the type
     <GROUP>_width.
     """
-    if isinstance(group.width, int):
-        return [], f"bits({group.width})"
+    if group.bits is not None:
+        return [], f"bits({group.bits})"
     return [f"type {group.identity}_width : Int = {_group_bits(spec, group)}", ""], f"bits({group.identity}_width)"
 
 
@@ -685,8 +685,7 @@ def _operand_width(spec: IsaSpec) -> list[str]:
     widths = {entity.bits for entity in spec.registry if isinstance(entity, Size)}
     widths |= {_group_bits(spec, group) for group in spec.registry if isinstance(group, RegisterGroup)}
     for group in spec.registry:
-        if isinstance(group, RegisterGroup) and isinstance(group.width, str) and group.width in spec.width_rules:
-            rule = spec.width_rules[group.width]
+        if isinstance(group, RegisterGroup) and (rule := group.rule) is not None:
             widths |= {rule.bits(value) for value in rule.values}
     widths |= {2 * _group_bits(spec, group) for group in _pair_groups(spec)}
     return [f"type operand_width('n : Int) -> Bool = 'n in {{{', '.join(map(str, sorted(widths)))}}}", ""]
@@ -1022,14 +1021,14 @@ def _record_rule(spec: IsaSpec, record: StateRecord) -> WidthRule | None:
     """The width rule of the registers of a record that have one, or None when every register has a fixed width. The
     record's layout follows the implementation value that the rule reads, so all such registers share one value.
     """
-    names = {
-        group.width
+    found = {
+        rule
         for slot in record.slots
         if isinstance(slot, RegisterSlot)
         for register in slot.expand(spec.registry)
-        if isinstance((group := _group(spec, register)).width, str)
+        if (rule := _group(spec, register).rule) is not None
     }
-    rules = [spec.width_rules[name] for name in sorted(names)]
+    rules = sorted(found, key=lambda rule: rule.name)
     if len({rule.sail_value() for rule in rules}) > 1:
         raise LoadError(f"{record.path}: its width rules read different implementation values")
     return rules[0] if rules else None
@@ -1090,8 +1089,8 @@ def _state_record_save(spec: IsaSpec, record: StateRecord) -> list[str]:
                     place = next(places)
                     group = _group(spec, register)
                     held = _bits_of(register, _width_type(spec, group)[1])
-                    if not isinstance(group.width, int):
-                        held = f"{held}[{spec.width_rules[group.width].bits(value) - 1} .. 0]"
+                    if group.rule is not None:
+                        held = f"{held}[{group.rule.bits(value) - 1} .. 0]"
                     low = 8 * place.offset
                     writes.append(
                         f"  value[{low + 8 * place.size - 1} .. {low}] = sail_zero_extend({held}, {8 * place.size});"
@@ -1165,8 +1164,8 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
                 group = _group(spec, register)
                 storage = _width_type(spec, group)[1]
                 members.append(f"{register.name} : {_register_type(register, storage)}")
-                if isinstance(group.width, str):
-                    bits = spec.width_rules[group.width].sail_bits()
+                if group.rule is not None:
+                    bits = group.rule.sail_bits()
                     ruled.append(f"  {register.name} = state.{register.name} & slice_mask(0, {bits});")
                 elif register.role is not RegisterRole.FLAGS:
                     writes.append(f"  {register.name} = state.{register.name};")
@@ -1219,14 +1218,15 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
                 group = _group(spec, register)
                 storage = _width_type(spec, group)[1]
                 low = 8 * place.offset
-                if isinstance(group.width, int):
-                    width = group.width
+                rule = group.rule
+                if rule is None:
+                    width = _group_bits(spec, group)
                     layout = register.bit_layout.layout
                     held = (1 << width) - 1 & ~(layout.reserved_mask if layout is not None else 0)
                     saved = f"value[{low + width - 1} .. {low}]"
                     sized = str(width)
                 else:
-                    width = spec.width_rules[group.width].bits(value)
+                    width = rule.bits(value)
                     held = (1 << width) - 1
                     saved = f"sail_zero_extend(value[{low + width - 1} .. {low}], sizeof({group.identity}_width))"
                     sized = f"sizeof({group.identity}_width)"
@@ -1294,7 +1294,7 @@ def _reset_state(spec: IsaSpec) -> Iterator[tuple[Register | ControlRegister, st
     for entity in spec.registry:
         if isinstance(entity, Register):
             group = _group(spec, entity)
-            bits = _group_bits(spec, group) if isinstance(group.width, int) else None
+            bits = group.bits
             yield entity, _width_type(spec, group)[1], bits
         elif isinstance(entity, ControlRegister):
             yield entity, f"bits({ControlRegister.layout_bits})", ControlRegister.layout_bits

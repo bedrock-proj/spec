@@ -76,13 +76,14 @@ def _pairs(group: RegisterGroup) -> list[Record]:
     """
     notation = group.pair_notation
     assert notation is not None
-    if not isinstance(group.width, int):
+    bits = group.bits
+    if bits is None:
         raise LoadError(f"{group.path}: a register pair needs a register width in bits")
     by_encoding = {register.encoding: register for register in group.members if register.encoding is not None}
     first, second = f"{identifier(group.identity)}PairFirst", f"{identifier(group.identity)}PairSecond"
     records = [
-        Record(first, [f"SubRegIndex<{group.width}>"]),
-        Record(second, [f"SubRegIndex<{group.width}, {group.width}>"]),
+        Record(first, [f"SubRegIndex<{bits}>"]),
+        Record(second, [f"SubRegIndex<{bits}, {bits}>"]),
     ]
     names = []
     for index in range(len(by_encoding) // 2):
@@ -108,4 +109,4 @@ def _type(group: RegisterGroup) -> str:
     """The value type of a group's registers: an integer of the group's width, or untyped for a width that a unit's
     width rule gives (MAX_VLEN).
     """
-    return f"i{group.width}" if isinstance(group.width, int) else "untyped"
+    return f"i{group.bits}" if group.bits is not None else "untyped"

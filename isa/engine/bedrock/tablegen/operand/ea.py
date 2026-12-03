@@ -20,7 +20,7 @@ def _implementation_group(operand: EaOperand) -> RegisterGroup | None:
     if not isinstance(target, RegisterOperand):
         return None
     group = target.group.get()
-    return group if isinstance(group.width, str) else None
+    return group if group.rule is not None else None
 
 
 class EaRenderer(OperandRenderer[EaOperand]):

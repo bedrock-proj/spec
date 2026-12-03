@@ -7,6 +7,7 @@ from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.register.group_selector import GroupSelectorMixin
+from bedrock.register.width import WidthRule
 from bedrock.statement.spelled import Spelled, Writing, register_hole
 from bedrock.value_constraint import ValueConstraintMixin
 
@@ -38,7 +39,10 @@ class GroupOperand(GroupSelectorMixin, ValueConstraintMixin, WidthMixin, Operand
         hole = register_hole(self.group.get(), writing.allowed.get(self.name), (self.name,), self.per_value)
         return [Spelled((hole,))]
 
-    def named_width(self, size: int | None, where: str) -> int | str:
+    def named_width(self, size: int | None, where: str) -> int | WidthRule | None:
         """The operand's own width, or else the width of a register of its group."""
         own = self.value_bits(size, where)
-        return own if own is not None else self.group.get().width
+        if own is not None:
+            return own
+        group = self.group.get()
+        return group.bits if group.bits is not None else group.rule

@@ -12,6 +12,7 @@ from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.loader.context import Validation, validation
 from bedrock.local_name import LocalName
+from bedrock.register.width import WidthRule
 from bedrock.statement.spelled import Spelled, Writing
 
 # Looks up another operand of the same form by name.
@@ -86,9 +87,9 @@ class Operand(BaseModel):
         """Each way a line of assembler source writes the operand (Instruction Statements section)."""
         raise LoadError(f"{writing.where}: a line of assembler source does not write {self.name} ({self.kind})")
 
-    def named_width(self, size: int | None, where: str) -> int | str:
+    def named_width(self, size: int | None, where: str) -> int | WidthRule | None:
         """The bits of the value of an operand that names this one as its width, when the operation size is size bits;
-        the name of a width rule when the implementation sets it.
+        the width rule when the implementation sets it.
         """
         raise LoadError(f"{where}: {self.name} gives no width")
 

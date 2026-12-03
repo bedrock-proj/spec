@@ -19,7 +19,6 @@ from bedrock.key.number import Number
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind, DeclarationKind
-from bedrock.register.width import WidthRule
 from bedrock.unit import Unit
 
 
@@ -32,7 +31,7 @@ def frame_of(context: LoadContext) -> EventFrame:
 
 class EventFrameKind(DeclarationKind[Unit, EventFrame]):
     def check(self, context: LoadContext, unit: Unit, frame: EventFrame) -> None:
-        frame.check_slots(context, context.visible_members(WidthRule, unit.path))
+        frame.check_slots(context)
 
 
 class FrameTypeKind(CollectionKind[Unit, FrameType]):

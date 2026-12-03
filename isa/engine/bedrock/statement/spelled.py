@@ -8,6 +8,7 @@ from functools import lru_cache
 from types import MappingProxyType
 
 from bedrock.register.group import RegisterGroup
+from bedrock.register.width import WidthRule
 from bedrock.statement.line import Hole, Part, Token
 from bedrock.statement.value import Integers, Names
 
@@ -30,13 +31,13 @@ class Writing:
 
 @dataclass(frozen=True)
 class EaWriting:
-    """What an EA form needs of the operand that selects it: the operand's name, the bits of its value (a width
-    rule's name when the implementation sets it) and the value that the scale of an index takes. The same writing
+    """What an EA form needs of the operand that selects it: the operand's name, the bits of its value (the width
+    rule when the implementation sets it) and the value that the scale of an index takes. The same writing
     gives the same ways for every operand of a profile, so the ways are made once.
     """
 
     owner: str
-    width: int | str | None
+    width: int | WidthRule | None
     scale: Integers
 
 

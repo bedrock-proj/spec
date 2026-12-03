@@ -9,6 +9,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.number import NumberMixin
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
+from bedrock.register.width import WidthRule
 from bedrock.statement.line import Hole
 from bedrock.statement.spelled import Spelled, Writing
 from bedrock.statement.value import field_integers, integer_name
@@ -42,7 +43,7 @@ class ImmediateOperand(NumberMixin, ValueConstraintMixin, WidthMixin, Operand):
 
     def spelled(self, writing: Writing) -> Sequence[Spelled]:
         width = self.value_bits(writing.size, writing.where)
-        if isinstance(width, str):
+        if isinstance(width, WidthRule):
             raise LoadError(f"{writing.where}: the implementation sets the width of the immediate {self.name}")
         values = field_integers(
             writing.bits[self.name],

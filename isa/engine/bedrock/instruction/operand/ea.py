@@ -77,7 +77,7 @@ class EaOperand(AddressingMixin, WidthMixin, Operand):
         writes nothing of its own: an extended form whose descriptor length the escape gives follows it.
         """
         width = self.value_bits(writing.size, writing.where)
-        scale = Integers.known() if isinstance(width, str) or width is None else Integers.point(width // 8)
+        scale = Integers.point(width // 8) if isinstance(width, int) else Integers.known()
         excluded = frozenset(form.get().path for form in self.exclude)
         try:
             return _ways(Same(self.profile.get()), excluded, EaWriting(self.name, width, scale))

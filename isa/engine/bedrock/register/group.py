@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from pydantic import Field
+from pydantic import Field, PrivateAttr
 
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
@@ -12,6 +12,7 @@ from bedrock.key.name import Name
 from bedrock.key.number import Number
 from bedrock.key.scope import CollectionScope
 from bedrock.register import Register
+from bedrock.register.width import WidthRule
 from bedrock.unit.scope import RegisterName
 
 
@@ -34,3 +35,18 @@ class RegisterGroup(Entity):
     members: Collection[Keys[Name[RegisterName], Number[int, CollectionScope]], Register] = Field(
         default_factory=lambda: Collection((), ())
     )
+
+    _rule: WidthRule | None = PrivateAttr(default=None)
+
+    @property
+    def bits(self) -> int | None:
+        """The bits of each register, or None when a width rule gives them."""
+        return self.width if isinstance(self.width, int) else None
+
+    @property
+    def rule(self) -> WidthRule | None:
+        """The width rule that width names, or None when width is bits. The register kind sets it at the check."""
+        return self._rule
+
+    def use_rule(self, rule: WidthRule) -> None:
+        self._rule = rule
