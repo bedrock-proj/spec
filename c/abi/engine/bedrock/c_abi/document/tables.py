@@ -6,12 +6,13 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from bedrock.c_abi.atomic import AtomicLowering, InstructionLowering, Lowering, Pattern
-from bedrock.c_abi.call_relocation import CallForm, CallRelocations
+from bedrock.c_abi.call_relocation import CallRelocations
 from bedrock.c_abi.data_model import DataModel
 from bedrock.c_abi.helper import Helper, HelperKind
 from bedrock.c_abi.memory_order import COrders, Step
 from bedrock.c_abi.preservation import Preservation
 from bedrock.c_abi.returns import Components, Indirect, InRegisters, ObjectBytes, Returns
+from bedrock.c_abi.stack import Stack
 from bedrock.collection import Collection
 from bedrock.generator.document import Render
 from bedrock.generator.latex import code, escape
@@ -19,16 +20,6 @@ from bedrock.loader.registry import Registry
 from bedrock.register import Register
 from bedrock.register.range import group_of
 from bedrock.stack_record import StackRecord
-
-CALL_FORMS: dict[CallForm, str] = {
-    CallForm.DIRECT: "Direct call",
-    CallForm.DIRECT_SHORT: "Direct call with a 16-bit displacement",
-    CallForm.PLT: "Call through the PLT",
-    CallForm.PLT_SHORT: "Call through the PLT with a 16-bit displacement",
-    CallForm.PLT_ADDRESS: "Address of the PLT entry for a call in the large code model",
-}
-WORD = 8
-ARGUMENT_OFFSET = 16
 
 
 def data_model(render: Render, model: DataModel) -> str:
@@ -70,7 +61,7 @@ def preservation(render: Render, table: Preservation, registry: Registry) -> str
     return render.template("preservation.tex.j2", table=table, rows=rows)
 
 
-def _rule(rule: InRegisters | Components | ObjectBytes | Indirect) -> str:
+def _rule(rule: InRegisters | Components | ObjectBytes | Indirect, table: Returns) -> str:
     if isinstance(rule, InRegisters):
         return ":".join(code(reference.get().name) for reference in reversed(rule.registers))
     if isinstance(rule, Components):
@@ -80,11 +71,11 @@ def _rule(rule: InRegisters | Components | ObjectBytes | Indirect) -> str:
     if isinstance(rule, ObjectBytes):
         held = " then ".join(code(reference.get().name) for reference in rule.registers)
         return f"object bytes in increasing address order in {held}"
-    return r"sret buffer; its address in \texttt{R0}"
+    return f"sret buffer; its address in {code(table.sret_address.get().name)}"
 
 
 def returns(render: Render, table: Returns) -> str:
-    rows = [(escape(kind), _rule(rule)) for kind, rule in table.kinds.items()]
+    rows = [(escape(kind), _rule(rule, table)) for kind, rule in table.kinds.items()]
     return render.template("returns.tex.j2", table=table, rows=rows)
 
 
@@ -109,7 +100,8 @@ def abbreviations(render: Render, model: DataModel) -> str:
 
 
 def call_relocations(render: Render, table: CallRelocations) -> str:
-    rows = [(CALL_FORMS[form], reference.get()) for form, reference in table.forms.items()]
+    texts = render.prose(table, "forms")
+    rows = [(text.strip(), reference.get()) for text, reference in zip(texts, table.forms.values(), strict=True)]
     return render.template("call_relocations.tex.j2", table=table, rows=rows)
 
 
@@ -155,14 +147,14 @@ def memory_orders(render: Render, table: COrders) -> str:
     return render.template("memory_orders.tex.j2", table=table, rows=rows)
 
 
-def callee_entry(render: Render, record: StackRecord) -> str:
-    """The stack at the entry of a callee that a call with this return record entered: the record's slots, padding up
-    to the first stack argument, and the first stack argument.
+def callee_entry(render: Render, record: StackRecord, stack: Stack) -> str:
+    """The stack at the entry of a callee that a call with this return record entered: the record's slots, a word of
+    padding at each word up to the first stack argument, and the first stack argument.
     """
     units, size = record.layout()
     rows = [(f"+{unit.offset}" if unit.offset else "SP", code(unit.name)) for unit in units]
-    padding = [(f"+{offset}", "alignment padding") for offset in range(size, ARGUMENT_OFFSET, WORD)]
-    argument = [(f"+{ARGUMENT_OFFSET}", "first stack argument, if present")]
+    padding = [(f"+{offset}", "alignment padding") for offset in range(size, stack.first_argument, stack.word)]
+    argument = [(f"+{stack.first_argument}", "first stack argument, if present")]
     title = f"Stack at Callee Entry with the {record.name.title()}"
     return render.template("callee_entry.tex.j2", title=title, rows=rows, padding=padding, argument=argument)
 

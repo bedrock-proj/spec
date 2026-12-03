@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from bedrock.c_abi.abi import CAbiSpec
+from bedrock.c_abi.abi import CAbi, CAbiSpec
 from bedrock.c_abi.atomic import ATOMIC_PRIMITIVES, RMW_LOWERINGS
 from bedrock.c_abi.call_relocation import CallRelocations
 from bedrock.c_abi.data_model import DataModel
@@ -14,6 +14,7 @@ from bedrock.c_abi.helper import HELPERS, HelperKind
 from bedrock.c_abi.memory_order import COrders
 from bedrock.c_abi.preservation import Preservation
 from bedrock.c_abi.returns import Returns
+from bedrock.c_abi.stack import Stack
 from bedrock.collection import Collection
 from bedrock.document import TEMPLATES as ISA_TEMPLATES
 from bedrock.document.term import terms
@@ -22,18 +23,21 @@ from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import ANCHOR, Document, Render
 from bedrock.generator.latex import environment
 from bedrock.loader.listing import read_listing
+from bedrock.path import child_path, last_name, parent_path
 from bedrock.stack_record import StackRecord
 from bedrock.term.kind import TERMS
 
 TEMPLATES = Path(__file__).parent / "templates"
-# The path prefix of an example in \BedrockFragment, the tag of its fragment, and the directory of its source.
-EXAMPLES = "c/abi/examples"
+# An example in \BedrockFragment is <owner path>/examples/<name>, and its fragment is tagged EXAMPLE. Its source is
+# <name>.s in the directory of the Calling Convention Examples chapter.
+EXAMPLES = "examples"
 EXAMPLE = object()
-EXAMPLES_DIRECTORY = "c/abi/chapters/calling_convention_examples"
+EXAMPLES_CHAPTER = "chapters/calling_convention_examples"
 
 
 def fragments(spec: CAbiSpec) -> list[Fragment]:
     registry = spec.registry
+    stack = registry.one(Stack)
     return [
         ANCHOR,
         Fragment(DataModel, "types", tables.data_model),
@@ -54,21 +58,23 @@ def fragments(spec: CAbiSpec) -> list[Fragment]:
         Fragment(
             RMW_LOWERINGS, "lowerings", lambda render, found: tables.lowerings(render, found, "C Fetch RMW Lowering")
         ),
-        Fragment(StackRecord, "callee_entry", tables.callee_entry),
+        Fragment(StackRecord, "callee_entry", lambda render, found: tables.callee_entry(render, found, stack)),
         Fragment(EXAMPLE, "listing", tables.listing),
         Fragment(TERMS, "terms", terms),
     ]
 
 
-def example_file(root: Path, name: str) -> Path:
-    """The assembly source of an example of the Calling Convention Examples chapter."""
-    return root / EXAMPLES_DIRECTORY / f"{name}.s"
+def examples_directory(root: Path, owner: CAbi) -> Path:
+    """The directory of the assembly sources of the examples of the Calling Convention Examples chapter."""
+    return root / owner.root / EXAMPLES_CHAPTER
 
 
 def lookup(spec: CAbiSpec, root: Path) -> Lookup:
     """A path names a declaration of any specification, a collection of the C ABI (tagged with its kind), or an example
-    (c/abi/examples/<name>, tagged EXAMPLE).
+    (<owner path>/examples/<name>, tagged EXAMPLE).
     """
+    examples = child_path(spec.owner.path, EXAMPLES)
+    directory = examples_directory(root, spec.owner)
     collections: dict[str, tuple[Any, Any]] = {
         content.path: (content, kind)
         for kind, content in spec.contents.items()
@@ -79,10 +85,7 @@ def lookup(spec: CAbiSpec, root: Path) -> Lookup:
         entity = spec.registry.get(path)
         if entity is not None:
             return entity, None
-        if (
-            path.startswith(EXAMPLES + "/")
-            and (file := example_file(root, path.removeprefix(EXAMPLES + "/"))).is_file()
-        ):
+        if parent_path(path) == examples and (file := directory / f"{last_name(path)}.s").is_file():
             return file, EXAMPLE
         return collections.get(path)
 

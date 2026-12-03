@@ -8,11 +8,12 @@ from pathlib import Path
 import pytest
 from c_abi_tree import SPEC
 
-from bedrock.c_abi.document import EXAMPLES_DIRECTORY
+from bedrock.c_abi.abi import CAbi
+from bedrock.c_abi.document import examples_directory
 
 pytestmark = pytest.mark.llvm
 
-EXAMPLES = sorted((SPEC / EXAMPLES_DIRECTORY).glob("*.s"))
+EXAMPLES = sorted(examples_directory(SPEC, CAbi()).glob("*.s"))
 
 
 def test_there_are_examples() -> None:

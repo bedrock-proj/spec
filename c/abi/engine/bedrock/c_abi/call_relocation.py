@@ -1,10 +1,12 @@
 """The C call relocations (U-157): for each form of a C call, the ELF relocation that records its linkage path, and the
-instruction whose relative target a direct or PLT call relocation fills.
+instruction whose relative target a direct or PLT call relocation fills. The name of each form names its prose file,
+<form>.tex beside the declaration, which the call relocation table shows for that form.
 """
 
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import ClassVar
 
 from pydantic import Field
 
@@ -38,6 +40,8 @@ class CallRelocations(Entity):
     description: str
     instruction: Ref[Instruction]
     forms: dict[CallForm, Ref[Relocation]] = Field(min_length=1)
+
+    prose_fields: ClassVar[tuple[str, ...]] = ("prose", "forms")
 
 
 def _calls_plt(relocation: Relocation) -> bool:

@@ -11,6 +11,7 @@ from bedrock.c_abi.helper import HELPERS
 from bedrock.c_abi.memory_order import MEMORY_ORDERS
 from bedrock.c_abi.preservation import PRESERVATION
 from bedrock.c_abi.returns import RETURNS
+from bedrock.c_abi.stack import STACK
 from bedrock.loader.kind import Kind
 from bedrock.term.kind import TERMS
 
@@ -18,6 +19,7 @@ KINDS: tuple[Kind[Any, Any], ...] = (
     DATA_MODEL,
     PRESERVATION,
     RETURNS,
+    STACK,
     HELPERS,
     CALL_RELOCATIONS,
     MEMORY_ORDERS,

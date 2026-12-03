@@ -46,3 +46,10 @@ def test_direct_call_of_another_instruction(tmp_path: Path) -> None:
     )
     with pytest.raises(LoadError, match="R_BEDROCK_CALL32S has no place for the direct call"):
         load_c_abi(root)
+
+
+def test_call_form_without_its_prose(tmp_path: Path) -> None:
+    root = c_abi_tree(tmp_path)
+    (root / "c/abi/plt_short.tex").unlink()
+    with pytest.raises(LoadError, match="forms names plt_short"):
+        load_c_abi(root)

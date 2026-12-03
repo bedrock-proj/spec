@@ -1,6 +1,7 @@
 identifier: RETURN
 name: "C return registers"
 description: "Where a callee leaves each kind of result."
+sret_address: isa/registers/GENERAL/R0
 kinds:
   "integer or pointer of at most 64 bits": {registers: [isa/registers/GENERAL/R0]}
   "128-bit integer, or _BitInt(N) with N from 65 through 128": {registers: [isa/registers/GENERAL/R0, isa/registers/GENERAL/R1]}

@@ -1,0 +1,5 @@
+identifier: STACK
+name: "C stack"
+description: "The stack word, and the place of the first stack argument at the entry of a callee."
+word: 8
+first_argument: 16

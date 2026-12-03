@@ -55,7 +55,7 @@ class ObjectBytes(BaseModel):
 
 
 class Indirect(BaseModel):
-    """The result in a caller-allocated buffer whose address the caller passes and the callee returns."""
+    """The result in a caller-allocated sret buffer, whose address is in the sret address register of the table."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -69,9 +69,12 @@ type ReturnRule = InRegisters | Components | ObjectBytes | Indirect
 
 
 class Returns(Entity):
-    """Each kind of result by its name, in the order of the document's table."""
+    """Each kind of result by its name, in the order of the document's table, and the register that holds the address
+    of an sret buffer: the caller passes the address in it, and the callee returns the same address in it.
+    """
 
     description: str
+    sret_address: Ref[Register]
     kinds: dict[str, ReturnRule] = Field(min_length=1)
 
 

@@ -5,12 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from c_abi_tree import SPEC
+from c_abi_tree import SPEC, c_abi_tree
+from elf_tree import replace
 
 from bedrock.c_abi.abi import CAbiSpec, load_c_abi
+from bedrock.c_abi.call_relocation import CallRelocations
 from bedrock.c_abi.document import reference, renderer, tables
 from bedrock.c_abi.preservation import Preservation
 from bedrock.c_abi.returns import Returns
+from bedrock.c_abi.stack import Stack
 from bedrock.generator.document import write
 from bedrock.stack_record import StackRecord
 
@@ -73,7 +76,7 @@ def test_128_bit_integer_returns_in_r1_r0(spec: CAbiSpec) -> None:
 def test_callee_entry_after_call_has_padding(spec: CAbiSpec) -> None:
     record = spec.registry.get("isa/stack_records/NEAR_RETURN")
     assert isinstance(record, StackRecord)
-    text = tables.callee_entry(renderer(spec, SPEC), record)
+    text = tables.callee_entry(renderer(spec, SPEC), record, spec.registry.one(Stack))
     assert r"\BedrockStackFrameSPSlot{SP}{\texttt{PC}}" in text
     assert r"\BedrockStackFramePayload{+8}{alignment padding}" in text
     assert r"\BedrockStackFrameSlot{+16}{first stack argument, if present}" in text
@@ -82,7 +85,7 @@ def test_callee_entry_after_call_has_padding(spec: CAbiSpec) -> None:
 def test_callee_entry_after_pcall_has_no_padding(spec: CAbiSpec) -> None:
     record = spec.registry.get("isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN")
     assert isinstance(record, StackRecord)
-    text = tables.callee_entry(renderer(spec, SPEC), record)
+    text = tables.callee_entry(renderer(spec, SPEC), record, spec.registry.one(Stack))
     assert r"\BedrockStackFrameSlot{+8}{\texttt{PA}}" in text
     assert "alignment padding" not in text
     assert r"\BedrockStackFrameSlot{+16}{first stack argument, if present}" in text
@@ -91,3 +94,42 @@ def test_callee_entry_after_pcall_has_no_padding(spec: CAbiSpec) -> None:
 def test_example_listing_comes_from_its_source_file(main_tex: str) -> None:
     assert r"\hspace*{2em}PUSHP PAIR4\par" in main_tex
     assert r"\hspace*{2em}REP R1, (ADD.L [R2++], R0)\par" in main_tex
+
+
+def test_callee_entry_pads_each_word_up_to_the_declared_first_argument(tmp_path: Path) -> None:
+    root = c_abi_tree(tmp_path)
+    replace(root / "c/abi/stack.yaml", "first_argument: 16", "first_argument: 32")
+    spec = load_c_abi(root)
+    record = spec.registry.get("isa/stack_records/NEAR_RETURN")
+    assert isinstance(record, StackRecord)
+    text = tables.callee_entry(renderer(spec, root), record, spec.registry.one(Stack))
+    padding = [line.strip() for line in text.splitlines() if "alignment padding" in line]
+    assert padding == [
+        r"\BedrockStackFramePayload{+8}{alignment padding}",
+        r"\BedrockStackFramePayload{+16}{alignment padding}",
+        r"\BedrockStackFramePayload{+24}{alignment padding}",
+    ]
+    assert r"\BedrockStackFrameSlot{+32}{first stack argument, if present}" in text
+
+
+def test_sret_rule_shows_the_declared_address_register(tmp_path: Path) -> None:
+    root = c_abi_tree(tmp_path)
+    replace(
+        root / "c/abi/return.yaml", "sret_address: isa/registers/GENERAL/R0", "sret_address: isa/registers/GENERAL/R1"
+    )
+    spec = load_c_abi(root)
+    table = spec.registry.get("c/abi/RETURN")
+    assert isinstance(table, Returns)
+    text = tables.returns(renderer(spec, root), table)
+    assert r"compound scalable value & sret buffer; its address in \texttt{R1}\\" in text
+
+
+def test_call_form_shows_its_prose(tmp_path: Path) -> None:
+    root = c_abi_tree(tmp_path)
+    (root / "c/abi/plt.tex").write_text("Call through the procedure linkage table\n")
+    spec = load_c_abi(root)
+    table = spec.registry.get("c/abi/CALL_RELOCATION")
+    assert isinstance(table, CallRelocations)
+    text = tables.call_relocations(renderer(spec, root), table)
+    plt = next(line for line in text.splitlines() if "R_BEDROCK_PLT32S}" in line)
+    assert plt.strip().startswith("Call through the procedure linkage table & ")
