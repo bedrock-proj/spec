@@ -43,6 +43,7 @@ from bedrock.generator.document import ANCHOR, Document, Render
 from bedrock.generator.latex import environment, label
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
+from bedrock.loader.listing import read_listing
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.operand_table.memory_order import MemoryOrderTable
@@ -188,11 +189,10 @@ def reference(spec: IsaSpec, root: Path) -> Document:
     joined: dict[str, list[str]] = {}
     anchors = {}
     for unit in spec.units:
-        listing = root / unit.root / "chapters/chapter.yaml"
-        if not listing.is_file():
+        listing = f"{unit.root}/chapters/chapter.yaml"
+        if not (root / listing).is_file():
             continue
-        names = [line[2:].strip() for line in listing.read_text().splitlines() if line.startswith("- ")]
-        for number, name in enumerate(names):
+        for number, name in enumerate(read_listing(root, listing)):
             file = f"{unit.root}/chapters/{name}/chapter.tex"
             if number == 0 and unit is not spec.base:
                 anchors[file] = label(unit.path)

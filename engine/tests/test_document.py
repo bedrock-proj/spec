@@ -1011,3 +1011,10 @@ def test_prose_draws_a_format_that_no_register_uses(make_tree: Any, tmp_path: Pa
     )
     assert r"\begin{BedrockListedFormatDiagram}{Probe Value Format}" in cmp
     assert r"\BedrockFieldRow{" + label("isa/registers/formats/PROBE#HIGH") + "}{HIGH}{1}{The high flag.}" in cmp
+
+
+def test_chapter_listed_twice_fails(make_tree: Any) -> None:
+    tree: Tree = make_tree()
+    tree.replace("isa/chapters/chapter.yaml", "- terminology\n", "- terminology\n- overview\n", 1)
+    with pytest.raises(LoadError, match="isa/chapters/chapter.yaml: 'overview' is listed twice"):
+        reference(tree.load(), tree.root)
