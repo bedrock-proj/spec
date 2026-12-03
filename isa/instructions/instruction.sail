@@ -56,6 +56,40 @@ function fetch_record(address) = {
   (sail_zero_extend(bytes, sizeof(instruction_record_bits)), length)
 }
 
+// The decode reads the encoded length from bits 7 through 2 of byte 0 (encoded_length), the opcode space from byte 0
+// and bits 7 through 2 of byte 1 (opcode_space_of), and the payload layout of a form from its opcode space
+// (layout_<form>). The properties below prove the first two against the Length and Opcode Space section of the
+// Instruction Encoding chapter.
+
+// Framing 0 is 1 byte, framing 10 is 2 bytes, and framing 11 is 3 + L bytes, where the largest L is invalid.
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
+private val prop_length_from_header : bits(6) -> bool
+function prop_length_from_header(header) = {
+  let expected : option(int) =
+    if header[5] == bitzero then Some(1)
+    else if header[4] == bitzero then Some(2)
+    else if header[3 .. 0] == 0b1111 then None()
+    else Some(3 + unsigned(header[3 .. 0]));
+  match (encoded_length(header), expected) {
+    (Some(n), Some(m)) => n == m,
+    (None(), None()) => true,
+    _ => false,
+  }
+}
+
+// Every header with an encoded length selects an opcode space: the extrashort space for framing 0, the short space for
+// framing 10, and an extended space for framing 11.
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
+private val prop_opcode_space_from_head : bits(14) -> bool
+function prop_opcode_space_from_head(head) =
+  match (encoded_length(head[13 .. 8]), opcode_space_of(head)) {
+    (None(), _) => true,
+    (Some(_), None()) => false,
+    (Some(length), Some(OPCODE_SPACE_EXTRASHORT)) => length == 1,
+    (Some(length), Some(OPCODE_SPACE_SHORT)) => length == 2,
+    (Some(length), Some(_)) => length >= 3,
+  }
+
 // The instruction at PC: its fetch, the checks that each unit makes of the fetched bytes, then its decode.
 val fetch_instruction : unit -> instruction
 function fetch_instruction() = {
