@@ -103,7 +103,6 @@ from bedrock.tablegen.operand.ea import IMMEDIATE_KINDS
 
 pytestmark = pytest.mark.llvm
 
-LLVM_BUILD = "BEDROCK_LLVM_BUILD"
 # The instructions that the list files name, which the comparison covers (spec toolchain/decode-agreement).
 LISTED = sorted(
     YAML(typ="safe").load(member / DECLARATION)["name"]
@@ -1367,17 +1366,6 @@ def _report(lines: list[str], count: int) -> str:
 
 
 # The tests.
-
-
-@pytest.fixture(scope="module")
-def llvm_build() -> Path:
-    value = os.environ.get(LLVM_BUILD)
-    if not value:
-        pytest.fail(f"{LLVM_BUILD} names no llvm-project build directory")
-    build = Path(value)
-    if not (build / "bin/llvm-mc").is_file():
-        pytest.fail(f"{build} has no bin/llvm-mc")
-    return build
 
 
 @pytest.fixture(scope="module")
