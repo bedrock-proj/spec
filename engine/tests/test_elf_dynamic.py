@@ -237,10 +237,10 @@ def test_relaxed_statement_longer_than_the_sequence(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
     replace(
         root / "elf/tlsdesc.yaml",
-        '"MOV.Q descriptor@tls_offset32s, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET32S}',
-        '"MOV.Q descriptor@tls_offset64, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET64}',
+        '"MOV.Q variable@tls_offset32s, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET32S}',
+        '"MOV.Q variable@tls_offset64, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET64}',
     )
-    with pytest.raises(LoadError, match="LEN 10, MOV.Q descriptor@tls_offset64, R0.: no encoding takes it"):
+    with pytest.raises(LoadError, match="LEN 10, MOV.Q variable@tls_offset64, R0.: no encoding takes it"):
         load_elf(root)
 
 
