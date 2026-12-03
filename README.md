@@ -99,6 +99,22 @@ python3 -m bedrock.c_abi.document . build/c-abi
 
 The `--chapter NAME` option works as it does for the ELF ABI document.
 
+## Encodings of assembler source
+
+This command lists the encodings that take each line of assembler source, shortest first. It marks each shortest encoding with `*`. Each line of output shows the instruction, the form, the bits of the variant, the EA form and payload of each EA operand, the payloads of the form, the required length and the extensions that the form needs. A line of source can start with a `LEN n,` length request.
+
+```bash
+python3 -m bedrock.statement . "ADD.Q 8, SP" "LEN 8, ADD.Q 8, SP"
+```
+
+For an operand that takes a target address, the command measures the distance from the instruction address. The instruction address is 0 unless `--address` gives it. A symbol in an expression gives a value that the assembler does not know.
+
+The `--ties` option lists each line that more than one shortest encoding takes. The load of the specification fails on the same lines. The command reads the declarations without the load checks, so it also runs when the load fails.
+
+```bash
+python3 -m bedrock.statement . --ties
+```
+
 ## LLVM TableGen
 
 The Bedrock target of the `bedrock` branch of [bedrock-proj/llvm-project](https://github.com/bedrock-proj/llvm-project) reads its registers, features, encoding tables and instruction records from TableGen files that the engine generates. The target keeps them in `llvm/lib/Target/Bedrock/Generated/`.

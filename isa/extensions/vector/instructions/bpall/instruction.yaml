@@ -28,5 +28,6 @@ forms:
     fields:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
-      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, target]

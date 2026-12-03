@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import ClassVar, Literal
 
+from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
@@ -20,6 +21,11 @@ class SizeOperand(TableValuesMixin[SizeSet], Operand):
     @property
     def syntax_place(self) -> SyntaxPlace:
         return SyntaxPlace.SUFFIX
+
+    def named_width(self, size: int | None, where: str) -> int | str:
+        if size is None:
+            raise LoadError(f"{where}: {self.name} gives the operation size, which has no value here")
+        return size
 
     def summary(self, where: str = "") -> str:
         names = self.allowed_names(where)

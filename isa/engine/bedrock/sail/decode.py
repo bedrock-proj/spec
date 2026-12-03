@@ -1110,27 +1110,14 @@ class _Execute:
         )
 
     def scale(self, instruction: Instruction, operand: EaOperand, size: int | None) -> str:
-        """The interpretation width of an EA operand in bytes, as a Sail expression. A register of a group whose width
-        rule follows the implementation gives the width that the rule gives when the instruction executes.
+        """The interpretation width of an EA operand in bytes, as a Sail expression. A width that a width rule gives is
+        the width that the rule gives when the instruction executes.
         """
-        width = operand.width
-        if isinstance(width, LocalName):
-            target = width.get()
-            if isinstance(target, SizeOperand) and size is not None:
-                return str(size // 8)
-            if isinstance(target, FixedSizeOperand):
-                return str(target.size.get().bytes)
-            if (
-                isinstance(target, RegisterPairOperand)
-                and target.width is not None
-                and not isinstance(target.width, LocalName)
-            ):
-                return str(2 * target.width.get().bytes)
-            if isinstance(target, RegisterOperand) and isinstance(target.group.get().width, str):
-                rule = self.spec.width_rules[target.group.get().width]
-                return f"byte_count({rule.sail_bits()})"
-            raise LoadError(f"{instruction.path}: no scale for the width {width.name} of {operand.name}")
-        return str(width.get().bytes)
+        bits = operand.value_bits(size, instruction.path)
+        if isinstance(bits, str):
+            return f"byte_count({self.spec.width_rules[bits].sail_bits()})"
+        assert bits is not None, f"{instruction.path}: an EA operand states its width"
+        return str(bits // 8)
 
     def argument(
         self, operand: Operand, kind: str, size: int | None, addresses: dict[str, str], numbers: dict[str, str]

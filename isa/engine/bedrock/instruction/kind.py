@@ -19,6 +19,7 @@ from bedrock.instruction.operand.table import TableOperand
 from bedrock.key.name import Name
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind
+from bedrock.loader.registry import Registry
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.ref import Ref
 from bedrock.register import Register, RegisterRole
@@ -50,7 +51,7 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
                 _check_own_tables(instruction, form, attached, where)
                 _check_implicit(instruction, form, where)
                 _check_predicates(form.required_cpuid, availability, where)
-                form.require(_requirements(context, instruction, form))
+                form.require(form_requirements(context.registry, instruction, form))
 
 
 def _flags_fields(context: LoadContext) -> list[str]:
@@ -127,11 +128,11 @@ def _check_own_tables(instruction: Instruction, form: Form, attached: dict[int, 
                 raise LoadError(f"{where}: {operand.name} selects {operand.table.path}, a table of {owner.path}")
 
 
-def _requirements(context: LoadContext, instruction: Instruction, form: Form) -> tuple[CpuidField, ...]:
+def form_requirements(registry: Registry, instruction: Instruction, form: Form) -> tuple[CpuidField, ...]:
     """The availability bits of the form's unit, the instruction's unit and every unit they depend on, then the
     mnemonic's and the form's required_cpuid.
     """
-    pending = [context.registry.get(form.origin), context.registry.get(context.registry.origin(instruction.path))]
+    pending = [registry.get(form.origin), registry.get(registry.origin(instruction.path))]
     units: list[Unit] = []
     while pending:
         unit = pending.pop(0)

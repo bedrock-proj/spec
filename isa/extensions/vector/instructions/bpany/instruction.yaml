@@ -26,5 +26,6 @@ forms:
       - {encoding: "1111111000000011000000000000010ppppeeeeeee"}
     fields:
       p: {name: src, kind: register, group: isa/extensions/VECTOR/registers/PREDICATE}
-      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q}
+      e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q,
+          exclude: [isa/EA/IMM]}
     syntax_order: [src, target]

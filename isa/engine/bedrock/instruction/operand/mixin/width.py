@@ -31,3 +31,13 @@ class WidthMixin(BaseModel):
             if target is None or not self.accepts_width(target):
                 raise ValueError(f"{self.width.name} is not {self.width_targets} (width of {self.name})")
             self.width.bind(target)
+
+    def value_bits(self, size: int | None, where: str) -> int | str | None:
+        """The bits of the value that the operand reads or writes when the operation size is size bits; the name of a
+        width rule when the implementation sets the width; None when the operand states no width.
+        """
+        if self.width is None:
+            return None
+        if isinstance(self.width, Ref):
+            return self.width.get().bytes * 8
+        return self.width.get().named_width(size, where)

@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import Any, ClassVar, get_args
 
 from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationInfo
 
+from bedrock.errors import LoadError
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.local_name import LocalName
+from bedrock.statement.spelled import Spelled, Writing
 
 # Looks up another operand of the same form by name.
 Lookup = Callable[[str], "Operand | None"]
@@ -67,6 +69,16 @@ class Operand(BaseModel):
 
     def check_bits(self, bits: int, where: str) -> None:
         """A payload operand's width in one variant of its form. Needs resolved references."""
+
+    def spelled(self, writing: Writing) -> Sequence[Spelled]:
+        """Each way a line of assembler source writes the operand (Instruction Statements section)."""
+        raise LoadError(f"{writing.where}: a line of assembler source does not write {self.name} ({self.kind})")
+
+    def named_width(self, size: int | None, where: str) -> int | str:
+        """The bits of the value of an operand that names this one as its width, when the operation size is size bits;
+        the name of a width rule when the implementation sets it.
+        """
+        raise LoadError(f"{where}: {self.name} gives no width")
 
     def summary(self) -> str:
         """What the operand is, as an instruction entry's operand table says it."""

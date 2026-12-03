@@ -28,6 +28,7 @@ from bedrock.operand_table import OperandTable
 from bedrock.register.width import WidthRule
 from bedrock.schema_extension import SchemaExtension
 from bedrock.spec import Spec
+from bedrock.statement.ties import check_ties
 from bedrock.unit import Unit
 
 BASE_MODULE = "bedrock.base"
@@ -185,3 +186,5 @@ def _check(context: LoadContext, spec: IsaSpec) -> None:
     for unit in spec.units:
         for kind, content in unit.contents():
             kind.check(context, unit, content)
+    # Units add forms to each other's mnemonics and spellings can meet, so the encodings of a line are checked whole.
+    check_ties(context.registry)

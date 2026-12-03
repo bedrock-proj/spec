@@ -1,0 +1,148 @@
+"""The encodings that take a line of assembler source (Instruction Statements and Assembly Length sections), the lines
+that more than one shortest encoding takes, and the command that shows both.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from conftest import Tree
+
+from bedrock.errors import LoadError
+from bedrock.isa import read_isa
+from bedrock.register import Register
+from bedrock.statement.__main__ import main
+from bedrock.statement.encodings import Encoding, Template, templates
+from bedrock.statement.parse import read, taking
+from bedrock.statement.ties import ties
+
+HEADER = """\
+description: test
+privilege: unprivileged
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+forms:
+"""
+
+
+def form(space: str, encoding: str, extra: str = "") -> str:
+    """A form of PROBE that writes one register pair, PAIRn."""
+    return f"""\
+  - opcode_space: isa/OPCODE_SPACE#{space}
+    variants:
+      - {{encoding: "{encoding}"}}
+    fields:
+      r: {{name: src, kind: register_pair, group: isa/registers/GENERAL}}
+    syntax_order: [src]
+{extra}"""
+
+
+SHORT_A = form("SHORT", "00001000000rrr")
+SHORT_B = form("SHORT", "00001000001rrr")
+EXTRASHORT = form("EXTRASHORT", "0000rrr")
+CRC = "    required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#CRC]\n"
+LONG_A = form("LONG", "11110000000000000000000rrr")
+LONG_B = form("LONG", "11110000000000000000001rrr")
+
+
+@pytest.fixture(scope="module")
+def spec_templates(spec_root: Path) -> tuple[list[Template], frozenset[str]]:
+    spec = read_isa(spec_root)
+    registers = frozenset(entity.name.upper() for entity in spec.registry if isinstance(entity, Register))
+    return templates(spec.registry), registers
+
+
+def taken(found: tuple[list[Template], frozenset[str]], line: str) -> list[Encoding]:
+    return taking(found[0], read(line), found[1], 0)
+
+
+def choices(encodings: list[Encoding]) -> list[str]:
+    return [", ".join(choice for way in encoding.ways for choice in way.choices) for encoding in encodings]
+
+
+def test_address_without_its_displacement_takes_a_displacement_of_zero(spec_templates: Any) -> None:
+    # ADD.L 5, [R1]: the EA form without a displacement, or GPRDISP with a displacement of 0.
+    encodings = taken(spec_templates, "ADD.L 5, [R1]")
+    assert {"GPR", "GPRDISP disp8s"} <= set(choices(encodings))
+    assert choices(encodings)[0] == "GPR"
+    assert "GPR" not in choices(taken(spec_templates, "ADD.L 5, [R1 + 0]"))
+
+
+def test_value_outside_a_signed_immediate_at_the_operation_width(spec_templates: Any) -> None:
+    # In ADD.Q 255, [R1], imm8s gives -1 at width 64, so the value takes imm16s.
+    shortest = taken(spec_templates, "ADD.Q 255, [R1]")[0]
+    assert shortest.template.payloads == ("<imm16s>",)
+
+
+def test_operands_that_must_differ(spec_templates: Any) -> None:
+    assert taken(spec_templates, "DIVMODU.Q R1, R2, R2") == []
+    assert taken(spec_templates, "DIVMODU.Q R1, R2, R3")
+
+
+def test_floating_point_immediate_by_the_format_that_holds_it(spec_templates: Any) -> None:
+    # 0.1 in the S format is a binary32 value; in the D format binary32 does not hold it.
+    assert choices(taken(spec_templates, "FADD.S 0.1, F2"))[0] == "IMM immsf"
+    assert choices(taken(spec_templates, "FADD.D 0.1, F2")) == ["IMM immdf"]
+    assert choices(taken(spec_templates, "FADD.D 0.5, F2"))[0] == "IMM immsf"
+
+
+def test_instruction_statement_in_parentheses(spec_templates: Any) -> None:
+    assert taken(spec_templates, "REPNE R3, (CMP.B R4, [R1++])")
+
+
+def test_length_request_takes_only_extended_forms(spec_templates: Any) -> None:
+    # ADD.Q 8, SP has a 1-byte extrashort form; with LEN 8 only the medium form with imm16s or imm32s takes it.
+    assert taken(spec_templates, "ADD.Q 8, SP")[0].length == 1
+    assert [encoding.length for encoding in taken(spec_templates, "LEN 8, ADD.Q 8, SP")] == [5, 7]
+
+
+def probe_ties(tree: Tree, forms: str) -> list[str]:
+    tree.instruction("probe", HEADER + forms)
+    return [tie.describe() for tie in ties(templates(read_isa(tree.root).registry))]
+
+
+def test_two_forms_of_one_length_that_take_one_line(make_tree: Any) -> None:
+    (found,) = probe_ties(make_tree(), SHORT_A + SHORT_B)
+    assert found.splitlines()[0] == "PROBE PAIR0  (2 bytes)"
+    assert "PROBE form 0 00001000000rrr; 2 bytes" in found
+    assert "PROBE form 1 00001000001rrr; 2 bytes" in found
+
+
+def test_a_shorter_form_that_takes_the_lines_leaves_no_tie(make_tree: Any) -> None:
+    assert probe_ties(make_tree(), SHORT_A + SHORT_B + EXTRASHORT) == []
+
+
+def test_a_shorter_form_that_an_extension_gives_does_not_cover(make_tree: Any) -> None:
+    (found,) = probe_ties(make_tree(), SHORT_A + SHORT_B + EXTRASHORT + CRC)
+    assert found.splitlines()[0] == "PROBE PAIR0  (2 bytes)"
+
+
+def test_length_request_compares_only_extended_forms(make_tree: Any) -> None:
+    # The short form is shorter without a request; with LEN n, only the two long forms encode the line.
+    (found,) = probe_ties(make_tree(), LONG_A + LONG_B + SHORT_A)
+    assert found.splitlines()[0] == "LEN 4, PROBE PAIR0  (4 bytes)"
+
+
+def test_load_fails_on_a_line_with_two_shortest_encodings(make_tree: Any) -> None:
+    tree = make_tree()
+    tree.instruction("probe", HEADER + SHORT_A + SHORT_B)
+    with pytest.raises(
+        LoadError, match=r"1 lines of assembler source have more than one shortest encoding:\nPROBE PAIR0"
+    ):
+        tree.load()
+
+
+def test_command_shows_the_encodings_and_marks_the_shortest(
+    spec_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([str(spec_root), "ADD.Q 8, SP"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "ADD.Q 8, SP"
+    assert lines[1].startswith("* ADD form 0 ") and lines[1].endswith("; 1 bytes")
+    assert all(line.startswith("  ADD form ") for line in lines[2:])
+
+
+def test_command_reports_a_line_no_encoding_takes(spec_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([str(spec_root), "ADD.Q 8, R99"]) == 1
+    assert capsys.readouterr().out.splitlines() == ["ADD.Q 8, R99", "  no encoding takes it"]
