@@ -107,7 +107,8 @@ the bit of each extension whose instructions the object holds. A loader may refu
 
 Every call and every return between two objects of a program use the continuation form that
 \texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION} of the executable image gives. A loader does not load an object whose
-continuation form differs from that of the executable image.
+continuation form differs from that of the executable image. An object with
+\texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION\_PROTECTED} also has \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}.
 Supervisor software gives a nonzero
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} to each program whose executable image has
 \texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION\_PROTECTED}.
