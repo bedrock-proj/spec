@@ -1,8 +1,0 @@
-name: R_BEDROCK_GLOB_DAT
-number: 35
-description: "Address of the symbol in a GOT slot."
-calculation: "symbol + addend"
-bits: 64
-overflow: wrap
-places:
-  - data

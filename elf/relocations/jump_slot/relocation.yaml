@@ -1,8 +1,0 @@
-name: R_BEDROCK_JUMP_SLOT
-number: 36
-description: "Address of the function in a PLT slot."
-calculation: "symbol + addend"
-bits: 64
-overflow: wrap
-places:
-  - data

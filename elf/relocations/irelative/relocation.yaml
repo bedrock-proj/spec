@@ -1,8 +1,0 @@
-name: R_BEDROCK_IRELATIVE
-number: 38
-description: "Address that an indirect function's resolver returns."
-calculation: "resolver(load_base + addend)"
-bits: 64
-overflow: wrap
-places:
-  - data

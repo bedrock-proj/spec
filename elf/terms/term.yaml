@@ -1,7 +1,0 @@
-- elf_abi
-- pre_segment_virtual_address
-- load_base
-- linkage_domain
-- near_call_entry_address
-- veneer
-- code_model

@@ -1,4 +1,0 @@
-The low model is a static image model. Its named code and data are at addresses from \texttt{0x00000000} through
-\texttt{0x7fffffff}. Code transfers control with direct signed 32-bit branch and call payloads. Data is addressed with
-absolute or base-relative signed 32-bit payloads. An image of the low model needs no GOT and no PLT. A linker may shrink
-a direct transfer or an address materialization when the final placement fits a shorter encoding.

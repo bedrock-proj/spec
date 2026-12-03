@@ -1,5 +1,0 @@
-The small model is position-independent. Local code, nearby data, the GOT and the PLT are in the signed 32-bit
-relative window of each use site or of the base that the code selects. Code transfers control with direct signed 32-bit
-transfers. Data is addressed with PC-relative or GOT-relative signed 32-bit materialization. A linker may shrink a
-relative form, and it may replace a GOT or TLSDESC access with a direct form when the resolved symbol is local and in
-range.

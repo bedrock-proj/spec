@@ -1,8 +1,0 @@
-identifier: PLT
-name: "procedure linkage table entry"
-description: "The layout of an ordinary entry of the procedure linkage table."
-bytes: 32
-align: 16
-statements:
-  - {assembly: "JMP.Q [PC + disp64]", relocation: elf/relocations/R_BEDROCK_GOTPCREL64}
-padding: "NOP"

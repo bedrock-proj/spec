@@ -1,4 +1,0 @@
-The medium model keeps code, the GOT and the PLT in one signed 32-bit relative window, and data may be anywhere in the
-64-bit address space. Code transfers control with direct signed 32-bit transfers. Code reads the 64-bit address of a
-data object from the GOT through a signed 32-bit GOT reference. A linker may replace a GOT data reference with a direct
-relative reference when the final placement puts the object in range.

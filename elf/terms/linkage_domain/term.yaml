@@ -1,3 +1,0 @@
-identifier: LINKAGE_DOMAIN
-name: "ABI-visible linkage domain"
-definition: "The region in which an ELF code address is a near-call entry address that pre-segment coordinates alone give."

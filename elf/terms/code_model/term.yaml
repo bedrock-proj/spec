@@ -1,3 +1,0 @@
-identifier: CODE_MODEL
-name: "code model"
-definition: "A set of placement assumptions that code generation uses to choose displacement forms, GOT and PLT forms, or full-width address materialization."
