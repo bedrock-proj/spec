@@ -4,16 +4,16 @@ The default ABI of a Bedrock assembler is \texttt{bedrock-elf}.
 
 \subsection{Strict Mode}\label{bedrock-section:assembler_contract:strict-mode}
 
-In strict mode, an assembler:
+In strict mode, an assembler follows these rules:
 \begin{itemize}
-\item accepts only the source grammar of the Bedrock Programmer's Reference Manual;
-\item requires an explicit relocation annotation on an ambiguous symbolic operand;
-\item rejects an encoding that is not canonical.
+\item It accepts only the source grammar of the Bedrock Programmer's Reference Manual.
+\item It requires an explicit relocation annotation on an ambiguous symbolic operand.
+\item It rejects an encoding that is not canonical.
 \end{itemize}
 
 \subsection{Relaxation}\label{bedrock-section:assembler_contract:relaxation}
 
-When an assembler knows the target of a branch or a call, it may choose the width of the target payload. When the
-result of the relocation of an address fits a 32-bit, 16-bit or 8-bit payload, the assembler may choose that payload
-instead of a 64-bit one. An assembler emits an encoding longer than the shortest one only when the source requests the
+When an assembler knows the target of a branch or a call, it may choose the width of the target payload. The assembler
+may encode an address with a 32-bit, 16-bit or 8-bit payload instead of a 64-bit one. It does so only when the result
+of the relocation fits the shorter payload. An assembler emits an encoding longer than the shortest one only when the source requests the
 length.

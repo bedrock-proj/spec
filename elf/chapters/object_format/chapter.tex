@@ -40,5 +40,5 @@ The table gives what \texttt{e\_entry} holds in each type of ELF file.
 
 A Bedrock image uses \texttt{PT\_LOAD}, \texttt{PT\_DYNAMIC}, \texttt{PT\_INTERP}, \texttt{PT\_NOTE} and
 \texttt{PT\_TLS} with no meaning of its own. \texttt{p\_flags} is a sum of \texttt{PF\_X} (1), \texttt{PF\_W} (2) and
-\texttt{PF\_R} (4). The \texttt{p\_align} of a \texttt{PT\_LOAD} is a power of two that is at least the page size that
-the image is linked for, and that page size is at least 4096 bytes.
+\texttt{PF\_R} (4). The \texttt{p\_align} of a \texttt{PT\_LOAD} is a power of two. It is at least the page size that the
+image is linked for, and that page size is at least 4096 bytes.

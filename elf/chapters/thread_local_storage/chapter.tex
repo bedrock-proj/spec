@@ -9,22 +9,22 @@ Code addresses thread-local storage (TLS) through \BedrockRef{isa/registers/SEGM
 translation follows. Bedrock has two TLS models:
 \begin{itemize}
 \item local-exec: the instruction holds the byte offset of the variable from the base of
-\BedrockRef{isa/registers/SEGMENT/GS0}, and the link fixes that offset;
+\BedrockRef{isa/registers/SEGMENT/GS0}. The link fixes that offset.
 \item TLSDESC: the instruction calls a TLS descriptor, which returns the offset at run time.
 \end{itemize}
 The table gives the relocations of each model.
 
 \BedrockFragment{elf/TLS}{models}
 
-Taking the address of a TLS variable gives a pre-segment virtual address of the instance of the current thread. That
+The address of a TLS variable is a pre-segment virtual address of the instance of the current thread. That
 address and the offset through \BedrockRef{isa/registers/SEGMENT/GS0} reach the same byte. Another thread that uses
 the address reaches the same instance, not its own. The address is valid until the thread that took it ends or until
 the shared object that defines the variable is unloaded.
 
 \subsection{Model Selection}\label{bedrock-section:thread_local_storage:model-selection}
 
-A reference to a TLS variable uses local-exec only when the variable is defined in the same program image and the link
-knows its offset from the TLS base. A reference in a shared object, and a reference to a variable that another object
+A reference to a TLS variable may use local-exec only when the same program image defines the variable. The link must
+also know the offset of the variable from the TLS base. A reference in a shared object, and a reference to a variable that another object
 can preempt, uses TLSDESC. A linker may relax a TLSDESC reference to local-exec when the final binding and placement fix
 the offset.
 
@@ -63,8 +63,10 @@ before it: \BedrockRef{isa/registers/SEGMENT/GS0}, \BedrockRef{isa/registers/GEN
 \BedrockRef{isa/extensions/FP/registers/FLOAT/F15}, \BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V16} through
 \BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V31}, and
 \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P8} through
-\BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P15}. The linkage protocol catalog identifies the registers that a
-resolver may change. A resolver that cannot resolve the variable does not return.
+\BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P15}.
+
+The linkage protocol catalog identifies the registers that a resolver may change. A resolver that cannot resolve the
+variable does not return.
 
 \subsection{TLSDESC Relocations}\label{bedrock-section:thread_local_storage:tlsdesc-relocations}
 
@@ -82,22 +84,24 @@ when a weak TLS symbol has no definition. A weak TLS symbol with a definition bi
 
 Two references share one descriptor only when they bind to the same symbol definition with the addend 0. The final link
 of a dynamic image emits one aligned descriptor in \texttt{.got} with its \BedrockRef{elf/relocations/R_BEDROCK_TLSDESC}
-for each symbol that still has an unrelaxed reference, and the loader writes the descriptor before it publishes it. The
+for each symbol that still has an unrelaxed reference. The loader writes the descriptor before it publishes it. The
 final link emits no descriptor for a symbol whose references are all relaxed. A static executable has no descriptor,
 and a TLSDESC reference that a static link cannot relax is a link error.
 
 \subsection{TLSDESC Local-Exec Relaxation}\label{bedrock-section:thread_local_storage:tlsdesc-local-exec-relaxation}
 
-A linker may relax a TLSDESC reference when the final binding shows that no other object can preempt the variable and
-that its offset from the TLS base is a link-time constant. The replacement instruction takes the place of both
+A linker may relax a TLSDESC reference only after the final binding shows two facts. No other object can preempt the
+variable, and its offset from the TLS base is a link-time constant. The replacement instruction takes the place of both
 instructions and is as long as both together. Its length request gives that length, and the bytes after its natural
 encoding are 0. The replacement relocation applies to the immediate of the replacement instruction with the addend 0. A
-32-bit sequence relaxes only when the offset fits a signed 32-bit immediate. The table gives each sequence, its length
-in bytes, and its replacement instruction.
+32-bit sequence relaxes only when the offset fits a signed 32-bit immediate.
+
+The table gives each sequence, its length in bytes, and its replacement instruction.
 
 \BedrockFragment{elf/TLSDESC}{relaxation}
 
-After a relaxation, no relocation of the two original instructions remains. The relaxation removes the call, and with
-it the registers that a call changes and any stack use of the resolver that code cannot observe. After a TLSDESC
+After a relaxation, no relocation of the two original instructions remains. The relaxation removes the call. The
+registers that a call may change can then keep their values. The stack use of the resolver, which code cannot observe,
+also does not happen. After a TLSDESC
 reference, relaxed or not, code relies only on the offset in \BedrockRef{isa/registers/GENERAL/R0} and on the
 registers that \nameref{bedrock-section:thread_local_storage:tlsdesc-call-abi} keeps.

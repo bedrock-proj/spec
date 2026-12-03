@@ -11,8 +11,8 @@ subtracts. For a thread-local storage relocation, the symbol stands for its offs
 
 What a calculation subtracts depends on what the field holds:
 \begin{itemize}
-\item A field that an instruction adds to its own address, such as the displacement of a PC-relative effective
-address, gets $\mathit{place}$ subtracted. $\mathit{place}$ is the address of the field.
+\item A field that an instruction adds to its own address gets $\mathit{place}$ subtracted. The displacement of a
+PC-relative effective address is such a field. $\mathit{place}$ is the address of the field.
 \item A field that holds the target of a branch or a call gets $\mathit{next\_pc}$ subtracted. $\mathit{next\_pc}$ is
 the address that follows the instruction.
 \item An absolute field gets nothing subtracted. A section-relative field gets the start of the section subtracted.
@@ -27,10 +27,12 @@ the field, the Overflow column of that table gives what happens:
 \item wraps: the field holds the low bits of the result.
 \end{itemize}
 
-A PC-relative effective address measures its displacement from byte zero of the instruction, not from the field. The
-assembler makes up the difference in the ELF addend. Let $\delta$ be the number of bytes from the start of the
-instruction to the field, and $A_{\mathrm{src}}$ the addend in the source expression. A relocation that subtracts
-$\mathit{place}$ from a displacement of a PC-relative effective address gets the ELF addend $A_{\mathrm{src}} + \delta$.
+A PC-relative effective address measures its displacement from byte zero of its instruction. The relocation measures
+from its field. The assembler adds the difference to the ELF addend.
+
+Let $\delta$ be the number of bytes from the start of the
+instruction to the field, and $A_{\mathrm{src}}$ the addend in the source expression. When a relocation
+subtracts $\mathit{place}$ from such a displacement, its ELF addend is $A_{\mathrm{src}} + \delta$.
 The field then holds the target plus $A_{\mathrm{src}}$, minus the address of byte zero. For example, when the
 displacement field of a load starts at byte 3 of the instruction and the source expression is \texttt{data+8}, the ELF
 addend is 11.
@@ -55,9 +57,9 @@ The relocations form these families:
 data words, immediates and effective-address payloads.
 \item \BedrockRef{elf/relocations/R_BEDROCK_PCREL8S} through \BedrockRef{elf/relocations/R_BEDROCK_SECTION_REL64} write
 values relative to the place, to the next instruction or to the start of a section.
-\item \BedrockRef{elf/relocations/R_BEDROCK_GOT64} through \BedrockRef{elf/relocations/R_BEDROCK_PLT64} write addresses
-of global offset table slots, of the global offset table base and of procedure linkage table entries, and offsets from
-the global offset table base.
+\item \BedrockRef{elf/relocations/R_BEDROCK_GOT64} through \BedrockRef{elf/relocations/R_BEDROCK_PLT64} refer to the
+global offset table and the procedure linkage table. They write the addresses of slots, of the table base and of
+entries, and offsets from the table base.
 \item \BedrockRef{elf/relocations/R_BEDROCK_RELATIVE} through \BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE} are
 operations of the dynamic loader.
 \item \BedrockRef{elf/relocations/R_BEDROCK_TLS_OFFSET32S} through \BedrockRef{elf/relocations/R_BEDROCK_TLSDESC}
@@ -83,8 +85,12 @@ A symbol reference followed by \texttt{@} and a notation selects that relocation
 name without \texttt{R\_BEDROCK\_}, in lowercase. For example, \texttt{msg@gotpcrel32s} selects
 \BedrockRef{elf/relocations/R_BEDROCK_GOTPCREL32S}.
 
-When the value of a symbol reference without an annotation is not known to the assembler, the assembler selects the
-relocation that has a notation, that has a field of the width of the operand field at that place, and whose calculation
-is $\mathit{symbol} + \mathit{addend}$, alone or minus $\mathit{place}$ or $\mathit{next\_pc}$. No two relocations
+A symbol reference can have no annotation and a value that the assembler does not know. The assembler then selects the
+relocation that meets all of these conditions:
+\begin{itemize}
+\item It has a notation.
+\item Its field has the width of the operand field at that place.
+\item Its calculation is $\mathit{symbol} + \mathit{addend}$, alone or minus $\mathit{place}$ or $\mathit{next\_pc}$.
+\end{itemize} No two relocations
 meet these conditions for the same field. For example, \texttt{CALL func} with a 32-bit target payload selects
 \BedrockRef{elf/relocations/R_BEDROCK_CALL32S}.

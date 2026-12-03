@@ -14,8 +14,8 @@ returns in the linkage domain. \texttt{\_GLOBAL\_OFFSET\_TABLE\_} is the address
 \subsection{GOT and PLT Model}\label{bedrock-section:dynamic_linking:got-and-plt-model}
 
 Each slot of the GOT holds one 64-bit address that position-independent code or the loader reads. A relocation
-whose calculation uses $\operatorname{got}(\mathit{symbol})$ makes the link give its symbol a slot in the GOT of the
-object, or uses the slot that the symbol already has. Each PLT entry is code that a near call can target. A relocation
+whose calculation uses $\operatorname{got}(\mathit{symbol})$ needs a GOT slot for its symbol. The link allocates that
+slot in the GOT of the object, or uses the slot that the symbol already has. Each PLT entry is code that a near call can target. A relocation
 whose calculation uses $\operatorname{plt}(\mathit{symbol})$ takes the PLT entry of its symbol as the target of a
 call. A function address in the GOT or the PLT is a near-call entry address.
 
@@ -38,7 +38,7 @@ entry address of the symbol in the slot before it publishes the slot, and the sl
 \texttt{PT\_GNU\_RELRO} may cover the slot. The PLT entry and the slot are both inside the bounds of
 \BedrockRef{isa/registers/SEGMENT/CS}.
 
-A call through a PLT entry reaches the function with \BedrockRef{isa/registers/GENERAL/R0} through
+A call through a PLT entry keeps these registers unchanged: \BedrockRef{isa/registers/GENERAL/R0} through
 \BedrockRef{isa/registers/GENERAL/R7}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F0} through
 \BedrockRef{isa/extensions/FP/registers/FLOAT/F7}, \BedrockRef{isa/registers/SEGMENT/GS1} through
-\BedrockRef{isa/registers/SEGMENT/GS4}, \BedrockRef{isa/registers/STATE/FLAGS} and every segment register unchanged.
+\BedrockRef{isa/registers/SEGMENT/GS4}, \BedrockRef{isa/registers/STATE/FLAGS} and every segment register.

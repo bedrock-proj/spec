@@ -8,9 +8,9 @@ Every standard section type, and the flags \texttt{SHF\_WRITE}, \texttt{SHF\_ALL
 The binding and the type of a symbol are in \texttt{st\_info}, encoded as the System V ABI defines. A Bedrock symbol has
 one of these values in each attribute, with the meaning that the System V ABI gives it:
 \begin{itemize}
-\item binding: local, global, weak;
-\item visibility: default, hidden, protected;
-\item type: notype, object, function, TLS, ifunc, section, file.
+\item binding: local, global, weak
+\item visibility: default, hidden, protected
+\item type: notype, object, function, TLS, ifunc, section, file
 \end{itemize}
 The architecture-specific bits of \texttt{st\_other} are reserved. A producer writes 0 to them.
 
