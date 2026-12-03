@@ -428,3 +428,14 @@ def test_every_instruction_gives_its_operands_roles(tree: Tree) -> None:
     tree.append("isa/instructions/instruction.yaml", "add")
     with pytest.raises(LoadError, match="operands gives no role to dst, src"):
         tree.load()
+
+
+def test_repcc_eligible_needs_rep_eligible(make_tree: Any) -> None:
+    tree = make_tree(instructions=["mulhu"])
+    tree.replace(
+        "isa/instructions/mulhu/instruction.yaml",
+        "{rep: true, repcc_observes: dst}",
+        "{rep: false, repcc_observes: dst}",
+    )
+    with pytest.raises(LoadError, match="mulhu/instruction.yaml(.|\n)*REPcc eligible needs REP eligible"):
+        tree.load()

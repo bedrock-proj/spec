@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field, GetCoreSchemaHandler
+from pydantic import BaseModel, ConfigDict, Field, GetCoreSchemaHandler, model_validator
 from pydantic_core import core_schema
 
 from bedrock.instruction.operand import Operand
@@ -37,3 +37,9 @@ class Repeat(BaseModel):
 
     rep: bool
     repcc_observes: ComputedResult | LocalName[Operand] | None = Field(default=None, union_mode="left_to_right")
+
+    @model_validator(mode="after")
+    def _repcc_needs_rep(self) -> Self:
+        if self.repcc_observes is not None and not self.rep:
+            raise ValueError("REPcc eligible needs REP eligible: repcc_observes needs rep true")
+        return self
