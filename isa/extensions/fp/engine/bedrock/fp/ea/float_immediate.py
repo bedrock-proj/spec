@@ -28,7 +28,7 @@ class FloatImmediateForm(CompactForm[CompactVariant, FloatPayload]):
         chosen: FloatFormat | None = getattr(size, "format", None)
         if chosen is None:
             raise LoadError(f"{self.path}: size {size.path} has no floating-point format")
-        return FloatPayload(chosen.bits, chosen)
+        return FloatPayload(chosen.bits, chosen, size)
 
     def payload_name(self, payload: FloatPayload) -> str:
         return f"imm{FORMAT_LETTER[payload.format]}f"

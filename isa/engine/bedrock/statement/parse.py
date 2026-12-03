@@ -8,14 +8,13 @@ distance from address, the address of the instruction.
 from __future__ import annotations
 
 import re
-import struct
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import product
 
 from bedrock.statement.encodings import Body, Bound, Encoding, Symbol, Template
 from bedrock.statement.line import Hole, Part, Token
-from bedrock.statement.value import Floats, Integers, Names, Statements, Unknown
+from bedrock.statement.value import Integers, Names, Statements, TokenValues, Unknown
 
 PREFIX = re.compile(r"\s*LEN\s+(?P<length>0[xX][0-9A-Fa-f]+|0[bB][01]+|[1-9][0-9]*|0)\s*,\s*", re.IGNORECASE)
 MNEMONIC = re.compile(r"\s*(?P<mnemonic>[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)*(?:/[A-Za-z0-9_]+)?)(?=\s|$)")
@@ -27,8 +26,8 @@ FLOAT = re.compile(
 NAME = re.compile(r"[A-Za-z_.][A-Za-z0-9_.$]*(?:@[A-Za-z0-9_]+)?")
 QUOTED = re.compile(r"`(?:[^`\\]|\\[`\\])*`(?:@[A-Za-z0-9_]+)?")
 PUNCTUATION = ("++", "--", "[", "]", ",", ":", "*", "+", "-")
-# The struct format of each binary interchange format, by its width.
-FORMATS = {16: "e", 32: "f", 64: "d"}
+# ! and letters before an integer literal: one token, which an extension's literal reads.
+MARKED = re.compile(r"![A-Za-z]*")
 
 
 @dataclass(frozen=True)
@@ -75,7 +74,7 @@ def taking(
             continue
         if requested is not None and requested not in template.lengths:
             continue
-        reading = _Reading(registers, address, template.size.bits if template.size is not None else None, widths)
+        reading = _Reading(registers, address, widths)
         start, chosen = 0, []
         for group in template.groups:
             width = len(group[0].positions)
@@ -125,9 +124,11 @@ def _tokens(text: str, line: str) -> Iterator[str]:
             at = end
             continue
         if text[at] == "!":
-            found = INTEGER.match(text, at + 1)
+            mark = MARKED.match(text, at)
+            assert mark is not None
+            found = INTEGER.match(text, mark.end())
             if found is None:
-                raise ValueError(f"{line!r}: ! takes an integer literal")
+                raise ValueError(f"{line!r}: ! and its letters take an integer literal")
             yield text[at : found.end()]
             at = found.end()
             continue
@@ -160,13 +161,12 @@ def _positions(tokens: Sequence[str]) -> list[tuple[str, ...]]:
 
 @dataclass(frozen=True)
 class _Reading:
-    """What reading a token needs: the register names, the instruction address, the operation size in bits and the
-    payload width of each symbol (None: every width).
+    """What reading a token needs: the register names, the instruction address and the payload width of each symbol
+    (None: every width).
     """
 
     registers: frozenset[str]
     address: int
-    size: int | None
     widths: Mapping[str, int] | None
 
     def matches(self, parts: Sequence[Part], tokens: tuple[str, ...]) -> tuple[Bound, ...] | None:
@@ -190,8 +190,8 @@ class _Reading:
         if isinstance(values, Names):
             if tokens[0].upper() in values.names and not tokens[0].startswith("`"):
                 taken = tokens[0].upper()
-        elif isinstance(values, Floats):
-            taken = self._float(values, tokens[0])
+        elif isinstance(values, TokenValues):
+            taken = values.read(tokens[0])
         elif isinstance(values, Statements) and tokens[0].startswith("("):
             taken = Body(tokens[0].removeprefix("(").removesuffix(")").strip())
         found = self.matches(rest, tokens[1:]) if taken is not None else None
@@ -229,33 +229,3 @@ class _Reading:
             assert hole.distance is not None
             return value if value in hole.values and value - self.address in hole.distance else None
         return value if value in hole.values else None
-
-    def _float(self, values: Floats, token: str) -> float | None:
-        """A floating-point value in the format of the operation size, when a payload of the hole holds it exactly."""
-        if self.size not in FORMATS:
-            return None
-        code = FORMATS[self.size]
-        if token.startswith("!"):
-            pattern = int(token[1:], 0)
-            if pattern >= 1 << self.size:
-                return None
-            (value,) = struct.unpack(f"<{code}", pattern.to_bytes(self.size // 8, "little"))
-        elif FLOAT.fullmatch(token.lstrip("+-")):
-            text = token.lstrip("+-")
-            number = float.fromhex(text) if text[:2] in ("0x", "0X") else float(text)
-            (value,) = struct.unpack(f"<{code}", struct.pack(f"<{code}", -number if token.startswith("-") else number))
-        else:
-            return None
-        narrowest = next(
-            bits for bits, format_ in sorted(FORMATS.items()) if bits <= self.size and _exact(value, format_)
-        )
-        return value if any(found.bits == narrowest for found in values.classes) else None
-
-
-def _exact(value: float, format_: str) -> bool:
-    """value has the same encoding after a round trip through the format, or is not a number."""
-    try:
-        (back,) = struct.unpack(f"<{format_}", struct.pack(f"<{format_}", value))
-    except OverflowError:
-        return False
-    return back == value or (back != back and value != value)

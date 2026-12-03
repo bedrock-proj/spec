@@ -124,3 +124,27 @@ def test_scale_of_an_implementation_width_is_the_group_identifier(assembler: Ass
 def test_scale_takes_only_the_scale_of_the_operand(assembler: Assembler, line: str) -> None:
     with pytest.raises(ValueError, match="no encoding takes it"):
         assembler.assemble(line)
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        # LONG 110101 (L = 5: 8 bytes) + FADD form 1 1111100100 z=1 (D) 0010 d=0001 (F1) e=00111 10 (IMM, S), then the
+        # S encoding 0x7FFFFFFF (U-284).
+        ("FADD.D !S0x7FFFFFFF, F1", [0xD7, 0xE4, 0x90, 0x9E, 0xFF, 0xFF, 0xFF, 0x7F]),
+        # 111001 (L = 9: 12 bytes) + 1111100100 z=0 (S) 0010 0001 e=00111 11 (IMM, D), then the D encoding.
+        (
+            "FADD.S !D0x0123456789ABCDEF, F1",
+            [0xE7, 0xE4, 0x10, 0x9F, 0xEF, 0xCD, 0xAB, 0x89, 0x67, 0x45, 0x23, 0x01],
+        ),
+        # A NaN does not convert exactly to another format, so it keeps the D payload with its encoding.
+        (
+            "FADD.D !0x7FF8000000000001, F1",
+            [0xE7, 0xE4, 0x90, 0x9F, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF8, 0x7F],
+        ),
+    ],
+)
+def test_floating_point_payload_in_the_format_the_line_gives(
+    assembler: Assembler, line: str, expected: list[int]
+) -> None:
+    assert assembler.assemble(line).data == bytes(expected)

@@ -1,4 +1,4 @@
-"""The values that one place of a source line takes: register names, integers, floating-point values, a statement."""
+"""The values that one place of a source line takes: register names, integers, an extension's literals, a statement."""
 
 from __future__ import annotations
 
@@ -149,39 +149,14 @@ _EVERY = Integers(
 )
 
 
-@dataclass(frozen=True)
-class FloatClass:
-    """The values exactly representable in a floating-point format of bits bits and in no narrower one; example is
-    the source text of one of them.
+class TokenValues(Values):
+    """Values that one token gives a place, which the values read themselves: an extension's literal, such as FP's
+    floating-point value.
     """
 
-    bits: int
-    example: str
-
-
-@dataclass(frozen=True)
-class Floats(Values):
-    """Floating-point values in the format of the operation size, by the narrowest format that holds each exactly."""
-
-    classes: frozenset[FloatClass]
-
-    def __and__(self, other: Floats) -> Floats:
-        return Floats(self.classes & other.classes)
-
-    def __sub__(self, other: Floats) -> Floats:
-        return Floats(self.classes - other.classes)
-
-    def __bool__(self) -> bool:
-        return bool(self.classes)
-
-    def sample(self) -> str:
-        return self._narrowest().example
-
-    def single(self) -> Floats:
-        return Floats(frozenset({self._narrowest()}))
-
-    def _narrowest(self) -> FloatClass:
-        return min(self.classes, key=lambda found: found.bits)
+    @abstractmethod
+    def read(self, token: str) -> int | None:
+        """The bits that the token gives the place's field or payload; None when the place does not take it."""
 
 
 @dataclass(frozen=True)

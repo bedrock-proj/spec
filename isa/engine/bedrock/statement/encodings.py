@@ -101,9 +101,9 @@ class Template:
         return sum(len(group[0].positions) for group in self.groups if group)
 
 
-# A value that a line gives a place: a register name, an integer, a floating-point value, an expression with a value
-# the assembler does not know, or an instruction statement.
-type Bound = str | int | float | Symbol | Body
+# A value that a line gives a place: a register name, an integer (the bits of an extension's literal included), an
+# expression with a value the assembler does not know, or an instruction statement.
+type Bound = str | int | Symbol | Body
 
 
 @dataclass(frozen=True)

@@ -9,7 +9,6 @@ payload width that the caller gives it, and its payload is zero: a relocation wr
 
 from __future__ import annotations
 
-import struct
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
@@ -20,15 +19,15 @@ from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
 from bedrock.statement.encodings import Body, Bound, Encoding, Symbol, templates
 from bedrock.statement.line import Hole, ToOperand
-from bedrock.statement.parse import FORMATS, read, taking
+from bedrock.statement.parse import read, taking
 from bedrock.statement.spelled import EaEncoding
 
 BYTE = 8
 NO_WIDTHS: Mapping[str, int] = MappingProxyType({})
 
-# The value that goes into a field or a payload: an integer (a register's field value, a distance), a floating-point
-# value, or a symbol whose value a relocation writes.
-type Value = int | float | Symbol
+# The value that goes into a field or a payload: an integer (a register's field value, a distance, the bits an
+# extension's literal gives), or a symbol whose value a relocation writes.
+type Value = int | Symbol
 
 
 @dataclass(frozen=True)
@@ -212,6 +211,4 @@ class _Payload:
         if isinstance(value, Symbol):
             named.append(PayloadField(self.name, self.offset, self.bits))
             return bytes(self.bits // BYTE)
-        if isinstance(value, float):
-            return struct.pack(f"<{FORMATS[self.bits]}", value)
         return (value % (1 << self.bits)).to_bytes(self.bits // BYTE, "little")
