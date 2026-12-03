@@ -14,3 +14,20 @@ function ea_float_immediate(width, ea) = {
 // The causes of a conversion of an instruction that an event stops before its operation do not stay for a later one.
 val ea_discard_FEA : unit -> unit
 function ea_discard_FEA() = fp_discard_operand_causes()
+
+// FEA Profile section of the Effective Addresses chapter: FEA uses the forms of EA, so a compact value that FEA takes
+// has the layout that it has in EA.
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
+private val prop_fea_uses_ea_forms : bits(7) -> bool
+function prop_fea_uses_ea_forms(compact) =
+  try {
+    let (descriptor, size) = FEA_layout(compact);
+    try {
+      let (ea_descriptor, ea_size) = EA_layout(compact);
+      descriptor == ea_descriptor & size == ea_size
+    } catch {
+      _ => false
+    }
+  } catch {
+    _ => true
+  }

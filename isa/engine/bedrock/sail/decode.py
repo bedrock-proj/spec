@@ -69,6 +69,10 @@ _DEFAULT_SEGMENT = "DS"
 _UPDATE = {None: "EA_UPDATE_NONE", Update.POST_INC: "EA_UPDATE_POST_INC", Update.PRE_DEC: "EA_UPDATE_PRE_DEC"}
 # Beside a profile's declaration: the value function ea_<kind> of each form kind of the profile that gives a value.
 EA_FILE = "ea.sail"
+# The bits of the instruction that the first two stages of the decode read: bits 7 through 2 of byte 0 give the
+# encoded length, and byte 0 with bits 7 through 2 of byte 1 give the opcode space.
+HEADER_BITS = 6
+HEAD_BITS = 14
 
 
 def decode(spec: IsaSpec) -> str:
@@ -374,21 +378,11 @@ class _Decode:
             total = f"unsigned({values[first.name]}) + unsigned({values[second.name]})"
             body.append(f"  if {total} >= {sizes[limit.below.get().name]} then raise_event({self.events['reserved']});")
         eas = [(letter, operand) for letter, operand in form.fields.labelled() if isinstance(operand, EaOperand)]
-        for letter, operand in eas:
-            layout = f"{operand.profile.get().identity}_layout(field_{letter})"
-            body.append(f"  let (descriptor_{letter}, payload_bits_{letter}) = {layout};")
-        # Each part starts where the one before it ends; the last end is the required length.
-        cursor = str(space.bytes)
-        for letter, _ in eas:
-            body.append(f"  let descriptor_at_{letter} : int = {cursor};")
-            cursor = f"descriptor_at_{letter} + descriptor_{letter}"
-        for letter, _ in eas:
-            body.append(f"  let payload_at_{letter} : int = {cursor};")
-            cursor = f"payload_at_{letter} + byte_count(payload_bits_{letter})"
-        for operand in form.payload:
-            body.append(f"  let payload_at_{operand.name} : int = {cursor};")
-            cursor = f"payload_at_{operand.name} + {variant.bits[operand.name] // 8}"
-        body.append(f"  if {cursor} > length then raise_event({self.events['truncated']});")
+        layout_name = f"layout_{clause}_{number}"
+        layout, results = self.layout_lines(layout_name, space, pattern, form, variant, eas)
+        names = ", ".join(result for result, _ in results)
+        body.append(f"  let {f'({names})' if len(results) > 1 else names} = {layout_name}(opcode);")
+        body.append(f"  if required > length then raise_event({self.events['truncated']});")
         for letter, operand in eas:
             body.append(
                 f"  let ea_{letter} = {operand.profile.get().identity}_decode(field_{letter},"
@@ -416,12 +410,58 @@ class _Decode:
         fields = ", ".join(f"{operand.name} = {values[operand.name]}" for operand in form.operands())
         body.append(f"  {clause}(struct {{{fields}}})" if fields else f"  {clause}()")
         return [
+            *layout,
             f"val {name} : (int, instruction_record) -> instruction",
             f"function {name}(length, record) = {{",
             *body,
             "}",
             "",
         ]
+
+    def layout_lines(
+        self,
+        name: str,
+        space: OpcodeSpace,
+        pattern: BitPattern,
+        form: Form,
+        variant: FormVariant,
+        eas: list[tuple[str, EaOperand]],
+    ) -> tuple[list[str], list[tuple[str, str]]]:
+        """layout_<variant>(opcode): the payload layout of a form variant from the bytes of its opcode space, as the
+        Instruction Record and Payload Order sections of the Instruction Encoding chapter give. Returns its lines and
+        its results with their types, the last being the required length.
+        """
+        lines, results = [], []
+        for letter, operand in eas:
+            run = pattern.run(letter)
+            lines.append(f"  let field_{letter} : bits({run.width}) = opcode[{run.msb} .. {run.lsb}];")
+            layout = f"{operand.profile.get().identity}_layout(field_{letter})"
+            lines.append(f"  let (descriptor_{letter}, payload_bits_{letter}) = {layout};")
+        # Each part starts where the one before it ends; the last end is the required length.
+        cursor = str(space.bytes)
+        for letter, _ in eas:
+            results.append((f"descriptor_at_{letter}", "int"))
+            lines.append(f"  let descriptor_at_{letter} : int = {cursor};")
+            cursor = f"descriptor_at_{letter} + descriptor_{letter}"
+        for letter, _ in eas:
+            results += [(f"descriptor_{letter}", "int"), (f"payload_at_{letter}", "int")]
+            results.append((f"payload_bits_{letter}", "{0, 8, 16, 32, 64}"))
+            lines.append(f"  let payload_at_{letter} : int = {cursor};")
+            cursor = f"payload_at_{letter} + byte_count(payload_bits_{letter})"
+        for operand in form.payload:
+            results.append((f"payload_at_{operand.name}", "int"))
+            lines.append(f"  let payload_at_{operand.name} : int = {cursor};")
+            cursor = f"payload_at_{operand.name} + {variant.bits[operand.name] // 8}"
+        results.append(("required", "int"))
+        types = ", ".join(kind for _, kind in results)
+        values = ", ".join([*(result for result, _ in results[:-1]), cursor])
+        returned = f"({types})" if len(results) > 1 else types
+        head = [f"val {name} : bits({8 * space.bytes}) -> {returned}"]
+        if not lines:
+            return [*head, f"function {name}(_) = {cursor}", ""], results
+        body = [*lines, f"  ({values})" if len(results) > 1 else f"  {cursor}"]
+        argument = "opcode" if eas else "_"
+        return [*head, f"function {name}({argument}) = {{", *body, "}", ""], results
 
     def field_value(self, operand: Operand, raw: str, width: int, sizes: dict[str, str]) -> str:
         if isinstance(operand, SizeOperand):
@@ -459,10 +499,12 @@ class _Decode:
             return f"{raw}[{ControlRegister.selector_bits - 1} .. 0]"
         signed = isinstance(operand, RelativeTargetOperand) or (isinstance(operand, NumberMixin) and operand.signed)
         if isinstance(operand, TableOperand):
-            # A payload holds more bits than the table: a value outside the table is reserved (Decode Results).
+            # A value that the payload does not take is reserved (Decode Results).
             source = operand.table.get()
             name = _table_type(self.spec, source)
-            arms = ", ".join(f"{_bits(row.value, bits)} => {name}_{row.names()[0]}" for row in source.rows)
+            taken = operand.payload_values(bits, operand.name)
+            rows = [row for row in source.rows if taken is None or row.value in taken]
+            arms = ", ".join(f"{_bits(row.value, bits)} => {name}_{row.names()[0]}" for row in rows)
             return f"(match {raw}[{bits - 1} .. 0] {{{arms}, _ => raise_event({self.events['reserved']})}})"
         if bits == 64:
             return raw
@@ -566,58 +608,82 @@ class _Decode:
         return [signature, f"function available_{space.name}(opcode) = {{", *checks, "  ()", "}", ""]
 
     def top_lines(self) -> list[str]:
-        """instruction_length(byte0) and decode(record)."""
+        """The three stages of the decode and decode(record). encoded_length(header) takes bits 7 through 2 of byte 0,
+        opcode_space_of(head) takes byte 0 and bits 7 through 2 of byte 1, and the decode of a form variant takes its
+        payload layout from layout_<variant>(opcode), which takes the bytes of its opcode space.
+        """
         field = self.table.length.field
-        length_arms, space_arms = [], []
+        length_arms, space_arms, names = [], [], []
         for space in self.table.spaces:
             framing = space.framing
-            if framing.width > 8:
-                raise LoadError(f"{space.name}: the framing is longer than byte 0")
-            shift = 8 - framing.width
-            test = f"(byte0 & {_bits(framing.fixed_mask << shift, 8)}) == {_bits(framing.fixed_value << shift, 8)}"
+            if framing.width > HEADER_BITS:
+                raise LoadError(f"{space.name}: the framing is longer than bits 7 through 2 of byte 0")
+            shift = HEADER_BITS - framing.width
+            test = (
+                f"(header & {_bits(framing.fixed_mask << shift, HEADER_BITS)})"
+                f" == {_bits(framing.fixed_value << shift, HEADER_BITS)}"
+            )
+            head_shift = shift + HEAD_BITS - HEADER_BITS
+            head_test = (
+                f"(head & {_bits(framing.fixed_mask << head_shift, HEAD_BITS)})"
+                f" == {_bits(framing.fixed_value << head_shift, HEAD_BITS)}"
+            )
+            names.append(f"OPCODE_SPACE_{space.name}")
             if self.table.extended(space):
                 run = framing.run(field)
-                value = f"unsigned(byte0[{run.msb + shift} .. {run.lsb + shift}])"
+                value = f"unsigned(header[{run.msb + shift} .. {run.lsb + shift}])"
                 invalid = " | ".join(f"{value} == {item}" for item in self.table.length.invalid) or "false"
                 length = f"Some({self.table.length.base} + {value})"
                 arm = f"  if {test} then {{ if {invalid} then None() else {length} }} else"
-                class_start = 16 - framing.width - 1
-                selected = f"head[{class_start} .. {class_start - self.table.class_bits + 1}]"
+                class_start = HEAD_BITS - framing.width - 1
+                class_end = class_start - self.table.class_bits + 1
+                if class_end < 0:
+                    raise LoadError(f"{space.name}: the class value is not inside the first {HEAD_BITS} bits")
+                selected = f"head[{class_start} .. {class_end}]"
                 for item in space.classes or ():
-                    selects = f"{test} & {item.start} <= unsigned({selected}) & unsigned({selected}) <= {item.end}"
-                    self.space_tests.setdefault(space.name, []).append(selects)
-                    space_arms.append(
-                        f"  if {selects}"
-                        f" then {{ if length < {space.bytes} then raise_event({self.events['truncated']});"
-                        f" decode_{space.name}(length, record) }} else"
-                    )
+                    selects = f"{head_test} & {item.start} <= unsigned({selected}) & unsigned({selected}) <= {item.end}"
+                    space_arms.append(f"  if {selects} then Some(OPCODE_SPACE_{space.name}) else")
             else:
                 arm = f"  if {test} then Some({space.bytes}) else"
-                self.space_tests.setdefault(space.name, []).append(test)
-                space_arms.append(f"  if {test} then decode_{space.name}(length, record) else")
+                space_arms.append(f"  if {head_test} then Some(OPCODE_SPACE_{space.name}) else")
             if arm not in length_arms:
                 length_arms.append(arm)
+        decode_arms = [
+            f"    Some(OPCODE_SPACE_{space.name}) => {{ if length < {space.bytes} then"
+            f" raise_event({self.events['truncated']}); decode_{space.name}(length, record) }},"
+            for space in self.table.spaces
+        ]
         return [
-            "// The encoded length of an instruction from its byte 0, or None for a length that no encoding has.",
-            "val encoded_length : bits(8) -> option(int)",
-            "function encoded_length(byte0) =",
+            "// The encoded length of an instruction from bits 7 through 2 of its byte 0, or None for a length that no",
+            "// encoding has.",
+            f"val encoded_length : bits({HEADER_BITS}) -> option(int)",
+            "function encoded_length(header) =",
             *length_arms,
             "  None()",
             "",
-            "// The encoded length of an instruction from its byte 0, as a decode check.",
-            "val instruction_length : bits(8) -> int",
-            "function instruction_length(byte0) = match encoded_length(byte0) {",
+            "// The encoded length of an instruction from bits 7 through 2 of its byte 0, as a decode check.",
+            f"val instruction_length : bits({HEADER_BITS}) -> int",
+            "function instruction_length(header) = match encoded_length(header) {",
             "  Some(length) => length,",
             f"  None() => raise_event({self.events['default']}),",
             "}",
             "",
+            f"enum opcode_space = {{{', '.join(names)}}}",
+            "",
+            "// The opcode space of an instruction from its byte 0 and bits 7 through 2 of its byte 1, or None when no",
+            "// opcode space has them.",
+            f"val opcode_space_of : bits({HEAD_BITS}) -> option(opcode_space)",
+            "function opcode_space_of(head) =",
+            *space_arms,
+            "  None()",
+            "",
             "val decode : instruction_record -> instruction",
             "function decode(record) = {",
-            "  let byte0 = record[7 .. 0];",
-            "  let head : bits(16) = record[7 .. 0] @ record[15 .. 8];",
-            "  let length = instruction_length(byte0);",
-            *[f"  {line}" for line in space_arms],
-            f"    raise_event({self.events['default']})",
+            f"  let length = instruction_length(record[7 .. {8 - HEADER_BITS}]);",
+            f"  match opcode_space_of(record[7 .. 0] @ record[15 .. {16 - HEAD_BITS + 8}]) {{",
+            *decode_arms,
+            f"    None() => raise_event({self.events['default']}),",
+            "  }",
             "}",
             "",
         ]
@@ -627,7 +693,6 @@ class _Decode:
         self.structs: list[str] = []
         self.matches: dict[str, list[tuple[str, str, str]]] = {}
         self.landings: list[tuple[OpcodeSpace, str]] = []
-        self.space_tests: dict[str, list[str]] = {}
         self.required: dict[str, list[tuple[BitPattern, tuple[CpuidField, ...], str]]] = {}
         profiles = [line for profile in self.profiles() for line in self.profile_lines(profile)]
         forms = []
@@ -709,14 +774,14 @@ class _Decode:
         lines, tests = [], []
         for number, (space, fixed) in enumerate(self.landings):
             name = f"landing_encoding_{number}"
-            selects = " | ".join(f"({test})" for test in self.space_tests[space.name])
             lines += [
                 f"val {name} : instruction_record -> bool",
                 f"function {name}(record) = {{",
-                "  let byte0 = record[7 .. 0];",
-                "  let head : bits(16) = record[7 .. 0] @ record[15 .. 8];",
                 f"  let opcode : bits({8 * space.bytes}) = {_opcode(space.bytes)};",
-                f"  ({selects}) & {fixed}",
+                f"  match opcode_space_of(record[7 .. 0] @ record[15 .. {16 - HEAD_BITS + 8}]) {{",
+                f"    Some(OPCODE_SPACE_{space.name}) => {fixed},",
+                "    _ => false,",
+                "  }",
                 "}",
                 "",
             ]

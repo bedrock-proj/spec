@@ -11,10 +11,12 @@ from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.ea import EaOperand
+from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.place import Place
+from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.tablegen.feature import Features
 from bedrock.tablegen.operand import Choice, Context, Definitions, Renderers
-from bedrock.tablegen.td import Record, bits, dag, identifier, string
+from bedrock.tablegen.td import Record, bits, dag, field_name, identifier, string
 
 # The bit of the header that the code emitter fills: the length field of an extended framing.
 UNSET = "?"
@@ -83,7 +85,7 @@ def _lets(header: list[_Bit], widths: dict[str, int]) -> list[str]:
         if bit.operand is not None:
             top, bottom = header[start].number, header[end - 1].number
             whole = top == widths[bit.operand] - 1 and bottom == 0
-            source = bit.operand if whole else f"{bit.operand}{{{top}-{bottom}}}"
+            source = field_name(bit.operand) if whole else f"{field_name(bit.operand)}{{{top}-{bottom}}}"
             lines.append(f"let Inst{{{high}-{low}}} = {source};")
         elif bit.constant != UNSET:
             run = "".join(header[i].constant or "" for i in range(start, end))
@@ -103,6 +105,8 @@ class Instructions:
         self.widths: set[int] = set()
         # Each other spelling of a mnemonic, to the mnemonic of the records.
         self.aliases: dict[str, str] = {}
+        # A BedrockOperandRelation row for each overlap and sum of each record.
+        self.relations: list[Record] = []
 
     def records(self, instruction: Instruction) -> Iterator[Record]:
         for form_index, form in enumerate(instruction.forms):
@@ -139,18 +143,21 @@ class Instructions:
         header_operands: dict[str, Operand] = {}
         header = _header(form, variant, choices, header_operands, where)
         operands: list[tuple[str, Operand]] = []
+        written: list[str] = []
         for name in form.syntax_order:
             operand = name.get()
             if operand.name in choices:
                 raise LoadError(f"{where}: {operand.name} splits the form and is also in the operand list")
-            operands.append((self.renderers.of(operand, where).operand(operand, context), operand))
-        listed = {operand.name for _, operand in operands}
+            text, parts = self.renderers.of(operand, where).written(operand, context, self.renderers)
+            written.append(text)
+            operands += parts
+        listed = {operand.name for _, operand in operands} | {name.get().name for name in form.syntax_order}
         for operand in form.operands():
             if operand.name not in choices and operand.name not in listed:
                 raise LoadError(f"{where}: the TableGen generator has no place for {operand.name}, which is not listed")
         widths = {found.name: variant.encoding.run(letter).width for letter, found in form.fields.labelled()}
         body = [
-            f"bits<{widths[operand.name] if context.place(operand) is Place.FIELD else 0}> {operand.name};"
+            f"bits<{widths[operand.name] if context.place(operand) is Place.FIELD else 0}> {field_name(operand.name)};"
             for _, operand in operands
         ]
         body += _lets(header, widths)
@@ -168,20 +175,24 @@ class Instructions:
         predicates = [self.features.predicate(field) for field in form.requirements]
         if predicates:
             body.append(f"let Predicates = [{', '.join(predicates)}];")
-        text = mnemonic + (" " + ", ".join("$" + operand.name for _, operand in operands) if operands else "")
+        text = mnemonic + (" " + ", ".join(written) if written else "")
         name = "_".join(
             [identifier(instruction.identity), str(form_index), str(variant_index)]
             + [identifier(choice.name) for choice in choices.values()]
         )
-        ins = dag("ins", [f"{kind}:${operand.name}" for kind, operand in operands])
+        ins = dag("ins", [f"{kind}:${field_name(operand.name)}" for kind, operand in operands])
+        self.relations += _relations(name, form, [operand for _, operand in operands], choices, where)
         self.widths.add(len(header))
         return Record(name, [f"{header_class(len(header))}<(outs), {ins}, {string(text)}>"], body)
 
     def _mnemonic(
         self, head: str, splitting: list[tuple[Operand, list[Choice]]], choices: dict[str, Choice], where: str
     ) -> str:
-        """head with the choice of each splitting operand written in; an operand without a choice is left out."""
-        for operand, _ in splitting:
+        """head with the choice of each splitting operand written in; an operand without a choice is left out. A /name
+        suffix follows the other suffixes (Assembler Syntax section).
+        """
+        ordered = sorted(splitting, key=lambda pair: pair[0].syntax_place is SyntaxPlace.ORDER)
+        for operand, _ in ordered:
             if operand.name in choices:
                 head = self.renderers.of(operand, where).mnemonic(operand, head, choices[operand.name])
         return head
@@ -209,6 +220,9 @@ class Instructions:
                 rest = {name: choice for name, choice in choices.items() if name != fixed.name}
                 self.aliases[self._mnemonic(alias.name, splitting, rest, where)] = mnemonic
 
+    def relation_records(self) -> list[Record]:
+        return self.relations
+
     def alias_records(self) -> list[Record]:
         return [
             Record("", [f"MnemonicAlias<{string(spelling)}, {string(target)}>"])
@@ -221,15 +235,56 @@ SLOTS = 4
 NONE = 31
 
 
-def _payload_order(form: Form, variant: FormVariant, listed: list[Operand], signed: set[str], where: str) -> list[str]:
-    """let lines for EAOperands and Payloads: the MCInst operand index of each EA operand and of each other payload,
-    in the order that the form declares them (manual, Encoding chapter, Payload Order).
+def _indices(listed: list[Operand]) -> tuple[dict[str, int], int]:
+    """The MCInst operand index of each operand of a record, and the number of MCInst operands: an EA operand has
+    EA_SUB_OPERANDS of them.
     """
     index: dict[str, int] = {}
     position = 0
     for operand in listed:
         index[operand.name] = position
         position += EA_SUB_OPERANDS if isinstance(operand, EaOperand) else 1
+    return index, position
+
+
+def _registers(form: Form, operand: Operand) -> list[GroupOperand]:
+    """The register fields that an operand names: its own, or those of its parts (an address)."""
+    if operand.parts:
+        return [found for part in operand.parts for found in _registers(form, part.get())]
+    if isinstance(operand, GroupOperand) and any(found is operand for found in form.fields):
+        return [operand]
+    return []
+
+
+def _relations(name: str, form: Form, listed: list[Operand], choices: dict[str, Choice], where: str) -> list[Record]:
+    """A BedrockOperandRelation row for each pair of register fields of one group that an overlap of the form pairs
+    (Restrictions, Operand overlap), and one for each sum, whose limit is the bits of the record's operation size
+    (Restrictions, Operand sum).
+    """
+    index, _ = _indices(listed)
+    rows: list[str] = []
+    for overlap in form.overlaps:
+        first, second = (part.get() for part in overlap.operands)
+        pairs = [
+            (a, b) for a in _registers(form, first) for b in _registers(form, second) if a.group.get() is b.group.get()
+        ]
+        if not pairs:
+            raise LoadError(f"{where}: an overlap of {first.name} and {second.name} needs register fields of one group")
+        rows += [f"{name}, 0, {index[a.name]}, {index[b.name]}, 0" for a, b in pairs]
+    for limit in form.sums:
+        first, second = (part.get() for part in limit.operands)
+        size = choices[limit.below.get().name].size
+        if size is None:
+            raise LoadError(f"{where}: the sum of {first.name} and {second.name} has no operation size")
+        rows.append(f"{name}, 1, {index[first.name]}, {index[second.name]}, {size.bytes * 8}")
+    return [Record("", [f"BedrockOperandRelation<{row}>"]) for row in rows]
+
+
+def _payload_order(form: Form, variant: FormVariant, listed: list[Operand], signed: set[str], where: str) -> list[str]:
+    """let lines for EAOperands and Payloads: the MCInst operand index of each EA operand and of each other payload,
+    in the order that the form declares them (manual, Encoding chapter, Payload Order).
+    """
+    index, position = _indices(listed)
     eas = [index[operand.name] for operand in form.fields if isinstance(operand, EaOperand)]
     payloads = [
         index[operand.name]
