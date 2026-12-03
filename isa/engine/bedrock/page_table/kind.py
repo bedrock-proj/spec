@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
+from bedrock.ea.address import ADDRESS_BITS
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
 from bedrock.page_table import LevelFieldKind, PageTable
 from bedrock.unit import Unit
 from bedrock.value_table import ValueTable
-
-ADDRESS_BITS = 64
 
 
 class PageTableKind(DeclarationKind[Unit, PageTable]):

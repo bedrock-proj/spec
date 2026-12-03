@@ -19,6 +19,7 @@ from typing import Any
 
 from bedrock.control_register import ControlRegister
 from bedrock.debug import WORD_BITS, TriggerSlot
+from bedrock.ea.address import ADDRESS_BITS
 from bedrock.ea.profile import EaProfile
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
@@ -50,8 +51,6 @@ from bedrock.state_record import StateRecord
 from bedrock.value_table import ValueTable
 
 INSTRUCTION_FILE = "instruction.sail"
-# The bits of the displacement of a relative target in an operand, sign-extended.
-RELATIVE_BITS = 64
 # The Sail beside a register group's group.yaml.
 GROUP_FILE = "group.sail"
 # The Sail beside a control register's control_register.yaml.
@@ -733,7 +732,7 @@ def _operands(spec: IsaSpec, root: Path) -> list[str]:
         *variants,
         "  Memory : address,",
         "  Immediate : bits('n),",
-        f"  Relative : bits({RELATIVE_BITS}),",
+        f"  Relative : bits({ADDRESS_BITS}),",
         "}",
         "",
         HELPER.format(area="Operands"),

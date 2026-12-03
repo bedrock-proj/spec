@@ -16,7 +16,7 @@ from pathlib import Path
 from bedrock.bits import BitPattern
 from bedrock.control_register import ControlRegister
 from bedrock.cpuid.field import CpuidField
-from bedrock.ea.address import Address, FieldRegister, FixedRegister, Update
+from bedrock.ea.address import ADDRESS_BITS, Address, FieldRegister, FixedRegister, Update
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
 from bedrock.ea.form.compact.escape import EscapeForm
@@ -51,7 +51,6 @@ from bedrock.sail import cpuid
 from bedrock.sail.generate import (
     HELPER,
     INSTRUCTION_FILE,
-    RELATIVE_BITS,
     _declared,
     _group,
     _group_type,
@@ -1000,7 +999,7 @@ class _Execute:
             for param, kind in signature
             if kind.startswith("operand(") and param in operands
         )
-        width = RELATIVE_BITS if not sizes and missing == widths and len(widths) == 1 and relative else None
+        width = ADDRESS_BITS if not sizes and missing == widths and len(widths) == 1 and relative else None
         if missing and width is None:
             return [f'  {unused} => assert(false, "{clause} gives no operand {", ".join(missing)}"),']
         if not sizes:

@@ -5,10 +5,10 @@ from typing import Literal, Self
 
 from pydantic import model_validator
 
-from bedrock.ea.address import Address
+from bedrock.ea.address import ADDRESS_BITS, Address
 from bedrock.ea.form.compact import CompactVariant, IntegerCompactForm
 from bedrock.statement.line import Hole, Part, Token
-from bedrock.statement.spelled import ADDRESS_BITS, EaWriting, Spelled
+from bedrock.statement.spelled import EaWriting, Spelled
 from bedrock.statement.value import field_integers
 
 

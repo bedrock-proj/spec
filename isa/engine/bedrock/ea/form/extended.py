@@ -6,12 +6,12 @@ from pydantic import model_validator
 
 from bedrock.bits import BitPattern, BitPatternField
 from bedrock.collection.emits_keys import EmittedKey
-from bedrock.ea.address import Address
+from bedrock.ea.address import ADDRESS_BITS, Address
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import Payload
 from bedrock.key.pattern import Pattern
 from bedrock.loader.context import LoadContext
-from bedrock.statement.spelled import ADDRESS_BITS, EaWriting, Spelled
+from bedrock.statement.spelled import EaWriting, Spelled
 from bedrock.statement.value import field_integers
 from bedrock.unit.scope import EaDescriptorPattern
 

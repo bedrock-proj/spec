@@ -4,14 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from bedrock.ea.address import ADDRESS_BITS
 from bedrock.instruction.operand import Operand
 from bedrock.tablegen.operand import Context, OperandRenderer, Renderers
 from bedrock.tablegen.operand.value import immediate_operand
 from bedrock.vector.operand.address import AddressOperand
 from bedrock.vector.operand.displacement import DisplacementOperand
-
-# The width of the sum that a displacement joins (Assembler Source Grammar section).
-DISPLACEMENT_WIDTH = 64
 
 
 class AddressRenderer(OperandRenderer[AddressOperand]):
@@ -47,7 +45,7 @@ class DisplacementRenderer(OperandRenderer[DisplacementOperand]):
     operand_type = DisplacementOperand
 
     def operand(self, operand: DisplacementOperand, context: Context) -> str:
-        return immediate_operand(operand, context, operand.signed, DISPLACEMENT_WIDTH)
+        return immediate_operand(operand, context, operand.signed, ADDRESS_BITS)
 
 
 RENDERERS: tuple[OperandRenderer[Any], ...] = (AddressRenderer(), DisplacementRenderer())

@@ -3,10 +3,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import ClassVar, Literal
 
+from bedrock.ea.address import ADDRESS_BITS
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
 from bedrock.statement.line import Hole
-from bedrock.statement.spelled import ADDRESS_BITS, Spelled, Writing
+from bedrock.statement.spelled import Spelled, Writing
 from bedrock.statement.value import Integers, Unknown, field_integers
 from bedrock.value_constraint import ValueConstraintMixin
 
