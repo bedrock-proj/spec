@@ -6,14 +6,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from bedrock.collection import Collection
 from bedrock.elf.kinds import KINDS
-from bedrock.entity import spread_tbd
 from bedrock.isa import IsaSpec, load_isa
 from bedrock.loader.context import LoadContext
-from bedrock.loader.kind import CollectionKind, Kind, check_prose
-from bedrock.loader.references import resolve_all
-from bedrock.loader.registration import check_collection, check_keys
+from bedrock.loader.kind import Kind
+from bedrock.loader.layered import load_layer
 from bedrock.loader.registry import Registry
 from bedrock.spec import Spec
 
@@ -50,19 +47,4 @@ def load_elf(spec_root: Path) -> ElfSpec:
     owner = ElfAbi()
     visible = {owner.path, *(unit.path for unit in isa.units)}
     context = LoadContext(spec_root, registry=isa.registry, visible=lambda origin: visible)
-    spec = ElfSpec(isa, isa.registry, owner)
-    for kind in KINDS:
-        content = kind.load(context, owner)
-        if content is not None:
-            spec.contents[kind] = content
-    resolve_all(context)
-    spread_tbd(spec.own())
-    check_prose(context)
-    for kind, content in spec.contents.items():
-        if isinstance(kind, CollectionKind):
-            check_collection(context, content, kind.annotation, owner, content.path)
-        elif not isinstance(content, Collection):
-            check_keys(context, content, content.path, owner)
-    for kind, content in spec.contents.items():
-        kind.check(context, owner, content)
-    return spec
+    return ElfSpec(isa, isa.registry, owner, load_layer(context, owner, KINDS))
