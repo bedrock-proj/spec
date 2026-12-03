@@ -103,6 +103,9 @@ class Calculation:
         base = [(1, "symbol"), (1, "addend")]
         return signed in (base, [*base, (-1, "place")])
 
+    def subtracts_place(self) -> bool:
+        return (-1, Value("place")) in self.terms
+
 
 def parse(text: str) -> Calculation:
     """The calculation text is written in. Raises ValueError for what the metasyntax does not allow."""

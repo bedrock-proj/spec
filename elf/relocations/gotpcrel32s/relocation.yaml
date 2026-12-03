@@ -1,6 +1,6 @@
 name: R_BEDROCK_GOTPCREL32S
 number: 25
-description: "PC-relative address of the GOT slot in a 32-bit displacement."
+description: "PC-relative address of the GOT slot in a 32-bit displacement or data word."
 calculation: "got(symbol) + addend - place"
 bits: 32
 signed: true
@@ -8,3 +8,4 @@ overflow: check
 notation: gotpcrel32s
 places:
   - {form: isa/EA/PCDISP}
+  - data

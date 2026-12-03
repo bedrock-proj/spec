@@ -11,3 +11,4 @@ places:
   - {form: isa/EA/EXT}
   - {operand: immediate}
   - {form: isa/EA/IMM}
+  - data

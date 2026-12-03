@@ -45,14 +45,18 @@ def default_relocations(
     registry: Registry, relocations: Iterable[Relocation]
 ) -> dict[tuple[Hashable, int], Relocation]:
     """The relocation an assembler writes for a symbol in a field without an annotation, by the field's site and
-    width: the one with a notation whose calculation is plain (Relocation.calculation.plain). Two for one field are a
-    load error. Needs resolved references.
+    width: the one with a notation whose calculation is plain (Relocation.calculation.plain). A calculation that
+    subtracts place is the default only in an instruction field, which the instruction adds to its own address; a data
+    word takes it through its annotation. Two for one field are a load error. Needs resolved references.
     """
     defaults: dict[tuple[Hashable, int], Relocation] = {}
     for relocation in relocations:
         if relocation.notation is None or not relocation.calculation.plain():
             continue
+        relative = relocation.calculation.subtracts_place()
         for place in relocation.places:
+            if relative and isinstance(place, DataPlace):
+                continue
             for site, bits in place.widths(registry):
                 if bits != relocation.bits:
                     continue

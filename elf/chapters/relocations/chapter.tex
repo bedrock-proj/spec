@@ -14,6 +14,7 @@ What a calculation subtracts depends on what the field holds:
 \item A field that an instruction adds to its own address gets $\mathit{place}$ subtracted. The displacement of a
 PC-relative effective address and the relative target of a branch or a call are such fields. $\mathit{place}$ is the
 address of the field.
+\item A data word that holds the distance from itself to a target gets $\mathit{place}$ subtracted.
 \item An absolute field gets nothing subtracted. A section-relative field gets the start of the section subtracted.
 \end{itemize}
 
@@ -89,7 +90,10 @@ relocation that meets all of these conditions:
 \begin{itemize}
 \item It has a notation.
 \item Its field has the width of the operand field at that place.
-\item Its calculation is $\mathit{symbol} + \mathit{addend}$, alone or minus $\mathit{place}$.
+\item Its calculation is $\mathit{symbol} + \mathit{addend}$ in a data word or an absolute field.
+\item Its calculation is $\mathit{symbol} + \mathit{addend} - \mathit{place}$ in a field that the instruction adds to its
+own address.
 \end{itemize} No two relocations
 meet these conditions for the same field. For example, \texttt{CALL func} with a 32-bit target payload selects
-\BedrockRef{elf/relocations/R_BEDROCK_CALL32S}.
+\BedrockRef{elf/relocations/R_BEDROCK_CALL32S}. A data word that holds the distance from itself to a symbol uses an annotation. For example, a
+32-bit data word with \texttt{func@pcrel32s} holds the distance from the word to \texttt{func}.

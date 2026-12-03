@@ -36,6 +36,12 @@ def test_default_of_a_32_bit_call() -> None:
     assert defaults["isa/EA/PCDISP", 32].name == "R_BEDROCK_PCREL32S"
 
 
+def test_default_of_a_32_bit_data_word() -> None:
+    relocations = spec().content(RELOCATIONS)
+    assert relocations is not None
+    assert default_relocations(spec().registry, relocations)["data", 32].name == "R_BEDROCK_ABS32S"
+
+
 def _fails(tmp_path: Path, file: str, old: str, new: str, match: str) -> None:
     root = elf_tree(tmp_path)
     replace(root / "elf/relocations" / file / "relocation.yaml", old, new)
