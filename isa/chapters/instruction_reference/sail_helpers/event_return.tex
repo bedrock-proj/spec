@@ -1,7 +1,0 @@
-\texttt{event\_return()} makes the return of \BedrockRef{isa/instructions/ERET}: a U-bank return, a direct user entry or
-a stacked return. The \nameref{bedrock-section:privileged_execution:return-from-an-event} section of the
-\nameref{bedrock-chapter:privileged_execution} chapter gives the three ways, and the description of
-\BedrockRef{isa/instructions/ERET} gives the conditions and the checks of each way. The result is the saved
-\BedrockRef{isa/registers/STATE/FLAGS} value of the restored context. A failed check raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}, and a failed read of the event frame raises the
-event of the read. In both cases the return changes no state.

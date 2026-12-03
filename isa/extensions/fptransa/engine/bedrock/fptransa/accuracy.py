@@ -9,8 +9,6 @@ An interval is written as `[low, high]`, with a parenthesis at an open end.
 from __future__ import annotations
 
 import re
-from decimal import Decimal, localcontext
-from fractions import Fraction
 from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -34,12 +32,6 @@ _VALUE = re.compile(
     r"|(?P<number>\d+)(?:/(?P<divisor>\d+))?)"
 )
 _INTERVAL = re.compile(r"(?P<open>[\[(])\s*(?P<low>[^,\s]+)\s*,\s*(?P<high>\S+?)\s*(?P<close>[\])])")
-# The constants, to more digits than any format resolves.
-with localcontext(prec=60):
-    _CONSTANTS = {
-        "pi": Fraction(Decimal("3.14159265358979323846264338327950288419716939937510582097494459")),
-        "sqrt(2)": Fraction(Decimal(2).sqrt()),
-    }
 
 
 def _checked(text: str) -> str:
@@ -51,21 +43,6 @@ def _checked(text: str) -> str:
 def value_tex(text: str) -> str:
     """A contract value in LaTeX math."""
     return text.replace("sqrt(2)", r"\sqrt{2}").replace("pi", r"\pi").replace("inf", r"\infty")
-
-
-def value_real(text: str) -> Fraction | None:
-    """The real number of a finite contract value, with pi and sqrt(2) as rationals of 60 digits; None for an
-    infinity.
-    """
-    found = _VALUE.fullmatch(text)
-    assert found is not None
-    if found["inf"]:
-        return None
-    if found["constant"]:
-        magnitude = int(found["scale"] or 1) * _CONSTANTS[found["constant"]] / int(found["under"] or 1)
-    else:
-        magnitude = Fraction(int(found["number"]), int(found["divisor"] or 1))
-    return -magnitude if found["sign"] == "-" else magnitude
 
 
 class Interval(BaseModel):

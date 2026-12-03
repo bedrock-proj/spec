@@ -1,15 +1,14 @@
-"""The two decoders made from the same declarations read each encoding alike (U-172), and the line that the
-disassembler writes assembles back.
+"""The disassembler of the LLVM build that BEDROCK_LLVM_BUILD names (llvm-mc --disassemble -show-inst) reads each
+encoding as the declarations give it, and the line that it writes assembles back.
 
 The encodings come from the declarations: the bit pattern of each form variant with its fields filled in, the forms of
 the profile of each EA operand, and payloads of each declared width, laid out as the Encoding chapter gives (Instruction
-Record, Payload Order, Bit and Byte Order). The decode of the Sail model and the disassembler of the LLVM build that
-BEDROCK_LLVM_BUILD names (llvm-mc --disassemble -show-inst) read the same bytes. Each result becomes one shape, the
-instruction, the form, the value of each operand and the encoded length, or a rejection, and the two must be equal.
-Neither decoder gives an expected value; the declarations give the encodings, and the decoders are compared with each
-other. The comparison covers every instruction that the list files name.
+Record, Payload Order, Bit and Byte Order). Each result becomes one shape, the instruction, the form, the value of each
+operand and the encoded length, or a rejection. The declarations explain every result: the baseline encoding of each
+form reads as that form, and an opcode value that no form matches is a rejection. The cases cover every instruction
+that the list files name.
 
-Coverage. Each decoder reads a field from its own run of header bits (Bit and Byte Order section), and only the EA
+Coverage. The disassembler reads a field from its own run of header bits (Bit and Byte Order section), and only the EA
 field selects what follows the header, so the value of one field does not change how another field is read. Each field
 therefore goes through its values while the other fields hold a baseline value that the declaration allows, one field
 at a time. The product of every field's values (ADD <ea>, Rn has 4 * 16 * 128 combinations before its payloads) would
@@ -25,9 +24,9 @@ value just outside each end.
 
 A register field, of the instruction or of an EA form, takes both ends and the middle of the values that select a
 register of its group, both ends and the middle of the values that select none, and the value of each field that an
-overlap pairs it with. Each decoder reads a register field as an index into the group's registers, so the values
+overlap pairs it with. The disassembler reads a register field as an index into the group's registers, so the values
 between the ends read the same way; every value of every register field would make three quarters of the cases
-(design Risks) and keep the comparison from finishing in the time of a CI job.
+(design Risks) and keep the run from finishing in the time of a CI job.
 
 An EA field takes every compact value, every extended form after every escape of its descriptor length, the register
 field values above for each register field of an extended form, a sample of the descriptors that no form matches, and
@@ -40,7 +39,7 @@ required length of an EA choice depends on its form and its payload width, not o
 short is taken once for each extended EA form and each compact encoding with a payload.
 
 Assembling back. The line that the disassembler writes for each
-encoding that both decoders read alike goes back to the assembler. Disassembling the bytes that the assembler writes
+encoding that it reads goes back to the assembler. Disassembling the bytes that the assembler writes
 must give the same line, the same instruction with the same operand values. Two lines write the same values when they
 differ only in a displacement of 0, which a line can leave out (Instruction Statements section; the assembler may
 encode [R1 + 0] with a form without a displacement, which the disassembler writes [R1]), or in the literal of an
@@ -51,25 +50,20 @@ is shorter when another form encodes the line in fewer bytes. A payload that a f
 file is written, which the target does not write yet, so for such a line the assembler's own line and length stand for
 the bytes.
 
-Each decoder reads many encodings at a time: the Sail interpreter of the model stays open and evaluates the cases of an
-instruction as one list, and llvm-mc reads one input with one encoding to a line, each line an atomic block so that a
+llvm-mc reads many encodings at a time: one input with one encoding to a line, each line an atomic block so that a
 rejection ends the line.
 """
 
 from __future__ import annotations
 
 import itertools
-import os
 import pickle
 import random
 import re
-import select
 import subprocess
-import threading
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any
 
 import pytest
@@ -97,11 +91,10 @@ from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register.group_selector import GroupSelectorMixin
-from bedrock.sail import cpuid
 
 pytestmark = pytest.mark.llvm
 
-# The instructions that the list files name, which the comparison covers.
+# The instructions that the list files name, which the cases cover.
 LISTED = sorted(
     YAML(typ="safe").load(member / DECLARATION)["name"]
     for directory, member in instruction_directories(Path(__file__).resolve().parents[2] / "isa")
@@ -121,11 +114,9 @@ WHOLE_FIELD_BITS = 8
 EA_SUB_OPERANDS = 6
 # The table fields that LLVM splits into records: in the mnemonic (JNE) and in a /name suffix (CMPXCHG.Q/ACQUIRE).
 SPLIT_PLACES = (SyntaxPlace.MNEMONIC, SyntaxPlace.ORDER)
-# The longest wait, in seconds, for the Sail interpreter to read the cases of one instruction.
-SAIL_TIMEOUT = 3600
 
 
-# What a decoder read.
+# What the disassembler read.
 
 
 @dataclass(frozen=True)
@@ -143,8 +134,8 @@ class EaRead:
 
 @dataclass(frozen=True)
 class Read:
-    """An instruction that a decoder read. A body (the instruction after a repeat) has length 0; the length of the
-    instruction that holds it counts both.
+    """An instruction that the disassembler read. A body (the instruction after a repeat) has length 0; the length of
+    the instruction that holds it counts both.
     """
 
     instruction: str
@@ -162,9 +153,10 @@ class Case:
     covers: str
     data: bytes
     body: bytes = b""
-    # The instruction and form that both decoders must read, for an encoding whose every value the declaration allows.
+    # The instruction and form that the disassembler must read, for an encoding whose every value the declaration
+    # allows.
     form: tuple[str, int] | None = None
-    # Both decoders must reject it: no form matches its opcode value.
+    # The disassembler must reject it: no form matches its opcode value.
     unassigned: bool = False
 
     @property
@@ -648,192 +640,6 @@ def _short(required: int) -> int:
     return required - 1
 
 
-# The Sail model.
-
-_SAIL_HELPERS = """
-union decode_result = { Decoded : (instruction, int), Rejected : event }
-
-val decode_one : instruction_record -> decode_result
-function decode_one(record) =
-  try Decoded((decode(record), instruction_length(record[7 .. 2]))) catch { Event(e, _) => Rejected(e) }
-
-// The instruction, the instruction after it, and whether a repeat takes the instruction after it for REP and for a
-// REPcc with another condition.
-union decode_case = { Alone : decode_result, WithBody : (decode_result, decode_result, bool, bool) }
-
-val with_body : (instruction_record, instruction_record) -> decode_case
-function with_body(record, body) = match decode_one(body) {
-  Decoded((decoded, bytes)) => {
-    let taken : fetched_instruction = struct {decoded = decoded, bytes = bytes};
-    WithBody((decode_one(record), Decoded((decoded, bytes)), repeat_allowed(taken, true),
-      repeat_allowed(taken, false)))
-  },
-  Rejected(e) => WithBody((decode_one(record), Rejected(e), false, false)),
-}
-
-// An encoding, and the instruction after it when it is a repeat.
-union decode_input = { Single : instruction_record, Pair : (instruction_record, instruction_record) }
-
-val decode_inputs : list(decode_input) -> list(decode_case)
-function decode_inputs(inputs) = match inputs {
-  [||] => [||],
-  Single(record) :: rest => Alone(decode_one(record)) :: decode_inputs(rest),
-  Pair((record, body)) :: rest => with_body(record, body) :: decode_inputs(rest),
-}
-"""
-
-
-def _record(data: bytes, table: OpcodeSpaceTable) -> str:
-    """The Sail instruction record of data: byte i in bits 8i + 7 .. 8i, as long as the longest encoded length."""
-    length = table.max_length
-    return f"0x{int.from_bytes(data[:length], 'little'):0{2 * length}X}"
-
-
-class SailDecoder:
-    """The Sail interpreter of a model, open for the decoding of many lists of cases. decode_cases sets each CPUID
-    field that a form requires and decodes each case.
-    """
-
-    def __init__(self, files: list[Path], z3_memo: Path, setup: str, table: OpcodeSpaceTable) -> None:
-        self.table = table
-        self.directory = TemporaryDirectory()
-        helpers = Path(self.directory.name) / "decode_cases.sail"
-        helpers.write_text(
-            _SAIL_HELPERS
-            + "\nval decode_cases : list(decode_input) -> list(decode_case)\n"
-            + f"function decode_cases(inputs) = {{\n{setup}  decode_inputs(inputs)\n}}\n"
-        )
-        self.process = subprocess.Popen(
-            ["sail", "-i", "--memo-z3-path", str(z3_memo), *map(str, files), str(helpers)],
-            cwd=self.directory.name,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-
-    def decode(self, cases: list[Case]) -> list[object]:
-        """The decode_case of each case, as SailValue reads it."""
-        entries = ", ".join(
-            f"Pair(({_record(case.data, self.table)}, {_record(case.body, self.table)}))"
-            if case.body
-            else f"Single({_record(case.data, self.table)})"
-            for case in cases
-        )
-        values = SailValue(self.evaluate(f"decode_cases([| {entries} |])")).value()
-        assert isinstance(values, list) and len(values) == len(cases)
-        return values
-
-    def evaluate(self, expression: str) -> str:
-        """The value of expression, as the interpreter prints it. A string expression after it marks the end of the
-        output, which an expression that fails its type check leaves without a result.
-        """
-        end = '"end of the scenario"'
-        assert self.process.stdin is not None and self.process.stdout is not None
-        stdin, stdout = self.process.stdin, self.process.stdout
-
-        def write() -> None:
-            stdin.write(f"{expression}\n:run\n{end}\n:run\n".encode())
-            stdin.flush()
-
-        writer = threading.Thread(target=write)
-        writer.start()
-        output = bytearray()
-        marker = f"Result = {end}".encode()
-        while marker not in output:
-            ready, _, _ = select.select([stdout], [], [], SAIL_TIMEOUT)
-            chunk = os.read(stdout.fileno(), 1 << 20) if ready else b""
-            if not chunk:
-                writer.join()
-                raise AssertionError(f"the Sail interpreter stopped or took too long:\n{output.decode()[-4000:]}")
-            output += chunk
-        writer.join()
-        text = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", output.decode())
-        found = re.findall(r"Result = (.*)", text)
-        assert len(found) == 2, text[-4000:]
-        return found[0].strip()
-
-    def close(self) -> None:
-        assert self.process.stdin is not None
-        self.process.stdin.close()
-        self.process.wait()
-        self.directory.cleanup()
-
-
-@dataclass(frozen=True)
-class Constructor:
-    name: str
-    argument: object
-
-
-@dataclass(frozen=True)
-class Reference:
-    name: str
-
-
-_SAIL_TOKEN = re.compile(r"\s*(\[\||\|\]|0x[0-9A-Fa-f]+|0b[01]+|-?\d+|[A-Za-z_][A-Za-z0-9_']*|[(){},=])")
-
-
-class SailValue:
-    """A value as the Sail interpreter prints it: a list, struct, tuple, constructor, reference, number or name."""
-
-    def __init__(self, text: str) -> None:
-        self.tokens = _SAIL_TOKEN.findall(text)
-        self.at = 0
-
-    def take(self, expected: str | None = None) -> str:
-        token = self.tokens[self.at]
-        self.at += 1
-        if expected is not None and token != expected:
-            raise ValueError(f"expected {expected!r}, found {token!r}")
-        return token
-
-    def peek(self) -> str:
-        return self.tokens[self.at]
-
-    def value(self) -> object:
-        token = self.take()
-        if token == "[|":
-            items: list[object] = []
-            if self.peek() == "|]":
-                self.take()
-                return items
-            items.append(self.value())
-            while self.take() == ",":
-                items.append(self.value())
-            return items
-        if token == "(":
-            return self.parenthesized()
-        if token == "struct":
-            self.take("{")
-            fields: dict[str, object] = {}
-            while True:
-                name = self.take()
-                self.take("=")
-                fields[name] = self.value()
-                if self.take() == "}":
-                    return fields
-        if token == "ref":
-            return Reference(self.take())
-        if token[0].isdigit() or token[0] == "-":
-            return int(token, 0)
-        if token in ("true", "false"):
-            return token == "true"
-        if self.at < len(self.tokens) and self.peek() == "(":
-            self.take()
-            return Constructor(token, self.parenthesized())
-        return token
-
-    def parenthesized(self) -> object:
-        if self.peek() == ")":
-            self.take()
-            return ()
-        items = [self.value()]
-        while self.take() == ",":
-            items.append(self.value())
-        return tuple(items) if len(items) > 1 else items[0]
-
-
-_SAIL_UPDATES = {"EA_UPDATE_NONE": "none", "EA_UPDATE_POST_INC": "post_inc", "EA_UPDATE_PRE_DEC": "pre_dec"}
 _LLVM_UPDATES = {"EANoUpdate": "none", "EAPostIncrement": "post_inc", "EAPreDecrement": "pre_dec"}
 
 
@@ -855,17 +661,12 @@ def _segment(spec: IsaSpec, profile: str, form: str, segment: str | None) -> str
 
 
 class Normal:
-    """The shape that both results take, from the declarations of the instructions that the list files name."""
+    """The shape of what the disassembler read, from the declarations of the instructions that the list files name."""
 
     def __init__(self, spec: IsaSpec, instructions: list[Instruction]) -> None:
         self.spec = spec
         self.instructions = {instruction.identity: instruction for instruction in instructions}
         self.records: dict[str, tuple[str, list[str]]] = {}
-
-    def instruction(self, identity: str) -> Instruction:
-        if identity not in self.instructions:
-            raise ValueError(f"{identity} is not an instruction that the list files name")
-        return self.instructions[identity]
 
     def record(self, name: str) -> tuple[str, list[str]]:
         """The instruction of an LLVM record and the parts of the name after it: form, variant and split values."""
@@ -873,88 +674,6 @@ class Normal:
             identity = max((found for found in self.instructions if name.startswith(found + "_")), key=len)
             self.records[name] = (identity, name[len(identity) + 1 :].split("_"))
         return self.records[name]
-
-    # Sail.
-
-    def sail(self, value: object) -> Result:
-        try:
-            return self._sail(value)
-        except (ValueError, KeyError, TypeError) as error:
-            return f"unreadable Sail result {value!r}: {error}"
-
-    def _sail(self, value: object) -> Result:
-        assert isinstance(value, Constructor)
-        if value.name == "Alone":
-            return self._sail_decoded(value.argument)
-        header, body, rep, repcc = value.argument
-        found = self._sail_decoded(header)
-        inner = self._sail_decoded(body)
-        if found is None or inner is None:
-            return None
-        assert isinstance(found, Read) and isinstance(inner, Read)
-        instruction = self.instruction(found.instruction)
-        operands = dict(found.operands)
-        mnemonic = instruction.forms[found.form].mnemonic_operand(instruction.path)
-        is_rep = mnemonic is not None and any(alias.value == operands[mnemonic.name] for alias in instruction.aliases)
-        if not (rep if is_rep else repcc):
-            return None
-        (name,) = [
-            operand.name
-            for operand in instruction.forms[found.form].fixed
-            if isinstance(operand, NextInstructionOperand)
-        ]
-        operands[name] = Read(inner.instruction, inner.form, inner.operands, 0)
-        return Read(found.instruction, found.form, tuple(sorted(operands.items())), found.length + inner.length)
-
-    def _sail_decoded(self, value: object) -> Result:
-        assert isinstance(value, Constructor)
-        if value.name == "Rejected":
-            return None
-        decoded, length = value.argument
-        assert isinstance(decoded, Constructor)
-        found = re.fullmatch(r"(\w+)_FORM(\d+)", decoded.name)
-        if found is None:
-            raise ValueError(f"no form in {decoded.name}")
-        instruction = self.instruction(found.group(1))
-        number = int(found.group(2))
-        form = instruction.forms[number]
-        fields = decoded.argument if isinstance(decoded.argument, dict) else {}
-        operands = {operand.name: self._sail_operand(operand, fields[operand.name]) for operand in form.operands()}
-        return Read(instruction.identity, number, tuple(sorted(operands.items())), length)
-
-    def _sail_operand(self, operand: Operand, value: object) -> object:
-        if isinstance(operand, NextInstructionOperand):
-            return None
-        if isinstance(operand, TableOperand):
-            assert isinstance(value, str)
-            names = [row.names()[0] for row in operand.table.get().rows]
-            return max((name for name in names if value.endswith("_" + name)), key=len)
-        if isinstance(operand, EaOperand):
-            assert isinstance(value, dict)
-            profile = str(value["profile"]).removeprefix("EA_PROFILE_")
-            form = str(value["form"]).split("_", 1)[1]
-            segment = value["segment"]
-            assert isinstance(segment, Reference)
-            return EaRead(
-                profile,
-                form,
-                _segment(self.spec, profile, form, segment.name),
-                _sail_option(value["base"]),
-                _SAIL_UPDATES[str(value["base_update"])],
-                _sail_option(value["index"]),
-                _SAIL_UPDATES[str(value["index_update"])],
-                int(value["payload"]) & MASK,
-                int(value["payload_bits"]),
-            )
-        if isinstance(value, Reference):
-            return value.name
-        if isinstance(value, tuple):
-            return tuple(item.name for item in value if isinstance(item, Reference))
-        if isinstance(value, int) and not isinstance(operand, (SizeOperand, FixedSizeOperand)):
-            return value & MASK
-        return value
-
-    # LLVM.
 
     def llvm(self, instruction: Any, length: int, names: dict[int, str], rows: list[EaRow]) -> Result:
         try:
@@ -1018,14 +737,6 @@ class Normal:
             value & MASK,
             compact.payload_bits,
         )
-
-
-def _sail_option(value: object) -> str | None:
-    assert isinstance(value, Constructor)
-    if value.name == "None":
-        return None
-    assert isinstance(value.argument, Reference)
-    return value.argument.name
 
 
 def _split_value(operand: Operand, name: str) -> object:
@@ -1224,15 +935,14 @@ def _mc_instruction(tokens: list[tuple[str, ...]]) -> tuple[Any, list[tuple[str,
             operands.append(("reg", register))
 
 
-# The comparison.
+# The disassembly.
 
 
 @dataclass(frozen=True)
-class Compared:
-    """What each decoder read from a case, and the line that LLVM wrote for it."""
+class Disassembled:
+    """What the disassembler read from a case, and the line that it wrote for it."""
 
     case: Case
-    sail: Result
     llvm: Result
     line: str | None
 
@@ -1241,18 +951,17 @@ class Compared:
         return self.case.stream.hex(" ")
 
     @property
-    def alike(self) -> bool:
-        return isinstance(self.sail, Read) and self.sail == self.llvm
+    def read(self) -> bool:
+        return isinstance(self.llvm, Read)
 
 
-class Comparison:
-    """Both decoders' results for the cases of each instruction, made once per test run for all of its workers."""
+class Disassembly:
+    """The disassembler's results for the cases of each instruction, made once per test run for all of its workers."""
 
     def __init__(
         self,
         spec: IsaSpec,
         instructions: list[Instruction],
-        sail: Callable[[], SailDecoder],
         llvm: Llvm,
         tmp_path_factory: pytest.TempPathFactory,
     ) -> None:
@@ -1260,67 +969,63 @@ class Comparison:
         self.instructions = instructions
         self.cases = Cases(spec, self.table, instructions)
         self.normal = Normal(spec, instructions)
-        self.sail = sail
         self.llvm = llvm
         self.tmp_path_factory = tmp_path_factory
 
-    def of(self, name: str) -> list[Compared]:
+    def of(self, name: str) -> list[Disassembled]:
         (instruction,) = [found for found in self.instructions if found.name == name]
         return self.kept(f"decoded-{name}", lambda: list(self.cases.of(instruction)))
 
-    def unassigned(self) -> list[Compared]:
+    def unassigned(self) -> list[Disassembled]:
         return self.kept("decoded-unassigned", lambda: list(self.cases.unassigned()))
 
-    def kept(self, key: str, cases: Callable[[], list[Case]]) -> list[Compared]:
+    def kept(self, key: str, cases: Callable[[], list[Case]]) -> list[Disassembled]:
         def build(directory: Path) -> None:
-            (directory / "compared.pickle").write_bytes(pickle.dumps(self.compare(cases())))
+            (directory / "disassembled.pickle").write_bytes(pickle.dumps(self.disassemble(cases())))
 
         directory = once(self.tmp_path_factory, key, build)
-        compared: list[Compared] = pickle.loads((directory / "compared.pickle").read_bytes())
-        return compared
+        disassembled: list[Disassembled] = pickle.loads((directory / "disassembled.pickle").read_bytes())
+        return disassembled
 
-    def compare(self, chosen: list[Case]) -> list[Compared]:
-        sail_values = self.sail().decode(chosen)
-        disassembled = self.llvm.disassemble([case.stream for case in chosen])
-        compared = []
-        for case, sail_value, found in zip(chosen, sail_values, disassembled, strict=True):
-            sail = self.normal.sail(sail_value)
-            if found is None:
-                compared.append(Compared(case, sail, None, None))
+    def disassemble(self, chosen: list[Case]) -> list[Disassembled]:
+        found = []
+        for case, written in zip(chosen, self.llvm.disassemble([case.stream for case in chosen]), strict=True):
+            if written is None:
+                found.append(Disassembled(case, None, None))
                 continue
-            read = self.normal.llvm(found.instruction, found.length, self.llvm.names, self.llvm.rows)
-            compared.append(Compared(case, sail, read, found.line))
-        return compared
+            read = self.normal.llvm(written.instruction, written.length, self.llvm.names, self.llvm.rows)
+            found.append(Disassembled(case, read, written.line))
+        return found
 
 
-def _disagreements(compared: list[Compared]) -> list[str]:
-    """One line for each case that the two decoders read differently, that both read as another form than the one it
-    came from, or that both read although no form matches it.
+def _misreads(disassembled: list[Disassembled]) -> list[str]:
+    """One line for each case whose result the declarations do not explain, that the disassembler reads as another
+    form than the one it came from, or that it reads although no form matches it.
     """
     lines = []
-    for found in compared:
-        case, sail = found.case, found.sail
-        if sail != found.llvm:
-            lines.append(f"{case.covers} [{found.shown}]: Sail {sail}, LLVM {found.llvm}")
-        elif case.form is not None and not (isinstance(sail, Read) and (sail.instruction, sail.form) == case.form):
-            lines.append(f"{case.covers} [{found.shown}]: both read {sail}, not {case.form}")
-        elif case.unassigned and sail is not None:
-            lines.append(f"{case.covers} [{found.shown}]: both read {sail}")
+    for found in disassembled:
+        case, read = found.case, found.llvm
+        if isinstance(read, str):
+            lines.append(f"{case.covers} [{found.shown}]: {read}")
+        elif case.form is not None and not (isinstance(read, Read) and (read.instruction, read.form) == case.form):
+            lines.append(f"{case.covers} [{found.shown}]: reads {read}, not {case.form}")
+        elif case.unassigned and read is not None:
+            lines.append(f"{case.covers} [{found.shown}]: reads {read}")
     return lines
 
 
-def _reassembled(llvm: Llvm, compared: list[Compared]) -> list[str]:
-    """One line for each line that LLVM wrote for an encoding that both decoders read alike and that does not assemble
-    back to the same instruction, operand values and length (see the module docstring).
+def _reassembled(llvm: Llvm, disassembled: list[Disassembled]) -> list[str]:
+    """One line for each line that the disassembler wrote and that does not assemble back to the same instruction,
+    operand values and length (see the module docstring).
     """
-    alike = [found for found in compared if found.alike and found.line is not None]
-    assembled = llvm.assemble([found.line for found in alike if found.line is not None])
+    read = [found for found in disassembled if found.read and found.line is not None]
+    assembled = llvm.assemble([found.line for found in read if found.line is not None])
     known = [written for written in assembled if isinstance(written, Written) and written.data is not None]
     again = iter(llvm.disassemble([written.data for written in known if written.data is not None]))
     lines = []
-    for found, written in zip(alike, assembled, strict=True):
-        line, read = found.line, found.llvm
-        assert line is not None and isinstance(read, Read)
+    for found, written in zip(read, assembled, strict=True):
+        line, first = found.line, found.llvm
+        assert line is not None and isinstance(first, Read)
         where = f"{found.case.covers} [{found.shown}]: {line!r}"
         if isinstance(written, str):
             lines.append(f"{where} does not assemble: {written}")
@@ -1332,10 +1037,10 @@ def _reassembled(llvm: Llvm, compared: list[Compared]) -> list[str]:
             text, encoded = (None if back is None else back.line), written.data.hex(" ")
         if text is None or _values(text) != _values(line):
             lines.append(f"{where} assembles to [{encoded}], which reads {text!r}")
-        elif line.startswith("LEN ") and written.length != read.length:
-            lines.append(f"{where} assembles to {written.length} bytes [{encoded}], not {read.length}")
-        elif not line.startswith("LEN ") and written.length > read.length:
-            lines.append(f"{where} assembles to {written.length} bytes [{encoded}], more than {read.length}")
+        elif line.startswith("LEN ") and written.length != first.length:
+            lines.append(f"{where} assembles to {written.length} bytes [{encoded}], not {first.length}")
+        elif not line.startswith("LEN ") and written.length > first.length:
+            lines.append(f"{where} assembles to {written.length} bytes [{encoded}], more than {first.length}")
     return lines
 
 
@@ -1353,7 +1058,7 @@ def _values(line: str) -> str:
 
 def _report(lines: list[str], count: int) -> str:
     shown = "\n".join(lines[:40])
-    return f"{len(lines)} of {count} encodings disagree:\n{shown}"
+    return f"{len(lines)} of {count} encodings fail:\n{shown}"
 
 
 # The tests.
@@ -1364,19 +1069,6 @@ def instructions(spec: IsaSpec) -> list[Instruction]:
     return [entity for entity in spec.registry.all(Instruction) if entity.name in LISTED]
 
 
-@pytest.fixture(scope="module")
-def members(spec_root: Path) -> list[str]:
-    """The instruction member directories that the list files name: the Sail model holds these, as the LLVM build
-    does.
-    """
-    yaml = YAML(typ="safe")
-    return [
-        member.name
-        for _, member in instruction_directories(spec_root / "isa")
-        if yaml.load(member / DECLARATION)["name"] in LISTED
-    ]
-
-
 def _requirements(instructions: list[Instruction]) -> list[Any]:
     found = {
         field.path: field for instruction in instructions for form in instruction.forms for field in form.requirements
@@ -1385,50 +1077,33 @@ def _requirements(instructions: list[Instruction]) -> list[Any]:
 
 
 @pytest.fixture(scope="module")
-def comparison(
-    spec: IsaSpec,
-    instructions: list[Instruction],
-    members: list[str],
-    shared_tree: Any,
-    llvm_build: Path,
-    tmp_path_factory: pytest.TempPathFactory,
-) -> Iterator[Comparison]:
-    table = spec.registry.one(OpcodeSpaceTable)
-    requirements = _requirements(instructions)
-    setup = "".join(f"  {cpuid.predicate(spec, field).replace(' == ', ' = ')};\n" for field in requirements)
-    decoders: list[SailDecoder] = []
-
-    def sail() -> SailDecoder:
-        """The interpreter of this worker, opened when a case first needs it."""
-        if not decoders:
-            tree = shared_tree(members)
-            decoders.append(SailDecoder(tree.files, tree.z3_memo, setup, table))
-        return decoders[0]
-
+def disassembly(
+    spec: IsaSpec, instructions: list[Instruction], llvm_build: Path, tmp_path_factory: pytest.TempPathFactory
+) -> Disassembly:
     # The LLVM feature of a required CPUID field is the field's identity (BedrockGenFeatures.td).
-    llvm = Llvm(llvm_build, [field.identity.lower().replace("_", "-") for field in requirements])
-    yield Comparison(spec, instructions, sail, llvm, tmp_path_factory)
-    for decoder in decoders:
-        decoder.close()
+    llvm = Llvm(llvm_build, [field.identity.lower().replace("_", "-") for field in _requirements(instructions)])
+    return Disassembly(spec, instructions, llvm, tmp_path_factory)
 
 
 @pytest.mark.parametrize("name", LISTED)
-def test_both_decoders_read_each_encoding_of_the_instruction_alike(comparison: Comparison, name: str) -> None:
-    compared = comparison.of(name)
-    lines = _disagreements(compared)
-    assert not lines, _report(lines, len(compared))
+def test_the_disassembler_reads_each_encoding_of_the_instruction_as_the_declarations_give(
+    disassembly: Disassembly, name: str
+) -> None:
+    disassembled = disassembly.of(name)
+    lines = _misreads(disassembled)
+    assert not lines, _report(lines, len(disassembled))
 
 
 @pytest.mark.parametrize("name", LISTED)
-def test_each_line_that_the_disassembler_writes_assembles_back(comparison: Comparison, name: str) -> None:
-    compared = comparison.of(name)
-    assert any(found.alike for found in compared), f"the two decoders read no encoding of {name} alike"
-    lines = _reassembled(comparison.llvm, compared)
-    assert not lines, _report(lines, sum(found.alike for found in compared))
+def test_each_line_that_the_disassembler_writes_assembles_back(disassembly: Disassembly, name: str) -> None:
+    disassembled = disassembly.of(name)
+    assert any(found.read for found in disassembled), f"the disassembler reads no encoding of {name}"
+    lines = _reassembled(disassembly.llvm, disassembled)
+    assert not lines, _report(lines, sum(found.read for found in disassembled))
 
 
-def test_both_decoders_reject_unassigned_opcode_values(comparison: Comparison) -> None:
-    compared = comparison.unassigned()
-    assert compared
-    lines = _disagreements(compared)
-    assert not lines, _report(lines, len(compared))
+def test_the_disassembler_rejects_unassigned_opcode_values(disassembly: Disassembly) -> None:
+    disassembled = disassembly.unassigned()
+    assert disassembled
+    lines = _misreads(disassembled)
+    assert not lines, _report(lines, len(disassembled))

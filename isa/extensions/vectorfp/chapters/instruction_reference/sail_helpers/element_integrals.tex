@@ -1,6 +1,0 @@
-\texttt{element\_integrals(mode, active, sources)} returns the elements of \texttt{sources} with each element that
-\texttt{active} selects rounded to an integral value in the direction \texttt{mode}. A NaN gives a NaN by the NaN rules.
-An infinity or a zero gives itself. A signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. A rounding
-that changes the value generates no \BedrockRef{isa/registers/STATE/FFLAGS#NX}. \texttt{element\_integrals} also returns
-the causes of the selected elements joined, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements}
-section of the \nameref{bedrock-chapter:data_formats} chapter gives.

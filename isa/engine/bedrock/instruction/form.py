@@ -65,9 +65,6 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
     overlaps: list[Overlap] = []
     sums: list[OperandSum] = []
     required_cpuid: list[Ref[CpuidField]] = []
-    # The Sail function of the instruction's instruction.sail that the form calls, when it is not the function named
-    # for the instruction: the forms of one instruction whose operands cannot share one function's types (U-245).
-    operation: Annotated[str, Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")] | None = None
 
     @model_validator(mode="before")
     @classmethod

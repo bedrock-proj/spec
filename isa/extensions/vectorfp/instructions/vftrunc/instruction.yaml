@@ -19,7 +19,6 @@ operands:
 forms:
   # VFTRUNC.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: VFTRUNC_IN_PLACE
     variants:
       - {encoding: "11111010000110zz1ppppvvvvv"}
     fields:

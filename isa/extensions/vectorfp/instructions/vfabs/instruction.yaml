@@ -15,7 +15,6 @@ operands:
 forms:
   # VFABS.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: VFABS_IN_PLACE
     variants:
       # encoding: assigned by the user (U-120)
     fields:

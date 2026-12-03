@@ -1,10 +1,5 @@
 \begin{BedrockInstruction}{<< instruction.name|tex >><< instruction|tbd >>}{<< instruction.title|tex >>}{<< instruction.path|label >>}
 \BedrockInstructionField{Summary}{<< instruction.description|tex >>}
-<% if operation %>
-\begin{BedrockOperation}
-<< operation >>
-\end{BedrockOperation}
-<% endif %>
 \begin{BedrockSyntax}
 <% for line in syntax %>
 \BedrockCodeLine{<< line|tex >>}
@@ -38,9 +33,6 @@
 <% endfor %>
 <% if form.requirements %>
 \BedrockInstructionField{Required CPUID}{<< form.requirements|join(", ")|tex >>}
-<% endif %>
-<% if form.operation %>
-\BedrockInstructionField{Operation}{\texttt{<< form.operation|tex >>}}
 <% endif %>
 <% include "encoding_diagrams.tex.j2" %>
 <% if form.operands %>

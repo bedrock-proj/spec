@@ -13,7 +13,6 @@ operands:
 forms:
   # VCTZ.{B|W|L|Q}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: VCTZ_IN_PLACE
     variants:
       - {encoding: "11111010000011zz0ppppvvvvv"}
     fields:

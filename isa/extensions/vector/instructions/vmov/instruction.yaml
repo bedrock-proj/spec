@@ -13,7 +13,6 @@ operands:
 forms:
   # VMOV Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: VMOV_UNPREDICATED
     variants:
       - {encoding: "1111101001000000vvvvvwwwww"}
     fields:

@@ -28,7 +28,6 @@
 \newcommand{\BedrockInstructionDescription}[1]{\par #1\par}
 \newcommand{\BedrockInstructionMetadata}[4]{%
   \par\small\textcolor{BedrockMuted}{#1\enspace\textperiodcentered\enspace#2\enspace\textperiodcentered\enspace#3\enspace\textperiodcentered\enspace#4}\normalsize\par\vspace{3pt}}
-\newenvironment{BedrockOperation}{\par\Needspace{0.72in}\textbf{Operation}\par\begin{BedrockCode}}{\end{BedrockCode}\par}
 \newenvironment{BedrockSyntax}{\par\Needspace{0.60in}\textbf{Assembler Syntax}\par\begin{BedrockCode}}{\end{BedrockCode}\par}
 \newenvironment{BedrockStatusStrip}{\par\Needspace{0.50in}\begingroup\small\noindent}{\par\endgroup\vspace{2pt}}
 \newcommand{\BedrockStatusItem}[2]{\textbf{#1}\enspace#2\qquad}
@@ -104,10 +103,6 @@
 % Code: every space is one character wide, also after punctuation.
 \newenvironment{BedrockCode}{\par\begingroup\small\ttfamily\frenchspacing\raggedright\setlength{\parskip}{0pt}}{\par\endgroup}
 \newcommand{\BedrockCodeLine}[1]{\noindent #1\par}
-% An entry of the Sail Helpers section: #1 its link label (empty for a helper type) and #2 its name. Its declaration
-% follows in a BedrockCode block.
-\newcommand{\BedrockSailEntry}[2]{%
-  \par\Needspace{0.60in}\vspace{4pt}\noindent\BedrockAnchor{#1}\textbf{\texttt{#2}}\par}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{Z}{>{\raggedright\arraybackslash\ttfamily\footnotesize}X}
 

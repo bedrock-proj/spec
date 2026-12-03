@@ -19,7 +19,6 @@ operands:
 forms:
   # VFCEIL.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: VFCEIL_IN_PLACE
     variants:
       - {encoding: "11111010000111zz1ppppvvvvv"}
     fields:

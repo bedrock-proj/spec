@@ -9,7 +9,6 @@ from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.document.bit_diagram import Segment, diagram_rows
-from bedrock.document.sail import Operation, SailReference, code, helper_label
 from bedrock.ea.form import EaForm
 from bedrock.errors import LoadError
 from bedrock.generator.document import Render
@@ -24,7 +23,6 @@ from bedrock.instruction.privilege import Privilege
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
-from bedrock.sail.generate import form_function, instruction_functions
 from bedrock.table_values import TableValuesMixin
 from bedrock.value_constraint import ValueConstraintMixin
 from bedrock.value_set import ValueRange
@@ -123,7 +121,6 @@ def chosen_instructions(spec: IsaSpec, names: Sequence[str]) -> set[str]:
 def entries(
     render: Render,
     instructions: Collection[Any, Instruction],
-    sail: Callable[[], SailReference],
     spec: IsaSpec,
     sections: Sequence[InstructionSection] = (),
     chosen: set[str] | None = None,
@@ -131,9 +128,8 @@ def entries(
     """The entry of each instruction of the collection, or of each one in chosen when it is given."""
     table = spec.registry.one(OpcodeSpaceTable)
     events = {"relation": table.operand_relation_event.get().name, "reserved": table.reserved_value_event.get().name}
-    operations = sail().operations
     return "\n".join(
-        entry(render, instruction, events, sections, operations.get(instruction.path))
+        entry(render, instruction, events, sections)
         for instruction in instructions
         if chosen is None or instruction.name in chosen
     )
@@ -154,49 +150,11 @@ def summary(
     return render.template("instruction_summary.tex.j2", caption=caption, instructions=shown)
 
 
-def sail_helpers(
-    render: Render,
-    instructions: Collection[Any, Instruction],
-    sail: Callable[[], SailReference],
-    spec: IsaSpec,
-    chosen: set[str] | None = None,
-) -> str:
-    """The Sail Helpers areas of the helpers that the Operation of any instruction calls, or of any instruction in
-    chosen when it is given.
-    """
-    reference = sail()
-    shown = {
-        instruction.path
-        for instruction in spec.registry.all(Instruction)
-        if chosen is None or instruction.name in chosen
-    }
-    areas = reference.areas(operation for path, operation in reference.operations.items() if path in shown)
-    return render.template(
-        "sail_helpers.tex.j2",
-        areas=[
-            (
-                area.title,
-                [
-                    (
-                        None if entry.is_type else helper_label(entry.name),
-                        entry.name,
-                        code(entry.declaration),
-                        render.expand((render.root / entry.prose).read_text(), entry.prose) if entry.prose else None,
-                    )
-                    for entry in area.entries
-                ],
-            )
-            for area in areas
-        ],
-    )
-
-
 def entry(
     render: Render,
     instruction: Instruction,
     events: dict[str, str],
     sections: Sequence[InstructionSection],
-    operation: Operation | None,
 ) -> str:
     forms = [form_view(instruction, form, index) for index, form in enumerate(instruction.forms)]
     # Every form's CPUID requirement once with the instruction when they match, else with each form.
@@ -225,10 +183,6 @@ def entry(
             instruction.flags.rules,
             (FlagEffect.COPIED, instruction.flags.source),
         ),
-        # The Operation block: the body of the instruction's Sail function, when it has an instruction.sail.
-        operation=None
-        if operation is None
-        else code(operation.body, [(use.start, use.end, helper_label(use.name)) for use in operation.uses]),
         prose=render.prose(instruction),
     )
 
@@ -248,8 +202,6 @@ def form_view(instruction: Instruction, form: Form, index: int) -> dict[str, Any
         "overlaps": [(overlap.operands[0].name, overlap.operands[1].name) for overlap in form.overlaps],
         "sums": [(limit.operands[0].name, limit.operands[1].name) for limit in form.sums],
         "requirements": [field.name for field in form.requirements],
-        # The Sail function that the form calls, when the forms of the instruction call more than one.
-        "operation": form_function(instruction, form) if len(instruction_functions(instruction)) > 1 else None,
     }
 
 

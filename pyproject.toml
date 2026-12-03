@@ -92,7 +92,7 @@ source_modules = [
 forbidden_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
+    "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
     "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
     "bedrock.value_constraint", "bedrock.variant", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
     "bedrock.document", "bedrock.tablegen", "bedrock.generator", "bedrock.elf", "bedrock.c_abi",
@@ -104,7 +104,7 @@ type = "forbidden"
 source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
+    "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
     "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
     "bedrock.value_constraint", "bedrock.variant",
 ]
@@ -116,7 +116,7 @@ type = "forbidden"
 source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
+    "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
     "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
     "bedrock.value_constraint", "bedrock.variant",
 ]
@@ -129,7 +129,7 @@ source_modules = ["bedrock.generator"]
 forbidden_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
+    "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
     "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
     "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
     "bedrock.fptransa", "bedrock.vector", "bedrock.elf", "bedrock.c_abi",
@@ -141,7 +141,7 @@ type = "forbidden"
 source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
+    "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
     "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
     "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
     "bedrock.fptransa", "bedrock.vector",
@@ -154,7 +154,7 @@ type = "forbidden"
 source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
+    "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
     "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
     "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
     "bedrock.fptransa", "bedrock.vector", "bedrock.elf",

@@ -19,7 +19,6 @@ operands:
 forms:
   # VFROUND.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: VFROUND_IN_PLACE
     variants:
       - {encoding: "11111010000110zz0ppppvvvvv"}
     fields:

@@ -1,6 +1,0 @@
-\texttt{atomic\_compare\_swap(location, expected, desired, order)} reads the value at \texttt{location}. When that
-value is equal to \texttt{expected}, it writes \texttt{desired} to \texttt{location}. It returns the value that it
-read. The read, the comparison and the write are one atomic read-modify-write operation with the memory order
-\texttt{order}, as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
-\nameref{bedrock-chapter:memory_model} chapter gives. The location must be naturally aligned, as the
-\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.

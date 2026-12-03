@@ -19,7 +19,6 @@ operands:
 forms:
   # FMOVcc Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: FMOVcc_REGISTER
     variants:
       - {encoding: "11111000101000ccccssssdddd"}
     fields:

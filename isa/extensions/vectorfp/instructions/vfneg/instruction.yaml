@@ -15,7 +15,6 @@ operands:
 forms:
   # VFNEG.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: VFNEG_IN_PLACE
     variants:
       # encoding: assigned by the user (U-120)
     fields:

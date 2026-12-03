@@ -7,8 +7,6 @@ instruction, and the mnemonic again. The parts of the entry come in this order:
 \begin{description}
 \item[Summary] One sentence that gives what the instruction does. The summary table at the start of the section of
 the instruction set gives the same sentence.
-\item[Operation] The Sail body of the instruction. The
-\nameref{bedrock-section:instruction_reference:sail-operation} section gives how to read it.
 \item[Assembler Syntax] One line for each assembler spelling of each form. The
 \nameref{bedrock-section:instruction_reference:assembler-syntax} section gives the notation.
 \item[Privilege] \texttt{Unprivileged} or \texttt{Supervisor}. In user mode, a \texttt{Supervisor} instruction raises
@@ -27,7 +25,7 @@ instruction that requires no field has no line.
 \nameref{bedrock-section:instruction_reference:flags-blocks} section gives how to read it.
 \item[FFLAGS] On an instruction that sets floating-point exception flags, the effect on each field of
 \BedrockRef{isa/registers/STATE/FFLAGS}, in the form of the FLAGS block.
-\item[Detailed Semantics] Prose that explains the Operation: the effect, the memory accesses, the events and examples.
+\item[Detailed Semantics] Prose that gives the effect, the memory accesses, the events and examples.
 \item[Encodings] One box for each form. The \nameref{bedrock-section:instruction_reference:encodings} section gives
 how to read it.
 \end{description}
@@ -92,8 +90,6 @@ The box of a form gives these parts:
 \begin{itemize}
 \item The syntax lines of the form.
 \item The Required CPUID line of the form, when the forms of the instruction require different CPUID fields.
-\item The Operation line, when the forms of the instruction call different Sail functions. It names the function that
-the form calls.
 \item An encoding diagram for each encoding of the form. The caption of the diagram gives the syntax line of the
 encoding.
 \item The Field table.
@@ -109,7 +105,7 @@ below the diagram gives each name. The diagram does not show the payloads.
 
 The Field table has one row for each operand. The Field column gives the letter of the field in the diagram. It is
 empty for an operand in a payload and for an operand with a fixed value. The Operand column gives the name of the
-operand, which the Operation uses. The Meaning column gives the kind of the operand, and then its role in the
+operand. The Meaning column gives the kind of the operand, and then its role in the
 instruction.
 
 Each line of the Restrictions gives a condition on the operands of the form:
@@ -271,38 +267,6 @@ A relocation annotation after a quoted name is not part of the name. For example
 
 A disassembler writes a symbol name as a bare name when the name is a bare name and is not a register name. It writes
 any other symbol name as a quoted name.
-
-\subsection{Sail Operation}\label{bedrock-section:instruction_reference:sail-operation}
-
-The Operation block of an instruction gives what the instruction does. It is the body of a function in the Sail
-language, and the function has the name of the instruction. The Sail manual
-(\url{https://alasdair.github.io/manual.html}) defines the language.
-
-The parameters of the function are the operands of the instruction. Each parameter has the name that the Field tables
-of the encodings give the operand. The type of a parameter gives what it holds:
-\begin{itemize}
-\item A parameter of the type \texttt{operand} is the place of a register, a memory or an immediate operand. The body
-reads its value with \texttt{read} and writes a value to it with \texttt{write}.
-\item A parameter of the type \texttt{address} is the memory location of a memory operand.
-\item A parameter of an enumeration type holds the name of the row that a table operand selects, such as a condition.
-\item A parameter of the type \texttt{int} holds the size of a size operand, in bits.
-\item A parameter of the type \texttt{bits} holds the encoded value of the operand.
-\end{itemize}
-
-A register name in a body is that register. \texttt{R[F]} is the field \texttt{F} of the register \texttt{R}. An event
-name is the event that the \nameref{bedrock-chapter:events} chapter gives.
-
-A helper is a function of this specification that a body calls. The
-\nameref{bedrock-section:instruction_reference:sail-helpers} section gives each helper. In an Operation block, the
-name of a helper links to its entry.
-
-\subsection{Sail Helpers}\label{bedrock-section:instruction_reference:sail-helpers}
-
-The helpers are in groups by what they operate on. The entry of a helper gives its name and its \texttt{val} line. The
-\texttt{val} line gives the types of the arguments and the type of the result. When the name and the \texttt{val} line
-do not give one result, a paragraph after the \texttt{val} line gives the rule. The entry of a type that a \texttt{val}
-line names gives its definition. In a group, the types come before the helpers.
-\BedrockFragment{isa/instructions}{sail_helpers}
 
 \clearpage
 \subsection{Base Instructions}\label{bedrock-section:instruction_reference:base-instructions}

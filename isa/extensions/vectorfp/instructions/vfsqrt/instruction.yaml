@@ -20,7 +20,6 @@ operands:
 forms:
   # VFSQRT.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
-    operation: VFSQRT_IN_PLACE
     variants:
       - {encoding: "11111010000101zz1ppppvvvvv"}
     fields:

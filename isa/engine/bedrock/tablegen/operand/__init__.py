@@ -114,9 +114,7 @@ class Context:
         return self.form.widths(self.variant)[operand.name]
 
     def allowed(self, operand: Operand) -> frozenset[int] | None:
-        """The values that decode takes for the operand in this variant, as the Sail decode checks them; None is every
-        value.
-        """
+        """The values that decode takes for the operand in this variant; None is every value."""
         if self.place(operand) is Place.PAYLOAD:
             return operand.payload_values(self.field_bits(operand), self.where)
         letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)

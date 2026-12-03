@@ -491,7 +491,7 @@ def test_the_flags_chapter(spec: Any, reference_text: str) -> None:
     readers = render.fragment("isa/instructions", "flag_readers", chapter)
     assert "{bedrock:isa/instructions/ADC}" in readers and "{bedrock:isa/instructions/Jcc}" in readers
     assert "{bedrock:isa/instructions/CMPJcc}" not in readers
-    # U-240: the Operation shows what an instruction reads of FLAGS and FFLAGS; the page has no read field.
+    # U-240: the page has no FLAGS Read or FFLAGS Read field.
     assert "FLAGS Read" not in text and "FFLAGS Read" not in text
     takers = render.fragment("isa/CONDITION_CODE", "consumers", chapter)
     assert "{bedrock:isa/extensions/FP/instructions/FMOVcc}" in takers
@@ -716,7 +716,7 @@ def _entry(text: str, name: str) -> str:
 
 
 def test_an_entry_shows_summary_syntax_flags_semantics_then_encodings(make_tree: Any, tmp_path: Path) -> None:
-    # U-219: Summary, Operation, Assembler Syntax and the attributes, Detailed Semantics, Encodings.
+    # U-219: Summary, Assembler Syntax and the attributes, Detailed Semantics, Encodings.
     tree: Tree = make_tree(["cmp"])
     spec = tree.load()
     entry = _entry(
@@ -733,74 +733,6 @@ def test_an_entry_shows_summary_syntax_flags_semantics_then_encodings(make_tree:
         r"\BedrockInstructionFormsHeading",
     ]
     assert [entry.index(part) for part in parts] == sorted(entry.index(part) for part in parts)
-
-
-def test_the_operation_block_is_the_sail_body_with_links_to_its_helpers(make_tree: Any, tmp_path: Path) -> None:
-    # U-203, U-221, U-222: the Operation block of an instruction with an instruction.sail is its function body, after
-    # the Summary, and each helper name in it links to the helper's entry. An instruction without one has no block.
-    tree: Tree = make_tree(["add", "fsub", *REFERENCE_LINKS])
-    (tree.root / "isa/extensions/fp/instructions/fsub/instruction.sail").unlink()
-    spec = tree.load()
-    text = write(
-        reference(spec, tree.root).only([INSTRUCTION_REFERENCE]), renderer(spec, tree.root), tmp_path / "out"
-    ).read_text()
-    add, fsub = _entry(text, "ADD"), _entry(text, "FSUB")
-    line = (
-        r"\BedrockCodeLine{\BedrockLink{bedrock:sail/write}{write}(dst, "
-        r"\BedrockLink{bedrock:sail/read_for_update}{read\_for\_update}(dst) + "
-        r"\BedrockLink{bedrock:sail/read}{read}(src))}"
-    )
-    assert add.index(r"\BedrockInstructionField{Summary}") < add.index(line) < add.index(r"\begin{BedrockSyntax}")
-    assert r"\BedrockSailEntry{bedrock:sail/write}{write}" in text
-    assert "BedrockOperation" not in fsub
-
-
-def test_the_sail_helpers_of_a_preview_are_the_ones_its_instructions_call(make_tree: Any, tmp_path: Path) -> None:
-    # U-222, U-223: with --instruction, the Sail Helpers section shows the helpers that the named instructions call.
-    tree: Tree = make_tree(["add", "jcc", *REFERENCE_LINKS])
-    spec = tree.load()
-    document = select(reference(spec, tree.root), spec, [], {"ADD"})
-    text = write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out").read_text()
-    assert re.findall(r"\\BedrockSailEntry\{[^}]*\}\{([^}]*)\}", text) == [
-        r"operand\_width",
-        "operand",
-        "read",
-        r"read\_for\_update",
-        "write",
-    ]
-
-
-HELPER_PROSE = "isa/chapters/instruction_reference/sail_helpers/{name}.tex"
-
-
-def _sail_entry(text: str, name: str) -> str:
-    start = text.index(rf"\BedrockSailEntry{{}}{{{name}}}")
-    end = text.find(r"\BedrockSailEntry", start + 1)
-    return text[start : end if end >= 0 else len(text)]
-
-
-def test_a_generated_sail_type_shows_its_head_and_its_prose(make_tree: Any, tmp_path: Path) -> None:
-    # The members of a type that the model generates from the declarations repeat those declarations (enum event
-    # listed every event of the Events chapter): its entry shows the head of its definition and its prose.
-    tree: Tree = make_tree(["add", *REFERENCE_LINKS])
-    tree.write(HELPER_PROSE.format(name="operand"), "The operand prose.\n")
-    tree.write(HELPER_PROSE.format(name="operand_width"), "The width prose.\n")
-    spec = tree.load()
-    document = select(reference(spec, tree.root), spec, [], {"ADD"})
-    text = write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out").read_text()
-    operand = _sail_entry(text, "operand")
-    assert re.findall(r"\\BedrockCodeLine\{([^\n]*)\}", operand) == [r"union operand(\textquotesingle{}n : Int)"]
-    assert "The operand prose." in operand
-
-
-def test_a_generated_sail_type_needs_its_prose(make_tree: Any, tmp_path: Path) -> None:
-    tree: Tree = make_tree(["add", *REFERENCE_LINKS])
-    tree.write(HELPER_PROSE.format(name="operand_width"), "The width prose.\n")
-    (tree.root / HELPER_PROSE.format(name="operand")).unlink(missing_ok=True)
-    spec = tree.load()
-    document = select(reference(spec, tree.root), spec, [], {"ADD"})
-    with pytest.raises(LoadError, match="the generated Sail type operand needs its prose"):
-        write(document, renderer(spec, tree.root, {"ADD"}), tmp_path / "out")
 
 
 def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, tmp_path: Path) -> None:

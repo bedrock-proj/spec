@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from functools import cache, partial
+from functools import partial
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from types import ModuleType
 from typing import Any
 
@@ -32,7 +31,6 @@ from bedrock.document import (
     state_record,
     term,
 )
-from bedrock.document.sail import SailReference, sail_reference
 from bedrock.ea.profile import EaProfile
 from bedrock.event.frame import EventFrame
 from bedrock.event.kind import ERROR_CODES, EVENT_CLASSES, FRAME_TYPES
@@ -95,28 +93,20 @@ def _extension_modules(spec: IsaSpec) -> list[ModuleType]:
     return [module for unit in spec.extensions if (module := unit.engine_module(ENGINE_PART)) is not None]
 
 
-def fragments(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> list[Fragment]:
-    """Every fragment of the reference. With chosen, the instruction entries and the Sail Helpers section show only
-    the instructions it names and the helpers that they call. The instruction entries and the Sail Helpers section
-    type-check the Sail model once, at the first of them that renders.
+def fragments(spec: IsaSpec, chosen: set[str] | None = None) -> list[Fragment]:
+    """Every fragment of the reference. With chosen, the instruction entries and the summary show only the
+    instructions it names.
     """
     modules = _extension_modules(spec)
     sections = [section for module in modules for section in getattr(module, "INSTRUCTION_SECTIONS", ())]
-
-    @cache
-    def model() -> SailReference:
-        with TemporaryDirectory() as directory:
-            return sail_reference(spec, root, Path(directory))
-
     found = [
         *FRAGMENTS,
         Fragment(
             INSTRUCTIONS,
             "entries",
-            partial(instruction.entries, sections=sections, sail=model, spec=spec, chosen=chosen),
+            partial(instruction.entries, sections=sections, spec=spec, chosen=chosen),
         ),
         Fragment(INSTRUCTIONS, "summary", partial(instruction.summary, spec=spec, chosen=chosen)),
-        Fragment(INSTRUCTIONS, "sail_helpers", partial(instruction.sail_helpers, sail=model, spec=spec, chosen=chosen)),
         Fragment(INSTRUCTIONS, "flag_writers", partial(condition.flag_writers, spec=spec)),
         Fragment(INSTRUCTIONS, "flag_readers", partial(condition.flag_readers, spec=spec)),
         Fragment(INSTRUCTIONS, "stack_accesses", partial(execution.stack_accesses, spec=spec)),
@@ -150,11 +140,11 @@ def fragments(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> list
 
 def renderer(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> Render:
     """What the reference renders with: the base's templates, each extension's, then the common ones. With chosen,
-    the instruction entries show only the instructions it names, and the Sail Helpers section the helpers they call.
+    the instruction entries show only the instructions it names.
     """
     extensions = [module.TEMPLATES for module in _extension_modules(spec) if hasattr(module, "TEMPLATES")]
     env = environment([TEMPLATES, *extensions, COMMON_TEMPLATES])
-    return Render(root, env, list(spec.registry), lookup(spec), fragments(spec, root, chosen), added(spec))
+    return Render(root, env, list(spec.registry), lookup(spec), fragments(spec, chosen), added(spec))
 
 
 def added(spec: IsaSpec) -> dict[str, str]:
