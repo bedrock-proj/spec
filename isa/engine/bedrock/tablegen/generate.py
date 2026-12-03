@@ -18,7 +18,13 @@ from bedrock.tablegen.operand.body import NextInstructionRenderer
 from bedrock.tablegen.operand.ea import EaRenderer
 from bedrock.tablegen.operand.register import FixedRegisterRenderer, RegisterPairRenderer, RegisterRenderer
 from bedrock.tablegen.operand.split import FixedSizeRenderer, SizeRenderer, TableRenderer
-from bedrock.tablegen.operand.value import FixedImmediateRenderer, ImmediateRenderer, RelativeTargetRenderer
+from bedrock.tablegen.operand.value import (
+    ControlRegisterRenderer,
+    CpuidIndexRenderer,
+    FixedImmediateRenderer,
+    ImmediateRenderer,
+    RelativeTargetRenderer,
+)
 from bedrock.tablegen.register import Registers
 from bedrock.tablegen.td import file
 
@@ -35,6 +41,8 @@ RENDERERS: tuple[OperandRenderer[Any], ...] = (
     ImmediateRenderer(),
     FixedImmediateRenderer(),
     RelativeTargetRenderer(),
+    CpuidIndexRenderer(),
+    ControlRegisterRenderer(),
     NextInstructionRenderer(),
     EaRenderer(),
 )
@@ -79,7 +87,7 @@ def generate(spec: IsaSpec) -> dict[str, str]:
         "BedrockGenRegisters.td": file(registers.all_records())
         + f"\ndefm : RemapAllTargetPseudoPointerOperands<{Registers.group_class(table.pointer_group(spec))}>;\n",
         "BedrockGenTables.td": file(table.records(spec)),
-        "BedrockGenOperands.td": file(definitions.records.values()),
+        "BedrockGenOperands.td": file([*definitions.records.values(), *definitions.allowed_records()]),
         "BedrockGenInstructions.td": file(
             records + builder.alias_records() + decoder_tables(builder.widths),
             header_classes({space.bytes * 8 for space in table.opcode_space_table(spec).spaces}),

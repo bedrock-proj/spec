@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from bedrock.isa import IsaSpec
 from bedrock.tablegen import generate as generate_module
 from bedrock.tablegen.__main__ import GENERATED, main
 from bedrock.tablegen.generate import generate
+from bedrock.tablegen.operand.value import ControlRegisterRenderer
 
 
 @pytest.fixture(scope="module")
@@ -48,10 +50,26 @@ def test_extension_form_requires_its_feature(files: dict[str, str]) -> None:
 
 
 def test_operand_without_renderer_is_an_error(spec: IsaSpec, monkeypatch: pytest.MonkeyPatch) -> None:
-    # RDCR has a control register selector, which no renderer takes yet.
+    # Without the renderer of control register selectors, RDCR has an operand that no renderer takes.
+    without = tuple(found for found in generate_module.RENDERERS if not isinstance(found, ControlRegisterRenderer))
+    monkeypatch.setattr(generate_module, "RENDERERS", without)
     monkeypatch.setattr(generate_module, "REPRESENTATIVE", frozenset({"RDCR"}))
     with pytest.raises(LoadError, match="no TableGen renderer takes operand"):
         generate(spec)
+
+
+def test_an_immediate_takes_the_values_that_its_declaration_allows(
+    spec: IsaSpec, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # SUB.Q imm8, SP allows 1 through 255, so its operand class names a set of exactly those values.
+    monkeypatch.setattr(generate_module, "REPRESENTATIVE", frozenset({"SUB"}))
+    files = generate(spec)
+    operand = re.search(r"\(ins (\w+):\$src, RegSPFixed:\$dst\)", record(files, "SUB_2_0_Q"))
+    assert operand is not None
+    number = re.search(rf"def {operand[1]} : BedrockImmOperand<.*, (\d+)>;", files["BedrockGenOperands.td"])
+    assert number is not None
+    rows = re.findall(rf"BedrockAllowedValue<{number[1]}, (\d+), (\d+)>", files["BedrockGenOperands.td"])
+    assert rows == [("1", "255")]
 
 
 def test_check_reports_a_stale_checkout(spec_root: Path, tmp_path: Path) -> None:
