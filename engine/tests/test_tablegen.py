@@ -78,6 +78,28 @@ def test_an_immediate_takes_the_values_that_its_declaration_allows(files: dict[s
     assert rows == [("1", "255")]
 
 
+def relations(files: dict[str, str], name: str) -> list[tuple[str, ...]]:
+    return re.findall(rf"BedrockOperandRelation<{name}, (\d), (\d+), (\d+), (\d+)>", files["BedrockGenInstructions.td"])
+
+
+def test_an_overlap_names_the_operand_numbers_of_its_registers(files: dict[str, str]) -> None:
+    # DIVMODU.{B|W|L|Q} <ea>, Rn, Rn: the EA operand src is MCInst operands 0 through 5, so quotient and remainder,
+    # which must not name the same register, are 6 and 7.
+    assert relations(files, "DIVMODU_0_0_L") == [("0", "6", "7", "0")]
+
+
+def test_an_overlap_with_an_address_names_its_registers(files: dict[str, str]) -> None:
+    # VGATHER.L Pn, Pn, [Vn], Vn: govern and completion (0 and 1) differ, and so do the index of the address (2) and
+    # dst (3).
+    assert relations(files, "VGATHER_1_0_L") == [("0", "0", "1", "0"), ("0", "2", "3", "0")]
+
+
+def test_a_sum_is_less_than_the_bits_of_the_record_size(files: dict[str, str]) -> None:
+    # BFEXTS.{B|W|L|Q} imm6, imm6, Rn, Rn: lsb (0) and width (1) add to less than the bits of the size.
+    assert relations(files, "BFEXTS_0_0_B") == [("1", "0", "1", "8")]
+    assert relations(files, "BFEXTS_0_0_Q") == [("1", "0", "1", "64")]
+
+
 def test_an_ea_operand_without_width_and_with_immediate_forms_is_an_error(
     spec: IsaSpec, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -87,7 +87,7 @@ def generate(spec: IsaSpec) -> dict[str, str]:
         "BedrockGenTables.td": file(table.records(spec)),
         "BedrockGenOperands.td": file([*definitions.records.values(), *definitions.allowed_records()]),
         "BedrockGenInstructions.td": file(
-            records + builder.alias_records() + decoder_tables(builder.widths),
+            records + builder.relation_records() + builder.alias_records() + decoder_tables(builder.widths),
             header_classes({space.bytes * 8 for space in table.opcode_space_table(spec).spaces}),
         ),
     }
