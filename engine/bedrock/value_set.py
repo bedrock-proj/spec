@@ -4,7 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, PlainValidator, model_validator
 
-from bedrock.local_name import LOCAL_NAME
+from bedrock.path import is_identifier
 
 
 class ValueRange(BaseModel):
@@ -27,7 +27,7 @@ class ValueRange(BaseModel):
 
 
 def _relative_name(value: object) -> str:
-    if not isinstance(value, str) or not LOCAL_NAME.fullmatch(value):
+    if not isinstance(value, str) or not is_identifier(value):
         raise ValueError(f"not a value name: {value!r}")
     return value
 

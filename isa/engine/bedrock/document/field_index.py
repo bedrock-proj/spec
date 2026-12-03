@@ -5,6 +5,7 @@ from __future__ import annotations
 from bedrock.bits.layout import LayoutMixin
 from bedrock.entity import Entity
 from bedrock.generator.document import Render
+from bedrock.path import declaration_path, parent_path
 from bedrock.unit import Unit
 
 
@@ -33,9 +34,12 @@ def _part_of(render: Render, owner: Entity, base: Unit, where: str) -> str | Non
     """A link to the nearest declaration above owner by path, other than the base: the declaration that holds it, or
     the extension that declares it.
     """
-    path = owner.path
-    while "/" in path or "#" in path:
-        path = path.rsplit("#", 1)[0] if "#" in path else path.rsplit("/", 1)[0]
+    path: str | None = owner.path
+    while path is not None:
+        # An element's nearest holder with a file of its own comes first, then each declaration above it.
+        path = declaration_path(path) if declaration_path(path) != path else parent_path(path)
+        if path is None:
+            return None
         found = render.lookup(path)
         if found is not None and isinstance(found[0], Entity) and found[0] is not base:
             return render.reference(path, None, where)

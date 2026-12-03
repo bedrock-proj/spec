@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from bedrock.collection.layout import CollectionLayout
+from bedrock.path import child_path
 
 
 @dataclass(frozen=True)
@@ -18,7 +19,7 @@ class DirectoryLayout(CollectionLayout):
     required: bool = True
 
     def member_path(self, path: str, name: str) -> str:
-        return f"{path}/{name}"
+        return child_path(path, name)
 
     def root(self, owner_directory: str) -> str:
         return f"{owner_directory}/{self.directory}" if self.directory else owner_directory

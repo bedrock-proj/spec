@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 import types
 from typing import Any, TypeVar, Union, get_args, get_origin
 
@@ -9,8 +8,7 @@ from pydantic_core import core_schema
 
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
-
-PATH = re.compile(r"[a-z0-9_]+(?:/[A-Za-z0-9_]+)+(?:#[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)?")
+from bedrock.path import is_path
 
 E = TypeVar("E", bound=Entity)
 
@@ -57,7 +55,7 @@ class Ref[E: Entity]:
         )
 
         def make(path: str) -> Ref[Any]:
-            if not PATH.fullmatch(path):
+            if not is_path(path):
                 raise ValueError(f"not a path: {path!r}")
             return cls(path, targets)
 

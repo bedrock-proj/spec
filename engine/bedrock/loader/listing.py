@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from bedrock.errors import LoadError
 from bedrock.loader.context import read_yaml
-
-NAME = re.compile(r"[a-z0-9_]+")
+from bedrock.path import is_directory_name
 
 
 def read_listing(root: Path, relative: str) -> list[str]:
@@ -22,7 +20,7 @@ def read_listing(root: Path, relative: str) -> list[str]:
         raise LoadError(f"{relative}: not a list of directory names")
     seen: set[str] = set()
     for item in data:
-        if not NAME.fullmatch(item):
+        if not is_directory_name(item):
             raise LoadError(f"{relative}: {item!r} may use only lowercase letters, digits and underscores")
         if item in seen:
             raise LoadError(f"{relative}: {item!r} is listed twice")

@@ -30,6 +30,7 @@ from bedrock.loader.registry import Registry
 from bedrock.loader.value_tables import check_value_tables
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table import OperandTable
+from bedrock.path import child_path
 from bedrock.register.width import WidthRule
 from bedrock.schema_extension import SchemaExtension
 from bedrock.spec import Spec
@@ -56,7 +57,7 @@ class IsaSpec(Spec):
 def _unit[U: Unit](context: LoadContext, model: type[U], relative: str, directory: str, path: str | None) -> U:
     """The base has path isa; an extension has path isa/extensions/<name>. A unit is its own owner."""
     unit = context.validate(model, context.read(relative) or {}, relative, "isa")
-    own = "isa" if path is None else f"{path}/{unit.identity}"
+    own = "isa" if path is None else child_path(path, unit.identity)
     register(context, unit, own, own)
     bind_prose(context, unit, directory, relative)
     unit._root = directory

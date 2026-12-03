@@ -11,6 +11,7 @@ from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.element import load_element
 from bedrock.loader.kind import CollectionKind
+from bedrock.path import child_path
 from bedrock.state_record import StateRecord
 from bedrock.unit import Unit
 
@@ -26,7 +27,7 @@ class StateRecordKind(CollectionKind[Unit, StateRecord]):
         if not found:
             return None
         records: Collection[Any, StateRecord] = Collection((), ())
-        records.path, records.layout = f"{unit.path}/{self.name}", self.layout
+        records.path, records.layout = child_path(unit.path, self.name), self.layout
         for file in found:
             relative = f"{directory}/{file}.yaml"
             data = context.read(relative)

@@ -35,6 +35,7 @@ ENGINE_CORE = {
     "bedrock.format",
     "bedrock.key",
     "bedrock.loader",
+    "bedrock.path",
     "bedrock.local_name",
     "bedrock.ref",
     "bedrock.schema_extension",

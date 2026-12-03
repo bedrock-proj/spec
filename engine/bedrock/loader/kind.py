@@ -11,6 +11,7 @@ from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.entity import Entity
 from bedrock.loader.context import LoadContext
 from bedrock.loader.element import Addition, load_directory, load_element, member_type
+from bedrock.path import child_path
 
 
 class Owner(Protocol):
@@ -53,7 +54,7 @@ class DeclarationKind[O: Owner, E: Entity](Kind[O, E]):
         if not context.exists(relative):
             return None
         directory = str(PurePosixPath(relative).parent)
-        collection = f"{owner.path}/{self.concept}" if self.concept else owner.path
+        collection = child_path(owner.path, self.concept) if self.concept else owner.path
         element = load_element(
             context, self.element, context.read(relative), relative, directory, collection, owner, owner.path
         )
@@ -82,7 +83,7 @@ class CollectionKind[O: Owner, E: Entity](Kind[O, Collection[Any, E]]):
             self.layout,
             owner.root,
             member_type(self.annotation),
-            f"{owner.path}/{self.name}",
+            child_path(owner.path, self.name),
             owner,
             owner.path,
         )

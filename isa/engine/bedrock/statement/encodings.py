@@ -23,6 +23,7 @@ from bedrock.instruction.overlap import Overlap
 from bedrock.loader.registry import Registry
 from bedrock.notation import SyntaxPlace
 from bedrock.opcode_space.table import OpcodeSpaceTable
+from bedrock.path import last_name
 from bedrock.size import Size
 from bedrock.statement.line import Box, Hole, Part, Token, axes, shape
 from bedrock.statement.operand import spelled
@@ -111,7 +112,7 @@ class Encoding:
         template = self.template
         items = [f"{template.instruction.name} form {template.form} {template.variant.encoding.text}"]
         items += [choice for way in self.ways for choice in way.choices] + list(template.payloads)
-        needs = sorted(path.rsplit("/", 1)[-1] for path in template.requirements)
+        needs = sorted(last_name(path) for path in template.requirements)
         return ", ".join(items) + f"; {self.length} bytes" + (f"; needs {' '.join(needs)}" if needs else "")
 
 

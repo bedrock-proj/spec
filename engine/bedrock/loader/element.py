@@ -17,6 +17,7 @@ from bedrock.loader.context import LoadContext
 from bedrock.loader.listing import read_listing
 from bedrock.loader.prose import bind_prose
 from bedrock.loader.registration import register
+from bedrock.path import child_path
 
 
 def members(context: LoadContext, layout: DirectoryLayout, owner_directory: str) -> list[tuple[str, str]]:
@@ -93,7 +94,7 @@ def load_element(
     if isinstance(data, dict) and (written := sorted(set(children) & set(data))):
         raise LoadError(f"{relative}: {', '.join(written)} are member directories, not fields of the file")
     entity = context.validate(chosen, data, relative, origin)
-    register(context, entity, f"{collection}/{entity.identity}", origin)
+    register(context, entity, child_path(collection, entity.identity), origin)
     bind_prose(context, entity, directory, relative)
     entity._file = relative
     _load_attachments(context, entity, directory, origin)

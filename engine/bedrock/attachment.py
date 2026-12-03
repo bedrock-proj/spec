@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 from pydantic import PlainValidator
 
-ATTACHED_FILE = re.compile(r"[a-z0-9_]+")
+from bedrock.path import is_directory_name
 
 
 def _attached_file(value: object) -> str:
-    if not isinstance(value, str) or not ATTACHED_FILE.fullmatch(value):
+    if not isinstance(value, str) or not is_directory_name(value):
         raise ValueError(f"attached file {value!r} is a name of lowercase letters, digits and underscores")
     return value
 

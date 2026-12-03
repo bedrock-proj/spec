@@ -22,6 +22,7 @@ from bedrock.generator.latex import escape, label
 from bedrock.instruction import Instruction
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
+from bedrock.path import last_name
 from bedrock.register import Register
 from bedrock.unit import ExtensionUnit
 from bedrock.value_set import ValueRange
@@ -185,7 +186,7 @@ def field_meanings(spec: IsaSpec) -> dict[str, str]:
 
 
 def reference(path: str, name: str | None = None) -> str:
-    shown = path.rsplit("/", 1)[-1] if name is None else name
+    shown = last_name(path) if name is None else name
     return f"\\BedrockLink{{{label(path)}}}{{\\texttt{{{escape(shown)}}}}}"
 
 

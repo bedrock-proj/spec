@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-import re
 from typing import Any, TypeVar
 
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import core_schema
 
-LOCAL_NAME = re.compile(r"[A-Za-z0-9_]+")
+from bedrock.path import is_identifier
 
 T = TypeVar("T")
 
@@ -34,7 +33,7 @@ class LocalName[T]:
     @classmethod
     def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
         def make(name: str) -> LocalName[Any]:
-            if not LOCAL_NAME.fullmatch(name):
+            if not is_identifier(name):
                 raise ValueError(f"not a local name: {name!r}")
             return cls(name)
 

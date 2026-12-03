@@ -9,10 +9,11 @@ from typing import Any
 
 from jinja2 import Environment
 
-from bedrock.entity import IDENTIFIER, Entity
+from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.latex import escape, label
+from bedrock.path import declaration_path, is_identifier, parent_path
 
 CALL = re.compile(r"\\BedrockFragment\{([^{}]*)\}\{([^{}]*)\}")
 # \BedrockRef{<path>} or \BedrockRef[<shown text>]{<path>}: a link to a declaration in prose.
@@ -60,16 +61,16 @@ class Render:
             raise LoadError(f"{where}: \\BedrockRef names {path}, which no declaration has")
         entity = found[0]
         if shown is None:
-            if "#" in path:
-                inside = path.split("#", 1)[1]
-                found_owner = self.lookup(path.rsplit(".", 1)[0] if "." in inside else path.split("#")[0])
+            parent = parent_path(path)
+            if declaration_path(path) != path and parent is not None:
+                found_owner = self.lookup(parent)
                 owner = found_owner[0] if found_owner is not None else None
                 own = owner is self.owners.get(where)
                 prefix = owner.name if isinstance(owner, Entity) and owner.identifier is None and not own else ""
                 shown = escape(f"{prefix}.{entity.name}" if prefix else entity.name)
             else:
                 shown = escape(entity.name)
-            if IDENTIFIER.fullmatch(entity.name):
+            if is_identifier(entity.name):
                 shown = f"\\texttt{{{shown}}}"
         return f"\\BedrockLink{{{label(path)}}}{{{shown}}}"
 

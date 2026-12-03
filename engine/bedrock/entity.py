@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable
 from typing import Any, ClassVar, Self
 
@@ -9,8 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 from bedrock.attachment import AttachedFile
 from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.key.name import NamesMixin
-
-IDENTIFIER = re.compile(r"[A-Za-z0-9_]+")
+from bedrock.path import Identifier, is_identifier, is_within
 
 
 class Entity(BaseModel, NamesMixin):
@@ -26,7 +24,7 @@ class Entity(BaseModel, NamesMixin):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1)
-    identifier: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]+$")
+    identifier: Identifier | None = None
     prose: list[AttachedFile] = []
     tbd: bool = False
 
@@ -62,7 +60,7 @@ class Entity(BaseModel, NamesMixin):
 
     @model_validator(mode="after")
     def _identity(self) -> Self:
-        if self.identifier is None and not IDENTIFIER.fullmatch(self.name):
+        if self.identifier is None and not is_identifier(self.name):
             raise ValueError(f"name {self.name!r} is not an identifier, so the declaration needs an identifier")
         return self
 
@@ -101,5 +99,5 @@ def spread_tbd(entities: Iterable[Entity]) -> None:
     found = list(entities)
     marked = [entity.path for entity in found if entity.tbd]
     for entity in found:
-        if not entity.tbd and any(entity.path.startswith((path + "/", path + "#", path + ".")) for path in marked):
+        if not entity.tbd and any(is_within(entity.path, path) for path in marked):
             entity.tbd = True

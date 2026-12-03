@@ -5,7 +5,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bedrock.local_name import LOCAL_NAME
+from bedrock.path import Identifier
 
 
 class FlagEffect(StrEnum):
@@ -26,7 +26,7 @@ class ConditionRead(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # The name of the condition operand in every form of the instruction.
-    condition: str = Field(pattern=LOCAL_NAME.pattern)
+    condition: Identifier
 
 
 class Flags(BaseModel):

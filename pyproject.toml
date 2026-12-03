@@ -81,8 +81,8 @@ name = "The engine does not know the ISA"
 type = "forbidden"
 source_modules = [
     "bedrock.attachment", "bedrock.bits", "bedrock.collection", "bedrock.entity", "bedrock.errors", "bedrock.format",
-    "bedrock.key", "bedrock.loader", "bedrock.local_name", "bedrock.ref", "bedrock.schema_extension", "bedrock.slot",
-    "bedrock.spec", "bedrock.value_set", "bedrock.value_table",
+    "bedrock.key", "bedrock.loader", "bedrock.local_name", "bedrock.path", "bedrock.ref", "bedrock.schema_extension",
+    "bedrock.slot", "bedrock.spec", "bedrock.value_set", "bedrock.value_table",
 ]
 forbidden_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",

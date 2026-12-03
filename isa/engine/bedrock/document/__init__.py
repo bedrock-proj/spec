@@ -46,6 +46,7 @@ from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.operand_table.memory_order import MemoryOrderTable
 from bedrock.page_table import PageTable
+from bedrock.path import declaration_path
 from bedrock.register.kind import REGISTERS
 from bedrock.size.table import SizeTable
 from bedrock.stack_record.kind import STACK_RECORDS
@@ -152,7 +153,7 @@ def added(spec: IsaSpec) -> dict[str, str]:
     names = {unit.path: unit.name for unit in spec.units}
     found = {}
     for entity in spec.registry:
-        declaration = entity.path.split("#", 1)[0]
+        declaration = declaration_path(entity.path)
         owner = spec.registry.origin(entity.path)
         if declaration != entity.path and spec.registry.origin(declaration) != owner:
             found[entity.path] = names[owner]

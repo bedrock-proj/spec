@@ -14,6 +14,7 @@ from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext, Validation
 from bedrock.loader.element import Addition, load_directory, member_type
 from bedrock.loader.registration import register
+from bedrock.path import declaration_path
 
 
 def apply_additions(context: LoadContext) -> None:
@@ -21,7 +22,7 @@ def apply_additions(context: LoadContext) -> None:
     pending, context.additions = context.additions, []
     for addition in pending:
         target = context.registry.get(addition.target)
-        declaration = context.registry.get(addition.target.split("#", 1)[0])
+        declaration = context.registry.get(declaration_path(addition.target))
         if target is None or not isinstance(declaration, addition.element):
             found = type(declaration).__name__ if target is not None else "nothing"
             raise LoadError(
