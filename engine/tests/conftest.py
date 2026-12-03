@@ -78,6 +78,25 @@ def spec(spec_root: Path) -> IsaSpec:
 
 # The environment variable that names the llvm-project build of a test with the llvm marker (design D7).
 LLVM_BUILD = "BEDROCK_LLVM_BUILD"
+# The memory that one xdist worker of the llvm tests needs: the decode comparison keeps a Sail interpreter of the
+# whole model, about 2.3 GB at its largest.
+LLVM_WORKER_BYTES = 5 * 2**29
+
+
+def pytest_xdist_auto_num_workers(config: pytest.Config) -> int | None:
+    """With -n auto, a run that selects the llvm tests takes no more workers than the available memory holds; any
+    other run takes the default of one worker per processor.
+    """
+    selection = config.getoption("markexpr") or ""
+    if "llvm" not in selection or selection.strip() == "not llvm":
+        return None
+    meminfo = Path("/proc/meminfo")
+    if not meminfo.is_file():
+        return None
+    available = re.search(r"^MemAvailable:\s+(\d+) kB$", meminfo.read_text(), re.MULTILINE)
+    if available is None:
+        return None
+    return max(1, min(os.cpu_count() or 1, int(available[1]) * 1024 // LLVM_WORKER_BYTES))
 
 
 @pytest.fixture(scope="session")
