@@ -78,8 +78,10 @@ ISA_ASSEMBLER = {"bedrock.statement"}
 ISA_CONSUMERS = ISA_DOCUMENT | ISA_TABLEGEN | ISA_ASSEMBLER
 
 # Each extension's package, its model modules, and its part of each base consumer.
-EXTENSION_PACKAGES = {"bedrock.fp", "bedrock.fptransa", "bedrock.vector"}
+EXTENSION_PACKAGES = {"bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector"}
 EXTENSION_MODEL = {
+    "bedrock.cfi.extension",
+    "bedrock.cfi.landing",
     "bedrock.fp.condition",
     "bedrock.fp.constant",
     "bedrock.fp.ea",

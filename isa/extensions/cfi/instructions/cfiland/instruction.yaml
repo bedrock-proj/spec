@@ -3,7 +3,6 @@ title: "Control-Flow Integrity Landing Pad"
 description: Marks a valid destination for an enforced indirect control transfer.
 prose: [semantics]
 privilege: unprivileged
-landing: true
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT

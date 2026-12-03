@@ -132,10 +132,25 @@ def _referenced_by(name: str) -> frozenset[str]:
     )
 
 
+_DECLARED_INSTRUCTION = re.compile(r"\bisa/(?:extensions/[^/\s,\]]+/)?instructions/([A-Za-z0-9]+)\b")
+
+
+@cache
+def _declared() -> frozenset[str]:
+    """The instruction members that a declaration other than an instruction names (the CFI landing instructions)."""
+    return frozenset(
+        found.lower()
+        for declaration in (SPEC / "isa").glob("**/*.yaml")
+        if "instructions" not in declaration.relative_to(SPEC / "isa").parts and "engine" not in declaration.parts
+        for found in _DECLARED_INSTRUCTION.findall(declaration.read_text())
+    )
+
+
 def _with_referenced(keep: set[str]) -> set[str]:
-    """keep and every instruction member that the prose of a kept member names, so the prose of a kept instruction
-    resolves.
+    """keep, every instruction member that another declaration names, and every instruction member that the prose of
+    a kept member names, so the references of the declarations and of the prose of a kept instruction resolve.
     """
+    keep |= _declared()
     pending = list(keep)
     while pending:
         for found in _referenced_by(pending.pop()) - keep:

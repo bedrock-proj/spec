@@ -309,3 +309,20 @@ def test_two_extensions_cannot_add_fields_in_the_same_bits(make_tree: Any) -> No
     )
     with pytest.raises(LoadError, match=r"bits 13\.\.13 of isa/event/FRAME#FRAME_CONTROL are not reserved"):
         tree.load()
+
+
+def test_cfi_names_the_landing_instructions(spec: Any) -> None:
+    # U-262: CFILAND and BKPT pass the landing check.
+    landing = spec.registry.get("isa/extensions/CFI/LANDING")
+    assert [instruction.path for instruction in landing.instructions] == [
+        "isa/instructions/BKPT",
+        "isa/extensions/CFI/instructions/CFILAND",
+    ]
+
+
+def test_the_base_loads_without_cfi(make_tree: Any) -> None:
+    tree: Tree = make_tree(instructions=["bkpt"], extensions=())
+    availability_bits(tree, [])
+    loaded = tree.load()
+    assert loaded.registry.get("isa/instructions/BKPT") is not None
+    assert loaded.registry.get("isa/extensions/CFI/LANDING") is None

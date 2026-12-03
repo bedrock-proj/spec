@@ -1,0 +1,3 @@
+identifier: LANDING
+name: "landing instructions"
+instructions: [isa/instructions/BKPT, isa/extensions/CFI/instructions/CFILAND]
