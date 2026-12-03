@@ -21,6 +21,7 @@ The table lists what each directory holds.
 - Python 3.13 or later
 - Sail 0.20.2 and Z3 on `PATH`, for the Sail model, the tests and the reference manual
 - `latexmk` and `pdflatex`, for the reference manual
+- CMake, Ninja and a C++ compiler, for the checks of the LLVM target
 
 ## Installation
 
@@ -94,6 +95,32 @@ With `--check`, the command writes nothing. It lists each file of the checkout t
 
 ```bash
 python3 -m bedrock.tablegen . --llvm-project ../llvm-project --check
+```
+
+### Checks of the LLVM target
+
+The checks of the target need a build of the llvm-project checkout. This command configures a build in `../llvm-project/build` with only the Bedrock target:
+
+```bash
+cmake -S ../llvm-project/llvm -B ../llvm-project/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD= -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=Bedrock
+```
+
+This command builds the tools that the checks run. The build runs `llvm-tblgen` on the generated files:
+
+```bash
+ninja -C ../llvm-project/build llvm-mc llvm-config FileCheck not count
+```
+
+The lit tests of the target assemble and disassemble instructions with `llvm-mc`:
+
+```bash
+../llvm-project/build/bin/llvm-lit ../llvm-project/llvm/test/MC/Bedrock ../llvm-project/llvm/test/MC/Disassembler/Bedrock
+```
+
+The tests with the `llvm` marker compare the decoder of the Sail model with the disassembler of the build that `BEDROCK_LLVM_BUILD` names. A run without `-m llvm` leaves them out. A run with `-m llvm` fails when `BEDROCK_LLVM_BUILD` is not set.
+
+```bash
+BEDROCK_LLVM_BUILD=../llvm-project/build python3 -m pytest -m llvm
 ```
 
 ## License
