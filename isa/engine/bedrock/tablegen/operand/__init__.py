@@ -126,13 +126,13 @@ class Context:
         return operand.field_values(letter, self.variant.encoding.run(letter).width, self.where)
 
     def width(self, operand: Operand) -> int | None:
-        """The bits of the value that the operand reads or writes, or None when it states no width."""
+        """The bits of the value that the operand reads or writes, or None when it states no width or the implementation
+        sets it.
+        """
         if not isinstance(operand, WidthMixin):
             return None
         bits = operand.value_bits(self.size.bytes * 8 if self.size is not None else None, self.where)
-        if isinstance(bits, str):
-            raise LoadError(f"{self.where}: the implementation sets the width of {operand.name} ({bits})")
-        return bits
+        return None if isinstance(bits, str) else bits
 
 
 class OperandRenderer[O: Operand](ABC):
