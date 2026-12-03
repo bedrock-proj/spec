@@ -15,7 +15,7 @@ from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.tablegen.feature import Features
 from bedrock.tablegen.operand import Choice, Context, Definitions, Renderers
-from bedrock.tablegen.td import Record, bits, dag, identifier, string
+from bedrock.tablegen.td import Record, bits, dag, field_name, identifier, string
 
 # The bit of the header that the code emitter fills: the length field of an extended framing.
 UNSET = "?"
@@ -84,7 +84,7 @@ def _lets(header: list[_Bit], widths: dict[str, int]) -> list[str]:
         if bit.operand is not None:
             top, bottom = header[start].number, header[end - 1].number
             whole = top == widths[bit.operand] - 1 and bottom == 0
-            source = bit.operand if whole else f"{bit.operand}{{{top}-{bottom}}}"
+            source = field_name(bit.operand) if whole else f"{field_name(bit.operand)}{{{top}-{bottom}}}"
             lines.append(f"let Inst{{{high}-{low}}} = {source};")
         elif bit.constant != UNSET:
             run = "".join(header[i].constant or "" for i in range(start, end))
@@ -151,7 +151,7 @@ class Instructions:
                 raise LoadError(f"{where}: the TableGen generator has no place for {operand.name}, which is not listed")
         widths = {found.name: variant.encoding.run(letter).width for letter, found in form.fields.labelled()}
         body = [
-            f"bits<{widths[operand.name] if context.place(operand) is Place.FIELD else 0}> {operand.name};"
+            f"bits<{widths[operand.name] if context.place(operand) is Place.FIELD else 0}> {field_name(operand.name)};"
             for _, operand in operands
         ]
         body += _lets(header, widths)
@@ -169,12 +169,13 @@ class Instructions:
         predicates = [self.features.predicate(field) for field in form.requirements]
         if predicates:
             body.append(f"let Predicates = [{', '.join(predicates)}];")
-        text = mnemonic + (" " + ", ".join("$" + operand.name for _, operand in operands) if operands else "")
+        listed_fields = ", ".join("$" + field_name(operand.name) for _, operand in operands)
+        text = mnemonic + (" " + listed_fields if operands else "")
         name = "_".join(
             [identifier(instruction.identity), str(form_index), str(variant_index)]
             + [identifier(choice.name) for choice in choices.values()]
         )
-        ins = dag("ins", [f"{kind}:${operand.name}" for kind, operand in operands])
+        ins = dag("ins", [f"{kind}:${field_name(operand.name)}" for kind, operand in operands])
         self.widths.add(len(header))
         return Record(name, [f"{header_class(len(header))}<(outs), {ins}, {string(text)}>"], body)
 
