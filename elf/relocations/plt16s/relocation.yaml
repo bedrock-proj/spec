@@ -1,7 +1,7 @@
 name: R_BEDROCK_PLT16S
 number: 31
 description: "PLT entry of the symbol as a call target in a 16-bit displacement."
-calculation: "plt(symbol) + addend - next_pc"
+calculation: "plt(symbol) + addend - place"
 bits: 16
 signed: true
 overflow: check

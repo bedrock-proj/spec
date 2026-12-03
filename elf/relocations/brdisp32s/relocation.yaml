@@ -1,7 +1,7 @@
 name: R_BEDROCK_BRDISP32S
 number: 19
 description: "Branch target in a 32-bit displacement."
-calculation: "symbol + addend - next_pc"
+calculation: "symbol + addend - place"
 bits: 32
 signed: true
 overflow: check

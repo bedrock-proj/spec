@@ -1,7 +1,7 @@
 name: R_BEDROCK_CALL32S
 number: 21
 description: "Call target in a 32-bit displacement."
-calculation: "symbol + addend - next_pc"
+calculation: "symbol + addend - place"
 bits: 32
 signed: true
 overflow: check

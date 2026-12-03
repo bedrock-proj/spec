@@ -12,9 +12,8 @@ subtracts. For a thread-local storage relocation, the symbol stands for its offs
 What a calculation subtracts depends on what the field holds:
 \begin{itemize}
 \item A field that an instruction adds to its own address gets $\mathit{place}$ subtracted. The displacement of a
-PC-relative effective address is such a field. $\mathit{place}$ is the address of the field.
-\item A field that holds the target of a branch or a call gets $\mathit{next\_pc}$ subtracted. $\mathit{next\_pc}$ is
-the address that follows the instruction.
+PC-relative effective address and the relative target of a branch or a call are such fields. $\mathit{place}$ is the
+address of the field.
 \item An absolute field gets nothing subtracted. A section-relative field gets the start of the section subtracted.
 \end{itemize}
 
@@ -27,12 +26,12 @@ the field, the Overflow column of that table gives what happens:
 \item wraps: the field holds the low bits of the result.
 \end{itemize}
 
-A PC-relative effective address measures its displacement from byte zero of its instruction. The relocation measures
-from its field. The assembler adds the difference to the ELF addend.
+An instruction adds such a field to the address of its byte zero. The relocation measures from the field. The assembler
+adds the difference to the ELF addend.
 
 Let $\delta$ be the number of bytes from the start of the
 instruction to the field, and $A_{\mathrm{src}}$ the addend in the source expression. When a relocation
-subtracts $\mathit{place}$ from such a displacement, its ELF addend is $A_{\mathrm{src}} + \delta$.
+subtracts $\mathit{place}$ from such a field, its ELF addend is $A_{\mathrm{src}} + \delta$.
 The field then holds the target plus $A_{\mathrm{src}}$, minus the address of byte zero. For example, when the
 displacement field of a load starts at byte 3 of the instruction and the source expression is \texttt{data+8}, the ELF
 addend is 11.
@@ -56,7 +55,7 @@ The relocations form these families:
 \item \BedrockRef{elf/relocations/R_BEDROCK_ABS8} through \BedrockRef{elf/relocations/R_BEDROCK_DISP64} write absolute
 data words, immediates and effective-address payloads.
 \item \BedrockRef{elf/relocations/R_BEDROCK_PCREL8S} through \BedrockRef{elf/relocations/R_BEDROCK_SECTION_REL64} write
-values relative to the place, to the next instruction or to the start of a section.
+values relative to the place, or to the start of a section.
 \item \BedrockRef{elf/relocations/R_BEDROCK_GOT64} through \BedrockRef{elf/relocations/R_BEDROCK_PLT64} refer to the
 global offset table and the procedure linkage table. They write the addresses of slots, of the table base and of
 entries, and offsets from the table base.
@@ -90,7 +89,7 @@ relocation that meets all of these conditions:
 \begin{itemize}
 \item It has a notation.
 \item Its field has the width of the operand field at that place.
-\item Its calculation is $\mathit{symbol} + \mathit{addend}$, alone or minus $\mathit{place}$ or $\mathit{next\_pc}$.
+\item Its calculation is $\mathit{symbol} + \mathit{addend}$, alone or minus $\mathit{place}$.
 \end{itemize} No two relocations
 meet these conditions for the same field. For example, \texttt{CALL func} with a 32-bit target payload selects
 \BedrockRef{elf/relocations/R_BEDROCK_CALL32S}.

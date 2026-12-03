@@ -1,7 +1,7 @@
 name: R_BEDROCK_BRDISP8S
 number: 17
 description: "Branch target in an 8-bit displacement."
-calculation: "symbol + addend - next_pc"
+calculation: "symbol + addend - place"
 bits: 8
 signed: true
 overflow: check

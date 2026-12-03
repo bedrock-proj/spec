@@ -30,7 +30,6 @@ VOCABULARY: tuple[Word, ...] = (
     Word("symbol", "Run-time byte address of the symbol that the relocation names, after symbol resolution."),
     Word("addend", "Addend of the Elf64_Rela entry."),
     Word("place", "Run-time byte address of the relocation field."),
-    Word("next_pc", "Run-time byte address of the instruction after the instruction that holds the relocation field."),
     Word("section_base", "Run-time byte address of the start of the section that defines the symbol."),
     Word("symbol_size", "Byte size of the resolved symbol."),
     Word("load_base", "Run-time load base of the loaded object that holds the relocation."),
@@ -99,12 +98,10 @@ class Calculation:
         return " ".join(parts)
 
     def plain(self) -> bool:
-        """symbol + addend, minus place or next_pc at most once: what an operand without a relocation annotation
-        takes.
-        """
+        """symbol + addend, minus place at most once: what an operand without a relocation annotation takes."""
         signed = [(sign, term.name if isinstance(term, Value) else None) for sign, term in self.terms]
         base = [(1, "symbol"), (1, "addend")]
-        return signed == base or signed in ([*base, (-1, "place")], [*base, (-1, "next_pc")])
+        return signed in (base, [*base, (-1, "place")])
 
 
 def parse(text: str) -> Calculation:
