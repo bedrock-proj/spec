@@ -66,7 +66,8 @@ def test_general_registers_show_as_spans(spec: CAbiSpec) -> None:
 def test_128_bit_integer_returns_in_r1_r0(spec: CAbiSpec) -> None:
     table = spec.registry.get("c/abi/RETURN")
     assert isinstance(table, Returns)
-    assert r"128-bit integer & \texttt{R1}:\texttt{R0}\\" in tables.returns(renderer(spec, SPEC), table)
+    text = tables.returns(renderer(spec, SPEC), table)
+    assert r"128-bit integer, or \_BitInt(N) with N from 65 through 128 & \texttt{R1}:\texttt{R0}\\" in text
 
 
 def test_callee_entry_after_call_has_padding(spec: CAbiSpec) -> None:

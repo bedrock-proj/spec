@@ -24,8 +24,10 @@ def test_registers_of_two_groups(tmp_path: Path) -> None:
     root = c_abi_tree(tmp_path)
     replace(
         root / "c/abi/return.yaml",
-        '"128-bit integer": {registers: [isa/registers/GENERAL/R0, isa/registers/GENERAL/R1]}',
-        '"128-bit integer": {registers: [isa/registers/GENERAL/R0, isa/extensions/FP/registers/FLOAT/F1]}',
+        '"128-bit integer, or _BitInt(N) with N from 65 through 128": '
+        "{registers: [isa/registers/GENERAL/R0, isa/registers/GENERAL/R1]}",
+        '"128-bit integer, or _BitInt(N) with N from 65 through 128": '
+        "{registers: [isa/registers/GENERAL/R0, isa/extensions/FP/registers/FLOAT/F1]}",
     )
     with pytest.raises(LoadError, match="128-bit integer"):
         load_c_abi(root)

@@ -16,7 +16,10 @@ A C call uses \BedrockRef{isa/instructions/CALL}, and the callee returns with \B
 caller that knows that the callee makes no call can use \BedrockRef{isa/instructions/FCALL}. When the executable image
 has \texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION\_PROTECTED}, a caller uses \BedrockRef{isa/extensions/CFI/instructions/PCALL}
 in place of \texttt{CALL} and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} in place of \texttt{FCALL}.
-\texttt{RET} returns from a function that any of these instructions entered.
+\texttt{RET} returns from a function that any of these instructions entered. At the entry of a function that
+\texttt{CALL} or \texttt{PCALL} entered, and after every return, \BedrockRef{isa/registers/LINK/LPA#A} is 0. A
+function that \texttt{FCALL} or \texttt{FPCALL} entered makes no call, so it keeps
+\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA} until its \texttt{RET}.
 
 \subsection{Stack}\label{bedrock-section:calling_convention:stack}
 
@@ -60,7 +63,9 @@ the return PC is at \texttt{[SP]}.
 Every function that code outside its translation unit can reach, and every function that an exception or a nonlocal
 jump can pass through, has an entry in \texttt{.eh\_frame}. This rule applies to a function in hand-written assembly
 as well. A personality routine passes the exception object in \BedrockRef{isa/registers/GENERAL/R0} and the selector
-in \BedrockRef{isa/registers/GENERAL/R1} to a landing pad.
+in \BedrockRef{isa/registers/GENERAL/R1} to a landing pad. These two registers are the only registers that a
+personality routine sets with \texttt{\_Unwind\_SetGR}. At the entry of a landing pad, every preserved register
+holds the value that its frame saved, and the other volatile registers are unspecified.
 
 \subsection{Argument Classification}\label{bedrock-section:calling_convention:argument-classification}
 
@@ -82,7 +87,9 @@ compound scalable value. The caller passes the address of a copy as one GENERAL 
 
 A general register receives a signed value of fewer than 64 bits with sign extension, and an unsigned value or a
 \texttt{\_Bool} with zero extension. Plain \texttt{char} follows its signed type. A floating-point register holds a
-value of fewer than 64 bits in its low bits, and the other bits are unspecified. A stack slot holds the object
+value of fewer than 64 bits in its low bits, and the other bits are unspecified. In a vector register, the bits at
+VLEN and above are unspecified, and in a predicate register the bits at VLEN/8 and above. The receiver of a value
+does not rely on unspecified bits. A stack slot holds the object
 representation of the effective type at its lowest addresses, and its other bytes are unspecified.
 
 \subsection{Assignment Procedure}\label{bedrock-section:calling_convention:assignment-procedure}
@@ -143,14 +150,14 @@ passes in the same way. An aggregate of an extension with packed or unaligned me
 The named arguments of a variadic call follow the assignment procedure. Each unnamed argument takes the default
 argument promotions and then a 16-byte stack slot. A \texttt{float} becomes a \texttt{double}. A \texttt{\_Bool}, a
 character type or a \texttt{short} becomes an \texttt{int} when \texttt{int} holds every value of its type. A
-\texttt{long double} stays a binary64 \texttt{long double}. The slot of an aggregate holds the address of the copy of
-the caller.
+\texttt{long double} stays a binary64 \texttt{long double}. The slot of an INDIRECT argument holds the address of
+the copy of the caller.
 
 A \texttt{va\_list} is one 64-bit pointer to the slot of the next unnamed argument:
 \begin{itemize}
 \item \texttt{va\_start} sets it to the first unnamed slot after the named arguments on the stack.
-\item \texttt{va\_arg} reads the promoted value from the lowest bytes of the slot, or the object at the address in the
-slot for an aggregate. Then it adds 16 to the pointer.
+\item \texttt{va\_arg} reads the promoted value from the lowest bytes of the slot, or, for an INDIRECT argument, the
+object at the address in the slot. Then it adds 16 to the pointer.
 \item \texttt{va\_copy} copies the pointer.
 \item \texttt{va\_end} has no instruction.
 \end{itemize}
@@ -167,6 +174,8 @@ A function can end with a \BedrockRef{isa/instructions/JMP} to another function 
 \item Its outgoing arguments have the layout of the assignment procedure.
 \item Each stack argument of the target is inside the argument area that the function received.
 \item The result of the target is in the place of the result of the function.
+\item No argument is the address of a copy in the frame of the function.
+\item When \texttt{FCALL} or \texttt{FPCALL} entered the function, the target makes no call.
 \end{itemize}
 
 \subsection{Nonlocal Jumps}\label{bedrock-section:calling_convention:nonlocal-jumps}

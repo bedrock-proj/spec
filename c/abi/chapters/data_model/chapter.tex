@@ -31,7 +31,8 @@ or store of a 128-bit integer can be two 64-bit memory accesses.
 \begin{itemize}
 \item When N is at most 64, they have the size and the alignment of the smallest standard integer type that holds N
 bits.
-\item When N is from 65 through 128, they have 16 bytes and an alignment of 16.
+\item When N is from 65 through 128, they have 16 bytes and an alignment of 16, and their low 64-bit word is at
+the lower address.
 \item When N is larger than 128, they are 16-byte chunks with an alignment of 16. The chunk with the lowest bits is at
 the lowest address.
 \end{itemize}

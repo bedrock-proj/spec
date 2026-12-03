@@ -67,6 +67,7 @@ operation before it transfers control to the instructions that it changed.
 \subsection{Fetch Read-Modify-Write Lowering}\label{bedrock-section:c_memory_model:fetch-read-modify-write-lowering}
 
 The table gives the atomic instruction of each C fetch operation. The instruction takes the order operand that the
-\nameref{bedrock-section:c_memory_model:memory-order-mapping} gives for the C order.
+\nameref{bedrock-section:c_memory_model:memory-order-mapping} gives for the C order. No standard C operation lowers
+to the other atomic read-modify-write instructions of the ISA, such as \BedrockRef{isa/instructions/FETCHANDN}.
 
 \BedrockFragment{c/abi/rmw_lowerings}{lowerings}
