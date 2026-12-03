@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
 from bedrock.collection import Collection
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope

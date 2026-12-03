@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from bedrock.bit_fields import BitFieldsMixin
+from bedrock.bits.fields import BitFieldsMixin
 from bedrock.collection.emits_keys import EmitsKeysMixin
 from bedrock.ea.address import Address
 from bedrock.ea.form.field import EaField, EaRegisterField

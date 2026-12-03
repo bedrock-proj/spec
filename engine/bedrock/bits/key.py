@@ -1,3 +1,5 @@
+"""A bit pattern as the key of a collection member: encodings of one space must not match the same bits."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping

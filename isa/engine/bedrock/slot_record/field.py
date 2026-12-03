@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, NonNegativeInt
 
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
 from bedrock.ref import Ref
 from bedrock.register import Register
 from bedrock.value_set import RelativeName

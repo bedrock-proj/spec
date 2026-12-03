@@ -9,7 +9,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext

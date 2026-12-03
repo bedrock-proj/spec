@@ -10,15 +10,15 @@ from typing import Any, Protocol, get_args
 from pydantic import TypeAdapter, ValidationError
 
 from bedrock.attachment import AttachmentOwnerMixin
-from bedrock.bit_field import BitField
 from bedrock.bits import BitPattern
+from bedrock.bits.field import BitField
+from bedrock.bits.layout import LayoutMixin
 from bedrock.collection import Collection
 from bedrock.collection.array import expand_member
 from bedrock.collection.layout import IN_FILE
 from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
-from bedrock.layout import LayoutMixin
 from bedrock.loader.context import LoadContext, Validation
 from bedrock.loader.element import members
 from bedrock.loader.registration import register

@@ -6,11 +6,11 @@ from typing import Any, Protocol, Self
 from pydantic import Field, model_validator
 
 from bedrock.bits import BitPattern
+from bedrock.bits.key import Pattern
 from bedrock.collection.emits_keys import EmittedKey
 from bedrock.ea.address import ADDRESS_BITS
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.field import EaSizeField
-from bedrock.key.pattern import Pattern
 from bedrock.loader.context import LoadContext
 from bedrock.notation import integer_name
 from bedrock.size import Size

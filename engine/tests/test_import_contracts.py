@@ -28,16 +28,12 @@ SOURCES = [ENGINE, ISA, *EXTENSIONS, ELF, C_ABI]
 # The engine core: the load framework that knows no specification.
 ENGINE_CORE = {
     "bedrock.attachment",
-    "bedrock.bit_field",
-    "bedrock.bit_fields",
     "bedrock.bits",
     "bedrock.collection",
     "bedrock.entity",
     "bedrock.errors",
     "bedrock.format",
-    "bedrock.has_name",
     "bedrock.key",
-    "bedrock.layout",
     "bedrock.loader",
     "bedrock.local_name",
     "bedrock.ref",

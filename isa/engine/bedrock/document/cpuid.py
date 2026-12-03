@@ -7,8 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from bedrock.bit_field import BitField
 from bedrock.bits import BitPattern
+from bedrock.bits.field import BitField
 from bedrock.collection import Collection
 from bedrock.cpuid.cpuid_class import CpuidClass
 from bedrock.cpuid.cpuid_class.extension import ExtensionClass

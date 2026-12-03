@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import PrivateAttr
 
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
 from bedrock.entity import Entity
 from bedrock.loader.kind import Kind
 from bedrock.loader.registry import Registry

@@ -11,12 +11,12 @@ from typing import Self
 
 from pydantic import Field, model_validator
 
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
+from bedrock.bits.layout import LayoutMixin
 from bedrock.collection import Collection
 from bedrock.entity import Entity
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
-from bedrock.layout import LayoutMixin
 from bedrock.local_name import LocalName
 from bedrock.ref import Ref
 from bedrock.value_table.named import TableValue

@@ -4,9 +4,9 @@ from typing import Self
 
 from pydantic import model_validator
 
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
+from bedrock.bits.layout import LayoutMixin
 from bedrock.format import Format
-from bedrock.layout import LayoutMixin
 from bedrock.ref import Ref
 
 

@@ -5,9 +5,9 @@ from __future__ import annotations
 from pydantic import Field, PrivateAttr
 
 from bedrock.bits import BitPattern, BitPatternField
+from bedrock.bits.key import Pattern
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
-from bedrock.key.pattern import Pattern
 from bedrock.unit.scope import OpcodePattern
 from bedrock.value_set import ValueRange
 

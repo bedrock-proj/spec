@@ -4,9 +4,9 @@ from typing import ClassVar, Self
 
 from pydantic import Field, model_validator
 
+from bedrock.bits.layout import LayoutMixin
 from bedrock.cpuid.field import CpuidField, CpuidFieldKind
 from bedrock.entity import Entity
-from bedrock.layout import LayoutMixin
 from bedrock.value_set import ValueRange
 from bedrock.value_table.owner import ValueTableOwnerMixin
 

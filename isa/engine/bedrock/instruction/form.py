@@ -7,8 +7,9 @@ from typing import Annotated, Any
 
 from pydantic import ConfigDict, Field, PrivateAttr, ValidationInfo, model_validator
 
-from bedrock.bit_fields import BitFieldsMixin
 from bedrock.bits import BitPattern
+from bedrock.bits.fields import BitFieldsMixin
+from bedrock.bits.key import Pattern
 from bedrock.collection import Collection
 from bedrock.collection.emits_keys import EmitsKeysMixin, EmittedKey
 from bedrock.cpuid.field import CpuidField
@@ -21,7 +22,6 @@ from bedrock.instruction.overlap import Overlap
 from bedrock.key.bit_range import BitRange
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
-from bedrock.key.pattern import Pattern
 from bedrock.key.scope import CollectionScope
 from bedrock.key.slot import Slot
 from bedrock.loader.context import LoadContext, validation

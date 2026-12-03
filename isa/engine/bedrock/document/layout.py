@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from bedrock.bit_field import BitField
 from bedrock.bits import BitPattern
+from bedrock.bits.field import BitField
 from bedrock.entity import Entity
 from bedrock.generator.document import Render
 

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
+from bedrock.bits.layout import LayoutMixin
 from bedrock.collection import Collection
 from bedrock.entity import Entity
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
 from bedrock.key.number import Number
 from bedrock.key.scope import CollectionScope
-from bedrock.layout import LayoutMixin
 
 WORD_BITS = 64
 

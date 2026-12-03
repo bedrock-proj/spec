@@ -15,11 +15,11 @@ from typing import Any
 from ruamel.yaml import YAML
 
 from bedrock.bits import BitPattern
+from bedrock.bits.key import Pattern
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form
 from bedrock.isa import read_isa
-from bedrock.key.pattern import Pattern
 from bedrock.opcode_space import CLASS, OpcodeSpace
 
 DECLARATION = "instruction.yaml"

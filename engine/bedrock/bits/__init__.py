@@ -1,3 +1,7 @@
+"""Bit strings: fixed bits, field letters and reserved bits. The modules of this package give the letters
+named fields and layouts, and use a pattern as a collection key.
+"""
+
 from __future__ import annotations
 
 import re

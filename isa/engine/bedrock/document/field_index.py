@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from bedrock.bits.layout import LayoutMixin
 from bedrock.entity import Entity
 from bedrock.generator.document import Render
-from bedrock.layout import LayoutMixin
 from bedrock.unit import Unit
 
 

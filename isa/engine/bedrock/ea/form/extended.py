@@ -5,10 +5,10 @@ from typing import Any, Literal, Self
 from pydantic import model_validator
 
 from bedrock.bits import BitPattern, BitPatternField
+from bedrock.bits.key import Pattern
 from bedrock.collection.emits_keys import EmittedKey
 from bedrock.ea.address import Address
 from bedrock.ea.form import EaForm
-from bedrock.key.pattern import Pattern
 from bedrock.loader.context import LoadContext
 from bedrock.unit.scope import EaDescriptorPattern
 

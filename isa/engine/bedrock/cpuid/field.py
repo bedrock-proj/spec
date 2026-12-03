@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
 
 
 class CpuidFieldKind(StrEnum):

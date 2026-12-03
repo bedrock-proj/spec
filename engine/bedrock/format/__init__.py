@@ -5,9 +5,9 @@ from typing import ClassVar, Self
 from pydantic import model_validator
 
 from bedrock.attachment import AttachedFile
-from bedrock.bit_field import BitField
+from bedrock.bits.field import BitField
+from bedrock.bits.layout import LayoutMixin
 from bedrock.entity import Entity
-from bedrock.layout import LayoutMixin
 from bedrock.value_table.owner import ValueTableOwnerMixin
 
 

@@ -1,16 +1,22 @@
 from __future__ import annotations
 
-from typing import Self
+from typing import Protocol, Self, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from bedrock.bits import BitPattern
 from bedrock.collection import Collection
-from bedrock.has_name import HasName
 from bedrock.key.bit_range import BitRange
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
+
+
+@runtime_checkable
+class HasName(Protocol):
+    """Something with a name: a bit field, an EA field, an operand."""
+
+    name: str
 
 
 class BitFieldsMixin[F: HasName](BaseModel):
