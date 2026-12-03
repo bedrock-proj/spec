@@ -42,6 +42,8 @@ class Leaf:
     number: int
     header: tuple[FixedField, ...]
     indices: list[CpuidIndex]
+    # Whether the specification keeps the leaf without adopting it: a declared leaf's own mark, or its extension's.
+    tbd: bool
 
     @property
     def selector(self) -> int:
@@ -70,7 +72,7 @@ def leaves(render: Render, classes: Collection[Any, CpuidClass], spec: IsaSpec) 
     parts = []
     for item in classes:
         for leaf in item.leaves:
-            shown = Leaf(leaf.name, leaf.path, item.value, leaf.leaf, leaf.header, list(leaf.indices))
+            shown = Leaf(leaf.name, leaf.path, item.value, leaf.leaf, leaf.header, list(leaf.indices), leaf.tbd)
             parts.append(_leaf(render, shown, leaf.description, render.prose(leaf), meanings))
     return "\n".join(parts)
 
@@ -84,7 +86,9 @@ def discovery(render: Render, unit: ExtensionUnit, spec: IsaSpec) -> str:
     extension = next(item for item in classes if isinstance(item, ExtensionClass))
     number = extension.directory().discovery_leaves()[unit.availability.path]
     indices = unit.content(CPUID_INDICES)
-    shown = Leaf(f"{unit.name} Discovery", None, extension.value, number, InformationLeaf.header, list(indices or ()))
+    shown = Leaf(
+        f"{unit.name} Discovery", None, extension.value, number, InformationLeaf.header, list(indices or ()), unit.tbd
+    )
     return _leaf(render, shown, None, [], field_meanings(spec), heading=False)
 
 

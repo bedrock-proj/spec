@@ -50,25 +50,22 @@ def member_type(annotation: Any) -> Any:
 
 
 def load_directory(
-    context: LoadContext, layout: DirectoryLayout, directory: str, element: Any, path: str, parent: Any
+    context: LoadContext, layout: DirectoryLayout, directory: str, element: Any, path: str, parent: Any, origin: str
 ) -> Collection[Any, Any]:
-    """The members of a member-directory collection whose path is path. Additions wait in context.additions."""
+    """The members of a member-directory collection whose path is path, declared by the owner at origin. Additions
+    wait in context.additions.
+    """
     collection: Collection[Any, Any] = Collection((), ())
     collection.path = path
     collection.layout = layout
     for member_directory, relative in members(context, layout, directory):
         for data in expand_member(context.read(relative), relative):
-            member = load_element(context, element, data, relative, member_directory, path, parent)
+            member = load_element(context, element, data, relative, member_directory, path, parent, origin)
             if isinstance(member, Addition):
                 context.additions.append(member)
             else:
                 collection.add(member, member.identity)
     return collection
-
-
-def _origin(context: LoadContext, parent: Any) -> str:
-    """The owner a member belongs to: its parent's owner, or the parent itself when it is not a registered entity."""
-    return context.registry.origin(parent.path) if isinstance(parent, Entity) else parent.path
 
 
 def load_element(
@@ -79,38 +76,39 @@ def load_element(
     directory: str,
     collection: str,
     parent: Any,
+    origin: str,
 ) -> Entity | Addition:
-    """Validates one element file, registers it at <collection>/<name> and loads its member directories.
+    """Validates one element file of the owner at origin, registers it at <collection>/<name> and loads its member
+    directories.
 
     element.select may pick a subtype from the data and the parent. A child collection is a field the element type
     lists in children; its members are in member directories, not in the element file.
     """
-    origin = _origin(context, parent)
     if isinstance(data, dict) and "augments" in data:
         if not isinstance(data["augments"], str):
             raise LoadError(f"{relative}: augments names the path of the declaration it adds to")
         return Addition(data["augments"], data, relative, directory, origin, element)
-    chosen = element.select(data, parent, context, origin, relative) if hasattr(element, "select") else element
-    children: dict[str, DirectoryLayout] = getattr(chosen, "children", {})
+    chosen = element.select(data, parent, context, origin, relative)
+    children = chosen.children
     if isinstance(data, dict) and (written := sorted(set(children) & set(data))):
         raise LoadError(f"{relative}: {', '.join(written)} are member directories, not fields of the file")
     entity = context.validate(chosen, data, relative, origin)
     register(context, entity, f"{collection}/{entity.identity}", origin)
     bind_prose(context, entity, directory, relative)
     entity._file = relative
-    _load_attachments(context, entity, directory)
+    _load_attachments(context, entity, directory, origin)
     for name, layout in children.items():
         annotation = type(entity).model_fields[name].annotation
         if not layout.required and not context.exists(layout.listing_file(directory)):
             child: Collection[Any, Any] = Collection((), ())
             child.path, child.layout = entity.path, layout
         else:
-            child = load_directory(context, layout, directory, member_type(annotation), entity.path, entity)
+            child = load_directory(context, layout, directory, member_type(annotation), entity.path, entity, origin)
         setattr(entity, name, child)
     return entity
 
 
-def _load_attachments(context: LoadContext, entity: Entity, directory: str) -> None:
+def _load_attachments(context: LoadContext, entity: Entity, directory: str, origin: str) -> None:
     """The declarations an owner names, each <file>.yaml beside the owner's file, at <owner path>/<their name>."""
     if not isinstance(entity, AttachmentOwnerMixin):
         return
@@ -119,6 +117,6 @@ def _load_attachments(context: LoadContext, entity: Entity, directory: str) -> N
         if not context.exists(relative):
             raise LoadError(f"{relative}: {entity.path} names {attachment.file}, which does not exist")
         attached = load_element(
-            context, attachment.model, context.read(relative), relative, directory, entity.path, entity
+            context, attachment.model, context.read(relative), relative, directory, entity.path, entity, origin
         )
         attachment.bind(attached)

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
@@ -10,7 +9,6 @@ from pydantic import TypeAdapter, ValidationError
 from bedrock.bits import BitPattern
 from bedrock.bits.layout import LayoutMixin
 from bedrock.collection import Collection
-from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext, Validation
@@ -40,7 +38,7 @@ def apply_additions(context: LoadContext) -> None:
 
 
 def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
-    children: dict[str, DirectoryLayout] = getattr(type(target), "children", {})
+    children = type(target).children
     fields = type(target).model_fields
     written = {key for key in addition.data if key not in ("name", "augments", "layout")}
     collections = {name for name in fields if _is_collection(fields[name].annotation)} - set(children)
@@ -51,9 +49,8 @@ def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
     for name, layout in children.items():
         if not context.exists(layout.listing_file(addition.directory)):
             continue
-        source = load_directory(
-            context, layout, addition.directory, member_type(fields[name].annotation), target.path, _At(addition)
-        )
+        element = member_type(fields[name].annotation)
+        source = load_directory(context, layout, addition.directory, element, target.path, target, addition.origin)
         for member in source:
             getattr(target, name).add(member, member.identity)
     for name in sorted(written):
@@ -92,17 +89,6 @@ def _add_layout(addition: Addition, target: Entity) -> None:
         for position in range(run.lsb, run.msb + 1):
             bits[layout.width - 1 - position] = run.letter
     target.layout = BitPattern.parse("".join(bits))
-
-
-@dataclass
-class _At:
-    """The parent of members an addition loads: they register under the target but belong to the adding owner."""
-
-    addition: Addition
-
-    @property
-    def path(self) -> str:
-        return self.addition.origin
 
 
 def _is_collection(annotation: Any) -> bool:

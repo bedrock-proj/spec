@@ -53,8 +53,10 @@ class DeclarationKind[O: Owner, E: Entity](Kind[O, E]):
         if not context.exists(relative):
             return None
         directory = str(PurePosixPath(relative).parent)
-        parent = f"{owner.path}/{self.concept}" if self.concept else owner.path
-        element = load_element(context, self.element, context.read(relative), relative, directory, parent, owner)
+        collection = f"{owner.path}/{self.concept}" if self.concept else owner.path
+        element = load_element(
+            context, self.element, context.read(relative), relative, directory, collection, owner, owner.path
+        )
         if isinstance(element, Addition):
             context.additions.append(element)
             return None
@@ -76,5 +78,11 @@ class CollectionKind[O: Owner, E: Entity](Kind[O, Collection[Any, E]]):
         if not context.exists(self.layout.listing_file(owner.root)):
             return None
         return load_directory(
-            context, self.layout, owner.root, member_type(self.annotation), f"{owner.path}/{self.name}", owner
+            context,
+            self.layout,
+            owner.root,
+            member_type(self.annotation),
+            f"{owner.path}/{self.name}",
+            owner,
+            owner.path,
         )

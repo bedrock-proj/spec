@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from pydantic import Field
 
+from bedrock.collection import NamedByKeyMixin
 from bedrock.entity import Entity
 
 
-class Size(Entity):
+class Size(Entity, NamedByKeyMixin):
     """title is the name of the size in words, such as Byte."""
-
-    named_by_key = True
 
     bytes: int = Field(gt=0)
     title: str = Field(min_length=1)

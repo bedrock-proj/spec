@@ -13,7 +13,7 @@ from pydantic import Field, model_validator
 
 from bedrock.bits.field import BitField
 from bedrock.bits.layout import LayoutMixin
-from bedrock.collection import Collection
+from bedrock.collection import Collection, NamedByKeyMixin
 from bedrock.entity import Entity
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
@@ -37,10 +37,8 @@ class LevelField(BitField):
     kind: LevelFieldKind
 
 
-class Descriptor(Entity, LayoutMixin[BitField]):
+class Descriptor(Entity, LayoutMixin[BitField], NamedByKeyMixin):
     """One 64-bit page-table entry layout; _ marks bits that must be zero."""
-
-    named_by_key = True
 
     description: str
 
@@ -66,10 +64,8 @@ class Level:
         return 1 << self.leaf_offset_bits
 
 
-class PagingFormat(Entity):
+class PagingFormat(Entity, NamedByKeyMixin):
     """A paging format: its walk starts at root; selector is its PTCR.TT value."""
-
-    named_by_key = True
 
     description: str
     root: LocalName[LevelField]

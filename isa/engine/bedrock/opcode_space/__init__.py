@@ -6,6 +6,7 @@ from pydantic import Field, PrivateAttr
 
 from bedrock.bits import BitPattern, BitPatternField
 from bedrock.bits.key import Pattern
+from bedrock.collection import NamedByKeyMixin
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.unit.scope import OpcodePattern
@@ -16,13 +17,11 @@ CLASS = "c"
 FREE = "x"
 
 
-class OpcodeSpace(Entity):
+class OpcodeSpace(Entity, NamedByKeyMixin):
     """classes are the values of the class field right after the framing that select this space, or None for a space
     the framing alone selects. custom marks a space reserved for custom extensions: the standard ISA assigns no
     encoding in it. The table sets the class field width.
     """
-
-    named_by_key = True
 
     description: str
     framing: BitPatternField

@@ -8,7 +8,3 @@ class TableValue(Entity, ValueRow):
     """One named value. Its path is <table path>#<name>."""
 
     description: str
-
-    def names(self) -> tuple[str, ...]:
-        """Every spelling of the row; no two rows of a table share one."""
-        return (self.identity,)

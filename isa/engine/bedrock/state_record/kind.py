@@ -29,7 +29,8 @@ class StateRecordKind(CollectionKind[Unit, StateRecord]):
         records.path, records.layout = f"{unit.path}/{self.name}", self.layout
         for file in found:
             relative = f"{directory}/{file}.yaml"
-            record = load_element(context, StateRecord, context.read(relative), relative, directory, records.path, unit)
+            data = context.read(relative)
+            record = load_element(context, StateRecord, data, relative, directory, records.path, unit, unit.path)
             assert isinstance(record, StateRecord)
             records.add(record, record.identity)
         return records

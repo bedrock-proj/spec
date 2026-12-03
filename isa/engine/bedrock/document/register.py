@@ -29,6 +29,11 @@ class Row:
     registers: list[Register]
 
     @property
+    def tbd(self) -> bool:
+        """The registers of a row are all adopted or all not yet."""
+        return self.registers[0].tbd
+
+    @property
     def description(self) -> str:
         first = self.registers[0]
         if len(self.registers) == 1:
@@ -110,7 +115,13 @@ def _format(render: Render, shared: Format) -> str:
 def _rows(members: list[Register], owners: dict[str, str]) -> list[Row]:
     rows: list[list[Register]] = []
     for member in members:
-        if rows and owners.get(rows[-1][-1].path) == owners.get(member.path) and _follows(rows[-1][-1], member):
+        previous = rows[-1][-1] if rows else None
+        if (
+            previous is not None
+            and owners.get(previous.path) == owners.get(member.path)
+            and previous.tbd == member.tbd
+            and _follows(previous, member)
+        ):
             rows[-1].append(member)
         else:
             rows.append([member])

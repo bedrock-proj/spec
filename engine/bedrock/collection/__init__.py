@@ -14,6 +14,15 @@ from bedrock.key.scope import CollectionScope, KeyScope
 from bedrock.schema_extension import ExtendingValidation
 
 
+class NamedByKeyMixin:
+    """A member that a collection written as a map names by its map key (sizes, size sets, opcode spaces)."""
+
+    @classmethod
+    def keyed(cls, key: str, body: Any) -> Any:
+        """The data of the member written under map key key."""
+        raise NotImplementedError
+
+
 class Collection[K: Key[Any], E]:
     """Members of type E that each declare a key of kind K. The order is the declaration order.
 
@@ -88,7 +97,7 @@ class Collection[K: Key[Any], E]:
         def from_map(members: dict[str, Any]) -> Collection[Any, Any]:
             return cls(tuple(members.values()), tuple(members))
 
-        named_by_key = getattr(member, "named_by_key", False)
+        named_by_key = isinstance(member, type) and issubclass(member, NamedByKeyMixin)
 
         def name_by_key(members: Any) -> Any:
             if not named_by_key or not isinstance(members, dict):

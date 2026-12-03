@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from bedrock.collection import NamedByKeyMixin
 from bedrock.ref import Ref
 from bedrock.size import Size
 from bedrock.value_table import ValueTable
@@ -21,10 +22,8 @@ class SizeCode(ValueRow):
         return self.size.get()
 
 
-class SizeSet(ValueTable[SizeCode]):
+class SizeSet(ValueTable[SizeCode], NamedByKeyMixin):
     """The values a size selector field encodes. In size.yaml its value is the list of its rows."""
-
-    named_by_key = True
 
     @classmethod
     def keyed(cls, key: str, body: Any) -> Any:

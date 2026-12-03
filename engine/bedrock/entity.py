@@ -7,11 +7,13 @@ from typing import Any, ClassVar, Self
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 
 from bedrock.attachment import AttachedFile
+from bedrock.collection.layout.directory import DirectoryLayout
+from bedrock.key.name import NamesMixin
 
 IDENTIFIER = re.compile(r"[A-Za-z0-9_]+")
 
 
-class Entity(BaseModel):
+class Entity(BaseModel, NamesMixin):
     """Something other declarations point at by path. It declares its own name.
 
     name is what documents show. identifier is what paths and references use; a name that is itself an identifier
@@ -28,8 +30,8 @@ class Entity(BaseModel):
     prose: list[AttachedFile] = []
     tbd: bool = False
 
-    # In a collection written as a map, the map key is the name (sizes, size sets, opcode spaces).
-    named_by_key: ClassVar[bool] = False
+    # The fields whose members are in member directories beside the declaration's file, not in the file.
+    children: ClassVar[dict[str, DirectoryLayout]] = {}
     # The fields that name prose files: prose, and the prose that a kind shows in another place.
     prose_fields: ClassVar[tuple[str, ...]] = ("prose",)
 
@@ -69,9 +71,20 @@ class Entity(BaseModel):
         """The identifier, or the name when it is itself one: the path fragment and the key."""
         return self.identifier if self.identifier is not None else self.name
 
+    def names(self) -> tuple[str, ...]:
+        """An entity goes by its identity."""
+        return (self.identity,)
+
+    @classmethod
+    def select(cls, data: Any, parent: Any, context: Any, origin: str, relative: str) -> type[Entity]:
+        """The type that validates data: this one, or a subtype the data and the parent pick."""
+        return cls
+
     @classmethod
     def keyed(cls, key: str, body: Any) -> Any:
-        """The data of a member written under map key key, when named_by_key: the key is its identity."""
+        """The data of an entity written under map key key in a collection that names its members by key: the key is
+        its identity.
+        """
         if not isinstance(body, dict):
             return body
         return {"identifier": key, **body} if "name" in body else {"name": key, **body}

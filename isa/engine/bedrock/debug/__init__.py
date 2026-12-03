@@ -6,7 +6,7 @@ from pydantic import Field
 
 from bedrock.bits.field import BitField
 from bedrock.bits.layout import LayoutMixin
-from bedrock.collection import Collection
+from bedrock.collection import Collection, NamedByKeyMixin
 from bedrock.entity import Entity
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
@@ -16,10 +16,8 @@ from bedrock.key.scope import CollectionScope
 WORD_BITS = 64
 
 
-class TriggerWord(Entity, LayoutMixin[BitField]):
+class TriggerWord(Entity, LayoutMixin[BitField], NamedByKeyMixin):
     """A 64-bit word of a slot; bank is the DTRSEL.BANK value that selects it. A word without a layout is a value."""
-
-    named_by_key = True
 
     bank: int = Field(ge=0)
     description: str

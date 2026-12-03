@@ -126,6 +126,15 @@ def test_layout_letters_match_fields(tree: Tree) -> None:
         tree.load()
 
 
+def test_a_register_another_unit_adds_belongs_to_that_unit(spec: Any) -> None:
+    """FP adds FP_STATE_MODIFIED to the base HIDDEN group through a member directory of its own."""
+    hidden = spec.registry.get("isa/registers/HIDDEN")
+    added = spec.registry.get("isa/registers/HIDDEN/FP_STATE_MODIFIED")
+    assert added in list(hidden.members)
+    assert spec.registry.origin(added.path) == "isa/extensions/FP"
+    assert added.source_file == "isa/extensions/fp/registers/hidden/fp_state_modified/register.yaml"
+
+
 def test_added_registers_follow_the_target_group(tree: Tree) -> None:
     tree.write("isa/extensions/wait/registers/register.yaml", "- special\n")
     tree.write("isa/extensions/wait/registers/special/group.yaml", "name: SPECIAL\naugments: isa/registers/SPECIAL\n")

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Protocol
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
@@ -43,9 +44,16 @@ def label(path: str) -> str:
     return "bedrock:" + _LABEL.sub("-", path.replace("#", ":"))
 
 
-def tbd(entity: object) -> str:
+class Adoptable(Protocol):
+    """A declaration, or a row of a generated table, that says whether the specification has adopted it yet."""
+
+    @property
+    def tbd(self) -> bool: ...
+
+
+def tbd(item: Adoptable) -> str:
     """The TBD mark after the name of something the specification keeps but has not adopted yet."""
-    return r"\BedrockTBD{}" if getattr(entity, "tbd", False) else ""
+    return r"\BedrockTBD{}" if item.tbd else ""
 
 
 def environment(directories: Iterable[Path]) -> Environment:
