@@ -10,6 +10,7 @@ SPEC = Path(__file__).resolve().parents[2]
 
 def elf_tree(root: Path) -> Path:
     """root with isa/ linked to the spec's ISA and elf/ copied, to change before loading."""
+    root.mkdir(parents=True, exist_ok=True)
     (root / "isa").symlink_to(SPEC / "isa")
     shutil.copytree(SPEC / "elf", root / "elf", ignore=shutil.ignore_patterns("engine"))
     return root
