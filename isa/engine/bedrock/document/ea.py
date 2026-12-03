@@ -8,6 +8,7 @@ from __future__ import annotations
 import itertools
 from dataclasses import dataclass
 
+from bedrock.bits import BitPattern
 from bedrock.document.bit_diagram import Segment, byte_strings, diagram_bytes, diagram_field
 from bedrock.document.ea_flow import Flow, flow
 from bedrock.ea.address import Address, FixedRegister, Update
@@ -83,7 +84,7 @@ def compact(render: Render, profile: EaProfile) -> str:
 def descriptors(render: Render, profile: EaProfile) -> str:
     """Each extended descriptor of the profile, shorter descriptors first."""
     found = [form for form in profile.all_forms if isinstance(form, ExtendedForm)]
-    found.sort(key=lambda form: (form.descriptor_length(), _range(form.encoding.text)))
+    found.sort(key=lambda form: (form.descriptor_length(), _range(form.encoding)))
     rows = [IndexRow(" ".join(byte_strings(form.encoding.text)), "", form.notations()[0], form) for form in found]
     escapes = [form for form in profile.forms if isinstance(form, EscapeForm)]
     return render.template("ea_descriptors.tex.j2", profile=profile, rows=rows, escapes=escapes)
@@ -212,12 +213,10 @@ def _source(profile: EaProfile, spec: IsaSpec) -> EaProfile:
     return next(found for unit in spec.units if (found := unit.content(EA)) is not None and first in found.forms)
 
 
-def _range(bits: str) -> tuple[int, int]:
-    """The lowest and the highest value of a bit string, with each bit but 0 and 1 free."""
-    plain = bits.replace(" ", "")
-    low = int("".join(bit if bit in "01" else "0" for bit in plain), 2)
-    high = int("".join(bit if bit in "01" else "1" for bit in plain), 2)
-    return low, high
+def _range(pattern: BitPattern) -> tuple[int, int]:
+    """The lowest and the highest value of a bit pattern, with each bit but 0 and 1 free."""
+    free = ((1 << pattern.width) - 1) & ~pattern.fixed_mask
+    return pattern.fixed_value, pattern.fixed_value | free
 
 
 def _values(values: list[int]) -> str:

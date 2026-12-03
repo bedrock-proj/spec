@@ -100,14 +100,13 @@ class Context:
 
     @property
     def header_bits(self) -> int:
-        return len(self.form.opcode_space.get().framing.text) + len(self.variant.encoding.text)
+        return self.form.opcode_space.get().framing.width + self.variant.encoding.width
 
     def header_run(self, operand: Operand) -> tuple[int, int]:
         """The lowest header bit and the width of a field operand, with bit header_bits - 1 the first bit of byte 0."""
         letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
-        encoding = self.variant.encoding.text
-        last = encoding.rindex(letter)
-        return len(encoding) - 1 - last, self.variant.encoding.run(letter).width
+        run = self.variant.encoding.run(letter)
+        return run.lsb, run.width
 
     def field_bits(self, operand: Operand) -> int:
         """The bits of a field operand in this variant, or the payload bits of a payload operand."""

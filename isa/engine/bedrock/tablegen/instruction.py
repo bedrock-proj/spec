@@ -163,7 +163,7 @@ class Instructions:
         body += _lets(header, widths)
         signed = {operand.name for operand in form.payload if self.renderers.of(operand, where).signed_payload(operand)}
         body += _payload_order(form, variant, [operand for _, operand in operands], signed, where)
-        if self.length_field in form.opcode_space.get().framing.text:
+        if self.length_field in form.opcode_space.get().framing.letters:
             body.append("let HasLength = 1;")
         repeat = instruction.repeat
         if repeat is not None and repeat.rep:
