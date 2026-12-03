@@ -114,7 +114,6 @@ class KeySpec:
     key: type[Key[Any]]
     scope: type[KeyScope]
     width: int | None
-    owner: str | None = None
 
     @classmethod
     def parse(cls, annotation: Any) -> list[KeySpec]:

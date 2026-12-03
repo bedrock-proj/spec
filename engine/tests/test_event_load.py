@@ -62,7 +62,15 @@ def test_frame_header_follows_figure_14_2(spec: Any) -> None:
 def test_frame_types_follow_table_14_6(spec: Any) -> None:
     types = spec.base.content(FRAME_TYPES)
     assert [
-        (t.name, t.code, t.payload_bytes, t.allocated_bytes, t.total_bytes(64), t.frame_size(64), t.last_slot)
+        (
+            t.name,
+            t.code,
+            t.payload_bytes,
+            t.allocated_bytes,
+            t.total_bytes(64),
+            t.frame_size(64),
+            t.payload_slots[-1].get().name if t.payload_slots else None,
+        )
         for t in types
     ] == [
         ("BASIC", 0, 0, 0, 64, 8, None),

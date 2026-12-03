@@ -32,7 +32,6 @@ class Render:
     fragments: list[Fragment]
     # The name of the extension that declares each declaration an extension adds to another unit's, by path.
     extensions: dict[str, str] = field(default_factory=dict)
-    calls: list[str] = field(default_factory=list)
     # Each prose file and the declaration that names it in prose:.
     owners: dict[str, Entity] = field(init=False)
 
@@ -82,7 +81,6 @@ class Render:
         chosen = [fragment for fragment in self.fragments if fragment.name == name and fragment.matches(target, tag)]
         if not chosen:
             raise LoadError(f"{where}: {path} has no fragment {name!r}")
-        self.calls.append(f"{path} {name}")
         return chosen[0].render(self, target)
 
 
