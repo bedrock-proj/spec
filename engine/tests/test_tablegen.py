@@ -39,6 +39,11 @@ def test_header_bits_follow_the_declaration(files: dict[str, str]) -> None:
     assert "Inst{21" not in text
 
 
+def test_ea_operand_as_wide_as_a_register_pair(files: dict[str, str]) -> None:
+    # LDP <ea>, PAIRn loads the 16 bytes of both registers of the pair, so its EA operand reads 128 bits.
+    assert "(ins EAEAW128NoIMM:$memory, RegGENERALPairs:$dst)" in record(files, "LDP_0_0")
+
+
 def test_only_the_representative_instructions(files: dict[str, str]) -> None:
     assert "\ndef SUB_" not in files["BedrockGenInstructions.td"]
 

@@ -14,6 +14,11 @@ class GroupOperand(GroupSelectorMixin, ValueConstraintMixin, WidthMixin, Operand
         self.check_field_width(letter, width, where)
         return super().field_values(letter, width, where)
 
+    def named_width(self, size: int | None, where: str) -> int | str:
+        """The operand's own width, or else the width of a register of its group."""
+        own = self.value_bits(size, where)
+        return own if own is not None else self.group.get().width
+
     def _group_notation(self, notation: str | None, field: str) -> str:
         if notation is None:
             raise LoadError(f"{self.group.path} has no {field}, so {self.name} has no assembler syntax")

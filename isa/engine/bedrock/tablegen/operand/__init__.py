@@ -15,9 +15,8 @@ from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
+from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
-from bedrock.local_name import LocalName
-from bedrock.ref import Ref
 from bedrock.size import Size
 from bedrock.tablegen.register import Registers
 from bedrock.tablegen.td import Record
@@ -96,22 +95,14 @@ class Context:
         letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
         return self.variant.encoding.run(letter).width
 
-    def width(self, operand: Any) -> int | None:
+    def width(self, operand: Operand) -> int | None:
         """The bits of the value that the operand reads or writes, or None when it states no width."""
-        width = getattr(operand, "width", None)
-        if width is None:
+        if not isinstance(operand, WidthMixin):
             return None
-        if isinstance(width, Ref):
-            target = width.get()
-            assert isinstance(target, Size)
-            return target.bytes * 8
-        assert isinstance(width, LocalName)
-        target = width.get()
-        if target.sets_size:
-            if self.size is None:
-                raise LoadError(f"{self.where}: {operand.name} takes the width of {target.name}, which has no value")
-            return self.size.bytes * 8
-        return self.width(target)
+        bits = operand.value_bits(self.size.bytes * 8 if self.size is not None else None, self.where)
+        if isinstance(bits, str):
+            raise LoadError(f"{self.where}: the implementation sets the width of {operand.name} ({bits})")
+        return bits
 
 
 class OperandRenderer[O: Operand](ABC):
