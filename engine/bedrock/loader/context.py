@@ -117,6 +117,9 @@ class Validation:
     load: LoadContext
     origin: str
 
+    def extended[N: BaseModel](self, model: type[N]) -> type[N]:
+        return self.load.extended(model, self.origin)
+
 
 def validation(info: ValidationInfo) -> Validation | None:
     """The load's validation context, or None when the model is validated outside a load."""

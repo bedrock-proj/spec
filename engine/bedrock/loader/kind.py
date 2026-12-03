@@ -20,6 +20,7 @@ from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.layout import LayoutMixin
 from bedrock.loader.context import LoadContext, Validation
+from bedrock.loader.element import members
 from bedrock.loader.registration import register
 from bedrock.value_table import ValueTable
 from bedrock.value_table.owner import ValueTableOwnerMixin
@@ -117,7 +118,7 @@ def load_directory(
     collection: Collection[Any, Any] = Collection((), ())
     collection.path = path
     collection.layout = layout
-    for member_directory, relative in layout.members(context, directory):
+    for member_directory, relative in members(context, layout, directory):
         for data in expand_member(context.read(relative), relative):
             member = load_element(context, element, data, relative, member_directory, path, parent)
             if isinstance(member, Addition):

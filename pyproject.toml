@@ -165,3 +165,8 @@ name = "The TableGen generator does not know the document generator"
 type = "forbidden"
 source_modules = ["bedrock.tablegen"]
 forbidden_modules = ["bedrock.document", "bedrock.generator"]
+
+[[tool.importlinter.contracts]]
+name = "No package imports its siblings in a cycle"
+type = "acyclic_siblings"
+ancestors = ["bedrock"]

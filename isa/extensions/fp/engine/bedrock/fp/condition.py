@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import IntEnum
 
 from bedrock.errors import LoadError
-from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.notation import SyntaxPlace
 from bedrock.operand_table import OperandTable
 from bedrock.operand_table.kind import OperandTableKind
 from bedrock.value_table.named import TableValue

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.loader.context import LoadContext
+from bedrock.notation import SyntaxPlace
 from bedrock.value_table import ValueTable
 from bedrock.value_table.named import TableValue
 

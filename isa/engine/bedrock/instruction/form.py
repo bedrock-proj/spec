@@ -18,7 +18,6 @@ from bedrock.instruction.operand.place import Place
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.operand_sum import OperandSum
 from bedrock.instruction.overlap import Overlap
-from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.key.bit_range import BitRange
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
@@ -27,6 +26,7 @@ from bedrock.key.scope import CollectionScope
 from bedrock.key.slot import Slot
 from bedrock.loader.context import LoadContext, validation
 from bedrock.local_name import LocalName
+from bedrock.notation import SyntaxPlace
 from bedrock.opcode_space import OpcodeSpace
 from bedrock.ref import Ref
 from bedrock.unit.scope import OpcodePattern

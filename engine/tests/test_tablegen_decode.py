@@ -87,8 +87,8 @@ from bedrock.instruction.operand.group.register_pair import RegisterPairOperand
 from bedrock.instruction.operand.next_instruction import NextInstructionOperand
 from bedrock.instruction.operand.size import SizeOperand
 from bedrock.instruction.operand.table import TableOperand
-from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.isa import IsaSpec
+from bedrock.notation import SyntaxPlace
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register.group_selector import GroupSelectorMixin
 

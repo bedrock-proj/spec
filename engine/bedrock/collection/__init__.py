@@ -11,7 +11,7 @@ from bedrock.collection.layout import IN_FILE, CollectionLayout
 from bedrock.key import Key
 from bedrock.key.keys import Keys
 from bedrock.key.scope import CollectionScope, KeyScope
-from bedrock.loader.context import validation
+from bedrock.schema_extension import ExtendingValidation
 
 
 class Collection[K: Key[Any], E]:
@@ -73,9 +73,9 @@ class Collection[K: Key[Any], E]:
 
             def extended(value: Any, inner: Any, info: core_schema.ValidationInfo) -> Any:
                 # A member takes the fields that the owners visible to the loading owner add (SchemaExtension).
-                context = validation(info)
-                if isinstance(value, dict) and context is not None:
-                    chosen = context.load.extended(model, context.origin)
+                context = info.context
+                if isinstance(value, dict) and isinstance(context, ExtendingValidation):
+                    chosen = context.extended(model)
                     if chosen is not model:
                         return chosen.model_validate(value, context=context)
                 return inner(value)

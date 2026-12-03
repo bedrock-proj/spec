@@ -20,8 +20,8 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.fixed_size import FixedSizeOperand
 from bedrock.instruction.privilege import Privilege
-from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.isa import IsaSpec
+from bedrock.notation import SyntaxPlace
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.table_values import TableValuesMixin
 from bedrock.value_constraint import ValueConstraintMixin

@@ -2,16 +2,13 @@ from __future__ import annotations
 
 import re
 import types
-from typing import TYPE_CHECKING, Any, TypeVar, Union, get_args, get_origin
+from typing import Any, TypeVar, Union, get_args, get_origin
 
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import core_schema
 
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
-
-if TYPE_CHECKING:
-    from bedrock.loader.registry import Registry
 
 PATH = re.compile(r"[a-z0-9_]+(?:/[A-Za-z0-9_]+)+(?:#[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)?")
 
@@ -35,8 +32,8 @@ class Ref[E: Entity]:
             raise RuntimeError(f"reference {self.path} is not resolved")
         return self._value  # type: ignore[return-value]
 
-    def resolve(self, registry: Registry) -> None:
-        found = registry.get(self.path)
+    def resolve(self, found: Entity | None) -> None:
+        """Binds the declaration the loader found at the path, None when there is none."""
         if found is None:
             raise LoadError(f"{self.path}: no declaration at this path")
         if not isinstance(found, self.target):

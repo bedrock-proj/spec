@@ -89,9 +89,21 @@ CONTRACTS = {
 }
 
 
+# Contracts over every package of the root: no sibling packages import each other in a cycle, at any depth.
+ACYCLIC = {"No package imports its siblings in a cycle"}
+
+
 def test_every_contract_is_checked() -> None:
     written = [contract["name"] for contract in PYPROJECT["tool"]["importlinter"]["contracts"]]
-    assert sorted(written) == sorted(CONTRACTS)
+    assert sorted(written) == sorted([*CONTRACTS, *ACYCLIC])
+
+
+@pytest.mark.parametrize("name", sorted(ACYCLIC))
+def test_acyclic_contract_covers_the_root(name: str) -> None:
+    (contract,) = (found for found in PYPROJECT["tool"]["importlinter"]["contracts"] if found["name"] == name)
+    assert contract["type"] == "acyclic_siblings"
+    assert contract["ancestors"] == [PYPROJECT["tool"]["importlinter"]["root_package"]]
+    assert "depth" not in contract and "skip_descendants" not in contract
 
 
 @pytest.mark.parametrize("name", CONTRACTS)

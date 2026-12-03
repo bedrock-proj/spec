@@ -9,10 +9,10 @@ from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationInfo
 
 from bedrock.errors import LoadError
 from bedrock.instruction.operand.place import Place
-from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.loader.context import Validation, validation
 from bedrock.loader.family import kind_literal
 from bedrock.local_name import LocalName
+from bedrock.notation import SyntaxPlace
 from bedrock.register.width import WidthRule
 
 # Looks up another operand of the same form by name.

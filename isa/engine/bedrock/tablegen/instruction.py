@@ -13,7 +13,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.place import Place
-from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.notation import SyntaxPlace
 from bedrock.tablegen.feature import Features
 from bedrock.tablegen.operand import Choice, Context, Definitions, Renderers
 from bedrock.tablegen.td import Record, bits, dag, field_name, identifier, string

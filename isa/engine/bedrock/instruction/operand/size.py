@@ -5,7 +5,7 @@ from typing import ClassVar, Literal
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
-from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.notation import SyntaxPlace
 from bedrock.size.set import SizeSet
 from bedrock.table_values import TableValuesMixin
 

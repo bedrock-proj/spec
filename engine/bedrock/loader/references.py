@@ -36,7 +36,7 @@ def resolve_all(context: LoadContext) -> None:
     for entity in registry:
         for ref, origin in _owned_refs(entity, registry.origin(entity.path), context.added, True):
             try:
-                ref.resolve(registry)
+                ref.resolve(registry.get(ref.path))
             except LoadError as error:
                 raise LoadError(f"{entity.path}: {error}") from None
             target = registry.origin(ref.path)

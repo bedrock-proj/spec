@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.notation import SyntaxPlace
 from bedrock.operand_table import OperandTable
 from bedrock.value_table.named import TableValue
 

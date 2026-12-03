@@ -8,7 +8,7 @@ from bedrock.errors import LoadError
 from bedrock.instruction.operand.fixed_size import FixedSizeOperand
 from bedrock.instruction.operand.size import SizeOperand
 from bedrock.instruction.operand.table import TableOperand
-from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.notation import SyntaxPlace
 from bedrock.tablegen.operand import Choice, Context, OperandRenderer
 from bedrock.tablegen.operand.value import immediate_operand
 

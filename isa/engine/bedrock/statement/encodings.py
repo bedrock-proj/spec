@@ -20,8 +20,8 @@ from bedrock.instruction.operand.fixed_size import FixedSizeOperand
 from bedrock.instruction.operand.size import SizeOperand
 from bedrock.instruction.operand_sum import OperandSum
 from bedrock.instruction.overlap import Overlap
-from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.loader.registry import Registry
+from bedrock.notation import SyntaxPlace
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.size import Size
 from bedrock.statement.line import Box, Hole, Part, Token, axes, shape

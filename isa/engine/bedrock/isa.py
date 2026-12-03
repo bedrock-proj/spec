@@ -11,7 +11,6 @@ from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
-from bedrock.cpuid.field import CpuidField
 from bedrock.ea.form import EaForm
 from bedrock.ea.update import UpdateAmount
 from bedrock.entity import spread_tbd
@@ -20,6 +19,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
+from bedrock.loader.element import members
 from bedrock.loader.family import kind_literal
 from bedrock.loader.kind import CollectionKind, Kind, apply_additions, bind_prose, check_prose, check_value_tables
 from bedrock.loader.references import resolve_all
@@ -37,9 +37,6 @@ BASE_MODULE = "bedrock.base"
 ENGINE_PART = "extension"
 EXTENSIONS = DirectoryLayout("extensions", "extension", "extension")
 ExtensionCollection = Collection[Name[CollectionScope], ExtensionUnit]
-
-Unit.model_rebuild(_types_namespace={"CpuidField": CpuidField})
-ExtensionUnit.model_rebuild(_types_namespace={"CpuidField": CpuidField})
 
 
 @dataclass
@@ -120,7 +117,7 @@ def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
     extensions: Collection[Any, ExtensionUnit] = Collection((), ())
     extensions.path, extensions.layout = "isa/extensions", EXTENSIONS
     if context.exists(EXTENSIONS.listing_file("isa")):
-        for directory, relative in EXTENSIONS.members(context, "isa"):
+        for directory, relative in members(context, EXTENSIONS, "isa"):
             unit = _unit(context, ExtensionUnit, relative, directory, extensions.path)
             extensions.add(unit, unit.identity)
     units = (base, *extensions)
@@ -130,7 +127,7 @@ def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
     for unit in units:
         for dependency in unit.depends:
             try:
-                dependency.resolve(context.registry)
+                dependency.resolve(context.registry.get(dependency.path))
             except LoadError as error:
                 raise LoadError(f"{unit.path}: depends on {error}") from None
     visible = _visible(base, units)

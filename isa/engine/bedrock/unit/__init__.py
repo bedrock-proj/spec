@@ -3,18 +3,15 @@ from __future__ import annotations
 import importlib
 from pathlib import PurePosixPath
 from types import ModuleType
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from pydantic import PrivateAttr
 
+from bedrock.bit_field import BitField
 from bedrock.entity import Entity
 from bedrock.loader.kind import Kind
 from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
-
-if TYPE_CHECKING:
-    # The CPUID modules reach the unit's scopes, so the ISA loader rebuilds the units once CpuidField exists.
-    from bedrock.cpuid.field import CpuidField
 
 
 class Unit(Entity):
@@ -67,9 +64,11 @@ class Unit(Entity):
 
 
 class ExtensionUnit(Unit):
-    """An extension. availability is its bit in the CPUID extension directory (manual 16.6)."""
+    """An extension. availability is its bit in the CPUID extension directory (manual 16.6); the CPUID extension class
+    checks that the bit is a predicate of that directory.
+    """
 
-    availability: Ref[CpuidField]
+    availability: Ref[BitField]
 
 
 def extensions(registry: Registry) -> list[ExtensionUnit]:

@@ -4,7 +4,7 @@ from typing import Any, ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
-from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.notation import SyntaxPlace
 from bedrock.operand_table import OperandTable
 from bedrock.table_values import TableValuesMixin
 
