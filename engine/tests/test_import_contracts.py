@@ -123,6 +123,7 @@ C_ABI_MODEL = {
     "bedrock.c_abi.memory_order",
     "bedrock.c_abi.preservation",
     "bedrock.c_abi.returns",
+    "bedrock.c_abi.stack",
 }
 C_ABI_DOCUMENT = {"bedrock.c_abi.document"}
 
