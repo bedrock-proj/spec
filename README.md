@@ -40,8 +40,10 @@ python3 -m venv .venv
 ```
 
 ```bash
-python3 -m pip install -e . --group test --group lint
+python3 -m pip install -e . --group test --group lint --group refactor
 ```
+
+The `refactor` group holds the tools that rename and move code with its references (rope), rewrite one code pattern in many files (LibCST), and report the type errors that a change leaves (pyright).
 
 ## Checks
 

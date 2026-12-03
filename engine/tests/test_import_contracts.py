@@ -87,3 +87,4 @@ def test_package_lists_name_every_source_directory() -> None:
     assert wheel["packages"] == [f"{directory}/bedrock" for directory in SOURCES]
     assert wheel["dev-mode-dirs"] == SOURCES
     assert PYPROJECT["tool"]["pytest"]["ini_options"]["pythonpath"] == SOURCES
+    assert PYPROJECT["tool"]["pyright"]["extraPaths"] == SOURCES
