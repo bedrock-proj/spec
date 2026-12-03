@@ -14,7 +14,7 @@ from bedrock.elf.document import code_model, dwarf, header, linking, loading, re
 from bedrock.elf.dwarf import DwarfNumbers
 from bedrock.elf.header import Header
 from bedrock.elf.linking import PltEntry
-from bedrock.elf.loading import EntryPointRules, EntryState, SegmentPermissions
+from bedrock.elf.loading import EntryPointRules, EntryState, SectionFlags, SegmentPermissions
 from bedrock.elf.relocation.kind import RELOCATIONS
 from bedrock.elf.slot_list import SlotList
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
@@ -40,6 +40,7 @@ def fragments(spec: ElfSpec) -> list[Fragment]:
         Fragment(EntryPointRules, "rules", loading.entry_point),
         Fragment(SegmentPermissions, "mappings", loading.permissions),
         Fragment(EntryState, "state", loading.entry_state),
+        Fragment(SectionFlags, "flags", loading.section_flags),
         Fragment(SlotList, "entries", linking.got),
         Fragment(PltEntry, "layout", lambda render, found: linking.plt(render, found, spec)),
         Fragment(TlsModels, "models", linking.models),

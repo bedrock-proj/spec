@@ -22,8 +22,8 @@ that its own header states. A byte of a mapped page that no segment covers has a
 \subsection{Page Permissions}\label{bedrock-section:program_loading:page-permissions}
 
 The \texttt{p\_flags} of a \texttt{PT\_LOAD} decide the leaf descriptors of the pages of the segment. The table lists
-every value of \texttt{p\_flags} that a loader accepts. For each value, the leaf has the \texttt{AM} value of the Leaf
-AM column, and each field of the last column is 1. A loader does not load an image with a \texttt{PT\_LOAD} whose
+every value of \texttt{p\_flags} that a loader accepts. For each value, it gives the \texttt{AM} value of the leaf and
+the leaf fields that are 1. A loader does not load an image with a \texttt{PT\_LOAD} whose
 \texttt{p\_flags} the table does not list.
 
 \BedrockFragment{elf/SEGMENT_PERMISSIONS}{mappings}

@@ -6,8 +6,9 @@ A Bedrock object is an ELF file whose identification is the one that
 \texttt{ET\_DYN}.
 
 A Bedrock ELF file follows the System V ABI wherever this document gives no rule of its own. Bedrock defines no value
-in the processor-specific ranges of section indexes, section types, section flags, segment types, segment flags and
-dynamic tags. Each value in these ranges is reserved.
+in the processor-specific ranges of section indexes, section types, segment types, segment flags and dynamic tags. In
+the processor-specific range of section flags, it defines only the flags that
+\nameref{bedrock-section:sections_and_symbols:section-flags} gives. Each other value in these ranges is reserved.
 
 A Bedrock object has no \texttt{SHT\_REL} section. Each of its relocation sections is \texttt{SHT\_RELA}, holds
 \texttt{Elf64\_Rela} entries, and has a name that starts with \texttt{.rela}. Ordinary symbols are in \texttt{.symtab},

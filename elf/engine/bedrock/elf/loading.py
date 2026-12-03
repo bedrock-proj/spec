@@ -1,5 +1,5 @@
-"""Program loading: the meaning of e_entry (U-159), the page permissions of a loadable segment (U-160) and the state
-at the program entry (U-164).
+"""Program loading: the meaning of e_entry (U-159), the page permissions of a loadable segment (U-160), the
+processor section flags that decide them, and the state at the program entry (U-164).
 """
 
 from __future__ import annotations
@@ -112,6 +112,44 @@ class SegmentPermissionsKind(DeclarationKind[object, SegmentPermissions]):
                 raise LoadError(f"{permissions.path}: {row.path} is not a value of a field of {owner_of[0].path}")
 
 
+# The bits of sh_flags that the gABI reserves for processor-specific semantics (System V gABI, Sections, Figure 4-11,
+# https://www.sco.com/developers/gabi/latest/ch4.sheader.html, read 2026-12-03).
+SHF_MASKPROC = 0xF000_0000
+
+
+class SectionFlag(BaseModel):
+    """A processor-specific section flag: its name, its bits in sh_flags and what a section with it holds."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(pattern=r"^SHF_[A-Z0-9_]+$")
+    value: int = Field(gt=0)
+    description: str
+
+    @model_validator(mode="after")
+    def _processor_bits(self) -> Self:
+        if self.value & ~SHF_MASKPROC:
+            raise ValueError(f"{self.name}: {self.value:#x} has a bit outside SHF_MASKPROC")
+        return self
+
+
+class SectionFlags(Entity):
+    """The processor-specific section flags that the ABI defines; each other SHF_MASKPROC bit is reserved."""
+
+    description: str
+    flags: list[SectionFlag] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _distinct(self) -> Self:
+        for index, flag in enumerate(self.flags):
+            for other in self.flags[:index]:
+                if flag.name == other.name:
+                    raise ValueError(f"{flag.name} has two entries")
+                if flag.value & other.value:
+                    raise ValueError(f"{other.name} and {flag.name} share a bit")
+        return self
+
+
 class EntryStack(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -143,3 +181,4 @@ class EntryState(Entity):
 ENTRY_POINT = DeclarationKind("entry_point", "entry_point.yaml", EntryPointRules)
 SEGMENT_PERMISSIONS = SegmentPermissionsKind("segment_permissions", "segment_permissions.yaml", SegmentPermissions)
 ENTRY_STATE = DeclarationKind("entry_state", "entry_state.yaml", EntryState)
+SECTION_FLAGS = DeclarationKind("section_flags", "section_flags.yaml", SectionFlags)

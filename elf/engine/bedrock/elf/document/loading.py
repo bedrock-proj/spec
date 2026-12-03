@@ -1,8 +1,10 @@
-"""The program loading tables: the entry point rules, the segment permissions and the program entry state."""
+"""The program loading tables: the entry point rules, the segment permissions, the processor section flags and the
+program entry state.
+"""
 
 from __future__ import annotations
 
-from bedrock.elf.loading import ENTRY_MEANINGS, EntryPointRules, EntryState, SegmentPermissions
+from bedrock.elf.loading import ENTRY_MEANINGS, EntryPointRules, EntryState, SectionFlags, SegmentPermissions
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape
 
@@ -29,6 +31,11 @@ def permissions(render: Render, permissions: SegmentPermissions) -> str:
         for mapping in permissions.mappings
     ]
     return render.template("segment_permissions.tex.j2", permissions=permissions, rows=rows)
+
+
+def section_flags(render: Render, flags: SectionFlags) -> str:
+    rows = [(_code(flag.name), _code(f"0x{flag.value:08x}"), escape(flag.description)) for flag in flags.flags]
+    return render.template("section_flags.tex.j2", flags=flags, rows=rows)
 
 
 def entry_state(render: Render, state: EntryState) -> str:

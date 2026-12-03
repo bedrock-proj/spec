@@ -18,7 +18,15 @@ def test_declared_rules() -> None:
     assert found["ET_DYN", "executable"] is EntryKind.LOAD_BIAS_RELATIVE
     permissions = spec.registry.get("elf/SEGMENT_PERMISSIONS")
     assert isinstance(permissions, SegmentPermissions)
-    assert {mapping.am.get().name for mapping in permissions.mappings} == {"R", "RW", "RX"}
+    assert {mapping.am.get().name for mapping in permissions.mappings} == {"R", "RW", "RX", "X"}
+
+
+def test_execute_only_segment_selects_the_execute_access_value() -> None:
+    spec = load_elf(SPEC)
+    permissions = spec.registry.get("elf/SEGMENT_PERMISSIONS")
+    assert isinstance(permissions, SegmentPermissions)
+    (mapping,) = [mapping for mapping in permissions.mappings if mapping.flags == ["PF_X"]]
+    assert mapping.am.get() is spec.registry.get("isa/PAGE_TABLE/AM#X")
 
 
 def test_et_dyn_rule_without_its_image(tmp_path: Path) -> None:
@@ -45,4 +53,33 @@ def test_fields_of_two_descriptors(tmp_path: Path) -> None:
         "am: isa/PAGE_TABLE/AM#R, set: [isa/PAGE_TABLE#TABLE.P,",
     )
     with pytest.raises(LoadError, match="not of one descriptor"):
+        load_elf(root)
+
+
+def test_processor_section_flag_outside_the_processor_mask(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/section_flags.yaml", "value: 0x20000000", "value: 0x00100000")
+    with pytest.raises(LoadError, match="SHF_MASKPROC"):
+        load_elf(root)
+
+
+def test_two_processor_section_flags_with_one_name(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/section_flags.yaml",
+        "flags:\n",
+        'flags:\n  - {name: SHF_BEDROCK_PURECODE, value: 0x10000000, description: "Another flag."}\n',
+    )
+    with pytest.raises(LoadError, match="SHF_BEDROCK_PURECODE has two entries"):
+        load_elf(root)
+
+
+def test_two_processor_section_flags_with_one_bit(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/section_flags.yaml",
+        "flags:\n",
+        'flags:\n  - {name: SHF_BEDROCK_OTHER, value: 0x30000000, description: "Another flag."}\n',
+    )
+    with pytest.raises(LoadError, match="share a bit"):
         load_elf(root)

@@ -10,6 +10,18 @@ an \texttt{SHT\_PROGBITS} section with \texttt{SHF\_ALLOC} and \texttt{SHF\_EXEC
 unwind information of \nameref{bedrock-chapter:debugging}. It is an \texttt{SHT\_PROGBITS} section with
 \texttt{SHF\_ALLOC}.
 
+\subsection{Section Flags}\label{bedrock-section:sections_and_symbols:section-flags}
+
+The table gives each section flag that Bedrock defines in the bits of \texttt{SHF\_MASKPROC}, with the content of a
+section that has the flag.
+
+\BedrockFragment{elf/SECTION_FLAGS}{flags}
+
+A section with \texttt{SHF\_BEDROCK\_PURECODE} also has \texttt{SHF\_EXECINSTR}. A linker sets \texttt{PF\_R} in each
+\texttt{PT\_LOAD} that holds a section without \texttt{SHF\_BEDROCK\_PURECODE}. When every section in a
+\texttt{PT\_LOAD} has \texttt{SHF\_BEDROCK\_PURECODE}, the linker may give that segment the \texttt{p\_flags} value
+\texttt{PF\_X}.
+
 \subsection{Symbol Model}\label{bedrock-section:sections_and_symbols:symbol-model}
 
 The binding and the type of a symbol are in \texttt{st\_info}, encoded as the System V ABI defines. A Bedrock symbol has

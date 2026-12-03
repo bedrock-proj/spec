@@ -1,0 +1,6 @@
+identifier: SECTION_FLAGS
+name: "processor section flags"
+description: "The section flags that Bedrock defines in the processor-specific range of section flags."
+flags:
+  - {name: SHF_BEDROCK_PURECODE, value: 0x20000000,
+     description: "Holds only instructions. No data access reads a byte of the section."}
