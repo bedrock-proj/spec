@@ -63,9 +63,11 @@ The table gives the reserved entries at the GOT base.
 
 \subsection{PLT Layout}\label{bedrock-section:dynamic_linking:plt-layout}
 
-The table gives the contents of an ordinary PLT entry. Bytes gives the encoding of each instruction without its
-payload. The addend of the relocation is the offset of its field from the start of the instruction, as
-\nameref{bedrock-section:relocations:expression-model} requires.
+An ordinary PLT entry has one of two forms. Each PLT entry of an image whose
+\texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_AND} has \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI} has the CFI
+form. Each PLT entry of any other image has the default form. The tables give the contents of each form. Bytes gives
+the encoding of each instruction without its payload. In both forms, the addend of the relocation is the offset of its
+field from the start of the instruction, as \nameref{bedrock-section:relocations:expression-model} requires.
 
 \BedrockFragment{elf/PLT}{layout}
 
@@ -112,3 +114,26 @@ has the symbol, the place and the ELF addend of the original relocation.
 \BedrockFragment{elf/GOT}{relaxations}
 
 A linker creates no GOT slot for a symbol when no reference to that slot remains after relaxation.
+
+\subsection{Landing Requirements}\label{bedrock-section:dynamic_linking:landing-requirements}
+
+In an object with \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, each address that an indirect control transfer can
+reach starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND}. The tools that make the object put each of
+these instructions in place:
+\begin{itemize}
+\item The producer of a relocatable object puts \BedrockRef{isa/extensions/CFI/instructions/CFILAND} at each address
+that an indirect control transfer of the same object reaches. It also puts one at each address that leaves the object.
+Such an address includes each symbol that a static linker can put in \texttt{.dynsym}.
+\item The resolver or the fast function that the function word of a TLS descriptor names starts with
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND}. This applies also to a function that only the loader defines.
+\item A static linker makes each PLT entry in the CFI form of \nameref{bedrock-section:dynamic_linking:plt-layout}.
+\item A veneer of a static linker starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND} when an indirect
+control transfer can reach it.
+\item When a veneer of a static linker reaches a target in the same image with an indirect control transfer, and that
+target does not start with \BedrockRef{isa/extensions/CFI/instructions/CFILAND}, the static linker makes a second
+veneer. The second veneer starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND} and reaches the target with
+a direct control transfer. The first veneer reaches the second veneer in place of the target.
+\end{itemize}
+A static linker may replace a \BedrockRef{isa/extensions/CFI/instructions/CFILAND} with a
+\BedrockRef{isa/instructions/NOP} when it proves that no indirect control transfer reaches the address of that
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND}.

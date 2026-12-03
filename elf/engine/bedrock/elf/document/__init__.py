@@ -15,6 +15,7 @@ from bedrock.elf.dwarf import DwarfNumbers
 from bedrock.elf.header import Header
 from bedrock.elf.linking import GlobalOffsetTable, PltEntry
 from bedrock.elf.loading import EntryPointRules, EntryState, SectionFlags, SegmentPermissions
+from bedrock.elf.property import ProgramProperties
 from bedrock.elf.relocation.kind import RELOCATIONS
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
@@ -43,6 +44,8 @@ def fragments(spec: ElfSpec) -> list[Fragment]:
         Fragment(GlobalOffsetTable, "entries", linking.got),
         Fragment(GlobalOffsetTable, "relaxations", lambda render, found: linking.got_relaxation(render, found, spec)),
         Fragment(PltEntry, "layout", lambda render, found: linking.plt(render, found, spec)),
+        Fragment(ProgramProperties, "types", linking.property_types),
+        Fragment(ProgramProperties, "bits", linking.property_bits),
         Fragment(TlsModels, "models", linking.models),
         Fragment(ThreadControlBlock, "slots", linking.tcb),
         Fragment(TlsDescriptor, "slots", linking.descriptor),

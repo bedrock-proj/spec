@@ -9,6 +9,7 @@ from bedrock.elf.dwarf import DWARF
 from bedrock.elf.header import HEADER
 from bedrock.elf.linking import GOT, PLT
 from bedrock.elf.loading import ENTRY_POINT, ENTRY_STATE, SECTION_FLAGS, SEGMENT_PERMISSIONS
+from bedrock.elf.property import PROPERTIES
 from bedrock.elf.relocation.kind import RELOCATIONS
 from bedrock.elf.tls import TCB, TLS_DESCRIPTOR, TLS_MODELS
 from bedrock.loader.kind import Kind
@@ -20,6 +21,7 @@ KINDS: tuple[Kind[Any, Any], ...] = (
     SEGMENT_PERMISSIONS,
     ENTRY_STATE,
     SECTION_FLAGS,
+    PROPERTIES,
     RELOCATIONS,
     GOT,
     PLT,

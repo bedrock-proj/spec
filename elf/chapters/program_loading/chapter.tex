@@ -54,7 +54,8 @@ These all use pre-segment virtual addresses with the same meaning:
 The functions of an executable image and of its ordinary shared objects share one linkage domain. A function symbol of
 any of them is a near-call entry address. The ordinary dynamic-linking contract covers near calls. A linker supplies a veneer for a transfer that changes
 \BedrockRef{isa/registers/SEGMENT/CS}, and the veneer is the near-call entry address of that transfer. A veneer keeps every register that a call through a PLT entry
-keeps, except \BedrockRef{isa/registers/SEGMENT/CS}.
+keeps, except \BedrockRef{isa/registers/SEGMENT/CS}. In an image with \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI},
+each veneer follows \nameref{bedrock-section:dynamic_linking:landing-requirements}.
 
 \subsection{Program Entry State}\label{bedrock-section:program_loading:program-entry-state}
 

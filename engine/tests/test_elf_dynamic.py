@@ -1,4 +1,4 @@
-"""GOT, PLT, TLS models, the TLS descriptor and the thread control block."""
+"""GOT, PLT, program properties, TLS models, the TLS descriptor and the thread control block."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from elf_tree import SPEC, elf_tree, replace
 from bedrock.elf.abi import load_elf
 from bedrock.elf.document import renderer
 from bedrock.elf.linking import GlobalOffsetTable, PltEntry
+from bedrock.elf.property import ProgramProperties
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor
 from bedrock.errors import LoadError
 
@@ -83,15 +84,29 @@ def test_got_entries_belong_to_the_got_only(path: str) -> None:
         render.fragment(path, "entries", "test")
 
 
-def test_plt_entry_layout() -> None:
+def test_plt_forms_fill_the_entry() -> None:
     spec = load_elf(SPEC)
     plt = spec.registry.get("elf/PLT")
     assert isinstance(plt, PltEntry)
-    layout = plt.layout(spec.registry)
-    ((offset, _, jump),) = layout.statements
-    assert offset == 0
-    assert (jump.payloads[0].offset, jump.payloads[0].bits) == (3, 64)
-    assert layout.padding_offset + layout.padding_count * len(layout.padding.data) == 32
+    placed = {}
+    for form in plt.forms:
+        layout = plt.layout(spec.registry, form)
+        assert layout.padding_offset + layout.padding_count * len(layout.padding.data) == 32
+        placed[form.name] = [
+            (offset, statement.assembly, [(payload.offset, payload.bits) for payload in encoded.payloads])
+            for offset, statement, encoded in layout.statements
+        ]
+    assert placed == {
+        "default": [(0, "JMP.Q [PC + disp64]", [(3, 64)])],
+        "CFI": [(0, "CFILAND", []), (1, "JMP.Q [PC + disp64]", [(3, 64)])],
+    }
+
+
+def test_plt_form_longer_than_the_entry(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/plt.yaml", "bytes: 32", "bytes: 11")
+    with pytest.raises(LoadError, match="CFI form: -1 bytes after the statements"):
+        load_elf(root)
 
 
 def test_plt_names_a_relocation_that_is_gone(tmp_path: Path) -> None:
@@ -107,6 +122,70 @@ def test_plt_entry_too_short(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
     replace(root / "elf/plt.yaml", "bytes: 32", "bytes: 8")
     with pytest.raises(LoadError, match="not a whole number of NOP"):
+        load_elf(root)
+
+
+def test_program_property_bits_follow_the_declaration_order() -> None:
+    properties = load_elf(SPEC).registry.get("elf/PROPERTIES")
+    assert isinstance(properties, ProgramProperties)
+    numbered = {
+        prop.name: [(number, bit.name) for number, bit in enumerate(bit_set.bits)]
+        for bit_set in properties.bit_sets
+        for prop in bit_set.properties
+    }
+    assert numbered["GNU_PROPERTY_BEDROCK_FEATURE_1_AND"] == [(0, "GNU_PROPERTY_BEDROCK_FEATURE_1_CFI")]
+    assert numbered["GNU_PROPERTY_BEDROCK_ISA_1_NEEDED"][5] == (5, "GNU_PROPERTY_BEDROCK_ISA_1_CFI")
+    assert numbered["GNU_PROPERTY_BEDROCK_ISA_1_USED"] == numbered["GNU_PROPERTY_BEDROCK_ISA_1_NEEDED"]
+
+
+@pytest.mark.parametrize("value", ["0xbfffffff", "0xe0000000"])
+def test_program_property_type_outside_the_processor_range(tmp_path: Path, value: str) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/properties.yaml", "type: 0xc0000002", f"type: {value}")
+    with pytest.raises(LoadError, match="outside GNU_PROPERTY_LOPROC"):
+        load_elf(root)
+
+
+def test_two_program_properties_with_one_type(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/properties.yaml", "type: 0xc0000002", "type: 0xc0000000")
+    with pytest.raises(LoadError, match="share the type 0xc0000000"):
+        load_elf(root)
+
+
+def test_program_property_bit_names_a_missing_extension(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/properties.yaml", "extension: isa/extensions/WAIT}", "extension: isa/extensions/AWAIT}")
+    with pytest.raises(LoadError, match="isa/extensions/AWAIT: no declaration"):
+        load_elf(root)
+
+
+def test_two_program_property_bits_with_one_name(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/properties.yaml",
+        "{name: GNU_PROPERTY_BEDROCK_ISA_1_WAIT,",
+        "{name: GNU_PROPERTY_BEDROCK_ISA_1_FP,",
+    )
+    with pytest.raises(LoadError, match="GNU_PROPERTY_BEDROCK_ISA_1_FP has two entries"):
+        load_elf(root)
+
+
+def test_two_program_property_bits_with_one_extension(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/properties.yaml", "extension: isa/extensions/WAIT}", "extension: isa/extensions/FP}")
+    with pytest.raises(LoadError, match="isa/extensions/FP has two bits"):
+        load_elf(root)
+
+
+def test_program_property_bits_miss_an_extension(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/properties.yaml",
+        "      - {name: GNU_PROPERTY_BEDROCK_ISA_1_WAIT, extension: isa/extensions/WAIT}\n",
+        "",
+    )
+    with pytest.raises(LoadError, match="isa/extensions/WAIT has no bit"):
         load_elf(root)
 
 

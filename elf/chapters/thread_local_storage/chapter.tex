@@ -78,7 +78,10 @@ object that defines the variable is loaded.
 \subsection{TLSDESC Call ABI}\label{bedrock-section:thread_local_storage:tlsdesc-call-abi}
 
 A TLSDESC reference is two adjacent instructions. The address instruction writes the address of the descriptor to
-\BedrockRef{isa/registers/GENERAL/R0}. The call instruction then calls through offset 0 of the descriptor.
+\BedrockRef{isa/registers/GENERAL/R0}. The call instruction then calls through offset 0 of the descriptor. In an image
+with \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, the function that this indirect call reaches starts with
+\BedrockRef{isa/extensions/CFI/instructions/CFILAND}, as \nameref{bedrock-section:dynamic_linking:landing-requirements}
+gives.
 \nameref{bedrock-section:thread_local_storage:tlsdesc-local-exec-relaxation} gives both instructions. In source, the
 displacement of the address instruction names the variable with a TLSDESC notation. For example,
 \texttt{LEA.Q [PC + x@tlsdesc\_gotpcrel32s], R0} and then \texttt{CALL [R0]} reaches the descriptor of \texttt{x}.

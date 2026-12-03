@@ -1,16 +1,26 @@
 """The dynamic linking and TLS tables: the GOT reserved entries and the relaxation of the instructions that read a slot,
-the PLT entry, the TLS models, the thread control block, the TLS descriptor and the relaxation of its sequences.
+the forms of the PLT entry, the program properties and their bits, the TLS models, the thread control block, the TLS
+descriptor and the relaxation of its sequences.
 """
 
 from __future__ import annotations
 
+from string import capwords
+
 from bedrock.elf.abi import ElfSpec
-from bedrock.elf.linking import GlobalOffsetTable, PltEntry
+from bedrock.elf.linking import GlobalOffsetTable, PltEntry, PltLayout
+from bedrock.elf.property import FeatureBit, Merge, ProgramProperties
 from bedrock.elf.slot_list import SlotList
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape
 from bedrock.instruction.assemble import Encoded
+
+MERGES = {
+    Merge.AND: "AND",
+    Merge.OR: "OR",
+    Merge.OR_AND: "OR-AND",
+}
 
 
 def _code(text: str) -> str:
@@ -64,8 +74,7 @@ def tcb(render: Render, tcb: ThreadControlBlock) -> str:
     return slots(render, tcb, "Thread Control Block", False)
 
 
-def plt(render: Render, entry: PltEntry, spec: ElfSpec) -> str:
-    layout = entry.layout(spec.registry)
+def _plt_rows(entry: PltEntry, layout: PltLayout) -> list[tuple[str, str, str]]:
     rows = []
     for offset, statement, encoded in layout.statements:
         rows.append((f"+0x{offset:02x}", _hex(_opcode(encoded)), _code(statement.assembly)))
@@ -82,7 +91,48 @@ def plt(render: Render, entry: PltEntry, spec: ElfSpec) -> str:
             f"{_code(entry.padding)} padding",
         )
     )
-    return render.template("plt.tex.j2", entry=entry, rows=rows)
+    return rows
+
+
+def plt(render: Render, entry: PltEntry, spec: ElfSpec) -> str:
+    forms = [
+        (escape(form.name[:1].upper() + form.name[1:]), _plt_rows(entry, entry.layout(spec.registry, form)))
+        for form in entry.forms
+    ]
+    return render.template("plt.tex.j2", entry=entry, forms=forms)
+
+
+def property_types(render: Render, properties: ProgramProperties) -> str:
+    rows = sorted(
+        (
+            (prop.type, _code(prop.name), MERGES[prop.merge], escape(prop.description))
+            for bit_set in properties.bit_sets
+            for prop in bit_set.properties
+        ),
+        key=lambda row: row[0],
+    )
+    return render.template(
+        "property_types.tex.j2",
+        properties=properties,
+        rows=[(name, _code(f"0x{value:08x}"), merge, meaning) for value, name, merge, meaning in rows],
+    )
+
+
+def property_bits(render: Render, properties: ProgramProperties) -> str:
+    tables = []
+    for bit_set in properties.bit_sets:
+        rows = [
+            (
+                _code(bit.name),
+                str(number),
+                escape(bit.description)
+                if isinstance(bit, FeatureBit)
+                else rf"\texttt{{{escape(bit.extension.get().name)}}} extension",
+            )
+            for number, bit in enumerate(bit_set.bits)
+        ]
+        tables.append((capwords(bit_set.name), [_code(prop.name) for prop in bit_set.properties], rows))
+    return render.template("property_bits.tex.j2", tables=tables)
 
 
 def models(render: Render, models: TlsModels) -> str:

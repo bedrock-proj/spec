@@ -1,12 +1,13 @@
 """Dynamic linking: the reserved entries of the global offset table (U-161) with the relaxations of the instructions
-that read a slot, and the layout of a PLT entry (U-162).
+that read a slot, and the layouts of a PLT entry (U-162).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from bedrock.elf.slot_list import SlotList
 from bedrock.elf.statement import Statement
@@ -73,35 +74,53 @@ class GotKind(DeclarationKind[object, GlobalOffsetTable]):
             relaxation.relax(context.registry, got.path)
 
 
+class PltForm(BaseModel):
+    """The statements of one form of a PLT entry, by the name of the form in words."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    statements: list[Statement] = Field(min_length=1)
+
+
 class PltEntry(Entity):
-    """An ordinary PLT entry: bytes long and aligned to align, its statements in order, then the padding statement
-    repeated to the end.
+    """An ordinary PLT entry: bytes long and aligned to align. Each form puts its statements in order, then the padding
+    statement repeated to the end.
     """
 
     description: str
     bytes_: int = Field(alias="bytes", gt=0)
     align: int = Field(gt=0)
-    statements: list[Statement] = Field(min_length=1)
+    forms: list[PltForm] = Field(min_length=1)
     padding: str
 
-    def layout(self, registry: Registry) -> PltLayout:
+    @model_validator(mode="after")
+    def _distinct(self) -> Self:
+        names = [form.name for form in self.forms]
+        if len(set(names)) != len(names):
+            raise ValueError("a PLT form has one name")
+        return self
+
+    def layout(self, registry: Registry, form: PltForm) -> PltLayout:
         """Needs resolved references."""
+        where = f"{self.path}, {form.name} form"
         placed: list[tuple[int, Statement, Encoded]] = []
         offset = 0
-        for statement in self.statements:
-            encoded = statement.encode(registry, self.path)
+        for statement in form.statements:
+            encoded = statement.encode(registry, where)
             placed.append((offset, statement, encoded))
             offset += len(encoded.data)
-        padding = Statement(assembly=self.padding).encode(registry, self.path)
+        padding = Statement(assembly=self.padding).encode(registry, where)
         rest = self.bytes_ - offset
         if rest < 0 or rest % len(padding.data):
-            raise LoadError(f"{self.path}: {rest} bytes after the statements are not a whole number of {self.padding}")
+            raise LoadError(f"{where}: {rest} bytes after the statements are not a whole number of {self.padding}")
         return PltLayout(placed, padding, offset, rest // len(padding.data))
 
 
 class PltKind(DeclarationKind[object, PltEntry]):
     def check(self, context: LoadContext, owner: object, entry: PltEntry) -> None:
-        entry.layout(context.registry)
+        for form in entry.forms:
+            entry.layout(context.registry, form)
 
 
 GOT = GotKind("got", "got.yaml", GlobalOffsetTable)
