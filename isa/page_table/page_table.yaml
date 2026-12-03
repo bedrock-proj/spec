@@ -2,6 +2,7 @@ identifier: PAGE_TABLE
 name: "page table"
 value_tables: [am, cp]
 description: "Page-table hierarchy: 16-KiB L4/L3/L2 and 4-KiB L1 table objects of 64-bit descriptors."
+root: isa/control_registers/PTCR#ROOT_PAGE
 layout: "ssssssssdddddddddddcccccccccccbbbbbbbbbbbaaaaaaaaaoooooooooooooo"
 fields:
   s: {name: SIGN, kind: sign, description: "Sign extension of the top bit of the root index."}
@@ -24,6 +25,8 @@ descriptors:
     name: "leaf descriptor"
     description: "Leaf descriptor (PTE.P=1, PTE.T=0): ends the walk at a byte-addressed page."
     layout: "________FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFCCWW_DAGUMMMTP"
+    selector: {field: T, value: 0}
+    frame: PFN
     fields:
       W: {name: SW, description: "Software-defined; ignored by hardware."}
       F: {name: PFN, description: "Mapped physical frame number. The leaf base is PFN shifted left by 14."}
@@ -39,6 +42,8 @@ descriptors:
     name: "table-pointer descriptor"
     description: "Table-pointer descriptor (PTE.P=1, PTE.T=1): continues the walk into the next table object."
     layout: "________NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNSS__A_UXWRTP"
+    selector: {field: T, value: 1}
+    next_table: NEXT_TABLE
     fields:
       S: {name: SW, description: "Software-defined; ignored by hardware."}
       N: {name: NEXT_TABLE, description: "Physical base address of the next table object."}

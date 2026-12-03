@@ -17,6 +17,7 @@ class PageTableKind(DeclarationKind[Unit, PageTable]):
         for descriptor in table.descriptors:
             if descriptor.layout is None or descriptor.layout.width != DESCRIPTOR_BYTES * 8:
                 raise LoadError(f"{descriptor.path}: a descriptor has a {DESCRIPTOR_BYTES * 8}-bit layout")
+        _check_walk(table)
         _check_selectors(context, table)
 
 
@@ -33,6 +34,26 @@ def _check_linear(table: PageTable) -> None:
         or any(kind is not LevelFieldKind.INDEX for kind in order[1:-1])
     ):
         raise LoadError(f"{table.path}: the linear address is a sign field, index fields and an offset field")
+
+
+def _check_walk(table: PageTable) -> None:
+    """One leaf and one table-pointer layout that their selectors tell apart, and the frame of a leaf starts at the
+    offset width of an L1 leaf.
+    """
+    leaf, pointer = table.leaf(), table.table_pointer()
+    if (leaf.selector.field.name, leaf.selector.value) == (pointer.selector.field.name, pointer.selector.value):
+        raise LoadError(
+            f"{pointer.path}: selector {pointer.selector.field.name} = {pointer.selector.value} also picks {leaf.path}"
+        )
+    assert table.layout is not None
+    offset = next(
+        table.layout.run(letter).width
+        for letter, field in table.fields.labelled()
+        if field.kind is LevelFieldKind.OFFSET
+    )
+    frame = leaf.run(leaf.frame.get())
+    if frame.lsb != offset:
+        raise LoadError(f"{leaf.path}: the frame starts at bit {frame.lsb}, not at the L1 leaf offset width {offset}")
 
 
 def _check_selectors(context: LoadContext, table: PageTable) -> None:

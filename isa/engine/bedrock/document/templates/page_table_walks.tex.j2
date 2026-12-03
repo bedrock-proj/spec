@@ -22,7 +22,7 @@
 << bar(walk.linear, 0, "linear address") >>
 \node[bedrockFlowOperation,minimum height=0.20in,font=\scriptsize] (canonical) at (<< num(walk.sign.center) >>,<< num(g.canonical_y) >>) {canonical check};
 \draw[bedrockWalkField] (<< num(walk.sign.center) >>,0) -- (canonical.north);
-\node[bedrockFlowMemory,minimum width=<< g.table_width >>in,minimum height=0.20in,font=\scriptsize] (root) at (<< num(g.table_x) >>,<< num(g.root_y) >>) {\texttt{PTCR.ROOT\_PAGE}};
+\node[bedrockFlowMemory,minimum width=<< g.table_width >>in,minimum height=0.20in,font=\scriptsize] (root) at (<< num(g.table_x) >>,<< num(g.root_y) >>) {<< walk.root >>};
 <% for step in walk.steps %>
 <% set n = loop.index0 %>
 \node[bedrockWalkBox,minimum width=<< g.table_width >>in] (t<< n >>) at (<< num(g.table_x) >>,<< num(step.y) >>) {<< size(step.level.table_bytes) >> << step.level.name|tex >> table object};
@@ -31,7 +31,7 @@
 <% if loop.first %>
 \draw[bedrockFlowArrow] (root) -- (t0);
 <% else %>
-\draw[bedrockFlowArrow] (e<< n - 1 >>.south) -- ++(0,-0.16) -| node[font=\scriptsize,pos=0.25,above] {T = 1: << walk.pointer|tex >>} (t<< n >>.north);
+\draw[bedrockFlowArrow] (e<< n - 1 >>.south) -- ++(0,-0.16) -| node[font=\scriptsize,pos=0.25,above] {<< walk.pointer.selector.field.name|tex >> = << walk.pointer.selector.value >>: << walk.next_table|tex >>} (t<< n >>.north);
 <% endif %>
 <% if step.bend is none %>
 \draw[bedrockWalkField] (<< num(step.lane) >>,0) -- (<< num(step.lane) >>,<< num(step.y) >>) -- (e<< n >>.east);
@@ -40,7 +40,7 @@
 <% endif %>
 <% endfor %>
 << bar(walk.physical, walk.physical_y, "physical address") >>
-\draw[bedrockFlowArrow] (e<< walk.steps|length - 1 >>) -- node[font=\scriptsize,left] {T = 0: << walk.frame|tex >>} (<< num(g.entry_x) >>,<< num(walk.physical_y + g.bar_height) >>);
+\draw[bedrockFlowArrow] (e<< walk.steps|length - 1 >>) -- node[font=\scriptsize,left] {<< walk.leaf.selector.field.name|tex >> = << walk.leaf.selector.value >>: << walk.frame|tex >>} (<< num(g.entry_x) >>,<< num(walk.physical_y + g.bar_height) >>);
 \draw[bedrockWalkField] (<< num(walk.offset.center) >>,0) -- (<< num(walk.offset.center) >>,<< num(walk.physical_y + g.bar_height) >>);
 \end{BedrockListedTikzDiagram}
 <% endfor %>

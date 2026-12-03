@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from bedrock.document.layout import named, render_layout
 from bedrock.generator.document import Render
-from bedrock.page_table import Level, LevelFieldKind, PageTable, PagingFormat
+from bedrock.page_table import Descriptor, Level, LevelFieldKind, PageTable, PagingFormat
 
 UNITS = ("bytes", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB")
 
@@ -111,15 +111,20 @@ class Step:
 @dataclass(frozen=True)
 class Walk:
     """The walk of a format at its greatest depth: the linear address, a step per level and the physical address of an
-    L1 leaf. frame and pointer name the descriptor fields that give the physical frame and the next table object.
+    L1 leaf. root links the control register field that gives the root table object. leaf and pointer are the
+    descriptor layouts that end and continue the walk; frame and next_table name their fields that give the physical
+    frame and the next table object.
     """
 
     paging: PagingFormat
     linear: list[Cell]
     steps: list[Step]
     physical: list[Cell]
+    root: str
+    leaf: Descriptor
+    pointer: Descriptor
     frame: str
-    pointer: str
+    next_table: str
 
     @property
     def sign(self) -> Cell:
@@ -138,9 +143,9 @@ class Walk:
         return 0.9 - self.physical_y
 
 
-def walk(table: PageTable, paging: PagingFormat) -> Walk:
+def walk(render: Render, table: PageTable, paging: PagingFormat) -> Walk:
     """Lay out the walk figure of a format. A lower level's line runs further right and turns higher, so no two lines
-    cross; the frame field of a leaf must start at the offset width of an L1 leaf.
+    cross.
     """
     linear = parts(table, paging)
     cells = {cell.name: cell for cell in linear}
@@ -154,32 +159,18 @@ def walk(table: PageTable, paging: PagingFormat) -> Walk:
         assert inside or cell.center < lane, f"{paging.name}: the line of {level.name} runs left"
         steps.append(Step(level, GEOMETRY.first_row_y - GEOMETRY.row_pitch * index, lane, cell.center, bend))
     assert linear[-1].center > steps[-1].lane, f"{paging.name}: the offset line crosses an index line"
-    leaf, pointer = _descriptor_field(table, "LEAF", "PFN"), _descriptor_field(table, "TABLE", "NEXT_TABLE")
-    offset_bits = levels[-1].leaf_offset_bits
-    if leaf.lsb != offset_bits:
-        raise ValueError(
-            f"{paging.name}: the leaf frame starts at bit {leaf.lsb}, not at the offset width {offset_bits}"
-        )
-    physical = [leaf, Cell(linear[-1].name, offset_bits - 1, 0)]
-    return Walk(paging, linear, steps, physical, leaf.name, pointer.name)
+    leaf, pointer = table.leaf(), table.table_pointer()
+    frame, next_table = leaf.frame.get(), pointer.next_table.get()
+    run = leaf.run(frame)
+    physical = [Cell(frame.name, run.msb, run.lsb), Cell(linear[-1].name, levels[-1].leaf_offset_bits - 1, 0)]
+    root = render.reference(table.root.path, None, f"{table.path} walk")
+    return Walk(paging, linear, steps, physical, root, leaf, pointer, frame.name, next_table.name)
 
 
 def walks(render: Render, table: PageTable) -> str:
     """The walk figure of each format, from the root to the physical address of an L1 leaf."""
-    shown = [walk(table, paging) for paging in table.formats]
+    shown = [walk(render, table, paging) for paging in table.formats]
     return render.template("page_table_walks.tex.j2", walks=shown, size=size, g=GEOMETRY)
-
-
-def _descriptor_field(table: PageTable, descriptor: str, field: str) -> Cell:
-    """The bits of a field of a descriptor layout, by the descriptor's key and the field's name."""
-    found = table.descriptors.label(descriptor)
-    if found is None or found.layout is None:
-        raise ValueError(f"{table.path}: no descriptor layout {descriptor}")
-    for letter, member in found.fields.labelled():
-        if member.name == field:
-            run = found.layout.run(letter)
-            return Cell(member.name, run.msb, run.lsb)
-    raise ValueError(f"{found.path}: no field {field}")
 
 
 def descriptors(render: Render, table: PageTable) -> str:

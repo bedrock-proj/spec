@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import types
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any, Literal, get_args, get_origin
+from typing import Any, Literal, Union, get_args, get_origin
 
 from pydantic import BaseModel, GetCoreSchemaHandler
 from pydantic_core import core_schema
@@ -24,7 +25,8 @@ class NamedByKeyMixin:
 
 
 class Collection[K: Key[Any], E]:
-    """Members of type E that each declare a key of kind K. The order is the declaration order.
+    """Members of type E that each declare a key of kind K. The order is the declaration order. E may be a union of
+    member types; each member is the one whose fields its data has.
 
     path is the collection's path: a member's path is the path, a separator and its name (layout decides which).
     A collection written as a map keeps each map key as the member's label.
@@ -97,12 +99,16 @@ class Collection[K: Key[Any], E]:
         def from_map(members: dict[str, Any]) -> Collection[Any, Any]:
             return cls(tuple(members.values()), tuple(members))
 
-        named_by_key = isinstance(member, type) and issubclass(member, NamedByKeyMixin)
+        choices = get_args(member) if get_origin(member) in (Union, types.UnionType) else (member,)
+        # The members take their name from the map key when every member type does, in the same way.
+        named = [choice for choice in choices if isinstance(choice, type) and issubclass(choice, NamedByKeyMixin)]
+        alike = len(named) == len(choices) and len({choice.keyed.__func__ for choice in named}) == 1
+        key_of = named[0].keyed if alike else None
 
         def name_by_key(members: Any) -> Any:
-            if not named_by_key or not isinstance(members, dict):
+            if key_of is None or not isinstance(members, dict):
                 return members
-            return {key: member.keyed(key, body) for key, body in members.items()}
+            return {key: key_of(key, body) for key, body in members.items()}
 
         map_schema = core_schema.no_info_after_validator_function(
             from_map, core_schema.dict_schema(core_schema.str_schema(), member_schema)

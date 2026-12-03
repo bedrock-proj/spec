@@ -92,3 +92,35 @@ def test_tt_value_without_a_format(tree: Tree) -> None:
     tree.write(FILE, text[:start] + text[text.index("descriptors:\n") :])
     with pytest.raises(LoadError, match="PTCR/TT#LA56: no paging format has this selector"):
         tree.load()
+
+
+def test_walk_reads_the_fields_the_descriptors_name(spec: Any) -> None:
+    # Manual 7.5: a leaf gives the page frame in PFN, a table pointer the next table object in NEXT_TABLE, and the
+    # layout selector T is 0 in a leaf and 1 in a table pointer; PTCR.ROOT_PAGE gives the root table object.
+    table = spec.base.content(PAGE_TABLE)
+    leaf, pointer = table.leaf(), table.table_pointer()
+    assert (leaf.path, leaf.frame.get().path) == ("isa/PAGE_TABLE#LEAF", "isa/PAGE_TABLE#LEAF.PFN")
+    assert pointer.next_table.get().path == "isa/PAGE_TABLE#TABLE.NEXT_TABLE"
+    assert [(d.selector.field.get().path, d.selector.value) for d in (leaf, pointer)] == [
+        ("isa/PAGE_TABLE#LEAF.T", 0),
+        ("isa/PAGE_TABLE#TABLE.T", 1),
+    ]
+    assert table.root.get() is spec.registry.get("isa/control_registers/PTCR#ROOT_PAGE")
+
+
+def test_frame_names_a_field_of_its_layout(tree: Tree) -> None:
+    tree.replace(FILE, "frame: PFN", "frame: NEXT_TABLE")
+    with pytest.raises(LoadError, match="no field NEXT_TABLE"):
+        tree.load()
+
+
+def test_frame_starts_at_the_l1_offset_width(tree: Tree) -> None:
+    tree.replace(FILE, "frame: PFN", "frame: CP")
+    with pytest.raises(LoadError, match="LEAF: the frame starts at bit 12, not at the L1 leaf offset width 14"):
+        tree.load()
+
+
+def test_selectors_tell_the_layouts_apart(tree: Tree) -> None:
+    tree.replace(FILE, "selector: {field: T, value: 1}", "selector: {field: T, value: 0}")
+    with pytest.raises(LoadError, match="selector T = 0 also picks isa/PAGE_TABLE#LEAF"):
+        tree.load()
