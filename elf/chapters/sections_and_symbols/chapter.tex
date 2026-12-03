@@ -19,6 +19,8 @@ one of these values in each attribute, with the meaning that the System V ABI gi
 \item visibility: default, hidden, protected
 \item type: notype, object, function, TLS, ifunc, section, file
 \end{itemize}
+The type ifunc is \texttt{STT\_GNU\_IFUNC} of the GNU extensions to the System V ABI, and this chapter gives its
+meaning.
 The architecture-specific bits of \texttt{st\_other} are reserved. A producer writes 0 to them.
 
 A global or weak symbol that names a function has the type function or ifunc. A global or weak symbol that names an
