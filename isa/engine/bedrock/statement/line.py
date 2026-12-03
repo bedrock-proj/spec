@@ -48,7 +48,7 @@ Destination = ToOperand | ToEa | None
 class Hole:
     """A place of the line that takes values. owners names the operand that writes it and each operand it is a part
     of; registers gives, for a register name, the names of the registers it selects (a pair selects two), and codes
-    its field value. into is where the value goes.
+    its field value. into is where the value goes. A literal place takes one integer literal, not an expression.
 
     The place of an expression has a second axis, the distance from the instruction address to the value. An operand
     that takes a target address encodes that distance, which the instruction address decides; any other operand takes
@@ -61,6 +61,7 @@ class Hole:
     distance: Integers | None = None
     into: Destination = None
     codes: Mapping[str, int] = field(default_factory=dict)
+    literal: bool = False
 
     def axes(self) -> tuple[Values, ...]:
         """The values of the place, then for an expression its distances."""

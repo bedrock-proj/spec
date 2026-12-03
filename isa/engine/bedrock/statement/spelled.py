@@ -10,6 +10,7 @@ from functools import lru_cache
 from types import MappingProxyType
 
 from bedrock.bits import BitPattern
+from bedrock.instruction.operand.mixin.addressing import Scale, ScaleGroup
 from bedrock.register.group import RegisterGroup
 from bedrock.register.width import WidthRule
 from bedrock.statement.line import Destination, Hole, Part, ToEa, Token
@@ -33,13 +34,13 @@ class Writing:
 @dataclass(frozen=True)
 class EaWriting:
     """What an EA form needs of the operand that selects it: the operand's name, the bits of its value (the width
-    rule when the implementation sets it) and the value that the scale of an index takes. The same writing
-    gives the same ways for every operand of a profile, so the ways are made once.
+    rule when the implementation sets it) and the scale of an index. The same writing gives the same ways for every
+    operand of a profile, so the ways are made once.
     """
 
     owner: str
     width: int | WidthRule | None
-    scale: Integers
+    scale: Scale
 
 
 @dataclass(frozen=True)
@@ -135,11 +136,20 @@ def fixed_register_hole(name: str, owners: tuple[str, ...]) -> Hole:
     return Hole(Names(frozenset({name})), owners, {name: frozenset({name})})
 
 
+def scale_part(scale: Scale, owners: tuple[str, ...]) -> Part:
+    """The scale of an index: an integer literal with its number of bytes, or the identifier of its register group
+    (Instruction Statements section, U-285). Any other value is an error.
+    """
+    if isinstance(scale, ScaleGroup):
+        return Token(scale.group.identity)
+    return Hole(Integers.point(scale.bytes), owners, literal=True)
+
+
 def address(
     segment: Hole | None,
     base: tuple[Part, ...] | None,
     index: tuple[Part, ...] | None,
-    scale: Integers | None,
+    scale: Scale | None,
     displacement: Integers | None,
     owner: str,
 ) -> list[tuple[Part, ...]]:
@@ -155,7 +165,7 @@ def address(
     if index is not None:
         head += [Token("+"), *index]
         if scale is not None:
-            head += [Token("*"), Hole(scale, owners)]
+            head += [Token("*"), scale_part(scale, owners)]
     if displacement is None:
         return [(*head, Token("]"))]
     found = [(*head, Token("+"), Hole(displacement, owners, into=ToEa(owner)), Token("]"))]

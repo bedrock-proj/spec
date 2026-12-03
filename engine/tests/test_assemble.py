@@ -103,3 +103,24 @@ def test_length_request_that_the_length_field_cannot_give(assembler: Assembler, 
 def test_size_that_no_form_takes(assembler: Assembler) -> None:
     with pytest.raises(ValueError, match="no encoding takes it"):
         assembler.assemble("JMP.B [PC + target]", {"target": 64})
+
+
+def test_scale_of_an_implementation_width_is_the_group_identifier(assembler: Assembler) -> None:
+    # XXLONG 110110 (L = 6: 9 bytes) + PMOV form 0 1111111000000011000000000000000 p=0011 (P3) e=0111000 (EXT, 2-byte
+    # descriptor, disp8), then SEGIDX 1 000 (DS) 0010 b=0001 (R1) i=0010 (R2), then disp8s 16 (U-285).
+    found = assembler.assemble("PMOV [DS:R1 + R2 * PREDICATE + 16], P3")
+    assert found.data == bytes([0xDB, 0xF8, 0x0C, 0x00, 0x01, 0xB8, 0x82, 0x12, 0x10])
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # PMOV's scale is the identifier of the predicate registers, not an integer.
+        "PMOV [DS:R1 + R2 * 7 + 16], P3",
+        # The scale of the L operand is 4; 2 + 2 is an expression, not an integer literal with the value 4.
+        "ADD.L 5, [DS:R1 + R2 * 2 + 2]",
+    ],
+)
+def test_scale_takes_only_the_scale_of_the_operand(assembler: Assembler, line: str) -> None:
+    with pytest.raises(ValueError, match="no encoding takes it"):
+        assembler.assemble(line)

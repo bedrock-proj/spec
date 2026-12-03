@@ -17,9 +17,11 @@ class ScaleBytes:
     bytes: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class ScaleGroup:
-    """The scale of an index is the width of a register of group, which an implementation width rule gives."""
+    """The scale of an index is the width of a register of group, which an implementation width rule gives. A
+    declaration is not hashable, so two scales are equal only when they are one object.
+    """
 
     group: RegisterGroup
 

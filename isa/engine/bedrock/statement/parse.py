@@ -178,7 +178,7 @@ class _Reading:
             return self.matches(rest, tokens[1:]) if tokens and tokens[0] == part.text else None
         values = part.values
         if isinstance(values, Integers):
-            for end in range(1, len(tokens) + 1):
+            for end in range(1, 2 if part.literal else len(tokens) + 1):
                 value = self._expression(part, tokens[:end])
                 found = self.matches(rest, tokens[end:]) if value is not None else None
                 if value is not None and found is not None:

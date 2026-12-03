@@ -12,7 +12,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.local_name import LocalName
 from bedrock.statement.line import Hole, Part, Token, ToOperand
 from bedrock.statement.operand import spelled
-from bedrock.statement.spelled import Spelled, Writing
+from bedrock.statement.spelled import Spelled, Writing, scale_part
 from bedrock.statement.value import Integers, field_integers
 from bedrock.vector.operand.address import AddressOperand
 from bedrock.vector.operand.displacement import DisplacementOperand
@@ -27,9 +27,7 @@ def _address(operand: AddressOperand, writing: Writing) -> Sequence[Spelled]:
     if operand.index is not None:
         index = _part(operand, operand.index, writing)
         if operand.scaled:
-            width = operand.value_bits(writing.size, writing.where)
-            scale = Integers.point(width // 8) if isinstance(width, int) else Integers.known()
-            index = (*index, Token("*"), Hole(scale, (operand.name,)))
+            index = (*index, Token("*"), scale_part(operand.scale(writing.size, writing.where), (operand.name,)))
         terms.append(index)
     head = [part for position, term in enumerate(terms) for part in ((Token("+"),) if position else ()) + term]
     if operand.displacement is None:

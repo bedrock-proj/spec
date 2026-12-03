@@ -116,7 +116,7 @@ def _next_instruction(operand: NextInstructionOperand, writing: Writing) -> Sequ
 def _ea(operand: EaOperand, writing: Writing) -> Sequence[Spelled]:
     """Each EA form of the profile that the operand does not exclude, with each payload width it has."""
     width = operand.value_bits(writing.size, writing.where)
-    scale = Integers.point(width // 8) if isinstance(width, int) else Integers.known()
+    scale = operand.scale(writing.size, writing.where)
     excluded = frozenset(form.get().path for form in operand.exclude)
     try:
         return ea.ways(Same(operand.profile.get()), excluded, EaWriting(operand.name, width, scale))
