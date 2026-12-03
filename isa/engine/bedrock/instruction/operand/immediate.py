@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from enum import StrEnum
 from typing import ClassVar, Literal
 
+from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.number import NumberMixin
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
+from bedrock.statement.line import Hole
+from bedrock.statement.spelled import Spelled, Writing
+from bedrock.statement.value import field_integers
 from bedrock.value_constraint import ValueConstraintMixin
 
 
@@ -33,6 +38,15 @@ class ImmediateOperand(NumberMixin, ValueConstraintMixin, WidthMixin, Operand):
         if self.value is not ImmediateValue.INTEGER:
             return self.name
         return f"imm{bits}{'s' if self.signed else ''}"
+
+    def spelled(self, writing: Writing) -> Sequence[Spelled]:
+        width = self.value_bits(writing.size, writing.where)
+        if isinstance(width, str):
+            raise LoadError(f"{writing.where}: the implementation sets the width of the immediate {self.name}")
+        values = field_integers(
+            writing.bits[self.name], self.signed, width, writing.allowed.get(self.name), self.name in writing.payload
+        )
+        return [Spelled((Hole(values, (self.name,)),))]
 
     def summary(self) -> str:
         if self.value is ImmediateValue.ENUMERATION:

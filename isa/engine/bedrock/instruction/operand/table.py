@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any, ClassVar, Literal
 
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.operand_table import OperandTable
+from bedrock.statement.line import Hole
+from bedrock.statement.spelled import Spelled, Writing
+from bedrock.statement.value import field_integers
 from bedrock.table_values import TableValuesMixin
 
 
@@ -19,6 +23,11 @@ class TableOperand(TableValuesMixin[OperandTable[Any]], Operand):
     @property
     def syntax_place(self) -> SyntaxPlace:
         return self.table.get().syntax_place
+
+    def spelled(self, writing: Writing) -> Sequence[Spelled]:
+        """An expression with the value of a row of the table."""
+        values = field_integers(writing.bits[self.name], False, None, writing.allowed.get(self.name), False)
+        return [Spelled((Hole(values, (self.name,)),))]
 
     def summary(self) -> str:
         return self.table.get().name.replace("_", " ").capitalize()

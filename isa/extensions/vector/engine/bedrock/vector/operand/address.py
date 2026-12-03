@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import replace
 from typing import ClassVar, Literal, Self
 
 from pydantic import model_validator
@@ -11,6 +12,9 @@ from bedrock.instruction.operand.mixin.addressing import AddressingMixin
 from bedrock.instruction.operand.mixin.width import Width, WidthMixin
 from bedrock.instruction.operand.place import Place
 from bedrock.local_name import LocalName
+from bedrock.statement.line import Hole, Part, Token
+from bedrock.statement.spelled import Spelled, Writing
+from bedrock.statement.value import Integers
 from bedrock.vector.operand.displacement import DisplacementOperand
 
 
@@ -66,6 +70,36 @@ class AddressOperand(AddressingMixin, WidthMixin, Operand):
         if self.displacement is not None:
             terms.append(self.displacement.get().written(widths, payload))
         return f"[{' + '.join(terms)}]"
+
+    def spelled(self, writing: Writing) -> Sequence[Spelled]:
+        """[base + stride], [base + index * scale + displacement] or [index], with each part as its operand writes
+        it. A displacement that takes 0 may also be left out with its +.
+        """
+        terms = [self._part(part, writing) for part in (self.base, self.stride) if part is not None]
+        if self.index is not None:
+            index = self._part(self.index, writing)
+            if self.scaled:
+                width = self.value_bits(writing.size, writing.where)
+                scale = Integers.point(width // 8) if isinstance(width, int) else Integers.known()
+                index = (*index, Token("*"), Hole(scale, (self.name,)))
+            terms.append(index)
+        head = [part for position, term in enumerate(terms) for part in ((Token("+"),) if position else ()) + term]
+        if self.displacement is None:
+            return [Spelled((Token("["), *head, Token("]")))]
+        (displacement,) = self._part(self.displacement, writing)
+        assert isinstance(displacement, Hole)
+        found = [Spelled((Token("["), *head, Token("+"), displacement, Token("]")))]
+        if 0 in displacement.values:
+            found.append(Spelled((Token("["), *head, Token("]"))))
+        return found
+
+    def _part(self, part: LocalName[Operand], writing: Writing) -> tuple[Part, ...]:
+        """How the part's operand writes itself, its places owned by this address too."""
+        (spelled,) = part.get().spelled(writing)
+        return tuple(
+            replace(item, owners=(*item.owners, self.name)) if isinstance(item, Hole) else item
+            for item in spelled.parts
+        )
 
     def summary(self) -> str:
         return "Per-element address"

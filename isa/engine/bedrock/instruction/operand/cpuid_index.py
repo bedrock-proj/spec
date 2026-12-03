@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import ClassVar, Literal
 
 from bedrock.cpuid.leaf import CpuidLeaf
@@ -7,6 +8,9 @@ from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
 from bedrock.ref import Ref
+from bedrock.statement.line import Hole
+from bedrock.statement.spelled import Spelled, Writing
+from bedrock.statement.value import field_integers
 from bedrock.value_set import ValueRange
 
 
@@ -26,6 +30,12 @@ class CpuidIndexOperand(Operand):
         for index in self.leaf.get().indices:
             if max(_values(index.index)) >= 1 << bits:
                 raise LoadError(f"{where}: {self.name} is {bits} bits; {index.path} does not fit")
+
+    def spelled(self, writing: Writing) -> Sequence[Spelled]:
+        values = field_integers(
+            writing.bits[self.name], False, None, writing.allowed.get(self.name), self.name in writing.payload
+        )
+        return [Spelled((Hole(values, (self.name,)),))]
 
     def notation(self, bits: int | None) -> str:
         return f"imm{bits}"

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from bedrock.statement.line import uncovered
-from bedrock.statement.value import Integers, Names, field_integers
+from bedrock.statement.value import Integers, Names, Unknown, field_integers
 
 
 def test_signed_immediate_at_its_own_width_takes_both_spellings_of_a_value() -> None:
@@ -39,7 +39,7 @@ def test_allowed_field_values_narrow_the_values() -> None:
 def test_only_a_payload_takes_an_unknown_value() -> None:
     payload = field_integers(32, signed=True, width=64, values=None, unknown=True)
     field = field_integers(8, signed=True, width=64, values=None, unknown=False)
-    assert payload.unknown == {32}
+    assert payload.unknown == {Unknown(32)}
     assert not (payload & field).unknown
 
 

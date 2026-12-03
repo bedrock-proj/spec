@@ -7,11 +7,13 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
-from bedrock.statement.value import Values
+from bedrock.statement.value import Integers, Values
 
 # The tokens that a line writes with a space on each side, and the token that a space follows.
 SPACED = frozenset({"+", "*"})
 SEPARATOR = ","
+# The shape of the place of an expression.
+EXPRESSION = f"<{Integers.__name__}>"
 
 
 @dataclass(frozen=True)
@@ -24,18 +26,34 @@ class Token:
 @dataclass(frozen=True, eq=False)
 class Hole:
     """A place of the line that takes values. owners names the operand that writes it and each operand it is a part
-    of; registers gives, for a register name, the registers that the name selects (a pair selects two).
+    of; registers gives, for a register name, the names of the registers it selects (a pair selects two).
+
+    The place of an expression has a second axis, the distance from the instruction address to the value. An operand
+    that takes a target address encodes that distance, which the instruction address decides; any other operand takes
+    every distance.
     """
 
     values: Values
     owners: tuple[str, ...] = ()
     registers: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    distance: Integers | None = None
+
+    def axes(self) -> tuple[Values, ...]:
+        """The values of the place, then for an expression its distances."""
+        if not isinstance(self.values, Integers):
+            return (self.values,)
+        return (self.values, self.distance if self.distance is not None else Integers.every())
 
     def taking(self, values: Values) -> Hole:
         return replace(self, values=values)
 
 
 Part = Token | Hole
+
+
+def axes(parts: Sequence[Part]) -> tuple[Values, ...]:
+    """The axes of each place of the parts, in order."""
+    return tuple(value for part in parts if isinstance(part, Hole) for value in part.axes())
 
 
 def shape(parts: Sequence[Part]) -> tuple[str, ...]:
@@ -53,21 +71,26 @@ class Box:
 
     @classmethod
     def of(cls, spellings: frozenset[str], parts: Sequence[Part]) -> Box:
-        return cls(spellings, shape(parts), tuple(part.values for part in parts if isinstance(part, Hole)))
+        return cls(spellings, shape(parts), axes(parts))
 
     def line(self, spelling: str, values: Sequence[Values] | None = None) -> str:
         """The source text of one line of the box, or of the box narrowed to values."""
         samples = iter(values if values is not None else self.values)
-        text = ""
+        text, notes = "", []
         for item in self.shape:
             written = next(samples).sample() if item.startswith("<") else item
+            if item == EXPRESSION:
+                distance = next(samples)
+                if distance != Integers.every():
+                    notes.append(f"{written} is {distance.sample()} from the instruction address")
             if item in SPACED:
                 text += f" {written} "
             elif item == SEPARATOR:
                 text += f"{written} "
             else:
                 text += written
-        return f"{spelling} {text}" if text else spelling
+        line = f"{spelling} {text}" if text else spelling
+        return line + (f" ; {'; '.join(notes)}" if notes else "")
 
 
 def meet(first: Sequence[Values], second: Sequence[Values]) -> tuple[Values, ...] | None:

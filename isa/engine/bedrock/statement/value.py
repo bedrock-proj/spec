@@ -25,6 +25,10 @@ class Values(ABC):
     def sample(self) -> str:
         """The source text of one value of the set, which is not empty."""
 
+    @abstractmethod
+    def single(self) -> Self:
+        """The set of the one value that sample() writes."""
+
     def __le__(self, other: Self) -> bool:
         return not self - other
 
@@ -47,18 +51,34 @@ class Names(Values):
     def sample(self) -> str:
         return min(self.names, key=_natural)
 
+    def single(self) -> Names:
+        return Names(frozenset({self.sample()}))
+
+
+# The widths of a payload that can take a value the assembler does not know.
+PAYLOAD_BITS = (8, 16, 32, 64, 128)
+
+
+@dataclass(frozen=True, order=True)
+class Unknown:
+    """A value the assembler does not know, which a relocation writes into a payload of bits bits (the Assembler
+    Contract chapter of the Bedrock ELF ABI specification). relative says that the relocation writes the distance to
+    a target address; one relocation annotation does not give both kinds.
+    """
+
+    bits: int
+    relative: bool = False
+
 
 @dataclass(frozen=True)
 class Integers(Values):
-    """Values of an expression: inclusive intervals of known values, and the payload widths that take a value the
-    assembler does not know (the Assembler Contract chapter of the Bedrock ELF ABI specification).
-    """
+    """Values of an expression: inclusive intervals of known values, and the unknown values it takes."""
 
     intervals: tuple[tuple[int, int], ...]
-    unknown: frozenset[int] = frozenset()
+    unknown: frozenset[Unknown] = frozenset()
 
     @classmethod
-    def of(cls, intervals: Iterable[tuple[int, int]], unknown: Iterable[int] = ()) -> Integers:
+    def of(cls, intervals: Iterable[tuple[int, int]], unknown: Iterable[Unknown] = ()) -> Integers:
         """The union of the intervals, merged and in order."""
         merged: list[tuple[int, int]] = []
         for low, high in sorted(interval for interval in intervals if interval[0] <= interval[1]):
@@ -73,9 +93,14 @@ class Integers(Values):
         return cls(((value, value),))
 
     @classmethod
+    def known(cls) -> Integers:
+        """Every known value."""
+        return _KNOWN
+
+    @classmethod
     def every(cls) -> Integers:
-        """Every integer: a value that the implementation sets."""
-        return cls(((-(1 << 128), 1 << 128),))
+        """Every value, known or not."""
+        return _EVERY
 
     def __and__(self, other: Integers) -> Integers:
         found = [
@@ -104,9 +129,24 @@ class Integers(Values):
 
     def sample(self) -> str:
         if not self.intervals:
-            return "label"
-        low, high = min(self.intervals, key=lambda interval: abs(_nearest_zero(*interval)))
-        return str(_nearest_zero(low, high))
+            found = min(self.unknown)
+            return f"label@{'rel' if found.relative else 'abs'}{found.bits}"
+        return str(self._nearest())
+
+    def single(self) -> Integers:
+        if not self.intervals:
+            return Integers((), frozenset({min(self.unknown)}))
+        return Integers.point(self._nearest())
+
+    def _nearest(self) -> int:
+        """The value nearest to 0."""
+        return min((_nearest_zero(*interval) for interval in self.intervals), key=abs)
+
+
+_KNOWN = Integers(((-(1 << 128), 1 << 128),))
+_EVERY = Integers(
+    _KNOWN.intervals, frozenset(Unknown(bits, relative) for bits in PAYLOAD_BITS for relative in (False, True))
+)
 
 
 @dataclass(frozen=True)
@@ -135,12 +175,18 @@ class Floats(Values):
         return bool(self.classes)
 
     def sample(self) -> str:
-        return min(self.classes, key=lambda found: found.bits).example
+        return self._narrowest().example
+
+    def single(self) -> Floats:
+        return Floats(frozenset({self._narrowest()}))
+
+    def _narrowest(self) -> FloatClass:
+        return min(self.classes, key=lambda found: found.bits)
 
 
 @dataclass(frozen=True)
 class Statements(Values):
-    """An instruction statement in parentheses, such as the body of REPcc. Every statement or none."""
+    """An instruction statement with its parentheses, such as the body of REPcc. Every statement or none."""
 
     present: bool = True
 
@@ -156,6 +202,9 @@ class Statements(Values):
     def sample(self) -> str:
         return "(NOP)"
 
+    def single(self) -> Statements:
+        return self
+
 
 def field_integers(
     bits: int, signed: bool, width: int | None, values: frozenset[int] | None, unknown: bool
@@ -165,7 +214,7 @@ def field_integers(
     values narrows the bit patterns the field holds; None is every pattern. The instruction sign-extends a signed field
     and zero-extends any other. Without a width the value is the extended field. At width w a value from -2^(w-1)
     through 2^w - 1 is taken when it is equal modulo 2^w to the extended field. unknown says that the place is a
-    payload, which takes a value the assembler does not know.
+    payload, which takes a value the assembler does not know as a value, not as a distance.
     """
     patterns = _intervals(values) if values is not None else [(0, (1 << bits) - 1)]
     half = 1 << (bits - 1)
@@ -178,7 +227,7 @@ def field_integers(
         else:
             extended += [(low, half - 1), (-half, high - (1 << bits))]
     found = extended if width is None else [piece for low, high in extended for piece in _at_width(low, high, width)]
-    return Integers.of(found, (bits,) if unknown else ())
+    return Integers.of(found, (Unknown(bits),) if unknown else ())
 
 
 def _at_width(low: int, high: int, width: int) -> list[tuple[int, int]]:
