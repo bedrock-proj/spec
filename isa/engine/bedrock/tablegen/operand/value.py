@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from bedrock.errors import LoadError
+from bedrock.instruction.operand import Operand
+from bedrock.instruction.operand.control_register import ControlRegisterOperand
+from bedrock.instruction.operand.cpuid_index import CpuidIndexOperand
 from bedrock.instruction.operand.fixed_immediate import FixedImmediateOperand
 from bedrock.instruction.operand.immediate import ImmediateOperand
 from bedrock.instruction.operand.place import Place
@@ -11,21 +14,42 @@ from bedrock.tablegen.operand import Context, OperandRenderer
 from bedrock.tablegen.td import string
 
 
+def immediate_operand(operand: Operand, context: Context, signed: bool, width: int) -> str:
+    """An operand that a line writes as an expression: its bits, signedness and width, and the set of values that
+    decode takes for it (design D3). A width of 0 is the integer that the bits give (U-280).
+    """
+    bits = context.field_bits(operand)
+    payload = context.place(operand) is Place.PAYLOAD
+    allowed = context.definitions.allowed_set(context.allowed(operand))
+    name = f"Imm{bits}{'s' if signed else 'u'}W{width}{'Payload' if payload else ''}{f'A{allowed}' if allowed else ''}"
+    return context.definitions.define(
+        name, f"BedrockImmOperand<{string(name)}, {bits}, {int(signed)}, {width}, {int(payload)}, {allowed}>"
+    )
+
+
 class ImmediateRenderer(OperandRenderer[ImmediateOperand]):
     operand_type = ImmediateOperand
 
     def operand(self, operand: ImmediateOperand, context: Context) -> str:
-        if operand.allowed is not None or operand.excluded is not None:
-            raise LoadError(f"{context.where}: the TableGen generator does not take an immediate with a constraint")
-        bits = context.field_bits(operand)
-        signed = 1 if operand.signed else 0
-        # Without a width the value is the integer that the bits give (U-280).
-        width = context.width(operand) or 0
-        payload = 1 if context.place(operand) is Place.PAYLOAD else 0
-        name = f"Imm{bits}{'s' if signed else 'u'}W{width}{'Payload' if payload else ''}"
-        return context.definitions.define(
-            name, f"BedrockImmOperand<{string(name)}, {bits}, {signed}, {width}, {payload}>"
-        )
+        return immediate_operand(operand, context, operand.signed, context.width(operand) or 0)
+
+
+class CpuidIndexRenderer(OperandRenderer[CpuidIndexOperand]):
+    """An index of a CPUID leaf (RDPMC's counter ID), written as an expression."""
+
+    operand_type = CpuidIndexOperand
+
+    def operand(self, operand: CpuidIndexOperand, context: Context) -> str:
+        return immediate_operand(operand, context, False, 0)
+
+
+class ControlRegisterRenderer(OperandRenderer[ControlRegisterOperand]):
+    """A control register selector (RDCR, WRCR), written as an expression."""
+
+    operand_type = ControlRegisterOperand
+
+    def operand(self, operand: ControlRegisterOperand, context: Context) -> str:
+        return immediate_operand(operand, context, False, 0)
 
 
 class RelativeTargetRenderer(OperandRenderer[RelativeTargetOperand]):

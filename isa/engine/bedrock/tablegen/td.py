@@ -17,6 +17,18 @@ def code(text: str) -> str:
     return "[{" + text + "}]"
 
 
+# The keywords of TableGen (llvm/lib/TableGen/TGLexer.cpp), which cannot name a field of a record.
+KEYWORDS = frozenset(
+    "int bit bits string list code dag class def true false foreach defm defset deftype multiclass field let in defvar"
+    " include if then else assert dump".split()
+)
+
+
+def field_name(name: str) -> str:
+    """The name of an operand as a field of its record and in its asm string: a keyword takes a trailing underscore."""
+    return name + "_" if name in KEYWORDS else name
+
+
 def identifier(text: str) -> str:
     """A record name from a declaration name: letters, digits and underscores, not starting with a digit."""
     name = re.sub(r"[^A-Za-z0-9_]", "_", text)
