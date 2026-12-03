@@ -30,5 +30,5 @@ class EscapeForm(IntegerCompactForm[EscapeVariant]):
         length = f"{variant.descriptor_bytes} byte{'s' if variant.descriptor_bytes > 1 else ''}"
         return f"EXT ({length}, {payload if payload is not None else 'no displacement'})"
 
-    def escape_lengths(self) -> set[int]:
-        return {variant.descriptor_bytes for variant in self.variants}
+    def descriptor_bytes(self, variant: EscapeVariant) -> int:
+        return variant.descriptor_bytes

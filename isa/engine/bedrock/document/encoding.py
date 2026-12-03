@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from bedrock.document.bit_diagram import Segment, diagram_bytes
 from bedrock.document.instruction import every_instruction, form_view
+from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
-from bedrock.ea.form.compact.escape import EscapeForm
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
@@ -57,9 +57,7 @@ def headers(render: Render, table: OpcodeSpaceTable) -> str:
 
 def record(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
     """The parts of an instruction record and the byte counts each can have (manual 5.1, 5.4)."""
-    descriptors = {
-        size for entity in render.entities if isinstance(entity, EscapeForm) for size in entity.escape_lengths()
-    }
+    descriptors = {size for entity in render.entities if isinstance(entity, EaForm) for size in entity.escape_lengths()}
     payloads = {
         found.payload.bits // 8
         for entity in render.entities

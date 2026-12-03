@@ -26,6 +26,9 @@ class ExtendedForm(EaForm):
     def bit_patterns(self) -> list[BitPattern]:
         return [self.encoding]
 
+    def memory_address(self) -> Address:
+        return self.address
+
     def notations(self) -> list[str]:
         """The displacement is the one the EXT escape selects."""
         return [self.address.notation(self.register_fields(), "displacement")]

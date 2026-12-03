@@ -91,7 +91,7 @@ class FormPlace(Place):
         form = self.form.get()
         if isinstance(form, CompactForm):
             for encoding in form.encodings():
-                if encoding.payload is not None and isinstance(getattr(encoding.payload, "bits", None), int):
+                if encoding.payload is not None:
                     yield form.path, encoding.payload.bits
 
 

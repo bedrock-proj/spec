@@ -49,7 +49,7 @@ def pointer_group(spec: IsaSpec) -> RegisterGroup:
         ].group.get()
         for profile in profiles(spec)
         for form in profile.all_forms
-        if (address := getattr(form, "address", None)) is not None and isinstance(address.base, FieldRegister)
+        if (address := form.memory_address()) is not None and isinstance(address.base, FieldRegister)
     }
     if len(found) != 1:
         raise LoadError(f"the base fields of the EA forms select {sorted(found) or 'no group'}, not one group")
@@ -139,8 +139,8 @@ def _form_rows(profile: EaProfile, index: int, form: EaForm) -> list[Record]:
         for found in form.encodings():
             payload = found.payload
             payload_bits = 0 if payload is None else payload.bits
-            signed = 1 if getattr(payload, "signed", False) else 0
-            descriptor = getattr(found.variant, "descriptor_bytes", None) or 0
+            signed = 1 if payload is not None and payload.signed else 0
+            descriptor = form.descriptor_bytes(found.variant)
             pattern = found.pattern.text
             rows.append(
                 _row(
@@ -149,8 +149,7 @@ def _form_rows(profile: EaProfile, index: int, form: EaForm) -> list[Record]:
                     form,
                     profile.compact_bits,
                     pattern,
-                    [str(descriptor), str(payload_bits), str(signed)]
-                    + _address(form, getattr(form, "address", None), pattern),
+                    [str(descriptor), str(payload_bits), str(signed)] + _address(form, form.memory_address(), pattern),
                 )
             )
         return rows

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Self
+from typing import Any, Protocol, Self
 
 from pydantic import Field, model_validator
 
@@ -17,6 +17,16 @@ from bedrock.variant import Variant
 
 # The width of an effective address. A narrower integer payload is sign-extended to it.
 ADDRESS_BITS = 64
+
+
+class EaPayload(Protocol):
+    """A payload appended after the opcode space: its width, and whether it is sign-extended to an address."""
+
+    @property
+    def bits(self) -> int: ...
+
+    @property
+    def signed(self) -> bool: ...
 
 
 @dataclass(frozen=True)
@@ -53,7 +63,7 @@ class CompactEncoding[V, P]:
     payload: P | None
 
 
-class CompactForm[V: CompactVariant, P](EaForm):
+class CompactForm[V: CompactVariant, P: EaPayload](EaForm):
     """A form selected by the profile's compact field. Its payload is of type P; a size field gives its size (U-269)."""
 
     variants: list[V] = Field(min_length=1)
@@ -78,6 +88,13 @@ class CompactForm[V: CompactVariant, P](EaForm):
 
     def every_variant_sized(self) -> bool:
         return all(self._sized(variant) is not None for variant in self.variants)
+
+    def descriptor_bytes(self, variant: V) -> int:
+        """The extended descriptor bytes that follow an encoding of the variant (only an escape has any)."""
+        return 0
+
+    def escape_lengths(self) -> set[int]:
+        return {self.descriptor_bytes(variant) for variant in self.variants} - {0}
 
     def payload(self, size: Size) -> P:
         """The payload of a size the size field selects."""

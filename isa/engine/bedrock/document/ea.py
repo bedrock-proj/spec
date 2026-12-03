@@ -109,13 +109,13 @@ def updates(render: Render, profile: EaProfile) -> str:
     """A section for each shared autoupdate form, drawn with the profile's own update amounts."""
     shared = [ref.get() for ref in profile.shared]
     sections = [
-        _section(form, profile, False) for form in shared if (address := _address(form)) and _has_update(address)
+        _section(form, profile, False) for form in shared if (address := form.memory_address()) and _has_update(address)
     ]
     return render.template("ea_forms.tex.j2", sections=sections)
 
 
 def _section(form: EaForm, profile: EaProfile, anchored: bool) -> FormSection:
-    address = _address(form)
+    address = form.memory_address()
     return FormSection(
         form=form,
         heading=_heading(form, profile),
@@ -135,15 +135,11 @@ def _section(form: EaForm, profile: EaProfile, anchored: bool) -> FormSection:
 def _heading(form: EaForm, profile: EaProfile) -> str:
     """The kind (Compact, Extended) and the title; when other forms of the profile share the title, the update."""
     heading = f"{'Extended' if isinstance(form, ExtendedForm) else 'Compact'} {form.title}"
-    address = _address(form)
+    address = form.memory_address()
     if address is not None and _has_update(address):
         return f"{heading} / {_update_name(address)}"
     siblings = [other for other in profile.all_forms if other.title == form.title and other is not form]
     return f"{heading} / Plain" if siblings else heading
-
-
-def _address(form: EaForm) -> Address | None:
-    return form.address if isinstance(form, (MemoryForm, ExtendedForm)) else None
 
 
 def _has_update(address: Address) -> bool:

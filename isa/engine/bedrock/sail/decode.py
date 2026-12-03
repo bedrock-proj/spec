@@ -249,9 +249,8 @@ class _Decode:
                 pattern = found.pattern
                 test = f"(compact & {_bits(pattern.fixed_mask, bits)}) == {_bits(pattern.fixed_value, bits)}"
                 width = found.payload.bits if found.payload is not None else 0
-                # A floating-point payload is the encoding itself and has no sign.
-                signed = bool(getattr(found.payload, "signed", False))
-                descriptor = found.variant.descriptor_bytes if isinstance(form, EscapeForm) else 0
+                signed = found.payload is not None and found.payload.signed
+                descriptor = form.descriptor_bytes(found.variant)
                 layout.append(f"  if {test} then ({descriptor}, {width}) else")
                 extend = (
                     "sail_zeros(64)"
@@ -264,7 +263,7 @@ class _Decode:
                     decoded += self.descriptor_lines(profile, escapes.get(descriptor, []), descriptor, tail)
                     decoded.append("  } else")
                     continue
-                address = getattr(form, "address", None) or Address()
+                address = form.memory_address() or Address()
                 fields = ", ".join([*self.address(profile, form, address, pattern, "compact"), *tail])
                 decoded.append(f"  if {test} then struct {{{fields}}} else")
         default = f"raise_event({profile.default_event.get().identity})"

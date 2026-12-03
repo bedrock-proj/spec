@@ -217,5 +217,5 @@ def _compact(form: CompactForm, text: str) -> Iterator[tuple[int, list[tuple[str
                 break
             pattern = pattern.with_value(letter, register.encoding // field.per_value)
         else:
-            bits = getattr(encoding.payload, "bits", None)
-            yield int(pattern.text, 2), ([(payload, bits)] if payload is not None and isinstance(bits, int) else [])
+            bits = encoding.payload.bits if encoding.payload is not None else None
+            yield int(pattern.text, 2), ([(payload, bits)] if payload is not None and bits is not None else [])

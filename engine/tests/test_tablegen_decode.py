@@ -81,7 +81,6 @@ from unlisted_instructions import listed as listed_members
 from bedrock.bits import BitPattern
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactEncoding, CompactForm
-from bedrock.ea.form.compact.escape import EscapeForm
 from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.profile import EaProfile
 from bedrock.instruction import Instruction
@@ -288,11 +287,7 @@ class Profile:
         return None
 
     def escapes(self, length: int) -> list[CompactEncoding[Any, Any]]:
-        return [
-            found
-            for form, found in self.compact
-            if isinstance(form, EscapeForm) and found.variant.descriptor_bytes == length
-        ]
+        return [found for form, found in self.compact if form.descriptor_bytes(found.variant) == length]
 
     def compact_value(self, form: CompactForm[Any, Any], found: CompactEncoding[Any, Any]) -> int:
         return _fill(found.pattern, _registers(form, found.pattern))
@@ -314,7 +309,7 @@ class Profile:
             return EaChoice(value, covers=covers or f"compact {value:#04x}")
         form, encoding = found
         bits = encoding.payload.bits if encoding.payload is not None else 0
-        length = encoding.variant.descriptor_bytes if isinstance(form, EscapeForm) else 0
+        length = form.descriptor_bytes(encoding.variant)
         chosen = descriptor if descriptor is not None else self.baseline_descriptor(length)
         payload_bytes = _little(payload & ((1 << bits) - 1), bits)
         return EaChoice(value, chosen, payload_bytes, covers or f"{form.identity} compact {value:#04x}", short)
@@ -324,7 +319,7 @@ class Profile:
         plain = []
         for value in allowed:
             found = self.match(value)
-            if found is not None and found[1].payload is None and not isinstance(found[0], EscapeForm):
+            if found is not None and found[1].payload is None and not found[0].descriptor_bytes(found[1].variant):
                 plain.append(value)
         return self.choice(_middle(plain))
 
@@ -353,9 +348,7 @@ class Profile:
                     yield self.choice(
                         escape_value, descriptor=descriptor, covers=f"{form.identity} {letter}={register}"
                     )
-        for length in sorted(
-            {found.variant.descriptor_bytes for form, found in self.compact if isinstance(form, EscapeForm)}
-        ):
+        for length in sorted({length for form, _ in self.compact for length in form.escape_lengths()}):
             escape_value = self.escapes(length)[0].pattern.fixed_value
             for descriptor in self.descriptor_sample(length):
                 yield self.choice(escape_value, descriptor=descriptor, covers=f"descriptor {descriptor.hex()}")
@@ -859,7 +852,7 @@ def _ea_form(spec: IsaSpec, profile: str, form: str) -> EaForm:
 
 def _segment(spec: IsaSpec, profile: str, form: str, segment: str | None) -> str | None:
     """The segment of an EA operand when its form has a segment field; the default segment is no field's value."""
-    address = getattr(_ea_form(spec, profile, form), "address", None)
+    address = _ea_form(spec, profile, form).memory_address()
     return segment if address is not None and address.segment is not None else None
 
 

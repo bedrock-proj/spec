@@ -24,6 +24,9 @@ class MemoryForm(IntegerCompactForm[CompactVariant]):
     address: Address
     role: PayloadRole = PayloadRole.DISPLACEMENT
 
+    def memory_address(self) -> Address:
+        return self.address
+
     def prefix(self) -> str:
         return "abs" if self.role is PayloadRole.ABSOLUTE else "disp"
 

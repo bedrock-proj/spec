@@ -6,6 +6,7 @@ from typing import Any
 
 from bedrock.bit_fields import BitFieldsMixin
 from bedrock.collection.emits_keys import EmitsKeysMixin
+from bedrock.ea.address import Address
 from bedrock.ea.form.field import EaField, EaRegisterField
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
@@ -23,6 +24,10 @@ class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
     def register_fields(self) -> dict[str, EaRegisterField]:
         """Each register field by its letter."""
         return {letter: field for letter, field in self.fields.labelled() if isinstance(field, EaRegisterField)}
+
+    def memory_address(self) -> Address | None:
+        """The address the form calculates; None for a form without a memory operand (an immediate, the escape)."""
+        return None
 
     def escape_lengths(self) -> set[int]:
         """Descriptor byte counts that may follow this form (only an escape has any)."""
