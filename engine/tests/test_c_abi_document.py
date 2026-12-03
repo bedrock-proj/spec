@@ -1,18 +1,49 @@
+"""The C ABI document as the generator writes it (without running LaTeX)."""
+
 from __future__ import annotations
+
+from pathlib import Path
 
 import pytest
 from c_abi_tree import SPEC
 
 from bedrock.c_abi.abi import CAbiSpec, load_c_abi
-from bedrock.c_abi.document import renderer, tables
+from bedrock.c_abi.document import reference, renderer, tables
 from bedrock.c_abi.preservation import Preservation
 from bedrock.c_abi.returns import Returns
+from bedrock.generator.document import write
 from bedrock.stack_record import StackRecord
 
 
 @pytest.fixture(scope="module")
 def spec() -> CAbiSpec:
     return load_c_abi(SPEC)
+
+
+@pytest.fixture(scope="module")
+def main_tex(spec: CAbiSpec, tmp_path_factory: pytest.TempPathFactory) -> str:
+    return write(reference(spec, SPEC), renderer(spec, SPEC), tmp_path_factory.mktemp("c-abi")).read_text()
+
+
+def test_title_and_chapter_order(spec: CAbiSpec) -> None:
+    document = reference(spec, SPEC)
+    chapters = [Path(files[0]).parent.name for files in document.chapters]
+    assert document.title == "Bedrock C ABI"
+    assert chapters[:5] == ["scope", "terminology", "data_model", "register_convention", "calling_convention"]
+
+
+def test_scope_shades_the_language_abi_layer(main_tex: str) -> None:
+    assert r"\BedrockAbiLayersDiagram{2}" in main_tex
+
+
+def test_terminology_has_only_c_abi_terms(main_tex: str) -> None:
+    assert r"\BedrockTerm{bedrock:c/abi/terms/COMPOUND_SCALABLE_VALUE}{compound scalable value}" in main_tex
+    assert r"\BedrockTerm{bedrock:elf/terms/" not in main_tex and r"\BedrockTerm{bedrock:isa/terms/" not in main_tex
+
+
+def test_isa_register_shows_its_name_without_an_anchor(main_tex: str) -> None:
+    assert r"\BedrockLink{bedrock:isa/registers/SEGMENT/XS}{\texttt{XS}}" in main_tex
+    assert r"\BedrockAnchor{bedrock:isa/registers/SEGMENT/XS}" not in main_tex
 
 
 def test_preservation_table_shows_xs_as_preserved(spec: CAbiSpec) -> None:

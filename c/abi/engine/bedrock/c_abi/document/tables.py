@@ -79,7 +79,7 @@ def _rule(rule: InRegisters | Components | ObjectBytes | Indirect) -> str:
     if isinstance(rule, ObjectBytes):
         held = " then ".join(code(reference.get().name) for reference in rule.registers)
         return f"object bytes in increasing address order in {held}"
-    return r"result buffer; its address in \texttt{R0}"
+    return r"sret buffer; its address in \texttt{R0}"
 
 
 def returns(render: Render, table: Returns) -> str:

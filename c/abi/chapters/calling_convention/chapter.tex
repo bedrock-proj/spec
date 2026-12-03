@@ -1,0 +1,173 @@
+\section{Calling Convention}\label{bedrock-chapter:calling_convention}
+
+A caller and a callee each apply the classification and the assignment procedure of this chapter on their own. Both
+then get the same place for every argument, every result and every stack boundary. The register lists of this
+chapter are summaries, and the assignment procedure is the rule.
+
+\subsection{Functions That Follow the Convention}\label{bedrock-section:calling_convention:functions-that-follow-the-convention}
+
+Every C function that code outside its translation unit can reach follows this convention. Such a function has an
+external symbol, or its address leaves the translation unit. Another function can use another convention, but it
+follows the rules of unwind information in \nameref{bedrock-section:calling_convention:c-unwind-frame}.
+
+\subsection{Calls and Returns}\label{bedrock-section:calling_convention:calls-and-returns}
+
+A C call uses \BedrockRef{isa/instructions/CALL}, and the callee returns with \BedrockRef{isa/instructions/RET}. A
+caller that knows that the callee makes no call can use \BedrockRef{isa/instructions/FCALL}. When the executable image
+has \texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION\_PROTECTED}, a caller uses \BedrockRef{isa/extensions/CFI/instructions/PCALL}
+in place of \texttt{CALL} and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} in place of \texttt{FCALL}.
+\texttt{RET} returns from a function that any of these instructions entered.
+
+\subsection{Stack}\label{bedrock-section:calling_convention:stack}
+
+The stack grows toward lower addresses. Just before the call instruction, \BedrockRef{isa/registers/SPECIAL/SP}
+modulo 16 is 8 for \texttt{CALL} and \texttt{FCALL} and 0 for \texttt{PCALL} and \texttt{FPCALL}. So at the entry of
+every callee, \texttt{SP} is a multiple of 16, and the first stack argument is at \texttt{[SP+16]}. The figures show
+the stack at the entry of a callee that \texttt{CALL} entered and of a callee that \texttt{PCALL} entered. Each row is
+one 8-byte word, and the offsets are from \texttt{SP} at the entry.
+
+\BedrockFragment{isa/stack_records/NEAR_RETURN}{callee_entry}
+
+\BedrockFragment{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN}{callee_entry}
+
+Between call boundaries, a function keeps \texttt{SP} at a multiple of 8, and an object with a declared alignment of 16
+or more keeps that alignment. The red zone and the fixed area for outgoing arguments have 0 bytes. A callee that
+aligns the stack again restores the \texttt{SP} from its entry before it returns. Code that calls a C function from a
+context where \texttt{SP} is only a multiple of 8, such as an event handler, aligns \texttt{SP} first.
+
+\subsection{Frame Pointer}\label{bedrock-section:calling_convention:frame-pointer}
+
+A function that keeps a frame pointer uses the preserved register \BedrockRef{isa/registers/GENERAL/R15} for it.
+\texttt{R15} holds the address of the frame record of the function. The word at \texttt{[R15]} holds the
+\texttt{R15} of the caller, and the word at \texttt{[R15+8]} holds the return PC of the frame. The frame record of the
+outermost frame holds 0 as the \texttt{R15} of the caller. A function that keeps no frame pointer uses \texttt{R15} as
+an ordinary preserved register.
+
+\subsection{C Unwind Frame}\label{bedrock-section:calling_convention:c-unwind-frame}
+
+The Bedrock ELF ABI gives the DWARF register numbers that C unwind information uses. The canonical frame address (CFA)
+of a frame is the \texttt{SP} just before the call instruction that started the frame. In a frame that \texttt{CALL}
+started, the return PC is at CFA$-$8. In a frame that \texttt{PCALL} started, the return record starts at CFA$-$16. A
+frame that \texttt{FCALL} or \texttt{FPCALL} started keeps its return address as the Bedrock ELF ABI gives for such a
+frame. \texttt{CS} has the same-value rule. For example, just after a \texttt{CALL}, the CFA is \texttt{SP+8} and
+the return PC is at \texttt{[SP]}.
+
+Every function that code outside its translation unit can reach, and every function that an exception or a nonlocal
+jump can pass through, has an entry in \texttt{.eh\_frame}. This rule applies to a function in hand-written assembly
+as well. A personality routine passes the exception object in \BedrockRef{isa/registers/GENERAL/R0} and the selector
+in \BedrockRef{isa/registers/GENERAL/R1} to a landing pad.
+
+\subsection{Argument Classification}\label{bedrock-section:calling_convention:argument-classification}
+
+Classification starts after the C language has found the effective type of an argument. Each named argument of a
+function with a prototype is in one of these classes:
+\begin{description}
+\item[GENERAL] An integer of at most 64 bits, a \texttt{\_BitInt(N)} with N at most 64, or a pointer. It takes one
+general register.
+\item[GENERAL-PAIR] \texttt{\_\_int128}, \texttt{unsigned \_\_int128}, a \texttt{\_BitInt(N)} with N from 65 through
+128, or \texttt{\_Float128}. It takes two general registers, and the first one has an even number.
+\item[FLOAT] \texttt{\_Float16}, \texttt{\_\_bf16}, \texttt{float}, \texttt{double} or \texttt{long double}. It takes
+one floating-point register.
+\item[FLOAT-PAIR] A complex value. It takes two floating-point registers that follow one another.
+\item[VECTOR] A scalable vector value. It takes one vector register.
+\item[PREDICATE] A scalable predicate value. It takes one predicate register.
+\item[INDIRECT] A structure, a union, a fixed-length vector, a \texttt{\_BitInt(N)} with N larger than 128, or a
+compound scalable value. The caller passes the address of a copy as one GENERAL value.
+\end{description}
+
+A general register receives a signed value of fewer than 64 bits with sign extension, and an unsigned value or a
+\texttt{\_Bool} with zero extension. Plain \texttt{char} follows its signed type. A floating-point register holds a
+value of fewer than 64 bits in its low bits, and the other bits are unspecified. A stack slot holds the object
+representation of the effective type at its lowest addresses, and its other bytes are unspecified.
+
+\subsection{Assignment Procedure}\label{bedrock-section:calling_convention:assignment-procedure}
+
+The caller applies these steps. The callee relies only on the registers and the value bytes that the steps assign.
+\begin{enumerate}
+\item If the result uses an sret buffer, the caller puts its address in \texttt{R0} and starts the general cursor at
+1. Otherwise the general cursor starts at 0. The floating-point, vector and predicate cursors start at 0.
+\item The caller takes the arguments in source order. A GENERAL or INDIRECT argument takes the general register at the
+general cursor, and the cursor moves on by one. The other classes do the same, each with its own cursor. A FLOAT
+argument takes one of \texttt{F0} through \texttt{F7}. A VECTOR argument takes one of \texttt{V0} through
+\texttt{V7}. A PREDICATE argument takes one of \texttt{P0} through \texttt{P3}.
+\item A FLOAT-PAIR argument takes the floating-point register at the cursor for its real part and the next register
+for its imaginary part, and the cursor moves on by two.
+\item For a GENERAL-PAIR argument, the caller rounds the general cursor up to an even number. The low 64 bits go in
+that register and the high 64 bits in the next one, and the cursor moves past the pair. An odd register that the
+rounding skips stays unused.
+\item When the remaining registers of a class cannot hold an argument, the whole argument goes in one stack slot, and
+the class is exhausted. Later arguments of that class also go in stack slots, and the registers that remain stay
+unused. A VECTOR or PREDICATE argument instead becomes INDIRECT and takes a general register by step 2. An exhausted
+vector or predicate class leaves the general class as it was.
+\item An unnamed argument of a variadic call goes in a stack slot after the default argument promotions, and it does
+not move a cursor. A scalable argument of a variadic call becomes INDIRECT first, and its stack slot holds only the
+address.
+\item The stack arguments take 16-byte slots in source order from \texttt{[SP+16]} at the entry of the callee. A
+caller that builds the outgoing area with stores or pushes therefore writes the rightmost stack argument first. The
+convention reserves no home slot for register arguments.
+\end{enumerate}
+The general, floating-point, vector and predicate classes are exhausted separately. After the entry, the stack slots
+of the arguments belong to the callee, and the callee can write them. For example, for
+\texttt{f(uint64\_t a, unsigned \_\_int128 w)}, \texttt{a} is in \texttt{R0}, \texttt{w} is in \texttt{R3:R2}, and
+\texttt{R1} stays unused.
+
+\subsection{Return Values}\label{bedrock-section:calling_convention:return-values}
+
+The table gives the register rule of each kind of result.
+
+\BedrockFragment{c/abi/RETURN}{kinds}
+
+A general register receives an integer result of fewer than 64 bits with the same extension as an argument. An
+aggregate result returned in registers holds its object bytes, the byte at the lowest address in the lowest byte of
+the first register. The bytes after the end of the object and its padding bytes are unspecified. For the sret
+buffer, the caller allocates storage at a multiple of 16 bytes and passes its address in \texttt{R0} before the
+assignment procedure starts. The buffer does not overlap any other object that the callee can reach by a name other
+than this argument. The callee writes the result to the buffer and returns the same address in \texttt{R0}.
+
+\subsection{Aggregate Passing}\label{bedrock-section:calling_convention:aggregate-passing}
+
+For each aggregate argument that passes by value, the caller makes a copy in storage of its own. The copy starts at a
+multiple of 16 bytes, and the caller keeps it until the call returns. The address of the copy takes a general
+register, or a whole stack slot when the general class is exhausted. A change that the callee makes to the copy does
+not change the object of the caller. An aggregate with bit-fields, or with both integer and floating-point members,
+passes in the same way. An aggregate of an extension with packed or unaligned members has no contract in this ABI.
+
+\subsection{Variadic Calls}\label{bedrock-section:calling_convention:variadic-calls}
+
+The named arguments of a variadic call follow the assignment procedure. Each unnamed argument takes the default
+argument promotions and then a 16-byte stack slot. A \texttt{float} becomes a \texttt{double}. A \texttt{\_Bool}, a
+character type or a \texttt{short} becomes an \texttt{int} when \texttt{int} holds every value of its type. A
+\texttt{long double} stays a binary64 \texttt{long double}. The slot of an aggregate holds the address of the copy of
+the caller.
+
+A \texttt{va\_list} is one 64-bit pointer to the slot of the next unnamed argument:
+\begin{itemize}
+\item \texttt{va\_start} sets it to the first unnamed slot after the named arguments on the stack.
+\item \texttt{va\_arg} reads the promoted value from the lowest bytes of the slot, or the object at the address in the
+slot for an aggregate. Then it adds 16 to the pointer.
+\item \texttt{va\_copy} copies the pointer.
+\item \texttt{va\_end} has no instruction.
+\end{itemize}
+
+A call without a prototype takes the default argument promotions and then follows the assignment procedure. The type
+of the callee must be compatible with the promoted types, as C requires.
+
+\subsection{Tail Transfers}\label{bedrock-section:calling_convention:tail-transfers}
+
+A function can end with a \BedrockRef{isa/instructions/JMP} to another function when all of these conditions hold:
+\begin{itemize}
+\item The function has restored its frame and its preserved state.
+\item Its outgoing arguments have the layout of the assignment procedure.
+\item Each stack argument of the target is inside the argument area that the function received.
+\item The result of the target is in the place of the result of the function.
+\end{itemize}
+
+\subsection{Nonlocal Jumps}\label{bedrock-section:calling_convention:nonlocal-jumps}
+
+\texttt{setjmp} and \texttt{longjmp} do not save or restore \texttt{V16} through \texttt{V31} or \texttt{P8} through
+\texttt{P15}. In a function that calls \texttt{setjmp}, these registers have unspecified values after the second return
+of \texttt{setjmp}, and the compiler keeps no value in them across the call.
+
+\subsection{Nested Functions}\label{bedrock-section:calling_convention:nested-functions}
+
+This ABI gives no static chain register. It does not support a nested function that needs a trampoline.

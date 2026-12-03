@@ -1,0 +1,21 @@
+\section{Scope}\label{bedrock-chapter:scope}
+
+The Bedrock C ABI is the contract between the C compilers, assemblers, runtime libraries and debuggers of Bedrock
+code. It covers the C data model, the register convention, the calling convention, the compiler runtime helpers, the
+linkage of C calls and the lowering of the C memory model. The Bedrock ELF ABI gives the object format, the
+relocations and the thread-local storage that this document names. The Bedrock Programmer's Reference Manual gives the
+registers, the instructions and the memory model. A target-specific C extension gives the source syntax and the
+meaning of its own constructs.
+
+\subsection{Contract Position}\label{bedrock-section:scope:contract-position}
+
+The figure shows the layers that build on the Bedrock instruction set architecture (ISA). The four core ABI layers are
+above the ISA, and each core layer builds on the layers below it. The platform or operating-system ABI spans the four
+core layers and constrains them. The shaded layer is the subject of this document.
+\BedrockAbiLayersDiagram{2}
+
+\subsection{Profile}\label{bedrock-section:scope:profile}
+
+The name of the contract that this document defines is the profile \texttt{bedrock-c}. The profile requires the FP
+extension. A runtime helper can stand in for a floating-point operation that an implementation does not have. Such a
+helper still takes and returns its floating-point values in the \BedrockRef{isa/extensions/FP/registers/FLOAT}.
