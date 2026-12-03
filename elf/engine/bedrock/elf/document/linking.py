@@ -14,7 +14,7 @@ from bedrock.elf.slot_list import SlotList
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
 from bedrock.generator.document import Render
 from bedrock.generator.latex import code, escape
-from bedrock.instruction.assemble import Encoded
+from bedrock.statement.assemble import Encoded
 
 MERGES = {
     Merge.AND: "AND",
@@ -49,7 +49,7 @@ def got(render: Render, got: GlobalOffsetTable) -> str:
 def got_relaxation(render: Render, got: GlobalOffsetTable, spec: ElfSpec) -> str:
     rows = []
     for relaxation in got.relaxations:
-        original, _ = relaxation.relax(spec.registry, got.path)
+        original, _ = relaxation.relax(spec.owner.assembler, got.path)
         assert relaxation.original.relocation is not None and relaxation.relaxed.relocation is not None
         rows.append(
             (
@@ -93,7 +93,7 @@ def _plt_rows(entry: PltEntry, layout: PltLayout) -> list[tuple[str, str, str]]:
 
 def plt(render: Render, entry: PltEntry, spec: ElfSpec) -> str:
     forms = [
-        (escape(form.name[:1].upper() + form.name[1:]), _plt_rows(entry, entry.layout(spec.registry, form)))
+        (escape(form.name[:1].upper() + form.name[1:]), _plt_rows(entry, entry.layout(spec.owner.assembler, form)))
         for form in entry.forms
     ]
     return render.template("plt.tex.j2", entry=entry, forms=forms)
@@ -153,7 +153,7 @@ def models(render: Render, models: TlsModels) -> str:
 def relaxation(render: Render, descriptor: TlsDescriptor, spec: ElfSpec) -> str:
     rows = []
     for sequence in descriptor.sequences:
-        relaxed = sequence.relax(spec.registry, descriptor.path)
+        relaxed = sequence.relax(spec.owner.assembler, descriptor.path)
         assert sequence.descriptor.relocation is not None and sequence.relaxed.relocation is not None
         rows.append(
             (

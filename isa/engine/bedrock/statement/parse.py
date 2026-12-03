@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import re
 import struct
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import product
 
 from bedrock.statement.encodings import Body, Bound, Encoding, Symbol, Template
 from bedrock.statement.line import Hole, Part, Token
-from bedrock.statement.value import Floats, Integers, Names, Statements
+from bedrock.statement.value import Floats, Integers, Names, Statements, Unknown
 
 PREFIX = re.compile(r"\s*LEN\s+(?P<length>0[xX][0-9A-Fa-f]+|0[bB][01]+|[1-9][0-9]*|0)\s*,\s*", re.IGNORECASE)
 MNEMONIC = re.compile(r"\s*(?P<mnemonic>[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)*(?:/[A-Za-z0-9_]+)?)(?=\s|$)")
@@ -52,10 +52,18 @@ def read(line: str) -> Statement:
     return Statement(requested, found["mnemonic"].upper(), tuple(_tokens(rest[found.end() :], line)))
 
 
-def taking(found: Sequence[Template], statement: Statement, registers: frozenset[str], address: int) -> list[Encoding]:
+def taking(
+    found: Sequence[Template],
+    statement: Statement,
+    registers: frozenset[str],
+    address: int,
+    widths: Mapping[str, int] | None = None,
+) -> list[Encoding]:
     """The encodings that take the statement, shortest first. With a length request, only extended forms whose
     length field gives the requested length and whose required length the request holds take it. registers are the
-    register names, which no expression names. Raises ValueError when no length field gives the requested length.
+    register names, which no expression names. widths gives the payload width of each symbol; a payload of another
+    width, or a symbol without one, does not take it. Without widths, a payload of every width takes a symbol. Raises
+    ValueError when no length field gives the requested length.
     """
     requested = statement.requested
     if requested is not None and not any(requested in template.lengths for template in found):
@@ -67,7 +75,7 @@ def taking(found: Sequence[Template], statement: Statement, registers: frozenset
             continue
         if requested is not None and requested not in template.lengths:
             continue
-        reading = _Reading(registers, address, template.size.bits if template.size is not None else None)
+        reading = _Reading(registers, address, template.size.bits if template.size is not None else None, widths)
         start, chosen = 0, []
         for group in template.groups:
             width = len(group[0].positions)
@@ -152,11 +160,14 @@ def _positions(tokens: Sequence[str]) -> list[tuple[str, ...]]:
 
 @dataclass(frozen=True)
 class _Reading:
-    """What reading a token needs: the register names, the instruction address and the operation size in bits."""
+    """What reading a token needs: the register names, the instruction address, the operation size in bits and the
+    payload width of each symbol (None: every width).
+    """
 
     registers: frozenset[str]
     address: int
     size: int | None
+    widths: Mapping[str, int] | None
 
     def matches(self, parts: Sequence[Part], tokens: tuple[str, ...]) -> tuple[Bound, ...] | None:
         """The value that the tokens give each place of the parts, in order; None when they do not write the parts."""
@@ -208,7 +219,11 @@ class _Reading:
                     return None
         relative = hole.distance is not None
         if terms:
-            taken = any(found.relative == relative for found in hole.values.unknown)
+            if self.widths is None:
+                taken = any(found.relative == relative for found in hole.values.unknown)
+            else:
+                widths = self.widths
+                taken = all(term in widths and Unknown(widths[term], relative) in hole.values.unknown for term in terms)
             return Symbol(" ".join(tokens), tuple(terms)) if taken else None
         if relative:
             assert hole.distance is not None

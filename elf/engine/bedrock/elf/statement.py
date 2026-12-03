@@ -8,9 +8,8 @@ from pydantic import BaseModel, ConfigDict
 
 from bedrock.elf.relocation import Relocation
 from bedrock.errors import LoadError
-from bedrock.instruction.assemble import Encoded, assemble
-from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
+from bedrock.statement.assemble import Assembler, Encoded
 
 
 class Statement(BaseModel):
@@ -23,19 +22,23 @@ class Statement(BaseModel):
     assembly: str
     relocation: Ref[Relocation] | None = None
 
-    def encode(self, registry: Registry, where: str) -> Encoded:
-        """The encoding; the relocation's field is the statement's payload. Needs resolved references."""
+    def encode(self, assembler: Assembler, where: str) -> Encoded:
+        """The encoding; the relocation's field is the statement's payload, and the width of a numeric field is the
+        payload width of each symbol of the statement. Needs resolved references.
+        """
+        relocation = self.relocation.get() if self.relocation is not None else None
+        bits = relocation.bits if relocation is not None else 0
         try:
-            encoded = assemble(registry, self.assembly)
+            widths = {symbol: bits for symbol in assembler.symbols(self.assembly)} if isinstance(bits, int) else {}
+            encoded = assembler.assemble(self.assembly, widths)
         except ValueError as error:
             raise LoadError(f"{where}: {error}") from None
-        if self.relocation is None:
+        if relocation is None:
             return encoded
-        relocation = self.relocation.get()
-        widths = [payload.bits for payload in encoded.payloads]
-        if relocation.bits == 0 and widths:
+        found = [payload.bits for payload in encoded.payloads]
+        if relocation.bits == 0 and found:
             raise LoadError(f"{where}: {relocation.name} marks an instruction, but {self.assembly} names a payload")
-        if relocation.bits != 0 and widths != [relocation.bits]:
+        if relocation.bits != 0 and found != [relocation.bits]:
             raise LoadError(
                 f"{where}: {self.assembly} has no single {relocation.bits}-bit payload for {relocation.name}"
             )

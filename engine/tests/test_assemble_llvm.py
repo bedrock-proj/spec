@@ -1,10 +1,9 @@
 """The two encoders of an instruction statement agree: the engine's, which the ELF ABI declarations use, and llvm-mc.
 
 Both choose an encoding from the same declarations by the rule of the Encoding chapter's Assembly Length section
-(U-279), so a statement that both take gives the same bytes. A statement with a payload that a relocation fills names
-the payload by its notation (disp32s), which llvm-mc reads as a symbol whose width the relocation annotation gives
-(Assembler Contract of the ELF ABI); the target takes no relocation annotation yet, so the comparison covers the
-statements without such a payload.
+(U-279), so a statement that both take gives the same bytes. A statement whose payload a relocation fills writes a
+symbol there, and the width of its payload comes from the relocation (Assembler Contract of the ELF ABI), which the
+engine takes from the declaration; the comparison covers the statements without a symbol.
 """
 
 from __future__ import annotations
@@ -18,8 +17,8 @@ import pytest
 from ruamel.yaml import YAML
 
 from bedrock.instruction import Instruction
-from bedrock.instruction.assemble import assemble
 from bedrock.isa import IsaSpec, load_isa
+from bedrock.statement.assemble import Assembler
 
 pytestmark = pytest.mark.llvm
 
@@ -76,11 +75,12 @@ def _llvm_bytes(build: Path, features: str, statement: str) -> bytes:
 
 def test_both_encoders_give_the_same_bytes(isa: IsaSpec, llvm_build: Path) -> None:
     features = _features(isa)
-    compared = [statement for statement in statements() if not assemble(isa.registry, statement).payloads]
+    assembler = Assembler(isa.registry)
+    compared = [statement for statement in statements() if not assembler.symbols(statement)]
     assert compared
     differing = [
-        f"{statement}: engine {assemble(isa.registry, statement).data.hex(' ')}, llvm-mc {found.hex(' ')}"
+        f"{statement}: engine {assembler.assemble(statement).data.hex(' ')}, llvm-mc {found.hex(' ')}"
         for statement in compared
-        if (found := _llvm_bytes(llvm_build, features, statement)) != assemble(isa.registry, statement).data
+        if (found := _llvm_bytes(llvm_build, features, statement)) != assembler.assemble(statement).data
     ]
     assert not differing, "\n".join(differing)
