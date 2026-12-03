@@ -69,8 +69,13 @@ payload. The addend of the relocation is the offset of its field from the start 
 
 \BedrockFragment{elf/PLT}{layout}
 
-The jump of a PLT entry reads an 8-byte aligned slot of \texttt{.got.plt}. The loader stores the near-call
-entry address of the symbol in the slot before it publishes the slot, and the slot does not change after that.
+The jump of a PLT entry reads an 8-byte aligned GOT slot of its symbol. That slot is a slot of \texttt{.got.plt} that
+\BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} fills, or the slot of \texttt{.got} that
+\BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT} fills for the same symbol. A linker uses the slot of \texttt{.got} only
+when the type of the symbol is not ifunc and the PLT entry is not the address of the function under
+\nameref{bedrock-section:dynamic_linking:function-addresses}. The object then has no
+\BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} for that PLT entry. The loader stores the near-call entry address of
+the symbol in the slot before it publishes the slot, and the slot does not change after that.
 \texttt{PT\_GNU\_RELRO} may cover the slot. The PLT entry and the slot are both inside the bounds of
 \BedrockRef{isa/registers/SEGMENT/CS}.
 
@@ -80,3 +85,30 @@ A call through a PLT entry keeps these registers unchanged: \BedrockRef{isa/regi
 \BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V7}, \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P0}
 through \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P3}, \BedrockRef{isa/registers/STATE/FLAGS} and every
 segment register.
+
+\subsection{GOT Relaxation}\label{bedrock-section:dynamic_linking:got-relaxation}
+
+A GOT relaxation replaces an instruction that reads the GOT slot of a symbol with an instruction that uses the address
+of the symbol. A linker relaxes a GOT reference only when all of these conditions hold:
+\begin{itemize}
+\item \BedrockRef{elf/relocations/R_BEDROCK_RELAX} marks the relocation of the reference.
+\item The final binding defines the symbol in the image, and no other object can preempt it.
+\item The type of the symbol is not ifunc.
+\item In an \texttt{ET\_DYN} image, the section index of the symbol is not \texttt{SHN\_ABS}.
+\item The source addend of the reference is 0.
+\item The result of the replacement relocation fits its field.
+\end{itemize}
+
+With the source addend 0, the ELF addend of the reference is $\delta$ of
+\nameref{bedrock-section:relocations:expression-model}. Byte zero of the instruction is then at the place minus the ELF
+addend.
+
+The table gives each instruction that a linker can relax, with its relocation and its length in bytes, and the
+instruction and the relocation that replace it. The replacement instruction takes the bytes of the original
+instruction, and its field is at the same offset. The replacement instruction has the register operands of the original
+instruction. The table writes \BedrockRef{isa/registers/GENERAL/R0} for a register operand. The replacement relocation
+has the symbol, the place and the ELF addend of the original relocation.
+
+\BedrockFragment{elf/GOT}{relaxations}
+
+A linker creates no GOT slot for a symbol when no reference to that slot remains after relaxation.

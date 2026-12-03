@@ -1,11 +1,11 @@
-"""The dynamic linking and TLS tables: the GOT reserved entries, the PLT entry, the TLS models, the thread control
-block, the TLS descriptor and the relaxation of its sequences.
+"""The dynamic linking and TLS tables: the GOT reserved entries and the relaxation of the instructions that read a slot,
+the PLT entry, the TLS models, the thread control block, the TLS descriptor and the relaxation of its sequences.
 """
 
 from __future__ import annotations
 
 from bedrock.elf.abi import ElfSpec
-from bedrock.elf.linking import PltEntry
+from bedrock.elf.linking import GlobalOffsetTable, PltEntry
 from bedrock.elf.slot_list import SlotList
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
 from bedrock.generator.document import Render
@@ -35,8 +35,25 @@ def slots(render: Render, slot_list: SlotList, caption: str, indexed: bool) -> s
     return render.template("slots.tex.j2", slot_list=slot_list, caption=caption, indexed=indexed, rows=rows, size=size)
 
 
-def got(render: Render, slot_list: SlotList) -> str:
-    return slots(render, slot_list, "Global Offset Table Reserved Entries", True)
+def got(render: Render, got: GlobalOffsetTable) -> str:
+    return slots(render, got, "Global Offset Table Reserved Entries", True)
+
+
+def got_relaxation(render: Render, got: GlobalOffsetTable, spec: ElfSpec) -> str:
+    rows = []
+    for relaxation in got.relaxations:
+        original, _ = relaxation.relax(spec.registry, got.path)
+        assert relaxation.original.relocation is not None and relaxation.relaxed.relocation is not None
+        rows.append(
+            (
+                _code(relaxation.original.assembly),
+                relaxation.original.relocation.get(),
+                len(original.data),
+                _code(relaxation.relaxed.assembly),
+                relaxation.relaxed.relocation.get(),
+            )
+        )
+    return render.template("got_relaxation.tex.j2", rows=rows)
 
 
 def descriptor(render: Render, descriptor: TlsDescriptor) -> str:

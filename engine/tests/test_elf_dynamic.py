@@ -8,18 +8,79 @@ import pytest
 from elf_tree import SPEC, elf_tree, replace
 
 from bedrock.elf.abi import load_elf
-from bedrock.elf.linking import PltEntry
-from bedrock.elf.slot_list import SlotList
+from bedrock.elf.document import renderer
+from bedrock.elf.linking import GlobalOffsetTable, PltEntry
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor
 from bedrock.errors import LoadError
 
 
 def test_got_offsets() -> None:
     got = load_elf(SPEC).registry.get("elf/GOT")
-    assert isinstance(got, SlotList)
+    assert isinstance(got, GlobalOffsetTable)
     placed, size = got.layout()
     assert [(slot.name, slot.offset) for slot in placed] == [("_DYNAMIC", 0), ("RESERVED_1", 8), ("RESERVED_2", 16)]
     assert size == 24
+
+
+def test_got_relaxation_keeps_the_length_and_the_payload() -> None:
+    spec = load_elf(SPEC)
+    got = spec.registry.get("elf/GOT")
+    assert isinstance(got, GlobalOffsetTable)
+    for relaxation in got.relaxations:
+        original, relaxed = relaxation.relax(spec.registry, "test")
+        assert len(relaxed.data) == len(original.data)
+        assert [(payload.offset, payload.bits) for payload in relaxed.payloads] == [
+            (payload.offset, payload.bits) for payload in original.payloads
+        ]
+
+
+def test_got_relaxation_names_a_missing_relocation(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/got.yaml",
+        "relocation: elf/relocations/R_BEDROCK_PCREL64}",
+        "relocation: elf/relocations/R_BEDROCK_PCREL48}",
+    )
+    with pytest.raises(LoadError, match="R_BEDROCK_PCREL48: no declaration"):
+        load_elf(root)
+
+
+def test_got_relaxation_changes_the_width(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/got.yaml",
+        'relaxed: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}',
+        'relaxed: {assembly: "LEA.Q [PC + disp64], R0", relocation: elf/relocations/R_BEDROCK_PCREL64}',
+    )
+    with pytest.raises(LoadError, match="32-bit .* 64-bit"):
+        load_elf(root)
+
+
+def test_got_relaxation_changes_the_length(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/got.yaml", '"LEA.Q [PC + disp32s], R0"', '"LEN 8, LEA.Q [PC + disp32s], R0"')
+    with pytest.raises(LoadError, match="7 bytes .* 8 bytes"):
+        load_elf(root)
+
+
+def test_got_relaxation_without_a_relocation(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(
+        root / "elf/got.yaml",
+        'relaxed: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_PCREL32S}',
+        'relaxed: {assembly: "LEA.Q [PC + disp32s], R0"}',
+    )
+    with pytest.raises(LoadError, match="has no relocation"):
+        load_elf(root)
+
+
+@pytest.mark.parametrize("path", ["elf/TCB", "elf/TLSDESC"])
+def test_got_entries_belong_to_the_got_only(path: str) -> None:
+    spec = load_elf(SPEC)
+    render = renderer(spec, SPEC)
+    render.fragment("elf/GOT", "entries", "test")
+    with pytest.raises(LoadError, match="has no fragment 'entries'"):
+        render.fragment(path, "entries", "test")
 
 
 def test_plt_entry_layout() -> None:
