@@ -9,6 +9,7 @@ from pydantic import PrivateAttr
 
 from bedrock.entity import Entity
 from bedrock.loader.kind import Kind
+from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 
 if TYPE_CHECKING:
@@ -38,6 +39,22 @@ class Unit(Entity):
     def contents(self) -> list[tuple[Kind[Unit, Any], Any]]:
         return list(self._contents.items())
 
+    def dependencies(self) -> list[Unit]:
+        """The units this one depends on, directly or through another, in breadth-first order. Needs resolved
+        depends.
+        """
+        found: list[Unit] = []
+        seen = {self.path}
+        pending: list[Unit] = [self]
+        while pending:
+            for dependency in pending.pop(0).depends:
+                unit = dependency.get()
+                if unit.path not in seen:
+                    seen.add(unit.path)
+                    found.append(unit)
+                    pending.append(unit)
+        return found
+
     def engine_module(self, part: str) -> ModuleType | None:
         """The module bedrock.<the unit's directory>.<part> of the unit's engine (U-033); None when the engine has no
         such module. A module that the engine has but whose own imports fail raises.
@@ -49,3 +66,8 @@ class Unit(Entity):
             if error.name is not None and (name == error.name or name.startswith(f"{error.name}.")):
                 return None
             raise
+
+
+def extensions(registry: Registry) -> list[Unit]:
+    """The units with an availability bit, in the order they were read."""
+    return [entity for entity in registry if isinstance(entity, Unit) and entity.availability is not None]

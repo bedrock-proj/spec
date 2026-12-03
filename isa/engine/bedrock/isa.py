@@ -64,18 +64,7 @@ def _unit(context: LoadContext, relative: str, directory: str, path: str | None)
 
 def _visible(base: Unit, units: tuple[Unit, ...]) -> dict[str, set[str]]:
     """Each unit sees itself, the base and the units it depends on, transitively."""
-    seen: dict[str, set[str]] = {}
-    for unit in units:
-        paths = {unit.path, base.path}
-        pending = [unit]
-        while pending:
-            for dependency in pending.pop().depends:
-                target = dependency.get()
-                if target.path not in paths:
-                    paths.add(target.path)
-                    pending.append(target)
-        seen[unit.path] = paths
-    return seen
+    return {unit.path: {unit.path, base.path, *(found.path for found in unit.dependencies())} for unit in units}
 
 
 def _engine(spec_root: Path, unit: Unit) -> ModuleType | None:

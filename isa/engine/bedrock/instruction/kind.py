@@ -23,7 +23,7 @@ from bedrock.loader.registry import Registry
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.ref import Ref
 from bedrock.register import Register, RegisterRole
-from bedrock.unit import Unit
+from bedrock.unit import Unit, extensions
 from bedrock.unit.scope import Mnemonic
 
 
@@ -34,9 +34,7 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
             id(table): owner for owner in context.registry if isinstance(owner, Instruction) for table in owner.tables
         }
         availability = {
-            entity.availability.path
-            for entity in context.registry
-            if isinstance(entity, Unit) and entity.availability is not None
+            unit.availability.path for unit in extensions(context.registry) if unit.availability is not None
         }
         for instruction in instructions:
             _check_flags(instruction, flags)
@@ -132,14 +130,12 @@ def form_requirements(registry: Registry, instruction: Instruction, form: Form) 
     """The availability bits of the form's unit, the instruction's unit and every unit they depend on, then the
     mnemonic's and the form's required_cpuid.
     """
-    pending = [registry.get(form.origin), registry.get(registry.origin(instruction.path))]
-    units: list[Unit] = []
-    while pending:
-        unit = pending.pop(0)
-        if isinstance(unit, Unit) and unit not in units:
-            units.append(unit)
-            pending.extend(dependency.get() for dependency in unit.depends)
-    bits = [unit.availability.get() for unit in units if unit.availability is not None]
+    units: dict[str, Unit] = {}
+    for start in (registry.get(form.origin), registry.get(registry.origin(instruction.path))):
+        if isinstance(start, Unit):
+            for unit in (start, *start.dependencies()):
+                units.setdefault(unit.path, unit)
+    bits = [unit.availability.get() for unit in units.values() if unit.availability is not None]
     fields = [
         *bits,
         *(item.get() for item in instruction.required_cpuid),
