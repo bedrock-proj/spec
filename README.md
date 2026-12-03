@@ -1,6 +1,6 @@
 # Bedrock ISA specification
 
-This repository holds the specification of the Bedrock instruction set architecture. The specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The engine in this repository loads and checks the declarations, generates the Sail model, and builds the reference manual.
+This repository holds the specification of the Bedrock instruction set architecture. The specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The engine in this repository loads and checks the declarations, generates the Sail model and the TableGen records of the LLVM target, and builds the reference manual.
 
 ## Layout
 
@@ -11,7 +11,7 @@ The table lists what each directory holds.
 | `isa/` | The base instruction set: its declarations, Sail and prose |
 | `isa/extensions/` | One directory for each extension, with the same kinds of files as the base |
 | `engine/` | The engine core, which loads declarations and checks their keys and references without knowledge of the ISA, and the tests in `engine/tests/` |
-| `isa/engine/` | The ISA engine, which loads the base and the extensions and generates the Sail model and the reference manual |
+| `isa/engine/` | The ISA engine, which loads the base and the extensions and generates the Sail model, the TableGen records and the reference manual |
 | `isa/extensions/*/engine/` | The parts of the ISA engine that an extension adds |
 | `generator/` | The document writer and the LaTeX build, without knowledge of the ISA |
 | `style/` | The LaTeX style of the reference manual |
@@ -72,6 +72,28 @@ The `--chapter NAME` option keeps only the named chapter. The `--instruction NAM
 
 ```bash
 python3 -m bedrock.document . build/preview --instruction ADD
+```
+
+## LLVM TableGen
+
+The Bedrock target of the `bedrock` branch of [bedrock-proj/llvm-project](https://github.com/bedrock-proj/llvm-project) reads its registers, features, encoding tables and instruction records from TableGen files that the engine generates. The target keeps them in `llvm/lib/Target/Bedrock/Generated/`.
+
+This command writes the files to `build/tablegen`:
+
+```bash
+python3 -m bedrock.tablegen . build/tablegen
+```
+
+This command writes them to the target of an llvm-project checkout and removes the generated files that the specification no longer has:
+
+```bash
+python3 -m bedrock.tablegen . --llvm-project ../llvm-project
+```
+
+With `--check`, the command writes nothing. It lists each file of the checkout that differs from the specification and exits with a nonzero status if there is one:
+
+```bash
+python3 -m bedrock.tablegen . --llvm-project ../llvm-project --check
 ```
 
 ## License
