@@ -106,13 +106,18 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: python -m pip install -e . --group test
-      # The llvm-project branch of the same name holds the target changes of this branch. Other branches use bedrock.
+      # main pairs with bedrock. A change branch pairs with the fork's branch of the same name, and with bedrock when the
+      # fork has none. The fork's own main mirrors upstream LLVM and has no target.
       - name: Check out llvm-project
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
-          heads=$(git ls-remote --heads "$LLVM_FORK" "refs/heads/$BRANCH")
-          if [ -n "$heads" ]; then ref="$BRANCH"; else ref=bedrock; fi
+          ref=bedrock
+          if [ "$BRANCH" != main ]; then
+            heads=$(git ls-remote --heads "$LLVM_FORK" "refs/heads/$BRANCH")
+            if [ -n "$heads" ]; then ref="$BRANCH"; fi
+          fi
+          echo "llvm-project branch: $ref"
           git clone --depth 1 --filter=blob:none --sparse --branch "$ref" "$LLVM_FORK" "$LLVM_SOURCE"
           git -C "$LLVM_SOURCE" sparse-checkout set llvm cmake third-party libc
       - run: python -m bedrock.tablegen . --llvm-project "$LLVM_SOURCE"
