@@ -22,7 +22,7 @@ from bedrock.instruction.operand.relative_target import RelativeTargetOperand
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.register.width import WidthRule
 from bedrock.statement import ea
-from bedrock.statement.line import Hole
+from bedrock.statement.line import Hole, ToOperand
 from bedrock.statement.spelled import EaWriting, Same, Spelled, Writing, fixed_register_hole, register_hole
 from bedrock.statement.value import Integers, Statements, Unknown, field_integers
 
@@ -45,7 +45,7 @@ def _immediate(operand: ImmediateOperand, writing: Writing) -> Sequence[Spelled]
         writing.allowed.get(operand.name),
         operand.name in writing.payload,
     )
-    return [Spelled((Hole(values, (operand.name,)),))]
+    return [Spelled((Hole(values, (operand.name,), into=ToOperand(operand.name)),))]
 
 
 @spelled.register
@@ -57,7 +57,7 @@ def _selector(operand: ControlRegisterOperand | CpuidIndexOperand, writing: Writ
         writing.allowed.get(operand.name),
         operand.name in writing.payload,
     )
-    return [Spelled((Hole(values, (operand.name,)),))]
+    return [Spelled((Hole(values, (operand.name,), into=ToOperand(operand.name)),))]
 
 
 @spelled.register
@@ -66,7 +66,7 @@ def _table(operand: TableOperand, writing: Writing) -> Sequence[Spelled]:
     values = field_integers(
         writing.bits[operand.name], operand.value_signed(), None, writing.allowed.get(operand.name), False
     )
-    return [Spelled((Hole(values, (operand.name,)),))]
+    return [Spelled((Hole(values, (operand.name,), into=ToOperand(operand.name)),))]
 
 
 @spelled.register
@@ -81,7 +81,7 @@ def _relative_target(operand: RelativeTargetOperand, writing: Writing) -> Sequen
     )
     if operand.name not in writing.payload:
         target = Integers.known()
-    return [Spelled((Hole(target, (operand.name,), distance=distance),))]
+    return [Spelled((Hole(target, (operand.name,), distance=distance, into=ToOperand(operand.name)),))]
 
 
 @spelled.register
@@ -96,7 +96,13 @@ def _fixed_register(operand: FixedRegisterOperand, writing: Writing) -> Sequence
 
 @spelled.register
 def _group(operand: GroupOperand, writing: Writing) -> Sequence[Spelled]:
-    hole = register_hole(operand.group.get(), writing.allowed.get(operand.name), (operand.name,), operand.per_value)
+    hole = register_hole(
+        operand.group.get(),
+        writing.allowed.get(operand.name),
+        (operand.name,),
+        operand.per_value,
+        into=ToOperand(operand.name),
+    )
     return [Spelled((hole,))]
 
 

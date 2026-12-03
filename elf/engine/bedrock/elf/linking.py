@@ -9,14 +9,14 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from bedrock.elf.owner import ElfAbi
 from bedrock.elf.slot_list import SlotList
 from bedrock.elf.statement import Statement
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
-from bedrock.instruction.assemble import Encoded
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
-from bedrock.loader.registry import Registry
+from bedrock.statement.assemble import Assembler, Encoded
 
 
 @dataclass(frozen=True)
@@ -39,12 +39,12 @@ class GotRelaxation(BaseModel):
     original: Statement
     relaxed: Statement
 
-    def relax(self, registry: Registry, where: str) -> tuple[Encoded, Encoded]:
+    def relax(self, assembler: Assembler, where: str) -> tuple[Encoded, Encoded]:
         """The encodings of the original and of the replacement. Needs resolved references."""
         if self.original.relocation is None or self.relaxed.relocation is None:
             raise LoadError(f"{where}: an instruction of a GOT relaxation has no relocation")
-        original = self.original.encode(registry, where)
-        relaxed = self.relaxed.encode(registry, where)
+        original = self.original.encode(assembler, where)
+        relaxed = self.relaxed.encode(assembler, where)
         widths = (self.original.relocation.get().bits, self.relaxed.relocation.get().bits)
         if widths[0] != widths[1]:
             raise LoadError(
@@ -68,10 +68,10 @@ class GlobalOffsetTable(SlotList):
     relaxations: list[GotRelaxation] = Field(min_length=1)
 
 
-class GotKind(DeclarationKind[object, GlobalOffsetTable]):
-    def check(self, context: LoadContext, owner: object, got: GlobalOffsetTable) -> None:
+class GotKind(DeclarationKind[ElfAbi, GlobalOffsetTable]):
+    def check(self, context: LoadContext, owner: ElfAbi, got: GlobalOffsetTable) -> None:
         for relaxation in got.relaxations:
-            relaxation.relax(context.registry, got.path)
+            relaxation.relax(owner.assembler, got.path)
 
 
 class PltForm(BaseModel):
@@ -101,26 +101,26 @@ class PltEntry(Entity):
             raise ValueError("a PLT form has one name")
         return self
 
-    def layout(self, registry: Registry, form: PltForm) -> PltLayout:
+    def layout(self, assembler: Assembler, form: PltForm) -> PltLayout:
         """Needs resolved references."""
         where = f"{self.path}, {form.name} form"
         placed: list[tuple[int, Statement, Encoded]] = []
         offset = 0
         for statement in form.statements:
-            encoded = statement.encode(registry, where)
+            encoded = statement.encode(assembler, where)
             placed.append((offset, statement, encoded))
             offset += len(encoded.data)
-        padding = Statement(assembly=self.padding).encode(registry, where)
+        padding = Statement(assembly=self.padding).encode(assembler, where)
         rest = self.bytes_ - offset
         if rest < 0 or rest % len(padding.data):
             raise LoadError(f"{where}: {rest} bytes after the statements are not a whole number of {self.padding}")
         return PltLayout(placed, padding, offset, rest // len(padding.data))
 
 
-class PltKind(DeclarationKind[object, PltEntry]):
-    def check(self, context: LoadContext, owner: object, entry: PltEntry) -> None:
+class PltKind(DeclarationKind[ElfAbi, PltEntry]):
+    def check(self, context: LoadContext, owner: ElfAbi, entry: PltEntry) -> None:
         for form in entry.forms:
-            entry.layout(context.registry, form)
+            entry.layout(owner.assembler, form)
 
 
 GOT = GotKind("got", "got.yaml", GlobalOffsetTable)

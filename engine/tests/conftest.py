@@ -23,6 +23,7 @@ from unlisted_instructions import register_unlisted
 
 from bedrock.isa import IsaSpec, load_isa
 from bedrock.loader.listing import read_listing
+from bedrock.statement.assemble import Assembler
 
 SPEC = Path(__file__).resolve().parents[2]
 
@@ -72,6 +73,12 @@ def spec_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def spec(spec_root: Path) -> IsaSpec:
     """The spec of spec_root, loaded once. Tests only read it."""
     return load_isa(spec_root)
+
+
+@pytest.fixture(scope="session")
+def assembler(spec: IsaSpec) -> Assembler:
+    """An assembler of the instructions of spec."""
+    return Assembler(spec.registry)
 
 
 # The environment variable that names the llvm-project build of a test with the llvm marker.

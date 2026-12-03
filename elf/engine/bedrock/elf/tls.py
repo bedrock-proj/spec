@@ -8,16 +8,16 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from bedrock.elf.owner import ElfAbi
 from bedrock.elf.relocation import Relocation
 from bedrock.elf.slot_list import SlotList
 from bedrock.elf.statement import Statement
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
-from bedrock.instruction.assemble import Encoded
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
-from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
+from bedrock.statement.assemble import Assembler, Encoded
 
 
 class TlsModel(BaseModel):
@@ -58,13 +58,13 @@ class DescriptorSequence(BaseModel):
     call: Statement
     relaxed: Statement
 
-    def relax(self, registry: Registry, where: str) -> Relaxation:
+    def relax(self, assembler: Assembler, where: str) -> Relaxation:
         """Needs resolved references."""
-        descriptor = self.descriptor.encode(registry, where)
-        call = self.call.encode(registry, where)
+        descriptor = self.descriptor.encode(assembler, where)
+        call = self.call.encode(assembler, where)
         length = len(descriptor.data) + len(call.data)
         lengthened = self.relaxed.model_copy(update={"assembly": f"LEN {length}, {self.relaxed.assembly}"})
-        relaxed = lengthened.encode(registry, where)
+        relaxed = lengthened.encode(assembler, where)
         return Relaxation(descriptor, call, relaxed)
 
 
@@ -74,10 +74,10 @@ class TlsDescriptor(SlotList):
     sequences: list[DescriptorSequence] = Field(min_length=1)
 
 
-class TlsDescriptorKind(DeclarationKind[object, TlsDescriptor]):
-    def check(self, context: LoadContext, owner: object, descriptor: TlsDescriptor) -> None:
+class TlsDescriptorKind(DeclarationKind[ElfAbi, TlsDescriptor]):
+    def check(self, context: LoadContext, owner: ElfAbi, descriptor: TlsDescriptor) -> None:
         for sequence in descriptor.sequences:
-            sequence.relax(context.registry, descriptor.path)
+            sequence.relax(owner.assembler, descriptor.path)
             if sequence.call.relocation is None:
                 raise LoadError(f"{descriptor.path}: the call of a descriptor sequence has its marker relocation")
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from functools import lru_cache, singledispatch
 
+from bedrock.bits import BitPattern
 from bedrock.ea.address import ADDRESS_BITS, Address, FieldRegister, FixedRegister, Update
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import Payload
@@ -17,8 +18,8 @@ from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.form.field import EaRegisterField
 from bedrock.ea.profile import EaProfile
 from bedrock.errors import LoadError
-from bedrock.statement.line import Hole, Part, Token
-from bedrock.statement.spelled import EaWriting, Same, Spelled, address, fixed_register_hole, register_hole
+from bedrock.statement.line import Hole, Part, ToEa, Token
+from bedrock.statement.spelled import EaEncoding, EaWriting, Same, Spelled, address, fixed_register_hole, register_hole
 from bedrock.statement.value import Integers, field_integers
 
 
@@ -37,7 +38,7 @@ def ways(profile: Same, excluded: frozenset[str], writing: EaWriting) -> tuple[S
                 length = encoding.variant.descriptor_bytes
                 for extended in forms:
                     if isinstance(extended, ExtendedForm) and extended.descriptor_length() == length:
-                        result += _after(extended, writing, encoding.payload)
+                        result += _after(extended, writing, encoding.pattern, encoding.payload)
         elif not isinstance(form, ExtendedForm):
             result += spelled(form, writing)
     return tuple(result)
@@ -55,19 +56,22 @@ def _immediate(form: ImmediateForm, writing: EaWriting) -> list[Spelled]:
     if not isinstance(writing.width, int):
         raise LoadError(f"{writing.owner} has no fixed width for an immediate of {form.path}")
     found: list[Spelled] = []
+    owner = writing.owner
     for encoding in form.encodings():
         payload = encoding.payload
         assert payload is not None
         values = field_integers(payload.bits, payload.signed, writing.width, None, unknown=True)
-        name = f"{form.name} {form.payload_name(payload)}"
-        found.append(Spelled((Hole(values, (writing.owner,)),), payload.bits // 8, name))
+        chosen = EaEncoding(
+            owner, form.name, encoding.pattern, payload=payload.bits, payload_name=form.payload_name(payload)
+        )
+        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), chosen))
     return found
 
 
 @spelled.register
 def _memory(form: MemoryForm, writing: EaWriting) -> list[Spelled]:
     found: list[Spelled] = []
-    owners = (writing.owner,)
+    owner = writing.owner
     for encoding in form.encodings():
         payload = encoding.payload
         values = (
@@ -75,28 +79,39 @@ def _memory(form: MemoryForm, writing: EaWriting) -> list[Spelled]:
         )
         if form.role is PayloadRole.ABSOLUTE:
             assert values is not None
-            writings: list[tuple[Part, ...]] = [(Token("["), Hole(values, owners), Token("]"))]
+            writings: list[tuple[Part, ...]] = [(Token("["), Hole(values, (owner,), into=ToEa(owner)), Token("]"))]
         else:
-            writings = _address(form.address, form.register_fields(), values, writing.scale, owners)
-        name = form.name if payload is None else f"{form.name} {form.payload_name(payload)}"
-        size = 0 if payload is None else payload.bits // 8
-        found += [Spelled(parts, size, name) for parts in writings]
+            writings = _address(form.address, form.register_fields(), values, writing.scale, owner)
+        chosen = EaEncoding(
+            owner,
+            form.name,
+            encoding.pattern,
+            payload=0 if payload is None else payload.bits,
+            payload_name=None if payload is None else form.payload_name(payload),
+        )
+        found += [Spelled(parts, chosen) for parts in writings]
     return found
 
 
-def _after(form: ExtendedForm, writing: EaWriting, displacement: Payload | None) -> list[Spelled]:
-    """Each way a line writes the extended form after an escape whose displacement is displacement (None: no
-    displacement).
+def _after(form: ExtendedForm, writing: EaWriting, escape: BitPattern, displacement: Payload | None) -> list[Spelled]:
+    """Each way a line writes the extended form after the escape encoding escape, whose displacement is displacement
+    (None: no displacement).
     """
     values = (
         None
         if displacement is None
         else field_integers(displacement.bits, displacement.signed, ADDRESS_BITS, None, unknown=True)
     )
-    writings = _address(form.address, form.register_fields(), values, writing.scale, (writing.owner,))
-    size = form.descriptor_length() + (0 if displacement is None else displacement.bits // 8)
-    name = f"{form.name} {'no displacement' if displacement is None else displacement.notation('disp')}"
-    return [Spelled(parts, size, name) for parts in writings]
+    writings = _address(form.address, form.register_fields(), values, writing.scale, writing.owner)
+    chosen = EaEncoding(
+        writing.owner,
+        form.name,
+        escape,
+        form.encoding,
+        payload=0 if displacement is None else displacement.bits,
+        payload_name=None if displacement is None else displacement.notation("disp"),
+    )
+    return [Spelled(parts, chosen) for parts in writings]
 
 
 def _address(
@@ -104,29 +119,29 @@ def _address(
     fields: Mapping[str, EaRegisterField],
     displacement: Integers | None,
     scale: Integers,
-    owners: tuple[str, ...],
+    owner: str,
 ) -> list[tuple[Part, ...]]:
-    """The parts of each way a line writes the address, as its notation writes it with names and values in place of
-    the register fields, the scale and the displacement.
+    """The parts of each way a line writes the address of the EA operand owner, as its notation writes it with names
+    and values in place of the register fields, the scale and the displacement.
     """
-    segment = None if found.segment is None else _hole(found.segment, fields, owners)
-    base = None if found.base is None else _parts(found.base, fields, owners)
-    index = None if found.index is None else _parts(found.index, fields, owners)
-    return address(segment, base, index, scale if index is not None else None, displacement, owners)
+    segment = None if found.segment is None else _hole(found.segment, fields, owner)
+    base = None if found.base is None else _parts(found.base, fields, owner)
+    index = None if found.index is None else _parts(found.index, fields, owner)
+    return address(segment, base, index, scale if index is not None else None, displacement, owner)
 
 
-def _hole(letter: str, fields: Mapping[str, EaRegisterField], owners: tuple[str, ...]) -> Hole:
+def _hole(letter: str, fields: Mapping[str, EaRegisterField], owner: str) -> Hole:
     field = fields[letter]
-    return register_hole(field.group.get(), None, owners, field.per_value)
+    return register_hole(field.group.get(), None, (owner,), field.per_value, ToEa(owner, letter))
 
 
 def _parts(
-    register: FieldRegister | FixedRegister, fields: Mapping[str, EaRegisterField], owners: tuple[str, ...]
+    register: FieldRegister | FixedRegister, fields: Mapping[str, EaRegisterField], owner: str
 ) -> tuple[Part, ...]:
     if isinstance(register, FieldRegister):
-        hole = _hole(register.field, fields, owners)
+        hole = _hole(register.field, fields, owner)
     else:
-        hole = fixed_register_hole(register.target.get().name, owners)
+        hole = fixed_register_hole(register.target.get().name, (owner,))
     if register.update is Update.POST_INC:
         return (hole, Token("++"))
     if register.update is Update.PRE_DEC:

@@ -23,10 +23,32 @@ class Token:
     text: str
 
 
+@dataclass(frozen=True)
+class ToOperand:
+    """The value of the place is the value of the form's operand name, in its field or its payload."""
+
+    name: str
+
+
+@dataclass(frozen=True)
+class ToEa:
+    """The value of the place goes into the EA encoding that the way chooses for the EA operand owner: into the field
+    letter of that EA form (of its descriptor, for an extended form), or into its payload when letter is None.
+    """
+
+    owner: str
+    letter: str | None = None
+
+
+# Where the value of a place goes; None when the form or the EA form fixes it.
+Destination = ToOperand | ToEa | None
+
+
 @dataclass(frozen=True, eq=False)
 class Hole:
     """A place of the line that takes values. owners names the operand that writes it and each operand it is a part
-    of; registers gives, for a register name, the names of the registers it selects (a pair selects two).
+    of; registers gives, for a register name, the names of the registers it selects (a pair selects two), and codes
+    its field value. into is where the value goes.
 
     The place of an expression has a second axis, the distance from the instruction address to the value. An operand
     that takes a target address encodes that distance, which the instruction address decides; any other operand takes
@@ -37,6 +59,8 @@ class Hole:
     owners: tuple[str, ...] = ()
     registers: Mapping[str, frozenset[str]] = field(default_factory=dict)
     distance: Integers | None = None
+    into: Destination = None
+    codes: Mapping[str, int] = field(default_factory=dict)
 
     def axes(self) -> tuple[Values, ...]:
         """The values of the place, then for an expression its distances."""

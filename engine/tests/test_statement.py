@@ -96,6 +96,20 @@ def test_length_request_takes_only_extended_forms(spec_templates: Any) -> None:
     assert [encoding.length for encoding in taken(spec_templates, "LEN 8, ADD.Q 8, SP")] == [5, 7]
 
 
+@pytest.mark.parametrize("length", [18, 99])
+def test_length_request_that_the_length_field_cannot_give(spec_templates: Any, length: int) -> None:
+    # L is 4 bits with base 3 and the value 15 invalid, so it gives 3 through 17 bytes.
+    with pytest.raises(ValueError, match=rf"\b{length}\b"):
+        taken(spec_templates, f"LEN {length}, MOV.Q 5, R0")
+
+
+def test_command_reports_a_length_request_that_the_length_field_cannot_give(
+    spec_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([str(spec_root), "LEN 18, MOV.Q 5, R0"]) == 1
+    assert "18" in capsys.readouterr().out
+
+
 def probe_ties(tree: Tree, forms: str) -> list[str]:
     tree.instruction("probe", HEADER + forms)
     return [tie.describe() for tie in ties(templates(read_isa(tree.root).registry))]

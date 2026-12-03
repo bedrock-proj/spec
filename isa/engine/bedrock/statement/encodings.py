@@ -8,7 +8,7 @@ operand relation ties together are one group.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import product
 
@@ -27,7 +27,7 @@ from bedrock.path import last_name
 from bedrock.size import Size
 from bedrock.statement.line import Box, Hole, Part, Token, axes, shape
 from bedrock.statement.operand import spelled
-from bedrock.statement.spelled import Spelled, Writing
+from bedrock.statement.spelled import EaEncoding, Spelled, Writing
 from bedrock.statement.value import Integers, Names, Values
 from bedrock.table_values import TableValuesMixin
 from bedrock.unit import extensions
@@ -36,17 +36,19 @@ SEPARATOR = Token(",")
 # An extension's part of the assembler: isa/extensions/<dir>/engine/bedrock/<dir>/statement.py, which registers how a
 # line writes the operand kinds and EA form kinds that the extension adds.
 ENGINE_PART = "statement"
+# The character before the name of a table value that a spelling writes after the mnemonic.
+MARKS = {SyntaxPlace.SUFFIX: ".", SyntaxPlace.ORDER: "/"}
 
 
 @dataclass(frozen=True, eq=False)
 class Way:
-    """One way to write a group of adjacent operands: its parts, the bytes it adds after the opcode space and what it
-    chooses (EA forms and their payloads). positions is the shape of each operand of the group.
+    """One way to write a group of adjacent operands: its parts and the EA encoding it chooses for each EA operand of
+    the group; bytes is what those add after the opcode space. positions is the shape of each operand of the group.
     """
 
     parts: tuple[Part, ...]
-    bytes: int
-    choices: tuple[str, ...]
+    eas: tuple[EaEncoding, ...]
+    bytes: int = field(init=False)
     shape: tuple[str, ...] = field(init=False)
     positions: tuple[tuple[str, ...], ...] = field(init=False)
     values: tuple[Values, ...] = field(init=False)
@@ -59,39 +61,75 @@ class Way:
                 positions.append(())
             else:
                 positions[-1] += (item,)
+        object.__setattr__(self, "bytes", sum(ea.bytes for ea in self.eas))
         object.__setattr__(self, "shape", found)
         object.__setattr__(self, "positions", tuple(positions))
         object.__setattr__(self, "values", axes(self.parts))
 
+    @property
+    def choices(self) -> tuple[str, ...]:
+        """What it chooses: each EA form and its payload."""
+        return tuple(ea.describe() for ea in self.eas)
+
 
 @dataclass(frozen=True, eq=False)
 class Template:
-    """A variant of a form at one operation size. base is the opcode space and the payloads of the form; groups lists
-    the ways of each group of operands, in syntax order.
+    """A variant of a form at one operation size. spellings gives each spelling of the mnemonic with its suffixes and
+    the value it selects for each operand that it writes, by the operand's name. base is the opcode space and the
+    payloads of the form; lengths are the encoded lengths that the length field of its opcode space gives (none
+    without one); groups lists the ways of each group of operands, in syntax order.
     """
 
     instruction: Instruction
     form: int
     variant: FormVariant
     size: Size | None
-    spellings: frozenset[str]
+    spellings: Mapping[str, Mapping[str, int]]
     base: int
-    extended: bool
+    lengths: frozenset[int]
     requirements: frozenset[str]
     payloads: tuple[str, ...]
     groups: tuple[tuple[Way, ...], ...]
+
+    @property
+    def extended(self) -> bool:
+        """The opcode space has the length field, so a length request can lengthen the encoding."""
+        return bool(self.lengths)
 
     @property
     def positions(self) -> int:
         return sum(len(group[0].positions) for group in self.groups if group)
 
 
+# A value that a line gives a place: a register name, an integer, a floating-point value, an expression with a value
+# the assembler does not know, or an instruction statement.
+type Bound = str | int | float | Symbol | Body
+
+
+@dataclass(frozen=True)
+class Symbol:
+    """An expression with a value the assembler does not know: its text and the terms that name symbols."""
+
+    text: str
+    terms: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Body:
+    """An instruction statement that a line writes in parentheses, without them."""
+
+    line: str
+
+
 @dataclass(frozen=True)
 class Encoding:
-    """A template with a way for each group: one encoding, and the box of the lines it takes."""
+    """A template with a way for each group: one encoding, and the box of the lines it takes. bound gives, for the
+    encoding of one line, the value of each place of each way.
+    """
 
     template: Template
     ways: tuple[Way, ...]
+    bound: tuple[tuple[Bound, ...], ...] = ()
     length: int = field(init=False)
     values: tuple[Values, ...] = field(init=False)
 
@@ -103,7 +141,7 @@ class Encoding:
         parts: list[Part] = []
         for index, way in enumerate(self.ways):
             parts += ([SEPARATOR] if index else []) + list(way.parts)
-        return Box.of(self.template.spellings, parts)
+        return Box.of(frozenset(self.template.spellings), parts)
 
     def describe(self) -> str:
         """The instruction, the form, the variant bits, what the ways choose, the payloads of the form, the required
@@ -180,7 +218,7 @@ def _form(
                 size,
                 spellings,
                 space.bytes + sum(variant.bits.values()) // 8,
-                table.extended(space),
+                table.lengths(space),
                 requirements,
                 trailing,
                 tuple(groups),
@@ -229,15 +267,16 @@ def _group(form: Form, writing: Writing, positions: Sequence[Sequence[Spelled]])
         parts: list[Part] = []
         for index, written in enumerate(chosen):
             parts += ([SEPARATOR] if index else []) + list(written.parts)
-        size = sum(written.payload_bytes for written in chosen)
-        choices = tuple(written.choice for written in chosen if written.choice)
-        found += [Way(line, size, choices) for line in _related(form, writing, tuple(parts))]
+        eas = tuple(written.ea for written in chosen if written.ea is not None)
+        found += [Way(line, eas) for line in _related(form, writing, tuple(parts))]
     return tuple(found)
 
 
-def _spellings(instruction: Instruction, form: Form, where: str) -> Iterator[tuple[Size | None, frozenset[str]]]:
+def _spellings(
+    instruction: Instruction, form: Form, where: str
+) -> Iterator[tuple[Size | None, dict[str, dict[str, int]]]]:
     """For each operation size of the form, the mnemonic spellings with their suffixes, in the order of the form's
-    operands (Assembler Syntax section).
+    operands (Assembler Syntax section), each with the value it selects for each operand that it writes.
     """
     selector = next((operand for operand in form.operands() if isinstance(operand, SizeOperand)), None)
     fixed = next((operand for operand in form.operands() if isinstance(operand, FixedSizeOperand)), None)
@@ -247,19 +286,25 @@ def _spellings(instruction: Instruction, form: Form, where: str) -> Iterator[tup
     else:
         sizes = [fixed.size.get() if fixed is not None else None]
     for size in sizes:
-        pieces: list[list[str]] = []
+        # Each piece is the suffix text with the value it selects, by the operand's name.
+        pieces: list[list[tuple[str, dict[str, int]]]] = []
         for operand in form.operands():
             if operand.sets_size:
                 assert size is not None
-                pieces.append(["." + size.name])
-            elif isinstance(operand, TableValuesMixin) and operand.syntax_place is SyntaxPlace.SUFFIX:
-                pieces.append(["." + name for name in operand.allowed_names(where)])
-            elif isinstance(operand, TableValuesMixin) and operand.syntax_place is SyntaxPlace.ORDER:
-                pieces.append(["/" + name for name in operand.allowed_names(where)])
+                value = (
+                    {operand.name: operand.table.get().values[size.name]} if isinstance(operand, SizeOperand) else {}
+                )
+                pieces.append([("." + size.name, value)])
+            elif isinstance(operand, TableValuesMixin) and operand.syntax_place in MARKS:
+                mark, values = MARKS[operand.syntax_place], operand.table.get().values
+                pieces.append([(mark + name, {operand.name: values[name]}) for name in operand.allowed_names(where)])
         spellings = {
-            mnemonic + "".join(chosen) for mnemonic in instruction.spellings(form, where) for chosen in product(*pieces)
+            mnemonic + "".join(text for text, _ in chosen): mnemonic_values
+            | {name: value for _, values in chosen for name, value in values.items()}
+            for mnemonic, mnemonic_values in instruction.spellings(form, where).items()
+            for chosen in product(*pieces)
         }
-        yield size, frozenset(spellings)
+        yield size, spellings
 
 
 def _related(form: Form, writing: Writing, line: tuple[Part, ...]) -> list[tuple[Part, ...]]:

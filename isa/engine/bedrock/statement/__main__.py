@@ -31,12 +31,11 @@ def main(arguments: list[str]) -> int:
     status = 0
     for line in options.lines:
         try:
-            statement = read(line)
+            encodings = taking(found, read(line), registers, options.address)
         except ValueError as error:
             print(error)
             status = 1
             continue
-        encodings = taking(found, statement, registers, options.address)
         print(line)
         if not encodings:
             print("  no encoding takes it")

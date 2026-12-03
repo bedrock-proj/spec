@@ -105,6 +105,7 @@ ELF_MODEL = {
     "bedrock.elf.kinds",
     "bedrock.elf.linking",
     "bedrock.elf.loading",
+    "bedrock.elf.owner",
     "bedrock.elf.property",
     "bedrock.elf.relocation",
     "bedrock.elf.slot_list",

@@ -10,7 +10,7 @@ from dataclasses import replace
 from bedrock.ea.address import ADDRESS_BITS
 from bedrock.instruction.operand import Operand
 from bedrock.local_name import LocalName
-from bedrock.statement.line import Hole, Part, Token
+from bedrock.statement.line import Hole, Part, Token, ToOperand
 from bedrock.statement.operand import spelled
 from bedrock.statement.spelled import Spelled, Writing
 from bedrock.statement.value import Integers, field_integers
@@ -54,4 +54,4 @@ def _part(operand: AddressOperand, part: LocalName[Operand], writing: Writing) -
 def _displacement(operand: DisplacementOperand, writing: Writing) -> Sequence[Spelled]:
     """An expression at width 64, as every displacement."""
     values = field_integers(writing.bits[operand.name], operand.value_signed(), ADDRESS_BITS, None, unknown=True)
-    return [Spelled((Hole(values, (operand.name,)),))]
+    return [Spelled((Hole(values, (operand.name,), into=ToOperand(operand.name)),))]

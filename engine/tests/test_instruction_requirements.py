@@ -41,16 +41,16 @@ def test_required_cpuid_does_not_name_an_availability_bit(make_tree: Any) -> Non
 
 def test_condition_mnemonics_spell_each_allowed_condition(spec: Any) -> None:
     setcc = spec.base.content(INSTRUCTIONS).label("SETcc")
-    spellings = setcc.spellings(next(iter(setcc.forms)), setcc.path)
+    spellings = list(setcc.spellings(next(iter(setcc.forms)), setcc.path))
     assert spellings[:4] == ["SETEQ", "SETZ", "SETNE", "SETNZ"]
     assert spellings[-1] == "SETGT" and "SETT" not in spellings and "SETF" not in spellings
     add = spec.base.content(INSTRUCTIONS).label("ADD")
-    assert add.spellings(next(iter(add.forms)), add.path) == ["ADD"]
+    assert list(add.spellings(next(iter(add.forms)), add.path)) == ["ADD"]
 
 
 def test_an_alias_spells_the_mnemonic_with_one_condition(spec: Any) -> None:
     repcc = spec.base.content(INSTRUCTIONS).label("REPcc")
-    spellings = repcc.spellings(next(iter(repcc.forms)), repcc.path)
+    spellings = list(repcc.spellings(next(iter(repcc.forms)), repcc.path))
     assert "REPT" in spellings and "REPNE" in spellings and spellings[-1] == "REP"
 
 

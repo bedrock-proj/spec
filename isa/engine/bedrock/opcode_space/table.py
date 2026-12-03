@@ -75,7 +75,13 @@ class OpcodeSpaceTable(Entity):
         """The space's framing holds the length field, so the instruction can be longer than the space."""
         return self.length.field in space.framing.letters
 
+    def lengths(self, space: OpcodeSpace) -> frozenset[int]:
+        """The encoded lengths that the space's length field gives; none when the framing has no length field."""
+        if not self.extended(space):
+            return frozenset()
+        width = space.framing.run(self.length.field).width
+        return frozenset(self.length.base + value for value in self.length.values(width))
+
     @property
     def max_length(self) -> int:
-        widths = [space.framing.run(self.length.field).width for space in self.spaces if self.extended(space)]
-        return self.length.base + max(self.length.values(max(widths))) if widths else 0
+        return max((max(self.lengths(space)) for space in self.spaces if self.extended(space)), default=0)

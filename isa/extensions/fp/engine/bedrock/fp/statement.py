@@ -6,8 +6,8 @@ from bedrock.errors import LoadError
 from bedrock.fp.ea.float_immediate import FloatImmediateForm
 from bedrock.fp.float_format import FloatFormat
 from bedrock.statement.ea import spelled
-from bedrock.statement.line import Hole
-from bedrock.statement.spelled import EaWriting, Spelled
+from bedrock.statement.line import Hole, ToEa
+from bedrock.statement.spelled import EaEncoding, EaWriting, Spelled
 from bedrock.statement.value import FloatClass, Floats
 
 
@@ -20,12 +20,15 @@ def _float_immediate(form: FloatImmediateForm, writing: EaWriting) -> list[Spell
         raise LoadError(f"{writing.owner} has no fixed width for an immediate of {form.path}")
     formats = [found for found in FloatFormat if found.bits <= writing.width]
     found: list[Spelled] = []
+    owner = writing.owner
     for encoding in form.encodings():
         payload = encoding.payload
         assert payload is not None
         classes = frozenset(_class(format_) for format_ in formats if format_.bits <= payload.bits)
-        name = f"{form.name} {form.payload_name(payload)}"
-        found.append(Spelled((Hole(Floats(classes), (writing.owner,)),), payload.bits // 8, name))
+        chosen = EaEncoding(
+            owner, form.name, encoding.pattern, payload=payload.bits, payload_name=form.payload_name(payload)
+        )
+        found.append(Spelled((Hole(Floats(classes), (owner,), into=ToEa(owner)),), chosen))
     return found
 
 

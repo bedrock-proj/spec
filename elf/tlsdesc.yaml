@@ -6,9 +6,9 @@ slots:
   function: {description: "Near-call address that the descriptor call reaches: a resolver or a fast function."}
   argument: {description: "Offset of the instance from the TLS base, or an opaque token of the resolver."}
 sequences:
-  - descriptor: {assembly: "LEA.Q [PC + disp32s], R0", relocation: elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S}
+  - descriptor: {assembly: "LEA.Q [PC + variable@tlsdesc_gotpcrel32s], R0", relocation: elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S}
     call: {assembly: "CALL [R0]", relocation: elf/relocations/R_BEDROCK_TLSDESC_CALL}
-    relaxed: {assembly: "MOV.Q imm32s, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET32S}
-  - descriptor: {assembly: "LEA.Q [PC + disp64], R0", relocation: elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL64}
+    relaxed: {assembly: "MOV.Q variable@tls_offset32s, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET32S}
+  - descriptor: {assembly: "LEA.Q [PC + variable@tlsdesc_gotpcrel64], R0", relocation: elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL64}
     call: {assembly: "CALL [R0]", relocation: elf/relocations/R_BEDROCK_TLSDESC_CALL}
-    relaxed: {assembly: "MOV.Q imm64, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET64}
+    relaxed: {assembly: "MOV.Q variable@tls_offset64, R0", relocation: elf/relocations/R_BEDROCK_TLS_OFFSET64}
