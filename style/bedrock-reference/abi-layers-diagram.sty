@@ -3,12 +3,14 @@
 
 % The architecture and ABI layers that every Bedrock specification document shows. #1 is the layer that the document
 % specifies: 0 for the ISA specification, 1 through 4 for a core ABI layer. That layer is shaded and marked as this
-% document.
+% document. The diagram has no caption and no figure number: the heading of its section names it.
 \newcommand{\BedrockAbiLayerName}[1]{%
   \ifcase#1 Architecture / ISA specification\or 1. Binary Format ABI\or 2. Language ABI\or
   3. Language Standard Library ABI\or 4. Application ABI\fi}
 \newcommand{\BedrockAbiLayersDiagram}[1]{%
-  \begin{BedrockListedTikzDiagram}{2.6in}{1in}{1in}{Architecture and ABI Layers}
+  \Needspace{2.6in}%
+  \begin{center}\vspace{3pt}%
+  \begin{tikzpicture}[x=1in,y=1in,every node/.style={font=\scriptsize}]%
   \tikzset{bedrockLayer/.style={minimum width=2.80in,minimum height=0.26in,font=\scriptsize\bfseries}}%
   \foreach \layer in {1,...,4} {%
     \ifnum\layer=#1\relax
@@ -29,6 +31,7 @@
       {\textbf{\BedrockAbiLayerName{0}}};
   \fi
   \draw[bedrockFlowArrow] (-1.60,-0.13) -- node[left,align=right] {higher-level\\ABI layers} (-1.60,1.15);
-  \end{BedrockListedTikzDiagram}}
+  \end{tikzpicture}%
+  \end{center}}
 
 \endinput

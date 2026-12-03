@@ -18,14 +18,18 @@
   \vfill
   \end{titlepage}}
 
-\newif\ifBedrockDocumentHasFigures
-\BedrockDocumentHasFigurestrue
+% The list of figures appears only when the previous run numbered a figure: a numbered figure caption marks the
+% document, and the end of the document records the mark in the aux file, which the front matter reads.
+\makeatletter
+\AtEndDocument{\ifdefined\BedrockDocumentHasFigure
+  \immediate\write\@auxout{\gdef\string\BedrockDocumentHadFigure{}}\fi}
+\makeatother
 \newcommand{\BedrockFrontMatter}{%
   \tableofcontents
   \clearpage
   \listoftables
   \clearpage
-  \ifBedrockDocumentHasFigures
+  \ifdefined\BedrockDocumentHadFigure
     \listoffigures
     \clearpage
   \fi
