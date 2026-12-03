@@ -12,6 +12,7 @@ from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.place import Place
+from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.tablegen.feature import Features
 from bedrock.tablegen.operand import Choice, Context, Definitions, Renderers
 from bedrock.tablegen.td import Record, bits, dag, identifier, string
@@ -180,8 +181,11 @@ class Instructions:
     def _mnemonic(
         self, head: str, splitting: list[tuple[Operand, list[Choice]]], choices: dict[str, Choice], where: str
     ) -> str:
-        """head with the choice of each splitting operand written in; an operand without a choice is left out."""
-        for operand, _ in splitting:
+        """head with the choice of each splitting operand written in; an operand without a choice is left out. A /name
+        suffix follows the other suffixes (Assembler Syntax section).
+        """
+        ordered = sorted(splitting, key=lambda pair: pair[0].syntax_place is SyntaxPlace.ORDER)
+        for operand, _ in ordered:
             if operand.name in choices:
                 head = self.renderers.of(operand, where).mnemonic(operand, head, choices[operand.name])
         return head

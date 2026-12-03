@@ -50,14 +50,21 @@ class FixedSizeRenderer(OperandRenderer[FixedSizeOperand]):
 
 
 class TableRenderer(OperandRenderer[TableOperand]):
+    """A table value in the mnemonic (JNE) or in a /name suffix after the other suffixes (CMPXCHG.Q/ACQUIRE)."""
+
     operand_type = TableOperand
+    places = (SyntaxPlace.MNEMONIC, SyntaxPlace.ORDER)
 
     def choices(self, operand: TableOperand, context_where: str) -> list[Choice]:
-        if operand.syntax_place is not SyntaxPlace.MNEMONIC:
-            raise LoadError(f"{context_where}: the TableGen generator writes only a table operand in the mnemonic")
+        if operand.syntax_place not in self.places:
+            raise LoadError(
+                f"{context_where}: the TableGen generator writes a table operand only in the mnemonic or as a /name"
+            )
         return [Choice(value, name, aliases=row.names()[1:]) for value, name, row in _rows(operand, context_where)]
 
     def mnemonic(self, operand: TableOperand, text: str, choice: Choice) -> str:
+        if operand.syntax_place is SyntaxPlace.ORDER:
+            return text + "/" + choice.name
         if text.count(CONDITION) != 1:
             raise LoadError(f"mnemonic {text} does not show where {operand.name} goes with one {CONDITION}")
         return text.replace(CONDITION, choice.name)
