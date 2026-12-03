@@ -25,11 +25,16 @@ from bedrock.loader.registry import Registry
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.size import Size
 from bedrock.statement.line import Box, Hole, Part, Token, axes, shape
+from bedrock.statement.operand import spelled
 from bedrock.statement.spelled import Spelled, Writing
 from bedrock.statement.value import Integers, Names, Values
 from bedrock.table_values import TableValuesMixin
+from bedrock.unit import extensions
 
 SEPARATOR = Token(",")
+# An extension's part of the assembler: isa/extensions/<dir>/engine/bedrock/<dir>/statement.py, which registers how a
+# line writes the operand kinds and EA form kinds that the extension adds.
+ENGINE_PART = "statement"
 
 
 @dataclass(frozen=True, eq=False)
@@ -112,6 +117,8 @@ class Encoding:
 
 def templates(registry: Registry) -> list[Template]:
     """The templates of every instruction in the registry. Needs resolved references."""
+    for unit in extensions(registry):
+        unit.engine_module(ENGINE_PART)
     table = registry.one(OpcodeSpaceTable)
     found: list[Template] = []
     memo = _Memo()
@@ -156,7 +163,7 @@ def _form(
             for operand in listed:
                 key = _written(operand, writing)
                 if key not in memo.spelled:
-                    memo.spelled[key] = operand.spelled(writing)
+                    memo.spelled[key] = spelled(operand, writing)
                 ways.append(memo.spelled[key])
             groups: list[tuple[Way, ...]] = []
             for start, end in spans:
@@ -219,10 +226,10 @@ def _group(form: Form, writing: Writing, positions: Sequence[Sequence[Spelled]])
     found: list[Way] = []
     for chosen in product(*positions):
         parts: list[Part] = []
-        for index, spelled in enumerate(chosen):
-            parts += ([SEPARATOR] if index else []) + list(spelled.parts)
-        size = sum(spelled.payload_bytes for spelled in chosen)
-        choices = tuple(spelled.choice for spelled in chosen if spelled.choice)
+        for index, written in enumerate(chosen):
+            parts += ([SEPARATOR] if index else []) + list(written.parts)
+        size = sum(written.payload_bytes for written in chosen)
+        choices = tuple(written.choice for written in chosen if written.choice)
         found += [Way(line, size, choices) for line in _related(form, writing, tuple(parts))]
     return tuple(found)
 

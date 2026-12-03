@@ -10,7 +10,6 @@ from typing import Any
 import pytest
 from conftest import Tree
 
-from bedrock.errors import LoadError
 from bedrock.isa import read_isa
 from bedrock.register import Register
 from bedrock.statement.__main__ import main
@@ -124,13 +123,12 @@ def test_length_request_compares_only_extended_forms(make_tree: Any) -> None:
     assert found.splitlines()[0] == "LEN 4, PROBE PAIR0  (4 bytes)"
 
 
-def test_load_fails_on_a_line_with_two_shortest_encodings(make_tree: Any) -> None:
-    tree = make_tree()
-    tree.instruction("probe", HEADER + SHORT_A + SHORT_B)
-    with pytest.raises(
-        LoadError, match=r"1 lines of assembler source have more than one shortest encoding:\nPROBE PAIR0"
-    ):
-        tree.load()
+def test_no_line_of_the_specification_has_two_shortest_encodings(
+    spec_templates: tuple[list[Template], frozenset[str]],
+) -> None:
+    # Units add forms to each other's mnemonics and spellings can meet, so the encodings of a line are checked whole.
+    found = ties(spec_templates[0])
+    assert not found, "\n".join(tie.describe() for tie in found)
 
 
 def test_command_shows_the_encodings_and_marks_the_shortest(

@@ -12,8 +12,8 @@ from bedrock.ea.form import EaForm
 from bedrock.ea.form.field import EaSizeField
 from bedrock.key.pattern import Pattern
 from bedrock.loader.context import LoadContext
+from bedrock.notation import integer_name
 from bedrock.size import Size
-from bedrock.statement.value import integer_name
 from bedrock.unit.scope import EaCompactPattern
 from bedrock.variant import Variant
 

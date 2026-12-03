@@ -110,7 +110,7 @@ python3 -m bedrock.statement . "ADD.Q 8, SP" "LEN 8, ADD.Q 8, SP"
 
 For an operand that takes a target address, the command measures the distance from the instruction address. The instruction address is 0 unless `--address` gives it. A symbol in an expression gives a value that the assembler does not know.
 
-The `--ties` option lists each line that more than one shortest encoding takes. The load of the specification fails on the same lines. The command reads the declarations without the load checks, so it also runs when the load fails.
+The `--ties` option lists each line that more than one shortest encoding takes. The engine tests fail on the same lines. The command reads the declarations without the load checks, so it also runs when the load fails.
 
 ```bash
 python3 -m bedrock.statement . --ties

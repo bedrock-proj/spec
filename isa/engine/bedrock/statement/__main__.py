@@ -1,6 +1,6 @@
 """python3 -m bedrock.statement <spec> [line ...] [--ties]: the encodings that take each line of assembler source, the
 shortest marked, and every line that more than one shortest encoding takes. It reads the declarations without the load
-checks, so it runs on a spec whose load fails on such a line.
+checks, so it runs on a spec whose load fails.
 """
 
 from __future__ import annotations

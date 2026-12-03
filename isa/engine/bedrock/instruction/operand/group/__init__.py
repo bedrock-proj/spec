@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import ClassVar
 
 from bedrock.errors import LoadError
@@ -8,7 +7,6 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.register.group_selector import GroupSelectorMixin
 from bedrock.register.width import WidthRule
-from bedrock.statement.spelled import Spelled, Writing, register_hole
 from bedrock.value_constraint import ValueConstraintMixin
 
 
@@ -34,10 +32,6 @@ class GroupOperand(GroupSelectorMixin, ValueConstraintMixin, WidthMixin, Operand
         notation = self.group_syntax()
         assert notation is not None, "check_syntax found the group's notation while loading"
         return notation
-
-    def spelled(self, writing: Writing) -> Sequence[Spelled]:
-        hole = register_hole(self.group.get(), writing.allowed.get(self.name), (self.name,), self.per_value)
-        return [Spelled((hole,))]
 
     def named_width(self, size: int | None, where: str) -> int | WidthRule | None:
         """The operand's own width, or else the width of a register of its group."""

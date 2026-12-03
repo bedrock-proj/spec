@@ -9,9 +9,7 @@ from bedrock.collection.emits_keys import EmitsKeysMixin
 from bedrock.ea.address import Address
 from bedrock.ea.form.field import EaField, EaRegisterField
 from bedrock.entity import Entity
-from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
-from bedrock.statement.spelled import EaWriting, Spelled
 
 
 class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
@@ -39,10 +37,6 @@ class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
     def notations(self) -> list[str]:
         """The assembler notation of each encoding, as manual Table 6-1 and 6.3 write it."""
         raise NotImplementedError
-
-    def spelled(self, writing: EaWriting) -> list[Spelled]:
-        """Each way a line writes the operand in this form, with each payload width the form has."""
-        raise LoadError(f"a line of assembler source does not write the EA form {self.path} alone")
 
     def descriptor_length(self) -> int | None:
         """This form's own descriptor byte count (only an extended form has one)."""

@@ -14,9 +14,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from itertools import product
 
-from bedrock.errors import LoadError
-from bedrock.loader.registry import Registry
-from bedrock.statement.encodings import Encoding, Template, Way, templates
+from bedrock.statement.encodings import Encoding, Template, Way
 from bedrock.statement.line import meet, uncovered
 from bedrock.statement.value import Values
 
@@ -43,14 +41,6 @@ class Tie:
 def ties(found: Sequence[Template]) -> list[Tie]:
     """Every tie: first for lines without a length request, then for lines with one."""
     return _ties(found, False) + _ties([template for template in found if template.extended], True)
-
-
-def check_ties(registry: Registry) -> None:
-    """Fails the load when a line has more than one shortest encoding, and names every such line."""
-    found = ties(templates(registry))
-    if found:
-        listed = "\n".join(tie.describe() for tie in found)
-        raise LoadError(f"{len(found)} lines of assembler source have more than one shortest encoding:\n{listed}")
 
 
 def _ties(found: Sequence[Template], requested: bool) -> list[Tie]:

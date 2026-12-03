@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping
 from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationInfo
@@ -14,7 +14,6 @@ from bedrock.loader.context import Validation, validation
 from bedrock.loader.family import kind_literal
 from bedrock.local_name import LocalName
 from bedrock.register.width import WidthRule
-from bedrock.statement.spelled import Spelled, Writing
 
 # Looks up another operand of the same form by name.
 Lookup = Callable[[str], "Operand | None"]
@@ -82,10 +81,6 @@ class Operand(BaseModel):
         register, a table, an EA, a size).
         """
         return None
-
-    def spelled(self, writing: Writing) -> Sequence[Spelled]:
-        """Each way a line of assembler source writes the operand (Instruction Statements section)."""
-        raise LoadError(f"{writing.where}: a line of assembler source does not write {self.name} ({self.kind})")
 
     def named_width(self, size: int | None, where: str) -> int | WidthRule | None:
         """The bits of the value of an operand that names this one as its width, when the operation size is size bits;

@@ -5,11 +5,8 @@ from typing import Literal, Self
 
 from pydantic import model_validator
 
-from bedrock.ea.address import ADDRESS_BITS, Address
+from bedrock.ea.address import Address
 from bedrock.ea.form.compact import CompactVariant, IntegerCompactForm
-from bedrock.statement.line import Hole, Part, Token
-from bedrock.statement.spelled import EaWriting, Spelled
-from bedrock.statement.value import field_integers
 
 
 class PayloadRole(StrEnum):
@@ -34,26 +31,6 @@ class MemoryForm(IntegerCompactForm[CompactVariant]):
         if self.role is PayloadRole.ABSOLUTE:
             return f"[{payload}]"
         return self.address.notation(self.register_fields(), payload)
-
-    def spelled(self, writing: EaWriting) -> list[Spelled]:
-        found: list[Spelled] = []
-        owners = (writing.owner,)
-        for encoding in self.encodings():
-            payload = encoding.payload
-            values = (
-                None
-                if payload is None
-                else field_integers(payload.bits, payload.signed, ADDRESS_BITS, None, unknown=True)
-            )
-            if self.role is PayloadRole.ABSOLUTE:
-                assert values is not None
-                writings: list[tuple[Part, ...]] = [(Token("["), Hole(values, owners), Token("]"))]
-            else:
-                writings = self.address.spelled(self.register_fields(), values, writing.scale, owners)
-            name = self.name if payload is None else f"{self.name} {self.payload_name(payload)}"
-            size = 0 if payload is None else payload.bits // 8
-            found += [Spelled(parts, size, name) for parts in writings]
-        return found
 
     @model_validator(mode="after")
     def _address(self) -> Self:

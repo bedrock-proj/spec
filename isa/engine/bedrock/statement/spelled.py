@@ -1,4 +1,6 @@
-"""How a line writes one operand: what each operand kind and EA form answers, and what it needs to know of the form."""
+"""One way a line writes an operand, what writing it needs to know of the form, and the places of registers and
+addresses that the operand kinds (operand.py) and EA forms (ea.py) share.
+"""
 
 from __future__ import annotations
 

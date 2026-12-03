@@ -24,24 +24,40 @@ SOURCES = [ENGINE, ISA, *EXTENSIONS, ELF, C_ABI]
 # The engine directory also holds the common generator, which the engine core does not know.
 GENERATOR_MODULES = {"bedrock.generator"}
 
-# The ISA engine directory also holds the document and TableGen generators.
+# The ISA engine directory also holds the document and TableGen generators and the assembler.
 ISA_GENERATORS = {"bedrock.document", "bedrock.tablegen"}
+ISA_ASSEMBLER = {"bedrock.statement"}
+# An extension's part of each generator and of the assembler, named by the part.
+EXTENSION_PARTS = {"document", "tablegen", "statement"}
+
+
+def children(package: Path, name: str) -> set[str]:
+    """The modules and packages directly in package, whose module name is name."""
+    found = set()
+    for child in package.iterdir():
+        if child.is_file() and child.suffix == ".py" and child.stem != "__init__":
+            found.add(f"{name}.{child.stem}")
+        elif child.is_dir() and not child.name.startswith(("_", ".")) and any(child.rglob("*.py")):
+            found.add(f"{name}.{child.name}")
+    return found
 
 
 def modules(directory: str) -> set[str]:
     """The top-level modules of the bedrock namespace package that directory holds."""
-    found = set()
-    for child in (SPEC / directory / "bedrock").iterdir():
-        if child.is_file() and child.suffix == ".py" and child.stem != "__init__":
-            found.add(f"bedrock.{child.stem}")
-        elif child.is_dir() and not child.name.startswith(("_", ".")) and any(child.rglob("*.py")):
-            found.add(f"bedrock.{child.name}")
-    return found
+    return children(SPEC / directory / "bedrock", "bedrock")
+
+
+def extension_model(directory: str) -> set[str]:
+    """The modules of the extension package that directory holds, without its generator and assembler parts."""
+    (package,) = modules(directory)
+    found = children(SPEC / directory / "bedrock" / package.removeprefix("bedrock."), package)
+    return {module for module in found if module.rsplit(".", 1)[1] not in EXTENSION_PARTS}
 
 
 ENGINE_MODULES = modules(ENGINE) - GENERATOR_MODULES
-ISA_MODULES = modules(ISA) - ISA_GENERATORS
+ISA_MODULES = modules(ISA) - ISA_GENERATORS - ISA_ASSEMBLER
 EXTENSION_MODULES = set().union(*(modules(directory) for directory in EXTENSIONS))
+EXTENSION_MODEL = set().union(*(extension_model(directory) for directory in EXTENSIONS))
 ELF_MODULES = modules(ELF)
 C_ABI_MODULES = modules(C_ABI)
 ALL_MODULES = set().union(*(modules(directory) for directory in SOURCES))
@@ -50,17 +66,20 @@ ALL_MODULES = set().union(*(modules(directory) for directory in SOURCES))
 CONTRACTS = {
     "The engine does not know the ISA": (ENGINE_MODULES, ALL_MODULES - ENGINE_MODULES),
     "The ISA engine does not know an extension's engine": (ISA_MODULES, EXTENSION_MODULES),
-    "The ISA engine does not know the document and TableGen generators": (
-        ISA_MODULES,
-        ISA_GENERATORS | GENERATOR_MODULES,
+    "The ISA model does not know the document and TableGen generators or the assembler": (
+        ISA_MODULES | EXTENSION_MODEL,
+        ISA_GENERATORS | GENERATOR_MODULES | ISA_ASSEMBLER,
     ),
     "The common generator does not know the ISA": (
         GENERATOR_MODULES,
         ALL_MODULES - ENGINE_MODULES - GENERATOR_MODULES,
     ),
-    "The ISA does not know the ELF ABI": (ISA_MODULES | ISA_GENERATORS | EXTENSION_MODULES, ELF_MODULES),
+    "The ISA does not know the ELF ABI": (
+        ISA_MODULES | ISA_GENERATORS | ISA_ASSEMBLER | EXTENSION_MODULES,
+        ELF_MODULES,
+    ),
     "The ISA and the ELF ABI do not know the C ABI": (
-        ISA_MODULES | ISA_GENERATORS | EXTENSION_MODULES | ELF_MODULES,
+        ISA_MODULES | ISA_GENERATORS | ISA_ASSEMBLER | EXTENSION_MODULES | ELF_MODULES,
         C_ABI_MODULES,
     ),
     "The TableGen generator does not know the document generator": (

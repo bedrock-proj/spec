@@ -1,15 +1,12 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import ClassVar, Literal
 
 from bedrock.control_register import ControlRegister
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
-from bedrock.statement.line import Hole
-from bedrock.statement.spelled import Spelled, Writing
-from bedrock.statement.value import field_integers, integer_name
+from bedrock.notation import integer_name
 
 
 class ControlRegisterOperand(Operand):
@@ -22,16 +19,6 @@ class ControlRegisterOperand(Operand):
     def check_bits(self, bits: int, where: str) -> None:
         if bits != ControlRegister.selector_bits:
             raise LoadError(f"{where}: {self.name} is {bits} bits; a selector is {ControlRegister.selector_bits}")
-
-    def spelled(self, writing: Writing) -> Sequence[Spelled]:
-        values = field_integers(
-            writing.bits[self.name],
-            self.value_signed(),
-            None,
-            writing.allowed.get(self.name),
-            self.name in writing.payload,
-        )
-        return [Spelled((Hole(values, (self.name,)),))]
 
     def value_signed(self) -> bool:
         return False

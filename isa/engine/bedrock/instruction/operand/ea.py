@@ -1,14 +1,10 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
 from enum import StrEnum
-from functools import lru_cache
 from typing import ClassVar, Literal
 
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
-from bedrock.ea.form.compact.escape import EscapeForm
-from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.profile import EaProfile
 from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
@@ -17,8 +13,6 @@ from bedrock.instruction.operand.mixin.addressing import AddressingMixin
 from bedrock.instruction.operand.mixin.width import Width, WidthMixin
 from bedrock.instruction.operand.place import Place
 from bedrock.ref import Ref
-from bedrock.statement.spelled import EaWriting, Same, Spelled, Writing
-from bedrock.statement.value import Integers
 
 
 class EaRole(StrEnum):
@@ -72,18 +66,6 @@ class EaOperand(AddressingMixin, WidthMixin, Operand):
             if excluded.get() not in profile.all_forms:
                 raise LoadError(f"{where}: {self.name} excludes {excluded.path}, which is not in {profile.path}")
 
-    def spelled(self, writing: Writing) -> Sequence[Spelled]:
-        """Each EA form of the profile that the operand does not exclude, with each payload width it has. An EXT escape
-        writes nothing of its own: an extended form whose descriptor length the escape gives follows it.
-        """
-        width = self.value_bits(writing.size, writing.where)
-        scale = Integers.point(width // 8) if isinstance(width, int) else Integers.known()
-        excluded = frozenset(form.get().path for form in self.exclude)
-        try:
-            return _ways(Same(self.profile.get()), excluded, EaWriting(self.name, width, scale))
-        except LoadError as error:
-            raise LoadError(f"{writing.where}: {error}") from None
-
     def notation(self, bits: int | None) -> str:
         return "<ea>"
 
@@ -94,21 +76,3 @@ class EaOperand(AddressingMixin, WidthMixin, Operand):
         if self.role is EaRole.CONTROL_TARGET:
             return f"<ea> ({profile}), the control-transfer target"
         return f"<ea> ({profile}), its value"
-
-
-@lru_cache(maxsize=256)
-def _ways(profile: Same, excluded: frozenset[str], writing: EaWriting) -> tuple[Spelled, ...]:
-    found = profile.item
-    assert isinstance(found, EaProfile)
-    forms = [form for form in found.all_forms if form.path not in excluded]
-    ways: list[Spelled] = []
-    for form in forms:
-        if isinstance(form, EscapeForm):
-            for encoding in form.encodings():
-                length = encoding.variant.descriptor_bytes
-                for extended in forms:
-                    if isinstance(extended, ExtendedForm) and extended.descriptor_length() == length:
-                        ways += extended.spelled_after(writing, encoding.payload)
-        elif not isinstance(form, ExtendedForm):
-            ways += form.spelled(writing)
-    return tuple(ways)

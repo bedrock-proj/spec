@@ -10,9 +10,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from bedrock.ref import Ref
 from bedrock.register import Register
-from bedrock.statement.line import Hole, Part, Token
-from bedrock.statement.spelled import address, fixed_register_hole, register_hole
-from bedrock.statement.value import Integers
 
 if TYPE_CHECKING:
     from bedrock.ea.form.field import EaRegisterField
@@ -65,21 +62,6 @@ class Address(BaseModel):
         segment = f"{_selector(self.segment, fields)}:" if self.segment is not None else ""
         return f"[{segment}{' + '.join(terms)}]"
 
-    def spelled(
-        self,
-        fields: Mapping[str, EaRegisterField],
-        displacement: Integers | None,
-        scale: Integers,
-        owners: tuple[str, ...],
-    ) -> list[tuple[Part, ...]]:
-        """The parts of each way a line writes the address, as notation() writes it with names and values in place
-        of the register fields, the scale and the displacement.
-        """
-        segment = None if self.segment is None else _hole(self.segment, fields, owners)
-        base = None if self.base is None else _parts(self.base, fields, owners)
-        index = None if self.index is None else _parts(self.index, fields, owners)
-        return address(segment, base, index, scale if index is not None else None, displacement, owners)
-
     def letters(self) -> set[str]:
         named = [self.segment, getattr(self.base, "field", None), getattr(self.index, "field", None)]
         return {letter for letter in named if letter is not None}
@@ -102,23 +84,3 @@ def _register(register: FieldRegister | FixedRegister, fields: Mapping[str, EaRe
     if register.update is Update.PRE_DEC:
         return f"--{name}"
     return name
-
-
-def _hole(letter: str, fields: Mapping[str, EaRegisterField], owners: tuple[str, ...]) -> Hole:
-    field = fields[letter]
-    return register_hole(field.group.get(), None, owners, field.per_value)
-
-
-def _parts(
-    register: FieldRegister | FixedRegister, fields: Mapping[str, EaRegisterField], owners: tuple[str, ...]
-) -> tuple[Part, ...]:
-    if isinstance(register, FieldRegister):
-        hole = _hole(register.field, fields, owners)
-    else:
-        target = register.target.get()
-        hole = fixed_register_hole(target.name, owners)
-    if register.update is Update.POST_INC:
-        return (hole, Token("++"))
-    if register.update is Update.PRE_DEC:
-        return (Token("--"), hole)
-    return (hole,)
