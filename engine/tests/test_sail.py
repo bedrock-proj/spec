@@ -2555,36 +2555,3 @@ def test_syscall_in_supervisor_mode_stores_a_frame(shared_tree: Any, assembler: 
     """
     )
     assert tree.evaluate(scenario, "scenario()") == "true"
-
-
-def _fmovcr_decode(record: str) -> str:
-    """A scenario that decodes record: SINGLE_STEP for FMOVCR of PI, the event of the decode, or INVALID_OPCODE."""
-    return f"""
-        val scenario : unit -> event
-        function scenario() = {{
-          {ALL_EXTENSIONS}
-          try {{
-            match decode({record}) {{
-              FMOVCR_FORM0(o) => if o.fconst_id == FMOVCR_CONSTANT_PI then SINGLE_STEP else INVALID_OPCODE,
-              _ => INVALID_OPCODE,
-            }}
-          }} catch {{ Event(raised, _) => raised }}
-        }}
-    """
-
-
-def test_a_payload_table_operand_allows_a_value_of_its_table(shared_tree: Any, assembler: Assembler) -> None:
-    # The ID 0x10, PI in the constant table.
-    tree = shared_tree(["fmovcr"])
-    record = as_record(assembler.assemble("FMOVCR.S 0x10, F2").data)
-    assert tree.evaluate(_fmovcr_decode(record), "scenario()") == "SINGLE_STEP"
-
-
-@pytest.mark.parametrize("constant", [0x0A, 0x41])
-def test_a_payload_table_operand_allows_only_the_values_of_its_table(shared_tree: Any, constant: int) -> None:
-    # Decode Results item 6: an ID that the table does not give is a value that the operand does not allow, also one
-    # whose low six bits are the ID of a constant (0x41 is not NEG_ZERO). The assembler gives no line with such an ID,
-    # so the bytes of FMOVCR.S <constant>, F2 are written here.
-    tree = shared_tree(["fmovcr"])
-    record = as_record(encoded("110001", "11101100100" + "0" + "00" + "0010", bytes([constant])))
-    assert tree.evaluate(_fmovcr_decode(record), "scenario()") == "RESERVED_INSTRUCTION_ENCODING"

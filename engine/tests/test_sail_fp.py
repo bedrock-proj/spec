@@ -887,8 +887,9 @@ def test_fmovcr_decodes_a_constant_id_of_its_table(make_tree: Any, assembler: As
 
 @pytest.mark.parametrize("constant_id", [0x41, 0x0A])
 def test_fmovcr_decodes_only_a_constant_id_of_its_table(make_tree: Any, constant_id: int) -> None:
-    # Decode Results item 9: the whole payload is the ID, so 0x41 is not NEG_ZERO and 0x0A is not in the table. The
-    # assembler gives no line with such an ID, so the bytes of FMOVCR.S <constant_id>, F2 are written here.
+    # Decode Results items 6 and 9: a payload table operand allows only the values of its table, and the whole payload
+    # is the ID, so 0x41 is not NEG_ZERO and 0x0A is not in the table. The assembler gives no line with such an ID, so
+    # the bytes of FMOVCR.S <constant_id>, F2 are written here.
     tree = make_tree(["fmovcr"])
     record = as_record(encoded("110001", "11101100100" + "0" + "00" + "0010", bytes([constant_id])))
     assert tree.evaluate(_fmovcr_decode(record), "scenario()") == '"RESERVED_INSTRUCTION_ENCODING"'
