@@ -40,7 +40,7 @@ class EaRenderer(OperandRenderer[EaOperand]):
         scale = ""
         if width is None:
             # The width of a register group that follows an implementation width rule: a line writes the group's
-            # identifier as the scale (U-282). An immediate form would need the width of its payload.
+            # identifier as the scale (U-285). An immediate form would need the width of its payload.
             group = _implementation_group(operand)
             immediates = [form for form in forms if form.kind in IMMEDIATE_KINDS and form.path not in excluded]
             if group is None or immediates:
