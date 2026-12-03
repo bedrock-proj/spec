@@ -342,7 +342,7 @@ def test_a_repeat_observes_a_written_memory_operand_without_reading_it(make_tree
           R2 = 0x0000000000000001;
           R3 = 0x0000000000812340;
           step();
-          paged(0x0000000000800025);
+          paged(0x0000000000800005);
           step();
           not(shutdown) & R2 == sail_zeros(64) & REPEAT_CONTROL[ACTIVE] == 0b0
           & emulator_read(64, 0x0000000000812340, 8) == 0x0000000000001234

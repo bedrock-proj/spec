@@ -1050,8 +1050,8 @@ def test_an_exact_tiny_result_underflows_only_while_uf_en_is_1(
 
 
 # Leaves of the PAGED mapping of 0x800000: AM read-write and read-only, with U.
-_WRITABLE = "0x000000000080002D"
-_READ_ONLY = "0x0000000000800021"
+_WRITABLE = "0x000000000080000D"
+_READ_ONLY = "0x0000000000800001"
 _MEMORY_DST = "Memory(implicit_location(ref DS, 0x0000000000812340))"
 
 

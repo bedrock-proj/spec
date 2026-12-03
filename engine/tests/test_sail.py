@@ -669,7 +669,7 @@ def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(shared_tree: Any) ->
           STATUS = Mk_STATUS_value(0x0010);
           DS = Mk_SEGMENT_value(0x0000000000003FFE);
           descriptor_write(1048576, 0x000000000010403F);
-          descriptor_write(1064968, 0x000000000080002D);
+          descriptor_write(1064968, 0x000000000080000D);
           PTCR = Mk_PTCR_value(0x0000000000100005);
           let _ = emulator_write(64, 0x0000000000812345, 8, 0x0102030405060708);
           let value : bits(64) = read_memory(implicit_location(ref DS, 0x0000000000812345));
@@ -683,11 +683,11 @@ def test_an_la45_walk_that_ends_at_an_l2_leaf_maps_its_page(shared_tree: Any) ->
     ("pointer", "leaf", "result"),
     [
         # U-238: SW in bits 11..10 of both layouts is ignored, and CP is in bits 13..12 of a leaf.
-        ("0x0000000000104C3F", "0x0000000000800C2D", "Some(0x0102030405060708)"),
-        ("0x000000000010403F", "0x000000000080302D", "Some(0x0102030405060708)"),
+        ("0x0000000000104C3F", "0x0000000000800C0D", "Some(0x0102030405060708)"),
+        ("0x000000000010403F", "0x000000000080300D", "Some(0x0102030405060708)"),
         # Bit 9 of a leaf and bit 56 of a table pointer are reserved.
-        ("0x000000000010403F", "0x000000000080022D", "None(())"),
-        ("0x010000000010403F", "0x000000000080002D", "None(())"),
+        ("0x000000000010403F", "0x000000000080020D", "None(())"),
+        ("0x010000000010403F", "0x000000000080000D", "None(())"),
     ],
 )
 def test_a_walk_ignores_sw_and_rejects_a_reserved_descriptor_bit(
@@ -988,9 +988,9 @@ def test_a_misaligned_atomic_operand_raises_alignment_fault_and_writes_no_memory
     ("leaf", "expected"),
     [
         # sail-operation: the old memory value goes to value, and memory holds the sum.
-        ("0x000000000080002D", "(SINGLE_STEP, 0x0000000000000008, 0x0000000000000005)"),
+        ("0x000000000080000D", "(SINGLE_STEP, 0x0000000000000008, 0x0000000000000005)"),
         # A read-only page fails the checks of the atomic read; neither memory nor value changes.
-        ("0x0000000000800021", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000005, 0x0000000000000003)"),
+        ("0x0000000000800001", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000005, 0x0000000000000003)"),
     ],
 )
 def test_fetchadd_returns_the_old_value_and_stores_the_sum(shared_tree: Any, leaf: str, expected: str) -> None:
@@ -2262,9 +2262,9 @@ def test_the_linear_address_of_invpage_is_the_segment_pre_translation_or_the_reg
 @pytest.mark.parametrize(
     ("leaf", "expected"),
     [
-        ("0x000000000080002D", "(SINGLE_STEP, 0x0000000000812340)"),  # an RW leaf: the block of 0x812345
+        ("0x000000000080000D", "(SINGLE_STEP, 0x0000000000812340)"),  # an RW leaf: the block of 0x812345
         ("0x0000000000000000", "(PAGE_NOT_PRESENT, 0x0000000000000000)"),  # no present leaf
-        ("0x0000000000800021", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000000)"),  # a read-only leaf
+        ("0x0000000000800001", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000000)"),  # a read-only leaf
     ],
 )
 def test_invdcache_translates_its_address_before_the_event(shared_tree: Any, leaf: str, expected: str) -> None:

@@ -205,7 +205,7 @@ def test_wake_wakes_the_monitor_with_the_same_physical_start_address(
         + f"""
         val scenario : unit -> (event, option(bits(64)))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           wait_monitor = None();
           R1 = 0x0000000005060708;
           WAIT(32, GENERAL(ref R1), implicit_location(ref DS, 0x0000000000812340));
@@ -704,7 +704,7 @@ def _memory_run(tree: Any, call: str, setup: str, fstatus: str = "0x0000") -> st
         + f"""
         val scenario : unit -> (event, bits(128), bits(64), bits(64), bits(16))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {_VECTOR_STATE}
           FSTATUS = Mk_FSTATUS_value({fstatus});
           let _ = emulator_write(64, 0x0000000000FFFFF0, 8, {_LOW});
@@ -915,7 +915,7 @@ def test_vfcmpcc_reads_the_active_rhs_elements_from_memory(shared_tree: Any) -> 
         + f"""
         val scenario : unit -> (event, bits(64), bits(16))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {_VECTOR_STATE}
           FSTATUS = Mk_FSTATUS_value(0x0000);
           let _ = emulator_write(64, 0x0000000000FFFFF0, 8, {_LOW});

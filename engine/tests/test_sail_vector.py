@@ -63,7 +63,7 @@ def test_vmov_stores_only_the_active_elements_after_checking_each_one(
         + f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {VLEN_128}
           let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0xAAAAAAAAAAAAAAAA);
           let _ = emulator_write(64, 0x0000000001000000, 8, 0xAAAAAAAAAAAAAAAA);
@@ -192,7 +192,7 @@ def _gather(setup: str, address: str, govern: str, completion: str, times: int) 
         + f"""
         val scenario : unit -> (event, bits(128), bits(16), bits(64))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {VLEN_128}
           {setup}
           PC = 0x0000000000003000;
@@ -258,7 +258,7 @@ def _gather_after_fault(handler: str) -> str:
         + f"""
         val scenario : unit -> (event, bits(128), bits(16), bits(64))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {VLEN_128}
           {_TWO_VALUES}
           R1 = 0x0000000000FFFFF8;
@@ -319,7 +319,7 @@ def _scatter(base: int, govern: str, completion: str, times: int) -> str:
         + f"""
         val scenario : unit -> (event, bits(64), bits(64), bits(16), bits(64))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {VLEN_128}
           let _ = emulator_write(64, {first}, 8, 0xAAAAAAAAAAAAAAAA);
           let _ = emulator_write(64, {second}, 8, 0xAAAAAAAAAAAAAAAA);
@@ -487,7 +487,7 @@ def test_wait_arms_the_monitor_only_while_the_value_equals_expected(
         + f"""
         val scenario : unit -> (event, option(bits(64)))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           wait_monitor = None();
           R1 = {expected};
           let raised : event = try {{
@@ -913,7 +913,7 @@ def test_a_unary_operation_with_a_memory_source_writes_the_register(shared_tree:
     # VNOT.L with the source at 0xFFFFF0: elements 0, 1 and 3 of V1 take the complemented memory elements.
     tree = shared_tree(["vnot"])
     scenario = PAGED + _element_scenario(
-        "paged(0x000000000080002D);"
+        "paged(0x000000000080000D);"
         " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);"
         " let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);"
         f" P0 = {_ACTIVE}; V1 = {_SRC};"
@@ -932,7 +932,7 @@ def test_a_memory_destination_rewrites_only_the_active_elements(shared_tree: Any
         + f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {VLEN_128}
           let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);
           let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);
@@ -1067,7 +1067,7 @@ def test_vcmpcc_reads_the_active_rhs_elements_from_memory(shared_tree: Any) -> N
     # The rhs at 0xFFFFF0 holds the elements of _RHS; element 3, at 0xFFFFFC, is inactive.
     tree = shared_tree(["vcmpcc"])
     scenario = PAGED + _comparison_scenario(
-        "paged(0x000000000080002D);"
+        "paged(0x000000000080000D);"
         " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0x0000000100000002);"
         " let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x0000000000000005);"
         f" P0 = {_predicate('0x0111')}; V1 = {_LHS};"
@@ -1084,7 +1084,7 @@ def test_vadd_to_memory_rewrites_the_active_elements_and_leaves_the_vector_state
         + f"""
         val scenario : unit -> (event, bits(64), bits(64), bits(1))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {VLEN_128}
           let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);
           let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);
@@ -1357,7 +1357,7 @@ def test_vmovz_zeroes_the_inactive_elements(shared_tree: Any) -> None:
     # Memory elements 5, 0xFFFFFFFE, 0x12345678 and 0x80000000; element 2 is inactive and becomes zero.
     tree = shared_tree(["vmovz"])
     scenario = PAGED + _element_scenario(
-        "paged(0x000000000080002D);"
+        "paged(0x000000000080000D);"
         " let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xFFFFFFFE00000005);"
         " let _ = emulator_write(64, 0x0000000000FFFFF8, 8, 0x8000000012345678);"
         f" P0 = {_ACTIVE}; V1 = {_SRC};"
@@ -1376,7 +1376,7 @@ def _pmov(clause: str, setup: str, result: str) -> str:
         + f"""
         val scenario : unit -> (event, bits(64), bits(64))
         function scenario() = {{
-          paged(0x000000000080002D);
+          paged(0x000000000080000D);
           {VLEN_128}
           R3 = 0x0000000000FFFFF0;
           let _ = emulator_write(64, 0x0000000000FFFFF0, 8, 0xAAAAAAAAAAAA1234);
@@ -1479,7 +1479,7 @@ def test_vrestore_checks_the_reserved_bits_of_vstatus(shared_tree: Any) -> None:
 
 
 # The PAGED leaf of 0x800000 with the AM MMIO_RW (0b111) and U: an access through it is an MMIO access.
-_MMIO_LEAF = "0x000000000080003D"
+_MMIO_LEAF = "0x000000000080001D"
 
 
 @pytest.mark.parametrize(
@@ -1525,14 +1525,14 @@ def test_vgather_raises_for_an_element_in_mmio_and_leaves_it_pending(shared_tree
     tree = shared_tree(["vgather"])
     setup = f"paged({_MMIO_LEAF}); R1 = 0x0000000000FFFFF0;" + _TWO_VALUES
     expected = "(UNSUPPORTED_MMIO_OPERATION, 0x00000000000000000000000000000000, 0x0000, 0x0000000000003008)"
-    scenario = _gather(setup, _STRIDE, "0x0001", "0x0000", 1).replace("paged(0x000000000080002D);", "", 1)
+    scenario = _gather(setup, _STRIDE, "0x0001", "0x0000", 1).replace("paged(0x000000000080000D);", "", 1)
     assert tree.evaluate(scenario, "scenario()") == expected
 
 
 def test_vscatter_raises_for_an_element_in_mmio_and_stores_nothing(shared_tree: Any) -> None:
     tree = shared_tree(["vscatter"])
     scenario = _scatter(0xFFFFE8, "0x0001", "0x0000", 1).replace(
-        "paged(0x000000000080002D);", f"paged({_MMIO_LEAF});", 1
+        "paged(0x000000000080000D);", f"paged({_MMIO_LEAF});", 1
     )
     expected = "(UNSUPPORTED_MMIO_OPERATION, 0xAAAAAAAAAAAAAAAA, 0xAAAAAAAAAAAAAAAA, 0x0000, 0x0000000000003008)"
     assert tree.evaluate(scenario, "scenario()") == expected
@@ -1581,7 +1581,7 @@ _VECTOR_MEMORY_DST_CALLS = [
 
 
 @pytest.mark.parametrize(("member", "name", "source", "flags", "memory"), _VECTOR_MEMORY_DST_CALLS)
-@pytest.mark.parametrize("leaf", ["0x000000000080002D", "0x0000000000800021"])
+@pytest.mark.parametrize("leaf", ["0x000000000080000D", "0x0000000000800001"])
 def test_a_vector_floating_point_result_writes_fflags_only_after_its_store(
     shared_tree: Any, member: str, name: str, source: str, flags: str, memory: str, leaf: str
 ) -> None:
@@ -1613,7 +1613,7 @@ def test_a_vector_floating_point_result_writes_fflags_only_after_its_store(
     )
     expected = (
         f"(SINGLE_STEP, {flags}, false)"
-        if leaf == "0x000000000080002D"
+        if leaf == "0x000000000080000D"
         else "(PAGE_PERMISSION_VIOLATION, 0x0000, true)"
     )
     assert tree.evaluate(scenario, "scenario()") == expected

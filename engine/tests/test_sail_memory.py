@@ -11,9 +11,9 @@ from sail_scenarios import PAGED
 
 # Leaves of the PAGED mapping of 0x800000 (PFN 0x200, P 1): AM in bits 4..2, U in bit 5.
 _RW_USER = "0x000000000080002D"
-_R_USER = "0x0000000000800021"
-_W_USER = "0x0000000000800025"
 _RW_SUPERVISOR = "0x000000000080000D"
+_R_SUPERVISOR = "0x0000000000800001"
+_W_SUPERVISOR = "0x0000000000800005"
 
 _FLAT = """
           pabits = 40;
@@ -61,8 +61,8 @@ def test_a_fence_changes_no_register_flag_or_memory_value(shared_tree: Any, call
     ("leaf", "expected"),
     [
         # U-242: the other cache maintenances check a one-byte load; a read-only leaf passes, a write-only one fails.
-        (_R_USER, "(SINGLE_STEP, 0x0000000000812340)"),
-        (_W_USER, "(PAGE_PERMISSION_VIOLATION, 0x0000000000000000)"),
+        (_R_SUPERVISOR, "(SINGLE_STEP, 0x0000000000812340)"),
+        (_W_SUPERVISOR, "(PAGE_PERMISSION_VIOLATION, 0x0000000000000000)"),
         ("0x0000000000000000", "(PAGE_NOT_PRESENT, 0x0000000000000000)"),
     ],
 )
@@ -137,11 +137,11 @@ def test_an_atomic_fetch_returns_the_old_value_and_stores_its_result(
 @pytest.mark.parametrize(
     ("leaf", "offset", "expected"),
     [
-        (_RW_USER, "0x0000000000812340", "(SINGLE_STEP, 0x0000000000000009, 0x0000000000000005)"),
+        (_RW_SUPERVISOR, "0x0000000000812340", "(SINGLE_STEP, 0x0000000000000009, 0x0000000000000005)"),
         # An atomic operation needs read and write permission and natural alignment; a failed check changes neither
         # memory nor the value register.
-        (_R_USER, "0x0000000000812340", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000005, 0x0000000000000009)"),
-        (_RW_USER, "0x0000000000812342", "(ALIGNMENT_FAULT, 0x0000000000000005, 0x0000000000000009)"),
+        (_R_SUPERVISOR, "0x0000000000812340", "(PAGE_PERMISSION_VIOLATION, 0x0000000000000005, 0x0000000000000009)"),
+        (_RW_SUPERVISOR, "0x0000000000812342", "(ALIGNMENT_FAULT, 0x0000000000000005, 0x0000000000000009)"),
     ],
 )
 def test_fetchxchg_stores_the_value_only_after_the_checks_of_the_atomic_access(
@@ -292,13 +292,13 @@ _XCHG = (
 @pytest.mark.parametrize(
     ("leaf", "form", "expected"),
     [
-        (_RW_USER, 0, "(SINGLE_STEP, 0x00000000000000BB, 0x00000000000000AA)"),
-        (_RW_USER, 1, "(SINGLE_STEP, 0x0102030405060708, 0x00000000000000AA)"),
-        (_RW_USER, 2, "(SINGLE_STEP, 0x0102030405060708, 0x00000000000000AA)"),
+        (_RW_SUPERVISOR, 0, "(SINGLE_STEP, 0x00000000000000BB, 0x00000000000000AA)"),
+        (_RW_SUPERVISOR, 1, "(SINGLE_STEP, 0x0102030405060708, 0x00000000000000AA)"),
+        (_RW_SUPERVISOR, 2, "(SINGLE_STEP, 0x0102030405060708, 0x00000000000000AA)"),
         # The load passes and the store fails on a read-only leaf: XCHG commits neither destination, in either order of
         # its operands.
-        (_R_USER, 1, "(PAGE_PERMISSION_VIOLATION, 0x00000000000000AA, 0x0102030405060708)"),
-        (_R_USER, 2, "(PAGE_PERMISSION_VIOLATION, 0x00000000000000AA, 0x0102030405060708)"),
+        (_R_SUPERVISOR, 1, "(PAGE_PERMISSION_VIOLATION, 0x00000000000000AA, 0x0102030405060708)"),
+        (_R_SUPERVISOR, 2, "(PAGE_PERMISSION_VIOLATION, 0x00000000000000AA, 0x0102030405060708)"),
     ],
 )
 def test_xchg_exchanges_its_operands_and_commits_both_destinations_together(
@@ -373,6 +373,59 @@ def test_movuc_writes_its_destination_in_the_current_domain(shared_tree: Any) ->
     assert tree.evaluate(scenario, "scenario()") == "(SINGLE_STEP, 0x3333333333333333)"
 
 
+_RX_USER = "0x0000000000800031"
+_RX_SUPERVISOR = "0x0000000000800011"
+
+_DOMAIN_ACCESS = (
+    PAGED
+    + """
+    val access : (bits(64), bits(1), int) -> (event, bits(1))
+    function access(leaf, mode, kind) = {
+      paged(leaf);
+      CS = Mk_SEGMENT_value(0x0000000000003FFE);
+      STATUS = [STATUS with PM = mode];
+      let location : address = implicit_location(ref DS, 0x0000000000812340);
+      R1 = 0x0000000000000011;
+      try {
+        if kind == 0 then MOV(64, Memory(location), GENERAL(ref R1))
+        else if kind == 1 then MOV(64, GENERAL(ref R1), Memory(location))
+        else if kind == 2 then FETCHXCHG(64, MEMORY_ORDER_RELAXED, GENERAL(ref R1), location)
+        else if kind == 3 then SYNCCACHE(location)
+        else { let _ = fetch_record(0x0000000000812340); () };
+        (SINGLE_STEP, 0b0)
+      } catch { Event(raised, payload) => (raised, Mk_PAGE_ERROR_CODE(payload.ERROR_CODE)[USER_DOMAIN]) }
+    }
+"""
+)
+
+
+@pytest.mark.parametrize(
+    ("leaf", "mode", "kind", "expected"),
+    [
+        # U-280: an access in the supervisor domain needs effective permissions without user-domain permission: a load,
+        # a store, an atomic, a cache maintenance and an instruction fetch.
+        (_RW_USER, "0b1", 0, "(PAGE_PERMISSION_VIOLATION, 0b0)"),
+        (_RW_USER, "0b1", 1, "(PAGE_PERMISSION_VIOLATION, 0b0)"),
+        (_RW_USER, "0b1", 2, "(PAGE_PERMISSION_VIOLATION, 0b0)"),
+        (_RW_USER, "0b1", 3, "(PAGE_PERMISSION_VIOLATION, 0b0)"),
+        (_RX_USER, "0b1", 4, "(PAGE_PERMISSION_VIOLATION, 0b0)"),
+        (_RW_SUPERVISOR, "0b1", 0, "(SINGLE_STEP, 0b0)"),
+        (_RW_SUPERVISOR, "0b1", 1, "(SINGLE_STEP, 0b0)"),
+        (_RW_SUPERVISOR, "0b1", 2, "(SINGLE_STEP, 0b0)"),
+        (_RW_SUPERVISOR, "0b1", 3, "(SINGLE_STEP, 0b0)"),
+        (_RX_SUPERVISOR, "0b1", 4, "(SINGLE_STEP, 0b0)"),
+        # An access in the user domain needs user-domain permission.
+        (_RW_USER, "0b0", 0, "(SINGLE_STEP, 0b0)"),
+        (_RW_SUPERVISOR, "0b0", 0, "(PAGE_PERMISSION_VIOLATION, 0b1)"),
+    ],
+)
+def test_each_domain_needs_its_own_user_domain_permission(
+    shared_tree: Any, leaf: str, mode: str, kind: int, expected: str
+) -> None:
+    tree = shared_tree(["mov", "fetchxchg", "synccache"])
+    assert tree.evaluate(_DOMAIN_ACCESS, f"access({leaf}, {mode}, {kind})") == expected
+
+
 @pytest.mark.parametrize(
     ("member", "path", "body"),
     [
@@ -411,9 +464,9 @@ def test_prefetchnt_makes_no_access_and_raises_no_event(shared_tree: Any) -> Non
     ("leaf", "expected"),
     [
         # MOVNT stores the low W of the register; the bytes around it keep their values.
-        (_RW_USER, "(SINGLE_STEP, 0x010203040506ABCD)"),
+        (_RW_SUPERVISOR, "(SINGLE_STEP, 0x010203040506ABCD)"),
         # The store makes the checks of an ordinary store: a read-only leaf writes no byte.
-        (_R_USER, "(PAGE_PERMISSION_VIOLATION, 0x0102030405060708)"),
+        (_R_SUPERVISOR, "(PAGE_PERMISSION_VIOLATION, 0x0102030405060708)"),
     ],
 )
 def test_movnt_stores_the_register_at_the_size_as_an_ordinary_store(shared_tree: Any, leaf: str, expected: str) -> None:

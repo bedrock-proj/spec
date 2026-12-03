@@ -185,6 +185,12 @@ function permits(granted, kind, user) = {
   needed & (not(user) | granted.user)
 }
 
+// The effective permissions also decide the domain: an access in the supervisor domain needs effective permissions
+// without the user-domain permission. A table pointer cannot decide it, because a level below can still remove that
+// permission.
+val effective_permits : (permissions, access_kind, bool) -> bool
+function effective_permits(granted, kind, user) = permits(granted, kind, user) & granted.user == user
+
 struct translation = {
   physical : bits(64),
   paged : bool,
@@ -264,7 +270,8 @@ function raise_walk_event(raised, level) = {
 
 // The walk of one linear address, from the root level of the paging format that PTCR.TT selects. At each level it
 // checks the descriptor for presence and structure. For an access of a kind, in the user domain or not, it then checks
-// the accumulated permissions and sets A. A query (None) checks no permission and writes no descriptor.
+// the accumulated permissions, at the leaf the effective permissions, and sets A. A query (None) checks no permission
+// and writes no descriptor.
 val walk : (bits(64), option((access_kind, bool))) -> translation
 function walk(linear, access) = {
   if is_some(access) & PMC[EN] == 0b1 then PTWALK = PTWALK + 0x0000000000000001;
@@ -314,7 +321,7 @@ function walk(linear, access) = {
       };
       match access {
         Some((kind, user)) => {
-          if not(permits(granted, kind, user)) then raise_walk_event(PAGE_PERMISSION_VIOLATION, level);
+          if not(effective_permits(granted, kind, user)) then raise_walk_event(PAGE_PERMISSION_VIOLATION, level);
           descriptor_write(entry, [leaf with A = 0b1].bits)
         },
         None() => (),

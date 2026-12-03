@@ -94,7 +94,8 @@ At each level, the walk checks the descriptor in this order:
 \item The descriptor is present. Otherwise the access raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}.
 \item The descriptor is structurally valid. Otherwise the access raises
 \BedrockRef{isa/event/classes/EXCEPTION/MALFORMED_PAGE_TABLE_ENTRY}.
-\item The permissions that the walk has accumulated allow the access. Otherwise the access raises
+\item The permissions that the walk has accumulated allow the access, as the
+\nameref{bedrock-section:address_translation:page-table-entries} section gives. Otherwise the access raises
 \BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
 \end{enumerate}
 The walk completes these checks at a level before it reads the descriptor of the next lower level.
@@ -136,6 +137,21 @@ removes each permission that its \BedrockRef[\texttt{AM}]{isa/PAGE_TABLE#LEAF.AM
 fields do not give. The remaining permissions are the effective permissions of the translation. The leaf alone gives
 \BedrockRef[\texttt{G}]{isa/PAGE_TABLE#LEAF.G}, \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} and the access class of
 \BedrockRef[\texttt{AM}]{isa/PAGE_TABLE#LEAF.AM}.
+
+Each access is in the user domain or in the supervisor domain. An access of an instruction in user mode is in the user
+domain. An access of an instruction in supervisor mode is in the supervisor domain, unless the description of the
+instruction puts it in the user domain. An access needs the permission of its kind. A load needs read permission, a
+store needs write permission, an atomic access needs read and write permission, and an instruction fetch needs execute
+permission. An access in the user domain also needs user-domain permission. An access in the supervisor domain needs
+effective permissions without user-domain permission. At a table pointer, the permissions that the walk has
+accumulated allow the access when they give the permission of its kind and, in the user domain, user-domain
+permission. At the leaf, the effective permissions allow the access when they also meet the rule of its domain.
+
+For example, in supervisor mode, a load through a leaf whose \BedrockRef[\texttt{AM}]{isa/PAGE_TABLE#LEAF.AM} is
+\BedrockRef[\texttt{RW}]{isa/PAGE_TABLE/AM#RW} and whose \BedrockRef[\texttt{U}]{isa/PAGE_TABLE#LEAF.U} is 1 raises
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION} when every table pointer of the walk gives
+user-domain permission. \BedrockRef{isa/instructions/MOVUC} reads the same location in the user domain without an
+event.
 
 Every combination of \BedrockRef[\texttt{AM}]{isa/PAGE_TABLE#LEAF.AM} and \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} is valid.
 \BedrockRef[\texttt{CP}]{isa/PAGE_TABLE#LEAF.CP} does not change the MMIO rules. Permissions apply to one translation. Two leaves
