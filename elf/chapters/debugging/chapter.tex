@@ -1,17 +1,56 @@
 \section{Debugging and Unwind Encoding}\label{bedrock-chapter:debugging}
 
 Debugging information and unwind information of a Bedrock object use the DWARF format. Every source language and
-every unwind producer uses the DWARF register numbers of this chapter. The table gives the
-number of each register. A number that the table gives as reserved names no register. The column of the return
-address in a CIE is the register whose status names the CIE return-address register.
+every unwind producer uses the DWARF register numbers of this chapter.
+
+\subsection{Register Numbers}\label{bedrock-section:debugging:register-numbers}
+
+The table gives the number of each register and each number that names no register. A number that the table gives as
+reserved names no register.
 
 \BedrockFragment{elf/DWARF}{numbers}
 
 A register whose status names an extension has its number only in a program that runs with that extension.
 
+In the row of the control registers, the selector of a control register is the selector by which
+\BedrockRef{isa/instructions/RDCR} and \BedrockRef{isa/instructions/WRCR} select it. A number in that row whose selector
+selects no control register names no register. For example, \BedrockRef{isa/control_registers/UPC} has the selector
+\texttt{0x0108}, so its number is 4360.
+
+A tool uses a number of the vendor-extension row only for an extension that its vendor defines. A tool that implements only this
+ABI uses no number of that row.
+
+\subsection{Return Address}\label{bedrock-section:debugging:return-address}
+
+The return-address column of a CIE depends on how the frame starts:
+\begin{itemize}
+\item In a frame that a call starts, it is the column of the register whose status names the CIE return-address
+register.
+\item In a frame that event entry starts, it is the event return-address column.
+\end{itemize}
+
+When \BedrockRef{isa/instructions/FCALL} or \BedrockRef{isa/extensions/CFI/instructions/FPCALL} starts a frame, the
+return address is in \BedrockRef{isa/registers/LINK/LPC}. While \texttt{LPC} holds it, the rule of the return-address
+column is the register rule that names \texttt{LPC}. After the frame saves \texttt{LPC} to another location, the rule
+gives that location. In the caller, the unwind description gives \texttt{LPC} and \BedrockRef{isa/registers/LINK/LPA}
+the value 0.
+
+In a frame that event entry starts, the event return-address column holds the saved \texttt{PC} of the interrupted
+context. After a supervisor-origin or nested entry, the saved \texttt{PC} is in the
+\texttt{SAVED\_PC} slot of the event frame. After a user-origin entry, it is in
+\BedrockRef{isa/control_registers/UPC}. When the return-address column of a frame is the event return-address column,
+an unwinder looks up the unwind description of the interrupted context at the address that the column holds. When it
+is the column of the CIE return-address register, the unwinder looks up the unwind description of the caller at the
+address that the column holds minus 1.
+
+\subsection{Vector State}\label{bedrock-section:debugging:vector-state}
+
 An unwind description that saves a vector register or a predicate register describes the whole value of the register
 at the current VLEN. The saved location of a predicate register holds the packed value, whose size in bytes is the size
-of the register at the current VLEN.
+of the register at the current VLEN. The current VLEN is the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects when the frame saves the register.
+
+\subsection{Unwind Sections}\label{bedrock-section:debugging:unwind-sections}
 
 A Bedrock object holds its unwind information in \texttt{.eh\_frame}, in the format that the Linux Standard Base gives
 for \texttt{.eh\_frame}. \texttt{.debug\_frame} has the format of the DWARF standard. Bedrock defines no DWARF address
