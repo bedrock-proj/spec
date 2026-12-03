@@ -39,7 +39,7 @@ An operand without a fixed width uses the operation size of the instruction.
 a size whose EA operand has the address or control-target role uses \texttt{Q}. An instruction can also give an EA
 operand the width of one of its register operands, as \BedrockRef{isa/instructions/LDP} does with its register pair.
 When the implementation gives the width of that register, the scale is that width in bytes on the implementation. For
-example, \BedrockRef{isa/extensions/VECTOR/instructions/PMOV} gives its EA operand the width of a predicate register.
+example, \texttt{PMOV} gives its EA operand the width of a predicate register.
 
 The payloads of an EA operand follow the opcode space in the order that the
 \nameref{bedrock-section:encoding:payload-order} section of the \nameref{bedrock-chapter:encoding} chapter gives. The
