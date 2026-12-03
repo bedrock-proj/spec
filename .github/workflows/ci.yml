@@ -172,7 +172,12 @@ jobs:
           key: z3-memo-document-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: z3-memo-document-
       - run: python -m bedrock.document . build/doc
+      - run: python -m bedrock.elf.document . build/elf
       - uses: actions/upload-artifact@v7
         with:
           name: reference
           path: build/doc/main.pdf
+      - uses: actions/upload-artifact@v7
+        with:
+          name: elf-abi
+          path: build/elf/main.pdf
