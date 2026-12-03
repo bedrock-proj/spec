@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from bedrock.c_abi.data_model import DATA_MODEL
 from bedrock.loader.kind import Kind
 
-KINDS: tuple[Kind[Any, Any], ...] = ()
+KINDS: tuple[Kind[Any, Any], ...] = (DATA_MODEL,)
