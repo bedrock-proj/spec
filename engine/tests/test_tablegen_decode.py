@@ -1,4 +1,4 @@
-"""The two decoders made from the same declarations read each encoding alike (U-172, design D7), and the line that the
+"""The two decoders made from the same declarations read each encoding alike (U-172), and the line that the
 disassembler writes assembles back.
 
 The encodings come from the declarations: the bit pattern of each form variant with its fields filled in, the forms of
@@ -7,7 +7,7 @@ Record, Payload Order, Bit and Byte Order). The decode of the Sail model and the
 BEDROCK_LLVM_BUILD names (llvm-mc --disassemble -show-inst) read the same bytes. Each result becomes one shape, the
 instruction, the form, the value of each operand and the encoded length, or a rejection, and the two must be equal.
 Neither decoder gives an expected value; the declarations give the encodings, and the decoders are compared with each
-other. The comparison covers every instruction that the list files name (spec toolchain/decode-agreement).
+other. The comparison covers every instruction that the list files name.
 
 Coverage. Each decoder reads a field from its own run of header bits (Bit and Byte Order section), and only the EA
 field selects what follows the header, so the value of one field does not change how another field is read. Each field
@@ -16,7 +16,7 @@ at a time. The product of every field's values (ADD <ea>, Rn has 4 * 16 * 128 co
 multiply the cases without reading any field another way. The baseline gives the operands of an overlap (Restrictions,
 Operand overlap) different registers, and the operands of a sum (Restrictions, Operand sum) values whose sum is less
 than the limit. The fields that LLVM splits into records, the size field and a table field in the mnemonic or in a
-/name suffix (design D3), and the instruction after the instruction, which decides whether the repeat takes it, go
+/name suffix, and the instruction after the instruction, which decides whether the repeat takes it, go
 through their combinations, since each combination is a record of its own. A field of at most 8 bits takes every value,
 the values that the declaration does not allow included; a wider field and a payload take 0, both ends of the signed
 and the unsigned range and one value between. A payload whose operand allows only some values (a table's rows) takes,
@@ -39,7 +39,7 @@ short of the required length, a length shorter than the opcode space and each in
 required length of an EA choice depends on its form and its payload width, not on its register values, so one byte
 short is taken once for each extended EA form and each compact encoding with a payload.
 
-Assembling back (spec toolchain/decode-agreement, Assembling back). The line that the disassembler writes for each
+Assembling back. The line that the disassembler writes for each
 encoding that both decoders read alike goes back to the assembler. Disassembling the bytes that the assembler writes
 must give the same line, the same instruction with the same operand values. Two lines write the same values when they
 differ only in a displacement of 0, which a line can leave out (Instruction Statements section; the assembler may
@@ -103,7 +103,7 @@ from bedrock.tablegen.operand.ea import IMMEDIATE_KINDS
 
 pytestmark = pytest.mark.llvm
 
-# The instructions that the list files name, which the comparison covers (spec toolchain/decode-agreement).
+# The instructions that the list files name, which the comparison covers.
 LISTED = sorted(
     YAML(typ="safe").load(member / DECLARATION)["name"]
     for directory, member in instruction_directories(Path(__file__).resolve().parents[2] / "isa")

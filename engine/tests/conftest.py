@@ -77,7 +77,7 @@ def spec(spec_root: Path) -> IsaSpec:
     return load_isa(spec_root)
 
 
-# The environment variable that names the llvm-project build of a test with the llvm marker (design D7).
+# The environment variable that names the llvm-project build of a test with the llvm marker.
 LLVM_BUILD = "BEDROCK_LLVM_BUILD"
 # The memory that one xdist worker of the llvm tests needs: the decode comparison keeps a Sail interpreter of the
 # whole model, about 2.3 GB at its largest.

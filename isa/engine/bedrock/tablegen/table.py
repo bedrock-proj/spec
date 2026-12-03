@@ -1,5 +1,5 @@
 """The tables that the target's C++ code reads instead of writing encodings down: opcode spaces, the length field
-and the encodings of the EA forms of each profile (design D2).
+and the encodings of the EA forms of each profile.
 """
 
 from __future__ import annotations

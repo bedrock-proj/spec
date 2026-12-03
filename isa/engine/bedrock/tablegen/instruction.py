@@ -1,4 +1,4 @@
-"""Instruction records: one per form, variant and value of each operand that splits the form (design D3)."""
+"""Instruction records: one per form, variant and value of each operand that splits the form."""
 
 from __future__ import annotations
 

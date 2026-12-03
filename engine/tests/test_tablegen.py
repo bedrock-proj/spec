@@ -146,7 +146,7 @@ BACKENDS = (
 @pytest.mark.llvm
 def test_unlisted_instructions_pass_llvm_tblgen(spec: IsaSpec, llvm_build: Path, tmp_path: Path) -> None:
     # The spec fixture registers the instructions that the list files leave out (U-120) with temporary encodings. Their
-    # records join the target's hand-written TableGen, and each backend takes them (spec toolchain/llvm-tablegen).
+    # records join the target's hand-written TableGen, and each backend takes them.
     repo = Path(__file__).resolve().parents[2] / "isa"
     unlisted = sorted(
         YAML(typ="safe").load(member / DECLARATION)["name"]

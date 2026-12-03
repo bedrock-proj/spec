@@ -1,4 +1,4 @@
-"""How each kind of instruction operand appears in the records (design D4).
+"""How each kind of instruction operand appears in the records.
 
 A renderer either splits the form into one record per value of the operand (an operation size, a condition in the
 mnemonic) or gives the TableGen operand type that the record lists.
@@ -53,7 +53,7 @@ class Definitions:
         return 0 if values is None else self.allowed.setdefault(values, len(self.allowed) + 1)
 
     def allowed_records(self) -> list[Record]:
-        """A BedrockAllowedValue row for each run of consecutive values of each set (design D3)."""
+        """A BedrockAllowedValue row for each run of consecutive values of each set."""
         rows = []
         for values, number in self.allowed.items():
             ordered = sorted(values)

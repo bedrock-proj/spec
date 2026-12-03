@@ -16,7 +16,7 @@ from bedrock.tablegen.td import string
 
 def immediate_operand(operand: Operand, context: Context, signed: bool, width: int) -> str:
     """An operand that a line writes as an expression: its bits, signedness and width, and the set of values that
-    decode takes for it (design D3). A width of 0 is the integer that the bits give (U-280).
+    decode takes for it. A width of 0 is the integer that the bits give (U-280).
     """
     bits = context.field_bits(operand)
     payload = context.place(operand) is Place.PAYLOAD
