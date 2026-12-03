@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from typing import Any
 
 from bedrock.collection import Collection
@@ -10,6 +11,24 @@ from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind, Kind, Owner, check_prose
 from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys
+from bedrock.loader.registry import Registry
+from bedrock.spec import Spec
+
+
+@dataclass(kw_only=True)
+class LayeredSpec[O: Owner](Spec):
+    """A specification whose declarations are loaded under owner on top of another specification's registry."""
+
+    registry: Registry
+    owner: O
+    contents: dict[Kind[O, Any], Any] = field(default_factory=dict)
+
+    def content[C](self, kind: Kind[O, C]) -> C | None:
+        return self.contents.get(kind)
+
+    def own(self) -> list[Any]:
+        """The specification's own declarations, in load order."""
+        return [entity for entity in self.registry if self.registry.origin(entity.path) == self.owner.path]
 
 
 def load_layer[O: Owner](context: LoadContext, owner: O, kinds: tuple[Kind[O, Any], ...]) -> dict[Kind[O, Any], Any]:

@@ -2,17 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from bedrock.elf.kinds import KINDS
 from bedrock.isa import IsaSpec, load_isa
 from bedrock.loader.context import LoadContext
-from bedrock.loader.kind import Kind
-from bedrock.loader.layered import load_layer
-from bedrock.loader.registry import Registry
-from bedrock.spec import Spec
+from bedrock.loader.layered import LayeredSpec, load_layer
 
 # The owner of every ELF ABI declaration: its path, and the directory of its files.
 ELF = "elf"
@@ -26,19 +22,9 @@ class ElfAbi:
     root: str = ELF
 
 
-@dataclass
-class ElfSpec(Spec):
+@dataclass(kw_only=True)
+class ElfSpec(LayeredSpec[ElfAbi]):
     isa: IsaSpec
-    registry: Registry
-    owner: ElfAbi
-    contents: dict[Kind[ElfAbi, Any], Any] = field(default_factory=dict)
-
-    def content[C](self, kind: Kind[ElfAbi, C]) -> C | None:
-        return self.contents.get(kind)
-
-    def own(self) -> list[Any]:
-        """The ELF ABI's own declarations, in load order."""
-        return [entity for entity in self.registry if self.registry.origin(entity.path) == self.owner.path]
 
 
 def load_elf(spec_root: Path) -> ElfSpec:
@@ -47,4 +33,4 @@ def load_elf(spec_root: Path) -> ElfSpec:
     owner = ElfAbi()
     visible = {owner.path, *(unit.path for unit in isa.units)}
     context = LoadContext(spec_root, registry=isa.registry, visible=lambda origin: visible)
-    return ElfSpec(isa, isa.registry, owner, load_layer(context, owner, KINDS))
+    return ElfSpec(isa=isa, registry=isa.registry, owner=owner, contents=load_layer(context, owner, KINDS))
