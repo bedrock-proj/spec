@@ -78,6 +78,16 @@ $[sail_helper "Values"]
 val sign_extend : forall 'n 'm, 'm >= 'n > 0. (implicit('m), bits('n)) -> bits('m)
 function sign_extend(width, value) = sail_sign_extend(value, width)
 
+// Extension and Truncation section of the Data Formats chapter: zero- and sign-extension keep the unsigned and the
+// signed value.
+$[property]
+private val prop_extension_values : (bits(8), bits(16), bits(32)) -> bool
+function prop_extension_values(b, w, l) =
+  unsigned(zero_extend(64, b)) == unsigned(b) & signed(sign_extend(64, b)) == signed(b)
+  & unsigned(zero_extend(64, w)) == unsigned(w) & signed(sign_extend(64, w)) == signed(w)
+  & unsigned(zero_extend(64, l)) == unsigned(l) & signed(sign_extend(64, l)) == signed(l)
+  & signed(sign_extend(16, b)) == signed(b)
+
 $[sail_helper "Values"]
 val zeros : forall 'n, 'n >= 0. implicit('n) -> bits('n)
 function zeros(width) = sail_zeros(width)
@@ -105,3 +115,17 @@ function trailing_zeros(value) = count_trailing_zeros(value)
 $[sail_helper "Values"]
 val reverse_bytes : forall 'n, 'n in {16, 32, 64}. bits('n) -> bits('n)
 function reverse_bytes(value) = reverse_endianness(value)
+
+// Effect of REVBYTE: byte k of the result is byte N - 1 - k of the value of N bytes.
+$[property]
+private val prop_reverse_bytes_order : (bits(16), bits(32), bits(64)) -> bool
+function prop_reverse_bytes_order(w, l, q) = {
+  let rw = reverse_bytes(w);
+  let rl = reverse_bytes(l);
+  let rq = reverse_bytes(q);
+  var holds : bool = true;
+  foreach (k from 0 to 1) holds = holds & (slice(rw, 8 * k, 8) == slice(w, 8 * (1 - k), 8));
+  foreach (k from 0 to 3) holds = holds & (slice(rl, 8 * k, 8) == slice(l, 8 * (3 - k), 8));
+  foreach (k from 0 to 7) holds = holds & (slice(rq, 8 * k, 8) == slice(q, 8 * (7 - k), 8));
+  holds
+}
