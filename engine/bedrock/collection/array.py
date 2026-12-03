@@ -55,4 +55,4 @@ def expand_member(data: Any, where: str) -> list[Any]:
     if not isinstance(name, str) or not INDEX_TOKEN.search(name):
         raise LoadError(f"{where}: an array member's name needs {INDEX}")
     body = {key: value for key, value in data.items() if key != "array"}
-    return [_substitute(body, index) for index in range(spec.n.start, spec.n.end + 1)]
+    return [_substitute(body, index) for index in spec.n.values()]

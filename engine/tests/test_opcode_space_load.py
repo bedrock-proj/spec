@@ -31,3 +31,9 @@ def test_an_opcode_space_fits_the_longest_length(tree: Tree) -> None:
     tree.replace(TABLE, "    bits: 42\n", "    bits: 138\n")
     with pytest.raises(LoadError, match="XXLONG: 18 bytes exceed the longest encoded length 17"):
         tree.load()
+
+
+def test_one_opcode_space_table(tree: Tree) -> None:
+    tree.write("isa/extensions/fp/opcode_space.yaml", (tree.root / TABLE).read_text())
+    with pytest.raises(LoadError, match="isa/OPCODE_SPACE, isa/extensions/FP/OPCODE_SPACE: "):
+        tree.load()

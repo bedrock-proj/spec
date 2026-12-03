@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
 from conftest import Tree
 
 from bedrock.errors import LoadError
+from bedrock.isa import read_isa
+from bedrock.register.group import RegisterGroup
 
 
 def test_registers_load_with_manual_layouts(spec: Any) -> None:
@@ -71,8 +74,16 @@ def test_width_rule_comes_from_a_unit_it_depends_on(tree: Tree) -> None:
     tree.write(
         "isa/registers/special/group.yaml", "name: SPECIAL\ndescription: test\nwidth: MAX_VLEN\nencoded: false\n"
     )
-    with pytest.raises(LoadError, match="no width rule MAX_VLEN for BASE"):
+    with pytest.raises(LoadError, match="BASE width rule .MAX_VLEN. is not one of"):
         tree.load()
+
+
+def test_a_read_group_has_the_width_rule_that_its_width_names(spec_root: Path) -> None:
+    # read_isa stops before the checks; the statement command reads the spec that way.
+    groups = read_isa(spec_root).registry.all(RegisterGroup)
+    rules = {group.width: group.rule for group in groups if group.bits is None}
+    assert sorted(rules) == ["MAX_VLEN", "MAX_VLEN/8"]
+    assert all(rule is not None and rule.name == width for width, rule in rules.items())
 
 
 def test_register_names_are_unique_across_units(tree: Tree) -> None:

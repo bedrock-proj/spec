@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal, Self
+from typing import ClassVar, Literal, Self
 
 from pydantic import model_validator
 
@@ -13,6 +13,8 @@ from bedrock.statement.value import field_integers
 
 class ImmediateForm(IntegerCompactForm[CompactVariant]):
     """A compact immediate operand; the payload is the value."""
+
+    YIELDS_VALUE: ClassVar[bool] = True
 
     kind: Literal["immediate"]
 

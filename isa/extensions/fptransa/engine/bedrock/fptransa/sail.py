@@ -13,7 +13,7 @@ from bedrock.instruction import Instruction
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
 from bedrock.sail.cpuid import DiscoveryResult, result_function
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit, Unit
 
 # The bounds of each ULP field of a present contract.
 _BOUNDS = (0x0001, 0x0400)
@@ -25,7 +25,7 @@ def _contract(instruction: Instruction) -> AccuracyContract | None:
     return getattr(instruction, "accuracy_contract", None)
 
 
-def discovery_results(unit: Unit) -> list[DiscoveryResult]:
+def discovery_results(unit: ExtensionUnit) -> list[DiscoveryResult]:
     """The result of the contract ID of each instruction of the unit with an accuracy contract, named by the
     instruction.
     """

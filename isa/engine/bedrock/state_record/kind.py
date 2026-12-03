@@ -10,7 +10,6 @@ from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind, load_element
-from bedrock.register.width import WidthRule
 from bedrock.state_record import StateRecord
 from bedrock.unit import Unit
 
@@ -35,9 +34,8 @@ class StateRecordKind(CollectionKind[Unit, StateRecord]):
         return records
 
     def check(self, context: LoadContext, unit: Unit, records: Collection[Any, StateRecord]) -> None:
-        rules = context.visible_members(WidthRule, unit.path)
         for record in records:
-            record.check_slots(context, rules)
+            record.check_slots(context)
 
 
 STATE_RECORDS = StateRecordKind(

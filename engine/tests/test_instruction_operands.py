@@ -115,7 +115,7 @@ def test_operand_kinds_load(tree: Tree) -> None:
 def test_unit_uses_operand_kinds_of_units_it_depends_on(tree: Tree) -> None:
     gather(tree, unit="isa")
     tree.append("isa/instructions/instruction.yaml", "gather")
-    with pytest.raises(LoadError, match="a fixed operand has kind .*, not 'address'"):
+    with pytest.raises(LoadError, match="operand place and kind 'fixed address' is not one of"):
         tree.load()
 
 

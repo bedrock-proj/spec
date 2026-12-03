@@ -110,7 +110,7 @@ def test_an_ea_operand_without_width_and_with_immediate_forms_is_an_error(
 ) -> None:
     # PMOV's EA takes the width of a predicate register, which the implementation gives, and excludes the immediate
     # form; with that form, the payload of an immediate would have no width.
-    (pmov,) = [found for found in spec.registry if isinstance(found, Instruction) and found.name == "PMOV"]
+    (pmov,) = [found for found in spec.registry.all(Instruction) if found.name == "PMOV"]
     operand = next(found for found in pmov.forms[0].operands() if isinstance(found, EaOperand))
     monkeypatch.setattr(operand, "exclude", [])
     with pytest.raises(LoadError, match="EA operand src has no width"):
@@ -146,7 +146,7 @@ BACKENDS = (
 @pytest.mark.llvm
 def test_unlisted_instructions_pass_llvm_tblgen(spec: IsaSpec, llvm_build: Path, tmp_path: Path) -> None:
     # The spec fixture registers the instructions that the list files leave out (U-120) with temporary encodings. Their
-    # records join the target's hand-written TableGen, and each backend takes them (spec toolchain/llvm-tablegen).
+    # records join the target's hand-written TableGen, and each backend takes them.
     repo = Path(__file__).resolve().parents[2] / "isa"
     unlisted = sorted(
         YAML(typ="safe").load(member / DECLARATION)["name"]

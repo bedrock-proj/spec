@@ -12,18 +12,20 @@ class RegisterPairOperand(GroupOperand):
 
     places: ClassVar = frozenset({Place.FIELD})
     per_value: ClassVar[int] = 2
+    syntax_field: ClassVar[str] = "pair_notation"
 
     kind: Literal["register_pair"]
 
-    def notation(self, bits: int | None) -> str:
-        return self._group_notation(self.group.get().pair_notation, "pair_notation")
+    def group_syntax(self) -> str | None:
+        return self.group.get().pair_notation
 
-    def named_width(self, size: int | None, where: str) -> int | str:
+    def named_width(self, size: int | None, where: str) -> int:
         """Both registers of the pair."""
         bits = super().named_width(size, where)
-        if isinstance(bits, str):
+        if not isinstance(bits, int):
             raise LoadError(
-                f"{where}: the registers of {self.name} have the width rule {bits}, so the pair has no width"
+                f"{where}: the registers of {self.name} have the width rule {self.group.get().width}, so the pair has "
+                "no width"
             )
         return 2 * bits
 

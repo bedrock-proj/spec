@@ -22,22 +22,16 @@ from bedrock.loader.kind import CollectionKind
 from bedrock.loader.registry import Registry
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.ref import Ref
-from bedrock.register import Register, RegisterRole
-from bedrock.unit import Unit
+from bedrock.register import flags_register
+from bedrock.unit import ExtensionUnit, Unit, extensions
 from bedrock.unit.scope import Mnemonic
 
 
 class InstructionKind(CollectionKind[Unit, Instruction]):
     def check(self, context: LoadContext, unit: Unit, instructions: Collection[Any, Instruction]) -> None:
-        flags = _flags_fields(context)
-        attached = {
-            id(table): owner for owner in context.registry if isinstance(owner, Instruction) for table in owner.tables
-        }
-        availability = {
-            entity.availability.path
-            for entity in context.registry
-            if isinstance(entity, Unit) and entity.availability is not None
-        }
+        flags = [field.name for field in flags_register(context.registry).bit_layout.fields]
+        attached = {id(table): owner for owner in context.registry.all(Instruction) for table in owner.tables}
+        availability = {unit.availability.path for unit in extensions(context.registry)}
         for instruction in instructions:
             _check_flags(instruction, flags)
             _check_predicates(instruction.required_cpuid, availability, instruction.path)
@@ -47,21 +41,11 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
                 instruction.check_mnemonic(form, where)
                 for operand in form.operands():
                     if isinstance(operand, GroupOperand):
-                        operand.notation(None)
+                        operand.check_syntax(where)
                 _check_own_tables(instruction, form, attached, where)
                 _check_implicit(instruction, form, where)
                 _check_predicates(form.required_cpuid, availability, where)
                 form.require(form_requirements(context.registry, instruction, form))
-
-
-def _flags_fields(context: LoadContext) -> list[str]:
-    """The field names of the one register whose role is flags."""
-    found = [
-        entity for entity in context.registry if isinstance(entity, Register) and entity.role is RegisterRole.FLAGS
-    ]
-    if len(found) != 1:
-        raise LoadError(f"one register has role flags, not {[entity.path for entity in found]}")
-    return [field.name for field in found[0].bit_layout.fields]
 
 
 def _check_flags(instruction: Instruction, fields: list[str]) -> None:
@@ -132,14 +116,12 @@ def form_requirements(registry: Registry, instruction: Instruction, form: Form) 
     """The availability bits of the form's unit, the instruction's unit and every unit they depend on, then the
     mnemonic's and the form's required_cpuid.
     """
-    pending = [registry.get(form.origin), registry.get(registry.origin(instruction.path))]
-    units: list[Unit] = []
-    while pending:
-        unit = pending.pop(0)
-        if isinstance(unit, Unit) and unit not in units:
-            units.append(unit)
-            pending.extend(dependency.get() for dependency in unit.depends)
-    bits = [unit.availability.get() for unit in units if unit.availability is not None]
+    units: dict[str, Unit] = {}
+    for start in (registry.get(form.origin), registry.get(registry.origin(instruction.path))):
+        if isinstance(start, Unit):
+            for unit in (start, *start.dependencies()):
+                units.setdefault(unit.path, unit)
+    bits = [unit.availability.get() for unit in units.values() if isinstance(unit, ExtensionUnit)]
     fields = [
         *bits,
         *(item.get() for item in instruction.required_cpuid),

@@ -25,7 +25,7 @@ from bedrock.key.name import Name
 from bedrock.key.pattern import Pattern
 from bedrock.key.scope import CollectionScope
 from bedrock.key.slot import Slot
-from bedrock.loader.context import LoadContext
+from bedrock.loader.context import LoadContext, validation
 from bedrock.local_name import LocalName
 from bedrock.opcode_space import OpcodeSpace
 from bedrock.ref import Ref
@@ -90,13 +90,20 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
     def operand(self, name: str) -> Operand | None:
         return next((operand for operand in self.operands() if operand.name == name), None)
 
+    def widths(self, variant: FormVariant) -> dict[str, int]:
+        """The bits of each field and payload operand in variant: a field's run in the encoding, a payload's bits."""
+        widths = {operand.name: variant.encoding.run(letter).width for letter, operand in self.fields.labelled()}
+        widths.update(variant.bits)
+        return widths
+
     _origin: str = PrivateAttr(default="")
     _requirements: tuple[CpuidField, ...] = PrivateAttr(default=())
 
     @model_validator(mode="after")
     def _remember_origin(self, info: ValidationInfo) -> Form:
-        if info.context is not None:
-            self._origin = info.context["origin"]
+        context = validation(info)
+        if context is not None:
+            self._origin = context.origin
         return self
 
     @property
@@ -141,7 +148,8 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
         return self
 
     def check(self, where: str) -> None:
-        """Encodings fit the opcode space, payload widths fit their operands, syntax_order lists the list operands.
+        """Encodings fit the opcode space, fields and payload widths fit their operands, syntax_order lists the list
+        operands.
 
         syntax_order lists the operands written in the operand list, except those written inside another. Needs
         resolved references: a table operand's place comes from its table.
@@ -149,6 +157,8 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
         space = self.opcode_space.get()
         for variant in self.variants:
             space.check(variant.encoding, where)
+            for letter, field in self.fields.labelled():
+                field.check_field(letter, variant.encoding.run(letter).width, where)
             for name, bits in variant.bits.items():
                 operand = self.payload.label(name)
                 assert operand is not None

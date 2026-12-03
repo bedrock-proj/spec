@@ -22,7 +22,7 @@ class SizeOperand(TableValuesMixin[SizeSet], Operand):
     def syntax_place(self) -> SyntaxPlace:
         return SyntaxPlace.SUFFIX
 
-    def named_width(self, size: int | None, where: str) -> int | str:
+    def named_width(self, size: int | None, where: str) -> int:
         if size is None:
             raise LoadError(f"{where}: {self.name} gives the operation size, which has no value here")
         return size

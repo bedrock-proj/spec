@@ -66,12 +66,10 @@ def assemble(registry: Registry, statement: str) -> Encoded:
         raise ValueError(f"{statement!r} is not an instruction statement")
     mnemonic, size = parsed["mnemonic"], parsed["size"]
     operands = _split(parsed["operands"])
-    instruction = next(
-        (entity for entity in registry if isinstance(entity, Instruction) and entity.name == mnemonic), None
-    )
+    instruction = next((entity for entity in registry.all(Instruction) if entity.name == mnemonic), None)
     if instruction is None:
         raise ValueError(f"{statement!r}: no instruction {mnemonic}")
-    table = next(entity for entity in registry if isinstance(entity, OpcodeSpaceTable))
+    table = registry.one(OpcodeSpaceTable)
     requested = int(parsed["length"]) if parsed["length"] is not None else None
     found = [
         match
@@ -202,6 +200,8 @@ def _compact(form: CompactForm, text: str) -> Iterator[tuple[int, list[tuple[str
     for encoding in form.encodings():
         payload = form.payload_name(encoding.payload) if encoding.payload is not None else None
         notation = form.notation(encoding.variant, payload)
+        if notation is None:
+            continue
         expression = re.escape(notation)
         for placeholder, (letter, _) in registers.items():
             expression = expression.replace(re.escape(placeholder), f"(?P<{letter}>[A-Za-z0-9]+)")
@@ -215,5 +215,5 @@ def _compact(form: CompactForm, text: str) -> Iterator[tuple[int, list[tuple[str
                 break
             pattern = pattern.with_value(letter, register.encoding // field.per_value)
         else:
-            bits = getattr(encoding.payload, "bits", None)
-            yield int(pattern.text, 2), ([(payload, bits)] if payload is not None and isinstance(bits, int) else [])
+            bits = encoding.payload.bits if encoding.payload is not None else None
+            yield int(pattern.text, 2), ([(payload, bits)] if payload is not None and bits is not None else [])

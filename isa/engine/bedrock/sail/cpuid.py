@@ -38,7 +38,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit
 from bedrock.value_set import ValueRange
 
 PREFIX = "CPUID_"
@@ -168,7 +168,7 @@ def _declared_result(owner: str, index: CpuidIndex) -> _Result:
 
 
 def _leaves(spec: IsaSpec) -> list[_Leaf]:
-    classes = [entity for entity in spec.registry if isinstance(entity, CpuidClass)]
+    classes = spec.registry.all(CpuidClass)
     leaves = []
     for cpuid_class in classes:
         for leaf in cpuid_class.leaves:
@@ -179,7 +179,6 @@ def _leaves(spec: IsaSpec) -> list[_Leaf]:
         if isinstance(cpuid_class, ExtensionClass):
             numbers = cpuid_class.directory().discovery_leaves()
             for unit in spec.extensions:
-                assert unit.availability is not None
                 results = [_declared_result(unit.identity, index) for index in unit.content(CPUID_INDICES) or ()]
                 for module in _modules(spec):
                     given = getattr(module, "discovery_results", None)
@@ -192,7 +191,7 @@ def _leaves(spec: IsaSpec) -> list[_Leaf]:
     return leaves
 
 
-def _discovery_result(unit: Unit, given: DiscoveryResult) -> _Result:
+def _discovery_result(unit: ExtensionUnit, given: DiscoveryResult) -> _Result:
     fields = tuple(ResultField(field.name, field.msb, field.lsb) for field in given.fields)
     constraints = (given.constraint,) if given.constraint is not None else ()
     return _Result(given.index, register_name(unit.identity, given.name), fields, constraints)
@@ -203,13 +202,11 @@ def _directory_dependencies(spec: IsaSpec, result: _Result, leaf: ExtensionDirec
     named = {field.path: field.name for index in leaf.indices for field in index.fields}
     constraints = []
     for unit in spec.extensions:
-        assert unit.availability is not None
         own = named.get(unit.availability.path)
         if own is None or not any(field.name == own for field in result.fields):
             continue
         for dependency in unit.depends:
             target = dependency.get().availability
-            assert target is not None
             constraints.append(f"value[{own}] == 0b0 | value[{named[target.path]}] == 0b1")
     return _Result(result.index, result.register, result.fields, tuple(constraints))
 
@@ -248,8 +245,8 @@ def declarations(spec: IsaSpec) -> list[str]:
 
 def parameters(spec: IsaSpec) -> Iterator[tuple[str, str]]:
     """Each CPUID field that a parameter gives, by its path, with the name of the parameter."""
-    for entity in spec.registry:
-        if isinstance(entity, CpuidField) and entity.parameter is not None:
+    for entity in spec.registry.all(CpuidField):
+        if entity.parameter is not None:
             yield entity.path, entity.parameter
 
 
@@ -315,7 +312,7 @@ def _header(leaf: _Leaf, leaves: list[_Leaf], valid: set[str]) -> list[str]:
     counted = []
     for result in leaf.results:
         if isinstance(result.index, ValueRange):
-            size = result.index.end - result.index.start + 1
+            size = len(result.index.values())
             checks.append(
                 f'  assert(cpuid_count({result.register}) <= {size}, "{result.register}: more than {size} results");'
             )
@@ -349,8 +346,8 @@ def files(spec: IsaSpec, root: Path) -> list[str]:
     found = [
         beside(entity, VALID_FILE)
         for kind in (CpuidLeaf, CpuidIndex)
-        for entity in spec.registry
-        if isinstance(entity, kind) and (root / beside(entity, VALID_FILE)).is_file()
+        for entity in spec.registry.all(kind)
+        if (root / beside(entity, VALID_FILE)).is_file()
     ]
     return list(dict.fromkeys(found))
 
@@ -461,11 +458,11 @@ def _index_registers(spec: IsaSpec) -> list[str]:
     of the index. While the predicate is 0 the read raises the unavailable event of the decode, and an index of no such
     register raises the reserved-value event of the decode.
     """
-    (table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
+    table = spec.registry.one(OpcodeSpaceTable)
     unavailable, reserved = table.unavailable_event.get().identity, table.reserved_value_event.get().identity
     leaves: dict[str, list[str]] = {}
-    for entity in spec.registry:
-        if not isinstance(entity, Register) or entity.availability is None:
+    for entity in spec.registry.all(Register):
+        if entity.availability is None:
             continue
         field = entity.availability.get()
         index = spec.registry.get(field.path.split("#")[0])

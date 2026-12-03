@@ -21,6 +21,10 @@ class ValueRange(BaseModel):
             raise ValueError(f"range start {self.start} is greater than end {self.end}")
         return self
 
+    def values(self) -> range:
+        """The values of the range, in order."""
+        return range(self.start, self.end + 1)
+
 
 def _relative_name(value: object) -> str:
     if not isinstance(value, str) or not LOCAL_NAME.fullmatch(value):

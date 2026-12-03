@@ -16,7 +16,7 @@ from pathlib import Path
 from bedrock.bits import BitPattern
 from bedrock.control_register import ControlRegister
 from bedrock.cpuid.field import CpuidField
-from bedrock.ea.address import Address, FieldRegister, FixedRegister, Update
+from bedrock.ea.address import ADDRESS_BITS, Address, FieldRegister, FixedRegister, Update
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
 from bedrock.ea.form.compact.escape import EscapeForm
@@ -27,7 +27,6 @@ from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.control_register import ControlRegisterOperand
-from bedrock.instruction.operand.cpuid_index import CpuidIndexOperand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.fixed_immediate import FixedImmediateOperand
 from bedrock.instruction.operand.fixed_register import FixedRegisterOperand
@@ -47,11 +46,11 @@ from bedrock.opcode_space import OpcodeSpace
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
 from bedrock.register.group import RegisterGroup
+from bedrock.register.width import WidthRule
 from bedrock.sail import cpuid
 from bedrock.sail.generate import (
     HELPER,
     INSTRUCTION_FILE,
-    RELATIVE_BITS,
     _declared,
     _group,
     _group_type,
@@ -76,14 +75,9 @@ HEAD_BITS = 14
 
 
 def decode(spec: IsaSpec) -> str:
-    table = _opcode_table(spec)
+    table = spec.registry.one(OpcodeSpaceTable)
     builder = _Decode(spec, table)
     return "\n".join(["// Generated from the declarations. Do not edit.", "", *builder.lines()])
-
-
-def _opcode_table(spec: IsaSpec) -> OpcodeSpaceTable:
-    (table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
-    return table
 
 
 def _bits(value: int, width: int) -> str:
@@ -160,19 +154,17 @@ class _Decode:
 
     # Effective addresses.
 
-    def profiles(self) -> list[EaProfile]:
-        return [entity for entity in self.spec.registry if isinstance(entity, EaProfile)]
-
     @staticmethod
     def form_name(form: EaForm) -> str:
         parent = form.path.rsplit("/", 1)[0].rsplit("/", 1)[-1]
         return f"{parent}_{form.identity}"
 
     def ea_types(self) -> list[str]:
-        forms = {self.form_name(form): None for profile in self.profiles() for form in profile.all_forms}
+        profiles = self.spec.registry.all(EaProfile)
+        forms = {self.form_name(form): None for profile in profiles for form in profile.all_forms}
         general = self.register_type(self.general())
         return [
-            f"enum ea_profile = {{{', '.join(f'EA_PROFILE_{profile.identity}' for profile in self.profiles())}}}",
+            f"enum ea_profile = {{{', '.join(f'EA_PROFILE_{profile.identity}' for profile in profiles)}}}",
             f"enum ea_form = {{{', '.join(forms)}}}",
             f"enum ea_update = {{{', '.join(_UPDATE.values())}}}",
             "",
@@ -249,9 +241,8 @@ class _Decode:
                 pattern = found.pattern
                 test = f"(compact & {_bits(pattern.fixed_mask, bits)}) == {_bits(pattern.fixed_value, bits)}"
                 width = found.payload.bits if found.payload is not None else 0
-                # A floating-point payload is the encoding itself and has no sign.
-                signed = bool(getattr(found.payload, "signed", False))
-                descriptor = found.variant.descriptor_bytes if isinstance(form, EscapeForm) else 0
+                signed = found.payload is not None and found.payload.signed
+                descriptor = form.descriptor_bytes(found.variant)
                 layout.append(f"  if {test} then ({descriptor}, {width}) else")
                 extend = (
                     "sail_zeros(64)"
@@ -264,7 +255,7 @@ class _Decode:
                     decoded += self.descriptor_lines(profile, escapes.get(descriptor, []), descriptor, tail)
                     decoded.append("  } else")
                     continue
-                address = getattr(form, "address", None) or Address()
+                address = form.memory_address() or Address()
                 fields = ", ".join([*self.address(profile, form, address, pattern, "compact"), *tail])
                 decoded.append(f"  if {test} then struct {{{fields}}} else")
         default = f"raise_event({profile.default_event.get().identity})"
@@ -314,7 +305,7 @@ class _Decode:
             return "effective_address"
         if isinstance(operand, ControlRegisterOperand):
             return f"bits({ControlRegister.selector_bits})"
-        if isinstance(operand, (NumberMixin, RelativeTargetOperand, CpuidIndexOperand)):
+        if operand.value_signed() is not None:
             return "bits(64)"
         if isinstance(operand, NextInstructionOperand) or operand.parts:
             return "unit"
@@ -465,7 +456,7 @@ class _Decode:
 
     def field_value(self, operand: Operand, raw: str, width: int, sizes: dict[str, str]) -> str:
         if isinstance(operand, SizeOperand):
-            arms = ", ".join(f"{_bits(row.value, width)} => {row.target.bytes * 8}" for row in operand.table.get().rows)
+            arms = ", ".join(f"{_bits(row.value, width)} => {row.target.bits}" for row in operand.table.get().rows)
             value = f"match {raw} {{{arms}, _ => raise_event({self.events['reserved']})}}"
             sizes[operand.name] = f"({value})"
             return f"({value})"
@@ -479,12 +470,9 @@ class _Decode:
             return f"{self.select(operand.group.get(), width)}({raw})"
         if isinstance(operand, EaOperand):
             return raw
-        if isinstance(operand, NumberMixin):
-            return f"sail_{'sign' if operand.signed else 'zero'}_extend({raw}, 64)" if width < 64 else raw
-        if isinstance(operand, RelativeTargetOperand):
-            return f"sail_sign_extend({raw}, 64)" if width < 64 else raw
-        if isinstance(operand, CpuidIndexOperand):
-            return f"sail_zero_extend({raw}, 64)" if width < 64 else raw
+        signed = operand.value_signed()
+        if signed is not None:
+            return f"sail_{'sign' if signed else 'zero'}_extend({raw}, 64)" if width < 64 else raw
         raise LoadError(f"{operand.name}: no decode for a field operand of the kind {type(operand).__name__}")
 
     def payload_type(self, operand: Operand) -> str:
@@ -497,7 +485,7 @@ class _Decode:
     def payload_value(self, operand: Operand, raw: str, bits: int) -> str:
         if isinstance(operand, ControlRegisterOperand):
             return f"{raw}[{ControlRegister.selector_bits - 1} .. 0]"
-        signed = isinstance(operand, RelativeTargetOperand) or (isinstance(operand, NumberMixin) and operand.signed)
+        signed = operand.value_signed() is True
         if isinstance(operand, TableOperand):
             # A value that the payload does not take is reserved (Decode Results).
             source = operand.table.get()
@@ -512,7 +500,7 @@ class _Decode:
 
     def fixed_value(self, operand: Operand) -> str:
         if isinstance(operand, FixedSizeOperand):
-            return str(operand.size.get().bytes * 8)
+            return str(operand.size.get().bits)
         if isinstance(operand, FixedImmediateOperand):
             return str(operand.value)
         if isinstance(operand, FixedRegisterOperand):
@@ -694,12 +682,11 @@ class _Decode:
         self.matches: dict[str, list[tuple[str, str, str]]] = {}
         self.landings: list[tuple[OpcodeSpace, str]] = []
         self.required: dict[str, list[tuple[BitPattern, tuple[CpuidField, ...], str]]] = {}
-        profiles = [line for profile in self.profiles() for line in self.profile_lines(profile)]
+        profiles = [line for profile in self.spec.registry.all(EaProfile) for line in self.profile_lines(profile)]
         forms = []
-        for entity in self.spec.registry:
-            if isinstance(entity, Instruction):
-                for number, form in enumerate(entity.forms):
-                    forms += self.form_lines(entity, number, form)
+        for entity in self.spec.registry.all(Instruction):
+            for number, form in enumerate(entity.forms):
+                forms += self.form_lines(entity, number, form)
         spaces = [line for space in self.table.spaces for line in self.space_lines(space)]
         record = 8 * self.table.max_length
         return [
@@ -739,9 +726,7 @@ class _Decode:
         landing check.
         """
         privileges, repeats = [], []
-        for entity in self.spec.registry:
-            if not isinstance(entity, Instruction):
-                continue
+        for entity in self.spec.registry.all(Instruction):
             repeat = entity.repeat
             allowed = "false" if repeat is None or not repeat.rep else "true" if repeat.repcc_observes else "rep"
             for number, form in enumerate(entity.forms):
@@ -842,18 +827,17 @@ class _Execute:
     def __init__(self, spec: IsaSpec, root: Path) -> None:
         self.spec = spec
         self.root = root
-        self.decode = _Decode(spec, _opcode_table(spec))
+        self.decode = _Decode(spec, spec.registry.one(OpcodeSpaceTable))
 
     def lines(self) -> list[str]:
         arms = []
-        for entity in self.spec.registry:
-            if isinstance(entity, Instruction):
-                file = self.root / beside(entity, INSTRUCTION_FILE)
-                text = file.read_text() if file.is_file() else None
-                for number, form in enumerate(entity.forms):
-                    name = form_function(entity, form)
-                    signature = _signature(text, name) if text is not None else None
-                    arms += self.form_arm(entity, number, form, name, signature)
+        for entity in self.spec.registry.all(Instruction):
+            file = self.root / beside(entity, INSTRUCTION_FILE)
+            text = file.read_text() if file.is_file() else None
+            for number, form in enumerate(entity.forms):
+                name = form_function(entity, form)
+                signature = _signature(text, name) if text is not None else None
+                arms += self.form_arm(entity, number, form, name, signature)
         return [
             *self.ea_lines(),
             "val execute : instruction -> unit",
@@ -864,7 +848,7 @@ class _Execute:
         ]
 
     def ea_lines(self) -> list[str]:
-        profiles = self.decode.profiles()
+        profiles = self.spec.registry.all(EaProfile)
         valued = {
             self.decode.form_name(form): f"ea_{form.kind}"
             for profile in profiles
@@ -1001,7 +985,7 @@ class _Execute:
             for param, kind in signature
             if kind.startswith("operand(") and param in operands
         )
-        width = RELATIVE_BITS if not sizes and missing == widths and len(widths) == 1 and relative else None
+        width = ADDRESS_BITS if not sizes and missing == widths and len(widths) == 1 and relative else None
         if missing and width is None:
             return [f'  {unused} => assert(false, "{clause} gives no operand {", ".join(missing)}"),']
         if not sizes:
@@ -1009,7 +993,7 @@ class _Execute:
         size = sizes[0]
         arms = []
         for row in size.table.get().rows:
-            bits = row.target.bytes * 8
+            bits = row.target.bits
             arms += [f"    {bits} => {{", *self.call(instruction, form, name, operands, signature, bits), "    },"]
         reserved = self.decode.events["reserved"]
         return [f"  {pattern} => match ops.{size.name} {{", *arms, f"    _ => raise_event({reserved}),", "  },"]
@@ -1114,8 +1098,8 @@ class _Execute:
         the width that the rule gives when the instruction executes.
         """
         bits = operand.value_bits(size, instruction.path)
-        if isinstance(bits, str):
-            return f"byte_count({self.spec.width_rules[bits].sail_bits()})"
+        if isinstance(bits, WidthRule):
+            return f"byte_count({bits.sail_bits()})"
         assert bits is not None, f"{instruction.path}: an EA operand states its width"
         return str(bits // 8)
 
@@ -1130,7 +1114,7 @@ class _Execute:
             if isinstance(operand, SizeOperand) and size is not None:
                 return str(size)
             if isinstance(operand, FixedSizeOperand):
-                return str(operand.size.get().bytes * 8)
+                return str(operand.size.get().bits)
             return value
         if isinstance(operand, EaOperand):
             location = (

@@ -17,6 +17,9 @@ from bedrock.statement.value import Integers
 if TYPE_CHECKING:
     from bedrock.ea.form.field import EaRegisterField
 
+# The width of an address: an effective address, the sum a displacement or a relative target joins, a linear address.
+ADDRESS_BITS = 64
+
 
 class Update(StrEnum):
     """Autoupdate of a base or index register. The amount follows from the operand's interpretation width."""

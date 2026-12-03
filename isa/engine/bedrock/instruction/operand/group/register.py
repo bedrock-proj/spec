@@ -19,11 +19,13 @@ class RegisterOperand(GroupOperand):
 
     places: ClassVar = frozenset({Place.FIELD})
 
+    syntax_field: ClassVar[str] = "notation"
+
     kind: Literal["register"]
     role: OperandRegisterRole = OperandRegisterRole.VALUE
 
-    def notation(self, bits: int | None) -> str:
-        return self._group_notation(self.group.get().notation, "notation")
+    def group_syntax(self) -> str | None:
+        return self.group.get().notation
 
     def summary(self) -> str:
         if self.role is OperandRegisterRole.ADDRESS:

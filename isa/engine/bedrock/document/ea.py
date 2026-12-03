@@ -8,6 +8,7 @@ from __future__ import annotations
 import itertools
 from dataclasses import dataclass
 
+from bedrock.bits import BitPattern
 from bedrock.document.bit_diagram import Segment, byte_strings, diagram_bytes, diagram_field
 from bedrock.document.ea_flow import Flow, flow
 from bedrock.ea.address import Address, FixedRegister, Update
@@ -31,12 +32,15 @@ SEGMENT_GROUP = "isa/registers/SEGMENT"
 
 @dataclass(frozen=True)
 class IndexRow:
-    """One row of an index table: an encoding, the values it takes, its notation and its form."""
+    """One row of an index table: an encoding, the values it takes, its notation or, for an encoding without one, what
+    it selects (summary), and its form.
+    """
 
     bits: str
     values: str
-    notation: str
+    notation: str | None
     form: EaForm
+    summary: str | None = None
 
 
 @dataclass(frozen=True)
@@ -71,7 +75,8 @@ def compact(render: Render, profile: EaProfile) -> str:
                 if encoding.variant is variant
                 for value in encoding.pattern.values_in(profile.compact_bits - 1, 0)
             )
-            found.append((values, IndexRow(variant.encoding.text, _values(values), notation, form)))
+            summary = None if notation is not None else form.encoding_summary(variant, form.field_payload_name(variant))
+            found.append((values, IndexRow(variant.encoding.text, _values(values), notation, form, summary)))
     rows = [row for _, row in sorted(found, key=lambda pair: pair[0])]
     return render.template("ea_compact.tex.j2", profile=profile, rows=rows)
 
@@ -79,7 +84,7 @@ def compact(render: Render, profile: EaProfile) -> str:
 def descriptors(render: Render, profile: EaProfile) -> str:
     """Each extended descriptor of the profile, shorter descriptors first."""
     found = [form for form in profile.all_forms if isinstance(form, ExtendedForm)]
-    found.sort(key=lambda form: (form.descriptor_length(), _range(form.encoding.text)))
+    found.sort(key=lambda form: (form.descriptor_length(), _range(form.encoding)))
     rows = [IndexRow(" ".join(byte_strings(form.encoding.text)), "", form.notations()[0], form) for form in found]
     escapes = [form for form in profile.forms if isinstance(form, EscapeForm)]
     return render.template("ea_descriptors.tex.j2", profile=profile, rows=rows, escapes=escapes)
@@ -105,13 +110,13 @@ def updates(render: Render, profile: EaProfile) -> str:
     """A section for each shared autoupdate form, drawn with the profile's own update amounts."""
     shared = [ref.get() for ref in profile.shared]
     sections = [
-        _section(form, profile, False) for form in shared if (address := _address(form)) and _has_update(address)
+        _section(form, profile, False) for form in shared if (address := form.memory_address()) and _has_update(address)
     ]
     return render.template("ea_forms.tex.j2", sections=sections)
 
 
 def _section(form: EaForm, profile: EaProfile, anchored: bool) -> FormSection:
-    address = _address(form)
+    address = form.memory_address()
     return FormSection(
         form=form,
         heading=_heading(form, profile),
@@ -131,15 +136,11 @@ def _section(form: EaForm, profile: EaProfile, anchored: bool) -> FormSection:
 def _heading(form: EaForm, profile: EaProfile) -> str:
     """The kind (Compact, Extended) and the title; when other forms of the profile share the title, the update."""
     heading = f"{'Extended' if isinstance(form, ExtendedForm) else 'Compact'} {form.title}"
-    address = _address(form)
+    address = form.memory_address()
     if address is not None and _has_update(address):
         return f"{heading} / {_update_name(address)}"
     siblings = [other for other in profile.all_forms if other.title == form.title and other is not form]
     return f"{heading} / Plain" if siblings else heading
-
-
-def _address(form: EaForm) -> Address | None:
-    return form.address if isinstance(form, (MemoryForm, ExtendedForm)) else None
 
 
 def _has_update(address: Address) -> bool:
@@ -152,11 +153,11 @@ def _update_name(address: Address) -> str:
 
 
 def _rows(form: EaForm) -> list[tuple[str, str]]:
-    """Each compact variant, labelled with its notation when the form has more than one."""
+    """Each compact variant, labelled with its notation when the form has more than one and the variant has one."""
     patterns = form.bit_patterns()
     if len(patterns) == 1 or not isinstance(form, CompactForm):
         return [("", pattern.text) for pattern in patterns]
-    return list(zip(form.field_notations(), (pattern.text for pattern in patterns), strict=True))
+    return [(notation or "", pattern.text) for notation, pattern in zip(form.field_notations(), patterns, strict=True)]
 
 
 def _payload(form: EaForm) -> str:
@@ -212,12 +213,10 @@ def _source(profile: EaProfile, spec: IsaSpec) -> EaProfile:
     return next(found for unit in spec.units if (found := unit.content(EA)) is not None and first in found.forms)
 
 
-def _range(bits: str) -> tuple[int, int]:
-    """The lowest and the highest value of a bit string, with each bit but 0 and 1 free."""
-    plain = bits.replace(" ", "")
-    low = int("".join(bit if bit in "01" else "0" for bit in plain), 2)
-    high = int("".join(bit if bit in "01" else "1" for bit in plain), 2)
-    return low, high
+def _range(pattern: BitPattern) -> tuple[int, int]:
+    """The lowest and the highest value of a bit pattern, with each bit but 0 and 1 free."""
+    free = ((1 << pattern.width) - 1) & ~pattern.fixed_mask
+    return pattern.fixed_value, pattern.fixed_value | free
 
 
 def _values(values: list[int]) -> str:

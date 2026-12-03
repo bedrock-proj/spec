@@ -7,7 +7,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, get_args
+from typing import Any
 
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
@@ -20,42 +20,43 @@ from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
+from bedrock.loader.family import kind_literal
 from bedrock.loader.kind import CollectionKind, Kind, apply_additions, bind_prose, check_prose, check_value_tables
 from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys, register
 from bedrock.loader.registry import Registry
+from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table import OperandTable
 from bedrock.register.width import WidthRule
 from bedrock.schema_extension import SchemaExtension
 from bedrock.spec import Spec
 from bedrock.statement.ties import check_ties
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit, Unit
 
 BASE_MODULE = "bedrock.base"
 # An extension's engine code is isa/extensions/<dir>/engine/bedrock/<dir>/, entered through extension.py.
 ENGINE_PART = "extension"
 EXTENSIONS = DirectoryLayout("extensions", "extension", "extension")
-ExtensionCollection = Collection[Name[CollectionScope], Unit]
+ExtensionCollection = Collection[Name[CollectionScope], ExtensionUnit]
 
 Unit.model_rebuild(_types_namespace={"CpuidField": CpuidField})
+ExtensionUnit.model_rebuild(_types_namespace={"CpuidField": CpuidField})
 
 
 @dataclass
 class IsaSpec(Spec):
     base: Unit
-    extensions: Collection[Any, Unit]
+    extensions: Collection[Any, ExtensionUnit]
     registry: Registry
-    # Each width rule an engine contributes, by its name (the width a register group states).
-    width_rules: dict[str, WidthRule]
 
     @property
     def units(self) -> tuple[Unit, ...]:
         return (self.base, *self.extensions)
 
 
-def _unit(context: LoadContext, relative: str, directory: str, path: str | None) -> Unit:
+def _unit[U: Unit](context: LoadContext, model: type[U], relative: str, directory: str, path: str | None) -> U:
     """The base has path isa; an extension has path isa/extensions/<name>. A unit is its own owner."""
-    unit = context.validate(Unit, context.read(relative) or {}, relative, "isa")
+    unit = context.validate(model, context.read(relative) or {}, relative, "isa")
     own = "isa" if path is None else f"{path}/{unit.identity}"
     register(context, unit, own, own)
     bind_prose(context, unit, directory, relative)
@@ -65,18 +66,7 @@ def _unit(context: LoadContext, relative: str, directory: str, path: str | None)
 
 def _visible(base: Unit, units: tuple[Unit, ...]) -> dict[str, set[str]]:
     """Each unit sees itself, the base and the units it depends on, transitively."""
-    seen: dict[str, set[str]] = {}
-    for unit in units:
-        paths = {unit.path, base.path}
-        pending = [unit]
-        while pending:
-            for dependency in pending.pop().depends:
-                target = dependency.get()
-                if target.path not in paths:
-                    paths.add(target.path)
-                    pending.append(target)
-        seen[unit.path] = paths
-    return seen
+    return {unit.path: {unit.path, base.path, *(found.path for found in unit.dependencies())} for unit in units}
 
 
 def _engine(spec_root: Path, unit: Unit) -> ModuleType | None:
@@ -102,11 +92,9 @@ def _contribute(context: LoadContext, origin: str, items: Any) -> None:
         elif isinstance(item, WidthRule):
             context.family(WidthRule).add(origin, item.name, item)
         elif isinstance(item, type) and issubclass(item, EaForm):
-            (kind,) = get_args(item.model_fields["kind"].annotation)
-            context.family(EaForm).add(origin, kind, item)
+            context.family(EaForm).add(origin, kind_literal(item), item)
         elif isinstance(item, type) and issubclass(item, OperandTable):
-            (kind,) = get_args(item.model_fields["kind"].annotation)
-            context.family(OperandTable).add(origin, kind, item)
+            context.family(OperandTable).add(origin, kind_literal(item), item)
         elif isinstance(item, type) and issubclass(item, Operand):
             for place in item.places:
                 context.family(Operand).add(origin, (place, item.kind_name()), item)
@@ -129,25 +117,23 @@ def read_isa(spec_root: Path) -> IsaSpec:
 
 def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
     context = LoadContext(spec_root)
-    base = _unit(context, "isa/base.yaml", "isa", None)
-    extensions: Collection[Any, Unit] = Collection((), ())
+    base = _unit(context, Unit, "isa/base.yaml", "isa", None)
+    extensions: Collection[Any, ExtensionUnit] = Collection((), ())
     extensions.path, extensions.layout = "isa/extensions", EXTENSIONS
     if context.exists(EXTENSIONS.listing_file("isa")):
         for directory, relative in EXTENSIONS.members(context, "isa"):
-            unit = _unit(context, relative, directory, extensions.path)
+            unit = _unit(context, ExtensionUnit, relative, directory, extensions.path)
             extensions.add(unit, unit.identity)
     units = (base, *extensions)
 
-    if base.depends or base.availability is not None:
-        raise LoadError(f"{base.path}: the base has no depends and no availability")
-    for unit in extensions:
-        if unit.availability is None:
-            raise LoadError(f"{unit.path}: an extension needs its availability bit in the CPUID extension directory")
+    if base.depends:
+        raise LoadError(f"{base.path}: the base has no depends")
     for unit in units:
         for dependency in unit.depends:
-            dependency.resolve(context.registry)
-            if not isinstance(dependency.get(), Unit) or dependency.get() is base:
-                raise LoadError(f"{unit.path}: depends on {dependency.path}, which is not an extension")
+            try:
+                dependency.resolve(context.registry)
+            except LoadError as error:
+                raise LoadError(f"{unit.path}: depends on {error}") from None
     visible = _visible(base, units)
     context.visible = lambda origin: visible.get(origin, {origin})
 
@@ -169,11 +155,11 @@ def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
 
     resolve_all(context)
     spread_tbd(context.registry)
-    rules = {str(name): rule for _, name, rule in context.family(WidthRule).items()}
-    return context, IsaSpec(base, extensions, context.registry, rules)
+    return context, IsaSpec(base, extensions, context.registry)
 
 
 def _check(context: LoadContext, spec: IsaSpec) -> None:
+    context.registry.one(OpcodeSpaceTable)
     check_value_tables(context)
     check_prose(context)
     check_collection(context, spec.extensions, ExtensionCollection, None, spec.extensions.path)

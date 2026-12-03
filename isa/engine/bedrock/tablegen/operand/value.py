@@ -16,7 +16,7 @@ from bedrock.tablegen.td import string
 
 def immediate_operand(operand: Operand, context: Context, signed: bool, width: int) -> str:
     """An operand that a line writes as an expression: its bits, signedness and width, and the set of values that
-    decode takes for it (design D3). A width of 0 is the integer that the bits give (U-280).
+    decode takes for it. A width of 0 is the integer that the bits give (U-280).
     """
     bits = context.field_bits(operand)
     payload = context.place(operand) is Place.PAYLOAD
@@ -31,7 +31,7 @@ class ImmediateRenderer(OperandRenderer[ImmediateOperand]):
     operand_type = ImmediateOperand
 
     def operand(self, operand: ImmediateOperand, context: Context) -> str:
-        return immediate_operand(operand, context, operand.signed, context.width(operand) or 0)
+        return immediate_operand(operand, context, operand.value_signed(), context.width(operand) or 0)
 
 
 class CpuidIndexRenderer(OperandRenderer[CpuidIndexOperand]):
@@ -40,7 +40,7 @@ class CpuidIndexRenderer(OperandRenderer[CpuidIndexOperand]):
     operand_type = CpuidIndexOperand
 
     def operand(self, operand: CpuidIndexOperand, context: Context) -> str:
-        return immediate_operand(operand, context, False, 0)
+        return immediate_operand(operand, context, operand.value_signed(), 0)
 
 
 class ControlRegisterRenderer(OperandRenderer[ControlRegisterOperand]):
@@ -49,16 +49,13 @@ class ControlRegisterRenderer(OperandRenderer[ControlRegisterOperand]):
     operand_type = ControlRegisterOperand
 
     def operand(self, operand: ControlRegisterOperand, context: Context) -> str:
-        return immediate_operand(operand, context, False, 0)
+        return immediate_operand(operand, context, operand.value_signed(), 0)
 
 
 class RelativeTargetRenderer(OperandRenderer[RelativeTargetOperand]):
     """A displacement from the instruction address; the assembly operand is the target address."""
 
     operand_type = RelativeTargetOperand
-
-    def signed_payload(self, operand: RelativeTargetOperand) -> bool:
-        return True
 
     def operand(self, operand: RelativeTargetOperand, context: Context) -> str:
         if operand.allowed is not None or operand.excluded is not None:

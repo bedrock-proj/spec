@@ -19,25 +19,17 @@ from bedrock.key.number import Number
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind, DeclarationKind
-from bedrock.register.width import WidthRule
 from bedrock.unit import Unit
-
-
-def frame_of(context: LoadContext) -> EventFrame:
-    frames = [entity for entity in context.registry if isinstance(entity, EventFrame)]
-    if len(frames) != 1:
-        raise LoadError(f"one event frame is declared, not {[frame.path for frame in frames]}")
-    return frames[0]
 
 
 class EventFrameKind(DeclarationKind[Unit, EventFrame]):
     def check(self, context: LoadContext, unit: Unit, frame: EventFrame) -> None:
-        frame.check_slots(context, context.visible_members(WidthRule, unit.path))
+        frame.check_slots(context)
 
 
 class FrameTypeKind(CollectionKind[Unit, FrameType]):
     def check(self, context: LoadContext, unit: Unit, types: Collection[Any, FrameType]) -> None:
-        frame = frame_of(context)
+        frame = context.registry.one(EventFrame)
         header = frame.layout()[1]
         size_bits, type_bits = frame.meta_field_width("frame_size"), frame.meta_field_width("frame_type")
         for frame_type in types:

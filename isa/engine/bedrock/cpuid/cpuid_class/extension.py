@@ -9,7 +9,7 @@ from bedrock.errors import LoadError
 from bedrock.key.number import Number
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
-from bedrock.unit import Unit
+from bedrock.unit import extensions
 
 
 class ExtensionClass(CpuidClass, EmitsKeysMixin):
@@ -29,8 +29,7 @@ class ExtensionClass(CpuidClass, EmitsKeysMixin):
     def emitted_keys(self, context: LoadContext, parent: Any, where: str) -> list[EmittedKey]:
         leaves = self.directory().discovery_leaves()
         keys = []
-        for unit in units_with_availability(context):
-            assert unit.availability is not None
+        for unit in extensions(context.registry):
             leaf = leaves.get(unit.availability.path)
             if leaf is None:
                 raise LoadError(
@@ -41,11 +40,7 @@ class ExtensionClass(CpuidClass, EmitsKeysMixin):
 
     def check_availability(self, context: LoadContext) -> None:
         """Every availability bit belongs to an extension."""
-        taken = {unit.availability.path for unit in units_with_availability(context) if unit.availability is not None}
+        taken = {unit.availability.path for unit in extensions(context.registry)}
         for path in self.directory().discovery_leaves():
             if path not in taken:
                 raise LoadError(f"{path}: no extension declares this availability bit")
-
-
-def units_with_availability(context: LoadContext) -> list[Unit]:
-    return [entity for entity in context.registry if isinstance(entity, Unit) and entity.availability is not None]

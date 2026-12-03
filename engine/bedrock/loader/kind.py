@@ -19,7 +19,7 @@ from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.layout import LayoutMixin
-from bedrock.loader.context import LoadContext
+from bedrock.loader.context import LoadContext, Validation
 from bedrock.loader.registration import register
 from bedrock.value_table import ValueTable
 from bedrock.value_table.owner import ValueTableOwnerMixin
@@ -210,17 +210,16 @@ def check_value_tables(context: LoadContext) -> None:
     references.
     """
     checked: set[int] = set()
-    for entity in context.registry:
-        if isinstance(entity, ValueTableOwnerMixin):
-            for layout in _layouts(entity):
-                if layout.layout is None:
-                    continue
-                for letter, field in layout.fields.labelled():
-                    if field.values is not None:
-                        _check_values(field, field.values.get(), entity.tables, layout.layout.run(letter).width)
-                        checked.add(id(field))
-    for entity in context.registry:
-        if isinstance(entity, BitField) and entity.values is not None and id(entity) not in checked:
+    for entity in context.registry.all(ValueTableOwnerMixin):
+        for layout in _layouts(entity):
+            if layout.layout is None:
+                continue
+            for letter, field in layout.fields.labelled():
+                if field.values is not None:
+                    _check_values(field, field.values.get(), entity.tables, layout.layout.run(letter).width)
+                    checked.add(id(field))
+    for entity in context.registry.all(BitField):
+        if entity.values is not None and id(entity) not in checked:
             raise LoadError(f"{entity.path}: {entity.values.path} is not a value table its declaration lists")
 
 
@@ -286,7 +285,7 @@ def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
     for name in sorted(written):
         try:
             members: Collection[Any, Any] = TypeAdapter(fields[name].annotation).validate_python(
-                addition.data[name], context={"load": context, "origin": addition.origin}
+                addition.data[name], context=Validation(context, addition.origin)
             )
         except ValidationError as error:
             raise LoadError(f"{addition.relative}: {error}") from None

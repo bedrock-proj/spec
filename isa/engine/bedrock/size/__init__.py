@@ -14,3 +14,7 @@ class Size(Entity):
 
     bytes: int = Field(gt=0)
     title: str = Field(min_length=1)
+
+    @property
+    def bits(self) -> int:
+        return self.bytes * 8

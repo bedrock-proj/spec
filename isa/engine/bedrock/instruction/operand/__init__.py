@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping, Sequence
-from typing import Any, ClassVar, get_args
+from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationInfo
 
 from bedrock.errors import LoadError
 from bedrock.instruction.operand.place import Place
 from bedrock.instruction.syntax import SyntaxPlace
+from bedrock.loader.context import Validation, validation
+from bedrock.loader.family import kind_literal
 from bedrock.local_name import LocalName
+from bedrock.register.width import WidthRule
 from bedrock.statement.spelled import Spelled, Writing
 
 # Looks up another operand of the same form by name.
@@ -31,8 +34,7 @@ class Operand(BaseModel):
 
     @classmethod
     def kind_name(cls) -> str:
-        (kind,) = get_args(cls.model_fields["kind"].annotation)
-        return str(kind)
+        return kind_literal(cls)
 
     @property
     def syntax_place(self) -> SyntaxPlace:
@@ -63,6 +65,11 @@ class Operand(BaseModel):
         """The values an encoding field takes for this operand; None takes every value. Needs resolved references."""
         return None
 
+    def check_field(self, letter: str, width: int, where: str) -> None:
+        """A field operand's encoding field letter of width bits in one variant of its form holds the operand. Needs
+        resolved references.
+        """
+
     def payload_values(self, bits: int, where: str) -> frozenset[int] | None:
         """The values a payload of bits takes for this operand at decode; None takes every value."""
         return None
@@ -70,13 +77,19 @@ class Operand(BaseModel):
     def check_bits(self, bits: int, where: str) -> None:
         """A payload operand's width in one variant of its form. Needs resolved references."""
 
+    def value_signed(self) -> bool | None:
+        """Whether the encoded bits read as an integer are two's complement; None when they are not an integer (a
+        register, a table, an EA, a size).
+        """
+        return None
+
     def spelled(self, writing: Writing) -> Sequence[Spelled]:
         """Each way a line of assembler source writes the operand (Instruction Statements section)."""
         raise LoadError(f"{writing.where}: a line of assembler source does not write {self.name} ({self.kind})")
 
-    def named_width(self, size: int | None, where: str) -> int | str:
+    def named_width(self, size: int | None, where: str) -> int | WidthRule | None:
         """The bits of the value of an operand that names this one as its width, when the operation size is size bits;
-        the name of a width rule when the implementation sets it.
+        the width rule when the implementation sets it.
         """
         raise LoadError(f"{where}: {self.name} gives no width")
 
@@ -85,16 +98,15 @@ class Operand(BaseModel):
         return self.kind.replace("_", " ").capitalize()
 
 
-def parse_operand(place: Place, value: Any, context: Any) -> Operand:
+def parse_operand(place: Place, value: Any, context: Validation) -> Operand:
     """The operand type the unit sees for place and kind validates the value."""
-    if isinstance(value, Operand):
-        return value
-    load, origin = context["load"], context["origin"]
-    kinds = {kind: model for (where, kind), model in load.visible_members(Operand, origin).items() if where is place}
     kind = value.get("kind") if isinstance(value, dict) else None
-    if kind not in kinds:
-        raise ValueError(f"a {place} operand has kind {', '.join(sorted(kinds))}, not {kind!r}")
-    operand: Operand = kinds[kind].model_validate(value, context=context)
+    try:
+        model: type[Operand] = context.load.member(Operand, (place, kind), context.origin, "operand place and kind")
+    except LoadError as error:
+        # A validator reports through ValueError, so the load names the file and the field.
+        raise ValueError(str(error)) from None
+    operand: Operand = model.model_validate(value, context=context)
     return operand
 
 
@@ -102,7 +114,12 @@ def operand_at(place: Place) -> PlainValidator:
     """Validates an operand at place."""
 
     def parse(value: Any, info: ValidationInfo) -> Operand:
-        return parse_operand(place, value, info.context)
+        if isinstance(value, Operand):
+            return value
+        context = validation(info)
+        if context is None:
+            raise ValueError(f"a {place} operand is chosen by kind only while loading")
+        return parse_operand(place, value, context)
 
     return PlainValidator(parse)
 

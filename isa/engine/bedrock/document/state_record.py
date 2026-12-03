@@ -7,7 +7,6 @@ from fractions import Fraction
 from typing import Any
 
 from bedrock.collection import Collection
-from bedrock.document.instruction import every_instruction
 from bedrock.document.layout import named, render_layout
 from bedrock.errors import LoadError
 from bedrock.generator.document import Render
@@ -207,7 +206,7 @@ def _total(declared: StateRecord, rule: WidthRule | None) -> Size | None:
 def transfers(render: Render, records: Collection[Any, StateRecord], spec: IsaSpec) -> str:
     """Each state record of every unit, the instruction that writes it and the instruction that reads it."""
     users: dict[str, dict[Access, list[Instruction]]] = {}
-    for instruction in every_instruction(spec):
+    for instruction in spec.registry.all(Instruction):
         for form in instruction.forms:
             for operand in instruction.implicit_operands(form):
                 if isinstance(operand, MemoryOperand) and isinstance(operand.record.get(), StateRecord):
@@ -216,7 +215,6 @@ def transfers(render: Render, records: Collection[Any, StateRecord], spec: IsaSp
                         found.append(instruction)
     rows = [
         (entity, users.get(entity.path, {}).get(Access.WRITE, []), users.get(entity.path, {}).get(Access.READ, []))
-        for entity in spec.registry
-        if isinstance(entity, StateRecord)
+        for entity in spec.registry.all(StateRecord)
     ]
     return render.template("state_record_transfers.tex.j2", rows=rows)

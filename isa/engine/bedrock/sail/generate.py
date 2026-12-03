@@ -19,6 +19,7 @@ from typing import Any
 
 from bedrock.control_register import ControlRegister
 from bedrock.debug import WORD_BITS, TriggerSlot
+from bedrock.ea.address import ADDRESS_BITS
 from bedrock.ea.profile import EaProfile
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
@@ -38,7 +39,7 @@ from bedrock.instruction.operand.group.register_pair import RegisterPairOperand
 from bedrock.instruction.privilege import Privilege
 from bedrock.isa import IsaSpec
 from bedrock.page_table import LevelFieldKind, PageTable
-from bedrock.register import Register, RegisterRole
+from bedrock.register import Register, RegisterRole, flags_register
 from bedrock.register.group import RegisterGroup
 from bedrock.register.width import WidthRule
 from bedrock.sail import cpuid
@@ -50,8 +51,6 @@ from bedrock.state_record import StateRecord
 from bedrock.value_table import ValueTable
 
 INSTRUCTION_FILE = "instruction.sail"
-# The bits of the displacement of a relative target in an operand, sign-extended.
-RELATIVE_BITS = 64
 # The Sail beside a register group's group.yaml.
 GROUP_FILE = "group.sail"
 # The Sail beside a control register's control_register.yaml.
@@ -103,11 +102,7 @@ def instruction_functions(instruction: Instruction) -> list[str]:
 
 def sail_instructions(spec: IsaSpec, root: Path) -> list[Instruction]:
     """The instructions with an instruction.sail beside their declaration, in unit and collection order."""
-    return [
-        entity
-        for entity in spec.registry
-        if isinstance(entity, Instruction) and (root / beside(entity, INSTRUCTION_FILE)).is_file()
-    ]
+    return [entity for entity in spec.registry.all(Instruction) if (root / beside(entity, INSTRUCTION_FILE)).is_file()]
 
 
 def declarations(spec: IsaSpec) -> str:
@@ -122,7 +117,7 @@ def declarations(spec: IsaSpec) -> str:
     privileges = [f"PRIVILEGE_{privilege.name}" for privilege in Privilege]
     constructors.add("privilege", privileges)
     lines += [f"enum privilege = {{{', '.join(privileges)}}}", ""]
-    events = [entity.identity for entity in spec.registry if isinstance(entity, Event)]
+    events = [entity.identity for entity in spec.registry.all(Event)]
     constructors.add("isa/event", events)
     lines += [f"enum event = {{{', '.join(events)}}}", ""]
     lines += _event_declarations(spec, constructors)
@@ -153,10 +148,9 @@ def functions(spec: IsaSpec, root: Path) -> str:
     for record in _stack_records(spec):
         lines += _stack_record_write(record)
         lines += _stack_record_read(record)
-    for entity in spec.registry:
-        if isinstance(entity, StateRecord):
-            lines += _state_record_save(spec, entity)
-            lines += _state_record_restore(spec, entity)
+    for entity in spec.registry.all(StateRecord):
+        lines += _state_record_save(spec, entity)
+        lines += _state_record_restore(spec, entity)
     lines += _reset(spec, "warm")
     lines += _reset(spec, "cold")
     return "\n".join(lines)
@@ -170,9 +164,8 @@ def execution(spec: IsaSpec, root: Path) -> str:
     for hook, takes in EXECUTION_HOOKS.items():
         names = [
             f"{hook}_{entity.identity}"
-            for entity in spec.registry
-            if isinstance(entity, Instruction)
-            and f"{hook}_{entity.identity}" in _declared(root / beside(entity, EXECUTION_FILE))
+            for entity in spec.registry.all(Instruction)
+            if f"{hook}_{entity.identity}" in _declared(root / beside(entity, EXECUTION_FILE))
         ]
         argument = "value" if takes else ""
         body = "{ " + "".join(f"{name}({argument}); " for name in names) + "() }"
@@ -213,8 +206,8 @@ def execution_files(spec: IsaSpec, root: Path) -> list[str]:
     """Each instruction's own EXECUTION_FILE, relative to the spec root, in registry order."""
     return [
         beside(entity, EXECUTION_FILE)
-        for entity in spec.registry
-        if isinstance(entity, Instruction) and (root / beside(entity, EXECUTION_FILE)).is_file()
+        for entity in spec.registry.all(Instruction)
+        if (root / beside(entity, EXECUTION_FILE)).is_file()
     ]
 
 
@@ -222,8 +215,8 @@ def group_files(spec: IsaSpec, root: Path) -> list[str]:
     """Each register group's own group.sail, relative to the spec root, in registry order."""
     return [
         beside(entity, GROUP_FILE)
-        for entity in spec.registry
-        if isinstance(entity, RegisterGroup) and (root / beside(entity, GROUP_FILE)).is_file()
+        for entity in spec.registry.all(RegisterGroup)
+        if (root / beside(entity, GROUP_FILE)).is_file()
     ]
 
 
@@ -231,8 +224,8 @@ def control_register_files(spec: IsaSpec, root: Path) -> list[str]:
     """Each control register's own control_register.sail, relative to the spec root, in registry order."""
     return [
         beside(entity, CONTROL_REGISTER_FILE)
-        for entity in spec.registry
-        if isinstance(entity, ControlRegister) and (root / beside(entity, CONTROL_REGISTER_FILE)).is_file()
+        for entity in spec.registry.all(ControlRegister)
+        if (root / beside(entity, CONTROL_REGISTER_FILE)).is_file()
     ]
 
 
@@ -260,9 +253,9 @@ def _group(spec: IsaSpec, register: Register) -> RegisterGroup:
 
 def _group_bits(spec: IsaSpec, group: RegisterGroup) -> int:
     """The bits of a group's registers. A width rule gives the storage of the widest value the rule allows."""
-    if isinstance(group.width, int):
-        return group.width
-    rule = spec.width_rules.get(group.width)
+    if group.bits is not None:
+        return group.bits
+    rule = group.rule
     if rule is None:
         raise LoadError(f"{group.path}: no engine gives the width rule {group.width}")
     return max(rule.bits(value) for value in rule.values)
@@ -272,24 +265,22 @@ def _width_type(spec: IsaSpec, group: RegisterGroup) -> tuple[list[str], str]:
     """The declarations a group's width needs and the bits type of its registers. A width rule's storage is the type
     <GROUP>_width.
     """
-    if isinstance(group.width, int):
-        return [], f"bits({group.width})"
+    if group.bits is not None:
+        return [], f"bits({group.bits})"
     return [f"type {group.identity}_width : Int = {_group_bits(spec, group)}", ""], f"bits({group.identity}_width)"
 
 
 def _registers(spec: IsaSpec) -> list[str]:
     lines: list[str] = []
     done: set[str] = set()
-    for entity in spec.registry:
-        if isinstance(entity, RegisterGroup):
-            widths, storage = _width_type(spec, entity)
-            lines += widths
-            for register in entity.members:
-                lines += _register(register, storage, done)
-            lines.append("")
-    for entity in spec.registry:
-        if isinstance(entity, ControlRegister):
-            lines += _register(entity, f"bits({ControlRegister.layout_bits})", done)
+    for entity in spec.registry.all(RegisterGroup):
+        widths, storage = _width_type(spec, entity)
+        lines += widths
+        for register in entity.members:
+            lines += _register(register, storage, done)
+        lines.append("")
+    for entity in spec.registry.all(ControlRegister):
+        lines += _register(entity, f"bits({ControlRegister.layout_bits})", done)
     return [*lines, ""]
 
 
@@ -326,9 +317,8 @@ def _register(declaration: Register | ControlRegister, storage: str, done: set[s
 
 def _tables(spec: IsaSpec) -> Iterator[tuple[str, ValueTable[Any]]]:
     """Every value table, named by its Sail type name."""
-    for entity in spec.registry:
-        if isinstance(entity, ValueTable):
-            yield _table_type(spec, entity), entity
+    for entity in spec.registry.all(ValueTable):
+        yield _table_type(spec, entity), entity
 
 
 def _table_type(spec: IsaSpec, table: ValueTable[Any]) -> str:
@@ -500,7 +490,7 @@ def _event_declarations(spec: IsaSpec, constructors: _Constructors) -> list[str]
     - enum event_class with the code and frame type of each class whose source supplies the selector;
     - bitfield <ERROR_CODE> of each error-code layout.
     """
-    (frame,) = [entity for entity in spec.registry if isinstance(entity, EventFrame)]
+    frame = spec.registry.one(EventFrame)
     name = frame.identity
     placed, header_bytes = frame.layout()
     if any(place.size != 8 for place in placed):
@@ -524,7 +514,7 @@ def _event_declarations(spec: IsaSpec, constructors: _Constructors) -> list[str]
         "",
     ]
     payload = [slot.name for slot in frame.payload_slots]
-    frame_types = [entity for entity in spec.registry if isinstance(entity, FrameType)]
+    frame_types = spec.registry.all(FrameType)
     members = [f"FRAME_TYPE_{frame_type.identity}" for frame_type in frame_types]
     constructors.add("isa/event/frame_types", members)
     code_bits = frame.meta_field_width("frame_type")
@@ -570,12 +560,7 @@ def _event_declarations(spec: IsaSpec, constructors: _Constructors) -> list[str]
     ]
     kinds = [f"SAVED_PC_{kind.name}" for kind in SavedPc]
     constructors.add("isa/event saved_pc", kinds)
-    events = [
-        (event_class, event)
-        for event_class in spec.registry
-        if isinstance(event_class, EventClass)
-        for event in event_class.events
-    ]
+    events = [(event_class, event) for event_class in spec.registry.all(EventClass) for event in event_class.events]
     frame_member = {frame_type.path: member for frame_type, member in zip(frame_types, members, strict=True)}
     lines += [
         f"enum saved_pc_kind = {{{', '.join(kinds)}}}",
@@ -596,7 +581,7 @@ def _event_declarations(spec: IsaSpec, constructors: _Constructors) -> list[str]
         "}",
         "",
     ]
-    sourced = [entity for entity in spec.registry if isinstance(entity, EventClass) and entity.frame_type is not None]
+    sourced = [entity for entity in spec.registry.all(EventClass) if entity.frame_type is not None]
     classes = [f"EVENT_CLASS_{event_class.identity}" for event_class in sourced]
     constructors.add("isa/event/classes", classes)
     lines += [
@@ -616,14 +601,13 @@ def _event_declarations(spec: IsaSpec, constructors: _Constructors) -> list[str]
         "}",
         "",
     ]
-    for entity in spec.registry:
-        if isinstance(entity, ErrorCode):
-            lines += _layout_bitfield(entity.identity, entity)
+    for entity in spec.registry.all(ErrorCode):
+        lines += _layout_bitfield(entity.identity, entity)
     return lines
 
 
 def _stack_records(spec: IsaSpec) -> list[StackRecord]:
-    return [entity for entity in spec.registry if isinstance(entity, StackRecord)]
+    return spec.registry.all(StackRecord)
 
 
 def _operand_groups(spec: IsaSpec) -> list[RegisterGroup]:
@@ -631,27 +615,25 @@ def _operand_groups(spec: IsaSpec) -> list[RegisterGroup]:
     registers that fixed operands name, in registry order.
     """
     used: set[str] = set()
-    for entity in spec.registry:
-        if isinstance(entity, Instruction):
-            for form in entity.forms:
-                for operand in form.operands():
-                    if isinstance(operand, GroupOperand):
-                        used.add(operand.group.get().path)
-                    elif isinstance(operand, FixedRegisterOperand):
-                        used.add(_group(spec, operand.target.get()).path)
-    return [entity for entity in spec.registry if isinstance(entity, RegisterGroup) and entity.path in used]
+    for entity in spec.registry.all(Instruction):
+        for form in entity.forms:
+            for operand in form.operands():
+                if isinstance(operand, GroupOperand):
+                    used.add(operand.group.get().path)
+                elif isinstance(operand, FixedRegisterOperand):
+                    used.add(_group(spec, operand.target.get()).path)
+    return [entity for entity in spec.registry.all(RegisterGroup) if entity.path in used]
 
 
 def updated_group(spec: IsaSpec) -> RegisterGroup:
     """The register group whose registers an EA autoupdate changes: the group of the base and index fields of the EA
     forms.
     """
-    for profile in spec.registry:
-        if isinstance(profile, EaProfile):
-            for form in profile.all_forms:
-                for field in form.register_fields().values():
-                    if field.name in ("base", "index"):
-                        return field.group.get()
+    for profile in spec.registry.all(EaProfile):
+        for form in profile.all_forms:
+            for field in form.register_fields().values():
+                if field.name in ("base", "index"):
+                    return field.group.get()
     raise LoadError("no EA form selects a base or index register")
 
 
@@ -659,13 +641,12 @@ def _pair_groups(spec: IsaSpec) -> list[RegisterGroup]:
     """The register groups that a register pair operand selects from, in registry order."""
     used = {
         operand.group.get().path
-        for entity in spec.registry
-        if isinstance(entity, Instruction)
+        for entity in spec.registry.all(Instruction)
         for form in entity.forms
         for operand in form.operands()
         if isinstance(operand, RegisterPairOperand)
     }
-    return [entity for entity in spec.registry if isinstance(entity, RegisterGroup) and entity.path in used]
+    return [entity for entity in spec.registry.all(RegisterGroup) if entity.path in used]
 
 
 def _group_type(spec: IsaSpec, group: RegisterGroup) -> str:
@@ -683,11 +664,10 @@ def _operand_width(spec: IsaSpec) -> list[str]:
     pair operand selects from. Every group counts, so the Sail of a unit can read an operand of its group whether or
     not an instruction of the model selects from it.
     """
-    widths = {entity.bytes * 8 for entity in spec.registry if isinstance(entity, Size)}
-    widths |= {_group_bits(spec, group) for group in spec.registry if isinstance(group, RegisterGroup)}
-    for group in spec.registry:
-        if isinstance(group, RegisterGroup) and isinstance(group.width, str) and group.width in spec.width_rules:
-            rule = spec.width_rules[group.width]
+    widths = {entity.bits for entity in spec.registry.all(Size)}
+    widths |= {_group_bits(spec, group) for group in spec.registry.all(RegisterGroup)}
+    for group in spec.registry.all(RegisterGroup):
+        if (rule := group.rule) is not None:
             widths |= {rule.bits(value) for value in rule.values}
     widths |= {2 * _group_bits(spec, group) for group in _pair_groups(spec)}
     return [f"type operand_width('n : Int) -> Bool = 'n in {{{', '.join(map(str, sorted(widths)))}}}", ""]
@@ -733,7 +713,7 @@ def _operands(spec: IsaSpec, root: Path) -> list[str]:
         *variants,
         "  Memory : address,",
         "  Immediate : bits('n),",
-        f"  Relative : bits({RELATIVE_BITS}),",
+        f"  Relative : bits({ADDRESS_BITS}),",
         "}",
         "",
         HELPER.format(area="Operands"),
@@ -831,9 +811,7 @@ def _control_register_write(spec: IsaSpec, root: Path) -> list[str]:
     register. A read-only register has no write_<NAME>, and no hook of the write beside it.
     """
     lines, arms = [], []
-    for entity in spec.registry:
-        if not isinstance(entity, ControlRegister):
-            continue
+    for entity in spec.registry.all(ControlRegister):
         hooks = _control_register_hooks(root, entity)
         if entity.access == "read_only":
             written = sorted(hooks - {f"read_{entity.name}"})
@@ -889,9 +867,7 @@ def _control_register_read(spec: IsaSpec, root: Path) -> list[str]:
     read_<NAME>(), or else the register, with each reserved bit 0.
     """
     arms = []
-    for entity in spec.registry:
-        if not isinstance(entity, ControlRegister):
-            continue
+    for entity in spec.registry.all(ControlRegister):
         layout = entity.bit_layout.layout
         if f"read_{entity.name}" in _control_register_hooks(root, entity):
             value = f"read_{entity.name}()"
@@ -953,16 +929,14 @@ def _flags_writes(spec: IsaSpec) -> list[str]:
     copied field takes the field of the same name of the first argument, a value of the FLAGS layout, and each computed
     field takes its argument, in the order of the fields.
     """
-    (flags,) = [
-        entity for entity in spec.registry if isinstance(entity, Register) and entity.role is RegisterRole.FLAGS
-    ]
+    flags = flags_register(spec.registry)
     fixed = {FlagEffect.ZERO: "0b0", FlagEffect.ONE: "0b1"}
     layout = flags.bit_layout.layout
     assert layout is not None
     runs = {field.name: layout.run(letter) for letter, field in flags.bit_layout.fields.labelled()}
     lines = []
-    for entity in spec.registry:
-        if not isinstance(entity, Instruction) or not entity.flags.writes:
+    for entity in spec.registry.all(Instruction):
+        if not entity.flags.writes:
             continue
         computed = [field for field, effect in entity.flags.write.items() if effect is FlagEffect.COMPUTED]
         copied = any(effect is FlagEffect.COPIED for effect in entity.flags.write.values())
@@ -1023,14 +997,14 @@ def _record_rule(spec: IsaSpec, record: StateRecord) -> WidthRule | None:
     """The width rule of the registers of a record that have one, or None when every register has a fixed width. The
     record's layout follows the implementation value that the rule reads, so all such registers share one value.
     """
-    names = {
-        group.width
+    found = {
+        rule
         for slot in record.slots
         if isinstance(slot, RegisterSlot)
         for register in slot.expand(spec.registry)
-        if isinstance((group := _group(spec, register)).width, str)
+        if (rule := _group(spec, register).rule) is not None
     }
-    rules = [spec.width_rules[name] for name in sorted(names)]
+    rules = sorted(found, key=lambda rule: rule.name)
     if len({rule.sail_value() for rule in rules}) > 1:
         raise LoadError(f"{record.path}: its width rules read different implementation values")
     return rules[0] if rules else None
@@ -1091,8 +1065,8 @@ def _state_record_save(spec: IsaSpec, record: StateRecord) -> list[str]:
                     place = next(places)
                     group = _group(spec, register)
                     held = _bits_of(register, _width_type(spec, group)[1])
-                    if not isinstance(group.width, int):
-                        held = f"{held}[{spec.width_rules[group.width].bits(value) - 1} .. 0]"
+                    if group.rule is not None:
+                        held = f"{held}[{group.rule.bits(value) - 1} .. 0]"
                     low = 8 * place.offset
                     writes.append(
                         f"  value[{low + 8 * place.size - 1} .. {low}] = sail_zero_extend({held}, {8 * place.size});"
@@ -1166,8 +1140,8 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
                 group = _group(spec, register)
                 storage = _width_type(spec, group)[1]
                 members.append(f"{register.name} : {_register_type(register, storage)}")
-                if isinstance(group.width, str):
-                    bits = spec.width_rules[group.width].sail_bits()
+                if group.rule is not None:
+                    bits = group.rule.sail_bits()
                     ruled.append(f"  {register.name} = state.{register.name} & slice_mask(0, {bits});")
                 elif register.role is not RegisterRole.FLAGS:
                     writes.append(f"  {register.name} = state.{register.name};")
@@ -1220,14 +1194,15 @@ def _state_record_restore(spec: IsaSpec, record: StateRecord) -> list[str]:
                 group = _group(spec, register)
                 storage = _width_type(spec, group)[1]
                 low = 8 * place.offset
-                if isinstance(group.width, int):
-                    width = group.width
+                rule = group.rule
+                if rule is None:
+                    width = _group_bits(spec, group)
                     layout = register.bit_layout.layout
                     held = (1 << width) - 1 & ~(layout.reserved_mask if layout is not None else 0)
                     saved = f"value[{low + width - 1} .. {low}]"
                     sized = str(width)
                 else:
-                    width = spec.width_rules[group.width].bits(value)
+                    width = rule.bits(value)
                     held = (1 << width) - 1
                     saved = f"sail_zero_extend(value[{low + width - 1} .. {low}], sizeof({group.identity}_width))"
                     sized = f"sizeof({group.identity}_width)"
@@ -1295,7 +1270,7 @@ def _reset_state(spec: IsaSpec) -> Iterator[tuple[Register | ControlRegister, st
     for entity in spec.registry:
         if isinstance(entity, Register):
             group = _group(spec, entity)
-            bits = _group_bits(spec, group) if isinstance(group.width, int) else None
+            bits = group.bits
             yield entity, _width_type(spec, group)[1], bits
         elif isinstance(entity, ControlRegister):
             yield entity, f"bits({ControlRegister.layout_bits})", ControlRegister.layout_bits

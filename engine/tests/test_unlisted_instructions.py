@@ -15,5 +15,5 @@ def test_the_tested_spec_declares_an_instruction_in_every_instruction_directory(
         for pattern in ("isa/instructions/*/instruction.yaml", "isa/extensions/*/instructions/*/instruction.yaml")
         for path in SPEC.glob(pattern)
     }
-    loaded = {entity.source_file for entity in spec.registry if isinstance(entity, Instruction)}
+    loaded = {entity.source_file for entity in spec.registry.all(Instruction)}
     assert loaded == declarations

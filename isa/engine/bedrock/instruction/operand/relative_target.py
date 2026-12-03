@@ -3,11 +3,12 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import ClassVar, Literal
 
+from bedrock.ea.address import ADDRESS_BITS
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
 from bedrock.statement.line import Hole
-from bedrock.statement.spelled import ADDRESS_BITS, Spelled, Writing
-from bedrock.statement.value import Integers, Unknown, field_integers
+from bedrock.statement.spelled import Spelled, Writing
+from bedrock.statement.value import Integers, Unknown, field_integers, integer_name
 from bedrock.value_constraint import ValueConstraintMixin
 
 
@@ -18,8 +19,12 @@ class RelativeTargetOperand(ValueConstraintMixin, Operand):
 
     kind: Literal["relative_target"]
 
+    def value_signed(self) -> bool:
+        return True
+
     def notation(self, bits: int | None) -> str:
-        return f"imm{bits}s"
+        assert bits is not None, "a relative target is a field or a payload"
+        return integer_name("imm", bits, self.value_signed())
 
     def spelled(self, writing: Writing) -> Sequence[Spelled]:
         """The target address, any value; the place encodes the distance from the instruction address, at width 64. A
@@ -27,7 +32,9 @@ class RelativeTargetOperand(ValueConstraintMixin, Operand):
         """
         bits = writing.bits[self.name]
         target = Integers(Integers.known().intervals, frozenset({Unknown(bits, relative=True)}))
-        distance = field_integers(bits, True, ADDRESS_BITS, writing.allowed.get(self.name), unknown=False)
+        distance = field_integers(
+            bits, self.value_signed(), ADDRESS_BITS, writing.allowed.get(self.name), unknown=False
+        )
         if self.name not in writing.payload:
             target = Integers.known()
         return [Spelled((Hole(target, (self.name,), distance=distance),))]

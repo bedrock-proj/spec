@@ -9,7 +9,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.place import Place
 from bedrock.statement.line import Hole
 from bedrock.statement.spelled import Spelled, Writing
-from bedrock.statement.value import field_integers
+from bedrock.statement.value import field_integers, integer_name
 
 
 class ControlRegisterOperand(Operand):
@@ -25,12 +25,20 @@ class ControlRegisterOperand(Operand):
 
     def spelled(self, writing: Writing) -> Sequence[Spelled]:
         values = field_integers(
-            writing.bits[self.name], False, None, writing.allowed.get(self.name), self.name in writing.payload
+            writing.bits[self.name],
+            self.value_signed(),
+            None,
+            writing.allowed.get(self.name),
+            self.name in writing.payload,
         )
         return [Spelled((Hole(values, (self.name,)),))]
 
+    def value_signed(self) -> bool:
+        return False
+
     def notation(self, bits: int | None) -> str:
-        return f"imm{bits}"
+        assert bits is not None, "a control register selector is a field or a payload"
+        return integer_name("imm", bits, self.value_signed())
 
     def summary(self) -> str:
         return "Control-register selector"

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal, Self
+from typing import ClassVar, Literal, Self
 
 from pydantic import model_validator
 
@@ -22,6 +22,8 @@ class FloatImmediateForm(CompactForm[CompactVariant, FloatPayload]):
     the payload. Either format converts to the operation format under FSTATUS.RM.
     """
 
+    YIELDS_VALUE: ClassVar[bool] = True
+
     kind: Literal["float_immediate"]
 
     def payload(self, size: Size) -> FloatPayload:
@@ -29,8 +31,6 @@ class FloatImmediateForm(CompactForm[CompactVariant, FloatPayload]):
         chosen: FloatFormat | None = getattr(size, "format", None)
         if chosen is None:
             raise LoadError(f"{self.path}: size {size.path} has no floating-point format")
-        if chosen.bits != size.bytes * 8:
-            raise LoadError(f"{self.path}: size {size.path} is {size.bytes * 8} bits, but {chosen} is {chosen.bits}")
         return FloatPayload(chosen.bits, chosen)
 
     def payload_name(self, payload: FloatPayload) -> str:

@@ -49,7 +49,7 @@ LONG_B = form("LONG", "11110000000000000000001rrr")
 @pytest.fixture(scope="module")
 def spec_templates(spec_root: Path) -> tuple[list[Template], frozenset[str]]:
     spec = read_isa(spec_root)
-    registers = frozenset(entity.name.upper() for entity in spec.registry if isinstance(entity, Register))
+    registers = frozenset(entity.name.upper() for entity in spec.registry.all(Register))
     return templates(spec.registry), registers
 
 

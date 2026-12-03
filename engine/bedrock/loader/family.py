@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from collections.abc import Container, Hashable
+from typing import get_args
+
+from pydantic import BaseModel
 
 from bedrock.errors import LoadError
 
@@ -23,3 +26,9 @@ class Family[T]:
 
     def items(self) -> list[tuple[str, Hashable, T]]:
         return [(origin, key, item) for key, (origin, item) in self._items.items()]
+
+
+def kind_literal(model: type[BaseModel]) -> str:
+    """The one value the kind field of model takes, the key its family member is found by."""
+    (kind,) = get_args(model.model_fields["kind"].annotation)
+    return str(kind)

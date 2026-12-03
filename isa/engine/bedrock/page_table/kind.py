@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
+from bedrock.ea.address import ADDRESS_BITS
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
 from bedrock.page_table import LevelFieldKind, PageTable
 from bedrock.unit import Unit
 from bedrock.value_table import ValueTable
-
-ADDRESS_BITS = 64
 
 
 class PageTableKind(DeclarationKind[Unit, PageTable]):
@@ -41,7 +40,7 @@ def _check_selectors(context: LoadContext, table: PageTable) -> None:
     if not len(table.formats):
         return
     rows = [paging.selector.get() for paging in table.formats]
-    values = next(entity for entity in context.registry if isinstance(entity, ValueTable) and rows[0] in entity.rows)
+    values = next(entity for entity in context.registry.all(ValueTable) if rows[0] in entity.rows)
     for paging, row in zip(table.formats, rows, strict=True):
         if row not in values.rows:
             raise LoadError(f"{paging.path}: {row.path} is not in {values.path}")

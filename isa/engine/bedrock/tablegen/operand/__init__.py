@@ -1,4 +1,4 @@
-"""How each kind of instruction operand appears in the records (design D4).
+"""How each kind of instruction operand appears in the records.
 
 A renderer either splits the form into one record per value of the operand (an operation size, a condition in the
 mnemonic) or gives the TableGen operand type that the record lists.
@@ -17,6 +17,7 @@ from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
+from bedrock.register.width import WidthRule
 from bedrock.size import Size
 from bedrock.tablegen.register import Registers
 from bedrock.tablegen.td import Record, field_name
@@ -53,7 +54,7 @@ class Definitions:
         return 0 if values is None else self.allowed.setdefault(values, len(self.allowed) + 1)
 
     def allowed_records(self) -> list[Record]:
-        """A BedrockAllowedValue row for each run of consecutive values of each set (design D3)."""
+        """A BedrockAllowedValue row for each run of consecutive values of each set."""
         rows = []
         for values, number in self.allowed.items():
             ordered = sorted(values)
@@ -100,30 +101,26 @@ class Context:
 
     @property
     def header_bits(self) -> int:
-        return len(self.form.opcode_space.get().framing.text) + len(self.variant.encoding.text)
+        return self.form.opcode_space.get().framing.width + self.variant.encoding.width
 
     def header_run(self, operand: Operand) -> tuple[int, int]:
         """The lowest header bit and the width of a field operand, with bit header_bits - 1 the first bit of byte 0."""
         letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
-        encoding = self.variant.encoding.text
-        last = encoding.rindex(letter)
-        return len(encoding) - 1 - last, self.variant.encoding.run(letter).width
+        run = self.variant.encoding.run(letter)
+        return run.lsb, run.width
 
     def field_bits(self, operand: Operand) -> int:
         """The bits of a field operand in this variant, or the payload bits of a payload operand."""
-        if self.place(operand) is Place.PAYLOAD:
-            return self.variant.bits[operand.name]
-        letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
-        return self.variant.encoding.run(letter).width
+        return self.form.widths(self.variant)[operand.name]
 
     def allowed(self, operand: Operand) -> frozenset[int] | None:
         """The values that decode takes for the operand in this variant, as the Sail decode checks them; None is every
         value.
         """
         if self.place(operand) is Place.PAYLOAD:
-            return operand.payload_values(self.variant.bits[operand.name], self.where)
+            return operand.payload_values(self.field_bits(operand), self.where)
         letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
-        return operand.field_values(letter, self.variant.encoding.run(letter).width, self.where)
+        return operand.field_values(letter, self.field_bits(operand), self.where)
 
     def width(self, operand: Operand) -> int | None:
         """The bits of the value that the operand reads or writes, or None when it states no width or the implementation
@@ -131,8 +128,8 @@ class Context:
         """
         if not isinstance(operand, WidthMixin):
             return None
-        bits = operand.value_bits(self.size.bytes * 8 if self.size is not None else None, self.where)
-        return None if isinstance(bits, str) else bits
+        bits = operand.value_bits(self.size.bits if self.size is not None else None, self.where)
+        return None if isinstance(bits, WidthRule) else bits
 
 
 class OperandRenderer[O: Operand](ABC):
@@ -147,10 +144,6 @@ class OperandRenderer[O: Operand](ABC):
     def mnemonic(self, operand: O, text: str, choice: Choice) -> str:
         """The mnemonic with the choice of a splitting operand written into it."""
         return text
-
-    def signed_payload(self, operand: O) -> bool:
-        """Whether the operand's payload is a two's-complement value that its reader sign-extends."""
-        return bool(getattr(operand, "signed", False))
 
     def record_lines(self, operand: O, context: Context) -> list[str]:
         """Lines that the operand adds to the body of its record."""

@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TypeVar
 
-from pydantic import BaseModel, ValidationError, create_model
+from pydantic import BaseModel, ValidationError, ValidationInfo, create_model
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
@@ -52,7 +52,7 @@ class LoadContext:
     def validate(self, model: type[M], data: Any, relative: str, origin: str) -> M:
         """Validation sees origin's visible families; the model takes the fields its visible owners add."""
         try:
-            return self.extended(model, origin).model_validate(data, context={"load": self, "origin": origin})
+            return self.extended(model, origin).model_validate(data, context=Validation(self, origin))
         except ValidationError as error:
             raise LoadError(f"{relative}: {error}") from None
 
@@ -93,3 +93,31 @@ class LoadContext:
 
     def visible_members(self, root: type, origin: str) -> dict[Any, Any]:
         return self.family(root).visible(self.visible(origin))
+
+    def member(self, root: type, key: Hashable, origin: str, what: str) -> Any:
+        """The member of root's family under key that origin sees. what starts the error and says what key names (an
+        EA form kind), after the file or path that writes key when the caller has one.
+        """
+        members = self.visible_members(root, origin)
+        if key not in members:
+            seen = ", ".join(sorted(_key_text(found) for found in members))
+            raise LoadError(f"{what} {_key_text(key)!r} is not one of {seen}")
+        return members[key]
+
+
+def _key_text(key: Hashable) -> str:
+    """A family key as an error writes it; a key of several parts (an operand's place and kind) joins them."""
+    return " ".join(map(str, key)) if isinstance(key, tuple) else str(key)
+
+
+@dataclass(frozen=True)
+class Validation:
+    """The context a load validates a declaration with: the load and the path of the owner that declares it."""
+
+    load: LoadContext
+    origin: str
+
+
+def validation(info: ValidationInfo) -> Validation | None:
+    """The load's validation context, or None when the model is validated outside a load."""
+    return info.context if isinstance(info.context, Validation) else None

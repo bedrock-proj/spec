@@ -1,4 +1,4 @@
-"""The two decoders made from the same declarations read each encoding alike (U-172, design D7), and the line that the
+"""The two decoders made from the same declarations read each encoding alike (U-172), and the line that the
 disassembler writes assembles back.
 
 The encodings come from the declarations: the bit pattern of each form variant with its fields filled in, the forms of
@@ -7,7 +7,7 @@ Record, Payload Order, Bit and Byte Order). The decode of the Sail model and the
 BEDROCK_LLVM_BUILD names (llvm-mc --disassemble -show-inst) read the same bytes. Each result becomes one shape, the
 instruction, the form, the value of each operand and the encoded length, or a rejection, and the two must be equal.
 Neither decoder gives an expected value; the declarations give the encodings, and the decoders are compared with each
-other. The comparison covers every instruction that the list files name (spec toolchain/decode-agreement).
+other. The comparison covers every instruction that the list files name.
 
 Coverage. Each decoder reads a field from its own run of header bits (Bit and Byte Order section), and only the EA
 field selects what follows the header, so the value of one field does not change how another field is read. Each field
@@ -16,7 +16,7 @@ at a time. The product of every field's values (ADD <ea>, Rn has 4 * 16 * 128 co
 multiply the cases without reading any field another way. The baseline gives the operands of an overlap (Restrictions,
 Operand overlap) different registers, and the operands of a sum (Restrictions, Operand sum) values whose sum is less
 than the limit. The fields that LLVM splits into records, the size field and a table field in the mnemonic or in a
-/name suffix (design D3), and the instruction after the instruction, which decides whether the repeat takes it, go
+/name suffix, and the instruction after the instruction, which decides whether the repeat takes it, go
 through their combinations, since each combination is a record of its own. A field of at most 8 bits takes every value,
 the values that the declaration does not allow included; a wider field and a payload take 0, both ends of the signed
 and the unsigned range and one value between. A payload whose operand allows only some values (a table's rows) takes,
@@ -39,7 +39,7 @@ short of the required length, a length shorter than the opcode space and each in
 required length of an EA choice depends on its form and its payload width, not on its register values, so one byte
 short is taken once for each extended EA form and each compact encoding with a payload.
 
-Assembling back (spec toolchain/decode-agreement, Assembling back). The line that the disassembler writes for each
+Assembling back. The line that the disassembler writes for each
 encoding that both decoders read alike goes back to the assembler. Disassembling the bytes that the assembler writes
 must give the same line, the same instruction with the same operand values. Two lines write the same values when they
 differ only in a displacement of 0, which a line can leave out (Instruction Statements section; the assembler may
@@ -81,7 +81,6 @@ from unlisted_instructions import listed as listed_members
 from bedrock.bits import BitPattern
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactEncoding, CompactForm
-from bedrock.ea.form.compact.escape import EscapeForm
 from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.profile import EaProfile
 from bedrock.instruction import Instruction
@@ -99,11 +98,10 @@ from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register.group_selector import GroupSelectorMixin
 from bedrock.sail import cpuid
-from bedrock.tablegen.operand.ea import IMMEDIATE_KINDS
 
 pytestmark = pytest.mark.llvm
 
-# The instructions that the list files name, which the comparison covers (spec toolchain/decode-agreement).
+# The instructions that the list files name, which the comparison covers.
 LISTED = sorted(
     YAML(typ="safe").load(member / DECLARATION)["name"]
     for directory, member in instruction_directories(Path(__file__).resolve().parents[2] / "isa")
@@ -288,11 +286,7 @@ class Profile:
         return None
 
     def escapes(self, length: int) -> list[CompactEncoding[Any, Any]]:
-        return [
-            found
-            for form, found in self.compact
-            if isinstance(form, EscapeForm) and found.variant.descriptor_bytes == length
-        ]
+        return [found for form, found in self.compact if form.descriptor_bytes(found.variant) == length]
 
     def compact_value(self, form: CompactForm[Any, Any], found: CompactEncoding[Any, Any]) -> int:
         return _fill(found.pattern, _registers(form, found.pattern))
@@ -314,7 +308,7 @@ class Profile:
             return EaChoice(value, covers=covers or f"compact {value:#04x}")
         form, encoding = found
         bits = encoding.payload.bits if encoding.payload is not None else 0
-        length = encoding.variant.descriptor_bytes if isinstance(form, EscapeForm) else 0
+        length = form.descriptor_bytes(encoding.variant)
         chosen = descriptor if descriptor is not None else self.baseline_descriptor(length)
         payload_bytes = _little(payload & ((1 << bits) - 1), bits)
         return EaChoice(value, chosen, payload_bytes, covers or f"{form.identity} compact {value:#04x}", short)
@@ -324,7 +318,7 @@ class Profile:
         plain = []
         for value in allowed:
             found = self.match(value)
-            if found is not None and found[1].payload is None and not isinstance(found[0], EscapeForm):
+            if found is not None and found[1].payload is None and not found[0].descriptor_bytes(found[1].variant):
                 plain.append(value)
         return self.choice(_middle(plain))
 
@@ -337,7 +331,7 @@ class Profile:
                 for number, payload in enumerate(_boundaries(found.payload.bits)):
                     covers = f"{form.identity} payload {payload:#x}"
                     choice = self.choice(value, payload, covers=covers, short=number == 0)
-                    yield replace(choice, immediate=form.kind in IMMEDIATE_KINDS)
+                    yield replace(choice, immediate=form.YIELDS_VALUE)
         for form in self.extended:
             length = form.descriptor_length()
             registers = _registers(form, form.encoding)
@@ -353,9 +347,7 @@ class Profile:
                     yield self.choice(
                         escape_value, descriptor=descriptor, covers=f"{form.identity} {letter}={register}"
                     )
-        for length in sorted(
-            {found.variant.descriptor_bytes for form, found in self.compact if isinstance(form, EscapeForm)}
-        ):
+        for length in sorted({length for form, _ in self.compact for length in form.escape_lengths()}):
             escape_value = self.escapes(length)[0].pattern.fixed_value
             for descriptor in self.descriptor_sample(length):
                 yield self.choice(escape_value, descriptor=descriptor, covers=f"descriptor {descriptor.hex()}")
@@ -514,7 +506,7 @@ class Cases:
             size = limit.below.get()
             assert isinstance(size, SizeOperand)
             (row,) = [row for row in size.table.get().rows if row.value == fields[letters[size.name]]]
-            bits = row.target.bytes * 8
+            bits = row.target.bits
             if fields[a] + fields[b] >= bits:
                 fields[a] = (bits - 1) // 2
                 fields[b] = bits - 1 - fields[a]
@@ -625,10 +617,9 @@ class Cases:
         implementation's; the ISA assigns none of it.
         """
         taken: dict[str, list[BitPattern]] = {}
-        for entity in self.spec.registry:
-            if isinstance(entity, Instruction):
-                for form in entity.forms:
-                    taken.setdefault(form.opcode_space.get().name, []).extend(form.bit_patterns())
+        for entity in self.spec.registry.all(Instruction):
+            for form in entity.forms:
+                taken.setdefault(form.opcode_space.get().name, []).extend(form.bit_patterns())
         generator = random.Random(SEED)
         for space in self.table.spaces:
             if space.custom:
@@ -849,8 +840,8 @@ _LLVM_UPDATES = {"EANoUpdate": "none", "EAPostIncrement": "post_inc", "EAPreDecr
 def _ea_form(spec: IsaSpec, profile: str, form: str) -> EaForm:
     (found,) = [
         candidate
-        for entity in spec.registry
-        if isinstance(entity, EaProfile) and entity.identity == profile
+        for entity in spec.registry.all(EaProfile)
+        if entity.identity == profile
         for candidate in entity.all_forms
         if candidate.identity == form
     ]
@@ -859,7 +850,7 @@ def _ea_form(spec: IsaSpec, profile: str, form: str) -> EaForm:
 
 def _segment(spec: IsaSpec, profile: str, form: str, segment: str | None) -> str | None:
     """The segment of an EA operand when its form has a segment field; the default segment is no field's value."""
-    address = getattr(_ea_form(spec, profile, form), "address", None)
+    address = _ea_form(spec, profile, form).memory_address()
     return segment if address is not None and address.segment is not None else None
 
 
@@ -1042,10 +1033,10 @@ def _split_value(operand: Operand, name: str) -> object:
         size = operand.size.get()
         if size.name != name:
             raise ValueError(f"{operand.name} is {size.name}, not {name}")
-        return size.bytes * 8
+        return size.bits
     (row,) = [row for row in operand.table.get().rows if row.names()[0] == name]
     if isinstance(operand, SizeOperand):
-        return row.target.bytes * 8
+        return row.target.bits
     return name
 
 
@@ -1265,7 +1256,7 @@ class Comparison:
         llvm: Llvm,
         tmp_path_factory: pytest.TempPathFactory,
     ) -> None:
-        (self.table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
+        self.table = spec.registry.one(OpcodeSpaceTable)
         self.instructions = instructions
         self.cases = Cases(spec, self.table, instructions)
         self.normal = Normal(spec, instructions)
@@ -1370,7 +1361,7 @@ def _report(lines: list[str], count: int) -> str:
 
 @pytest.fixture(scope="module")
 def instructions(spec: IsaSpec) -> list[Instruction]:
-    return [entity for entity in spec.registry if isinstance(entity, Instruction) and entity.name in LISTED]
+    return [entity for entity in spec.registry.all(Instruction) if entity.name in LISTED]
 
 
 @pytest.fixture(scope="module")
@@ -1402,7 +1393,7 @@ def comparison(
     llvm_build: Path,
     tmp_path_factory: pytest.TempPathFactory,
 ) -> Iterator[Comparison]:
-    (table,) = [entity for entity in spec.registry if isinstance(entity, OpcodeSpaceTable)]
+    table = spec.registry.one(OpcodeSpaceTable)
     requirements = _requirements(instructions)
     setup = "".join(f"  {cpuid.predicate(spec, field).replace(' == ', ' = ')};\n" for field in requirements)
     decoders: list[SailDecoder] = []

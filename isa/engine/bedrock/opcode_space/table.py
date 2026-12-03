@@ -59,7 +59,7 @@ class OpcodeSpaceTable(Entity):
         for space in self.spaces:
             space._class_bits = self.class_bits
             for item in space.classes or ():
-                for value in range(item.start, item.end + 1):
+                for value in item.values():
                     if value >= 1 << self.class_bits:
                         raise LoadError(f"{space.name}: class value {value} does not fit {self.class_bits} bits")
                     if value in taken:

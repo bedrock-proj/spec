@@ -27,13 +27,8 @@ class Features:
             self._names[path] = name
         # A unit's availability implies the availability of the units it depends on.
         self._implies: dict[str, list[str]] = {}
-        for unit in spec.units:
-            if unit.availability is not None:
-                self._implies[unit.availability.path] = [
-                    dependency.get().availability.path
-                    for dependency in unit.depends
-                    if dependency.get().availability is not None
-                ]
+        for unit in spec.extensions:
+            self._implies[unit.availability.path] = [dependency.get().availability.path for dependency in unit.depends]
         self.fields = fields
 
     def predicate(self, field: CpuidField) -> str:

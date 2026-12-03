@@ -7,3 +7,6 @@ class NumberMixin(BaseModel):
     """The encoded bits of the operand are a number: two's complement when signed, else unsigned."""
 
     signed: bool
+
+    def value_signed(self) -> bool:
+        return self.signed

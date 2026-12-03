@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from bedrock.errors import LoadError
 from bedrock.instruction.syntax import SyntaxPlace
 from bedrock.loader.context import LoadContext
 from bedrock.value_table import ValueTable
@@ -21,9 +20,8 @@ class OperandTable[V: TableValue](ValueTable[V]):
         """A table an instruction names: its kind picks a table type the unit's engine code contributes."""
         if cls is not OperandTable:
             return cls
-        kinds = context.visible_members(OperandTable, origin)
         kind = data.get("kind") if isinstance(data, dict) else None
-        if kind not in kinds:
-            raise LoadError(f"{relative}: an instruction's table has kind {', '.join(sorted(kinds))}, not {kind!r}")
-        chosen: type[OperandTable[Any]] = kinds[kind]
+        chosen: type[OperandTable[Any]] = context.member(
+            OperandTable, kind, origin, f"{relative}: instruction table kind"
+        )
         return chosen

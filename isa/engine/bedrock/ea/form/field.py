@@ -27,7 +27,7 @@ class EaSizeField(TableValuesMixin[SizeSet]):
 
     def check_field_width(self, letter: str, width: int, where: str) -> None:
         """The size set fits the field. Needs resolved references."""
-        self.field_values(letter, width, where)
+        self.check_field(letter, width, where)
 
     def sizes(self, letter: str, width: int, where: str) -> list[tuple[int, Size]]:
         """Each value that field letter of width bits takes and the size it selects, in table order."""

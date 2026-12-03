@@ -69,7 +69,7 @@ def register_unlisted(root: Path) -> None:
     if not placeholders:
         return
 
-    forms = [form for entity in read_isa(root).registry if isinstance(entity, Instruction) for form in entity.forms]
+    forms = [form for entity in read_isa(root).registry.all(Instruction) for form in entity.forms]
     taken: dict[str, list[Pattern[Any]]] = {}
     for form in forms:
         if form.variants[0].encoding.text not in placeholders:
@@ -116,7 +116,7 @@ def _field_width(operand: Any, letter: str, where: str) -> int:
     """The narrowest field that the operand takes."""
     for width in range(1, PLACEHOLDER_BITS + 1):
         try:
-            operand.field_values(letter, width, where)
+            operand.check_field(letter, width, where)
         except LoadError:
             continue
         return width

@@ -6,8 +6,8 @@ from types import ModuleType
 from typing import Any
 
 from bedrock.instruction import Instruction
-from bedrock.instruction.kind import InstructionKind
 from bedrock.isa import IsaSpec
+from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.tablegen import table
 from bedrock.tablegen.feature import Features
 from bedrock.tablegen.instruction import Instructions, decoder_tables, header_classes
@@ -50,36 +50,29 @@ def _extension_modules(spec: IsaSpec) -> list[ModuleType]:
     return [module for unit in spec.extensions if (module := unit.engine_module(ENGINE_PART)) is not None]
 
 
-def instructions(spec: IsaSpec) -> list[Instruction]:
-    return [
-        instruction
-        for unit in spec.units
-        for kind, content in unit.contents()
-        if isinstance(kind, InstructionKind)
-        for instruction in content
-    ]
-
-
 def generate(spec: IsaSpec) -> dict[str, str]:
     """Each generated file by its name in the target's Generated directory."""
-    every = instructions(spec)
+    every = spec.registry.all(Instruction)
+    modules = _extension_modules(spec)
     renderers = Renderers(
-        RENDERERS
-        + tuple(renderer for module in _extension_modules(spec) for renderer in getattr(module, "RENDERERS", ()))
+        RENDERERS + tuple(renderer for module in modules for renderer in getattr(module, "RENDERERS", ()))
     )
+    kinds = table.KINDS | {
+        kind: name for module in modules for kind, name in getattr(module, "EA_FORM_KINDS", {}).items()
+    }
     registers = Registers(spec)
     definitions = Definitions(registers)
     features = Features(spec, every)
-    builder = Instructions(renderers, definitions, features, table.opcode_space_table(spec).length.field)
+    builder = Instructions(renderers, definitions, features, spec.registry.one(OpcodeSpaceTable).length.field)
     records = [record for instruction in every for record in builder.records(instruction)]
     return {
         "BedrockGenFeatures.td": file(features.records()),
         "BedrockGenRegisters.td": file(registers.all_records())
         + f"\ndefm : RemapAllTargetPseudoPointerOperands<{Registers.group_class(table.pointer_group(spec))}>;\n",
-        "BedrockGenTables.td": file(table.records(spec)),
+        "BedrockGenTables.td": file(table.records(spec, kinds)),
         "BedrockGenOperands.td": file([*definitions.records.values(), *definitions.allowed_records()]),
         "BedrockGenInstructions.td": file(
             records + builder.relation_records() + builder.alias_records() + decoder_tables(builder.widths),
-            header_classes({space.bytes * 8 for space in table.opcode_space_table(spec).spaces}),
+            header_classes({space.bytes * 8 for space in spec.registry.one(OpcodeSpaceTable).spaces}),
         ),
     }

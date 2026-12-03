@@ -1,4 +1,4 @@
-"""Instruction records: one per form, variant and value of each operand that splits the form (design D3)."""
+"""Instruction records: one per form, variant and value of each operand that splits the form."""
 
 from __future__ import annotations
 
@@ -155,15 +155,15 @@ class Instructions:
         for operand in form.operands():
             if operand.name not in choices and operand.name not in listed:
                 raise LoadError(f"{where}: the TableGen generator has no place for {operand.name}, which is not listed")
-        widths = {found.name: variant.encoding.run(letter).width for letter, found in form.fields.labelled()}
+        widths = form.widths(variant)
         body = [
             f"bits<{widths[operand.name] if context.place(operand) is Place.FIELD else 0}> {field_name(operand.name)};"
             for _, operand in operands
         ]
         body += _lets(header, widths)
-        signed = {operand.name for operand in form.payload if self.renderers.of(operand, where).signed_payload(operand)}
+        signed = {operand.name for operand in form.payload if operand.value_signed()}
         body += _payload_order(form, variant, [operand for _, operand in operands], signed, where)
-        if self.length_field in form.opcode_space.get().framing.text:
+        if self.length_field in form.opcode_space.get().framing.letters:
             body.append("let HasLength = 1;")
         repeat = instruction.repeat
         if repeat is not None and repeat.rep:
@@ -276,7 +276,7 @@ def _relations(name: str, form: Form, listed: list[Operand], choices: dict[str, 
         size = choices[limit.below.get().name].size
         if size is None:
             raise LoadError(f"{where}: the sum of {first.name} and {second.name} has no operation size")
-        rows.append(f"{name}, 1, {index[first.name]}, {index[second.name]}, {size.bytes * 8}")
+        rows.append(f"{name}, 1, {index[first.name]}, {index[second.name]}, {size.bits}")
     return [Record("", [f"BedrockOperandRelation<{row}>"]) for row in rows]
 
 

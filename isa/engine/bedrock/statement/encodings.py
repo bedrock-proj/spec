@@ -112,13 +112,12 @@ class Encoding:
 
 def templates(registry: Registry) -> list[Template]:
     """The templates of every instruction in the registry. Needs resolved references."""
-    table = next(entity for entity in registry if isinstance(entity, OpcodeSpaceTable))
+    table = registry.one(OpcodeSpaceTable)
     found: list[Template] = []
     memo = _Memo()
-    for instruction in registry:
-        if isinstance(instruction, Instruction):
-            for index, form in enumerate(instruction.forms):
-                found += _form(registry, table, instruction, index, form, memo)
+    for instruction in registry.all(Instruction):
+        for index, form in enumerate(instruction.forms):
+            found += _form(registry, table, instruction, index, form, memo)
     return found
 
 
@@ -142,8 +141,7 @@ def _form(
     listed = [name.get() for name in form.syntax_order]
     spans = _spans(form, listed)
     for variant in form.variants:
-        bits = {operand.name: variant.encoding.run(letter).width for letter, operand in form.fields.labelled()}
-        bits.update(variant.bits)
+        bits = form.widths(variant)
         allowed = {
             operand.name: operand.field_values(letter, bits[operand.name], where)
             for letter, operand in form.fields.labelled()
@@ -153,7 +151,7 @@ def _form(
         )
         trailing = tuple(f"<{operand.notation(variant.bits[operand.name])}>" for operand in form.payload)
         for size, spellings in _spellings(instruction, form, where):
-            writing = Writing(bits, payload, allowed, size.bytes * 8 if size is not None else None, where)
+            writing = Writing(bits, payload, allowed, size.bits if size is not None else None, where)
             ways: list[Sequence[Spelled]] = []
             for operand in listed:
                 key = _written(operand, writing)

@@ -206,6 +206,13 @@ class Statements(Values):
         return self
 
 
+def integer_name(prefix: str, bits: int, signed: bool) -> str:
+    """How assembler syntax names an integer of bits bits: prefix, the width and s when it is signed (imm16s, disp8s,
+    abs64).
+    """
+    return f"{prefix}{bits}{'s' if signed else ''}"
+
+
 def field_integers(
     bits: int, signed: bool, width: int | None, values: frozenset[int] | None, unknown: bool
 ) -> Integers:

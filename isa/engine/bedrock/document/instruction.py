@@ -97,26 +97,23 @@ def _flag_lines[E: Enum](
     return found
 
 
-def every_instruction(spec: IsaSpec) -> list[Instruction]:
-    """Every instruction of the base and the extensions, in unit and instruction order."""
-    return [instruction for unit in spec.units for instruction in unit.content(INSTRUCTIONS) or ()]
-
-
 def table_users(spec: IsaSpec, table: object) -> list[Instruction]:
     """Every instruction of every unit with an operand that selects a value of the table, by name."""
-    found = [instruction for instruction in every_instruction(spec) if instruction.selects(table)]
+    found = [instruction for instruction in spec.registry.all(Instruction) if instruction.selects(table)]
     return sorted(found, key=lambda found: found.name)
 
 
 def supervisor(render: Render, instructions: Collection[Any, Instruction], spec: IsaSpec) -> str:
     """Every instruction of every unit that runs only in supervisor mode, by name."""
-    found = [instruction for instruction in every_instruction(spec) if instruction.privilege is Privilege.SUPERVISOR]
+    found = [
+        instruction for instruction in spec.registry.all(Instruction) if instruction.privilege is Privilege.SUPERVISOR
+    ]
     return render.template("instruction_list.tex.j2", instructions=sorted(found, key=lambda found: found.name))
 
 
 def chosen_instructions(spec: IsaSpec, names: Sequence[str]) -> set[str]:
     """The named instructions, each by its name; a name no instruction has is an error."""
-    known = {instruction.name for instruction in every_instruction(spec)}
+    known = {instruction.name for instruction in spec.registry.all(Instruction)}
     unknown = [name for name in names if name not in known]
     if unknown:
         raise LoadError(f"no instruction {', '.join(unknown)}")
@@ -127,11 +124,12 @@ def entries(
     render: Render,
     instructions: Collection[Any, Instruction],
     sail: Callable[[], SailReference],
+    spec: IsaSpec,
     sections: Sequence[InstructionSection] = (),
     chosen: set[str] | None = None,
 ) -> str:
     """The entry of each instruction of the collection, or of each one in chosen when it is given."""
-    table = next(entity for entity in render.entities if isinstance(entity, OpcodeSpaceTable))
+    table = spec.registry.one(OpcodeSpaceTable)
     events = {"relation": table.operand_relation_event.get().name, "reserved": table.reserved_value_event.get().name}
     operations = sail().operations
     return "\n".join(
@@ -168,7 +166,9 @@ def sail_helpers(
     """
     reference = sail()
     shown = {
-        instruction.path for instruction in every_instruction(spec) if chosen is None or instruction.name in chosen
+        instruction.path
+        for instruction in spec.registry.all(Instruction)
+        if chosen is None or instruction.name in chosen
     }
     areas = reference.areas(operation for path, operation in reference.operations.items() if path in shown)
     return render.template(
@@ -268,8 +268,7 @@ def syntax(instruction: Instruction, form: Form, where: str) -> list[str]:
             text += "/" + operand.name
     lines = []
     for variant in form.variants:
-        widths = {operand.name: variant.encoding.run(letter).width for letter, operand in form.fields.labelled()}
-        widths.update(variant.bits)
+        widths = form.widths(variant)
         payload = {operand.name for operand in form.payload}
         listed = [name.get().written(widths, payload) for name in form.syntax_order]
         lines.append(text + (" " + ", ".join(listed) if listed else ""))

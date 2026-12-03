@@ -16,7 +16,11 @@ from bedrock.unit.scope import EaProfileName
 class EaKind(DeclarationKind[Unit, EaProfile]):
     def check(self, context: LoadContext, unit: Unit, profile: EaProfile) -> None:
         context.space(EaProfileName, None, Name.noun).add(Name(profile.identity), profile.path)
-        profile.update.resolve(context.visible_members(UpdateAmount, unit.path), profile.path)
+        update = profile.update
+        update.use_amounts(
+            context.member(UpdateAmount, update.base, unit.path, f"{profile.path}: base update"),
+            context.member(UpdateAmount, update.index, unit.path, f"{profile.path}: index update"),
+        )
         self._check_shared(context, profile)
         escapes = {length for form in profile.all_forms for length in form.escape_lengths()}
         for form in profile.all_forms:
@@ -33,8 +37,7 @@ class EaKind(DeclarationKind[Unit, EaProfile]):
                     assert field is not None
                     field.check_field_width(letter, pattern.run(letter).width, form.path)
             if isinstance(form, CompactForm):
-                # Each value of the size field selects a payload.
-                form.encodings()
+                form.check_payloads()
 
     @staticmethod
     def _check_shared(context: LoadContext, profile: EaProfile) -> None:
@@ -43,9 +46,7 @@ class EaKind(DeclarationKind[Unit, EaProfile]):
         for shared in profile.shared:
             form = shared.get()
             owner = next(
-                found.path
-                for found in context.registry
-                if isinstance(found, EaProfile) and any(own is form for own in found.forms)
+                found.path for found in context.registry.all(EaProfile) if any(own is form for own in found.forms)
             )
             if first is None:
                 first = (form.path, owner)

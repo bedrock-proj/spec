@@ -11,9 +11,6 @@ from bedrock.tablegen.operand import Context, OperandRenderer
 from bedrock.tablegen.table import profile_name
 from bedrock.tablegen.td import identifier, string
 
-# The EA form kinds whose payload is the operand's value at its width.
-IMMEDIATE_KINDS = frozenset({"immediate", "float_immediate"})
-
 
 def _implementation_group(operand: EaOperand) -> RegisterGroup | None:
     """The register group whose width the operand takes, when that width follows an implementation width rule."""
@@ -23,7 +20,7 @@ def _implementation_group(operand: EaOperand) -> RegisterGroup | None:
     if not isinstance(target, RegisterOperand):
         return None
     group = target.group.get()
-    return group if isinstance(group.width, str) else None
+    return group if group.rule is not None else None
 
 
 class EaRenderer(OperandRenderer[EaOperand]):
@@ -42,7 +39,7 @@ class EaRenderer(OperandRenderer[EaOperand]):
             # The width of a register group that follows an implementation width rule: a line writes the group's
             # identifier as the scale (U-285). An immediate form would need the width of its payload.
             group = _implementation_group(operand)
-            immediates = [form for form in forms if form.kind in IMMEDIATE_KINDS and form.path not in excluded]
+            immediates = [form for form in forms if form.YIELDS_VALUE and form.path not in excluded]
             if group is None or immediates:
                 raise LoadError(f"{context.where}: EA operand {operand.name} has no width")
             width, scale = 0, group.identifier

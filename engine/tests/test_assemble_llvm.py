@@ -54,8 +54,7 @@ def _features(isa: IsaSpec) -> str:
     """The LLVM feature of each CPUID field that a form requires: the field's identity (BedrockGenFeatures.td)."""
     fields = {
         field.identity
-        for entity in isa.registry
-        if isinstance(entity, Instruction)
+        for entity in isa.registry.all(Instruction)
         for form in entity.forms
         for field in form.requirements
     }

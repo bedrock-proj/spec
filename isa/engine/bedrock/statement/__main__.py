@@ -27,7 +27,7 @@ def main(arguments: list[str]) -> int:
     options = parser.parse_args(arguments)
     spec = read_isa(options.spec)
     found = templates(spec.registry)
-    registers = frozenset(entity.name.upper() for entity in spec.registry if isinstance(entity, Register))
+    registers = frozenset(entity.name.upper() for entity in spec.registry.all(Register))
     status = 0
     for line in options.lines:
         try:

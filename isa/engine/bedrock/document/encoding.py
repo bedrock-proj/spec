@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 from bedrock.document.bit_diagram import Segment, diagram_bytes
-from bedrock.document.instruction import every_instruction, form_view
+from bedrock.document.instruction import form_view
+from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
-from bedrock.ea.form.compact.escape import EscapeForm
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
@@ -57,9 +57,7 @@ def headers(render: Render, table: OpcodeSpaceTable) -> str:
 
 def record(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
     """The parts of an instruction record and the byte counts each can have (manual 5.1, 5.4)."""
-    descriptors = {
-        size for entity in render.entities if isinstance(entity, EscapeForm) for size in entity.escape_lengths()
-    }
+    descriptors = {size for entity in render.entities if isinstance(entity, EaForm) for size in entity.escape_lengths()}
     payloads = {
         found.payload.bits // 8
         for entity in render.entities
@@ -69,7 +67,7 @@ def record(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
     }
     payloads |= {
         bits // 8
-        for instruction in every_instruction(spec)
+        for instruction in spec.registry.all(Instruction)
         for form in instruction.forms
         for variant in form.variants
         for bits in variant.bits.values()
@@ -138,7 +136,7 @@ def examples(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
     order, as that instruction's page draws it (manual 5.5).
     """
     chosen: dict[str, tuple[Instruction, int]] = {}
-    for instruction in every_instruction(spec):
+    for instruction in spec.registry.all(Instruction):
         for index, form in enumerate(instruction.forms):
             chosen.setdefault(form.opcode_space.path, (instruction, index))
     parts = []

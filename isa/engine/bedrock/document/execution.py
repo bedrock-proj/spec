@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from bedrock.collection import Collection
-from bedrock.document.instruction import every_instruction
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
 from bedrock.instruction.operand.access import Access
@@ -18,7 +17,7 @@ from bedrock.stack_record import StackRecord
 def stack_accesses(render: Render, instructions: Collection[Any, Instruction], spec: IsaSpec) -> str:
     """Each instruction, the range of its stack access from the SP before it, and the slots of the record."""
     rows = []
-    for instruction in sorted(every_instruction(spec), key=lambda found: found.name):
+    for instruction in sorted(spec.registry.all(Instruction), key=lambda found: found.name):
         # A mnemonic's implicit operand is the same object in every form; list it once.
         operands = {
             id(operand): operand
@@ -54,7 +53,7 @@ def memory_pairs(render: Render, instructions: Collection[Any, Instruction], spe
     """Every instruction of every unit with a form that has two EA operands, by name."""
     found = [
         instruction
-        for instruction in every_instruction(spec)
+        for instruction in spec.registry.all(Instruction)
         if any(sum(isinstance(operand, EaOperand) for operand in form.operands()) > 1 for form in instruction.forms)
     ]
     return render.template("instruction_list.tex.j2", instructions=sorted(found, key=lambda found: found.name))
@@ -62,5 +61,5 @@ def memory_pairs(render: Render, instructions: Collection[Any, Instruction], spe
 
 def stack_records(render: Render, records: Collection[Any, StackRecord], spec: IsaSpec) -> str:
     """Each stack record of every unit: its name and each slot with its description."""
-    found = [entity for entity in spec.registry if isinstance(entity, StackRecord)]
+    found = spec.registry.all(StackRecord)
     return render.template("stack_records.tex.j2", records=found)
