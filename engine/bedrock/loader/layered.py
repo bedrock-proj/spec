@@ -8,7 +8,8 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.entity import spread_tbd
 from bedrock.loader.context import LoadContext
-from bedrock.loader.kind import CollectionKind, Kind, Owner, check_prose
+from bedrock.loader.kind import CollectionKind, Kind, Owner
+from bedrock.loader.prose import check_prose
 from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys
 from bedrock.loader.registry import Registry

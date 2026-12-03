@@ -9,7 +9,8 @@ from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
-from bedrock.loader.kind import CollectionKind, load_element
+from bedrock.loader.element import load_element
+from bedrock.loader.kind import CollectionKind
 from bedrock.state_record import StateRecord
 from bedrock.unit import Unit
 

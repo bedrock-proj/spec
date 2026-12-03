@@ -18,13 +18,16 @@ from bedrock.errors import LoadError
 from bedrock.instruction.operand import Operand
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
+from bedrock.loader.addition import apply_additions
 from bedrock.loader.context import LoadContext
 from bedrock.loader.element import members
 from bedrock.loader.family import kind_literal
-from bedrock.loader.kind import CollectionKind, Kind, apply_additions, bind_prose, check_prose, check_value_tables
+from bedrock.loader.kind import CollectionKind, Kind
+from bedrock.loader.prose import bind_prose, check_prose
 from bedrock.loader.references import resolve_all
 from bedrock.loader.registration import check_collection, check_keys, register
 from bedrock.loader.registry import Registry
+from bedrock.loader.value_tables import check_value_tables
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table import OperandTable
 from bedrock.register.width import WidthRule
