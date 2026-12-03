@@ -33,24 +33,24 @@ slot from the GOT base is negative.
 Each slot of the GOT is 8-byte aligned and holds one 64-bit address that position-independent code or the loader
 reads. A relocation whose calculation uses $\operatorname{got}(\mathit{symbol})$ needs a GOT slot for its symbol. The
 link allocates that slot in the GOT of the object, or uses the slot that the symbol already has. In a linked image,
-when the final binding fixes the value of a slot, the link writes that value to the slot. Otherwise, the link emits one
+when the final binding fixes the value of a slot, the static linker writes that value to the slot. Otherwise, the static linker emits one
 dynamic relocation for the slot:
 \begin{itemize}
 \item \BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT} when another object defines the symbol or can preempt it.
 \item \BedrockRef{elf/relocations/R_BEDROCK_RELATIVE} when the image defines the symbol, no other object can preempt it,
-and its type is not ifunc.
+and its type is not \texttt{STT\_GNU\_IFUNC}.
 \item \BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE} when the image defines the symbol, no other object can preempt it,
-and its type is ifunc.
+and its type is \texttt{STT\_GNU\_IFUNC}.
 \end{itemize}
 
-Each PLT entry is code that a near call can target. A linker computes $\operatorname{plt}(\mathit{symbol})$ as
+Each PLT entry is code that a near call can target. A static linker computes $\operatorname{plt}(\mathit{symbol})$ as
 $\mathit{symbol}$ when all of these conditions hold:
 \begin{itemize}
 \item The final binding defines the symbol in the image.
 \item No other object can preempt the symbol.
-\item The type of the symbol is not ifunc.
+\item The type of the symbol is not \texttt{STT\_GNU\_IFUNC}.
 \end{itemize}
-For each other symbol, the linker makes a PLT entry in the image, and $\operatorname{plt}(\mathit{symbol})$ is the
+For each other symbol, the static linker makes a PLT entry in the image, and $\operatorname{plt}(\mathit{symbol})$ is the
 address of that entry. A branch or call relocation, from \BedrockRef{elf/relocations/R_BEDROCK_BRDISP8S} through
 \BedrockRef{elf/relocations/R_BEDROCK_CALL32S}, uses $\operatorname{plt}(\mathit{symbol})$ in place of
 $\mathit{symbol}$ in its calculation. A function address in the GOT or the PLT is a near-call entry address.
@@ -60,7 +60,7 @@ $\mathit{symbol}$ in its calculation. A function address in the GOT or the PLT i
 When a shared object defines a function, an executable image may take the address of that function with a relocation
 that does not use $\operatorname{got}(\mathit{symbol})$. The PLT entry of that function in the executable is then the
 address of the function. The dynamic symbol of the function in the executable has that address as its value, the
-section index \texttt{SHN\_UNDEF} and the type function. The loader binds every reference to the function in every
+section index \texttt{SHN\_UNDEF} and the type \texttt{STT\_FUNC}. The loader binds every reference to the function in every
 object to that address. The \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} of that PLT entry is the only exception.
 It binds to the definition in the shared object.
 
@@ -82,8 +82,8 @@ field from the start of the instruction, as \nameref{bedrock-section:relocations
 
 The jump of a PLT entry reads an 8-byte aligned GOT slot of its symbol. That slot is a slot of \texttt{.got.plt} that
 \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} fills, or the slot of \texttt{.got} that
-\BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT} fills for the same symbol. A linker uses the slot of \texttt{.got} only
-when the type of the symbol is not ifunc and the PLT entry is not the address of the function under
+\BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT} fills for the same symbol. A static linker uses the slot of \texttt{.got} only
+when the type of the symbol is not \texttt{STT\_GNU\_IFUNC} and the PLT entry is not the address of the function under
 \nameref{bedrock-section:dynamic_linking:function-addresses}. The object then has no
 \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} for that PLT entry.
 
@@ -102,12 +102,12 @@ segment register.
 \subsection{GOT Relaxation}\label{bedrock-section:dynamic_linking:got-relaxation}
 
 A GOT relaxation replaces an instruction that reads the GOT slot of a symbol with an instruction that uses the address
-of the symbol. A linker relaxes a GOT reference only when all of these conditions hold:
+of the symbol. A static linker relaxes a GOT reference only when all of these conditions hold:
 \begin{itemize}
 \item \BedrockRef{elf/relocations/R_BEDROCK_RELAX} marks the relocation of the reference.
 \item The final binding defines the symbol in the image.
 \item No other object can preempt the symbol.
-\item The type of the symbol is not ifunc.
+\item The type of the symbol is not \texttt{STT\_GNU\_IFUNC}.
 \item In an \texttt{ET\_DYN} image, the section index of the symbol is not \texttt{SHN\_ABS}.
 \item The source addend of the reference is 0.
 \item The result of the replacement relocation fits its field.
@@ -117,7 +117,7 @@ When the source addend is 0, the ELF addend of the reference is $\delta$ of
 \nameref{bedrock-section:relocations:expression-model}. Byte 0 of the instruction is then at the place minus the ELF
 addend.
 
-The table gives each instruction that a linker can relax, with its relocation and its length in bytes. It also gives
+The table gives each instruction that a static linker can relax, with its relocation and its length in bytes. It also gives
 the instruction and the relocation that replace it. The table shows \BedrockRef{isa/registers/GENERAL/R0} in place of
 each register operand.
 
@@ -127,7 +127,7 @@ relocation has the symbol, the place and the ELF addend of the original relocati
 
 \BedrockFragment{elf/GOT}{relaxations}
 
-When no reference to the GOT slot of a symbol remains after relaxation, a linker creates no GOT slot for that symbol.
+When no reference to the GOT slot of a symbol remains after relaxation, a static linker creates no GOT slot for that symbol.
 
 \subsection{Landing Requirements}\label{bedrock-section:dynamic_linking:landing-requirements}
 

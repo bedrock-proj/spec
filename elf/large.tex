@@ -1,4 +1,4 @@
 A program of the large model makes no assumption about where its code and data are. Code that cannot reach a target
 with a direct transfer loads the full 64-bit address and transfers through it. Every address of data, of a GOT slot or
-of a PLT entry is a 64-bit value. A linker may relax an instruction that holds such an address to a shorter encoding,
+of a PLT entry is a 64-bit value. A static linker may relax an instruction that holds such an address to a shorter encoding,
 as \nameref{bedrock-section:relocations:linker-relaxation} gives.

@@ -23,7 +23,7 @@ defines for that field.
 
 \BedrockFragment{elf/HEADER}{identification}
 
-A file that has a symbol of the type ifunc (\nameref{bedrock-section:sections_and_symbols:symbol-model}) holds
+A file that has a symbol of the type \texttt{STT\_GNU\_IFUNC} (\nameref{bedrock-section:sections_and_symbols:symbol-model}) holds
 \texttt{ELFOSABI\_GNU} in \texttt{EI\_OSABI}. Each other file holds \texttt{ELFOSABI\_NONE} in \texttt{EI\_OSABI}. A
 consumer rejects a file when a field of its \texttt{e\_ident} holds a value that the table does not give for that
 field.

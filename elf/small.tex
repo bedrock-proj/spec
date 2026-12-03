@@ -4,7 +4,7 @@ register. Branches and calls
 use 32-bit relative targets. A data address comes from a 32-bit PC-relative displacement, or from a GOT slot that a
 32-bit PC-relative displacement reaches.
 
-A linker may replace a GOT access with a direct access as \nameref{bedrock-section:dynamic_linking:got-relaxation}
+A static linker may replace a GOT access with a direct access as \nameref{bedrock-section:dynamic_linking:got-relaxation}
 gives. It may replace a TLSDESC access as
-\nameref{bedrock-section:thread_local_storage:tlsdesc-local-exec-relaxation} gives. A linker may also relax a
+\nameref{bedrock-section:thread_local_storage:tlsdesc-local-exec-relaxation} gives. A static linker may also relax a
 relative reference to a shorter encoding as \nameref{bedrock-section:relocations:linker-relaxation} gives.

@@ -42,7 +42,7 @@ hold the result \texttt{0x80000000}.
 
 When the field does not hold the result, the Overflow column of that table gives what happens:
 \begin{itemize}
-\item error: the linker rejects the relocation, and the link fails.
+\item error: the static linker rejects the relocation, and the link fails.
 \item wraps: the field holds the low bits of the result.
 \end{itemize}
 
@@ -71,7 +71,7 @@ supports every type that the table gives.
 
 Types \texttt{0xe000} through \texttt{0xefff} are private. This ABI assigns no type in that range. A tool may use a
 private type for an experiment. A portable object has no relocation of a private type. Each other type that the
-table does not give is reserved. A linker or a loader rejects a relocation of a reserved type. It also rejects a
+table does not give is reserved. A static linker or a loader rejects a relocation of a reserved type. It also rejects a
 relocation of a private type that it does not implement.
 
 \BedrockFragment{elf/relocations}{types}
@@ -99,13 +99,12 @@ the \texttt{PT\_TLS} segment of the loaded object that defines it.
 \item \BedrockRef{elf/relocations/R_BEDROCK_IMAGE_REL32S} and \BedrockRef{elf/relocations/R_BEDROCK_IMAGE_REL64} write
 offsets from the image base.
 \item \BedrockRef{elf/relocations/R_BEDROCK_RELAX} through \BedrockRef{elf/relocations/R_BEDROCK_SUB_ULEB128} mark
-the code that a linker may relax. They also keep the values that a relaxation changes.
+the code that a static linker may relax. They also keep the values that a relaxation changes.
 \nameref{bedrock-section:relocations:linker-relaxation} gives the rules for both.
 \end{itemize}
 
 The image base of an image is the lowest run-time address of a \texttt{PT\_LOAD} segment of that image. A static
-linker defines the hidden symbol \texttt{\_\_executable\_start} with the image base as its value. Code gets the image
-base with a PC-relative reference to that symbol.
+linker defines the hidden symbol \texttt{\_\_executable\_start} with the image base as its value.
 
 A static linker resolves \BedrockRef{elf/relocations/R_BEDROCK_TLS_MODULE_OFFSET32} and
 \BedrockRef{elf/relocations/R_BEDROCK_TLS_MODULE_OFFSET64} only when the image that it links defines the symbol. For
@@ -129,7 +128,7 @@ field that the encoding holds outside the payload is a place only when it is one
 in the same relocation section. It has no field.
 \end{itemize}
 \BedrockRef{elf/relocations/R_BEDROCK_NONE} makes the section that holds its place depend on the section that defines
-its symbol. A linker that keeps the section of the place also keeps the defining section.
+its symbol. A static linker that keeps the section of the place also keeps the defining section.
 
 Two relocations of an object have the same place only in these cases:
 \begin{itemize}
@@ -167,34 +166,34 @@ A data word that holds the distance from itself to a symbol uses an annotation. 
 \subsection{Linker Relaxation}\label{bedrock-section:relocations:linker-relaxation}
 
 Linker relaxation is a change that makes the code of a section shorter after a static linker places the section. The
-linker replaces an instruction with a shorter encoding, or it removes the instruction. A linker relaxes an instruction
+linker replaces an instruction with a shorter encoding, or it removes the instruction. A static linker relaxes an instruction
 only when \BedrockRef{elf/relocations/R_BEDROCK_RELAX} marks a relocation of the instruction, or when the instruction
 is padding of \BedrockRef{elf/relocations/R_BEDROCK_ALIGN}.
 
 A shorter encoding of an instruction is the same instruction with the same operands and a narrower payload for a field
 that a relocation writes. Its encoded length is its required length, as the Bedrock Programmer's Reference Manual
 defines it. The relocation of the narrower payload has the calculation of the original relocation and the width of the
-narrower payload. A linker uses a shorter encoding only when the narrower field is a place of such a relocation and the
+narrower payload. A static linker uses a shorter encoding only when the narrower field is a place of such a relocation and the
 narrower field holds the result of that relocation. For example, a \BedrockRef{isa/instructions/CALL} with a 32-bit
 target and \BedrockRef{elf/relocations/R_BEDROCK_CALL32S} becomes a \BedrockRef{isa/instructions/CALL} with a 16-bit
 target and \BedrockRef{elf/relocations/R_BEDROCK_CALL16S} when a signed 16-bit field holds the result.
 
 When a relaxation removes bytes, each later byte of the section moves to a lower address by the number of removed
-bytes. The linker changes each symbol value, symbol size and relocation place that the move changes. A relaxation can
-also move a field inside its instruction. When the relocation of that field subtracts $\mathit{place}$, the linker
-changes its ELF addend by the change of $\delta$ of \nameref{bedrock-section:relocations:expression-model}. The linker
+bytes. The static linker changes each symbol value, symbol size and relocation place that the move changes. A relaxation can
+also move a field inside its instruction. When the relocation of that field subtracts $\mathit{place}$, the static linker
+changes its ELF addend by the change of $\delta$ of \nameref{bedrock-section:relocations:expression-model}. The static linker
 computes each relocation with the addresses after all relaxations.
 
 A relaxation does not change whether a reference uses a PLT entry.
 
 A relocation group is the set of relocations of one instruction, or of one instruction sequence that a relaxation
-replaces as a whole. A linker applies one relaxation to all relocations of a group, or it relaxes none of them.
+replaces as a whole. A static linker applies one relaxation to all relocations of a group, or it relaxes none of them.
 
 \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} gives padding before an instruction that must have an aligned address.
 Its place is the first byte of the padding, and its addend is the number of padding bytes. Each padding byte is a
 \BedrockRef{isa/instructions/NOP} instruction. The alignment is the smallest power of two that is greater than the
-addend. After placement and relaxation, the linker removes padding bytes until the byte after the padding has an
-address that is a multiple of the alignment. A linker applies \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} even when
+addend. After placement and relaxation, the static linker removes padding bytes until the byte after the padding has an
+address that is a multiple of the alignment. A static linker applies \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} even when
 it relaxes no instruction. When the padding is too short for the alignment, the link fails.
 
 A label-difference pair is two relocations at one place that give a field the first of two addresses minus the second.

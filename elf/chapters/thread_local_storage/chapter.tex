@@ -54,7 +54,7 @@ Code computes the address of a TLS variable as the \texttt{self} word plus the T
 
 A reference to a TLS variable may use local-exec only when the same program image defines the variable. The link must
 also know the offset of the variable from the TLS base. A reference in a shared object, and a reference to a variable that another object
-can preempt, uses TLSDESC. A linker may relax a TLSDESC reference to local-exec when the final binding and placement fix
+can preempt, uses TLSDESC. A static linker may relax a TLSDESC reference to local-exec when the final binding and placement fix
 the offset.
 
 For a reference to $S + k$, the code calls the descriptor of $S$ and adds $k$ to the offset that the call returns. The
@@ -122,7 +122,7 @@ and a TLSDESC reference that a static link cannot relax is a link error.
 
 \subsection{TLSDESC Local-Exec Relaxation}\label{bedrock-section:thread_local_storage:tlsdesc-local-exec-relaxation}
 
-A linker may relax a TLSDESC reference only after the final binding shows two facts. No other object can preempt the
+A static linker may relax a TLSDESC reference only after the final binding shows two facts. No other object can preempt the
 variable, and its offset from the TLS base is a link-time constant. The replacement instruction takes the place of both
 instructions and is as long as both together. Its length request gives that length, and the bytes after its natural
 encoding are 0. The replacement relocation applies to the immediate of the replacement instruction with the addend 0. A

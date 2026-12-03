@@ -5,5 +5,5 @@ target with a signed 32-bit displacement from the instruction, or with a signed 
 holds the image base. Data comes from the GOT through a PC-relative displacement, or from an offset from the image base
 when the data is in range. The GOT and the PLT belong to the image, and code reaches them in the same two ways. A
 full-width sequence or an image-base-relative sequence is always valid. When the target of a full-width reference is
-in range after final placement, a linker may relax the reference to a 32-bit payload, as
+in range after final placement, a static linker may relax the reference to a 32-bit payload, as
 \nameref{bedrock-section:relocations:linker-relaxation} gives.
