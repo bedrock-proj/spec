@@ -241,9 +241,15 @@ without a suffix. The assembler converts it to the format with round to nearest,
 \item \texttt{!} and an integer literal. The literal is the encoding of the value in the format, and it is less than
 $2^w$ for a format of $w$ bits. This form can give any encoding, an infinity or a NaN included. For example,
 \texttt{!0x7FC00000} in the \texttt{S} format is the quiet NaN with that encoding.
+\item \texttt{!}, the size suffix name of a format, and an integer literal. This form is for a floating-point
+immediate whose payload has another format than the operation size. The literal is the encoding of the value in the
+named format, and the payload has that format. The instruction converts the value to the operation size when it
+executes. For example, \texttt{FADD.D !S0x7FFFFFFF, F1} has the \texttt{S} NaN \texttt{0x7FFFFFFF} in a 32-bit
+payload.
 \end{itemize}
 A disassembler writes a finite value as a hexadecimal floating constant equal to the value, and any other value as
-\texttt{!} and a hexadecimal literal.
+\texttt{!} and a hexadecimal literal. When the payload has another format and its value does not convert exactly to
+the operation size, the disassembler writes \texttt{!}, the name of the payload format and a hexadecimal literal.
 
 \subsubsection{Names}\label{bedrock-section:instruction_reference:names}
 
