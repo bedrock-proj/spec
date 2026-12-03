@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
 from bedrock.bit_fields import BitFieldsMixin
 from bedrock.collection.emits_keys import EmitsKeysMixin
@@ -20,6 +20,9 @@ class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
     title: str
     description: str
     kind: str
+
+    # The payload is the operand's value at its width (an immediate), not part of an address.
+    YIELDS_VALUE: ClassVar[bool] = False
 
     def register_fields(self) -> dict[str, EaRegisterField]:
         """Each register field by its letter."""

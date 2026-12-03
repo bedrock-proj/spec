@@ -4,6 +4,8 @@ and the encodings of the EA forms of each profile.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from bedrock.ea.address import Address, FieldRegister, FixedRegister, Update
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
@@ -17,10 +19,11 @@ from bedrock.register.group import RegisterGroup
 from bedrock.tablegen.register import Registers, register_name
 from bedrock.tablegen.td import Record, code, identifier, string
 
+# The TableGen class of each EA form kind of the base ISA, as the target's BedrockClasses.td defines it. An extension
+# adds its kinds through EA_FORM_KINDS of its tablegen module.
 KINDS = {
     "memory": "EAMemory",
     "immediate": "EAImmediate",
-    "float_immediate": "EAFloatImmediate",
     "escape": "EAEscape",
     "extended": "EAExtended",
 }
@@ -110,20 +113,20 @@ def _address(form: EaForm, address: Address | None, pattern: str) -> list[str]:
     ]
 
 
-def _encoding_rows(profile: EaProfile) -> list[Record]:
+def _encoding_rows(profile: EaProfile, kinds: Mapping[str, str]) -> list[Record]:
     rows: list[Record] = []
     for index, form in enumerate(profile.all_forms):
-        rows.extend(_form_rows(profile, index, form))
+        rows.extend(_form_rows(profile, index, form, kinds))
     return rows
 
 
-def _row(profile: EaProfile, index: int, form: EaForm, bits: int, pattern: str, rest: list[str]) -> Record:
+def _row(profile: EaProfile, index: int, form: EaForm, kind: str, bits: int, pattern: str, rest: list[str]) -> Record:
     mask, value = _mask_value(pattern)
     head = [
         string(profile_name(profile)),
         string(form.identity),
         str(index),
-        KINDS[form.kind],
+        kind,
         str(bits),
         str(mask),
         str(value),
@@ -131,9 +134,11 @@ def _row(profile: EaProfile, index: int, form: EaForm, bits: int, pattern: str, 
     return Record("", [f"BedrockEAEncoding<{', '.join(head + rest)}>"])
 
 
-def _form_rows(profile: EaProfile, index: int, form: EaForm) -> list[Record]:
-    if form.kind not in KINDS:
+def _form_rows(profile: EaProfile, index: int, form: EaForm, kinds: Mapping[str, str]) -> list[Record]:
+    """kinds maps each EA form kind to its TableGen class."""
+    if form.kind not in kinds:
         raise LoadError(f"{form.path}: the TableGen generator has no EA form kind {form.kind}")
+    kind = kinds[form.kind]
     if isinstance(form, CompactForm):
         rows = []
         for found in form.encodings():
@@ -147,6 +152,7 @@ def _form_rows(profile: EaProfile, index: int, form: EaForm) -> list[Record]:
                     profile,
                     index,
                     form,
+                    kind,
                     profile.compact_bits,
                     pattern,
                     [str(descriptor), str(payload_bits), str(signed)] + _address(form, form.memory_address(), pattern),
@@ -156,12 +162,21 @@ def _form_rows(profile: EaProfile, index: int, form: EaForm) -> list[Record]:
     if isinstance(form, ExtendedForm):
         pattern = form.encoding.text
         return [
-            _row(profile, index, form, len(pattern), pattern, ["0", "0", "0"] + _address(form, form.address, pattern))
+            _row(
+                profile,
+                index,
+                form,
+                kind,
+                len(pattern),
+                pattern,
+                ["0", "0", "0"] + _address(form, form.address, pattern),
+            )
         ]
     raise LoadError(f"{form.path}: the TableGen generator cannot write the encodings of {type(form).__name__}")
 
 
-def records(spec: IsaSpec) -> list[Record]:
+def records(spec: IsaSpec, kinds: Mapping[str, str]) -> list[Record]:
+    """The opcode spaces, the length field and the EA encodings; kinds maps each EA form kind to its TableGen class."""
     table = opcode_space_table(spec)
     found: list[Record] = []
     for space in table.spaces:
@@ -186,5 +201,5 @@ def records(spec: IsaSpec) -> list[Record]:
     (invalid,) = length.invalid
     found.append(Record("", [f"BedrockLengthField<{low}, {width}, {length.base}, {invalid}>"]))
     for profile in profiles(spec):
-        found.extend(_encoding_rows(profile))
+        found.extend(_encoding_rows(profile, kinds))
     return found

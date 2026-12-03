@@ -98,7 +98,6 @@ from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register.group_selector import GroupSelectorMixin
 from bedrock.sail import cpuid
-from bedrock.tablegen.operand.ea import IMMEDIATE_KINDS
 
 pytestmark = pytest.mark.llvm
 
@@ -332,7 +331,7 @@ class Profile:
                 for number, payload in enumerate(_boundaries(found.payload.bits)):
                     covers = f"{form.identity} payload {payload:#x}"
                     choice = self.choice(value, payload, covers=covers, short=number == 0)
-                    yield replace(choice, immediate=form.kind in IMMEDIATE_KINDS)
+                    yield replace(choice, immediate=form.YIELDS_VALUE)
         for form in self.extended:
             length = form.descriptor_length()
             registers = _registers(form, form.encoding)

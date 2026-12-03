@@ -63,10 +63,13 @@ def instructions(spec: IsaSpec) -> list[Instruction]:
 def generate(spec: IsaSpec) -> dict[str, str]:
     """Each generated file by its name in the target's Generated directory."""
     every = instructions(spec)
+    modules = _extension_modules(spec)
     renderers = Renderers(
-        RENDERERS
-        + tuple(renderer for module in _extension_modules(spec) for renderer in getattr(module, "RENDERERS", ()))
+        RENDERERS + tuple(renderer for module in modules for renderer in getattr(module, "RENDERERS", ()))
     )
+    kinds = table.KINDS | {
+        kind: name for module in modules for kind, name in getattr(module, "EA_FORM_KINDS", {}).items()
+    }
     registers = Registers(spec)
     definitions = Definitions(registers)
     features = Features(spec, every)
@@ -76,7 +79,7 @@ def generate(spec: IsaSpec) -> dict[str, str]:
         "BedrockGenFeatures.td": file(features.records()),
         "BedrockGenRegisters.td": file(registers.all_records())
         + f"\ndefm : RemapAllTargetPseudoPointerOperands<{Registers.group_class(table.pointer_group(spec))}>;\n",
-        "BedrockGenTables.td": file(table.records(spec)),
+        "BedrockGenTables.td": file(table.records(spec, kinds)),
         "BedrockGenOperands.td": file([*definitions.records.values(), *definitions.allowed_records()]),
         "BedrockGenInstructions.td": file(
             records + builder.relation_records() + builder.alias_records() + decoder_tables(builder.widths),

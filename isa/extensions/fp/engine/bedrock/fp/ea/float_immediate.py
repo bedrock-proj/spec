@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal, Self
+from typing import ClassVar, Literal, Self
 
 from pydantic import model_validator
 
@@ -21,6 +21,8 @@ class FloatImmediateForm(CompactForm[CompactVariant, FloatPayload]):
     """A floating-point immediate (immsf, immdf). The format of the size that the size field selects is the format of
     the payload. Either format converts to the operation format under FSTATUS.RM.
     """
+
+    YIELDS_VALUE: ClassVar[bool] = True
 
     kind: Literal["float_immediate"]
 
