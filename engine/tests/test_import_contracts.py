@@ -16,11 +16,13 @@ PYPROJECT: dict[str, Any] = tomllib.loads((SPEC / "pyproject.toml").read_text())
 
 ENGINE = "engine"
 ISA = "isa/engine"
-GENERATOR = "generator"
 ELF = "elf/engine"
 C_ABI = "c/abi/engine"
 EXTENSIONS = sorted(str(path.parent.relative_to(SPEC)) for path in SPEC.glob("isa/extensions/*/engine/bedrock"))
-SOURCES = [ENGINE, ISA, GENERATOR, *EXTENSIONS, ELF, C_ABI]
+SOURCES = [ENGINE, ISA, *EXTENSIONS, ELF, C_ABI]
+
+# The engine directory also holds the common generator, which the engine core does not know.
+GENERATOR_MODULES = {"bedrock.generator"}
 
 # The ISA engine directory also holds the document and TableGen generators.
 ISA_GENERATORS = {"bedrock.document", "bedrock.tablegen"}
@@ -37,9 +39,8 @@ def modules(directory: str) -> set[str]:
     return found
 
 
-ENGINE_MODULES = modules(ENGINE)
+ENGINE_MODULES = modules(ENGINE) - GENERATOR_MODULES
 ISA_MODULES = modules(ISA) - ISA_GENERATORS
-GENERATOR_MODULES = modules(GENERATOR)
 EXTENSION_MODULES = set().union(*(modules(directory) for directory in EXTENSIONS))
 ELF_MODULES = modules(ELF)
 C_ABI_MODULES = modules(C_ABI)

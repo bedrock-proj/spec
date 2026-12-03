@@ -20,7 +20,6 @@ build-backend = "hatchling.build"
 packages = [
     "engine/bedrock",
     "isa/engine/bedrock",
-    "generator/bedrock",
     "isa/extensions/fp/engine/bedrock",
     "isa/extensions/fptransa/engine/bedrock",
     "isa/extensions/vector/engine/bedrock",
@@ -30,7 +29,6 @@ packages = [
 dev-mode-dirs = [
     "engine",
     "isa/engine",
-    "generator",
     "isa/extensions/fp/engine",
     "isa/extensions/fptransa/engine",
     "isa/extensions/vector/engine",
@@ -43,7 +41,6 @@ testpaths = ["engine/tests"]
 pythonpath = [
     "engine",
     "isa/engine",
-    "generator",
     "isa/extensions/fp/engine",
     "isa/extensions/fptransa/engine",
     "isa/extensions/vector/engine",
@@ -59,7 +56,6 @@ markers = [
 extraPaths = [
     "engine",
     "isa/engine",
-    "generator",
     "isa/extensions/fp/engine",
     "isa/extensions/fptransa/engine",
     "isa/extensions/vector/engine",

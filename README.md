@@ -11,13 +11,13 @@ The table lists what each directory holds.
 | `isa/` | The base instruction set: its declarations and prose |
 | `isa/extensions/` | One directory for each extension, with the same kinds of files as the base |
 | `engine/` | The engine core, which loads declarations and checks their keys and references without knowledge of the ISA, and the tests in `engine/tests/` |
+| `engine/bedrock/generator/` | The document writer and the LaTeX build, without knowledge of the ISA |
 | `isa/engine/` | The ISA engine, which loads the base and the extensions and generates the TableGen records and the reference manual |
 | `isa/extensions/*/engine/` | The parts of the ISA engine that an extension adds |
 | `elf/` | The ELF ABI: its declarations and prose |
 | `elf/engine/` | The ELF ABI engine, which loads the ELF ABI on top of the ISA and builds its document |
 | `c/abi/` | The C ABI: its declarations, prose and example assembly |
 | `c/abi/engine/` | The C ABI engine, which loads the C ABI on top of the ELF ABI and builds its document |
-| `generator/` | The document writer and the LaTeX build, without knowledge of the ISA |
 | `style/` | The LaTeX style of the reference manual |
 
 ## Requirements
