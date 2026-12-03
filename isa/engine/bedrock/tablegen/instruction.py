@@ -140,12 +140,15 @@ class Instructions:
         header_operands: dict[str, Operand] = {}
         header = _header(form, variant, choices, header_operands, where)
         operands: list[tuple[str, Operand]] = []
+        written: list[str] = []
         for name in form.syntax_order:
             operand = name.get()
             if operand.name in choices:
                 raise LoadError(f"{where}: {operand.name} splits the form and is also in the operand list")
-            operands.append((self.renderers.of(operand, where).operand(operand, context), operand))
-        listed = {operand.name for _, operand in operands}
+            text, parts = self.renderers.of(operand, where).written(operand, context, self.renderers)
+            written.append(text)
+            operands += parts
+        listed = {operand.name for _, operand in operands} | {name.get().name for name in form.syntax_order}
         for operand in form.operands():
             if operand.name not in choices and operand.name not in listed:
                 raise LoadError(f"{where}: the TableGen generator has no place for {operand.name}, which is not listed")
@@ -169,8 +172,7 @@ class Instructions:
         predicates = [self.features.predicate(field) for field in form.requirements]
         if predicates:
             body.append(f"let Predicates = [{', '.join(predicates)}];")
-        listed_fields = ", ".join("$" + field_name(operand.name) for _, operand in operands)
-        text = mnemonic + (" " + listed_fields if operands else "")
+        text = mnemonic + (" " + ", ".join(written) if written else "")
         name = "_".join(
             [identifier(instruction.identity), str(form_index), str(variant_index)]
             + [identifier(choice.name) for choice in choices.values()]

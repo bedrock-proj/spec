@@ -40,6 +40,7 @@ from typing import Any
 import pytest
 from ruamel.yaml import YAML
 from unlisted_instructions import DECLARATION, instruction_directories
+from unlisted_instructions import listed as listed_members
 
 from bedrock.bits import BitPattern
 from bedrock.ea.form import EaForm
@@ -59,11 +60,16 @@ from bedrock.instruction.operand.table import TableOperand
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.sail import cpuid
-from bedrock.tablegen import REPRESENTATIVE
 
 pytestmark = pytest.mark.llvm
 
 LLVM_BUILD = "BEDROCK_LLVM_BUILD"
+# The instructions that the list files name, which the comparison covers (spec toolchain/decode-agreement).
+LISTED = sorted(
+    YAML(typ="safe").load(member / DECLARATION)["name"]
+    for directory, member in instruction_directories(Path(__file__).resolve().parents[2] / "isa")
+    if member.name in listed_members(directory)
+)
 # The value between the ends of a payload or a wide field, cut to its width.
 OTHER = 0x0123456789ABCDEF
 # A padding byte: the processor ignores it (Instruction Record section).
@@ -899,7 +905,7 @@ def llvm_build() -> Path:
 
 @pytest.fixture(scope="module")
 def representatives(spec: IsaSpec) -> list[Instruction]:
-    return [entity for entity in spec.registry if isinstance(entity, Instruction) and entity.name in REPRESENTATIVE]
+    return [entity for entity in spec.registry if isinstance(entity, Instruction) and entity.name in LISTED]
 
 
 @pytest.fixture(scope="module")
@@ -908,7 +914,7 @@ def members(spec_root: Path) -> list[str]:
     return [
         member.name
         for _, member in instruction_directories(spec_root / "isa")
-        if yaml.load(member / DECLARATION)["name"] in REPRESENTATIVE
+        if yaml.load(member / DECLARATION)["name"] in LISTED
     ]
 
 
@@ -988,7 +994,7 @@ def _report(lines: list[str], count: int) -> str:
     return f"{len(lines)} of {count} encodings disagree:\n{shown}"
 
 
-@pytest.mark.parametrize("name", sorted(REPRESENTATIVE))
+@pytest.mark.parametrize("name", LISTED)
 def test_both_decoders_read_each_encoding_of_the_instruction_alike(
     spec: IsaSpec,
     representatives: list[Instruction],

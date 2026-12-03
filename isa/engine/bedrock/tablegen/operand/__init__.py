@@ -20,7 +20,7 @@ from bedrock.local_name import LocalName
 from bedrock.ref import Ref
 from bedrock.size import Size
 from bedrock.tablegen.register import Registers
-from bedrock.tablegen.td import Record
+from bedrock.tablegen.td import Record, field_name
 
 
 @dataclass(frozen=True)
@@ -168,6 +168,12 @@ class OperandRenderer[O: Operand](ABC):
     @abstractmethod
     def operand(self, operand: O, context: Context) -> str:
         """The TableGen operand type of the operand in the record."""
+
+    def written(self, operand: O, context: Context, renderers: Renderers) -> tuple[str, list[tuple[str, Operand]]]:
+        """The asm string of the operand's place in the syntax and the record operands in it, each with its TableGen
+        operand type: the operand itself, unless it is written as other operands of the form (an address).
+        """
+        return "$" + field_name(operand.name), [(self.operand(operand, context), operand)]
 
 
 class Renderers:
