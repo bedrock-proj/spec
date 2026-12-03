@@ -12,8 +12,9 @@ lint = ["ruff>=0.17", "import-linter>=2.17"]
 requires = ["hatchling>=1.33"]
 build-backend = "hatchling.build"
 
-# The bedrock namespace package is split over these source directories. An extension's engine directory joins both
-# lists, since the import contracts name its modules.
+# The bedrock namespace package is split over these source directories. An extension's engine directory joins these
+# lists and the pytest pythonpath, since the import contracts name its modules and the tests of a checkout read its
+# own copy rather than the copy an editable install points at.
 [tool.hatch.build.targets.wheel]
 packages = [
     "engine/bedrock",
@@ -36,7 +37,15 @@ dev-mode-dirs = [
 
 [tool.pytest.ini_options]
 testpaths = ["engine/tests"]
-pythonpath = ["engine", "isa/engine", "generator", "elf/engine"]
+pythonpath = [
+    "engine",
+    "isa/engine",
+    "generator",
+    "isa/extensions/fp/engine",
+    "isa/extensions/fptransa/engine",
+    "isa/extensions/vector/engine",
+    "elf/engine",
+]
 addopts = "-n auto -m 'not llvm'"
 markers = [
     "llvm: needs the LLVM build that BEDROCK_LLVM_BUILD names; run with -m llvm",
