@@ -1,0 +1,3 @@
+identifier: VOLATILE_REGISTER
+name: "volatile register"
+definition: "A register that a callee can change. A caller that needs its value after a call saves the value before the call."

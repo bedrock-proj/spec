@@ -23,6 +23,7 @@ packages = [
     "isa/extensions/fptransa/engine/bedrock",
     "isa/extensions/vector/engine/bedrock",
     "elf/engine/bedrock",
+    "c/abi/engine/bedrock",
 ]
 dev-mode-dirs = [
     "engine",
@@ -32,11 +33,12 @@ dev-mode-dirs = [
     "isa/extensions/fptransa/engine",
     "isa/extensions/vector/engine",
     "elf/engine",
+    "c/abi/engine",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["engine/tests"]
-pythonpath = ["engine", "isa/engine", "generator", "elf/engine"]
+pythonpath = ["engine", "isa/engine", "generator", "elf/engine", "c/abi/engine"]
 addopts = "-n auto -m 'not llvm'"
 markers = [
     "llvm: needs the LLVM build that BEDROCK_LLVM_BUILD names; run with -m llvm",
@@ -67,7 +69,7 @@ forbidden_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
     "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
-    "bedrock.document", "bedrock.generator", "bedrock.tablegen", "bedrock.elf",
+    "bedrock.document", "bedrock.generator", "bedrock.tablegen", "bedrock.elf", "bedrock.c_abi",
 ]
 
 [[tool.importlinter.contracts]]
@@ -99,6 +101,7 @@ forbidden_modules = [
     "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
     "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
     "bedrock.document", "bedrock.tablegen", "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.elf",
+    "bedrock.c_abi",
 ]
 
 [[tool.importlinter.contracts]]
@@ -111,6 +114,17 @@ source_modules = [
     "bedrock.document", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
 ]
 forbidden_modules = ["bedrock.elf"]
+
+[[tool.importlinter.contracts]]
+name = "The ISA and the ELF ABI do not know the C ABI"
+type = "forbidden"
+source_modules = [
+    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table", "bedrock.register",
+    "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record", "bedrock.state_record", "bedrock.term", "bedrock.unit", "bedrock.variant",
+    "bedrock.document", "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.tablegen", "bedrock.elf",
+]
+forbidden_modules = ["bedrock.c_abi"]
 
 [[tool.importlinter.contracts]]
 name = "The TableGen generator does not know the document generator"

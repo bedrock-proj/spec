@@ -1,0 +1,5 @@
+name: __floatuntisf
+kind: conversion
+operation: "Unsigned to binary32"
+signature: "float(u128)"
+replaces: {operator: convert, types: [u128, float]}

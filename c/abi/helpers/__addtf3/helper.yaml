@@ -1,0 +1,5 @@
+name: __addtf3
+kind: binary128
+operation: "Add"
+signature: "_Float128(_Float128, _Float128)"
+replaces: {operator: add, types: [_Float128]}

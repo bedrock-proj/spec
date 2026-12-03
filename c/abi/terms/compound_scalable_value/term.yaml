@@ -1,0 +1,3 @@
+identifier: COMPOUND_SCALABLE_VALUE
+name: "compound scalable value"
+definition: "An aggregate that has at least one scalable value as a member."

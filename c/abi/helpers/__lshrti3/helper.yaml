@@ -1,0 +1,5 @@
+name: __lshrti3
+kind: int128
+operation: "Logical shift right"
+signature: "u128(u128, int)"
+replaces: {operator: shift_right_logical, types: [u128]}

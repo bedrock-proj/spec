@@ -1,0 +1,3 @@
+identifier: FUNCTION_POINTER
+name: "function pointer"
+definition: "The 64-bit near-call entry address of a C function."
