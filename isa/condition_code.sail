@@ -22,6 +22,19 @@ function condition_test(condition, z, n, c, v) = match condition {
   CONDITION_CODE_GT => z == 0b0 & n == v,
 }
 
+// Conditions section of the Flags and Condition Codes chapter: each condition and its pair are opposite.
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
+private val prop_condition_pairs : (bits(1), bits(1), bits(1), bits(1)) -> bool
+function prop_condition_pairs(z, n, c, v) =
+  condition_test(CONDITION_CODE_T, z, n, c, v) != condition_test(CONDITION_CODE_F, z, n, c, v)
+  & condition_test(CONDITION_CODE_EQ, z, n, c, v) != condition_test(CONDITION_CODE_NE, z, n, c, v)
+  & condition_test(CONDITION_CODE_ULT, z, n, c, v) != condition_test(CONDITION_CODE_UGE, z, n, c, v)
+  & condition_test(CONDITION_CODE_MI, z, n, c, v) != condition_test(CONDITION_CODE_PL, z, n, c, v)
+  & condition_test(CONDITION_CODE_VS, z, n, c, v) != condition_test(CONDITION_CODE_VC, z, n, c, v)
+  & condition_test(CONDITION_CODE_ULE, z, n, c, v) != condition_test(CONDITION_CODE_UGT, z, n, c, v)
+  & condition_test(CONDITION_CODE_LT, z, n, c, v) != condition_test(CONDITION_CODE_GE, z, n, c, v)
+  & condition_test(CONDITION_CODE_LE, z, n, c, v) != condition_test(CONDITION_CODE_GT, z, n, c, v)
+
 $[sail_helper "Conditions"]
 val condition_holds : CONDITION_CODE -> bool
 function condition_holds(condition) = condition_test(condition, FLAGS[Z], FLAGS[N], FLAGS[C], FLAGS[V])

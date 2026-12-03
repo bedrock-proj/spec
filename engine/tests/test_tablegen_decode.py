@@ -664,7 +664,7 @@ union decode_result = { Decoded : (instruction, int), Rejected : event }
 
 val decode_one : instruction_record -> decode_result
 function decode_one(record) =
-  try Decoded((decode(record), instruction_length(record[7 .. 0]))) catch { Event(e, _) => Rejected(e) }
+  try Decoded((decode(record), instruction_length(record[7 .. 2]))) catch { Event(e, _) => Rejected(e) }
 
 // The instruction, the instruction after it, and whether a repeat takes the instruction after it for REP and for a
 // REPcc with another condition.
