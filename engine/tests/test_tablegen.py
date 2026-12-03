@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
+from ruamel.yaml import YAML
+from unlisted_instructions import DECLARATION, instruction_directories, listed
 
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
@@ -15,6 +19,7 @@ from bedrock.tablegen import generate as generate_module
 from bedrock.tablegen.__main__ import GENERATED, main
 from bedrock.tablegen.generate import generate
 from bedrock.tablegen.operand.value import ControlRegisterRenderer
+from bedrock.tablegen.td import identifier
 
 
 @pytest.fixture(scope="module")
@@ -46,8 +51,8 @@ def test_header_bits_follow_the_declaration(files: dict[str, str]) -> None:
 def test_every_listed_instruction_and_no_other() -> None:
     # The records follow the list files of the spec: the instructions they name and not one they leave out, as VADD.
     text = generate(load_isa(Path(__file__).resolve().parents[2]))["BedrockGenInstructions.td"]
-    for listed in ("SUB", "CMPXCHG", "FMOVCR", "VGATHER"):
-        assert f"\ndef {listed}_" in text
+    for name in ("SUB", "CMPXCHG", "FMOVCR", "VGATHER"):
+        assert f"\ndef {name}_" in text
     assert "\ndef VADD_" not in text
 
 
@@ -96,3 +101,56 @@ def test_check_reports_a_stale_checkout(spec_root: Path, tmp_path: Path) -> None
 def test_check_passes_a_current_checkout(spec_root: Path, tmp_path: Path) -> None:
     assert main([str(spec_root), "--llvm-project", str(tmp_path)]) == 0
     assert main([str(spec_root), "--llvm-project", str(tmp_path), "--check"]) == 0
+
+
+# The llvm-tblgen backends that the Bedrock target runs (its CMakeLists.txt).
+BACKENDS = (
+    "register-info",
+    "instr-info",
+    "subtarget",
+    "asm-writer",
+    "asm-matcher",
+    "disassembler",
+    "emitter",
+    "searchable-tables",
+)
+
+
+@pytest.mark.llvm
+def test_unlisted_instructions_pass_llvm_tblgen(spec: IsaSpec, llvm_build: Path, tmp_path: Path) -> None:
+    # The spec fixture registers the instructions that the list files leave out (U-120) with temporary encodings. Their
+    # records join the target's hand-written TableGen, and each backend takes them (spec toolchain/llvm-tablegen).
+    repo = Path(__file__).resolve().parents[2] / "isa"
+    unlisted = sorted(
+        YAML(typ="safe").load(member / DECLARATION)["name"]
+        for directory, member in instruction_directories(repo)
+        if member.name not in listed(directory)
+    )
+    assert unlisted
+    files = generate(spec)
+    for name in unlisted:
+        assert f"\ndef {identifier(name)}_" in files["BedrockGenInstructions.td"]
+    cache = (llvm_build / "CMakeCache.txt").read_text(encoding="utf-8")
+    source = Path(re.search(r"^CMAKE_HOME_DIRECTORY:INTERNAL=(.*)$", cache, re.MULTILINE)[1])
+    target = tmp_path / "Bedrock"
+    shutil.copytree(source / "lib/Target/Bedrock", target)
+    for name, text in files.items():
+        (target / GENERATED.name / name).write_text(text, encoding="utf-8")
+    for backend in BACKENDS:
+        run = subprocess.run(
+            [
+                llvm_build / "bin/llvm-tblgen",
+                f"-gen-{backend}",
+                "-I",
+                source / "include",
+                "-I",
+                target,
+                target / "Bedrock.td",
+                "-o",
+                tmp_path / f"{backend}.inc",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert run.returncode == 0 and not run.stderr, f"-gen-{backend}:\n{run.stderr}"

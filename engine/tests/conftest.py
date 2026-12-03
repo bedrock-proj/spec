@@ -76,6 +76,22 @@ def spec(spec_root: Path) -> IsaSpec:
     return load_isa(spec_root)
 
 
+# The environment variable that names the llvm-project build of a test with the llvm marker (design D7).
+LLVM_BUILD = "BEDROCK_LLVM_BUILD"
+
+
+@pytest.fixture(scope="session")
+def llvm_build() -> Path:
+    """The llvm-project build directory that BEDROCK_LLVM_BUILD names; a test that needs it fails without it."""
+    value = os.environ.get(LLVM_BUILD)
+    if not value:
+        pytest.fail(f"{LLVM_BUILD} names no llvm-project build directory")
+    build = Path(value)
+    if not (build / "bin/llvm-mc").is_file():
+        pytest.fail(f"{build} has no bin/llvm-mc")
+    return build
+
+
 def once(tmp_path_factory: pytest.TempPathFactory, name: str, build: Callable[[Path], None]) -> Path:
     """The directory name that build fills, built once per test run: every xdist worker of the run gets the same
     directory.
