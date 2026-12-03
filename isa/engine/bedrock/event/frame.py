@@ -16,11 +16,14 @@ from bedrock.slot_record import SlotRecord
 from bedrock.slot_record.field import ValueField
 from bedrock.slot_record.slot import RegisterSlot
 
+# What a frame header field describes instead of holding a register.
+FrameMetaKind = Literal["frame_size", "frame_type", "event_code"]
+
 
 class FrameMetaField(BitField):
     """A header field that describes the frame or the event rather than holding a register."""
 
-    kind: Literal["frame_size", "frame_type", "event_code"]
+    kind: FrameMetaKind
 
 
 class FramePackedSlot(PackedSlot[ValueField | FrameMetaField]):
@@ -35,7 +38,7 @@ class EventFrame(SlotRecord[RegisterSlot | FramePackedSlot | NamedSlot]):
     description: str
     payload_slots: Collection[Name[CollectionScope], NamedSlot] = Field(default_factory=lambda: Collection((), ()))
 
-    def meta_field_width(self, kind: str) -> int:
+    def meta_field_width(self, kind: FrameMetaKind) -> int:
         """The width of the header field of a metadata kind."""
         for slot in self.slots:
             if isinstance(slot, FramePackedSlot):
