@@ -15,6 +15,7 @@ from bedrock.instruction import Instruction
 from bedrock.instruction.operand.access import Access
 from bedrock.instruction.operand.memory import MemoryOperand
 from bedrock.isa import IsaSpec
+from bedrock.loader.registry import Registry
 from bedrock.register.width import WidthRule
 from bedrock.slot.named import NamedSlot
 from bedrock.slot.packed import PackedSlot
@@ -61,8 +62,9 @@ class Row:
 
 def record(render: Render, declared: StateRecord, spec: IsaSpec) -> str:
     """The record's size and alignment, its diagram, its slot table and the layout of each packed slot."""
-    rule = _rule(declared)
-    sizes = _sizes(declared, rule)
+    rule = _rule(declared, spec.registry)
+    values = rule.values(spec.registry) if rule is not None else (0,)
+    sizes = _sizes(declared, rule, values)
     symbol = rule.symbol if rule is not None else None
     rows: list[Row] = []
     index = 0
@@ -77,7 +79,7 @@ def record(render: Render, declared: StateRecord, spec: IsaSpec) -> str:
         index += count
         last_offset, last_unit = sizes[index - 1]
         end = Size(last_offset.constant + last_unit.constant, last_offset.factor + last_unit.factor)
-    total = _total(declared, rule)
+    total = _total(declared, rule, values)
     if total is None or total != end:
         rows.append(_padding(end, _minus(total, end) if total is not None else None))
     view = {
@@ -153,11 +155,11 @@ def _meaning(render: Render, slot: Any) -> str:
     return escape(slot.description)
 
 
-def _rule(declared: StateRecord) -> WidthRule | None:
+def _rule(declared: StateRecord, registry: Registry) -> WidthRule | None:
     """The width rule the record's sizes follow; a record follows at most one."""
     rules = {id(unit.rule): unit.rule for unit in declared.units if unit.rule is not None}
     if len(rules) > 1:
-        values = {rule.values for rule in rules.values()}
+        values = {rule.values(registry) for rule in rules.values()}
         symbols = {rule.symbol for rule in rules.values()}
         if len(values) > 1 or len(symbols) > 1:
             raise LoadError(f"{declared.path} follows width rules with different values")
@@ -174,9 +176,8 @@ def _fit(points: list[tuple[int, int]], what: str) -> Size:
     return Size(int(constant), factor)
 
 
-def _sizes(declared: StateRecord, rule: WidthRule | None) -> list[tuple[Size, Size]]:
-    """Each unit's offset and size."""
-    values = rule.values if rule is not None else (0,)
+def _sizes(declared: StateRecord, rule: WidthRule | None, values: tuple[int, ...]) -> list[tuple[Size, Size]]:
+    """Each unit's offset and size, from the record's layout at each value of its width rule."""
     layouts = [declared.layout(value)[0] for value in values]
     symbols = [rule.symbol_value(value) if rule is not None else 0 for value in values]
     sizes = []
@@ -192,11 +193,11 @@ def _sizes(declared: StateRecord, rule: WidthRule | None) -> list[tuple[Size, Si
     return sizes
 
 
-def _total(declared: StateRecord, rule: WidthRule | None) -> Size | None:
+def _total(declared: StateRecord, rule: WidthRule | None, values: tuple[int, ...]) -> Size | None:
     """The record size, or None when the end padding makes it not linear in the width symbol."""
     if rule is None:
         return Size(declared.layout(0)[1], Fraction(0))
-    points = [(rule.symbol_value(value), declared.layout(value)[1]) for value in rule.values]
+    points = [(rule.symbol_value(value), declared.layout(value)[1]) for value in values]
     try:
         return _fit(points, f"{declared.path} size")
     except LoadError:

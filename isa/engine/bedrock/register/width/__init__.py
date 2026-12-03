@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
+from bedrock.loader.registry import Registry
+
 
 class WidthRule(ABC):
     """A register width the implementation chooses, named so a group can state it as its width."""
@@ -13,10 +15,9 @@ class WidthRule(ABC):
     def bits(self, value: int) -> int:
         """The width for the implementation value the rule reads."""
 
-    @property
     @abstractmethod
-    def values(self) -> tuple[int, ...]:
-        """Every implementation value the rule reads."""
+    def values(self, registry: Registry) -> tuple[int, ...]:
+        """Every implementation value the rule reads, from the declarations in registry."""
 
     @property
     @abstractmethod

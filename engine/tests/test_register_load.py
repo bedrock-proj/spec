@@ -86,6 +86,20 @@ def test_a_read_group_has_the_width_rule_that_its_width_names(spec_root: Path) -
     assert all(rule is not None and rule.name == width for width, rule in rules.items())
 
 
+def test_max_vlen_takes_the_values_of_its_cpuid_field(spec: Any) -> None:
+    # goal U: MAX_VLEN is a power of two from 64 through 2048 bits, and MAX_VLEN_LOG2_QUADWORDS is 0 through 5.
+    vector = spec.registry.get("isa/extensions/VECTOR/registers/VECTOR")
+    predicate = spec.registry.get("isa/extensions/VECTOR/registers/PREDICATE")
+    assert vector.rule.values(spec.registry) == (64, 128, 256, 512, 1024, 2048)
+    assert [predicate.rule.bits(value) for value in predicate.rule.values(spec.registry)] == [8, 16, 32, 64, 128, 256]
+
+
+def test_max_vlen_needs_the_range_of_its_cpuid_field(tree: Tree) -> None:
+    tree.replace("isa/extensions/vector/cpuid/indices/parameters/index.yaml", " range: {start: 0, end: 5},", "")
+    with pytest.raises(LoadError, match="MAX_VLEN_LOG2_QUADWORDS is not a CPUID field with a range of values"):
+        tree.load()
+
+
 def test_register_names_are_unique_across_units(tree: Tree) -> None:
     tree.write("isa/extensions/fp/registers/float/register.yaml", "- fn\n- r0\n")
     tree.write("isa/extensions/fp/registers/float/r0/register.yaml", "name: R0\ndescription: test\nencoding: 0\n")
