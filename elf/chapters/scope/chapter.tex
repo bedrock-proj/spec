@@ -1,0 +1,34 @@
+\section{Scope}\label{bedrock-chapter:scope}
+
+This document defines the binary-format contract of Bedrock for ELF objects, linking, relocation, loading, dynamic
+linking, thread-local storage and code models. The Bedrock Programmer's Reference Manual defines the registers,
+instructions, effective-address forms and page-table entries that this document names. Each language binding and each
+application interface defines its own higher-level contract.
+
+\subsection{Contract Position}\label{bedrock-section:scope:contract-position}
+
+An ABI contract is in one of four layers above the instruction set architecture, or it is a platform or operating-system
+ABI. Each layer depends on the layers below it. A platform or operating-system ABI constrains all four layers.
+Figure~\ref{bedrock-figure:scope:contract-position} shows the layers. This document is the
+Binary Format ABI, the shaded layer.
+
+\begin{center}
+\begin{tikzpicture}[x=1in, y=0.34in, every node/.style={font=\small}]
+  \foreach \row/\name in {1/Binary Format ABI, 2/Language ABI, 3/Language Standard Library ABI, 4/Application ABI} {
+    \draw (0, \row) rectangle (3.2, \row + 0.8);
+    \node at (1.6, \row + 0.4) {\row.\ \name};
+  }
+  \fill[gray!25] (0, 1) rectangle (3.2, 1.8);
+  \draw (0, 1) rectangle (3.2, 1.8);
+  \node at (1.6, 1.4) {1.\ Binary Format ABI};
+  \draw (0, 0) rectangle (3.2, 0.8);
+  \node at (1.6, 0.4) {Instruction Set Architecture};
+  \draw (3.4, 1) rectangle (4.6, 4.8);
+  \node[align=center] at (4.0, 2.9) {Platform or\\operating-system\\ABI};
+\end{tikzpicture}
+\end{center}
+\BedrockFigureCaptionAndLabel{bedrock-figure:scope:contract-position}{Position of the Bedrock ELF ABI}
+
+\subsection{Profile}\label{bedrock-section:scope:profile}
+
+The name of the contract that this document defines is the profile \texttt{bedrock-elf}.

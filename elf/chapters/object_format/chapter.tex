@@ -1,0 +1,29 @@
+\section{ELF Object Format}\label{bedrock-chapter:object_format}
+
+A Bedrock object is an ELF file with the identification values of
+\nameref{bedrock-section:object_format:elf-identification}. A producer emits relocatable objects (\texttt{ET\_REL}),
+executable images (\texttt{ET\_EXEC}) or shared and position-independent images (\texttt{ET\_DYN}).
+
+Every relocation section holds \texttt{Elf64\_Rela} entries with explicit addends, and its name starts with
+\texttt{.rela}. The symbol table and the string table of ordinary symbols are \texttt{.symtab} and \texttt{.strtab}.
+
+\subsection{ELF Identification}\label{bedrock-section:object_format:elf-identification}
+
+The table gives the value of each \texttt{e\_ident} field as the name of the constant that the System V ABI
+defines for that field.
+
+\BedrockFragment{elf/HEADER}{identification}
+
+\subsection{ELF Header Values}\label{bedrock-section:object_format:elf-header-values}
+
+The table gives the machine and the baseline flags of a Bedrock ELF file. A consumer accepts the baseline value of
+\texttt{e\_flags} and rejects every other value.
+
+\BedrockFragment{elf/HEADER}{fields}
+
+\subsection{ELF Header Sizes}\label{bedrock-section:object_format:elf-header-sizes}
+
+The table gives the byte size of the ELF header and of one entry of the program header table and of
+the section header table.
+
+\BedrockFragment{elf/HEADER}{sizes}
