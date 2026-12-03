@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 
 from bedrock.collection.layout import CollectionLayout
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
-
-MEMBER_DIRECTORY = re.compile(r"[a-z0-9_]+")
+from bedrock.loader.listing import read_listing
 
 
 @dataclass(frozen=True)
@@ -34,21 +32,8 @@ class DirectoryLayout(CollectionLayout):
     def members(self, context: LoadContext, owner_directory: str) -> list[tuple[str, str]]:
         """(member directory, member file) in listing order. An empty listing lists no members."""
         listing = self.listing_file(owner_directory)
-        if not context.exists(listing):
-            raise LoadError(f"{listing} does not exist")
-        data = context.read(listing)
-        if data is None:
-            return []
-        if not isinstance(data, list) or not all(isinstance(item, str) for item in data):
-            raise LoadError(f"{listing}: not a list of member directories")
-        seen: set[str] = set()
         members = []
-        for item in data:
-            if not MEMBER_DIRECTORY.fullmatch(item):
-                raise LoadError(f"{listing}: member {item!r} may use only lowercase letters, digits and underscores")
-            if item in seen:
-                raise LoadError(f"{listing}: member {item!r} is listed twice")
-            seen.add(item)
+        for item in read_listing(context.root, listing):
             directory = f"{self.root(owner_directory)}/{item}"
             relative = f"{directory}/{self.element}.yaml"
             if not context.exists(relative):

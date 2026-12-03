@@ -24,6 +24,7 @@ from unlisted_instructions import register_unlisted
 
 from bedrock.document.sail import SailReference, sail_reference
 from bedrock.isa import IsaSpec, load_isa
+from bedrock.loader.listing import read_listing
 from bedrock.sail.model import write_model
 
 SPEC = Path(__file__).resolve().parents[2]
@@ -129,7 +130,7 @@ def once(tmp_path_factory: pytest.TempPathFactory, name: str, build: Callable[[P
 
 def _kept(listing: Path, source: Path, keep: Iterable[str]) -> None:
     """Writes into listing the members of the listing source that keep names."""
-    names = [line[2:] for line in source.read_text().splitlines() if line.startswith("- ")]
+    names = read_listing(source.parent, source.name)
     listing.write_text("".join(f"- {name}\n" for name in names if name in keep))
 
 

@@ -18,6 +18,14 @@ from bedrock.schema_extension import SchemaExtension
 M = TypeVar("M", bound=BaseModel)
 
 
+def read_yaml(root: Path, relative: str) -> Any:
+    """The data of the YAML file relative to root."""
+    try:
+        return YAML(typ="safe").load(root / relative)
+    except (OSError, YAMLError) as error:
+        raise LoadError(f"{relative}: {error}") from None
+
+
 @dataclass
 class LoadContext:
     """What one load shares: the spec root, the path registry, the key spaces and the families owners extend.
@@ -39,10 +47,7 @@ class LoadContext:
         return (self.root / relative).is_file()
 
     def read(self, relative: str) -> Any:
-        try:
-            return YAML(typ="safe").load(self.root / relative)
-        except (OSError, YAMLError) as error:
-            raise LoadError(f"{relative}: {error}") from None
+        return read_yaml(self.root, relative)
 
     def validate(self, model: type[M], data: Any, relative: str, origin: str) -> M:
         """Validation sees origin's visible families; the model takes the fields its visible owners add."""

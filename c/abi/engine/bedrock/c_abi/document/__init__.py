@@ -21,6 +21,7 @@ from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import ANCHOR, Document, Render
 from bedrock.generator.latex import environment
+from bedrock.loader.listing import read_listing
 from bedrock.stack_record import StackRecord
 from bedrock.term.kind import TERMS
 
@@ -98,7 +99,6 @@ def renderer(spec: CAbiSpec, root: Path) -> Render:
 
 def reference(spec: CAbiSpec, root: Path) -> Document:
     """The chapters in c/abi/chapters/chapter.yaml order."""
-    listing = root / spec.owner.root / "chapters/chapter.yaml"
-    names = [line[2:].strip() for line in listing.read_text().splitlines() if line.startswith("- ")]
+    names = read_listing(root, f"{spec.owner.root}/chapters/chapter.yaml")
     chapters = [[f"{spec.owner.root}/chapters/{name}/chapter.tex"] for name in names]
     return Document("Bedrock C ABI", "C ABI", chapters)

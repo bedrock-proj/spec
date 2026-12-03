@@ -25,7 +25,6 @@ class ControlRegisterKind(CollectionKind[Unit, ControlRegister]):
                 raise LoadError(
                     f"{register.path}: layout is {layout.width} bits; control registers are {register.layout_bits}"
                 )
-            register.check_values()
 
 
 CONTROL_REGISTERS = ControlRegisterKind(

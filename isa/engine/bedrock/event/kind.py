@@ -50,12 +50,6 @@ class FrameTypeKind(CollectionKind[Unit, FrameType]):
                 raise LoadError(f"{frame_type.path}: code {frame_type.code} does not fit {type_bits} bits")
 
 
-class ErrorCodeKind(CollectionKind[Unit, ErrorCode]):
-    def check(self, context: LoadContext, unit: Unit, codes: Collection[Any, ErrorCode]) -> None:
-        for code in codes:
-            code.check_values()
-
-
 class EventClassKind(CollectionKind[Unit, EventClass]):
     def check(self, context: LoadContext, unit: Unit, classes: Collection[Any, EventClass]) -> None:
         for event_class in classes:
@@ -73,8 +67,6 @@ class EventClassKind(CollectionKind[Unit, EventClass]):
                     raise LoadError(
                         f"{event.path}: an event has an error code exactly when its frame type has a payload"
                     )
-                if layout is not None and event.error_code == "own":
-                    layout.check_values()
 
 
 EVENT_CLASSES = EventClassKind(
@@ -88,7 +80,7 @@ FRAME_TYPES = FrameTypeKind(
     DirectoryLayout("event/frame_types", "frame_type", "frame_type"),
     Collection[Keys[Name[CollectionScope], Number[Literal[4], CollectionScope]], FrameType],
 )
-ERROR_CODES = ErrorCodeKind(
+ERROR_CODES = CollectionKind[Unit, ErrorCode](
     "event/error_codes",
     DirectoryLayout("event/error_codes", "error_code", "error_code"),
     Collection[Name[CollectionScope], ErrorCode],

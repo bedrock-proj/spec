@@ -244,7 +244,7 @@ def form_view(instruction: Instruction, form: Form, index: int) -> dict[str, Any
         "operands": [operand_line(instruction, letter, operand) for letter, operand in form.fields.labelled()]
         + [operand_line(instruction, "", operand) for operand in form.payload]
         + [operand_line(instruction, "", operand) for operand in form.fixed],
-        "constraints": [line for operand in form.operands() if (line := constraint(operand, where)) is not None],
+        "constraints": [line for operand in form.operands() if (line := constraint(operand)) is not None],
         "overlaps": [(overlap.operands[0].name, overlap.operands[1].name) for overlap in form.overlaps],
         "sums": [(limit.operands[0].name, limit.operands[1].name) for limit in form.sums],
         "requirements": [field.name for field in form.requirements],
@@ -291,7 +291,7 @@ def operand_line(instruction: Instruction, letter: str, operand: Operand) -> tup
     return letter, operand.name, operand.summary() + (f". {role}" if role is not None else "")
 
 
-def constraint(operand: Operand, where: str) -> tuple[str, str, str] | None:
+def constraint(operand: Operand) -> tuple[str, str, str] | None:
     if isinstance(operand, EaOperand) and operand.exclude:
         forms: list[EaForm] = [form.get() for form in operand.exclude]
         return operand.name, "excludes", ", ".join(form.name for form in forms)

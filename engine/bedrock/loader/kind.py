@@ -21,6 +21,7 @@ from bedrock.errors import LoadError
 from bedrock.layout import LayoutMixin
 from bedrock.loader.context import LoadContext
 from bedrock.loader.registration import register
+from bedrock.value_table import ValueTable
 from bedrock.value_table.owner import ValueTableOwnerMixin
 
 
@@ -205,18 +206,31 @@ def _load_attachments(context: LoadContext, entity: Entity, directory: str) -> N
 
 
 def check_value_tables(context: LoadContext) -> None:
-    """A field's values is a table its own declaration lists. Needs resolved references."""
-    owned: dict[int, list[Any]] = {}
+    """A field's values is a table its own declaration lists, with rows whose values fit the field. Needs resolved
+    references.
+    """
+    checked: set[int] = set()
     for entity in context.registry:
         if isinstance(entity, ValueTableOwnerMixin):
             for layout in _layouts(entity):
-                for field in layout.fields:
-                    owned[id(field)] = entity.tables
+                if layout.layout is None:
+                    continue
+                for letter, field in layout.fields.labelled():
+                    if field.values is not None:
+                        _check_values(field, field.values.get(), entity.tables, layout.layout.run(letter).width)
+                        checked.add(id(field))
     for entity in context.registry:
-        if isinstance(entity, BitField) and entity.values is not None:
-            table = entity.values.get()
-            if not any(table is own for own in owned.get(id(entity), [])):
-                raise LoadError(f"{entity.path}: {entity.values.path} is not a value table its declaration lists")
+        if isinstance(entity, BitField) and entity.values is not None and id(entity) not in checked:
+            raise LoadError(f"{entity.path}: {entity.values.path} is not a value table its declaration lists")
+
+
+def _check_values(field: BitField, table: ValueTable[Any], tables: list[Any], width: int) -> None:
+    if not any(table is own for own in tables):
+        raise LoadError(f"{field.path}: {table.path} is not a value table its declaration lists")
+    table.check()
+    for row in table.rows:
+        if row.value >= 1 << width:
+            raise LoadError(f"{row.path}: value {row.value} does not fit {field.path} ({width} bits)")
 
 
 def _layouts(model: Any) -> list[LayoutMixin[Any]]:

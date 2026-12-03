@@ -34,7 +34,3 @@ class FrameType(Entity):
     def frame_size(self, header_bytes: int) -> int:
         """FRAME_CONTROL.FRAME_SIZE: the total in 8-byte units."""
         return self.total_bytes(header_bytes) // 8
-
-    @property
-    def last_slot(self) -> str | None:
-        return self.payload_slots[-1].get().name if self.payload_slots else None

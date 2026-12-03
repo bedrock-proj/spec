@@ -25,7 +25,7 @@ FIXED_SLOT_BYTES = 8
 
 
 @dataclass(frozen=True)
-class Unit:
+class SlotUnit:
     """One slot unit: a register of a register slot, a packed slot or a named slot. rule gives a width the
     implementation picks.
     """
@@ -44,10 +44,10 @@ class SlotRecord[S](Entity, SlotListMixin):
 
     slots: Collection[Slot, S] = Field(default_factory=lambda: Collection((), ()))
 
-    _units: list[Unit] = PrivateAttr(default_factory=list)
+    _units: list[SlotUnit] = PrivateAttr(default_factory=list)
 
     @property
-    def units(self) -> list[Unit]:
+    def units(self) -> list[SlotUnit]:
         """The slot units in order. Set by check_slots once references are resolved."""
         return list(self._units)
 
@@ -66,11 +66,11 @@ class SlotRecord[S](Entity, SlotListMixin):
             if isinstance(slot, PackedSlot):
                 _check_packed(context, self, slot, names, covered)
 
-    def _expand(self, context: LoadContext, rules: dict[Any, WidthRule]) -> list[Unit]:
-        units: list[Unit] = []
+    def _expand(self, context: LoadContext, rules: dict[Any, WidthRule]) -> list[SlotUnit]:
+        units: list[SlotUnit] = []
         for slot in self.slots:
             if isinstance(slot, (PackedSlot, NamedSlot)):
-                units.append(Unit(slot.name, getattr(slot, "align", None) or 1, slot.bytes))
+                units.append(SlotUnit(slot.name, getattr(slot, "align", None) or 1, slot.bytes))
                 continue
             assert isinstance(slot, RegisterSlot)
             for position, register in enumerate(slot.expand(context.registry)):
@@ -80,9 +80,9 @@ class SlotRecord[S](Entity, SlotListMixin):
                 if isinstance(group.width, int):
                     if group.width > FIXED_SLOT_BYTES * 8:
                         raise LoadError(f"{self.path}: {register.path} is wider than a {FIXED_SLOT_BYTES}-byte slot")
-                    units.append(Unit(name, align, FIXED_SLOT_BYTES))
+                    units.append(SlotUnit(name, align, FIXED_SLOT_BYTES))
                 else:
-                    units.append(Unit(name, align, 0, rules[group.width]))
+                    units.append(SlotUnit(name, align, 0, rules[group.width]))
         return units
 
 

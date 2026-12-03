@@ -22,6 +22,7 @@ from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
 from bedrock.generator.document import ANCHOR, Document, Render
 from bedrock.generator.latex import environment
+from bedrock.loader.listing import read_listing
 from bedrock.term.kind import TERMS
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -82,7 +83,6 @@ def renderer(spec: ElfSpec, root: Path) -> Render:
 
 def reference(spec: ElfSpec, root: Path) -> Document:
     """The chapters in elf/chapters/chapter.yaml order."""
-    listing = root / spec.owner.root / "chapters/chapter.yaml"
-    names = [line[2:].strip() for line in listing.read_text().splitlines() if line.startswith("- ")]
+    names = read_listing(root, f"{spec.owner.root}/chapters/chapter.yaml")
     chapters = [[f"{spec.owner.root}/chapters/{name}/chapter.tex"] for name in names]
     return Document("Bedrock ELF ABI", "ELF ABI", chapters)

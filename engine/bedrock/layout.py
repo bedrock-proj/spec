@@ -7,7 +7,6 @@ from pydantic import model_validator
 from bedrock.bit_field import BitField
 from bedrock.bit_fields import BitFieldsMixin
 from bedrock.bits import BitPattern, BitPatternField
-from bedrock.errors import LoadError
 
 
 class LayoutMixin[F: BitField](BitFieldsMixin[F]):
@@ -25,17 +24,3 @@ class LayoutMixin[F: BitField](BitFieldsMixin[F]):
         if self.layout is not None and self.layout.fixed_mask:
             raise ValueError("a layout has only field letters and reserved bits")
         return self
-
-    def check_values(self) -> None:
-        """Every named value fits its field. Needs resolved references."""
-        if self.layout is None:
-            return
-        for letter, field in self.fields.labelled():
-            if field.values is None:
-                continue
-            table = field.values.get()
-            table.check()
-            width = self.layout.run(letter).width
-            for row in table.rows:
-                if row.value >= 1 << width:
-                    raise LoadError(f"{row.path}: value {row.value} does not fit {field.path} ({width} bits)")
