@@ -6,9 +6,18 @@ from typing import Any
 
 from bedrock.c_abi.atomic import ATOMIC_PRIMITIVES, RMW_LOWERINGS
 from bedrock.c_abi.data_model import DATA_MODEL
+from bedrock.c_abi.helper import HELPERS
 from bedrock.c_abi.memory_order import MEMORY_ORDERS
 from bedrock.c_abi.preservation import PRESERVATION
 from bedrock.c_abi.returns import RETURNS
 from bedrock.loader.kind import Kind
 
-KINDS: tuple[Kind[Any, Any], ...] = (DATA_MODEL, PRESERVATION, RETURNS, MEMORY_ORDERS, ATOMIC_PRIMITIVES, RMW_LOWERINGS)
+KINDS: tuple[Kind[Any, Any], ...] = (
+    DATA_MODEL,
+    PRESERVATION,
+    RETURNS,
+    HELPERS,
+    MEMORY_ORDERS,
+    ATOMIC_PRIMITIVES,
+    RMW_LOWERINGS,
+)

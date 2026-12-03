@@ -1,0 +1,5 @@
+name: __fixunssfti
+kind: conversion
+operation: "Binary32 to unsigned"
+signature: "u128(float)"
+replaces: {operator: convert, types: [float, u128]}

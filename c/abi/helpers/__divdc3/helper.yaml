@@ -1,0 +1,5 @@
+name: __divdc3
+kind: complex
+operation: "Binary64 divide"
+signature: "c64(double, double, double, double)"
+replaces: {operator: divide, types: [c64]}

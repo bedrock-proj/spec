@@ -1,0 +1,5 @@
+name: __umodti3
+kind: int128
+operation: "Unsigned remainder"
+signature: "u128(u128, u128)"
+replaces: {operator: remainder, types: [u128]}

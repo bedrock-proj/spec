@@ -1,0 +1,5 @@
+name: __multi3
+kind: int128
+operation: "Multiply"
+signature: "i128(i128, i128)"
+replaces: {operator: multiply, types: [i128]}
