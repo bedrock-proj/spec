@@ -233,7 +233,14 @@ def test_extensions_do_not_share_a_cpuid_bit(tree: Tree) -> None:
 def test_extension_needs_a_cpuid_bit(tree: Tree) -> None:
     extension(tree, "fp")
     tree.write("isa/extensions/fp/extension.yaml", "name: FP\ndescription: test\n")
-    with pytest.raises(LoadError, match="needs its availability bit"):
+    with pytest.raises(LoadError, match="fp/extension.yaml: .*\navailability\n  Field required"):
+        tree.load()
+
+
+def test_an_extension_depends_only_on_extensions(tree: Tree) -> None:
+    """depends resolves before the units' contents are read, so a path to anything but an extension finds nothing."""
+    extension(tree, "fp", unit="depends: [isa/SIZE]\n")
+    with pytest.raises(LoadError, match="isa/extensions/FP: depends on isa/SIZE: no declaration at this path"):
         tree.load()
 
 
@@ -257,7 +264,7 @@ def test_availability_is_a_directory_predicate(tree: Tree) -> None:
 
 def test_base_has_no_cpuid(tree: Tree) -> None:
     tree.write("isa/base.yaml", f"name: BASE\ndescription: test\navailability: {FEATURES_PATH}#FP\n")
-    with pytest.raises(LoadError, match="the base has no depends and no availability"):
+    with pytest.raises(LoadError, match="base.yaml: .*\navailability\n  Extra inputs are not permitted"):
         tree.load()
 
 

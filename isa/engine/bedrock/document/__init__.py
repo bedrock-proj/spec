@@ -53,7 +53,7 @@ from bedrock.size.table import SizeTable
 from bedrock.stack_record.kind import STACK_RECORDS
 from bedrock.state_record import StateRecord
 from bedrock.state_record.kind import STATE_RECORDS
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit, Unit
 
 FRAGMENTS = (
     ANCHOR,
@@ -132,7 +132,7 @@ def fragments(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> list
         Fragment(ERROR_CODES, "error_codes", partial(event.error_codes, spec=spec)),
         Fragment(REGISTERS, "groups", partial(register.groups, spec=spec)),
         Fragment(CPUID_CLASSES, "leaves", partial(cpuid.leaves, spec=spec)),
-        Fragment(Unit, "discovery", partial(cpuid.discovery, spec=spec)),
+        Fragment(ExtensionUnit, "discovery", partial(cpuid.discovery, spec=spec)),
         Fragment(Unit, "extensions", partial(extension.extensions, spec=spec)),
         Fragment(SizeTable, "sizes", partial(size.sizes, spec=spec)),
         Fragment(OpcodeSpaceTable, "record", partial(encoding.record, spec=spec)),

@@ -14,7 +14,7 @@ from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
 from bedrock.ref import Ref
-from bedrock.unit import Unit, extensions
+from bedrock.unit import ExtensionUnit, extensions
 
 # The pr_type values that the GNU property note reserves for processor-specific properties (GNU gABI extensions,
 # "Program Loading and Dynamic Linking", NT_GNU_PROPERTY_TYPE_0,
@@ -69,7 +69,7 @@ class ExtensionBit(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(pattern=r"^GNU_PROPERTY_BEDROCK_[A-Z0-9_]+$")
-    extension: Ref[Unit]
+    extension: Ref[ExtensionUnit]
 
 
 class BitSet(BaseModel):

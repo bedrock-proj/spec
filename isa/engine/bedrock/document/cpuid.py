@@ -23,7 +23,7 @@ from bedrock.instruction import Instruction
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
 from bedrock.register import Register
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit
 from bedrock.value_set import ValueRange
 
 RESULT_BITS = 64
@@ -75,14 +75,13 @@ def leaves(render: Render, classes: Collection[Any, CpuidClass], spec: IsaSpec) 
     return "\n".join(parts)
 
 
-def discovery(render: Render, unit: Unit, spec: IsaSpec) -> str:
+def discovery(render: Render, unit: ExtensionUnit, spec: IsaSpec) -> str:
     """The discovery leaf an extension owns in the extension class (manual 16.6): its number comes from the
     extension's availability bit.
     """
     classes = spec.base.content(CPUID_CLASSES)
     assert classes is not None, "the base declares the CPUID classes"
     extension = next(item for item in classes if isinstance(item, ExtensionClass))
-    assert unit.availability is not None, "only an extension has a discovery leaf"
     number = extension.directory().discovery_leaves()[unit.availability.path]
     indices = unit.content(CPUID_INDICES)
     shown = Leaf(f"{unit.name} Discovery", None, extension.value, number, InformationLeaf.header, list(indices or ()))
@@ -138,8 +137,6 @@ def field_meanings(spec: IsaSpec) -> dict[str, str]:
     unavailable = reference(UNAVAILABLE)
     meanings: dict[str, str] = {}
     for unit in spec.extensions:
-        if unit.availability is None:
-            continue
         field = unit.availability.get()
         name = reference(unit.path, unit.name)
         needs = [reference(depend.path, depend.get().name) for depend in unit.depends]

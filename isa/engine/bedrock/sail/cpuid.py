@@ -38,7 +38,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit
 from bedrock.value_set import ValueRange
 
 PREFIX = "CPUID_"
@@ -179,7 +179,6 @@ def _leaves(spec: IsaSpec) -> list[_Leaf]:
         if isinstance(cpuid_class, ExtensionClass):
             numbers = cpuid_class.directory().discovery_leaves()
             for unit in spec.extensions:
-                assert unit.availability is not None
                 results = [_declared_result(unit.identity, index) for index in unit.content(CPUID_INDICES) or ()]
                 for module in _modules(spec):
                     given = getattr(module, "discovery_results", None)
@@ -192,7 +191,7 @@ def _leaves(spec: IsaSpec) -> list[_Leaf]:
     return leaves
 
 
-def _discovery_result(unit: Unit, given: DiscoveryResult) -> _Result:
+def _discovery_result(unit: ExtensionUnit, given: DiscoveryResult) -> _Result:
     fields = tuple(ResultField(field.name, field.msb, field.lsb) for field in given.fields)
     constraints = (given.constraint,) if given.constraint is not None else ()
     return _Result(given.index, register_name(unit.identity, given.name), fields, constraints)
@@ -203,13 +202,11 @@ def _directory_dependencies(spec: IsaSpec, result: _Result, leaf: ExtensionDirec
     named = {field.path: field.name for index in leaf.indices for field in index.fields}
     constraints = []
     for unit in spec.extensions:
-        assert unit.availability is not None
         own = named.get(unit.availability.path)
         if own is None or not any(field.name == own for field in result.fields):
             continue
         for dependency in unit.depends:
             target = dependency.get().availability
-            assert target is not None
             constraints.append(f"value[{own}] == 0b0 | value[{named[target.path]}] == 0b1")
     return _Result(result.index, result.register, result.fields, tuple(constraints))
 

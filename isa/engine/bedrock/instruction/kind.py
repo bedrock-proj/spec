@@ -23,7 +23,7 @@ from bedrock.loader.registry import Registry
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.ref import Ref
 from bedrock.register import flags_register
-from bedrock.unit import Unit, extensions
+from bedrock.unit import ExtensionUnit, Unit, extensions
 from bedrock.unit.scope import Mnemonic
 
 
@@ -31,9 +31,7 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
     def check(self, context: LoadContext, unit: Unit, instructions: Collection[Any, Instruction]) -> None:
         flags = [field.name for field in flags_register(context.registry).bit_layout.fields]
         attached = {id(table): owner for owner in context.registry.all(Instruction) for table in owner.tables}
-        availability = {
-            unit.availability.path for unit in extensions(context.registry) if unit.availability is not None
-        }
+        availability = {unit.availability.path for unit in extensions(context.registry)}
         for instruction in instructions:
             _check_flags(instruction, flags)
             _check_predicates(instruction.required_cpuid, availability, instruction.path)
@@ -123,7 +121,7 @@ def form_requirements(registry: Registry, instruction: Instruction, form: Form) 
         if isinstance(start, Unit):
             for unit in (start, *start.dependencies()):
                 units.setdefault(unit.path, unit)
-    bits = [unit.availability.get() for unit in units.values() if unit.availability is not None]
+    bits = [unit.availability.get() for unit in units.values() if isinstance(unit, ExtensionUnit)]
     fields = [
         *bits,
         *(item.get() for item in instruction.required_cpuid),

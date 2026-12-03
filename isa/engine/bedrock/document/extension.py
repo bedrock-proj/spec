@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from bedrock.generator.document import Render
 from bedrock.isa import IsaSpec
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit, Unit
 
 
 def extensions(render: Render, base: Unit, spec: IsaSpec) -> str:
@@ -16,7 +16,7 @@ def extensions(render: Render, base: Unit, spec: IsaSpec) -> str:
         (
             unit,
             [render.reference(depended.path, None, where) for depended in unit.depends],
-            None if unit.availability is None else render.reference(unit.availability.path, None, where),
+            render.reference(unit.availability.path, None, where) if isinstance(unit, ExtensionUnit) else None,
         )
         for unit in spec.units
     ]

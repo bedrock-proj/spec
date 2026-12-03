@@ -13,7 +13,7 @@ from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 
 if TYPE_CHECKING:
-    # The CPUID modules reach the unit's scopes, so the ISA loader rebuilds Unit once CpuidField exists.
+    # The CPUID modules reach the unit's scopes, so the ISA loader rebuilds the units once CpuidField exists.
     from bedrock.cpuid.field import CpuidField
 
 
@@ -21,9 +21,7 @@ class Unit(Entity):
     """The base ISA or one extension. Each kind it has puts its content under that kind."""
 
     description: str | None = None
-    depends: list[Ref[Unit]] = []
-    # The extension's availability bit in the CPUID extension directory (manual 16.6); the base has none.
-    availability: Ref[CpuidField] | None = None
+    depends: list[Ref[ExtensionUnit]] = []
 
     _root: str = PrivateAttr(default="")
     _contents: dict[Kind[Any, Any], Any] = PrivateAttr(default_factory=dict)
@@ -39,11 +37,11 @@ class Unit(Entity):
     def contents(self) -> list[tuple[Kind[Unit, Any], Any]]:
         return list(self._contents.items())
 
-    def dependencies(self) -> list[Unit]:
+    def dependencies(self) -> list[ExtensionUnit]:
         """The units this one depends on, directly or through another, in breadth-first order. Needs resolved
         depends.
         """
-        found: list[Unit] = []
+        found: list[ExtensionUnit] = []
         seen = {self.path}
         pending: list[Unit] = [self]
         while pending:
@@ -68,6 +66,12 @@ class Unit(Entity):
             raise
 
 
-def extensions(registry: Registry) -> list[Unit]:
-    """The units with an availability bit, in the order they were read."""
-    return [entity for entity in registry.all(Unit) if entity.availability is not None]
+class ExtensionUnit(Unit):
+    """An extension. availability is its bit in the CPUID extension directory (manual 16.6)."""
+
+    availability: Ref[CpuidField]
+
+
+def extensions(registry: Registry) -> list[ExtensionUnit]:
+    """The extensions, in the order they were read."""
+    return registry.all(ExtensionUnit)

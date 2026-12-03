@@ -30,7 +30,6 @@ class ExtensionClass(CpuidClass, EmitsKeysMixin):
         leaves = self.directory().discovery_leaves()
         keys = []
         for unit in extensions(context.registry):
-            assert unit.availability is not None
             leaf = leaves.get(unit.availability.path)
             if leaf is None:
                 raise LoadError(
@@ -41,7 +40,7 @@ class ExtensionClass(CpuidClass, EmitsKeysMixin):
 
     def check_availability(self, context: LoadContext) -> None:
         """Every availability bit belongs to an extension."""
-        taken = {unit.availability.path for unit in extensions(context.registry) if unit.availability is not None}
+        taken = {unit.availability.path for unit in extensions(context.registry)}
         for path in self.directory().discovery_leaves():
             if path not in taken:
                 raise LoadError(f"{path}: no extension declares this availability bit")

@@ -17,7 +17,7 @@ from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 from bedrock.register import Register
 from bedrock.register.range import RegisterRange
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit
 
 
 class DwarfNumber(BaseModel):
@@ -45,7 +45,7 @@ class RegisterNumbers(DwarfNumber):
     it, the numbers are assigned in every program.
     """
 
-    requires: Ref[Unit] | None = None
+    requires: Ref[ExtensionUnit] | None = None
 
     def count(self, registry: Registry) -> int:
         return len(self.registers(registry))

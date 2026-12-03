@@ -31,21 +31,22 @@ from bedrock.register.width import WidthRule
 from bedrock.schema_extension import SchemaExtension
 from bedrock.spec import Spec
 from bedrock.statement.ties import check_ties
-from bedrock.unit import Unit
+from bedrock.unit import ExtensionUnit, Unit
 
 BASE_MODULE = "bedrock.base"
 # An extension's engine code is isa/extensions/<dir>/engine/bedrock/<dir>/, entered through extension.py.
 ENGINE_PART = "extension"
 EXTENSIONS = DirectoryLayout("extensions", "extension", "extension")
-ExtensionCollection = Collection[Name[CollectionScope], Unit]
+ExtensionCollection = Collection[Name[CollectionScope], ExtensionUnit]
 
 Unit.model_rebuild(_types_namespace={"CpuidField": CpuidField})
+ExtensionUnit.model_rebuild(_types_namespace={"CpuidField": CpuidField})
 
 
 @dataclass
 class IsaSpec(Spec):
     base: Unit
-    extensions: Collection[Any, Unit]
+    extensions: Collection[Any, ExtensionUnit]
     registry: Registry
 
     @property
@@ -53,9 +54,9 @@ class IsaSpec(Spec):
         return (self.base, *self.extensions)
 
 
-def _unit(context: LoadContext, relative: str, directory: str, path: str | None) -> Unit:
+def _unit[U: Unit](context: LoadContext, model: type[U], relative: str, directory: str, path: str | None) -> U:
     """The base has path isa; an extension has path isa/extensions/<name>. A unit is its own owner."""
-    unit = context.validate(Unit, context.read(relative) or {}, relative, "isa")
+    unit = context.validate(model, context.read(relative) or {}, relative, "isa")
     own = "isa" if path is None else f"{path}/{unit.identity}"
     register(context, unit, own, own)
     bind_prose(context, unit, directory, relative)
@@ -116,25 +117,23 @@ def read_isa(spec_root: Path) -> IsaSpec:
 
 def _read(spec_root: Path) -> tuple[LoadContext, IsaSpec]:
     context = LoadContext(spec_root)
-    base = _unit(context, "isa/base.yaml", "isa", None)
-    extensions: Collection[Any, Unit] = Collection((), ())
+    base = _unit(context, Unit, "isa/base.yaml", "isa", None)
+    extensions: Collection[Any, ExtensionUnit] = Collection((), ())
     extensions.path, extensions.layout = "isa/extensions", EXTENSIONS
     if context.exists(EXTENSIONS.listing_file("isa")):
         for directory, relative in EXTENSIONS.members(context, "isa"):
-            unit = _unit(context, relative, directory, extensions.path)
+            unit = _unit(context, ExtensionUnit, relative, directory, extensions.path)
             extensions.add(unit, unit.identity)
     units = (base, *extensions)
 
-    if base.depends or base.availability is not None:
-        raise LoadError(f"{base.path}: the base has no depends and no availability")
-    for unit in extensions:
-        if unit.availability is None:
-            raise LoadError(f"{unit.path}: an extension needs its availability bit in the CPUID extension directory")
+    if base.depends:
+        raise LoadError(f"{base.path}: the base has no depends")
     for unit in units:
         for dependency in unit.depends:
-            dependency.resolve(context.registry)
-            if not isinstance(dependency.get(), Unit) or dependency.get() is base:
-                raise LoadError(f"{unit.path}: depends on {dependency.path}, which is not an extension")
+            try:
+                dependency.resolve(context.registry)
+            except LoadError as error:
+                raise LoadError(f"{unit.path}: depends on {error}") from None
     visible = _visible(base, units)
     context.visible = lambda origin: visible.get(origin, {origin})
 
