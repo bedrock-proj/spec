@@ -28,8 +28,16 @@ class EntryKind(StrEnum):
     LOAD_BIAS_RELATIVE = "load_bias_relative"
 
 
-class EntryMeaning(BaseModel):
-    """What the e_entry of a kind holds, in the words of the entry point table."""
+class EntryImage(StrEnum):
+    """The image a rule applies to: any image of its file type, or an executable or a shared object of ET_DYN."""
+
+    ANY = "any"
+    EXECUTABLE = "executable"
+    SHARED_OBJECT = "shared_object"
+
+
+class TableWords(BaseModel):
+    """What the entry point table writes for a kind of e_entry or an image."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -42,27 +50,30 @@ class EntryRule(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     type: Literal["ET_REL", "ET_EXEC", "ET_DYN"]
-    image: Literal["executable", "shared_object"] | None = None
+    image: EntryImage = EntryImage.ANY
     kind: EntryKind
 
     @model_validator(mode="after")
     def _image(self) -> Self:
-        if (self.image is not None) != (self.type == "ET_DYN"):
+        if (self.image is not EntryImage.ANY) != (self.type == "ET_DYN"):
             raise ValueError("an ET_DYN rule names its image, and only an ET_DYN rule does")
         return self
 
 
 class EntryPointRules(Entity):
-    """The meaning of each kind of e_entry, and the kind of each file type."""
+    """The meaning of each kind of e_entry, the words of each image, and the kind of each file type."""
 
     description: str
-    kinds: dict[EntryKind, EntryMeaning]
+    kinds: dict[EntryKind, TableWords]
+    images: dict[EntryImage, TableWords]
     rules: list[EntryRule]
 
     @model_validator(mode="after")
     def _once(self) -> Self:
         if set(self.kinds) != set(EntryKind):
             raise ValueError(f"kinds gives the meaning of each kind: {', '.join(EntryKind)}")
+        if set(self.images) != set(EntryImage):
+            raise ValueError(f"images gives the words of each image: {', '.join(EntryImage)}")
         keys = [(rule.type, rule.image) for rule in self.rules]
         if len(set(keys)) != len(keys):
             raise ValueError("a file type and image has one rule")
@@ -156,32 +167,68 @@ class SectionFlags(Entity):
         return self
 
 
-class EntryStack(BaseModel):
+class EntryProperty(BaseModel):
+    """A row of the program entry state table: the name of the property, and what holds for it at the entry."""
+
     model_config = ConfigDict(extra="forbid")
 
+    name: str = Field(min_length=1)
+    description: str | None = Field(default=None, min_length=1)
+
+    def held(self) -> list[Ref[Register]]:
+        """The registers the property is about."""
+        return []
+
+
+class EntryWords(EntryProperty):
+    """A property that its description gives in words."""
+
+    @model_validator(mode="after")
+    def _words(self) -> Self:
+        if self.description is None:
+            raise ValueError(f"{self.name}: a property in words has a description")
+        return self
+
+
+class EntryRegister(EntryProperty):
+    """A property of one register."""
+
     target: Ref[Register] = Field(alias="register")
+
+    def held(self) -> list[Ref[Register]]:
+        return [self.target]
+
+
+class EntryStack(EntryRegister):
+    """The stack pointer and the alignment of the stack at the entry."""
+
     align: int = Field(gt=0)
 
 
-class EntryPc(BaseModel):
-    """The register that holds the run-time e_entry at the transfer."""
+class EntryRegisters(EntryProperty):
+    """A property of each of these registers."""
 
-    model_config = ConfigDict(extra="forbid")
+    registers: list[Ref[Register]] = Field(min_length=1)
 
-    target: Ref[Register] = Field(alias="register")
+    def held(self) -> list[Ref[Register]]:
+        return self.registers
 
 
 class EntryState(Entity):
-    """The state at the transfer to the entry point. readiness and stack_payload are properties in words."""
+    """The state at the transfer to the entry point, a property per row of the entry state table."""
 
     description: str
-    pc: EntryPc
+    pc: EntryRegister
     stack: EntryStack
-    segments: list[Ref[Register]] = Field(min_length=1)
-    tls_base: Ref[Register]
-    cleared: list[Ref[Register]]
-    readiness: str
-    stack_payload: str
+    segments: EntryRegisters
+    tls_base: EntryRegister
+    readiness: EntryWords
+    cleared: EntryRegisters
+    stack_payload: EntryWords
+
+    def properties(self) -> list[EntryProperty]:
+        """The properties in the order of the entry state table."""
+        return [self.pc, self.stack, self.segments, self.tls_base, self.readiness, self.cleared, self.stack_payload]
 
 
 ENTRY_POINT = DeclarationKind("entry_point", "entry_point.yaml", EntryPointRules)

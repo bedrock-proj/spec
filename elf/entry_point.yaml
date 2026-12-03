@@ -6,6 +6,10 @@ kinds:
   zero: {description: "0"}
   absolute: {description: "absolute pre-segment virtual address"}
   load_bias_relative: {description: "pre-segment virtual address relative to the load base"}
+images:
+  any: {description: "any"}
+  executable: {description: "executable"}
+  shared_object: {description: "shared object"}
 rules:
   - {type: ET_REL, kind: zero}
   - {type: ET_EXEC, kind: absolute}

@@ -4,15 +4,23 @@ program entry state.
 
 from __future__ import annotations
 
-from bedrock.elf.loading import EntryPointRules, EntryState, SectionFlags, SegmentPermissions
+from bedrock.elf.loading import (
+    EntryPointRules,
+    EntryProperty,
+    EntryStack,
+    EntryState,
+    SectionFlags,
+    SegmentPermissions,
+)
 from bedrock.generator.document import Render
 from bedrock.generator.latex import code, escape
 
-IMAGES = {"executable": "executable", "shared_object": "shared object", None: "any"}
-
 
 def entry_point(render: Render, rules: EntryPointRules) -> str:
-    rows = [(code(rule.type), IMAGES[rule.image], rules.kinds[rule.kind].description) for rule in rules.rules]
+    rows = [
+        (code(rule.type), escape(rules.images[rule.image].description), rules.kinds[rule.kind].description)
+        for rule in rules.rules
+    ]
     return render.template("entry_point.tex.j2", rules=rules, rows=rows, prose=render.prose(rules))
 
 
@@ -34,15 +42,16 @@ def section_flags(render: Render, flags: SectionFlags) -> str:
     return render.template("section_flags.tex.j2", flags=flags, rows=rows)
 
 
+def _contract(entry: EntryProperty) -> str:
+    """The registers of the property, then the stack alignment for the stack, then the description."""
+    parts = [", ".join(code(reference.get().name) for reference in entry.held())] if entry.held() else []
+    if isinstance(entry, EntryStack):
+        parts.append(f"{entry.align}-byte aligned")
+    if entry.description is not None:
+        parts.append(escape(entry.description))
+    return ", ".join(parts)
+
+
 def entry_state(render: Render, state: EntryState) -> str:
-    pc, stack = state.pc.target.get(), state.stack.target.get()
-    rows = [
-        ("Entry PC", rf"{code(pc.name)} is the run-time \texttt{{e\_entry}}"),
-        ("Entry stack", f"{code(stack.name)}, {state.stack.align}-byte aligned, readable and writable"),
-        ("Segment contexts", ", ".join(code(ref.get().name) for ref in state.segments)),
-        ("TLS base", code(state.tls_base.get().name)),
-        ("Readiness", escape(state.readiness)),
-        ("Cleared state", ", ".join(code(ref.get().name) for ref in state.cleared)),
-        ("Stack payload", escape(state.stack_payload)),
-    ]
+    rows = [(escape(entry.name), _contract(entry)) for entry in state.properties()]
     return render.template("entry_state.tex.j2", state=state, rows=rows)

@@ -6,7 +6,7 @@ import pytest
 from elf_tree import SPEC, elf_tree, replace
 
 from bedrock.elf.abi import load_elf
-from bedrock.elf.loading import EntryKind, EntryPointRules, SegmentPermissions
+from bedrock.elf.loading import EntryImage, EntryKind, EntryPointRules, SegmentPermissions
 from bedrock.errors import LoadError
 
 
@@ -15,7 +15,7 @@ def test_declared_rules() -> None:
     rules = spec.registry.get("elf/ENTRY_POINT")
     assert isinstance(rules, EntryPointRules)
     found = {(rule.type, rule.image): rule.kind for rule in rules.rules}
-    assert found["ET_DYN", "executable"] is EntryKind.LOAD_BIAS_RELATIVE
+    assert found["ET_DYN", EntryImage.EXECUTABLE] is EntryKind.LOAD_BIAS_RELATIVE
     permissions = spec.registry.get("elf/SEGMENT_PERMISSIONS")
     assert isinstance(permissions, SegmentPermissions)
     assert {mapping.am.get().name for mapping in permissions.mappings} == {"R", "RW", "RX", "X"}
@@ -96,4 +96,11 @@ def test_two_processor_section_flags_with_one_bit(tmp_path: Path) -> None:
         'flags:\n  - {name: SHF_BEDROCK_OTHER, value: 0x30000000, description: "Another flag."}\n',
     )
     with pytest.raises(LoadError, match="share a bit"):
+        load_elf(root)
+
+
+def test_image_without_its_words(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/entry_point.yaml", '  any: {description: "any"}\n', "")
+    with pytest.raises(LoadError, match="images gives the words of each image"):
         load_elf(root)
