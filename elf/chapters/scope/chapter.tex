@@ -1,9 +1,10 @@
 \section{Scope}\label{bedrock-chapter:scope}
 
-This document defines the binary-format contract of Bedrock for ELF objects, linking, relocation, loading, dynamic
-linking, thread-local storage and code models. The Bedrock Programmer's Reference Manual defines the registers,
-instructions, effective-address forms and page-table entries that this document names. Each language binding and each
-application interface defines its own higher-level contract.
+The Bedrock ELF ABI is the contract between the producers and the consumers of Bedrock ELF files: compilers,
+assemblers, linkers, loaders, debuggers and unwinders. It covers the format of objects and images, relocation, program
+loading, dynamic linking, thread-local storage and code models. The registers, instructions, effective-address forms
+and page-table entries that it names are those of the Bedrock Programmer's Reference Manual. Contracts of a source
+language or of an application interface are outside it.
 
 \subsection{Contract Position}\label{bedrock-section:scope:contract-position}
 

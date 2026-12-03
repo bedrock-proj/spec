@@ -1,17 +1,22 @@
 \section{Relocations}\label{bedrock-chapter:relocations}
 
-A Bedrock relocation entry is an \texttt{Elf64\_Rela} entry with an explicit addend. Its type selects the field that the
-relocation writes and the value that it writes there.
+Each entry of a relocation section gives a place, a symbol, a type and an addend. The type decides which field at the
+place the relocation writes and how it computes the value.
 
 \subsection{Expression Model}\label{bedrock-section:relocations:expression-model}
 
-The calculation of every static relocation starts with $\mathit{symbol} + \mathit{addend}$. A relocation of addresses
-interprets the symbol as its address. A thread-local storage relocation interprets the symbol as its offset from the
-thread-local storage base in \BedrockRef{isa/registers/SEGMENT/GS0}.
+Each static relocation computes $\mathit{symbol} + \mathit{addend}$ and then adjusts it by what its calculation
+subtracts. For a thread-local storage relocation, the symbol stands for its offset from the TLS base in
+\BedrockRef{isa/registers/SEGMENT/GS0}. For every other relocation, the symbol stands for its address.
 
-A relocation that materializes a PC-relative address subtracts $\mathit{place}$, the address of the field that it
-writes. A relocation of a branch or call target subtracts $\mathit{next\_pc}$, the address of the instruction after the
-instruction that holds the field. An absolute or section-relative relocation subtracts neither.
+What a calculation subtracts depends on what the field holds:
+\begin{itemize}
+\item A field that an instruction adds to its own address, such as the displacement of a PC-relative effective
+address, gets $\mathit{place}$ subtracted. $\mathit{place}$ is the address of the field.
+\item A field that holds the target of a branch or a call gets $\mathit{next\_pc}$ subtracted. $\mathit{next\_pc}$ is
+the address that follows the instruction.
+\item An absolute field gets nothing subtracted. A section-relative field gets the start of the section subtracted.
+\end{itemize}
 
 The field of a relocation has the width and the signedness that
 \nameref{bedrock-section:relocations:relocation-types} gives. When the result of the calculation is outside the range of
@@ -21,12 +26,13 @@ the field, the Overflow column of that table gives what happens:
 \item wraps: the field holds the low bits of the result.
 \end{itemize}
 
-A PC-relative effective address adds its displacement to the address of byte zero of its instruction. Let $I$ be that
-address, $\delta$ the offset of the displacement field from $I$, and $A_{\mathrm{src}}$ the addend in the source
-expression. The encoded displacement is the target plus $A_{\mathrm{src}}$ minus $I$. For a relocation whose calculation
-subtracts $\mathit{place}$ and whose field is the displacement of a PC-relative effective address, the assembler
-writes the ELF addend $A_{\mathrm{src}} + \delta$. For example, when the displacement field of a load starts at byte 3
-of the instruction and the source expression is \texttt{data+8}, the ELF addend is 11.
+A PC-relative effective address measures its displacement from byte zero of the instruction, not from the field. The
+assembler makes up the difference in the ELF addend. Let $\delta$ be the number of bytes from the start of the
+instruction to the field, and $A_{\mathrm{src}}$ the addend in the source expression. A relocation that subtracts
+$\mathit{place}$ from a displacement of a PC-relative effective address gets the ELF addend $A_{\mathrm{src}} + \delta$.
+The field then holds the target plus $A_{\mathrm{src}}$, minus the address of byte zero. For example, when the
+displacement field of a load starts at byte 3 of the instruction and the source expression is \texttt{data+8}, the ELF
+addend is 11.
 
 \subsection{Calculation Vocabulary}\label{bedrock-section:relocations:calculation-vocabulary}
 

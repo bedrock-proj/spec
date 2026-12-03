@@ -1,50 +1,53 @@
 \section{Program Loading}\label{bedrock-chapter:program_loading}
 
-Bedrock ELF program loading follows the ELF segment model.
+A loader builds the memory image of a program from its \texttt{PT\_LOAD} segments, as the System V ABI describes.
 
 \subsection{Loading Rules}\label{bedrock-section:program_loading:loading-rules}
 
-A loader may execute \texttt{ET\_EXEC} images and executable \texttt{ET\_DYN} images. It honors \texttt{PT\_INTERP}.
-It maps each loadable segment at the alignment that \texttt{p\_align} gives, and it rejects a segment whose
-\texttt{p\_align} is less than 4096.
+A loader runs an \texttt{ET\_EXEC} image, or an \texttt{ET\_DYN} image whose entry point rule in
+\nameref{bedrock-section:object_format:entry-point-semantics} is for an executable. When the image has a
+\texttt{PT\_INTERP}, the loader starts the interpreter that it names. Each loadable segment starts at an address that is
+a multiple of its \texttt{p\_align}. A loader does not load an image with a \texttt{PT\_LOAD} whose \texttt{p\_align} is
+below 4096.
 
-When the \texttt{p\_memsz} of a segment is greater than its \texttt{p\_filesz}, the loader writes zero to every byte
-from $\texttt{p\_vaddr} + \texttt{p\_filesz}$ up to, but not including, $\texttt{p\_vaddr} + \texttt{p\_memsz}$. This
-range may start at any byte. The alignment requirements of the objects and the sections in the segment still hold.
+The file supplies the first \texttt{p\_filesz} bytes of a segment. Each byte after them, up to \texttt{p\_memsz}, is 0
+in memory. The first zero byte may be at any address. Each object and each section in the segment has the alignment
+that its own header states.
 
 \subsection{Page Permissions}\label{bedrock-section:program_loading:page-permissions}
 
-A loader accepts a \texttt{PT\_LOAD} whose \texttt{p\_flags} the table gives, and it rejects every other
-\texttt{PT\_LOAD}. The flags of an accepted segment select the leaf descriptor of its pages. The \texttt{AM} field of
-the leaf holds the Leaf AM value, and each field that the table gives as set holds 1.
+The \texttt{p\_flags} of a \texttt{PT\_LOAD} decide the leaf descriptors of the pages of the segment. The table lists
+every value of \texttt{p\_flags} that a loader accepts. For each value, the leaf has the \texttt{AM} value of the Leaf
+AM column, and each field of the last column is 1. A loader does not load an image with a \texttt{PT\_LOAD} whose
+\texttt{p\_flags} the table does not list.
 
 \BedrockFragment{elf/SEGMENT_PERMISSIONS}{mappings}
 
 \subsection{Execution Environment}\label{bedrock-section:program_loading:execution-environment}
 
-The ELF contract interprets \texttt{e\_entry}, \texttt{p\_vaddr}, symbol values, relocation places and linked code and
-data addresses as pre-segment virtual addresses. Every path that the ABI permits to use such an address keeps its
-arithmetic and linkage meaning, and an access through it reaches the intended byte of the intended object. At the
-transfer to the entry point, these conditions hold:
-\begin{itemize}
-\item The code context permits a fetch from the entry address.
-\item The data context covers the mapped data regions.
-\item The stack context permits reads and writes of the entry stack.
-\end{itemize}
-The loader maps each post-segment linear range that these addresses need to the intended physical pages, with the
-\texttt{AM} and \texttt{U} permissions that the image requires. Process entry, dynamic linking, module transitions,
-thread-local storage paths, unwind and debugger state, publication of code at run time, and shared pointers keep these
-conditions.
+Every address that an ELF file holds is a pre-segment virtual address. This applies to \texttt{e\_entry},
+\texttt{p\_vaddr}, symbol values, relocation places and the code and data addresses that a link resolves. Such an
+address, used in any way that this document permits, reaches the byte that the link meant. The loader maps each linear range that the image uses to its physical pages with
+the \texttt{AM} and \texttt{U} values that \nameref{bedrock-section:program_loading:page-permissions} gives.
 
-Executable images and ordinary shared objects form one ABI-visible linkage domain. Their function symbols are
-pre-segment code addresses. The ordinary dynamic-linking contract covers near calls. A transfer that changes the code
-segment enters the linkage domain through a veneer that a linker supplies.
+At the transfer to the entry point:
+\begin{itemize}
+\item \BedrockRef{isa/registers/SEGMENT/CS} permits the fetch of the instruction at the entry address.
+\item \BedrockRef{isa/registers/SEGMENT/DS} covers every mapped data region of the image.
+\item \BedrockRef{isa/registers/SEGMENT/SS} permits reads and writes of the entry stack.
+\end{itemize}
+Dynamic linking, calls between modules, thread-local storage access, unwinding, debuggers, code that the program
+generates at run time, and pointers shared between modules all use pre-segment virtual addresses with the same meaning.
+
+The functions of an executable image and of its ordinary shared objects share one linkage domain. A function symbol of
+any of them is a near-call entry address. A linker supplies a veneer for a transfer that changes
+\BedrockRef{isa/registers/SEGMENT/CS}, and the veneer is the near-call entry address of that transfer.
 
 \subsection{Program Entry State}\label{bedrock-section:program_loading:program-entry-state}
 
-Before the transfer to the entry point, the loader completes the relocations of the image and publishes its
-executable bytes. The table gives the state at the transfer. A general, floating-point, vector or predicate register
-that the table does not give holds an unspecified value. The entry point establishes the run-time convention of its
-implementation language from this state.
+The loader applies every relocation of the image and publishes its code before it transfers control to the entry
+point. The table gives what a program finds at the entry point, whatever its source language. The value of every other
+general, floating-point, vector and predicate register is unspecified. Code at the entry point sets up the run-time
+environment of its language from this state.
 
 \BedrockFragment{elf/ENTRY_STATE}{state}

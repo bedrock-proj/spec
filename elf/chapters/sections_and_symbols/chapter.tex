@@ -1,17 +1,22 @@
 \section{Sections and Symbols}\label{bedrock-chapter:sections_and_symbols}
 
-Bedrock uses the standard ELF sections with their generic meanings. The standard section types and the flags
-\texttt{SHF\_WRITE}, \texttt{SHF\_ALLOC}, \texttt{SHF\_EXECINSTR} and \texttt{SHF\_TLS} have their generic meanings.
+A Bedrock object uses no section type and no section flag of its own. Every standard section type, and the flags
+\texttt{SHF\_WRITE}, \texttt{SHF\_ALLOC}, \texttt{SHF\_EXECINSTR} and \texttt{SHF\_TLS}, mean what the System V ABI
+defines.
 
 \subsection{Symbol Model}\label{bedrock-section:sections_and_symbols:symbol-model}
 
-The field \texttt{st\_info} holds the binding and the type of a symbol in the generic ELF encoding. Bedrock supports the
-bindings local, global and weak, and the visibilities default, hidden and protected. The symbol types notype, object,
-function, TLS, ifunc, section and file have their generic ELF meanings. The bits of \texttt{st\_other} outside the
-visibility are reserved and are zero.
+The binding and the type of a symbol are in \texttt{st\_info}, encoded as the System V ABI defines. A Bedrock symbol has
+one of these values in each attribute, with the meaning that the System V ABI gives it:
+\begin{itemize}
+\item binding: local, global, weak;
+\item visibility: default, hidden, protected;
+\item type: notype, object, function, TLS, ifunc, section, file.
+\end{itemize}
+The bits of \texttt{st\_other} other than the visibility are reserved. A producer writes 0 to them.
 
-A function symbol names the first instruction of a callable entry. An object symbol names the first byte of the storage
-of the object.
+The value of a function symbol is the address of the instruction where a call to the function starts executing. The
+value of an object symbol is the address of the lowest byte of the object.
 
-In an \texttt{ET\_REL} object, \texttt{st\_value} is the byte offset of the symbol from the start of the section that
-defines it. After the final link, \texttt{st\_value} is the pre-segment virtual address of the symbol.
+\texttt{st\_value} counts bytes. In an \texttt{ET\_REL} file it counts from the start of the section that defines the
+symbol. In a linked file it is the pre-segment virtual address of the symbol.

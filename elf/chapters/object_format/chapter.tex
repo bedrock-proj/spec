@@ -1,11 +1,13 @@
 \section{ELF Object Format}\label{bedrock-chapter:object_format}
 
-A Bedrock object is an ELF file with the identification values of
-\nameref{bedrock-section:object_format:elf-identification}. A producer emits relocatable objects (\texttt{ET\_REL}),
-executable images (\texttt{ET\_EXEC}) or shared and position-independent images (\texttt{ET\_DYN}).
+A Bedrock object is an ELF file whose identification is the one that
+\nameref{bedrock-section:object_format:elf-identification} gives. Its \texttt{e\_type} is \texttt{ET\_REL} for an
+object that a linker reads, \texttt{ET\_EXEC} for an image at a fixed address, or \texttt{ET\_DYN} for a shared object
+or a position-independent image.
 
-Every relocation section holds \texttt{Elf64\_Rela} entries with explicit addends, and its name starts with
-\texttt{.rela}. The symbol table and the string table of ordinary symbols are \texttt{.symtab} and \texttt{.strtab}.
+A Bedrock object has no \texttt{SHT\_REL} section. Each of its relocation sections is \texttt{SHT\_RELA}, holds
+\texttt{Elf64\_Rela} entries, and has a name that starts with \texttt{.rela}. Ordinary symbols are in \texttt{.symtab},
+and their names are in \texttt{.strtab}.
 
 \subsection{ELF Identification}\label{bedrock-section:object_format:elf-identification}
 
@@ -36,7 +38,7 @@ The table gives what \texttt{e\_entry} holds in each type of ELF file.
 
 \subsection{Program Header Policy}\label{bedrock-section:object_format:program-header-policy}
 
-The program headers \texttt{PT\_LOAD}, \texttt{PT\_DYNAMIC}, \texttt{PT\_INTERP}, \texttt{PT\_NOTE} and
-\texttt{PT\_TLS} have their generic ELF meanings. The permission bits have the generic values \texttt{PF\_X} = 1,
-\texttt{PF\_W} = 2 and \texttt{PF\_R} = 4. The \texttt{p\_align} of every \texttt{PT\_LOAD} is the selected page size
-or a larger power of two, and it is at least 4096.
+A Bedrock image uses \texttt{PT\_LOAD}, \texttt{PT\_DYNAMIC}, \texttt{PT\_INTERP}, \texttt{PT\_NOTE} and
+\texttt{PT\_TLS} with no meaning of its own. \texttt{p\_flags} is a sum of \texttt{PF\_X} (1), \texttt{PF\_W} (2) and
+\texttt{PF\_R} (4). The \texttt{p\_align} of a \texttt{PT\_LOAD} is a power of two that is at least the page size that
+the image is linked for, and that page size is at least 4096 bytes.

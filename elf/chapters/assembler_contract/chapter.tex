@@ -14,7 +14,7 @@ In strict mode, an assembler:
 
 \subsection{Relaxation}\label{bedrock-section:assembler_contract:relaxation}
 
-An assembler may select the width of the payload of a branch or a call when it knows the target. It may encode an
-address materialization with a 32-bit, 16-bit or 8-bit payload instead of a 64-bit payload when the result of the
-relocation fits the shorter field. It encodes an instruction longer than its shortest encoding only when the source
-requests the length.
+When an assembler knows the target of a branch or a call, it may choose the width of the target payload. When the
+result of the relocation of an address fits a 32-bit, 16-bit or 8-bit payload, the assembler may choose that payload
+instead of a 64-bit one. An assembler emits an encoding longer than the shortest one only when the source requests the
+length.
