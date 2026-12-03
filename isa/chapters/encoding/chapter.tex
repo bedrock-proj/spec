@@ -113,13 +113,28 @@ state.
 An assembler accepts the prefix \texttt{LEN n,} before an instruction, where $n$ is an encoded length that $L$ can
 give. The \nameref{bedrock-section:instruction_reference:instruction-statements} section of the
 \nameref{bedrock-chapter:instruction_reference} chapter gives the place of the prefix in a line of assembler source. The
-prefix requests an encoded length of $n$ bytes. With the prefix, the assembler selects an extended form that encodes the
-operands. The assembler reports an error in these cases:
+prefix requests an encoded length of $n$ bytes. With the prefix, the assembler selects the extended form with the
+shortest required length of the extended forms that encode the operands. The assembler reports an error in these cases:
 \begin{itemize}
 \item No extended form encodes the operands.
 \item $n$ is less than the required length of the selected form.
 \end{itemize}
-The assembler fills the padding with zero bytes. Without the prefix, the assembler emits the required length.
+The assembler fills the padding with zero bytes.
+
+Without the prefix, the assembler emits the encoding with the shortest required length, and the encoded length is the
+required length. The assembler chooses from the encodings that encode the line. An encoding of the line has a form of
+the instruction whose syntax line the line writes, an EA form of the profile of each EA operand, and a payload width
+that takes the value of each operand. The \nameref{bedrock-section:instruction_reference:expressions-and-literals}
+section of the \nameref{bedrock-chapter:instruction_reference} chapter gives the values that a width takes. When the
+value of an operand is not known at assembly, the Assembler Contract of the Bedrock ELF ABI specification gives the
+width of its payload.
+
+For example, \texttt{ADD.Q 8, SP} has an extrashort form of 1 byte, a short form with \texttt{imm8} of 2 bytes, and a
+medium form with \texttt{imm16s} of 5 bytes. The assembler emits the extrashort form. In
+\texttt{ADD.L R1, [R2 + 16]}, an 8-bit displacement takes 16, so the EA form with \texttt{disp8s} gives the shortest
+encoding. The lines \texttt{VGATHER.B P1, P2, [R1 + V3], V4} and \texttt{VGATHER.B P1, P2, [R1 + V3 * 1], V4} give
+the same address with the same required length. Each line writes the syntax line of a different form, and the assembler
+emits the form that the line writes.
 
 A disassembler writes \texttt{LEN n,} before an instruction whose encoded length $n$ is more than its required length.
 

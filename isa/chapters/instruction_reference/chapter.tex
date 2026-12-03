@@ -192,10 +192,18 @@ The scale of the \texttt{L} operand of \texttt{ADD.L} is 4. The EA operand of \t
 immediate. \texttt{PAIR3} is the pair of \BedrockRef{isa/registers/GENERAL/R6} and
 \BedrockRef{isa/registers/GENERAL/R7}. The address \texttt{[R1++]} leaves out a displacement of 0.
 
-An immediate of $N$ bits takes a value from 0 through $2^N - 1$. A signed immediate of $N$ bits takes a value from
-$-2^{N-1}$ through $2^N - 1$, and the assembler encodes the low $N$ bits of the two's complement of the value. The same
-ranges apply to a displacement of $N$ bits. A value outside the range is an error. For example, \texttt{imm16s} takes
-\texttt{-8} and \texttt{0xFFF8} as the same encoding.
+The value of an immediate, a displacement or a relative target has the width of its operand. For an immediate, the
+width is the width at which the instruction reads the immediate. For a displacement and for the distance of a relative
+target, the width is 64 bits. A value of width $w$ is in the range from $-2^{w-1}$ through $2^w - 1$. Two values in
+this range that are equal modulo $2^w$ are the same value. A field or a payload of $N$ bits takes a value when the low
+$N$ bits of the value give the same value at width $w$. The assembler zero-extends the bits of an unsigned immediate and
+sign-extends the bits of any other operand. An immediate without a width takes a value from 0 through $2^N - 1$. A
+signed immediate without a width takes a value from $-2^{N-1}$ through $2^{N-1} - 1$. A value outside these ranges is
+an error.
+
+For example, at width 16, \texttt{imm16s} takes \texttt{-8} and \texttt{0xFFF8} as the same value. At width 64,
+\texttt{imm16s} takes \texttt{-8} but not \texttt{0xFFF8}, because \texttt{0xFFF8} is a different value at width 64.
+In \texttt{ADD.Q 255, [R1]}, \texttt{imm8s} gives $-1$ at width 64, so the value takes \texttt{imm16s}.
 
 An operand whose Meaning in the Field table is a displacement from the instruction address takes the target address.
 The assembler encodes the distance from the address that the instruction gives to the target address.
