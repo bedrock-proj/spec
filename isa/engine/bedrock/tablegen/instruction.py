@@ -101,6 +101,8 @@ class Instructions:
         self.length_field = length_field
         # The header lengths in bits of the records written so far.
         self.widths: set[int] = set()
+        # Each other spelling of a mnemonic, to the mnemonic of the records.
+        self.aliases: dict[str, str] = {}
 
     def records(self, instruction: Instruction) -> Iterator[Record]:
         for form_index, form in enumerate(instruction.forms):
@@ -131,9 +133,8 @@ class Instructions:
         splitting: list[tuple[Operand, list[Choice]]],
         where: str,
     ) -> Record:
-        mnemonic = instruction.name
-        for operand, _ in splitting:
-            mnemonic = self.renderers.of(operand, where).mnemonic(operand, mnemonic, choices[operand.name])
+        mnemonic = self._mnemonic(instruction.name, splitting, choices, where)
+        self._aliases(instruction, form, splitting, choices, mnemonic, where)
         context = Context(instruction, form, variant, choices, self.definitions, where)
         header_operands: dict[str, Operand] = {}
         header = _header(form, variant, choices, header_operands, where)
@@ -153,9 +154,17 @@ class Instructions:
             for _, operand in operands
         ]
         body += _lets(header, widths)
-        body += _payload_order(form, variant, [operand for _, operand in operands], where)
+        signed = {operand.name for operand in form.payload if self.renderers.of(operand, where).signed_payload(operand)}
+        body += _payload_order(form, variant, [operand for _, operand in operands], signed, where)
         if self.length_field in form.opcode_space.get().framing.text:
             body.append("let HasLength = 1;")
+        repeat = instruction.repeat
+        if repeat is not None and repeat.rep:
+            body.append("let RepEligible = 1;")
+        if repeat is not None and repeat.repcc_observes is not None:
+            body.append("let RepccEligible = 1;")
+        for _, operand in operands:
+            body += self.renderers.of(operand, where).record_lines(operand, context)
         predicates = [self.features.predicate(field) for field in form.requirements]
         if predicates:
             body.append(f"let Predicates = [{', '.join(predicates)}];")
@@ -168,13 +177,51 @@ class Instructions:
         self.widths.add(len(header))
         return Record(name, [f"{header_class(len(header))}<(outs), {ins}, {string(text)}>"], body)
 
+    def _mnemonic(
+        self, head: str, splitting: list[tuple[Operand, list[Choice]]], choices: dict[str, Choice], where: str
+    ) -> str:
+        """head with the choice of each splitting operand written in; an operand without a choice is left out."""
+        for operand, _ in splitting:
+            if operand.name in choices:
+                head = self.renderers.of(operand, where).mnemonic(operand, head, choices[operand.name])
+        return head
+
+    def _aliases(
+        self,
+        instruction: Instruction,
+        form: Form,
+        splitting: list[tuple[Operand, list[Choice]]],
+        choices: dict[str, Choice],
+        mnemonic: str,
+        where: str,
+    ) -> None:
+        """The other spellings of the record's mnemonic: each other name of a chosen table row (JZ for JEQ), and each
+        alias of the instruction that fixes the mnemonic operand to the record's choice (REP for REPT).
+        """
+        for operand, _ in splitting:
+            choice = choices[operand.name]
+            for alias in choice.aliases:
+                spelled = {**choices, operand.name: Choice(choice.value, alias, choice.size)}
+                self.aliases[self._mnemonic(instruction.name, splitting, spelled, where)] = mnemonic
+        fixed = form.mnemonic_operand(where)
+        for alias in instruction.aliases:
+            if fixed is not None and choices[fixed.name].name == alias.value:
+                rest = {name: choice for name, choice in choices.items() if name != fixed.name}
+                self.aliases[self._mnemonic(alias.name, splitting, rest, where)] = mnemonic
+
+    def alias_records(self) -> list[Record]:
+        return [
+            Record("", [f"MnemonicAlias<{string(spelling)}, {string(target)}>"])
+            for spelling, target in sorted(self.aliases.items())
+        ]
+
 
 # The TSFlags slots of the payload order: four EA operands and four other payloads; NONE marks an empty slot.
 SLOTS = 4
 NONE = 31
 
 
-def _payload_order(form: Form, variant: FormVariant, listed: list[Operand], where: str) -> list[str]:
+def _payload_order(form: Form, variant: FormVariant, listed: list[Operand], signed: set[str], where: str) -> list[str]:
     """let lines for EAOperands and Payloads: the MCInst operand index of each EA operand and of each other payload,
     in the order that the form declares them (manual, Encoding chapter, Payload Order).
     """
@@ -187,7 +234,7 @@ def _payload_order(form: Form, variant: FormVariant, listed: list[Operand], wher
     payloads = [
         index[operand.name]
         | ((variant.bits[operand.name] // 8).bit_length() - 1) << 5
-        | (1 if getattr(operand, "signed", False) else 0) << 7
+        | (1 if operand.name in signed else 0) << 7
         for operand in form.payload
     ]
     if len(eas) > SLOTS or len(payloads) > SLOTS or position > NONE:

@@ -25,11 +25,14 @@ from bedrock.tablegen.td import Record
 
 @dataclass(frozen=True)
 class Choice:
-    """One value of an operand that splits the form: its field value, its name and the operation size it sets."""
+    """One value of an operand that splits the form: its field value, its name, the operation size it sets and the
+    other spellings of its name.
+    """
 
     value: int
     name: str
     size: Size | None = None
+    aliases: tuple[str, ...] = ()
 
 
 @dataclass
@@ -75,6 +78,17 @@ class Context:
             return Place.PAYLOAD
         return Place.FIXED
 
+    @property
+    def header_bits(self) -> int:
+        return len(self.form.opcode_space.get().framing.text) + len(self.variant.encoding.text)
+
+    def header_run(self, operand: Operand) -> tuple[int, int]:
+        """The lowest header bit and the width of a field operand, with bit header_bits - 1 the first bit of byte 0."""
+        letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
+        encoding = self.variant.encoding.text
+        last = encoding.rindex(letter)
+        return len(encoding) - 1 - last, self.variant.encoding.run(letter).width
+
     def field_bits(self, operand: Operand) -> int:
         """The bits of a field operand in this variant, or the payload bits of a payload operand."""
         if self.place(operand) is Place.PAYLOAD:
@@ -112,6 +126,14 @@ class OperandRenderer[O: Operand](ABC):
     def mnemonic(self, operand: O, text: str, choice: Choice) -> str:
         """The mnemonic with the choice of a splitting operand written into it."""
         return text
+
+    def signed_payload(self, operand: O) -> bool:
+        """Whether the operand's payload is a two's-complement value that its reader sign-extends."""
+        return bool(getattr(operand, "signed", False))
+
+    def record_lines(self, operand: O, context: Context) -> list[str]:
+        """Lines that the operand adds to the body of its record."""
+        return []
 
     @abstractmethod
     def operand(self, operand: O, context: Context) -> str:

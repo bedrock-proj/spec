@@ -14,10 +14,11 @@ from bedrock.tablegen import REPRESENTATIVE, table
 from bedrock.tablegen.feature import Features
 from bedrock.tablegen.instruction import Instructions, decoder_tables, header_classes
 from bedrock.tablegen.operand import Definitions, OperandRenderer, Renderers
+from bedrock.tablegen.operand.body import NextInstructionRenderer
 from bedrock.tablegen.operand.ea import EaRenderer
-from bedrock.tablegen.operand.register import FixedRegisterRenderer, RegisterRenderer
+from bedrock.tablegen.operand.register import FixedRegisterRenderer, RegisterPairRenderer, RegisterRenderer
 from bedrock.tablegen.operand.split import FixedSizeRenderer, SizeRenderer, TableRenderer
-from bedrock.tablegen.operand.value import FixedImmediateRenderer, ImmediateRenderer
+from bedrock.tablegen.operand.value import FixedImmediateRenderer, ImmediateRenderer, RelativeTargetRenderer
 from bedrock.tablegen.register import Registers
 from bedrock.tablegen.td import file
 
@@ -29,9 +30,12 @@ RENDERERS: tuple[OperandRenderer[Any], ...] = (
     FixedSizeRenderer(),
     TableRenderer(),
     RegisterRenderer(),
+    RegisterPairRenderer(),
     FixedRegisterRenderer(),
     ImmediateRenderer(),
     FixedImmediateRenderer(),
+    RelativeTargetRenderer(),
+    NextInstructionRenderer(),
     EaRenderer(),
 )
 
@@ -77,7 +81,7 @@ def generate(spec: IsaSpec) -> dict[str, str]:
         "BedrockGenTables.td": file(table.records(spec)),
         "BedrockGenOperands.td": file(definitions.records.values()),
         "BedrockGenInstructions.td": file(
-            records + decoder_tables(builder.widths),
+            records + builder.alias_records() + decoder_tables(builder.widths),
             header_classes({space.bytes * 8 for space in table.opcode_space_table(spec).spaces}),
         ),
     }

@@ -55,7 +55,7 @@ class TableRenderer(OperandRenderer[TableOperand]):
     def choices(self, operand: TableOperand, context_where: str) -> list[Choice]:
         if operand.syntax_place is not SyntaxPlace.MNEMONIC:
             raise LoadError(f"{context_where}: the TableGen generator writes only a table operand in the mnemonic")
-        return [Choice(value, name) for value, name, _ in _rows(operand, context_where)]
+        return [Choice(value, name, aliases=row.names()[1:]) for value, name, row in _rows(operand, context_where)]
 
     def mnemonic(self, operand: TableOperand, text: str, choice: Choice) -> str:
         if text.count(CONDITION) != 1:
