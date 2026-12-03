@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
-from pathlib import Path
 from types import ModuleType
 from typing import Any
 
@@ -23,7 +21,7 @@ from bedrock.tablegen.register import Registers
 from bedrock.tablegen.td import file
 
 # An extension's TableGen part: isa/extensions/<dir>/engine/bedrock/<dir>/tablegen.py and its RENDERERS.
-EXTENSION_MODULE = "bedrock.{directory}.tablegen"
+ENGINE_PART = "tablegen"
 
 RENDERERS: tuple[OperandRenderer[Any], ...] = (
     SizeRenderer(),
@@ -41,13 +39,7 @@ RENDERERS: tuple[OperandRenderer[Any], ...] = (
 
 
 def _extension_modules(spec: IsaSpec) -> list[ModuleType]:
-    modules = []
-    for unit in spec.extensions:
-        try:
-            modules.append(importlib.import_module(EXTENSION_MODULE.format(directory=Path(unit.root).name)))
-        except ModuleNotFoundError:
-            continue
-    return modules
+    return [module for unit in spec.extensions if (module := unit.engine_module(ENGINE_PART)) is not None]
 
 
 def instructions(spec: IsaSpec) -> list[Instruction]:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 from dataclasses import replace
 from functools import cache, partial
 from pathlib import Path
@@ -86,19 +85,13 @@ FRAGMENTS = (
 TEMPLATES = Path(__file__).parent / "templates"
 # The chapter directory of the instruction entries, in the base and in each extension that has instructions.
 INSTRUCTION_REFERENCE = "instruction_reference"
-# An extension's own part of the document, if its engine has one: bedrock.<directory>.document with any of
-# FRAGMENTS, INSTRUCTION_SECTIONS and TEMPLATES (the directory of its templates).
-EXTENSION_MODULE = "bedrock.{directory}.document"
+# An extension's own part of the document, if its engine has one: its module document with any of FRAGMENTS,
+# INSTRUCTION_SECTIONS and TEMPLATES (the directory of its templates).
+ENGINE_PART = "document"
 
 
 def _extension_modules(spec: IsaSpec) -> list[ModuleType]:
-    modules = []
-    for unit in spec.extensions:
-        try:
-            modules.append(importlib.import_module(EXTENSION_MODULE.format(directory=Path(unit.root).name)))
-        except ModuleNotFoundError:
-            continue
-    return modules
+    return [module for unit in spec.extensions if (module := unit.engine_module(ENGINE_PART)) is not None]
 
 
 def fragments(spec: IsaSpec, root: Path, chosen: set[str] | None = None) -> list[Fragment]:

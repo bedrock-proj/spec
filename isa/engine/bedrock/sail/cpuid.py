@@ -18,7 +18,6 @@ of an index, read_<LEAF>(index).
 
 from __future__ import annotations
 
-import importlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,8 +43,8 @@ from bedrock.value_set import ValueRange
 
 PREFIX = "CPUID_"
 RESULT_BITS = CpuidIndex.result_bits
-# An extension's Sail module: bedrock.<directory>.sail.
-EXTENSION_MODULE = "bedrock.{directory}.sail"
+# An extension's Sail module: its engine module sail.
+ENGINE_PART = "sail"
 HELPER = '$[sail_helper "CPUID"]'
 # Beside the declaration of a CPUID leaf or index: valid_<REGISTER>(value), which the value of the implementation meets.
 VALID_FILE = "cpuid.sail"
@@ -118,15 +117,7 @@ def result_function(owner: str, name: str) -> str:
 
 def _modules(spec: IsaSpec) -> list[ModuleType]:
     """The Sail module of each extension whose engine has one."""
-    modules = []
-    for unit in spec.extensions:
-        name = EXTENSION_MODULE.format(directory=Path(unit.root).name)
-        try:
-            modules.append(importlib.import_module(name))
-        except ModuleNotFoundError as error:
-            if error.name is None or not name.startswith(error.name):
-                raise
-    return modules
+    return [module for unit in spec.extensions if (module := unit.engine_module(ENGINE_PART)) is not None]
 
 
 def execute_checks(spec: IsaSpec, instruction: Instruction) -> list[str]:
