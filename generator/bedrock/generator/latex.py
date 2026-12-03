@@ -36,6 +36,11 @@ def escape(text: object) -> str:
     return "".join(part if index % 2 else literal(part) for index, part in enumerate(parts))
 
 
+def code(text: str) -> str:
+    """A name that a reader writes as it stands, in the fixed-width face."""
+    return rf"\texttt{{{escape(text)}}}"
+
+
 def label(path: str) -> str:
     """The link label of a declaration path."""
     return "bedrock:" + _LABEL.sub("-", path.replace("#", ":"))

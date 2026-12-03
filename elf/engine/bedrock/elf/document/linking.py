@@ -13,7 +13,7 @@ from bedrock.elf.property import FeatureBit, Merge, ProgramProperties
 from bedrock.elf.slot_list import SlotList
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
 from bedrock.generator.document import Render
-from bedrock.generator.latex import escape
+from bedrock.generator.latex import code, escape
 from bedrock.instruction.assemble import Encoded
 
 MERGES = {
@@ -24,12 +24,8 @@ MERGES = {
 }
 
 
-def _code(text: str) -> str:
-    return rf"\texttt{{{escape(text)}}}"
-
-
 def _hex(data: bytes) -> str:
-    return _code(data.hex(" "))
+    return code(data.hex(" "))
 
 
 def _opcode(encoded: Encoded) -> bytes:
@@ -57,10 +53,10 @@ def got_relaxation(render: Render, got: GlobalOffsetTable, spec: ElfSpec) -> str
         assert relaxation.original.relocation is not None and relaxation.relaxed.relocation is not None
         rows.append(
             (
-                _code(relaxation.original.assembly),
+                code(relaxation.original.assembly),
                 relaxation.original.relocation.get(),
                 len(original.data),
-                _code(relaxation.relaxed.assembly),
+                code(relaxation.relaxed.assembly),
                 relaxation.relaxed.relocation.get(),
             )
         )
@@ -78,10 +74,10 @@ def tcb(render: Render, tcb: ThreadControlBlock) -> str:
 def _plt_rows(entry: PltEntry, layout: PltLayout) -> list[tuple[str, str, str]]:
     rows = []
     for offset, statement, encoded in layout.statements:
-        rows.append((f"+0x{offset:02x}", _hex(_opcode(encoded)), _code(statement.assembly)))
+        rows.append((f"+0x{offset:02x}", _hex(_opcode(encoded)), code(statement.assembly)))
         for payload in encoded.payloads:
             relocation = statement.relocation.get() if statement.relocation is not None else None
-            use = f"{_code(payload.name)} field"
+            use = f"{code(payload.name)} field"
             if relocation is not None:
                 use += rf" of \texttt{{{escape(relocation.name)}}} with addend {payload.offset}"
             rows.append((f"+0x{offset + payload.offset:02x}", f"{payload.bits // 8} bytes", use))
@@ -89,7 +85,7 @@ def _plt_rows(entry: PltEntry, layout: PltLayout) -> list[tuple[str, str, str]]:
         (
             f"+0x{layout.padding_offset:02x}",
             rf"{_hex(layout.padding.data)} $\times$ {layout.padding_count}",
-            f"{_code(entry.padding)} padding",
+            f"{code(entry.padding)} padding",
         )
     )
     return rows
@@ -106,7 +102,7 @@ def plt(render: Render, entry: PltEntry, spec: ElfSpec) -> str:
 def property_types(render: Render, properties: ProgramProperties) -> str:
     rows = sorted(
         (
-            (prop.type, _code(prop.name), MERGES[prop.merge], escape(prop.description))
+            (prop.type, code(prop.name), MERGES[prop.merge], escape(prop.description))
             for data_set in [*properties.bit_sets, *properties.value_sets]
             for prop in data_set.properties
         ),
@@ -115,7 +111,7 @@ def property_types(render: Render, properties: ProgramProperties) -> str:
     return render.template(
         "property_types.tex.j2",
         properties=properties,
-        rows=[(name, _code(f"0x{value:08x}"), merge, meaning) for value, name, merge, meaning in rows],
+        rows=[(name, code(f"0x{value:08x}"), merge, meaning) for value, name, merge, meaning in rows],
     )
 
 
@@ -124,7 +120,7 @@ def property_bits(render: Render, properties: ProgramProperties) -> str:
     for bit_set in properties.bit_sets:
         rows = [
             (
-                _code(bit.name),
+                code(bit.name),
                 str(number),
                 escape(bit.description)
                 if isinstance(bit, FeatureBit)
@@ -132,7 +128,7 @@ def property_bits(render: Render, properties: ProgramProperties) -> str:
             )
             for number, bit in enumerate(bit_set.bits)
         ]
-        tables.append((capwords(bit_set.name), [_code(prop.name) for prop in bit_set.properties], rows))
+        tables.append((capwords(bit_set.name), [code(prop.name) for prop in bit_set.properties], rows))
     return render.template("property_bits.tex.j2", tables=tables)
 
 
@@ -141,8 +137,8 @@ def property_values(render: Render, properties: ProgramProperties) -> str:
     tables = [
         (
             capwords(value_set.name),
-            [_code(prop.name) for prop in value_set.properties],
-            [(_code(named.name), str(named.value), escape(named.description)) for named in value_set.values],
+            [code(prop.name) for prop in value_set.properties],
+            [(code(named.name), str(named.value), escape(named.description)) for named in value_set.values],
         )
         for value_set in properties.value_sets
     ]
@@ -162,9 +158,9 @@ def relaxation(render: Render, descriptor: TlsDescriptor, spec: ElfSpec) -> str:
         rows.append(
             (
                 sequence.descriptor.relocation.get(),
-                f"{_code(sequence.descriptor.assembly)}, {_code(sequence.call.assembly)}",
+                f"{code(sequence.descriptor.assembly)}, {code(sequence.call.assembly)}",
                 relaxed.length,
-                _code(f"LEN {relaxed.length}, {sequence.relaxed.assembly}"),
+                code(f"LEN {relaxed.length}, {sequence.relaxed.assembly}"),
                 sequence.relaxed.relocation.get(),
             )
         )
