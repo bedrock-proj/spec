@@ -13,7 +13,10 @@ In strict mode, an assembler follows these rules:
 
 \subsection{Relaxation}\label{bedrock-section:assembler_contract:relaxation}
 
-When an assembler knows the target of a branch or a call, it may choose the width of the target payload. The assembler
-may encode an address with a 32-bit, 16-bit or 8-bit payload instead of a 64-bit one. It does so only when the result
-of the relocation fits the shorter payload. An assembler emits an encoding longer than the shortest one only when the source requests the
-length.
+An assembler encodes a field whose value it knows with the narrowest payload that holds the value. The assembler
+does not know a value that depends on a relocation. In a section in which it emits
+\BedrockRef{elf/relocations/R_BEDROCK_RELAX}, it also does not know a difference of two addresses that a relaxation
+can change. For a field whose value it does not know, the assembler uses the payload width that the relocation
+annotation or the code model gives. \nameref{bedrock-section:relocations:linker-relaxation} gives when a linker may
+then use a narrower payload, and which relocations the assembler emits for that. An assembler emits an encoding longer
+than its required length only when the source requests the length with \texttt{LEN n,}.

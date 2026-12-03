@@ -1,5 +1,5 @@
-"""Where a relocation field is: a data word, a field of an instruction operand, the payload of an EA form, or an
-instruction that a marker relocation points at (U-149).
+"""Where a relocation field is: a data word, a field of an instruction operand, the payload of an EA form, an
+instruction that a marker relocation points at, or the place of the relocation that a marker relocation marks (U-149).
 """
 
 from __future__ import annotations
@@ -16,8 +16,12 @@ from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 
 BYTE = 8
-# The widths of a data word a relocation writes.
-DATA_BITS = (8, 16, 32, 64, 128)
+# The width of a relocation field: bits, a ULEB128 number as long as the object gives it, or the symbol's size.
+ULEB128 = "uleb128"
+SYMBOL_SIZE = "variable"
+Width = int | Literal["uleb128", "variable"]
+# The widths of a field that data holds. A 6-bit field is bits 5 through 0 of a byte.
+DATA_WIDTHS: tuple[Width, ...] = (6, 8, 16, 32, 64, 128, ULEB128, SYMBOL_SIZE)
 # An operand kind whose fields a relocation can write.
 OperandKind = Literal["immediate", "relative_target"]
 
@@ -27,7 +31,7 @@ class Place(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, int]]:
+    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
         """Each site of the place that has a field, with the field's width. Needs resolved references."""
         raise NotImplementedError
 
@@ -37,9 +41,9 @@ class DataPlace(Place):
 
     data: Literal[True] = True
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, int]]:
-        for bits in DATA_BITS:
-            yield "data", bits
+    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
+        for width in DATA_WIDTHS:
+            yield "data", width
 
 
 class OperandPlace(Place):
@@ -50,7 +54,7 @@ class OperandPlace(Place):
     operand: OperandKind
     instructions: list[Ref[Instruction]] = []
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, int]]:
+    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
         chosen = [ref.get() for ref in self.instructions] or [
             entity for entity in registry if isinstance(entity, Instruction)
         ]
@@ -83,7 +87,7 @@ class FormPlace(Place):
 
     form: Ref[EaForm]
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, int]]:
+    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
         form = self.form.get()
         if isinstance(form, CompactForm):
             for encoding in form.encodings():
@@ -96,12 +100,23 @@ class InstructionPlace(Place):
 
     instruction: Ref[Instruction]
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, int]]:
+    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
         yield self.instruction.get().path, 0
 
 
-def _data(value: Any) -> Any:
-    return {"data": True} if value == "data" else value
+class RelocationPlace(Place):
+    """The place of the relocation that a marker relocation marks: the entry just before the marker in its relocation
+    section. The marker has no field.
+    """
+
+    relocation: Literal[True] = True
+
+    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
+        yield "relocation", 0
 
 
-AnyPlace = Annotated[DataPlace | OperandPlace | FormPlace | InstructionPlace, BeforeValidator(_data)]
+def _flag(value: Any) -> Any:
+    return {value: True} if value in ("data", "relocation") else value
+
+
+AnyPlace = Annotated[DataPlace | OperandPlace | FormPlace | InstructionPlace | RelocationPlace, BeforeValidator(_flag)]

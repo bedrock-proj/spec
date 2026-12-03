@@ -8,7 +8,15 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.elf.relocation import Relocation
-from bedrock.elf.relocation.place import DataPlace, OperandPlace, Place
+from bedrock.elf.relocation.place import (
+    SYMBOL_SIZE,
+    ULEB128,
+    DataPlace,
+    OperandPlace,
+    Place,
+    RelocationPlace,
+    Width,
+)
 from bedrock.errors import LoadError
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
@@ -29,27 +37,31 @@ class RelocationKind(CollectionKind[Any, Relocation]):
 
 def _check_place(registry: Registry, relocation: Relocation, place: Place) -> None:
     """The place has a field of the relocation's width; each instruction an operand place names has one."""
-    if relocation.bits == "variable":
-        if not isinstance(place, DataPlace):
-            raise LoadError(f"{relocation.path}: a field of the symbol's size is a data word")
-        return
     found = list(place.widths(registry))
-    fitting = {site for site, bits in found if bits == relocation.bits}
+    fitting = {site for site, width in found if width == relocation.bits}
     missing = {site for site, _ in found} - fitting
     if not fitting or (isinstance(place, OperandPlace) and place.instructions and missing):
         where = ", ".join(sorted(missing)) if fitting else _name(place)
-        raise LoadError(f"{relocation.path}: {where} has no {relocation.bits}-bit field")
+        raise LoadError(f"{relocation.path}: {where} has no {_width(relocation.bits)} field")
+
+
+def _width(width: Width) -> str:
+    if width == ULEB128:
+        return "ULEB128"
+    if width == SYMBOL_SIZE:
+        return "symbol-size"
+    return f"{width}-bit"
 
 
 def default_relocations(
     registry: Registry, relocations: Iterable[Relocation]
-) -> dict[tuple[Hashable, int], Relocation]:
+) -> dict[tuple[Hashable, Width], Relocation]:
     """The relocation an assembler writes for a symbol in a field without an annotation, by the field's site and
     width: the one with a notation whose calculation is plain (Relocation.calculation.plain). A calculation that
     subtracts place is the default only in an instruction field, which the instruction adds to its own address; a data
     word takes it through its annotation. Two for one field are a load error. Needs resolved references.
     """
-    defaults: dict[tuple[Hashable, int], Relocation] = {}
+    defaults: dict[tuple[Hashable, Width], Relocation] = {}
     for relocation in relocations:
         if relocation.notation is None or not relocation.calculation.plain():
             continue
@@ -74,6 +86,8 @@ def _name(place: Place) -> str:
         return "a data word"
     if isinstance(place, OperandPlace):
         return f"an operand of kind {place.operand}"
+    if isinstance(place, RelocationPlace):
+        return "the place of another relocation"
     target = getattr(place, "form", None) or getattr(place, "instruction", None)
     return target.path if target is not None else type(place).__name__
 

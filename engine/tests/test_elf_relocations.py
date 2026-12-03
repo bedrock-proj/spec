@@ -19,12 +19,22 @@ def spec() -> ElfSpec:
 def test_table_of_the_source() -> None:
     relocations = spec().content(RELOCATIONS)
     assert relocations is not None
-    assert [relocation.number for relocation in relocations] == list(range(45))
+    assert [relocation.number for relocation in relocations] == list(range(69))
     found = {relocation.name: relocation for relocation in relocations}
     pcrel = found["R_BEDROCK_PCREL32S"]
     assert (pcrel.number, pcrel.bits, pcrel.signed, pcrel.notation) == (15, 32, True, "pcrel32s")
     assert found["R_BEDROCK_TLSDESC"].bits == 128
     assert found["R_BEDROCK_JUMP_SLOT"].notation is None
+
+
+def test_relaxation_relocations() -> None:
+    relocations = spec().content(RELOCATIONS)
+    assert relocations is not None
+    found = {relocation.name: relocation for relocation in relocations}
+    assert (found["R_BEDROCK_RELAX"].number, found["R_BEDROCK_ALIGN"].number) == (52, 53)
+    assert (found["R_BEDROCK_SUB6"].number, found["R_BEDROCK_SUB6"].bits) == (62, 6)
+    assert (found["R_BEDROCK_SUB_ULEB128"].number, found["R_BEDROCK_SUB_ULEB128"].bits) == (68, "uleb128")
+    assert found["R_BEDROCK_ADD64"].notation is None
 
 
 def test_default_of_a_32_bit_call() -> None:
@@ -40,6 +50,10 @@ def test_default_of_a_32_bit_data_word() -> None:
     relocations = spec().content(RELOCATIONS)
     assert relocations is not None
     assert default_relocations(spec().registry, relocations)["data", 32].name == "R_BEDROCK_ABS32S"
+
+
+def test_no_default_for_a_label_assignment(tmp_path: Path) -> None:
+    _fails(tmp_path, "set32", "places:", "notation: set32\nplaces:", "also the relocation of a 32-bit field of data")
 
 
 def _fails(tmp_path: Path, file: str, old: str, new: str, match: str) -> None:
@@ -91,3 +105,25 @@ def test_two_defaults_for_one_field(tmp_path: Path) -> None:
 
 def test_notation_of_another_name(tmp_path: Path) -> None:
     _fails(tmp_path, "abs64", "notation: abs64", "notation: abs32s", "notation of R_BEDROCK_ABS64 is abs64")
+
+
+def test_value_called_as_a_function(tmp_path: Path) -> None:
+    _fails(
+        tmp_path,
+        "image_rel64",
+        '"symbol + addend - image_base"',
+        '"image_base(symbol)"',
+        "image_base is not a function",
+    )
+
+
+def test_six_bit_field_in_an_instruction(tmp_path: Path) -> None:
+    _fails(tmp_path, "sub6", "  - data", "  - {operand: immediate}", "operand of kind immediate has no 6-bit field")
+
+
+def test_uleb128_field_in_an_instruction(tmp_path: Path) -> None:
+    _fails(tmp_path, "set_uleb128", "  - data", "  - {form: isa/EA/IMM}", "isa/EA/IMM has no ULEB128 field")
+
+
+def test_place_of_another_relocation_with_a_field(tmp_path: Path) -> None:
+    _fails(tmp_path, "abs32s", "  - data", "  - relocation", "place of another relocation has no 32-bit field")

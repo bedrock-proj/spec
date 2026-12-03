@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Literal, Self
+from typing import Self
 
 from pydantic import Field, model_validator
 
 from bedrock.elf.relocation.calculation import CalculationText
-from bedrock.elf.relocation.place import AnyPlace
+from bedrock.elf.relocation.place import ULEB128, AnyPlace, Width
 from bedrock.entity import Entity
 
 PREFIX = "R_BEDROCK_"
 # The widths of a relocation field that holds a number whose range the relocation states.
-NUMBER_BITS = (8, 16, 32, 64)
+NUMBER_WIDTHS: tuple[Width, ...] = (6, 8, 16, 32, 64, ULEB128)
 
 
 class Overflow(StrEnum):
@@ -24,14 +24,15 @@ class Overflow(StrEnum):
 
 
 class Relocation(Entity):
-    """An ELF relocation type. bits is the width of its field (0 for none, variable for the symbol's size). notation is
-    the name an assembler source writes after @; a relocation that only linkers and loaders write has none.
+    """An ELF relocation type. bits is the width of its field (0 for none, uleb128 for a ULEB128 number, variable for
+    the symbol's size). notation is the name an assembler source writes after @; a relocation that only linkers and
+    loaders write has none.
     """
 
     number: int = Field(ge=0)
     description: str
     calculation: CalculationText
-    bits: int | Literal["variable"]
+    bits: Width
     signed: bool = False
     overflow: Overflow | None = None
     notation: str | None = None
@@ -41,9 +42,9 @@ class Relocation(Entity):
     def _field(self) -> Self:
         if not self.name.startswith(PREFIX):
             raise ValueError(f"a relocation name starts with {PREFIX}")
-        numeric = self.bits in NUMBER_BITS
+        numeric = self.bits in NUMBER_WIDTHS
         if (self.overflow is not None) != numeric:
-            raise ValueError(f"a relocation has an overflow rule exactly when its field is {NUMBER_BITS} bits wide")
+            raise ValueError(f"a relocation has an overflow rule exactly when its field is {NUMBER_WIDTHS} wide")
         if self.signed and not numeric:
             raise ValueError("only a field that holds a number is signed")
         own = self.name.removeprefix(PREFIX).lower()

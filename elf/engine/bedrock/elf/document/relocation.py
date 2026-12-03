@@ -7,7 +7,16 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.elf.relocation import Overflow, Relocation
 from bedrock.elf.relocation.calculation import VOCABULARY, Value
-from bedrock.elf.relocation.place import DataPlace, FormPlace, InstructionPlace, OperandPlace, Place
+from bedrock.elf.relocation.place import (
+    SYMBOL_SIZE,
+    ULEB128,
+    DataPlace,
+    FormPlace,
+    InstructionPlace,
+    OperandPlace,
+    Place,
+    RelocationPlace,
+)
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape
 
@@ -43,8 +52,10 @@ def use(render: Render, relocations: Collection[Any, Relocation]) -> str:
 
 
 def _field(relocation: Relocation) -> str:
-    if relocation.bits == "variable":
+    if relocation.bits == SYMBOL_SIZE:
         return "size of the symbol"
+    if relocation.bits == ULEB128:
+        return "ULEB128"
     if relocation.bits == 0:
         return "none"
     if relocation.overflow is None:
@@ -69,4 +80,6 @@ def _place(place: Place) -> str:
         return rf"\texttt{{{escape(place.form.get().name)}}} payload"
     if isinstance(place, InstructionPlace):
         return rf"\texttt{{{escape(place.instruction.get().name)}}} instruction"
+    if isinstance(place, RelocationPlace):
+        return "place of the relocation that it marks"
     raise TypeError(place)
