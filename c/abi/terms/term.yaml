@@ -1,0 +1,9 @@
+- object_pointer
+- function_pointer
+- caller_saved_register
+- callee_saved_register
+- sret_buffer
+- addressable_by_value_argument
+- scalable_value
+- compound_scalable_value
+- frame_record

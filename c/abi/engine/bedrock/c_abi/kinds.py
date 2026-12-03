@@ -12,6 +12,7 @@ from bedrock.c_abi.memory_order import MEMORY_ORDERS
 from bedrock.c_abi.preservation import PRESERVATION
 from bedrock.c_abi.returns import RETURNS
 from bedrock.loader.kind import Kind
+from bedrock.term.kind import TERMS
 
 KINDS: tuple[Kind[Any, Any], ...] = (
     DATA_MODEL,
@@ -22,4 +23,5 @@ KINDS: tuple[Kind[Any, Any], ...] = (
     MEMORY_ORDERS,
     ATOMIC_PRIMITIVES,
     RMW_LOWERINGS,
+    TERMS,
 )

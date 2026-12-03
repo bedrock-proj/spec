@@ -1,0 +1,3 @@
+identifier: CALLEE_SAVED_REGISTER
+name: "callee-saved register"
+definition: "A preserved register. A callee that changes it restores the value from the entry before the callee returns."

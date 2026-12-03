@@ -1,0 +1,3 @@
+identifier: CALLER_SAVED_REGISTER
+name: "caller-saved register"
+definition: "A volatile register. A callee can change it, so a caller that needs its value after a call saves the value before the call."

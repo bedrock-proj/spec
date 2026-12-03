@@ -1,0 +1,3 @@
+identifier: OBJECT_POINTER
+name: "object pointer"
+definition: "A 64-bit pre-segment address of a C object, or of the address one past the end of an object."

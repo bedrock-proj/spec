@@ -12,8 +12,8 @@ types:
   long long: {bits: 64, align: 8}
   __int128: {bits: 128, align: 16}
   unsigned __int128: {bits: 128, align: 16}
-  object pointer: {bits: 64, align: 8}
-  function pointer: {bits: 64, align: 8}
+  "void *": {bits: 64, align: 8}
+  "void (*)(void)": {bits: 64, align: 8}
   size_t: {bits: 64, align: 8}
   ptrdiff_t: {bits: 64, align: 8}
   intmax_t: {bits: 64, align: 8}
