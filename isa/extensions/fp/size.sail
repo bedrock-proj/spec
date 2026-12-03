@@ -590,6 +590,15 @@ function fp_class_bitmap(value) = {
   get_slice_int(10, pow2(position), 0)
 }
 
+// Value Classes section of the Data Formats chapter: the exponent and the trailing significand select exactly one
+// class, so the class bitmap of a value has exactly one bit.
+$[property ":query (~E assertion & A return & ~E match_failure & ~E overflow) | ~A assumption"]
+private val prop_class_bitmap_one_bit : bits(16) -> bool
+function prop_class_bitmap_one_bit(value) = {
+  let bitmap = fp_class_bitmap(value);
+  bitmap != sail_zeros(10) & (bitmap & sub_bits(bitmap, 0b0000000001)) == sail_zeros(10)
+}
+
 // The integer square root of a nonnegative integer: the greatest integer whose square is not greater than it.
 val integer_square_root : int -> int
 function integer_square_root(value) = {
