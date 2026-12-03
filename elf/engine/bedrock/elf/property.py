@@ -1,5 +1,5 @@
 """Program properties: the properties that Bedrock defines in the processor-specific range of GNU property types, the
-rule that merges each, and the bits of its 4-byte pr_data.
+rule that merges each, and the bits or the values of its 4-byte pr_data.
 """
 
 from __future__ import annotations
@@ -26,11 +26,17 @@ PR_DATA_BITS = 32
 
 
 class Merge(StrEnum):
-    """How a static linker merges the pr_data of a property from its inputs (x86-64 psABI, Program Property)."""
+    """How a static linker merges the pr_data of a property from its inputs (x86-64 psABI, Program Property; equal is
+    the AArch64 PAuth ABI rule, "ELF Marking", Base Compatibility Model: inputs combine only when their values match).
+    """
 
     AND = "and"
     OR = "or"
     OR_AND = "or_and"
+    EQUAL = "equal"
+
+
+BIT_MERGES = (Merge.AND, Merge.OR, Merge.OR_AND)
 
 
 class Property(BaseModel):
@@ -75,6 +81,45 @@ class BitSet(BaseModel):
     properties: list[Property] = Field(min_length=1)
     bits: list[FeatureBit] | list[ExtensionBit] = Field(min_length=1, max_length=PR_DATA_BITS)
 
+    @model_validator(mode="after")
+    def _bit_merges(self) -> Self:
+        for prop in self.properties:
+            if prop.merge not in BIT_MERGES:
+                raise ValueError(f"{prop.name}: a property of bits merges by and, or or or_and")
+        return self
+
+
+class NamedValue(BaseModel):
+    """A value of pr_data and what it says about the code of an object."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(pattern=r"^GNU_PROPERTY_BEDROCK_[A-Z0-9_]+$")
+    value: int = Field(ge=0, lt=1 << PR_DATA_BITS)
+    description: str
+
+
+class ValueSet(BaseModel):
+    """The values that each of its properties holds in pr_data. Its properties merge by equal."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    properties: list[Property] = Field(min_length=1)
+    values: list[NamedValue] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _equal_merges(self) -> Self:
+        for prop in self.properties:
+            if prop.merge is not Merge.EQUAL:
+                raise ValueError(f"{prop.name}: a property of values merges by equal")
+        seen: dict[int, str] = {}
+        for named in self.values:
+            if named.value in seen:
+                raise ValueError(f"{seen[named.value]} and {named.name} share the value {named.value}")
+            seen[named.value] = named.name
+        return self
+
 
 class ProgramProperties(Entity):
     """The properties of the NT_GNU_PROPERTY_TYPE_0 note that the ABI defines; each other processor-specific pr_type is
@@ -83,17 +128,20 @@ class ProgramProperties(Entity):
 
     description: str
     bit_sets: list[BitSet] = Field(min_length=1)
+    value_sets: list[ValueSet] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _distinct(self) -> Self:
         names: set[str] = set()
         types: dict[int, str] = {}
-        for bit_set in self.bit_sets:
-            for prop in bit_set.properties:
+        sets: list[BitSet | ValueSet] = [*self.bit_sets, *self.value_sets]
+        for data_set in sets:
+            for prop in data_set.properties:
                 if prop.type in types:
                     raise ValueError(f"{types[prop.type]} and {prop.name} share the type {prop.type:#x}")
                 types[prop.type] = prop.name
-            for name in [prop.name for prop in bit_set.properties] + [bit.name for bit in bit_set.bits]:
+            members = data_set.bits if isinstance(data_set, BitSet) else data_set.values
+            for name in [prop.name for prop in data_set.properties] + [member.name for member in members]:
                 if name in names:
                     raise ValueError(f"{name} has two entries")
                 names.add(name)

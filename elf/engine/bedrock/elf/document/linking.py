@@ -20,6 +20,7 @@ MERGES = {
     Merge.AND: "AND",
     Merge.OR: "OR",
     Merge.OR_AND: "OR-AND",
+    Merge.EQUAL: "EQUAL",
 }
 
 
@@ -106,8 +107,8 @@ def property_types(render: Render, properties: ProgramProperties) -> str:
     rows = sorted(
         (
             (prop.type, _code(prop.name), MERGES[prop.merge], escape(prop.description))
-            for bit_set in properties.bit_sets
-            for prop in bit_set.properties
+            for data_set in [*properties.bit_sets, *properties.value_sets]
+            for prop in data_set.properties
         ),
         key=lambda row: row[0],
     )
@@ -133,6 +134,19 @@ def property_bits(render: Render, properties: ProgramProperties) -> str:
         ]
         tables.append((capwords(bit_set.name), [_code(prop.name) for prop in bit_set.properties], rows))
     return render.template("property_bits.tex.j2", tables=tables)
+
+
+def property_values(render: Render, properties: ProgramProperties) -> str:
+    """One table for each set of values: each value's name, its pr_data and its meaning."""
+    tables = [
+        (
+            capwords(value_set.name),
+            [_code(prop.name) for prop in value_set.properties],
+            [(_code(named.name), str(named.value), escape(named.description)) for named in value_set.values],
+        )
+        for value_set in properties.value_sets
+    ]
+    return render.template("property_values.tex.j2", tables=tables)
 
 
 def models(render: Render, models: TlsModels) -> str:

@@ -58,8 +58,8 @@ image is linked for, and that page size is at least 4096 bytes.
 
 \subsection{Program Properties}\label{bedrock-section:object_format:program-properties}
 
-An object holds its program properties in \texttt{.note.gnu.property}, an \texttt{SHT\_NOTE} section with
-\texttt{SHF\_ALLOC}. The section holds one note. The name of the note is \texttt{GNU}, and its type is
+An object holds its program properties in \texttt{.note.gnu.property}, which
+\nameref{bedrock-section:sections_and_symbols:special-sections} gives. The section holds one note. The name of the note is \texttt{GNU}, and its type is
 \texttt{NT\_GNU\_PROPERTY\_TYPE\_0}. The descriptor of the note is an array of properties in ascending order of
 \texttt{pr\_type}. Each property holds \texttt{pr\_type}, \texttt{pr\_datasz} and \texttt{pr\_data}, and padding after
 \texttt{pr\_data} aligns the next property to 8 bytes. The \texttt{pr\_data} of each property that Bedrock defines is a
@@ -70,9 +70,9 @@ The table gives the \texttt{pr\_type} value and the merge rule of each property 
 
 \BedrockFragment{elf/PROPERTIES}{types}
 
-A static linker merges the properties of its inputs into one output property for each \texttt{pr\_type}. It merges each
-bit of \texttt{pr\_data} by the merge rule of the property, and this applies also to a bit that this document does not
-define. An input lacks a property when its note has no property of that \texttt{pr\_type} or when it has no
+A static linker merges the properties of its inputs into one output property for each \texttt{pr\_type}. It merges the
+\texttt{pr\_data} of each property by the merge rule of the property. A merge rule for bits applies also to a bit that
+this document does not define. An input lacks a property when its note has no property of that \texttt{pr\_type} or when it has no
 \texttt{.note.gnu.property}. The merge rules are these:
 \begin{itemize}
 \item AND: A bit of the output is 1 only when it is 1 in every input. An input that lacks the property counts as a
@@ -81,6 +81,9 @@ property whose bits are all 0. When every bit of the output is 0, the output doe
 have the property.
 \item OR-AND: The output has the property only when every input has it. A bit of that output is 1 when it is 1 in any
 input. The output keeps the property when every bit is 0.
+\item EQUAL: An input that lacks the property counts as a property with the value 0. When every input has the same
+value, the output has that value. A static linker rejects inputs whose values differ. When the value is 0, the output
+does not have the property.
 \end{itemize}
 A bit that is 1 in an AND property states that every input has what the bit gives. A bit that is 1 in an OR or OR-AND
 property states that at least one input has it. A bit that is 0 in an OR-AND property states that no input has it. A
@@ -99,6 +102,14 @@ An object may use each instruction of the base ISA. It uses an instruction of an
 bit of that extension before the instruction runs. The \texttt{GNU\_PROPERTY\_BEDROCK\_ISA\_1\_USED} of an object has
 the bit of each extension whose instructions the object holds. A loader may refuse to load an image whose
 \texttt{GNU\_PROPERTY\_BEDROCK\_ISA\_1\_NEEDED} has the bit of an extension that the processor does not implement.
+
+\BedrockFragment{elf/PROPERTIES}{values}
+
+Every call and every return between two objects of a program use the continuation form that
+\texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION} of the executable image gives. A loader does not load an object whose
+continuation form differs from that of the executable image. Supervisor software gives a nonzero
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY} to each program whose executable image has
+\texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION\_PROTECTED}.
 
 Supervisor software gives a program a nonzero \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} only when its
 executable image has \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, and also the interpreter that its

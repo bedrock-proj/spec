@@ -8,6 +8,8 @@ Every standard section type and every standard section flag means what the Syste
 section with \texttt{SHF\_ALLOC} and \texttt{SHF\_WRITE}. \texttt{.plt} holds the procedure linkage table (PLT). It is
 an \texttt{SHT\_PROGBITS} section with \texttt{SHF\_ALLOC} and \texttt{SHF\_EXECINSTR}. \texttt{.eh\_frame} holds the
 unwind information of \nameref{bedrock-chapter:debugging}. It is an \texttt{SHT\_PROGBITS} section with
+\texttt{SHF\_ALLOC}. \texttt{.note.gnu.property} holds the program properties of
+\nameref{bedrock-section:object_format:program-properties}. It is an \texttt{SHT\_NOTE} section with
 \texttt{SHF\_ALLOC}.
 
 \subsection{Section Flags}\label{bedrock-section:sections_and_symbols:section-flags}

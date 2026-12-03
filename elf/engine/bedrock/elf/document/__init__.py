@@ -46,6 +46,7 @@ def fragments(spec: ElfSpec) -> list[Fragment]:
         Fragment(PltEntry, "layout", lambda render, found: linking.plt(render, found, spec)),
         Fragment(ProgramProperties, "types", linking.property_types),
         Fragment(ProgramProperties, "bits", linking.property_bits),
+        Fragment(ProgramProperties, "values", linking.property_values),
         Fragment(TlsModels, "models", linking.models),
         Fragment(ThreadControlBlock, "slots", linking.tcb),
         Fragment(TlsDescriptor, "slots", linking.descriptor),

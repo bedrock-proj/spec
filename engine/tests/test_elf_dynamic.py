@@ -153,6 +153,27 @@ def test_two_program_properties_with_one_type(tmp_path: Path) -> None:
         load_elf(root)
 
 
+def test_property_of_values_merges_only_by_equal(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/properties.yaml", "type: 0xc0000003, merge: equal", "type: 0xc0000003, merge: and")
+    with pytest.raises(LoadError, match="a property of values merges by equal"):
+        load_elf(root)
+
+
+def test_property_of_bits_does_not_merge_by_equal(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/properties.yaml", "type: 0xc0000000, merge: and", "type: 0xc0000000, merge: equal")
+    with pytest.raises(LoadError, match="a property of bits merges by and, or or or_and"):
+        load_elf(root)
+
+
+def test_two_property_values_with_one_value(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/properties.yaml", "CONTINUATION_PROTECTED, value: 1", "CONTINUATION_PROTECTED, value: 0")
+    with pytest.raises(LoadError, match="share the value 0"):
+        load_elf(root)
+
+
 def test_program_property_bit_names_a_missing_extension(tmp_path: Path) -> None:
     root = elf_tree(tmp_path)
     replace(root / "elf/properties.yaml", "extension: isa/extensions/WAIT}", "extension: isa/extensions/AWAIT}")

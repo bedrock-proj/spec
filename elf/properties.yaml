@@ -22,3 +22,13 @@ bit_sets:
       - {name: GNU_PROPERTY_BEDROCK_ISA_1_VECTORFP, extension: isa/extensions/VECTORFP}
       - {name: GNU_PROPERTY_BEDROCK_ISA_1_WAIT, extension: isa/extensions/WAIT}
       - {name: GNU_PROPERTY_BEDROCK_ISA_1_CFI, extension: isa/extensions/CFI}
+value_sets:
+  - name: "continuation forms"
+    properties:
+      - {name: GNU_PROPERTY_BEDROCK_CONTINUATION, type: 0xc0000003, merge: equal,
+         description: "The continuation form of the calls and returns between objects."}
+    values:
+      - {name: GNU_PROPERTY_BEDROCK_CONTINUATION_UNPROTECTED, value: 0,
+         description: "Calls between objects make continuations without a PA."}
+      - {name: GNU_PROPERTY_BEDROCK_CONTINUATION_PROTECTED, value: 1,
+         description: "Calls and returns between objects are protected calls and protected returns."}
