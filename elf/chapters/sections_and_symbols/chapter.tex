@@ -33,8 +33,8 @@ one of these values in each attribute, with the meaning that the System V ABI gi
 \item visibility: default, hidden, protected
 \item type: notype, object, function, TLS, ifunc, section, file
 \end{itemize}
-The type ifunc is \texttt{STT\_GNU\_IFUNC} of the GNU extensions to the System V ABI, and this chapter gives its
-meaning.
+The type ifunc is \texttt{STT\_GNU\_IFUNC} of the GNU extensions to the System V ABI. This chapter gives the meaning of
+ifunc.
 The architecture-specific bits of \texttt{st\_other} are reserved. A producer writes 0 to them.
 
 A global or weak symbol that names a function has the type function or ifunc. A global or weak symbol that names an
@@ -70,8 +70,8 @@ conditions are true:
 
 \subsection{Merged Sections}\label{bedrock-section:sections_and_symbols:merged-sections}
 
-In a section with \texttt{SHF\_MERGE}, a linker may merge equal objects that relocations use, and it may remove each
-object that no relocation uses. A relocation uses an object in these cases:
+In a section with \texttt{SHF\_MERGE}, a linker may merge equal objects that relocations use. The linker may also
+remove each object of that section that no relocation uses. A relocation uses an object in these cases:
 \begin{itemize}
 \item It names the section symbol, and its addend gives an address in the object.
 \item It names another symbol of the section. The used object is the object at that symbol, whatever the addend is.
@@ -82,8 +82,9 @@ object that no relocation uses. A relocation uses an object in these cases:
 A mapping symbol marks the start of a run of instructions or of a run of data in a section. \texttt{\$x} starts a run
 of instructions, and \texttt{\$d} starts a run of data. Either name may have a suffix that is a period and any string.
 A mapping symbol has the type notype, the binding local and the size 0. Its value is the address of the first byte of
-its run. A run lasts until the next mapping symbol of the section or until the end of the section. In a section with
-\texttt{SHF\_EXECINSTR}, a producer emits \texttt{\$d} before each run of data and \texttt{\$x} before each run of
+its run. A run lasts until the next mapping symbol of the section or until the end of the section.
+
+In a section with \texttt{SHF\_EXECINSTR}, a producer emits \texttt{\$d} before each run of data and \texttt{\$x} before each run of
 instructions that follows data. A section with \texttt{SHF\_EXECINSTR} starts with a run of instructions when its
 first byte has no mapping symbol. A stripped image may have no mapping symbol. For example, a jump table between two
 functions in \texttt{.text} starts with \texttt{\$d}, and the next function starts with \texttt{\$x}.

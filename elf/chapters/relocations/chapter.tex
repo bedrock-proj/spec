@@ -7,16 +7,18 @@ A static relocation is a relocation of an \texttt{ET\_REL} file, and a static li
 is a relocation of an \texttt{ET\_EXEC} or \texttt{ET\_DYN} file, and a loader computes it. For each static relocation,
 a static linker writes the field, or it emits a dynamic relocation that gives the same result at load time. The
 relocation sections that \texttt{DT\_RELA} and \texttt{DT\_JMPREL} name hold only dynamic relocations. A dynamic
-relocation has one of these types: \BedrockRef{elf/relocations/R_BEDROCK_NONE}, \BedrockRef{elf/relocations/R_BEDROCK_ABS64}, \BedrockRef{elf/relocations/R_BEDROCK_RELATIVE},
-\BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT}, \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT}, \BedrockRef{elf/relocations/R_BEDROCK_COPY},
-\BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE} and \BedrockRef{elf/relocations/R_BEDROCK_TLSDESC}. A loader does not load an image that has a dynamic relocation
-of any other type.
+relocation has one of these types: \BedrockRef{elf/relocations/R_BEDROCK_NONE},
+\BedrockRef{elf/relocations/R_BEDROCK_ABS64}, \BedrockRef{elf/relocations/R_BEDROCK_RELATIVE},
+\BedrockRef{elf/relocations/R_BEDROCK_GLOB_DAT}, \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT},
+\BedrockRef{elf/relocations/R_BEDROCK_COPY}, \BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE} and
+\BedrockRef{elf/relocations/R_BEDROCK_TLSDESC}. A loader does not load an image that has a dynamic relocation of any
+other type.
 
 \subsection{Expression Model}\label{bedrock-section:relocations:expression-model}
 
 A static relocation computes the value of its calculation. In a calculation, $\mathit{symbol}$ is the address of the
-symbol. A function of \nameref{bedrock-section:relocations:calculation-vocabulary} gives each other address or offset
-of the symbol that a calculation uses.
+symbol. A calculation gets each other address or offset of the symbol from a function of
+\nameref{bedrock-section:relocations:calculation-vocabulary}.
 
 What a calculation subtracts depends on what the field holds:
 \begin{itemize}
@@ -26,8 +28,8 @@ address of the field.
 \item A data word that holds the distance from itself to a target gets $\mathit{place}$ subtracted.
 \item An absolute field gets nothing subtracted. A field relative to the GOT base, to the image base or to the start
 of a section gets that base subtracted.
-\item A data field that holds the difference of two addresses that a relaxation can move gets the second address
-subtracted by a second relocation at the same place. \nameref{bedrock-section:relocations:linker-relaxation} gives
+\item A field of a data word can hold the difference of two addresses that a relaxation can move. A second relocation
+at the same place then subtracts the second address. \nameref{bedrock-section:relocations:linker-relaxation} gives
 these pairs.
 \end{itemize}
 
@@ -35,16 +37,17 @@ A calculation is modulo $2^{64}$, as the effective-address sum of the Bedrock Pr
 The field of a relocation has the width and the signedness that
 \nameref{bedrock-section:relocations:relocation-types} gives. An $N$-bit field holds the result when the
 extension of its low $N$ bits to 64 bits equals the result. A signed field uses sign extension, and an unsigned field
-uses zero extension. When the field does not hold the result, the Overflow column of that table gives what happens:
+uses zero extension. For example, a signed 32-bit field holds the result \texttt{0xffffffff80000000}, and it does not
+hold the result \texttt{0x80000000}.
+
+When the field does not hold the result, the Overflow column of that table gives what happens:
 \begin{itemize}
 \item error: the linker rejects the relocation, and the link fails.
 \item wraps: the field holds the low bits of the result.
 \end{itemize}
-For example, a signed 32-bit field holds the result \texttt{0xffffffff80000000}, and it does not hold the result
-\texttt{0x80000000}.
 
-An instruction adds such a field to the address of its byte zero. The relocation measures from the field. The assembler
-adds the difference to the ELF addend.
+A field that an instruction adds to its own address is relative to byte zero of the instruction. The relocation of
+that field measures from the field. The assembler adds the difference to the ELF addend.
 
 Let $\delta$ be the number of bytes from the start of the
 instruction to the field, and $A_{\mathrm{src}}$ the addend in the source expression. When a relocation
@@ -66,8 +69,8 @@ The table gives each relocation type. Type is the value of the type in \texttt{r
 signedness of the field that the relocation writes. A relocation whose Field is none writes no field. A static linker
 supports every type that the table gives.
 
-Types \texttt{0xe000} through \texttt{0xefff} are private. This ABI assigns no type in that range, and a tool may use
-a private type for an experiment. A portable object has no relocation of a private type. Each other type that the
+Types \texttt{0xe000} through \texttt{0xefff} are private. This ABI assigns no type in that range. A tool may use a
+private type for an experiment. A portable object has no relocation of a private type. Each other type that the
 table does not give is reserved. A linker or a loader rejects a relocation of a reserved type. It also rejects a
 relocation of a private type that it does not implement.
 
@@ -96,8 +99,8 @@ the \texttt{PT\_TLS} segment of the loaded object that defines it.
 \item \BedrockRef{elf/relocations/R_BEDROCK_IMAGE_REL32S} and \BedrockRef{elf/relocations/R_BEDROCK_IMAGE_REL64} write
 offsets from the image base.
 \item \BedrockRef{elf/relocations/R_BEDROCK_RELAX} through \BedrockRef{elf/relocations/R_BEDROCK_SUB_ULEB128} mark
-the code that a linker may relax and keep the values that a relaxation changes, as
-\nameref{bedrock-section:relocations:linker-relaxation} gives.
+the code that a linker may relax. They also keep the values that a relaxation changes.
+\nameref{bedrock-section:relocations:linker-relaxation} gives the rules for both.
 \end{itemize}
 
 The image base of an image is the lowest run-time address of a \texttt{PT\_LOAD} segment of that image. A static
@@ -106,8 +109,8 @@ base with a PC-relative reference to that symbol.
 
 A static linker resolves \BedrockRef{elf/relocations/R_BEDROCK_TLS_MODULE_OFFSET32} and
 \BedrockRef{elf/relocations/R_BEDROCK_TLS_MODULE_OFFSET64} only when the image that it links defines the symbol. For
-any other symbol, the link fails. Debugging information that locates a thread-local variable with
-\texttt{DW\_OP\_form\_tls\_address} gives the offset of the variable with one of these relocations.
+any other symbol, the link fails. When debugging information locates a thread-local variable with
+\texttt{DW\_OP\_form\_tls\_address}, it gives the offset of the variable with one of these relocations.
 
 \subsection{Relocation Uses}\label{bedrock-section:relocations:relocation-uses}
 
@@ -116,17 +119,17 @@ A relocation writes its field only at the places that the table gives:
 \item A data word is a word in a section, of the width of the field. It may start at any byte address, and it holds
 its value in little-endian byte order. A 6-bit field is bits 5 through 0 of one byte, and the relocation keeps bits 7
 and 6 of that byte. A ULEB128 field is a number in the unsigned LEB128 encoding of DWARF. The object gives the field a
-length of $n$ bytes, and the field is then an unsigned field of $7n$ bits. The field keeps its length, and bit 7 of
-each of its bytes except the last is 1.
+length of $n$ bytes, and the field is then an unsigned field of $7n$ bits. A relocation does not change the length of
+the field. Bit 7 of each byte of the field except the last is 1.
 \item An immediate operand or a target operand is the field of an operand of that kind in an instruction encoding. A
 field that the encoding holds outside the payload is a place only when it is one whole byte of the instruction.
 \item The payload of an effective-address form is its displacement, its absolute address or its immediate.
 \item An instruction is the place of a relocation without a field. Its place is byte zero of that instruction.
-\item The place of the relocation that it marks is the place of the entry just before it in the same relocation
-section. A relocation with this place has no field.
+\item A relocation whose place is the place of the relocation that it marks has the place of the entry just before it
+in the same relocation section. It has no field.
 \end{itemize}
-\BedrockRef{elf/relocations/R_BEDROCK_NONE} writes no field. It makes the section that holds its place depend on the
-section that defines its symbol. A linker that keeps the section of the place also keeps the defining section.
+\BedrockRef{elf/relocations/R_BEDROCK_NONE} makes the section that holds its place depend on the section that defines
+its symbol. A linker that keeps the section of the place also keeps the defining section.
 
 Two relocations of an object have the same place only in these cases:
 \begin{itemize}
@@ -151,28 +154,30 @@ relocation that meets all of these conditions:
 \begin{itemize}
 \item It has a notation.
 \item Its field has the width of the operand field at that place.
-\item Its calculation is $\mathit{symbol} + \mathit{addend}$ in a data word or an absolute field.
-\item Its calculation is $\mathit{symbol} + \mathit{addend} - \mathit{place}$ in a field that the instruction adds to its
-own address.
-\end{itemize} No two relocations
-meet these conditions for the same field. For example, \texttt{CALL func} with a 32-bit target payload selects
-\BedrockRef{elf/relocations/R_BEDROCK_CALL32S}. A data word that holds the distance from itself to a symbol uses an annotation. For example, a
-32-bit data word with \texttt{func@pcrel32s} holds the distance from the word to \texttt{func}.
+\item In a data word or an absolute field, its calculation is $\mathit{symbol} + \mathit{addend}$.
+\item In a field that the instruction adds to its own address, its calculation is
+$\mathit{symbol} + \mathit{addend} - \mathit{place}$.
+\end{itemize}
+No two relocations meet these conditions for the same field. For example, \texttt{CALL func} with a 32-bit target
+payload selects \BedrockRef{elf/relocations/R_BEDROCK_CALL32S}.
+
+A data word that holds the distance from itself to a symbol uses an annotation. For example, a 32-bit data word with
+\texttt{func@pcrel32s} holds the distance from the word to \texttt{func}.
 
 \subsection{Linker Relaxation}\label{bedrock-section:relocations:linker-relaxation}
 
 Linker relaxation is a change that makes the code of a section shorter after a static linker places the section. The
 linker replaces an instruction with a shorter encoding, or it removes the instruction. A linker relaxes an instruction
-only in two cases. \BedrockRef{elf/relocations/R_BEDROCK_RELAX} marks a relocation of the instruction, or the
-instruction is padding of \BedrockRef{elf/relocations/R_BEDROCK_ALIGN}.
+only when \BedrockRef{elf/relocations/R_BEDROCK_RELAX} marks a relocation of the instruction, or when the instruction
+is padding of \BedrockRef{elf/relocations/R_BEDROCK_ALIGN}.
 
 A shorter encoding of an instruction is the same instruction with the same operands and a narrower payload for a field
 that a relocation writes. Its encoded length is its required length, as the Bedrock Programmer's Reference Manual
 defines it. The relocation of the narrower payload has the calculation of the original relocation and the width of the
-narrower payload. A linker uses a shorter encoding only when such a relocation has the narrower field among its places
-and the result of that relocation fits the narrower field. For example, a \BedrockRef{isa/instructions/CALL} with a
-32-bit target and \BedrockRef{elf/relocations/R_BEDROCK_CALL32S} becomes a \BedrockRef{isa/instructions/CALL} with a
-16-bit target and \BedrockRef{elf/relocations/R_BEDROCK_CALL16S} when the result fits a signed 16-bit field.
+narrower payload. A linker uses a shorter encoding only when the narrower field is a place of such a relocation and the
+narrower field holds the result of that relocation. For example, a \BedrockRef{isa/instructions/CALL} with a 32-bit
+target and \BedrockRef{elf/relocations/R_BEDROCK_CALL32S} becomes a \BedrockRef{isa/instructions/CALL} with a 16-bit
+target and \BedrockRef{elf/relocations/R_BEDROCK_CALL16S} when a signed 16-bit field holds the result.
 
 When a relaxation removes bytes, each later byte of the section moves to a lower address by the number of removed
 bytes. The linker changes each symbol value, symbol size and relocation place that the move changes. A relaxation can
@@ -180,21 +185,22 @@ also move a field inside its instruction. When the relocation of that field subt
 changes its ELF addend by the change of $\delta$ of \nameref{bedrock-section:relocations:expression-model}. The linker
 computes each relocation with the addresses after all relaxations.
 
-A relaxation does not change whether a reference uses a PLT entry. A relocation group is the set of relocations of one
-instruction, or of one instruction sequence that a relaxation replaces as a whole. A linker applies one relaxation to
-all relocations of a group, or it relaxes none of them.
+A relaxation does not change whether a reference uses a PLT entry.
+
+A relocation group is the set of relocations of one instruction, or of one instruction sequence that a relaxation
+replaces as a whole. A linker applies one relaxation to all relocations of a group, or it relaxes none of them.
 
 \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} gives padding before an instruction that must have an aligned address.
 Its place is the first byte of the padding, and its addend is the number of padding bytes. Each padding byte is a
 \BedrockRef{isa/instructions/NOP} instruction. The alignment is the smallest power of two that is greater than the
 addend. After placement and relaxation, the linker removes padding bytes until the byte after the padding has an
-address that is a multiple of the alignment. The bytes that stay are \BedrockRef{isa/instructions/NOP} instructions. A
-linker applies \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} also when it relaxes no instruction. When the padding is
-too short for the alignment, the link fails.
+address that is a multiple of the alignment. A linker applies \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} even when
+it relaxes no instruction. When the padding is too short for the alignment, the link fails.
 
-A label-difference pair is two relocations at one place that give a field the difference of two addresses. The first
-relocation adds or sets the address that the difference adds, and the second subtracts the other address. The second
-relocation is the next entry after the first in the relocation section. A pair is one of these:
+A label-difference pair is two relocations at one place that give a field the first of two addresses minus the second.
+The first relocation adds the first address to the field, or it sets the field to that address. The second relocation
+subtracts the second address. It is the next entry after the first relocation in the relocation section. A pair is
+one of these:
 \begin{itemize}
 \item One of \BedrockRef{elf/relocations/R_BEDROCK_ADD8} through \BedrockRef{elf/relocations/R_BEDROCK_ADD64}, then
 the one of \BedrockRef{elf/relocations/R_BEDROCK_SUB8} through \BedrockRef{elf/relocations/R_BEDROCK_SUB64} with the
@@ -211,12 +217,16 @@ rules for that section:
 \begin{itemize}
 \item It marks only a relocation whose place is an immediate operand, a target operand or the payload of an
 effective-address form. It does not mark a relocation of an instruction whose source gives \texttt{LEN n,}.
-\item Two addresses of the section can have a marked instruction or the padding of
-\BedrockRef{elf/relocations/R_BEDROCK_ALIGN} between them. The assembler then does not compute their difference. In a
-data field, it emits a label-difference pair for the difference. It gives a ULEB128 field enough bytes for the
-difference before relaxation. In an instruction field that the instruction adds to its own address, it emits the
-relocation of that field whose calculation subtracts $\mathit{place}$. In each other instruction field, it rejects the
-difference.
+\item When a marked instruction or the padding of \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} is between two
+addresses of the section, the assembler does not compute their difference. What it does depends on the field that
+holds the difference:
+\begin{itemize}
+\item In a field of a data word, it emits a label-difference pair for the difference. It gives a ULEB128 field enough
+bytes for the difference before relaxation.
+\item In an instruction field that the instruction adds to its own address, it emits the relocation of that field whose
+calculation subtracts $\mathit{place}$.
+\item In each other instruction field, it rejects the difference.
+\end{itemize}
 \item For each alignment of two or more bytes that the source requests in code, it emits that alignment minus one
 \BedrockRef{isa/instructions/NOP} instructions and one \BedrockRef{elf/relocations/R_BEDROCK_ALIGN} for them.
 \end{itemize}

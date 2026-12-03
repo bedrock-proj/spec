@@ -18,5 +18,7 @@ does not know a value that depends on a relocation. In a section in which it emi
 \BedrockRef{elf/relocations/R_BEDROCK_RELAX}, it also does not know a difference of two addresses that a relaxation
 can change. For a field whose value it does not know, the assembler uses the payload width that the relocation
 annotation or the code model gives. \nameref{bedrock-section:relocations:linker-relaxation} gives when a linker may
-then use a narrower payload, and which relocations the assembler emits for that. An assembler emits an encoding longer
-than its required length only when the source requests the length with \texttt{LEN n,}.
+then use a narrower payload. It also gives the relocations that the assembler emits for that.
+
+An assembler emits an encoding longer than its required length only when the source requests the length with
+\texttt{LEN n,}.

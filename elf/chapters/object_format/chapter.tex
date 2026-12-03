@@ -25,7 +25,7 @@ defines for that field.
 
 A file that has a symbol of the type ifunc (\nameref{bedrock-section:sections_and_symbols:symbol-model}) holds
 \texttt{ELFOSABI\_GNU} in \texttt{EI\_OSABI}. Each other file holds \texttt{ELFOSABI\_NONE} in \texttt{EI\_OSABI}. A
-consumer rejects a file whose \texttt{e\_ident} holds, in any field, a value that the table does not give for that
+consumer rejects a file when a field of its \texttt{e\_ident} holds a value that the table does not give for that
 field.
 
 \subsection{ELF Header Values}\label{bedrock-section:object_format:elf-header-values}
@@ -52,28 +52,28 @@ The table gives what \texttt{e\_entry} holds in each type of ELF file.
 
 A Bedrock image uses \texttt{PT\_LOAD}, \texttt{PT\_DYNAMIC}, \texttt{PT\_INTERP}, \texttt{PT\_NOTE} and
 \texttt{PT\_TLS} with no meaning of its own. It may also use \texttt{PT\_GNU\_RELRO}, \texttt{PT\_GNU\_EH\_FRAME} and
-\texttt{PT\_GNU\_PROPERTY} with the meaning that the GNU extensions to the System V ABI give them. \texttt{p\_flags} is a sum of \texttt{PF\_X} (1), \texttt{PF\_W} (2) and
-\texttt{PF\_R} (4). The \texttt{p\_align} of a \texttt{PT\_LOAD} is a power of two. It is at least the page size that the
+\texttt{PT\_GNU\_PROPERTY} with the meaning that the GNU extensions to the System V ABI give them. \texttt{p\_flags} is
+a sum of \texttt{PF\_X} (1), \texttt{PF\_W} (2) and \texttt{PF\_R} (4). The \texttt{p\_align} of a \texttt{PT\_LOAD} is a power of two. It is at least the page size that the
 image is linked for, and that page size is at least 4096 bytes.
 
 \subsection{Program Properties}\label{bedrock-section:object_format:program-properties}
 
 An object holds its program properties in \texttt{.note.gnu.property}, which
-\nameref{bedrock-section:sections_and_symbols:special-sections} gives. The section holds one note. The name of the note is \texttt{GNU}, and its type is
-\texttt{NT\_GNU\_PROPERTY\_TYPE\_0}. The descriptor of the note is an array of properties in ascending order of
-\texttt{pr\_type}. Each property holds \texttt{pr\_type}, \texttt{pr\_datasz} and \texttt{pr\_data}, and padding after
-\texttt{pr\_data} aligns the next property to 8 bytes. The \texttt{pr\_data} of each property that Bedrock defines is a
-4-byte unsigned integer, and its \texttt{pr\_datasz} is 4. A \texttt{PT\_GNU\_PROPERTY} of an image covers its
-\texttt{.note.gnu.property}.
+\nameref{bedrock-section:sections_and_symbols:special-sections} gives. The section holds one note. The name of the
+note is \texttt{GNU}, and its type is \texttt{NT\_GNU\_PROPERTY\_TYPE\_0}. The descriptor of the note is an array of
+properties in ascending order of \texttt{pr\_type}. Each property holds \texttt{pr\_type}, \texttt{pr\_datasz} and
+\texttt{pr\_data}. Padding after \texttt{pr\_data} aligns the next property to 8 bytes. The \texttt{pr\_data} of each
+property that Bedrock defines is a 4-byte unsigned integer, and its \texttt{pr\_datasz} is 4. A
+\texttt{PT\_GNU\_PROPERTY} of an image covers its \texttt{.note.gnu.property}.
 
 The table gives the \texttt{pr\_type} value and the merge rule of each property that Bedrock defines.
 
 \BedrockFragment{elf/PROPERTIES}{types}
 
 A static linker merges the properties of its inputs into one output property for each \texttt{pr\_type}. It merges the
-\texttt{pr\_data} of each property by the merge rule of the property. A merge rule for bits applies also to a bit that
-this document does not define. An input lacks a property when its note has no property of that \texttt{pr\_type} or when it has no
-\texttt{.note.gnu.property}. The merge rules are these:
+\texttt{pr\_data} of each property by the merge rule of the property. A merge rule for bits also applies to each bit
+that this document does not define. An input lacks a property when the input has no \texttt{.note.gnu.property} or
+when its note has no property of that \texttt{pr\_type}. The merge rules are these:
 \begin{itemize}
 \item AND: A bit of the output is 1 only when it is 1 in every input. An input that lacks the property counts as a
 property whose bits are all 0. When every bit of the output is 0, the output does not have the property.
@@ -87,7 +87,7 @@ does not have the property.
 \end{itemize}
 A bit that is 1 in an AND property states that every input has what the bit gives. A bit that is 1 in an OR or OR-AND
 property states that at least one input has it. A bit that is 0 in an OR-AND property states that no input has it. A
-bit that is 0 in an AND or OR property, and a property that the output does not have, state nothing.
+bit that is 0 in an AND or OR property states nothing. A property that the output does not have also states nothing.
 
 Bit $n$ of \texttt{pr\_data} has the value $2^n$.
 
@@ -107,11 +107,17 @@ the bit of each extension whose instructions the object holds. A loader may refu
 
 Every call and every return between two objects of a program use the continuation form that
 \texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION} of the executable image gives. A loader does not load an object whose
-continuation form differs from that of the executable image. Supervisor software gives a nonzero
+continuation form differs from that of the executable image.
+Supervisor software gives a nonzero
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} to each program whose executable image has
 \texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION\_PROTECTED}.
 
-Supervisor software gives a program a nonzero \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} only when its
-executable image has \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, and also the interpreter that its
-\texttt{PT\_INTERP} names when it has one. While the key of a program is nonzero, a loader does not load an object
-without \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI} into that program.
+Supervisor software gives a program a nonzero \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} only when both of
+these conditions are true:
+\begin{itemize}
+\item The executable image of the program has \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}.
+\item The executable image has no \texttt{PT\_INTERP}, or the interpreter that its \texttt{PT\_INTERP} names has
+\texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}.
+\end{itemize}
+While the key of a program is nonzero, a loader does not load an object without
+\texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI} into that program.

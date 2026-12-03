@@ -1,8 +1,9 @@
 A program of the high model is a static image at a high address. A reference from the image to itself reaches its
 target with a signed 32-bit displacement from the instruction, or with a signed 32-bit offset from the image base.
 \nameref{bedrock-section:relocations:relocation-types} defines the image base.
-\BedrockRef{elf/relocations/R_BEDROCK_IMAGE_REL32S} gives that offset, and code adds it to a register that holds the image base. Data comes from the GOT through a PC-relative
-displacement, or from an offset from the image base when the data is in range. The GOT and the PLT belong to the
-image, and code reaches them in the same two ways. A full-width sequence or an image-base-relative sequence is always
-valid. A linker may relax a full-width reference to a 32-bit payload when its target is in range after final
-placement, as \nameref{bedrock-section:relocations:linker-relaxation} gives.
+\BedrockRef{elf/relocations/R_BEDROCK_IMAGE_REL32S} gives that offset, and code adds the offset to a register that
+holds the image base. Data comes from the GOT through a PC-relative displacement, or from an offset from the image base
+when the data is in range. The GOT and the PLT belong to the image, and code reaches them in the same two ways. A
+full-width sequence or an image-base-relative sequence is always valid. When the target of a full-width reference is
+in range after final placement, a linker may relax the reference to a 32-bit payload, as
+\nameref{bedrock-section:relocations:linker-relaxation} gives.
