@@ -19,15 +19,23 @@ from bedrock.unit.scope import FormatName, RegisterGroupName
 
 
 class RegisterKind(CollectionKind[Unit, RegisterGroup]):
-    def check(self, context: LoadContext, unit: Unit, groups: Collection[Any, RegisterGroup]) -> None:
-        rules = context.visible_members(WidthRule, unit.path)
+    def load(self, context: LoadContext, owner: Unit) -> Collection[Any, RegisterGroup] | None:
+        """The groups, each with the width rule that its width names among the rules its unit sees."""
+        groups = super().load(context, owner)
+        if groups is None:
+            return None
+        rules = context.visible_members(WidthRule, owner.path)
         for group in groups:
             if group.bits is None:
                 if group.width not in rules:
                     raise LoadError(
-                        f"{group.path}: no width rule {group.width} for {unit.name} or the units it depends on"
+                        f"{group.path}: no width rule {group.width} for {owner.name} or the units it depends on"
                     )
                 group.use_rule(rules[group.width])
+        return groups
+
+    def check(self, context: LoadContext, unit: Unit, groups: Collection[Any, RegisterGroup]) -> None:
+        for group in groups:
             for register in group.members:
                 if not group.encoded and register.encoding is not None:
                     raise LoadError(f"{register.path}: {group.path} is not encoded, so its registers take no encoding")

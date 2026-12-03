@@ -45,7 +45,9 @@ class RegisterGroup(Entity):
 
     @property
     def rule(self) -> WidthRule | None:
-        """The width rule that width names, or None when width is bits. The register kind sets it at the check."""
+        """The width rule that width names, or None when width is bits. The register kind sets it as it reads the
+        group.
+        """
         return self._rule
 
     def use_rule(self, rule: WidthRule) -> None:
