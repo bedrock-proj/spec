@@ -1,0 +1,14 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/USYNCCACHE} makes the operation of \BedrockRef{isa/instructions/SYNCCACHE} with the same
+operand, except that the one-byte load whose checks it makes is in the user domain. The checks then need user-domain
+permission, as the \nameref{bedrock-section:address_translation:page-table-entries} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+
+For example, in supervisor mode, the effective permissions of the page of \texttt{address} give read and user-domain
+permission. \BedrockRef{isa/instructions/USYNCCACHE} synchronizes the block of \texttt{address}.
+\BedrockRef{isa/instructions/SYNCCACHE} with the same operand makes its checks in the supervisor domain and raises
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/USYNCCACHE} raises the events of \BedrockRef{isa/instructions/SYNCCACHE}, with the checks
+of a load in the user domain.

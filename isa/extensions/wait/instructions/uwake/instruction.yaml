@@ -1,0 +1,18 @@
+# Not in the list file: UWAKE has no encoding yet, and the user assigns it (U-120, U-280).
+name: UWAKE
+title: "Wake User Address Waiters"
+description: Makes the operation of WAKE with the check of its address in the user domain.
+prose: [semantics]
+privilege: supervisor
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  address: 'The location in user memory whose physical address selects the monitors that UWAKE disarms. UWAKE uses only its address.'
+forms:
+  # UWAKE <ea>(e)
+  - opcode_space: isa/OPCODE_SPACE#XXLONG
+    variants:
+      # encoding: assigned by the user (U-120)
+    fields:
+      e: {name: address, kind: ea, profile: isa/EA, role: address, width: isa/SIZE#Q,
+          exclude: [isa/EA/IMM]}
+    syntax_order: [address]

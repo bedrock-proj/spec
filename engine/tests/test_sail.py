@@ -2279,7 +2279,7 @@ def test_invdcache_translates_its_address_before_the_event(shared_tree: Any, lea
           paged({leaf});
           let location : address = implicit_location(ref DS, 0x0000000000812345);
           let raised : event = try {{ INVDCACHE(location); SINGLE_STEP }} catch {{ Event(e, _) => e }};
-          let block : bits(64) = try {{ cache_block(CACHE_INVALIDATE_DATA, location).block }} catch {{
+          let block : bits(64) = try {{ cache_block(CACHE_INVALIDATE_DATA, location, user_domain()).block }} catch {{
             Event(_, _) => sail_zeros(64)
           }};
           assert(emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708);

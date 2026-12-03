@@ -1,0 +1,28 @@
+# Not in the list file: UCMPXCHG has no encoding yet, and the user assigns it (U-120, U-280).
+name: UCMPXCHG
+title: "Compare And Exchange In User Memory"
+description: Makes the operation of CMPXCHG with its memory access in the user domain.
+prose: [semantics]
+privilege: supervisor
+flags:
+  write: {Z: computed, N: zero, C: zero, V: zero}
+  rules:
+    Z: '1 when the memory value equals the original value of $\mathtt{expected}$ and the instruction stores $\mathtt{desired}$; otherwise 0.'
+operands:
+  order: 'The memory order of the operation.'
+  expected: 'The value that UCMPXCHG compares with memory, and the register that receives the value that it reads.'
+  desired: 'The value that UCMPXCHG stores when the comparison succeeds.'
+  memory: 'The location in user memory that UCMPXCHG reads, compares and conditionally writes.'
+forms:
+  # UCMPXCHG.{B|W|L|Q}(z)/order(o) Rn(x), Rn(d), <ea>(e)
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      # encoding: assigned by the user (U-120)
+    fields:
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [{start: 0x0, end: 0x4}]}
+      x: {name: expected, kind: register, group: isa/registers/GENERAL, width: size}
+      d: {name: desired, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, width: size,
+          exclude: [isa/EA/IMM]}
+    syntax_order: [expected, desired, memory]

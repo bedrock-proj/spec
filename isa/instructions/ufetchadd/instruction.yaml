@@ -1,0 +1,22 @@
+# Not in the list file: UFETCHADD has no encoding yet, and the user assigns it (U-120, U-280).
+name: UFETCHADD
+title: "Atomic Fetch Add In User Memory"
+description: Makes the operation of FETCHADD with its memory access in the user domain.
+prose: [semantics]
+privilege: supervisor
+flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
+operands:
+  order: 'The memory order of the operation.'
+  value: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
+  memory: 'The location in user memory that UFETCHADD reads and replaces.'
+forms:
+  # UFETCHADD.{B|W|L|Q}(z)/order(o) Rn(s), <ea>(e)
+  - opcode_space: isa/OPCODE_SPACE#EXTRALONG
+    variants:
+      # encoding: assigned by the user (U-120)
+    fields:
+      z: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
+      o: {name: order, kind: table, table: isa/MEMORY_ORDER, allowed: [{start: 0x0, end: 0x4}]}
+      s: {name: value, kind: register, group: isa/registers/GENERAL, width: size}
+      e: {name: memory, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
+    syntax_order: [value, memory]

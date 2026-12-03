@@ -1,0 +1,14 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/UFETCHADD} makes the operation of \BedrockRef{isa/instructions/FETCHADD} with the same
+operands, except that its access to \texttt{memory} is in the user domain. The access then needs user-domain
+permission, as the \nameref{bedrock-section:address_translation:page-table-entries} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+
+For example, in supervisor mode, the effective permissions of the page of \texttt{memory} give read, write and
+user-domain permission. \texttt{UFETCHADD.Q} adds \texttt{value} to the value at \texttt{memory}.
+\texttt{FETCHADD.Q} with the same operands accesses \texttt{memory} in the supervisor domain and raises
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/UFETCHADD} raises the events of \BedrockRef{isa/instructions/FETCHADD}, with the checks
+of an access in the user domain.

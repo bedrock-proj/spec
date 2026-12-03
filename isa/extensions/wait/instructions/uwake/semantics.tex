@@ -1,0 +1,16 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/WAIT/instructions/UWAKE} makes the operation of
+\BedrockRef{isa/extensions/WAIT/instructions/WAKE} with the same operand, except that the one-byte load whose checks
+it makes is in the user domain. The checks then need user-domain permission, as the
+\nameref{bedrock-section:address_translation:page-table-entries} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+
+For example, in supervisor mode, the effective permissions of the page of \texttt{address} give read and user-domain
+permission. \BedrockRef{isa/extensions/WAIT/instructions/UWAKE} wakes the logical processors whose monitors are armed
+at the physical address of \texttt{address}. \BedrockRef{isa/extensions/WAIT/instructions/WAKE} with the same operand
+makes its checks in the supervisor domain and raises
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/WAIT/instructions/UWAKE} raises the events of
+\BedrockRef{isa/extensions/WAIT/instructions/WAKE}, with the checks of a load in the user domain.

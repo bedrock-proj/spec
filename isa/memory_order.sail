@@ -67,6 +67,33 @@ function write_user(destination, value) = match destination {
   _ => write(destination, value),
 }
 
+// The atomic operations of a supervisor instruction that accesses user memory: atomic_compare_swap, atomic_read and
+// atomic_write with the access in the user domain.
+$[sail_helper "Memory"]
+val user_atomic_compare_swap : forall 'n, 'n in {8, 16, 32, 64, 128}.
+  (address, bits('n), bits('n), MEMORY_ORDER) -> bits('n)
+function user_atomic_compare_swap(location, expected, desired, _) = {
+  let bytes = byte_count(length(expected));
+  let translations = translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, true);
+  let observed : bits('n) = physical_read(bytes, translations);
+  if observed == expected then physical_write(bytes, translations, desired);
+  observed
+}
+
+$[sail_helper "Memory"]
+val user_atomic_read : forall 'n, 'n in {8, 16, 32, 64}. (implicit('n), address, MEMORY_ORDER) -> bits('n)
+function user_atomic_read(width, location, _) = {
+  let bytes = byte_count(width);
+  physical_read(bytes, translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, true))
+}
+
+$[sail_helper "Memory"]
+val user_atomic_write : forall 'n, 'n in {8, 16, 32, 64}. (address, bits('n)) -> unit
+function user_atomic_write(location, value) = {
+  let bytes = byte_count(length(value));
+  physical_write(bytes, translate_aligned(location, bytes, bytes, ACCESS_ATOMIC, true), value)
+}
+
 // A hint that the program uses the data of the access to an operand once. The implementation can keep that data out
 // of its caches or ignore the hint. The hint makes no access: it translates no address, raises no event and changes no
 // register or memory value.
@@ -127,10 +154,11 @@ function maintenance_access(operation) = match operation {
 }
 
 // The maintenance block of the byte at location: its translation with the checks of one byte of the access that the
-// operation needs, without alignment, then the physical address rounded down to the maintenance granule.
-val cache_block : (cache_operation, address) -> cache_maintenance
-function cache_block(operation, location) =
-  match translate_without_access(location, 1, maintenance_access(operation), user_domain()) {
+// operation needs, in the user domain or not, without alignment, then the physical address rounded down to the
+// maintenance granule.
+val cache_block : (cache_operation, address, bool) -> cache_maintenance
+function cache_block(operation, location, user) =
+  match translate_without_access(location, 1, maintenance_access(operation), user) {
     translated :: _ => {
       let granule = maintenance_granule_bytes;
       struct {
@@ -147,7 +175,15 @@ function cache_block(operation, location) =
 $[sail_helper "Memory System"]
 val maintain_cache : (cache_operation, address) -> unit
 function maintain_cache(operation, location) = {
-  let maintenance = cache_block(operation, location);
+  let maintenance = cache_block(operation, location, user_domain());
+  if not(trigger_trial) then sail_cache_op(maintenance)
+}
+
+// The cache maintenance of a supervisor instruction that maintains user memory: its check is in the user domain.
+$[sail_helper "Memory System"]
+val user_maintain_cache : (cache_operation, address) -> unit
+function user_maintain_cache(operation, location) = {
+  let maintenance = cache_block(operation, location, true);
   if not(trigger_trial) then sail_cache_op(maintenance)
 }
 

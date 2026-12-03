@@ -88,7 +88,7 @@ def test_a_cache_maintenance_other_than_invdcache_checks_a_load_of_one_byte(
           paged({leaf});
           let location : address = implicit_location(ref DS, 0x0000000000812345);
           let raised : event = try {{ {call}(location); SINGLE_STEP }} catch {{ Event(e, _) => e }};
-          let block : bits(64) = try {{ cache_block({operation}, location).block }} catch {{
+          let block : bits(64) = try {{ cache_block({operation}, location, user_domain()).block }} catch {{
             Event(_, _) => sail_zeros(64)
           }};
           assert(emulator_read(64, 0x0000000000812340, 8) == 0x0102030405060708);
@@ -424,6 +424,58 @@ def test_each_domain_needs_its_own_user_domain_permission(
 ) -> None:
     tree = shared_tree(["mov", "fetchxchg", "synccache"])
     assert tree.evaluate(_DOMAIN_ACCESS, f"access({leaf}, {mode}, {kind})") == expected
+
+
+_USER_DOMAIN_INSTRUCTION = (
+    PAGED
+    + """
+    val run : (bits(64), int) -> (event, bits(1), bits(64))
+    function run(leaf, instruction) = {
+      paged(leaf);
+      wait_monitor = if instruction == 3 then Some(0x0000000000812340) else None();
+      let location : address = implicit_location(ref DS, 0x0000000000812340);
+      R1 = 0x0102030405060708;
+      R2 = 0x1111111111111111;
+      let (raised, domain) : (event, bits(1)) = try {
+        if instruction == 0 then UCMPXCHG(64, MEMORY_ORDER_SEQCST, GENERAL(ref R1), GENERAL(ref R2), location)
+        else if instruction == 1 then UFETCHADD(64, MEMORY_ORDER_SEQCST, GENERAL(ref R2), location)
+        else if instruction == 2 then UWAIT(64, GENERAL(ref R1), location)
+        else if instruction == 3 then UWAKE(location)
+        else USYNCCACHE(location);
+        (SINGLE_STEP, 0b0)
+      } catch { Event(found, payload) => (found, Mk_PAGE_ERROR_CODE(payload.ERROR_CODE)[USER_DOMAIN]) };
+      let monitor : bits(64) = match wait_monitor { Some(physical) => physical, None() => sail_zeros(64) };
+      let memory : bits(64) = emulator_read(64, 0x0000000000812340, 8);
+      (raised, domain, if instruction == 2 | instruction == 3 then monitor else memory)
+    }
+"""
+)
+
+
+@pytest.mark.parametrize(
+    ("leaf", "instruction", "expected"),
+    [
+        # U-280: in supervisor mode, each user-domain instruction makes the operation of its counterpart on a page with
+        # user-domain permission. UCMPXCHG stores desired, UFETCHADD stores the sum, UWAIT arms the monitor, UWAKE
+        # disarms it, and USYNCCACHE changes no byte.
+        (_RW_USER, 0, "(SINGLE_STEP, 0b0, 0x1111111111111111)"),
+        (_RW_USER, 1, "(SINGLE_STEP, 0b0, 0x1213141516171819)"),
+        (_RW_USER, 2, "(SINGLE_STEP, 0b0, 0x0000000000812340)"),
+        (_RW_USER, 3, "(SINGLE_STEP, 0b0, 0x0000000000000000)"),
+        (_RW_USER, 4, "(SINGLE_STEP, 0b0, 0x0102030405060708)"),
+        # A page without user-domain permission denies the access in the user domain, and nothing changes.
+        (_RW_SUPERVISOR, 0, "(PAGE_PERMISSION_VIOLATION, 0b1, 0x0102030405060708)"),
+        (_RW_SUPERVISOR, 1, "(PAGE_PERMISSION_VIOLATION, 0b1, 0x0102030405060708)"),
+        (_RW_SUPERVISOR, 2, "(PAGE_PERMISSION_VIOLATION, 0b1, 0x0000000000000000)"),
+        (_RW_SUPERVISOR, 3, "(PAGE_PERMISSION_VIOLATION, 0b1, 0x0000000000812340)"),
+        (_RW_SUPERVISOR, 4, "(PAGE_PERMISSION_VIOLATION, 0b1, 0x0102030405060708)"),
+    ],
+)
+def test_a_user_domain_instruction_makes_its_counterparts_operation_in_the_user_domain(
+    shared_tree: Any, leaf: str, instruction: int, expected: str
+) -> None:
+    tree = shared_tree(["ucmpxchg", "ufetchadd", "uwait", "uwake", "usynccache"])
+    assert tree.evaluate(_USER_DOMAIN_INSTRUCTION, f"run({leaf}, {instruction})") == expected
 
 
 @pytest.mark.parametrize(

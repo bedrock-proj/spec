@@ -1,0 +1,15 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/WAIT/instructions/UWAIT} makes the operation of
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} with the same operands, except that its load of \texttt{memory} is in
+the user domain. The load then needs user-domain permission, as the
+\nameref{bedrock-section:address_translation:page-table-entries} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives.
+
+For example, in supervisor mode, the effective permissions of the page of \texttt{memory} give read and user-domain
+permission. \texttt{UWAIT.L} reads the value at \texttt{memory} and arms the monitor when the value equals
+\texttt{expected}. \texttt{WAIT.L} with the same operands loads \texttt{memory} in the supervisor domain and raises
+\BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/WAIT/instructions/UWAIT} raises the events of
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT}, with the checks of a load in the user domain.
