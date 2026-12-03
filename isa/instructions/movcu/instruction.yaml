@@ -9,7 +9,6 @@ operands:
   src: 'The value that MOVCU copies.'
   dst: 'The location that receives the copy.'
 forms:
-  # MOVCU.{B|W|L|Q}(z) <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111000101zzsssssssddddddd"}
@@ -19,7 +18,6 @@ forms:
       d: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
           exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # MOVCU.{B|W|L|Q}(z) Rn(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001110zz000ssssddddddd"}

@@ -9,7 +9,6 @@ flags:
 operands:
   flags_bitmap: 'The value that SETF writes to FLAGS.'
 forms:
-  # SETF flags_bitmap(m)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101110010001mmmm"}

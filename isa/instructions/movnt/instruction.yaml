@@ -9,7 +9,6 @@ operands:
   src: 'The value that MOVNT stores.'
   dst: 'The location that receives the value.'
 forms:
-  # MOVNT.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001110zz100sssseeeeeee"}

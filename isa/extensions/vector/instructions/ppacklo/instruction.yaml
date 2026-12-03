@@ -11,7 +11,6 @@ operands:
   src: 'The predicate whose predicate elements PPACKLO packs.'
   dst: 'The predicate register that receives the result.'
 forms:
-  # PPACKLO.{W|L|Q}(z) Pn(p), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010010111zz01ppppqqqq"}

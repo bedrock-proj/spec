@@ -7,7 +7,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   address: 'A byte of the cache-maintenance block that FLSHDCACHE operates on. FLSHDCACHE uses only its address.'
 forms:
-  # FLSHDCACHE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101000011eeeeeee"}

@@ -9,7 +9,6 @@ flags:
 operands:
   src: 'The value that WRFLAGS writes to FLAGS.'
 forms:
-  # WRFLAGS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001100ssss"}

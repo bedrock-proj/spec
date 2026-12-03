@@ -9,7 +9,6 @@ operands:
   src: 'The value that MOVUC copies.'
   dst: 'The location that receives the copy.'
 forms:
-  # MOVUC.{B|W|L|Q}(z) <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111000110zzsssssssddddddd"}
@@ -20,7 +19,6 @@ forms:
       d: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
           exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # MOVUC.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "10010zz001ssssdddd"}
@@ -29,7 +27,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # MOVUC.{B|W|L|Q}(z) Rn(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001110zz001ssssddddddd"}
@@ -39,7 +36,6 @@ forms:
       d: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
           exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # MOVUC.{B|W|L|Q}(z) <ea>(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001010zz001ddddsssssss"}

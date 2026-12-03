@@ -12,7 +12,6 @@ operands:
   bit: 'The bit index. Its low six bits select the bit of $\mathtt{dst}$ that BCHG changes.'
   dst: 'The Q value that holds the selected bit, and the location of the result.'
 forms:
-  # BCHG Rn(b), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100110000000bbbbeeeeeee"}
@@ -21,7 +20,6 @@ forms:
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#Q,
           exclude: [isa/EA/IMM]}
     syntax_order: [bit, dst]
-  # BCHG imm6(i), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111011100000iiiiiieeeeeee"}
@@ -30,7 +28,6 @@ forms:
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: isa/SIZE#Q,
           exclude: [isa/EA/IMM]}
     syntax_order: [bit, dst]
-  # BCHG Rn(b), Rn(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1000000000bbbbeeee"}
@@ -38,7 +35,6 @@ forms:
       b: {name: bit, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
       e: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [bit, dst]
-  # BCHG imm6(i), Rn(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111011001101000eeeeiiiiii"}

@@ -15,7 +15,6 @@ operands:
   rhs: 'The elements that VCMPcc subtracts from the elements of $\mathtt{lhs}$.'
   dst: 'The predicate register that receives the result.'
 forms:
-  # VCMPcc.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       # encoding: assigned by the user (U-120)
@@ -27,7 +26,6 @@ forms:
       v: {name: lhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
       w: {name: rhs, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [govern, lhs, rhs, dst]
-  # VCMPcc.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       # encoding: assigned by the user (U-120)

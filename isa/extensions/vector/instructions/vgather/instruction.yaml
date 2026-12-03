@@ -17,7 +17,6 @@ operands:
   disp: 'The displacement that VGATHER adds to the offset of each element.'
   address: 'The address of each element, as the Gather and Scatter Addresses section gives it for the address form.'
 forms:
-  # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Rn(s)], Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000010000zz0bbbbppppccccssssvvvvv"}
@@ -33,7 +32,6 @@ forms:
     syntax_order: [govern, completion, address, dst]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
-  # VGATHER.L Pn(p), Pn(c), [Vn(x)], Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000010001000000ppppccccvvvvvxxxxx"}
@@ -49,7 +47,6 @@ forms:
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
-  # VGATHER.Q Pn(p), Pn(c), [Vn(x)], Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000010001000001ppppccccvvvvvxxxxx"}
@@ -65,7 +62,6 @@ forms:
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
-  # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x)], Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000010010zzbbbbppppccccvvvvvxxxxx"}
@@ -82,7 +78,6 @@ forms:
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
-  # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale>], Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000010011zzbbbbppppccccvvvvvxxxxx"}
@@ -99,9 +94,6 @@ forms:
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
-  # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale> + <disp8s>], Vn(v)
-  # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale> + <disp16s>], Vn(v)
-  # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale> + <disp32s>], Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000010100zzbbbbppppccccvvvvvxxxxx", bits: {disp: 8}}
@@ -122,7 +114,6 @@ forms:
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
       - {operands: [address, dst], rule: illegal_instruction}
-  # VGATHER.{B|W|L|Q}(z) Pn(p), Pn(c), [Rn(b) + Vn(x) * <scale> + <disp64>], Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000010111zzbbbbppppccccvvvvvxxxxx", bits: {disp: 64}}

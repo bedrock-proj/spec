@@ -13,7 +13,6 @@ operands:
   magnitude: 'The value whose bits other than the sign bit FCOPYSIGN uses.'
   dst: 'Receives the combined value.'
 forms:
-  # FCOPYSIGN.{S|D}(z) Fn(s), Fn(m), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100110z100ssssmmmmdddd"}

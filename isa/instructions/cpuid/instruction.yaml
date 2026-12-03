@@ -7,7 +7,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   query: 'The query selector, and the register that receives the 64-bit result of the query.'
 forms:
-  # CPUID Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000000rrrr"}

@@ -11,7 +11,6 @@ operands:
   src: 'The predicate whose predicate elements PUNPKLO unpacks.'
   dst: 'The predicate register that receives the result.'
 forms:
-  # PUNPKLO.{B|W|L}(z) Pn(p), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010010110zz11ppppqqqq"}

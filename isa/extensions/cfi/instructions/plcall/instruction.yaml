@@ -16,7 +16,6 @@ operands:
   segment: 'The general register whose whole value is the new CS value.'
   target: 'The offset of the address that PLCALL calls.'
 forms:
-  # PLCALL Rn(r), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100100000010rrrreeeeeee"}
@@ -24,7 +23,6 @@ forms:
       r: {name: segment, kind: register, group: isa/registers/GENERAL}
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q}
     syntax_order: [segment, target]
-  # PLCALL Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1000001010ssssdddd"}

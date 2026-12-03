@@ -10,7 +10,6 @@ implicit:
 operands:
   dst: 'The general register that receives the value of FSTATUS.'
 forms:
-  # RDFSTATUS Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000100dddd"}

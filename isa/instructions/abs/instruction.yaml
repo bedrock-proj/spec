@@ -8,7 +8,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   dst: 'The value whose absolute value ABS computes, and the location of the result.'
 forms:
-  # ABS.{L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "10100z0100rrrr"}
@@ -16,7 +15,6 @@ forms:
       z: {name: size, kind: size, table: isa/SIZE#SIZE_LQ}
       r: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [dst]
-  # ABS.{B|W|L|Q}(z) <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11100zz0000eeeeeee"}

@@ -9,7 +9,6 @@ operands:
   src: 'The multiplier.'
   dst: 'The multiplicand, and the location that receives the high half of the product.'
 forms:
-  # MULHS.Q Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1100011011ssssdddd"}

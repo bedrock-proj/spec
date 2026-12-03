@@ -10,7 +10,6 @@ operands:
   cc: 'The condition that selects whether Jcc transfers control.'
   target: 'The address that Jcc transfers control to when the condition is true.'
 forms:
-  # Jcc imm8s(i)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "11cccciiiiiiii"}
@@ -18,8 +17,6 @@ forms:
       c: {name: cc, kind: table, table: isa/CONDITION_CODE, allowed: [{start: 0x2, end: 0xf}]}
       i: {name: target, kind: relative_target}
     syntax_order: [target]
-  # Jcc <imm16s>
-  # Jcc <imm32s>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101110000010cccc", bits: {target: 16}}
@@ -29,7 +26,6 @@ forms:
     payload:
       target: {kind: relative_target}
     syntax_order: [target]
-  # Jcc.{L|Q}(z) <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110110001001zcccceeeeeee"}
@@ -39,7 +35,6 @@ forms:
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: size,
           exclude: [isa/EA/IMM]}
     syntax_order: [target]
-  # Jcc.{L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110110011000001zccccrrrr"}

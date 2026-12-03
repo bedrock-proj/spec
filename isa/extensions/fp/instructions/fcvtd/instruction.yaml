@@ -19,7 +19,6 @@ operands:
   src: 'The value that FCVTD converts.'
   dst: 'Receives the converted value.'
 forms:
-  # FCVTD.H Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110111010001000ssssdddd"}
@@ -31,7 +30,6 @@ forms:
       size: {kind: size, size: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
-  # FCVTD.S Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110111010001001ssssdddd"}
@@ -42,7 +40,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#S}
     syntax_order: [src, dst]
-  # FCVTD.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101110100000zzssssdddd"}
@@ -52,7 +49,6 @@ forms:
           width: isa/extensions/FP/SIZE#D}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # FCVTD.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101110100001zzssssdddd"}
@@ -62,7 +58,6 @@ forms:
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#D}
     syntax_order: [src, dst]
-  # FCVTD.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101100100zzddddeeeeeee"}
@@ -72,7 +67,6 @@ forms:
           width: isa/extensions/FP/SIZE#D}
       e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [src, dst]
-  # FCVTD.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101100101zzsssseeeeeee"}
@@ -82,7 +76,6 @@ forms:
           width: isa/extensions/FP/SIZE#D}
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # FCVTD.H <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110111000000ddddeeeeeee"}
@@ -95,7 +88,6 @@ forms:
       size: {kind: size, size: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
-  # FCVTD.S <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110111000001ddddeeeeeee"}
@@ -107,7 +99,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/extensions/FP/SIZE#S}
     syntax_order: [src, dst]
-  # FCVTD.H Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110111000100sssseeeeeee"}
@@ -120,7 +111,6 @@ forms:
       size: {kind: size, size: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
     required_cpuid: [isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT]
-  # FCVTD.S Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110111000101sssseeeeeee"}

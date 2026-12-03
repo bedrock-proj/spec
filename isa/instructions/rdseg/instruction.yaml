@@ -8,7 +8,6 @@ operands:
   src: 'The segment register that RDSEG reads.'
   dst: 'Receives the value of the segment register.'
 forms:
-  # RDSEG SREG(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101111111sssdddd"}
@@ -16,7 +15,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/SEGMENT}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
     syntax_order: [src, dst]
-  # RDSEG CS, Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101010000dddd"}

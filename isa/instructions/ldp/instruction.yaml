@@ -9,7 +9,6 @@ operands:
   memory: 'The 16-byte value that LDP loads.'
   dst: 'The register pair that receives the value.'
 forms:
-  # LDP <ea>(e), PAIRn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101010111000000dddeeeeeee"}

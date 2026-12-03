@@ -12,7 +12,6 @@ operands:
   src: 'The bits that PSEL writes where $\mathtt{control}$ is 1.'
   dst: 'The bits that PSEL keeps where $\mathtt{control}$ is 0, and the predicate register that receives the result.'
 forms:
-  # PSEL Pn(p), Pn(q), Pn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "1111110111111100000000ppppqqqqhhhh"}

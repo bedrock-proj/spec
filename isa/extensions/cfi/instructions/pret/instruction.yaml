@@ -13,7 +13,6 @@ implicit:
   lkl: {kind: register, register: isa/extensions/CFI/registers/LINK_KEY/LKL}
   lkh: {kind: register, register: isa/extensions/CFI/registers/LINK_KEY/LKH}
 forms:
-  # PRET
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "01110000000001"}

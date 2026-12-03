@@ -16,7 +16,6 @@ operands:
   src: 'The value that SBB subtracts from $\mathtt{dst}$ with the incoming borrow.'
   dst: 'The minuend, and the location that receives the difference.'
 forms:
-  # SBB.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "10000zz101ssssdddd"}
@@ -25,7 +24,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # SBB.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001100zz101sssseeeeeee"}
@@ -34,7 +32,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # SBB.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001000zz101ddddeeeeeee"}

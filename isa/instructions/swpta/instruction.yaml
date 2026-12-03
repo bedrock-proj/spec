@@ -11,7 +11,6 @@ operands:
   page_table: 'The new value of $\mathtt{PTCR}$.'
   context: 'The ASID of the new address-space context.'
 forms:
-  # SWPTA Rn(p), Rn(a)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1100000110ppppaaaa"}

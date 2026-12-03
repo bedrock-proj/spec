@@ -11,7 +11,6 @@ implicit:
   lpa: {kind: register, register: isa/registers/LINK/LPA}
   stack: {kind: stack, access: read, record: isa/stack_records/LONG_RETURN}
 forms:
-  # LRET
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0000011"}

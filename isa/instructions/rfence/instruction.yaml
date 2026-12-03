@@ -5,7 +5,6 @@ prose: [semantics]
 privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
-  # RFENCE
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0001010"}

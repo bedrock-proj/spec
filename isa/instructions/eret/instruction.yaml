@@ -26,7 +26,6 @@ implicit:
   ecr: {kind: register, register: isa/control_registers/ECR}
   stack: {kind: stack, access: read, record: isa/event/FRAME}
 forms:
-  # ERET
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0000100"}

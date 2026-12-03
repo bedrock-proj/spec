@@ -10,7 +10,6 @@ implicit:
 operands:
   src: 'The new value of $\mathtt{PTCR}$.'
 forms:
-  # SWPT Rn(p)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001001pppp"}

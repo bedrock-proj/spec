@@ -12,7 +12,6 @@ operands:
   src: 'The value whose low bits BFINS inserts.'
   dst: 'The value that holds the bit field, and the location that receives the result.'
 forms:
-  # BFINS.{B|W|L|Q}(z) imm6(l), imm6(w), Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000110zzllllllwwwwwwssssdddd"}

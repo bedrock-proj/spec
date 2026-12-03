@@ -9,7 +9,6 @@ operands:
   src: 'The value that EXTSQ extends.'
   dst: 'The location that receives the extended value.'
 forms:
-  # EXTSQ.B Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1000100110ssssdddd"}
@@ -19,7 +18,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
-  # EXTSQ.W Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1000101110ssssdddd"}
@@ -29,7 +27,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
-  # EXTSQ.L Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "100010ssssdddd"}
@@ -39,7 +36,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
-  # EXTSQ.B Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100110000110sssseeeeeee"}
@@ -49,7 +45,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
-  # EXTSQ.B <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1101100ddddeeeeeee"}
@@ -59,7 +54,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
-  # EXTSQ.W Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100110001110sssseeeeeee"}
@@ -69,7 +63,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
-  # EXTSQ.W <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1101101ddddeeeeeee"}
@@ -79,7 +72,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
-  # EXTSQ.L Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100110010110sssseeeeeee"}
@@ -89,7 +81,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
-  # EXTSQ.L <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1101110ddddeeeeeee"}
@@ -99,7 +90,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
-  # EXTSQ.B <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100000110sssssssddddddd"}
@@ -109,7 +99,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
-  # EXTSQ.W <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100000111sssssssddddddd"}
@@ -119,7 +108,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
-  # EXTSQ.L <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100001000sssssssddddddd"}

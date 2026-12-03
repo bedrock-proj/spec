@@ -12,7 +12,6 @@ operands:
   rhs: 'The second source of the result predicate elements.'
   dst: 'The predicate register that receives the result.'
 forms:
-  # PTRNHI.{B|W|L|Q}(z) Pn(p), Pn(q), Pn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111111000zz110ppppqqqqhhhh"}

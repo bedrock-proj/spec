@@ -13,8 +13,6 @@ operands:
   cc: 'The condition that selects whether CALLcc calls.'
   target: 'Gives the address that CALLcc calls when the condition is true.'
 forms:
-  # CALLcc <imm16s>
-  # CALLcc <imm32s>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101110000000cccc", bits: {target: 16}}
@@ -24,7 +22,6 @@ forms:
     payload:
       target: {kind: relative_target}
     syntax_order: [target]
-  # CALLcc <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101100010000cccceeeeeee"}
@@ -33,7 +30,6 @@ forms:
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q,
           exclude: [isa/EA/IMM]}
     syntax_order: [target]
-  # CALLcc Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101100110000000ccccrrrr"}

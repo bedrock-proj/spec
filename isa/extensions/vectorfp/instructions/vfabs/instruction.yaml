@@ -13,7 +13,6 @@ operands:
   src: 'The elements that VFABS reads, in the forms that have it.'
   dst: 'The location that receives the results, and in the form VFABS $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFABS reads.'
 forms:
-  # VFABS.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       # encoding: assigned by the user (U-120)
@@ -24,7 +23,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, dst]
-  # VFABS.{H|S|D}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       # encoding: assigned by the user (U-120)
@@ -36,7 +34,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
-  # VFABS.{H|S|D}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       # encoding: assigned by the user (U-120)

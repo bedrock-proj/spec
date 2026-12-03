@@ -13,7 +13,6 @@ operands:
   desired: 'The value that CMPXCHG stores when the comparison succeeds.'
   memory: 'The location that CMPXCHG reads, compares and conditionally writes.'
 forms:
-  # CMPXCHG.{B|W|L|Q}(z)/order(o) Rn(x), Rn(d), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111100010100zzoooxxxxddddeeeeeee"}

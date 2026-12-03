@@ -35,7 +35,6 @@ operands:
   src: 'The source value $x$ of the reference function.'
   dst: 'Receives the approximation.'
 forms:
-  # FETOXM1A.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100111z0100011ssssdddd"}

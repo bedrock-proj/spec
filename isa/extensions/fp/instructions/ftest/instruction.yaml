@@ -24,7 +24,6 @@ implicit:
 operands:
   src: 'The value that FTEST compares with positive zero.'
 forms:
-  # FTEST.{S|D}(z) <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101100000000000zeeeeeee"}
@@ -32,7 +31,6 @@ forms:
       z: {name: size, kind: size, table: isa/extensions/FP/SIZE#SIZE_SD}
       e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
     syntax_order: [src]
-  # FTEST.{S|D}(z) Fn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101100100z01ssss"}

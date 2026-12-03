@@ -17,7 +17,6 @@ operands:
   disp: 'The displacement that VSCATTER adds to the offset of each element.'
   address: 'The address of each element, as the Gather and Scatter Addresses section gives it for the address form.'
 forms:
-  # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Rn(s)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000011000zz0bbbbppppccccssssvvvvv"}
@@ -33,7 +32,6 @@ forms:
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
-  # VSCATTER.L Pn(p), Pn(c), Vn(v), [Vn(x)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000011001000000ppppccccvvvvvxxxxx"}
@@ -48,7 +46,6 @@ forms:
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
-  # VSCATTER.Q Pn(p), Pn(c), Vn(v), [Vn(x)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000011001000001ppppccccvvvvvxxxxx"}
@@ -63,7 +60,6 @@ forms:
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
-  # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x)]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000011010zzbbbbppppccccvvvvvxxxxx"}
@@ -79,7 +75,6 @@ forms:
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
-  # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x) * <scale>]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000011011zzbbbbppppccccvvvvvxxxxx"}
@@ -95,9 +90,6 @@ forms:
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
-  # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x) * <scale> + <disp8s>]
-  # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x) * <scale> + <disp16s>]
-  # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x) * <scale> + <disp32s>]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000011100zzbbbbppppccccvvvvvxxxxx", bits: {disp: 8}}
@@ -117,7 +109,6 @@ forms:
     syntax_order: [govern, completion, src, address]
     overlaps:
       - {operands: [govern, completion], rule: illegal_instruction}
-  # VSCATTER.{B|W|L|Q}(z) Pn(p), Pn(c), Vn(v), [Rn(b) + Vn(x) * <scale> + <disp64>]
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "111111100000011111zzbbbbppppccccvvvvvxxxxx", bits: {disp: 64}}

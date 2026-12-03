@@ -11,7 +11,6 @@ operands:
   src: 'The predicate whose predicate elements PPACKHI packs.'
   dst: 'The predicate register that receives the result.'
 forms:
-  # PPACKHI.{W|L|Q}(z) Pn(p), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010010111zz10ppppqqqq"}

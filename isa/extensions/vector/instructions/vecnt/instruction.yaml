@@ -9,7 +9,6 @@ implicit:
 operands:
   dst: 'The general register that receives the element count.'
 forms:
-  # VECNT.{B|W|L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010011000zz000001rrrr"}

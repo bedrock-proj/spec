@@ -12,7 +12,6 @@ operands:
   src: 'The value that holds the bit field.'
   dst: 'Receives the extracted bit field.'
 forms:
-  # BFEXTS.{B|W|L|Q}(z) imm6(l), imm6(w), Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000011zzllllllwwwwwwssssdddd"}

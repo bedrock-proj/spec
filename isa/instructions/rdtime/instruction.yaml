@@ -9,7 +9,6 @@ implicit:
 operands:
   dst: 'Receives the value of the timebase.'
 forms:
-  # RDTIME Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001000dddd"}

@@ -9,7 +9,6 @@ operands:
   src: 'The value that EXTSL extends.'
   dst: 'The location that receives the extended value.'
 forms:
-  # EXTSL.B Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100110100111sssseeeeeee"}
@@ -19,7 +18,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
-  # EXTSL.W Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111100110101111sssseeeeeee"}
@@ -29,7 +27,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
-  # EXTSL.{B|W}(z) <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110000010zsssssssddddddd"}

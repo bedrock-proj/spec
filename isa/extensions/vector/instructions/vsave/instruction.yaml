@@ -10,7 +10,6 @@ implicit:
 operands:
   record: 'The general register that holds the address of the record.'
 forms:
-  # VSAVE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101011110rrrr"}

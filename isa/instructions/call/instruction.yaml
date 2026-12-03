@@ -12,8 +12,6 @@ implicit:
 operands:
   target: 'Gives the address that CALL calls.'
 forms:
-  # CALL <imm16s>
-  # CALL <imm32s>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "111011110000000010", bits: {target: 16}}
@@ -21,7 +19,6 @@ forms:
     payload:
       target: {kind: relative_target}
     syntax_order: [target]
-  # CALL <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101000010eeeeeee"}
@@ -29,7 +26,6 @@ forms:
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q,
           exclude: [isa/EA/IMM]}
     syntax_order: [target]
-  # CALL Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000010rrrr"}

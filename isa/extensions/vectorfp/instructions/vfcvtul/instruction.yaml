@@ -19,7 +19,6 @@ operands:
   src: 'The vector register whose floating-point values VFCVTUL converts.'
   dst: 'The vector register that receives the unsigned integers.'
 forms:
-  # VFCVTUL.{H|S|D}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111010100zz1ppppvvvvvwwwww"}

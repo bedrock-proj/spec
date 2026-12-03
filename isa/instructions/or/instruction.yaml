@@ -9,7 +9,6 @@ operands:
   src: 'The value that OR combines with $\mathtt{dst}$.'
   dst: 'The other value of the OR, and the location that receives the result.'
 forms:
-  # OR.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "00101zssssdddd"}
@@ -18,7 +17,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # OR.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "00101zzsssseeeeeee"}
@@ -28,7 +26,6 @@ forms:
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
           exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # OR.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "01101zzddddeeeeeee"}
@@ -37,7 +34,6 @@ forms:
       e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # OR.{B|W|L|Q}(z) <imm8s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11100zz1101eeeeeee", bits: {src: 8}}
@@ -48,7 +44,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # OR.{W|L|Q}(z) <imm16s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11100zz1110eeeeeee", bits: {src: 16}}
@@ -59,7 +54,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # OR.{L|Q}(z) <imm32s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "111001z1111eeeeeee", bits: {src: 32}}
@@ -70,7 +64,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # OR.Q <imm64>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101000111eeeeeee", bits: {src: 64}}

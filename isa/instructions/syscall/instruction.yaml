@@ -7,7 +7,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 implicit:
   status: {kind: register, register: isa/registers/STATE/STATUS}
 forms:
-  # SYSCALL
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0000101"}

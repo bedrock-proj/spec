@@ -10,7 +10,6 @@ implicit:
 operands:
   dst: 'The predicate that PNOT complements, and the predicate register that receives the result.'
 forms:
-  # PNOT Pn(p)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101001110000000010pppp"}

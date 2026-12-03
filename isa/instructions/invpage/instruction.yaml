@@ -9,14 +9,12 @@ implicit:
 operands:
   address: 'The linear address of the page whose translations INVPAGE invalidates: the value of a register or an immediate, or the linear address of a memory byte. INVPAGE does not read the byte.'
 forms:
-  # INVPAGE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101000110eeeeeee"}
     fields:
       e: {name: address, kind: ea, profile: isa/EA, role: address, width: isa/SIZE#Q}
     syntax_order: [address]
-  # INVPAGE Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000110rrrr"}

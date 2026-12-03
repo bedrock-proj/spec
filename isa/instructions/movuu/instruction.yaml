@@ -9,7 +9,6 @@ operands:
   src: 'The value that MOVUU copies.'
   dst: 'The location that receives the copy.'
 forms:
-  # MOVUU.{B|W|L|Q}(z) <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111000111zzsssssssddddddd"}

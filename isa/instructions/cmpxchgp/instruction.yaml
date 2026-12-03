@@ -14,7 +14,6 @@ operands:
   desired: 'The 128-bit value that CMPXCHGP stores when the comparison succeeds.'
   memory: 'The 16-byte location that CMPXCHGP reads, compares and conditionally writes.'
 forms:
-  # CMPXCHGP/order(o) PAIRn(x), PAIRn(d), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101100000oooxxxdddeeeeeee"}

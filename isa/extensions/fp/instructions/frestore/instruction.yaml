@@ -18,7 +18,6 @@ implicit:
 operands:
   record: 'The register that holds the address of the record.'
 forms:
-  # FRESTORE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101011101rrrr"}

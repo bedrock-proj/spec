@@ -18,7 +18,6 @@ operands:
   src: 'The vector register whose source values VFCVTUD converts.'
   dst: 'The vector register that receives the D results.'
 forms:
-  # VFCVTUD.{L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111010011zz1ppppvvvvvwwwww"}

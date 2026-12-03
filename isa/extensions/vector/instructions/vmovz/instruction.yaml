@@ -12,7 +12,6 @@ operands:
   src: 'The elements that VMOVZ loads.'
   dst: 'The vector register that receives the elements.'
 forms:
-  # VMOVZ.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100000zz0010ppppvvvvveeeeeee"}

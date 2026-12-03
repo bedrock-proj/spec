@@ -12,7 +12,6 @@ operands:
   bound: 'The value that IJcc compares with the incremented index.'
   target: 'The address that IJcc transfers control to.'
 forms:
-  # IJcc Rn(i), Rn(b), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000100110cccciiiibbbbeeeeeee"}
@@ -22,7 +21,6 @@ forms:
       b: {name: bound, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q}
     syntax_order: [index, bound, target]
-  # IJcc Rn(i), Rn(b), Rn(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000000100000cccciiiibbbbeeee"}

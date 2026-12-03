@@ -11,7 +11,6 @@ operands:
   index: 'The vector register whose elements select the source predicate element of each result element.'
   dst: 'The predicate that PPERM permutes, and the predicate register that receives the result.'
 forms:
-  # PPERM.{B|W|L|Q}(z) Vn(v), Pn(p)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010001000zz1ppppvvvvv"}

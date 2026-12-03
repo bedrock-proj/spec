@@ -11,7 +11,6 @@ operands:
   rhs: 'The multiplier.'
   dst: 'The minuend, and the location that receives the difference.'
 forms:
-  # MSUB.{B|W|L|Q}(z) Rn(l), Rn(r), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101010101zz00llllrrrrdddd"}

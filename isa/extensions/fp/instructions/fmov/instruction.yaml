@@ -16,7 +16,6 @@ operands:
   src: 'The value that FMOV copies.'
   dst: 'Receives the result.'
 forms:
-  # FMOV.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "101110z011ssssdddd"}
@@ -27,7 +26,6 @@ forms:
     implicit:
       fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
     syntax_order: [src, dst]
-  # FMOV.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100101z1011ddddeeeeeee"}
@@ -38,7 +36,6 @@ forms:
     implicit:
       fp_state_modified: {kind: register, register: isa/registers/HIDDEN/FP_STATE_MODIFIED}
     syntax_order: [src, dst]
-  # FMOV.{S|D}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100100z1110sssseeeeeee"}

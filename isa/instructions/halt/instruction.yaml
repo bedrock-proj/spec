@@ -9,7 +9,6 @@ implicit:
   ecr: {kind: register, register: isa/control_registers/ECR}
   itop: {kind: register, register: isa/control_registers/ITOP}
 forms:
-  # HALT
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "10111000000000"}

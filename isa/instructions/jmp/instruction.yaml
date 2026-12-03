@@ -9,15 +9,12 @@ implicit:
 operands:
   target: 'The address that JMP transfers control to.'
 forms:
-  # JMP imm8s(i)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "100100iiiiiiii"}
     fields:
       i: {name: target, kind: relative_target}
     syntax_order: [target]
-  # JMP <imm16s>
-  # JMP <imm32s>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "111011110000000110", bits: {target: 16}}
@@ -25,7 +22,6 @@ forms:
     payload:
       target: {kind: relative_target}
     syntax_order: [target]
-  # JMP.{L|Q}(z) <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "111001z1010eeeeeee"}
@@ -34,7 +30,6 @@ forms:
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: size,
           exclude: [isa/EA/IMM]}
     syntax_order: [target]
-  # JMP.{L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101100001z10rrrr"}

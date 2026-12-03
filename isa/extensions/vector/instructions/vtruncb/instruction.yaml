@@ -12,7 +12,6 @@ operands:
   src: 'The vector register whose elements VTRUNCB truncates.'
   dst: 'The vector register that receives the truncated values.'
 forms:
-  # VTRUNCB.{W|L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111001111zz1ppppvvvvvwwwww"}

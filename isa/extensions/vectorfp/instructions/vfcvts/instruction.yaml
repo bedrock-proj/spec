@@ -21,7 +21,6 @@ operands:
   src: 'The vector register whose source values VFCVTS converts.'
   dst: 'The vector register that receives the S results.'
 forms:
-  # VFCVTS.{H|D}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111010001zz0ppppvvvvvwwwww"}
@@ -31,7 +30,6 @@ forms:
       v: {name: src, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
       w: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: isa/extensions/FP/SIZE#S}
     syntax_order: [govern, src, dst]
-  # VFCVTS.{L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111010010zz0ppppvvvvvwwwww"}

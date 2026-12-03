@@ -11,7 +11,6 @@ operands:
   src: 'The value that VDUP writes to every element.'
   dst: 'The vector register that receives the elements.'
 forms:
-  # VDUP.{B|W|L|Q}(z) Rn(r), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010010010zz0rrrrvvvvv"}
@@ -20,7 +19,6 @@ forms:
       r: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       v: {name: dst, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
     syntax_order: [src, dst]
-  # VDUP.B <imm8>, Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110100110100000010vvvvv", bits: {src: 8}}
@@ -31,7 +29,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#B}
     syntax_order: [src, dst]
-  # VDUP.W <imm16>, Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110100110100100010vvvvv", bits: {src: 16}}
@@ -42,7 +39,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [src, dst]
-  # VDUP.L <imm32>, Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110100110101000010vvvvv", bits: {src: 32}}
@@ -53,7 +49,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [src, dst]
-  # VDUP.Q <imm64>, Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110100110101100010vvvvv", bits: {src: 64}}

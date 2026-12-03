@@ -12,7 +12,6 @@ implicit:
 operands:
   src: 'The general register whose low bits WRFFLAGS writes to FFLAGS.'
 forms:
-  # WRFFLAGS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001011ssss"}

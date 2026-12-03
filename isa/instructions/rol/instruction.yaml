@@ -9,7 +9,6 @@ operands:
   src: 'The rotate count.'
   dst: 'The value that ROL rotates, and the location of the result.'
 forms:
-  # ROL.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "01100zssssdddd"}
@@ -18,7 +17,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # ROL.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001110zz101sssseeeeeee"}
@@ -27,7 +25,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # ROL.{B|W|L|Q}(z) imm6(i), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111010100zz0iiiiiieeeeeee"}

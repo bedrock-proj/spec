@@ -12,7 +12,6 @@ implicit:
 operands:
   src: 'The pair of F registers that FPUSHP pushes.'
 forms:
-  # FPUSHP FPAIRn(i)
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0100iii"}

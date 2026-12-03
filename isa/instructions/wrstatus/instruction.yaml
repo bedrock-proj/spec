@@ -9,7 +9,6 @@ implicit:
 operands:
   src: 'The new value of $\mathtt{STATUS}$.'
 forms:
-  # WRSTATUS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101010010ssss"}

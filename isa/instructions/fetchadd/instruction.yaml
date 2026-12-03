@@ -9,7 +9,6 @@ operands:
   value: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
   memory: 'The location that FETCHADD reads and replaces.'
 forms:
-  # FETCHADD.{B|W|L|Q}(z)/order(o) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111100010010zz0000ooosssseeeeeee"}

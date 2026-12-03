@@ -9,7 +9,6 @@ operands:
   src: 'The value that XOR combines with $\mathtt{dst}$.'
   dst: 'The other value of the XOR, and the location that receives the result.'
 forms:
-  # XOR.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "00110zssssdddd"}
@@ -18,7 +17,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # XOR.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "00110zzsssseeeeeee"}
@@ -27,7 +25,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # XOR.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "01110zzddddeeeeeee"}
@@ -36,7 +33,6 @@ forms:
       e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # XOR.{B|W|L|Q}(z) <imm8s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110110000000100zzeeeeeee", bits: {src: 8}}
@@ -46,7 +42,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # XOR.{W|L|Q}(z) <imm16s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110110000000101zzeeeeeee", bits: {src: 16}}
@@ -56,7 +51,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # XOR.{L|Q}(z) <imm32s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101100000001100zeeeeeee", bits: {src: 32}}
@@ -66,7 +60,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # XOR.Q <imm64>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101010010eeeeeee", bits: {src: 64}}

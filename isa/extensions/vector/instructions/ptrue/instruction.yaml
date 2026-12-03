@@ -10,7 +10,6 @@ implicit:
 operands:
   dst: 'The predicate register that receives the result.'
 forms:
-  # PTRUE.{B|W|L|Q}(z) Pn(p)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010011100zz000000pppp"}

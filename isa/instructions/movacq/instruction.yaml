@@ -9,7 +9,6 @@ operands:
   memory: 'The location that MOVACQ loads.'
   dst: 'The register that receives the loaded value.'
 forms:
-  # MOVACQ.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101010000zz000ddddeeeeeee"}

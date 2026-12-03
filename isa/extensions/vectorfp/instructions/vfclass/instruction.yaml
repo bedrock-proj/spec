@@ -12,7 +12,6 @@ operands:
   src: 'The elements that VFCLASS classifies, in the forms that have it.'
   dst: 'The location that receives the class bitmaps, and in the form VFCLASS $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFCLASS classifies.'
 forms:
-  # VFCLASS.{H|S|D}(z) Pn(p), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010001000zz0ppppvvvvv"}
@@ -23,7 +22,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, dst]
-  # VFCLASS.{H|S|D}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100101zz0101ppppvvvvveeeeeee"}
@@ -35,7 +33,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
-  # VFCLASS.{H|S|D}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100101zz0110ppppvvvvveeeeeee"}

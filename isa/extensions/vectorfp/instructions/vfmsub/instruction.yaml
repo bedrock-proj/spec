@@ -22,7 +22,6 @@ operands:
   rhs: 'The second factor of each element.'
   dst: 'The subtrahend of each element, and the vector register that receives the results.'
 forms:
-  # VFMSUB.{H|S|D}(z) Pn(p), Vn(v), Vn(w), Vn(y)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111011100zz1ppppvvvvvwwwwwyyyyy"}

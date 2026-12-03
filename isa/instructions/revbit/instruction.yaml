@@ -9,7 +9,6 @@ required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#REVBIT]
 operands:
   dst: 'The value whose bits REVBIT reverses, and the location of the result.'
 forms:
-  # REVBIT.{B|W|L|Q}(z) Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101010110zz0000000000dddd"}

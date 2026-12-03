@@ -14,7 +14,6 @@ flags:
 operands:
   dst: 'The value that INCF increments, and the location of the result.'
 forms:
-  # INCF.{B|W|L|Q}(z) Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1110110000zz01rrrr"}

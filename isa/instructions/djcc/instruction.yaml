@@ -11,7 +11,6 @@ operands:
   counter: 'The counter that DJcc decrements.'
   target: 'The address that DJcc transfers control to.'
 forms:
-  # DJcc Rn(r), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110110100ccccrrrreeeeeee"}
@@ -20,7 +19,6 @@ forms:
       r: {name: counter, kind: register, group: isa/registers/GENERAL, width: isa/SIZE#Q}
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q}
     syntax_order: [counter, target]
-  # DJcc Rn(r), Rn(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110100010000ccccrrrreeee"}

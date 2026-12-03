@@ -14,7 +14,6 @@ operands:
   counter: 'The register that holds the number of iterations that remain.'
   body: 'The instruction that the repeat executes in each iteration.'
 forms:
-  # REPcc Rn(r), (<instruction>)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1110111110ccccrrrr"}

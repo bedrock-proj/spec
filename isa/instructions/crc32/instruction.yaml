@@ -10,7 +10,6 @@ operands:
   src: 'The data that CRC32 consumes.'
   dst: 'The accumulator in its low 32 bits, and the location that receives the new accumulator.'
 forms:
-  # CRC32.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101011001zz000ddddeeeeeee"}

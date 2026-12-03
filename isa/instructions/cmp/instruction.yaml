@@ -15,7 +15,6 @@ operands:
   rhs: 'The value that CMP subtracts from $\mathtt{lhs}$.'
   lhs: 'The value that CMP subtracts $\mathtt{rhs}$ from.'
 forms:
-  # CMP.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "00011zssssdddd"}
@@ -24,7 +23,6 @@ forms:
       s: {name: rhs, kind: register, group: isa/registers/GENERAL, width: size}
       d: {name: lhs, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [rhs, lhs]
-  # CMP.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "00011zzsssseeeeeee"}
@@ -33,7 +31,6 @@ forms:
       s: {name: rhs, kind: register, group: isa/registers/GENERAL, width: size}
       e: {name: lhs, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [rhs, lhs]
-  # CMP.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "01011zzddddeeeeeee"}
@@ -42,7 +39,6 @@ forms:
       e: {name: rhs, kind: ea, profile: isa/EA, role: value, width: size}
       d: {name: lhs, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [rhs, lhs]
-  # CMP.{B|W|L|Q}(z) <ea>(s), <ea>(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111000000zzsssssssddddddd"}

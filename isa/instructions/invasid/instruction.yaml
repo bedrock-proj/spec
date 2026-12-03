@@ -7,7 +7,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   asid: 'The 16-bit ASID whose translations INVASID invalidates.'
 forms:
-  # INVASID <imm16>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "111011110000000100", bits: {asid: 16}}

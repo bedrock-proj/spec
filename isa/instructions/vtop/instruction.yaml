@@ -13,7 +13,6 @@ operands:
   src: 'The linear address that VTOP translates.'
   dst: 'Receives the physical address, or 0.'
 forms:
-  # VTOP Rn(v), Rn(p)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1100000111vvvvpppp"}

@@ -17,7 +17,6 @@ operands:
   src: 'The value that FCVTUS converts.'
   dst: 'Receives the converted value.'
 forms:
-  # FCVTUS.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101110101000zzssssdddd"}
@@ -27,7 +26,6 @@ forms:
           width: isa/extensions/FP/SIZE#S}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # FCVTUS.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101110101001zzssssdddd"}
@@ -37,7 +35,6 @@ forms:
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#S}
     syntax_order: [src, dst]
-  # FCVTUS.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101100110zzddddeeeeeee"}
@@ -47,7 +44,6 @@ forms:
           width: isa/extensions/FP/SIZE#S}
       e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [src, dst]
-  # FCVTUS.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101100111zzsssseeeeeee"}

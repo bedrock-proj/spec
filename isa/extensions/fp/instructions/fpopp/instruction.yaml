@@ -13,7 +13,6 @@ implicit:
 operands:
   dst: 'The pair of F registers that receives the popped record.'
 forms:
-  # FPOPP FPAIRn(i)
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0101iii"}

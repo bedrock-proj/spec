@@ -10,7 +10,6 @@ implicit:
 operands:
   dst: 'The predicate register that PFALSE clears.'
 forms:
-  # PFALSE Pn(p)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101001110000000001pppp"}

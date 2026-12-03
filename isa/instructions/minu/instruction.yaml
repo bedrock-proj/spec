@@ -9,7 +9,6 @@ operands:
   src: 'The value that MINU compares with $\mathtt{dst}$.'
   dst: 'The other value of the comparison, and the location that receives the lesser value.'
 forms:
-  # MINU.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001001zz101ddddeeeeeee"}
@@ -18,7 +17,6 @@ forms:
       e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # MINU.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001101zz101sssseeeeeee"}
@@ -28,7 +26,6 @@ forms:
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size,
           exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # MINU.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "10001zz101ssssdddd"}

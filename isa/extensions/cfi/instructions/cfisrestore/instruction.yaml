@@ -9,7 +9,6 @@ implicit:
 operands:
   record: 'The general register that holds the address of the record.'
 forms:
-  # CFISRESTORE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "0111000010rrrr"}

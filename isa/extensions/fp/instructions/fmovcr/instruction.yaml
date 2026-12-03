@@ -13,7 +13,6 @@ operands:
   dst: 'The F register that receives the constant.'
   fconst_id: 'The ID of the constant that FMOVCR writes.'
 forms:
-  # FMOVCR.{S|D}(z) <fconst_id>, Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101100100z00dddd", bits: {fconst_id: 8}}

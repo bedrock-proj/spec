@@ -8,7 +8,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   dst: 'The value whose bytes REVBYTE reverses, and the location of the result.'
 forms:
-  # REVBYTE.W Rn(r)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "1011000001rrrr"}
@@ -17,7 +16,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [dst]
-  # REVBYTE.L Rn(r)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "1011000010rrrr"}
@@ -26,7 +24,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [dst]
-  # REVBYTE.Q Rn(r)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "1011000011rrrr"}
@@ -35,7 +32,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#Q}
     syntax_order: [dst]
-  # REVBYTE.W <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101001011eeeeeee"}
@@ -44,7 +40,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#W}
     syntax_order: [dst]
-  # REVBYTE.L <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101001100eeeeeee"}
@@ -53,7 +48,6 @@ forms:
     fixed:
       size: {kind: size, size: isa/SIZE#L}
     syntax_order: [dst]
-  # REVBYTE.Q <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101001101eeeeeee"}

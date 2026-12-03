@@ -9,7 +9,6 @@ operands:
   src: 'The value whose 1 bits PARITY counts.'
   dst: 'The register that receives the parity bit.'
 forms:
-  # PARITY.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001011zz110ddddeeeeeee"}
@@ -18,7 +17,6 @@ forms:
       e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # PARITY.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "10011zz110ssssdddd"}

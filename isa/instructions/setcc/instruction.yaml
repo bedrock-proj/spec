@@ -9,7 +9,6 @@ operands:
   cc: 'The condition that SETcc tests.'
   dst: 'The register that receives 1 when the condition is true and 0 when it is false.'
 forms:
-  # SETcc Rn(r)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "100000ccccrrrr"}

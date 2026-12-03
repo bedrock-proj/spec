@@ -23,7 +23,6 @@ operands:
   value: 'The value that FBNDXX checks.'
   hi: 'The high bound of the interval.'
 forms:
-  # FBNDXX.{S|D}(z) Fn(l), Fn(v), Fn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111001100101000011zllllvvvvhhhh"}
@@ -33,7 +32,6 @@ forms:
       v: {name: value, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
       h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [lo, value, hi]
-  # FBNDXX.{S|D}(z) Fn(l), <ea>(v), Fn(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111001100100011zllllhhhhvvvvvvv"}
@@ -43,7 +41,6 @@ forms:
       h: {name: hi, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
       v: {name: value, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
     syntax_order: [lo, value, hi]
-  # FBNDXX.{S|D}(z) <ea>(l), Fn(v), <ea>(h)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111001100011zvvvvlllllllhhhhhhh"}

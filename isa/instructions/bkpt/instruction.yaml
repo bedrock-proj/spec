@@ -6,7 +6,6 @@ privilege: unprivileged
 landing: true
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 forms:
-  # BKPT
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0000111"}

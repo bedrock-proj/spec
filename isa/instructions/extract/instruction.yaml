@@ -10,7 +10,6 @@ operands:
   dst: 'The low half of that value, and the location that receives the result.'
   count: 'The number of bits that EXTRACT shifts the $2n$-bit value right by.'
 forms:
-  # EXTRACT.{B|W|L|Q}(z) imm7(i), Rn(h), Rn(l)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111100000001zz000hhhhlllliiiiiii"}

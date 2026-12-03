@@ -11,7 +11,6 @@ operands:
   src: 'The predicate that PAND combines with $\mathtt{dst}$.'
   dst: 'The first operand, and the predicate register that receives the result.'
 forms:
-  # PAND Pn(p), Pn(q)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111110100101100000ppppqqqq"}

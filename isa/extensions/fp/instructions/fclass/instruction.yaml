@@ -10,7 +10,6 @@ operands:
   src: 'The value to classify.'
   dst: 'Receives the floating-point class bitmap of $\mathtt{src}$.'
 forms:
-  # FCLASS.{S|D}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111000111z000000ssssdddd"}

@@ -6,7 +6,6 @@ privilege: unprivileged
 flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 required_cpuid: [isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES#SPECFENCE]
 forms:
-  # SPECFENCE
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "1111110001010100100000000000000000"}

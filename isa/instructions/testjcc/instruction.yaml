@@ -12,8 +12,6 @@ operands:
   lhs: 'The first value of the bitwise AND.'
   target: 'The displacement of the address that TESTJcc transfers control to when the condition is true.'
 forms:
-  # TESTJcc.{B|W|L|Q}(z) Rn(s), Rn(d), <imm8s>
-  # TESTJcc.{B|W|L|Q}(z) Rn(s), Rn(d), <imm16s>
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101000010zzccccssssdddd", bits: {target: 8}}

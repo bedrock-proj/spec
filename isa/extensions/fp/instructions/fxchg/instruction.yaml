@@ -12,7 +12,6 @@ operands:
   first: 'One of the two F registers that FXCHG exchanges.'
   second: 'The other of the two F registers that FXCHG exchanges.'
 forms:
-  # FXCHG Fn(l), Fn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1010100000llllrrrr"}

@@ -9,7 +9,6 @@ operands:
   src: 'The value that SUB subtracts from $\mathtt{dst}$.'
   dst: 'The minuend, and the location that receives the difference.'
 forms:
-  # SUB.Q 8, SP
   - opcode_space: isa/OPCODE_SPACE#EXTRASHORT
     variants:
       - {encoding: "0001111"}
@@ -18,7 +17,6 @@ forms:
       src: {kind: value, value: 8}
       dst: {kind: register, register: isa/registers/SPECIAL/SP, width: size}
     syntax_order: [src, dst]
-  # SUB.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "00010zssssdddd"}
@@ -27,7 +25,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # SUB.Q imm8(i), SP
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "100101iiiiiiii"}
@@ -37,8 +34,6 @@ forms:
       size: {kind: size, size: isa/SIZE#Q}
       dst: {kind: register, register: isa/registers/SPECIAL/SP, width: size}
     syntax_order: [src, dst]
-  # SUB.Q <imm16s>, SP
-  # SUB.Q <imm32s>, SP
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "111011110000001000", bits: {src: 16}}
@@ -49,7 +44,6 @@ forms:
       size: {kind: size, size: isa/SIZE#Q}
       dst: {kind: register, register: isa/registers/SPECIAL/SP, width: size}
     syntax_order: [src, dst]
-  # SUB.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "00010zzsssseeeeeee"}
@@ -58,7 +52,6 @@ forms:
       s: {name: src, kind: register, group: isa/registers/GENERAL, width: size}
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # SUB.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "01010zzddddeeeeeee"}
@@ -67,7 +60,6 @@ forms:
       e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # SUB.{B|W|L|Q}(z) <imm8s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110110000000001zzeeeeeee", bits: {src: 8}}
@@ -77,7 +69,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # SUB.{W|L|Q}(z) <imm16s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11110110000000010zzeeeeeee", bits: {src: 16}}
@@ -87,7 +78,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # SUB.{L|Q}(z) <imm32s>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "111101100000000110zeeeeeee", bits: {src: 32}}
@@ -97,7 +87,6 @@ forms:
     payload:
       src: {kind: immediate, signed: true, width: size}
     syntax_order: [src, dst]
-  # SUB.Q <imm64>, <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101001111eeeeeee", bits: {src: 64}}

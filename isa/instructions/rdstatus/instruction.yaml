@@ -9,7 +9,6 @@ implicit:
 operands:
   dst: 'Receives the value of $\mathtt{STATUS}$.'
 forms:
-  # RDSTATUS Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000111dddd"}

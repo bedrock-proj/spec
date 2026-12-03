@@ -12,7 +12,6 @@ operands:
   src: 'The vector register whose source elements VEXTSW extends.'
   dst: 'The vector register that receives the extended elements.'
 forms:
-  # VEXTSW.{B}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111001101zz0ppppvvvvvwwwww"}

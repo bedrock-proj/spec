@@ -20,7 +20,6 @@ operands:
   src: 'The value that FDIV divides $\mathtt{dst}$ by.'
   dst: 'The first operand, and the register that receives the quotient.'
 forms:
-  # FDIV.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "101010z100ssssdddd"}
@@ -29,7 +28,6 @@ forms:
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]
-  # FDIV.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100100z1100ddddeeeeeee"}

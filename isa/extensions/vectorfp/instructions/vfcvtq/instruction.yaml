@@ -19,7 +19,6 @@ operands:
   src: 'The vector register whose floating-point values VFCVTQ converts.'
   dst: 'The vector register that receives the signed integers.'
 forms:
-  # VFCVTQ.{H|S|D}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111010101zz0ppppvvvvvwwwww"}

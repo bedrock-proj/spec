@@ -8,7 +8,6 @@ operands:
   counter_id: 'The counter ID of the performance counter that RDPMC reads.'
   dst: 'Receives the 64-bit value of the counter.'
 forms:
-  # RDPMC <imm16>, Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000101dddd", bits: {counter_id: 16}}

@@ -19,7 +19,6 @@ operands:
   src: 'The value that FSUB subtracts from $\mathtt{dst}$.'
   dst: 'The first operand, and the register that receives the difference.'
 forms:
-  # FSUB.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "101000z100ssssdddd"}
@@ -28,7 +27,6 @@ forms:
       s: {name: src, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]
-  # FSUB.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100100z0100ddddeeeeeee"}

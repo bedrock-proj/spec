@@ -9,7 +9,6 @@ implicit:
 operands:
   record: 'Holds the offset of the record in the segment that $\mathtt{DS}$ selects.'
 forms:
-  # SAVE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101011000rrrr"}

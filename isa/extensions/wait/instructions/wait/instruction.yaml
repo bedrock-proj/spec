@@ -8,7 +8,6 @@ operands:
   expected: 'The value that WAIT compares with memory.'
   memory: 'The location whose value WAIT reads and whose address identifies the monitor.'
 forms:
-  # WAIT.{B|W|L|Q}(z) Rn(x), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110010000000000000000000zzxxxxeeeeeee"}

@@ -20,7 +20,6 @@ operands:
   rhs: 'The second factor of the product.'
   dst: 'The addend, and the register that receives the result.'
 forms:
-  # FMADD.{S|D}(z) Fn(l), Fn(r), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100110z101llllrrrrdddd"}
@@ -30,7 +29,6 @@ forms:
       r: {name: rhs, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [lhs, rhs, dst]
-  # FMADD.{S|D}(z) <ea>(l), Fn(r), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111001000000z000rrrrddddlllllll"}
@@ -40,7 +38,6 @@ forms:
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
       l: {name: lhs, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
     syntax_order: [lhs, rhs, dst]
-  # FMADD.{S|D}(z) Fn(l), <ea>(r), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111001000000z100llllddddrrrrrrr"}

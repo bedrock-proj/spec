@@ -8,7 +8,6 @@ implicit:
   lpc: {kind: register, register: isa/registers/LINK/LPC}
   lpa: {kind: register, register: isa/registers/LINK/LPA}
 forms:
-  # CLRLINK
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "01110000000000"}

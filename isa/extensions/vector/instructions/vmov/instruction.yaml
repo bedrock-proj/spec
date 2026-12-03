@@ -11,7 +11,6 @@ operands:
   src: 'The elements that VMOV copies.'
   dst: 'The location that receives the elements.'
 forms:
-  # VMOV Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101001000000vvvvvwwwww"}
@@ -21,7 +20,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [src, dst]
-  # VMOV.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111010110zz0ppppvvvvvwwwww"}
@@ -33,7 +31,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
-  # VMOV.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100000zz0000ppppvvvvveeeeeee"}
@@ -45,7 +42,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
-  # VMOV.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100000zz0001ppppvvvvveeeeeee"}

@@ -9,7 +9,6 @@ operands:
   src: 'The effective address whose offset LEA writes, or the register that LEA copies.'
   dst: 'The register that receives the offset or the value.'
 forms:
-  # LEA.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "00111zzddddeeeeeee"}
@@ -18,7 +17,6 @@ forms:
       e: {name: src, kind: ea, profile: isa/EA, role: address, width: size}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # LEA.{B|W|L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "10011zz010ssssdddd"}

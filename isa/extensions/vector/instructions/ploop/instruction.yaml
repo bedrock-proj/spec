@@ -14,7 +14,6 @@ operands:
   predicate: 'The predicate register that receives the predicate of the chunk.'
   target: 'The address that PLOOP transfers control to when no element remains.'
 forms:
-  # PLOOP.{B|W|L|Q}(z) Rn(r), Rn(s), Pn(p), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000101010zz0rrrrssssppppeeeeeee"}

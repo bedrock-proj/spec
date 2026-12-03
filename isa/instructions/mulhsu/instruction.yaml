@@ -9,7 +9,6 @@ operands:
   src: 'The unsigned multiplier.'
   dst: 'The signed multiplicand, and the location that receives the high half of the product.'
 forms:
-  # MULHSU.Q Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1100011100ssssdddd"}

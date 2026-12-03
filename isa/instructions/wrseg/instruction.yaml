@@ -8,7 +8,6 @@ operands:
   src: 'The segment value that WRSEG writes.'
   dst: 'The segment register that receives the value.'
 forms:
-  # WRSEG Rn(d), SREG(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101111110sssdddd"}

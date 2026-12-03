@@ -11,7 +11,6 @@ operands:
   count: 'The number of element positions that PSLIDEDN moves the predicate elements.'
   dst: 'The predicate that PSLIDEDN moves, and the predicate register that receives the result.'
 forms:
-  # PSLIDEDN.{B|W|L|Q}(z) imm6(i), Pn(p)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010011111zzppppiiiiii"}

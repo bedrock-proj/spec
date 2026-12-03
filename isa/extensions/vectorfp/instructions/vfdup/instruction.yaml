@@ -12,7 +12,6 @@ operands:
   src: 'The F register whose value VFDUP writes to every element.'
   dst: 'The vector register that receives the elements.'
 forms:
-  # VFDUP.{H|S|D}(z) Fn(r), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111010010010zz1rrrrvvvvv"}

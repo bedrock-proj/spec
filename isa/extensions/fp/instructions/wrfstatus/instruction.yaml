@@ -11,7 +11,6 @@ implicit:
 operands:
   src: 'The general register whose low bits WRFSTATUS writes to FSTATUS.'
 forms:
-  # WRFSTATUS Rn(s)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001101ssss"}

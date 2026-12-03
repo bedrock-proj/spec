@@ -10,7 +10,6 @@ implicit:
 operands:
   record: 'The general register that holds the address of the record.'
 forms:
-  # VRESTORE [Rn(r)]
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101011111rrrr"}

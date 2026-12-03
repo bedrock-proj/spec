@@ -9,7 +9,6 @@ operands:
   first: 'One of the two values that XCHG exchanges.'
   second: 'The other of the two values that XCHG exchanges.'
 forms:
-  # XCHG.{L|Q}(z) Rn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#SHORT
     variants:
       - {encoding: "01000zssssdddd"}
@@ -18,7 +17,6 @@ forms:
       s: {name: first, kind: register, group: isa/registers/GENERAL, width: size}
       d: {name: second, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [first, second]
-  # XCHG.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001111zz011sssseeeeeee"}
@@ -27,7 +25,6 @@ forms:
       s: {name: first, kind: register, group: isa/registers/GENERAL, width: size}
       e: {name: second, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [first, second]
-  # XCHG.{B|W|L|Q}(z) <ea>(e), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111001000zz001ddddeeeeeee"}

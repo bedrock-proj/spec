@@ -7,7 +7,6 @@ flags: {read: [Z, N, C, V], write: {Z: unchanged, N: unchanged, C: unchanged, V:
 operands:
   dst: 'The register that receives the value of FLAGS.'
 forms:
-  # RDFLAGS Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000011dddd"}

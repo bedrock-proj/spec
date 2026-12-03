@@ -13,7 +13,6 @@ operands:
   count: 'The unsigned start position in the sequence.'
   dst: 'The first part of the sequence, and the vector register that receives the result.'
 forms:
-  # VSLICE.{B|W|L|Q}(z) Pn(p), Vn(v), imm6(i), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111011010zzppppvvvvvwwwwwiiiiii"}

@@ -13,7 +13,6 @@ operands:
   deadline: 'The absolute timebase value at which the timer expires.'
   identity: 'The interrupt identity that the timer posts.'
 forms:
-  # TARM Rn(d), Rn(i)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "1100000100ddddiiii"}

@@ -7,7 +7,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   address: 'A byte of the cache-maintenance block that SYNCCACHE operates on.'
 forms:
-  # SYNCCACHE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101010000eeeeeee"}

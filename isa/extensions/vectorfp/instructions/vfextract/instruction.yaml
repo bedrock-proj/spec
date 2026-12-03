@@ -13,7 +13,6 @@ operands:
   index: 'The general register that holds the unsigned index of the element.'
   dst: 'The F register that receives the element.'
 forms:
-  # VFEXTRACT.{H|S|D}(z) Vn(v), Rn(r), Fn(s)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111110000zz10rrrrssssvvvvv"}

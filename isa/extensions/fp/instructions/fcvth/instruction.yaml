@@ -20,7 +20,6 @@ operands:
   src: 'The value that FCVTH converts.'
   dst: 'Receives the converted value.'
 forms:
-  # FCVTH.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111011100110100zssssdddd"}
@@ -30,7 +29,6 @@ forms:
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
-  # FCVTH.{B|W|L|Q}(z) Fn(s), Rn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101110011000zzssssdddd"}
@@ -40,7 +38,6 @@ forms:
           width: isa/extensions/FP/SIZE#H}
       d: {name: dst, kind: register, group: isa/registers/GENERAL, width: size}
     syntax_order: [src, dst]
-  # FCVTH.{B|W|L|Q}(z) Rn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101110011001zzssssdddd"}
@@ -50,7 +47,6 @@ forms:
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT,
           width: isa/extensions/FP/SIZE#H}
     syntax_order: [src, dst]
-  # FCVTH.{B|W|L|Q}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101100010zzddddeeeeeee"}
@@ -60,7 +56,6 @@ forms:
           width: isa/extensions/FP/SIZE#H}
       e: {name: src, kind: ea, profile: isa/EA, role: value, width: size}
     syntax_order: [src, dst]
-  # FCVTH.{B|W|L|Q}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111101100011zzsssseeeeeee"}
@@ -70,7 +65,6 @@ forms:
           width: isa/extensions/FP/SIZE#H}
       e: {name: dst, kind: ea, profile: isa/EA, role: value, width: size, exclude: [isa/EA/IMM]}
     syntax_order: [src, dst]
-  # FCVTH.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111011011100zddddeeeeeee"}
@@ -81,7 +75,6 @@ forms:
       e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size,
           exclude: [isa/extensions/FP/FEA/IMM]}
     syntax_order: [src, dst]
-  # FCVTH.{S|D}(z) Fn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "11111011011110zsssseeeeeee"}

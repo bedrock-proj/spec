@@ -8,7 +8,6 @@ operands:
   src: 'The selector of the control register that RDCR reads.'
   dst: 'Receives the value of the control register.'
 forms:
-  # RDCR <imm16>, Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101000001dddd", bits: {src: 16}}

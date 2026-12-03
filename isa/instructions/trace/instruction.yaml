@@ -7,7 +7,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   marker: 'The 16-bit marker that TRACE appends to the trace stream.'
 forms:
-  # TRACE <imm16>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "111011110000001010", bits: {marker: 16}}

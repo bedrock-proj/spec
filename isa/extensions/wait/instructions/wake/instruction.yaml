@@ -7,7 +7,6 @@ flags: {write: {Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}
 operands:
   address: 'The location whose physical address selects the monitors that WAKE disarms. WAKE uses only its address.'
 forms:
-  # WAKE <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110010001000000000000000000000eeeeeee"}

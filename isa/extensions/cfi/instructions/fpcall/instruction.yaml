@@ -14,8 +14,6 @@ implicit:
 operands:
   target: 'The address that FPCALL calls.'
 forms:
-  # FPCALL <imm16s>
-  # FPCALL <imm32s>
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "100000011110010000", bits: {target: 16}}
@@ -23,7 +21,6 @@ forms:
     payload:
       target: {kind: relative_target}
     syntax_order: [target]
-  # FPCALL <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "10000001110eeeeeee"}
@@ -31,7 +28,6 @@ forms:
       e: {name: target, kind: ea, profile: isa/EA, role: control_target, width: isa/SIZE#Q,
           exclude: [isa/EA/IMM]}
     syntax_order: [target]
-  # FPCALL Rn(r)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "10000001111000rrrr"}

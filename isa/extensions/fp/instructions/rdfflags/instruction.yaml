@@ -8,7 +8,6 @@ fflags: {read: [NV, DZ, OF, UF, NX], write: {NV: unchanged, DZ: unchanged, OF: u
 operands:
   dst: 'The general register that receives the value of FFLAGS.'
 forms:
-  # RDFFLAGS Rn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "11101101001111dddd"}

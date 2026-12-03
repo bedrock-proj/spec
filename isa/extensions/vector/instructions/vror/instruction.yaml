@@ -11,7 +11,6 @@ operands:
   count: 'The shift amount of each element: an immediate for every element, or the element with the same index.'
   dst: 'The elements that VROR rotates, and the location that receives the results.'
 forms:
-  # VROR.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111001010zz0ppppvvvvvwwwww"}
@@ -23,7 +22,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, count, dst]
-  # VROR.{B|W|L|Q}(z) Pn(p), imm6(i), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "11111101111100100zzppppvvvvviiiiii"}
@@ -35,7 +33,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, count, dst]
-  # VROR.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100010zz1011ppppvvvvveeeeeee"}
@@ -47,7 +44,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, count, dst]
-  # VROR.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000100010zz1100ppppvvvvveeeeeee"}
@@ -57,7 +53,6 @@ forms:
       v: {name: count, kind: register, group: isa/extensions/VECTOR/registers/VECTOR, width: size}
       e: {name: dst, kind: ea, profile: isa/extensions/VECTOR/VEA, role: value, width: size}
     syntax_order: [govern, count, dst]
-  # VROR.{B|W|L|Q}(z) Pn(p), imm6(i), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       - {encoding: "11111110000000101100zz100ppppiiiiiieeeeeee"}

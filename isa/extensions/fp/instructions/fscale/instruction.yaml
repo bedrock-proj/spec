@@ -19,7 +19,6 @@ operands:
   src: 'The value $s$ that gives the exponent of the power of two when it is truncated toward zero.'
   dst: 'The value $x$ that FSCALE scales, and the register that receives the result.'
 forms:
-  # FSCALE.{S|D}(z) <ea>(e), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#LONG
     variants:
       - {encoding: "1111100100z0001ddddeeeeeee"}
@@ -28,7 +27,6 @@ forms:
       e: {name: src, kind: ea, profile: isa/extensions/FP/FEA, role: value, width: size}
       d: {name: dst, kind: register, group: isa/extensions/FP/registers/FLOAT, width: size}
     syntax_order: [src, dst]
-  # FSCALE.{S|D}(z) Fn(s), Fn(d)
   - opcode_space: isa/OPCODE_SPACE#MEDIUM
     variants:
       - {encoding: "101000z001ssssdddd"}

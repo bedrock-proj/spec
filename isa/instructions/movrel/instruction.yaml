@@ -9,7 +9,6 @@ operands:
   src: 'The value that MOVREL stores.'
   memory: 'The location that receives the value.'
 forms:
-  # MOVREL.{B|W|L|Q}(z) Rn(s), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       - {encoding: "111111000101010001zz000sssseeeeeee"}

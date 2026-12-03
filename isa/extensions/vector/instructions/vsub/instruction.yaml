@@ -12,7 +12,6 @@ operands:
   src: 'The elements that VSUB subtracts from the elements of $\mathtt{dst}$.'
   dst: 'The elements that VSUB subtracts from, and the location that receives the results.'
 forms:
-  # VSUB.{B|W|L|Q}(z) Pn(p), Vn(v), Vn(w)
   - opcode_space: isa/OPCODE_SPACE#EXTRALONG
     variants:
       # encoding: assigned by the user (U-120)
@@ -24,7 +23,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
-  # VSUB.{B|W|L|Q}(z) Pn(p), <ea>(e), Vn(v)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       # encoding: assigned by the user (U-120)
@@ -36,7 +34,6 @@ forms:
     implicit:
       vector_state_modified: {kind: register, register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}
     syntax_order: [govern, src, dst]
-  # VSUB.{B|W|L|Q}(z) Pn(p), Vn(v), <ea>(e)
   - opcode_space: isa/OPCODE_SPACE#XXLONG
     variants:
       # encoding: assigned by the user (U-120)
