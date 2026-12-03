@@ -4,7 +4,7 @@ description: "The placement that each code model assumes and how its code reache
 prose: [low, small, medium, high, large]
 models:
   low:
-    placement: "A static image whose named code and data are at addresses from 0x00000000 through 0x7fffffff."
+    placement: "A static image whose named code and data are at addresses from 0x00000000 through 0x7effffff."
     access: "Signed 32-bit payloads hold absolute data addresses and direct transfer targets."
     relocations:
       - elf/relocations/R_BEDROCK_ABS32S

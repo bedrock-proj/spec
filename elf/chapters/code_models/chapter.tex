@@ -3,7 +3,9 @@
 A code model gives the placement that assemblers, linkers and compilers may assume when they choose address
 materialization, displacements, the GOT, the PLT and relocations. The 32-bit displacement forms and the 32-bit direct
 transfer forms of Bedrock are signed. A direct 32-bit relative reference reaches from $-2$~GiB through
-$+2$~GiB$\,-\,1$ from its base. The table gives the placement and the default access of each model.
+$+2$~GiB$\,-\,1$ from its base. In the low, small, medium and high models, code adds to a symbol in a 32-bit payload
+only a constant from $-2^{24}$ through $2^{24}-1$. A link places each symbol that such code names so that the symbol
+plus each of these constants is in the range of the field of every reference to it. The table gives the placement and the default access of each model.
 
 \BedrockFragment{elf/CODE_MODELS}{models}
 

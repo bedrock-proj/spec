@@ -37,7 +37,9 @@ address. The platform ABI gives the arguments of a resolver. In a linked program
 reaches the address that its resolver returns. The loader calls the resolver when it applies the dynamic relocation of
 the reference.
 
-A weak symbol that the final link and the load leave undefined has the value 0.
+A weak symbol that the final link and the load leave undefined has the value 0. When the final link of a static image
+leaves a weak function symbol undefined, the linker may replace each direct call to it with
+\BedrockRef{isa/instructions/NOP} of the length of the call.
 
 An assembler or a linker may replace a reference to a local symbol with a reference to another symbol of the same
 section. It then changes the addend by the distance between the two symbols. It does so only when all of these
@@ -58,3 +60,14 @@ object that no relocation uses. A relocation uses an object in these cases:
 \item It names the section symbol, and its addend gives an address in the object.
 \item It names another symbol of the section. The used object is the object at that symbol, whatever the addend is.
 \end{itemize}
+
+\subsection{Mapping Symbols}\label{bedrock-section:sections_and_symbols:mapping-symbols}
+
+A mapping symbol marks the start of a run of instructions or of a run of data in a section. \texttt{\$x} starts a run
+of instructions, and \texttt{\$d} starts a run of data. Either name may have a suffix that is a period and any string.
+A mapping symbol has the type notype, the binding local and the size 0. Its value is the address of the first byte of
+its run. A run lasts until the next mapping symbol of the section or until the end of the section. In a section with
+\texttt{SHF\_EXECINSTR}, a producer emits \texttt{\$d} before each run of data and \texttt{\$x} before each run of
+instructions that follows data. A section with \texttt{SHF\_EXECINSTR} starts with a run of instructions when its
+first byte has no mapping symbol. A stripped image may have no mapping symbol. For example, a jump table between two
+functions in \texttt{.text} starts with \texttt{\$d}, and the next function starts with \texttt{\$x}.

@@ -7,7 +7,9 @@ linkage table (PLT) of each loaded object follow this chapter.
 
 A loader handles ordinary functions, indirect functions (ifunc), copy relocations and
 \BedrockRef{elf/relocations/R_BEDROCK_IRELATIVE}. It applies every relocation of the program and of its shared objects before it runs a
-constructor or transfers control to the entry point. Calls between the objects of the program are near calls and near
+constructor or transfers control to the entry point. The place of each dynamic relocation is in a \texttt{PT\_LOAD}
+with \texttt{PF\_W}. A static linker rejects a dynamic relocation in any other segment, and a loader does not load an
+image with \texttt{DT\_TEXTREL}. Calls between the objects of the program are near calls and near
 returns in the linkage domain. \texttt{\_GLOBAL\_OFFSET\_TABLE\_} is the address of the GOT base.
 \texttt{DT\_PLTGOT} holds the address of the GOT base. \texttt{DT\_PLTREL} holds \texttt{DT\_RELA}. The relocation section
 that \texttt{DT\_JMPREL} names holds each \BedrockRef{elf/relocations/R_BEDROCK_JUMP_SLOT} of the object.
