@@ -384,7 +384,7 @@ class _Decode:
             cursor = f"descriptor_at_{letter} + descriptor_{letter}"
         for letter, _ in eas:
             body.append(f"  let payload_at_{letter} : int = {cursor};")
-            cursor = f"payload_at_{letter} + payload_bits_{letter} / 8"
+            cursor = f"payload_at_{letter} + byte_count(payload_bits_{letter})"
         for operand in form.payload:
             body.append(f"  let payload_at_{operand.name} : int = {cursor};")
             cursor = f"payload_at_{operand.name} + {variant.bits[operand.name] // 8}"
@@ -879,8 +879,8 @@ class _Execute:
             "val observed : forall 'n, operand_width('n). (implicit('n), operand('n)) -> bits('n)",
             "function observed(width, source) = match source {",
             "  Memory(location) => {",
-            "    let 'bytes = width / 8;",
-            "    assert('bytes > 0 & 8 * 'bytes == width);",
+            "    let 'bytes = byte_count(width);",
+            "    assert('bytes > 0);",
             "    let linear = segment_linear_address(location, bytes);",
             "    var value : bits('n) = sail_zeros(width);",
             "    foreach (k from 0 to (bytes - 1)) {",
@@ -1063,7 +1063,7 @@ class _Execute:
                 return str(2 * target.width.get().bytes)
             if isinstance(target, RegisterOperand) and isinstance(target.group.get().width, str):
                 rule = self.spec.width_rules[target.group.get().width]
-                return f"({rule.sail_bits()}) / 8"
+                return f"byte_count({rule.sail_bits()})"
             raise LoadError(f"{instruction.path}: no scale for the width {width.name} of {operand.name}")
         return str(width.get().bytes)
 

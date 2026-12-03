@@ -2,9 +2,9 @@
 // vector instructions write, as the Vector Elements and Predicates sections of the Data Formats chapter give.
 
 // The address of element index of an element size of size bits in the vector at location.
-val element_location : (address, int, int) -> address
+val element_location : forall 'e, 'e in {8, 16, 32, 64}. (address, int, int('e)) -> address
 function element_location(location, index, size) =
-  {location with offset = location.offset + get_slice_int(64, index * (size / 8), 0)}
+  {location with offset = location.offset + get_slice_int(64, index * byte_count(size), 0)}
 
 // The translations of the active elements of an access to the vector at location, as one memory operand: the range
 // and canonical checks of every active element, then the translation of every active element, then the physical
@@ -13,16 +13,17 @@ function element_location(location, index, size) =
 val element_translations : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}.
   (int('n), int('e), vector('n, bool), address, access_kind) -> vector('n, list(translation))
 function element_translations(count, size, active, location, kind) = {
+  let bytes = byte_count(size);
   var contexts : vector('n, access_context) =
-    vector_init(access_context_of(location, size / 8, kind, user_domain()));
+    vector_init(access_context_of(location, bytes, kind, user_domain()));
   foreach (index from 0 to count - 1)
-    contexts[index] = access_context_of(element_location(location, index, size), size / 8, kind, user_domain());
+    contexts[index] = access_context_of(element_location(location, index, size), bytes, kind, user_domain());
   var linears : vector('n, bits(64)) = vector_init(sail_zeros(64));
   foreach (index from 0 to count - 1)
-    if active[index] then linears[index] = checked_linear(contexts[index], size / 8);
+    if active[index] then linears[index] = checked_linear(contexts[index], bytes);
   var translations : vector('n, list(translation)) = vector_init([||]);
   foreach (index from 0 to count - 1)
-    if active[index] then translations[index] = checked_translations(contexts[index], linears[index], size / 8, kind);
+    if active[index] then translations[index] = checked_translations(contexts[index], linears[index], bytes, kind);
   var mmio : vector('n, bool) = vector_init(false);
   foreach (index from 0 to count - 1)
     if active[index] then mmio[index] = checked_class(contexts[index], linears[index], translations[index]);
@@ -31,7 +32,7 @@ function element_translations(count, size, active, location, kind) = {
       raise_event_payload(UNSUPPORTED_MMIO_OPERATION, page_payload(contexts[index], Some(linears[index]), 0b000));
   foreach (index from 0 to count - 1)
     if active[index] then
-      watch_access(element_location(location, index, size), linears[index], size / 8, kind, user_domain(), false);
+      watch_access(element_location(location, index, size), linears[index], bytes, kind, user_domain(), false);
   translations
 }
 
@@ -40,10 +41,11 @@ val read_elements : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}.
   (int('n), int('e), vector('n, bool), operand(VECTOR_width)) -> vector('n, bits('e))
 function read_elements(count, size, active, source) = match source {
   Memory(location) => {
+    let bytes = byte_count(size);
     let translations = element_translations(count, size, active, location, ACCESS_LOAD);
     var elements : vector('n, bits('e)) = vector_init(sail_zeros(size));
     foreach (index from 0 to count - 1)
-      if active[index] then elements[index] = physical_read(size / 8, translations[index]);
+      if active[index] then elements[index] = physical_read(bytes, translations[index]);
     elements
   },
   _ => vector_elements(count, size, read(source)),
@@ -54,9 +56,10 @@ val write_elements : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}.
   (int('n), int('e), vector('n, bool), operand(VECTOR_width), vector('n, bits('e))) -> unit
 function write_elements(count, size, active, destination, elements) = match destination {
   Memory(location) => {
+    let bytes = byte_count(size);
     let translations = element_translations(count, size, active, location, ACCESS_STORE);
     foreach (index from 0 to count - 1)
-      if active[index] then physical_write(size / 8, translations[index], elements[index])
+      if active[index] then physical_write(bytes, translations[index], elements[index])
   },
   _ => {
     var merged = vector_elements(count, size, read(destination));
@@ -86,7 +89,7 @@ val predicate_value : forall 'n 'e, 'n >= 1 & 'e in {8, 16, 32, 64}. (int('e), v
 function predicate_value(size, active) = {
   var value : bits(PREDICATE_width) = sail_zeros(sizeof(PREDICATE_width));
   foreach (index from 0 to length(active) - 1)
-    if active[index] then value = set_slice_bits(length(value), 1, value, index * (size / 8), 0b1);
+    if active[index] then value = set_slice_bits(length(value), 1, value, index * byte_count(size), 0b1);
   value
 }
 
@@ -127,7 +130,7 @@ function element_address_of(address, size, index) = {
       let element : bits('e) = slice(read(vector) : bits(VECTOR_width), index * size, size);
       match address.base {
         None() => as_unsigned(element),
-        Some(_) => if address.scaled then base + as_unsigned(element) * (size / 8) else base + as_signed(element),
+        Some(_) => if address.scaled then base + as_unsigned(element) * byte_count(size) else base + as_signed(element),
       }
     },
     (None(), None()) => base,

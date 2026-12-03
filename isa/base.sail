@@ -63,6 +63,14 @@ function euclidean_remainder(dividend, divisor) = emod_int(dividend, divisor)
 overload operator % = {euclidean_remainder}
 
 $[sail_helper "Values"]
+val byte_count : forall 'n, 'n >= 0. int('n) -> {'b, 8 * 'b == 'n. int('b)}
+function byte_count(width) = {
+  let bytes = width / 8;
+  assert(8 * bytes == width);
+  bytes
+}
+
+$[sail_helper "Values"]
 val zero_extend : forall 'n 'm, 'm >= 'n. (implicit('m), bits('n)) -> bits('m)
 function zero_extend(width, value) = sail_zero_extend(value, width)
 
