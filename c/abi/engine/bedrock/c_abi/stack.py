@@ -1,31 +1,40 @@
-"""The C stack: the bytes of one stack word, and the offset of the first stack argument from SP at the entry of a
+"""The C stack: the size of one stack word, and the offset of the first stack argument from SP at the entry of a
 callee.
 """
 
 from __future__ import annotations
 
-from typing import Self
-
-from pydantic import Field, model_validator
+from pydantic import Field
 
 from bedrock.entity import Entity
+from bedrock.errors import LoadError
+from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
+from bedrock.ref import Ref
+from bedrock.size import Size
 
 
 class Stack(Entity):
     """Between call boundaries SP is a multiple of word, and the stack figures show one word per row. The first stack
-    argument is at SP plus first_argument at the entry of a callee.
+    argument is at SP plus first_argument bytes at the entry of a callee.
     """
 
     description: str
-    word: int = Field(gt=0)
+    word: Ref[Size]
     first_argument: int = Field(gt=0)
 
-    @model_validator(mode="after")
-    def _words(self) -> Self:
-        if self.first_argument % self.word:
-            raise ValueError(f"the first stack argument at {self.first_argument} is not at a whole stack word")
-        return self
+    @property
+    def word_bytes(self) -> int:
+        """The bytes of one stack word. Needs resolved references."""
+        return self.word.get().bytes
 
 
-STACK = DeclarationKind("stack", "stack.yaml", Stack)
+class StackKind(DeclarationKind[object, Stack]):
+    def check(self, context: LoadContext, owner: object, stack: Stack) -> None:
+        if stack.first_argument % stack.word_bytes:
+            raise LoadError(
+                f"{stack.path}: the first stack argument at {stack.first_argument} is not at a whole stack word"
+            )
+
+
+STACK = StackKind("stack", "stack.yaml", Stack)
