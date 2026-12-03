@@ -25,8 +25,8 @@ value just outside each end.
 A register field, of the instruction or of an EA form, takes both ends and the middle of the values that select a
 register of its group, both ends and the middle of the values that select none, and the value of each field that an
 overlap pairs it with. The disassembler reads a register field as an index into the group's registers, so the values
-between the ends read the same way; every value of every register field would make three quarters of the cases
-(design Risks) and keep the run from finishing in the time of a CI job.
+between the ends read the same way; every value of every register field would make three quarters of the cases and
+keep the run from finishing in the time of a CI job.
 
 An EA field takes every compact value, every extended form after every escape of its descriptor length, the register
 field values above for each register field of an extended form, a sample of the descriptors that no form matches, and
