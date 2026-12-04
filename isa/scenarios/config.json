@@ -1,0 +1,12 @@
+{
+  "implementation": {
+    "pabits": 48,
+    "translation_formats": {"la45": true, "la56": true},
+    "interrupt_max_id": 255,
+    "extensions": {"fp": true, "fptransa": false, "vector": true, "vectorfp": true, "wait": true, "cfi": true},
+    "max_vlen_log2_quadwords": 2
+  },
+  "platform": {
+    "device_ranges": [{"base": {"len": 64, "value": "0x10000000"}, "size": {"len": 64, "value": "0x10000"}}]
+  }
+}

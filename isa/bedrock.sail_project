@@ -1,0 +1,35 @@
+core {
+  files
+    prelude.sail,
+    implementation.sail,
+    size.sail,
+    event/event.sail,
+    registers/registers.sail,
+    registers/formats/segment/segment.sail,
+    condition_code.sail,
+    memory_order.sail,
+    control_registers/control_register.sail,
+    control_registers/ptcr/control_register.sail,
+    control_registers/ascr/control_register.sail,
+    control_registers/icap/control_register.sail,
+    control_registers/ecs/control_register.sail,
+    control_registers/fsp/control_register.sail,
+    page_table/page_table.sail,
+    memory.sail,
+    opcode_space.sail,
+    ea/ea.sail,
+    operand.sail,
+    instructions/instruction.sail
+}
+
+base_instructions {
+  requires core
+  files
+    instructions/add/instruction.sail
+}
+
+step {
+  requires core, base_instructions
+  files
+    step.sail
+}
