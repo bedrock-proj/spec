@@ -12,6 +12,8 @@ from bedrock.elf.relocation.place import (
     SYMBOL_SIZE,
     ULEB128,
     DataPlace,
+    FormPlace,
+    InstructionPlace,
     OperandPlace,
     Place,
     RelocationPlace,
@@ -85,11 +87,14 @@ def _name(place: Place) -> str:
     if isinstance(place, DataPlace):
         return "a data word"
     if isinstance(place, OperandPlace):
-        return f"an operand of kind {place.operand}"
+        return f"an operand of kind {place.operand.kind_name()}"
     if isinstance(place, RelocationPlace):
         return "the place of another relocation"
-    target = getattr(place, "form", None) or getattr(place, "instruction", None)
-    return target.path if target is not None else type(place).__name__
+    if isinstance(place, FormPlace):
+        return place.form.get().path
+    if isinstance(place, InstructionPlace):
+        return place.instruction.get().path
+    raise TypeError(place)
 
 
 RELOCATIONS = RelocationKind(

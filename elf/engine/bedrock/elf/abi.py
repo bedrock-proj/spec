@@ -19,9 +19,11 @@ class ElfSpec(LayeredSpec[ElfAbi]):
 
 
 def load_elf(spec_root: Path) -> ElfSpec:
-    """The ISA, then the ELF ABI's declarations in the same registry. The ELF ABI sees every unit of the ISA."""
+    """The ISA, then the ELF ABI's declarations in the same registry. The ELF ABI sees every unit of the ISA and the
+    members that each contributed to a family.
+    """
     isa = load_isa(spec_root)
     owner = ElfAbi(Assembler(isa.registry))
     visible = {owner.path, *(unit.path for unit in isa.units)}
-    context = LoadContext(spec_root, registry=isa.registry, visible=lambda origin: visible)
+    context = LoadContext(spec_root, registry=isa.registry, families=dict(isa.families), visible=lambda origin: visible)
     return ElfSpec(isa=isa, registry=isa.registry, owner=owner, contents=load_layer(context, owner, KINDS))

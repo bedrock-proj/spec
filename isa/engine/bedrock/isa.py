@@ -19,7 +19,7 @@ from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 from bedrock.loader.element import members, place_element
-from bedrock.loader.family import kind_literal
+from bedrock.loader.family import Family, kind_literal
 from bedrock.loader.kind import Kind
 from bedrock.loader.pipeline import load_owners
 from bedrock.loader.registration import check_collection
@@ -44,9 +44,14 @@ ExtensionCollection = Collection[Name[CollectionScope], ExtensionUnit]
 
 @dataclass
 class IsaSpec(Spec):
+    """The units, the registry of their declarations, and the families that their engine code contributed to, which a
+    specification loaded on top of the ISA looks members up in (the operand kind of an ELF relocation place).
+    """
+
     base: Unit
     extensions: Collection[Any, ExtensionUnit]
     registry: Registry
+    families: dict[type, Family[Any]]
 
     @property
     def units(self) -> tuple[Unit, ...]:
@@ -144,7 +149,7 @@ def _load(spec_root: Path, *, check: bool) -> IsaSpec:
     contents = load_owners(context, units, kinds, check=check)
     for unit in units:
         unit._contents = contents[unit.path]
-    spec = IsaSpec(base, extensions, context.registry)
+    spec = IsaSpec(base, extensions, context.registry, context.families)
     if check:
         context.registry.one(OpcodeSpaceTable)
         check_collection(context, spec.extensions, ExtensionCollection, None, spec.extensions.path)

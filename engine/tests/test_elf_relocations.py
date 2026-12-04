@@ -52,6 +52,10 @@ def test_default_of_a_32_bit_data_word() -> None:
     assert default_relocations(spec().registry, relocations)["data", 32].name == "R_BEDROCK_ABS32S"
 
 
+def test_operand_kind_that_no_unit_contributes(tmp_path: Path) -> None:
+    _fails(tmp_path, "imm32s", "{operand: immediate}", "{operand: immediates}", "operand kind 'immediates' is not one")
+
+
 def test_no_default_for_a_label_assignment(tmp_path: Path) -> None:
     _fails(tmp_path, "set32", "places:", "notation: set32\nplaces:", "also the relocation of a 32-bit field of data")
 

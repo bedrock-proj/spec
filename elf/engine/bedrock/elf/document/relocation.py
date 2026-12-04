@@ -19,8 +19,10 @@ from bedrock.elf.relocation.place import (
 )
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape
+from bedrock.instruction.operand.immediate import ImmediateOperand
+from bedrock.instruction.operand.relative_target import RelativeTargetOperand
 
-OPERAND_NAMES = {"immediate": "immediate operand", "relative_target": "target operand"}
+OPERAND_NAMES = {ImmediateOperand: "immediate operand", RelativeTargetOperand: "target operand"}
 
 
 def vocabulary(render: Render, relocations: Collection[Any, Relocation]) -> str:

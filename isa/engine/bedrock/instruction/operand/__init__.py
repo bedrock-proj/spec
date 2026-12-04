@@ -107,6 +107,17 @@ def parse_operand(place: Place, value: Any, context: Validation) -> Operand:
     return operand
 
 
+def operand_type(kind: str, context: Validation) -> type[Operand]:
+    """The operand type of kind that the owner sees, at whatever place it takes."""
+    members = context.load.visible_members(Operand, context.origin)
+    found = {model for (_, name), model in members.items() if name == kind}
+    if len(found) != 1:
+        seen = ", ".join(sorted({name for _, name in members}))
+        raise LoadError(f"operand kind {kind!r} is not one of {seen}")
+    (model,) = found
+    return model
+
+
 def operand_at(place: Place) -> PlainValidator:
     """Validates an operand at place."""
 
