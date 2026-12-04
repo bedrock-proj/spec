@@ -1,0 +1,17 @@
+identifier: RELOCATION_WORDS
+name: "relocation words"
+description: "What the relocation tables write for each kind of place, each width that is not a number of bits and each overflow rule."
+places:
+  data: {description: "data word"}
+  form: {description: "payload"}
+  instruction: {description: "instruction"}
+  relocation: {description: "place of the relocation that it marks"}
+  operands:
+    immediate: {description: "immediate operand"}
+    relative_target: {description: "target operand"}
+widths:
+  uleb128: {description: "ULEB128"}
+  variable: {description: "size of the symbol"}
+overflows:
+  check: {description: "error"}
+  wrap: {description: "wraps"}

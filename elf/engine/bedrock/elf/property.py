@@ -9,6 +9,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from bedrock.elf.words import TableWords
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
@@ -123,15 +124,18 @@ class ValueSet(BaseModel):
 
 class ProgramProperties(Entity):
     """The properties of the NT_GNU_PROPERTY_TYPE_0 note that the ABI defines; each other processor-specific pr_type is
-    reserved.
+    reserved. merges gives the name of each merge rule.
     """
 
     description: str
+    merges: dict[Merge, TableWords]
     bit_sets: list[BitSet] = Field(min_length=1)
     value_sets: list[ValueSet] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _distinct(self) -> Self:
+        if set(self.merges) != set(Merge):
+            raise ValueError(f"merges gives the name of each merge rule: {', '.join(Merge)}")
         names: set[str] = set()
         types: dict[int, str] = {}
         sets: list[BitSet | ValueSet] = [*self.bit_sets, *self.value_sets]

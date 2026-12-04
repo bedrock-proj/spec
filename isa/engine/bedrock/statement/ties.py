@@ -16,6 +16,7 @@ from itertools import product
 
 from bedrock.statement.encodings import Encoding, Template, Way
 from bedrock.statement.line import Hole, Part, meet, uncovered
+from bedrock.statement.parse import with_length
 from bedrock.statement.value import Integers, Values
 
 # The shape of each operand of a line.
@@ -34,7 +35,7 @@ class Tie:
     requested: bool
 
     def describe(self) -> str:
-        line = f"LEN {self.length}, {self.line}" if self.requested else self.line
+        line = with_length(self.length, self.line) if self.requested else self.line
         return "\n".join([f"{line}  ({self.length} bytes)", *(f"  {found.describe()}" for found in self.encodings)])
 
 

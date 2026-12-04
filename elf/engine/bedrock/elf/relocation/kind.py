@@ -8,17 +8,9 @@ from typing import Any
 from bedrock.collection import Collection
 from bedrock.collection.layout.directory import DirectoryLayout
 from bedrock.elf.relocation import Relocation
-from bedrock.elf.relocation.place import (
-    SYMBOL_SIZE,
-    ULEB128,
-    DataPlace,
-    FormPlace,
-    InstructionPlace,
-    OperandPlace,
-    Place,
-    RelocationPlace,
-    Width,
-)
+from bedrock.elf.relocation.place import OperandPlace, Place, Width
+from bedrock.elf.relocation.words import RelocationWords
+from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.key.keys import Keys
 from bedrock.key.name import Name
@@ -31,28 +23,28 @@ from bedrock.loader.registry import Registry
 
 class RelocationKind(CollectionKind[Any, Relocation]):
     def check(self, context: LoadContext, owner: Any, relocations: Collection[Any, Relocation]) -> None:
+        words = context.registry.one(RelocationWords)
         for relocation in relocations:
             for place in relocation.places:
-                _check_place(context.registry, relocation, place)
+                _check_place(context.registry, words, relocation, place)
         default_relocations(context.registry, relocations)
 
 
-def _check_place(registry: Registry, relocation: Relocation, place: Place) -> None:
-    """The place has a field of the relocation's width; each instruction an operand place names has one."""
+def _path(entity: Entity) -> str:
+    return entity.path
+
+
+def _check_place(registry: Registry, words: RelocationWords, relocation: Relocation, place: Place) -> None:
+    """The relocation words name the place, and it has a field of the relocation's width; each instruction an operand
+    place names has one.
+    """
+    name = place.name(words.places, _path)
     found = list(place.fields(registry))
     fitting = {field.owner for field in found if field.bits == relocation.bits}
     missing = {field.owner for field in found} - fitting
     if not fitting or (isinstance(place, OperandPlace) and place.instructions and missing):
-        where = ", ".join(sorted(missing)) if fitting else _name(place)
-        raise LoadError(f"{relocation.path}: {where} has no {_width(relocation.bits)} field")
-
-
-def _width(width: Width) -> str:
-    if width == ULEB128:
-        return "ULEB128"
-    if width == SYMBOL_SIZE:
-        return "symbol-size"
-    return f"{width}-bit"
+        where = ", ".join(sorted(missing)) if fitting else name
+        raise LoadError(f"{relocation.path}: {where} has no {words.widths.name(relocation.bits)} field")
 
 
 def default_relocations(
@@ -79,20 +71,6 @@ def default_relocations(
                         f"{field.owner} that has no annotation"
                     )
     return defaults
-
-
-def _name(place: Place) -> str:
-    if isinstance(place, DataPlace):
-        return "a data word"
-    if isinstance(place, OperandPlace):
-        return f"an operand of kind {place.operand.kind_name()}"
-    if isinstance(place, RelocationPlace):
-        return "the place of another relocation"
-    if isinstance(place, FormPlace):
-        return place.form.get().path
-    if isinstance(place, InstructionPlace):
-        return place.instruction.get().path
-    raise TypeError(place)
 
 
 RELOCATIONS = RelocationKind(

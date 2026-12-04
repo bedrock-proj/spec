@@ -30,6 +30,11 @@ PUNCTUATION = ("++", "--", "[", "]", ",", ":", "*", "+", "-")
 MARKED = re.compile(r"![A-Za-z]*")
 
 
+def with_length(length: int, line: str) -> str:
+    """The line with a request for length bytes (Assembly Length section), as PREFIX reads it."""
+    return f"LEN {length}, {line}"
+
+
 @dataclass(frozen=True)
 class Statement:
     """A line read into its length request, its mnemonic spelling and the tokens of its operands."""

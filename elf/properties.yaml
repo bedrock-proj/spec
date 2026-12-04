@@ -1,6 +1,11 @@
 identifier: PROPERTIES
 name: "program properties"
 description: "The program properties that Bedrock defines in the processor-specific range of program property types."
+merges:
+  and: {description: "AND"}
+  or: {description: "OR"}
+  or_and: {description: "OR-AND"}
+  equal: {description: "EQUAL"}
 bit_sets:
   - name: "feature bits"
     properties:

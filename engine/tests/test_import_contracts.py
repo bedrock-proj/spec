@@ -114,6 +114,7 @@ ELF_MODEL = {
     "bedrock.elf.slot_list",
     "bedrock.elf.statement",
     "bedrock.elf.tls",
+    "bedrock.elf.words",
 }
 ELF_DOCUMENT = {"bedrock.elf.document"}
 C_ABI_MODEL = {

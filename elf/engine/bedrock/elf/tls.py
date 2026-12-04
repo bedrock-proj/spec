@@ -18,6 +18,7 @@ from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
 from bedrock.ref import Ref
 from bedrock.statement.assemble import Assembler, Encoded
+from bedrock.statement.parse import with_length
 
 
 class TlsModel(BaseModel):
@@ -36,10 +37,13 @@ class TlsModels(Entity):
 
 @dataclass(frozen=True)
 class Relaxation:
-    """A descriptor sequence and the local-exec statement that replaces it with the same length."""
+    """A descriptor sequence and the local-exec statement that replaces it with the same length; statement is that
+    statement with its length request.
+    """
 
     descriptor: Encoded
     call: Encoded
+    statement: str
     relaxed: Encoded
 
     @property
@@ -62,10 +66,9 @@ class DescriptorSequence(BaseModel):
         """Needs resolved references."""
         descriptor = self.descriptor.encode(assembler, where)
         call = self.call.encode(assembler, where)
-        length = len(descriptor.data) + len(call.data)
-        lengthened = self.relaxed.model_copy(update={"assembly": f"LEN {length}, {self.relaxed.assembly}"})
-        relaxed = lengthened.encode(assembler, where)
-        return Relaxation(descriptor, call, relaxed)
+        statement = with_length(len(descriptor.data) + len(call.data), self.relaxed.assembly)
+        relaxed = self.relaxed.model_copy(update={"assembly": statement}).encode(assembler, where)
+        return Relaxation(descriptor, call, statement, relaxed)
 
 
 class TlsDescriptor(SlotList):

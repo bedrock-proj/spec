@@ -4,7 +4,7 @@ instruction that a marker relocation points at, or the place of the relocation t
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
@@ -12,6 +12,9 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainValidator, Val
 
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
+from bedrock.elf.words import TableWords
+from bedrock.entity import Entity
+from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.operand import Operand, operand_type
 from bedrock.loader.context import validation
@@ -37,6 +40,43 @@ def _operand_type(value: Any, info: ValidationInfo) -> type[Operand]:
 
 # An operand type that the relocation names by its kind.
 OperandType = Annotated[type[Operand], PlainValidator(_operand_type)]
+# How a phrase writes a declaration that it names: its path in a message, its name in the document.
+Write = Callable[[Entity], str]
+
+
+class WidthWords(BaseModel):
+    """What the relocation tables write for each width that is not a number of bits."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    uleb128: TableWords
+    variable: TableWords
+
+    def name(self, width: Width) -> str:
+        """The width as the relocation tables write it: 32-bit, or the words of a width that is not bits."""
+        if width == ULEB128:
+            return self.uleb128.description
+        if width == SYMBOL_SIZE:
+            return self.variable.description
+        return f"{width}-bit"
+
+
+class PlaceWords(BaseModel):
+    """What the relocation tables write for each kind of place, and for the field of each kind of operand."""
+
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    data: TableWords
+    form: TableWords
+    instruction: TableWords
+    relocation: TableWords
+    operands: dict[OperandType, TableWords]
+
+    def operand(self, kind: type[Operand]) -> str:
+        found = self.operands.get(kind)
+        if found is None:
+            raise LoadError(f"the relocation words name no operand of kind {kind.kind_name()}")
+        return found.description
 
 
 @dataclass(frozen=True)
@@ -59,6 +99,12 @@ class Place(BaseModel):
         """Each field of the place. Needs resolved references."""
         raise NotImplementedError
 
+    def name(self, words: PlaceWords, write: Write) -> str:
+        """The place as the relocation tables write it, each declaration it names written by write. Needs resolved
+        references.
+        """
+        raise NotImplementedError
+
 
 class DataPlace(Place):
     """A data word in a section."""
@@ -68,6 +114,9 @@ class DataPlace(Place):
     def fields(self, registry: Registry) -> Iterator[Field]:
         for width in DATA_WIDTHS:
             yield Field("data", width)
+
+    def name(self, words: PlaceWords, write: Write) -> str:
+        return words.data.description
 
 
 class OperandPlace(Place):
@@ -85,6 +134,12 @@ class OperandPlace(Place):
         for instruction in chosen:
             for bits, relative in sorted(_operand_fields(instruction, self.operand)):
                 yield Field(instruction.path, bits, relative)
+
+    def name(self, words: PlaceWords, write: Write) -> str:
+        operand = words.operand(self.operand)
+        if not self.instructions:
+            return f"{operand} of any instruction"
+        return f"{operand} of {', '.join(write(ref.get()) for ref in self.instructions)}"
 
 
 def _operand_fields(instruction: Instruction, kind: type[Operand]) -> set[tuple[int, bool]]:
@@ -116,6 +171,9 @@ class FormPlace(Place):
                 if encoding.payload is not None:
                     yield Field(form.path, encoding.payload.bits, relative)
 
+    def name(self, words: PlaceWords, write: Write) -> str:
+        return f"{write(self.form.get())} {words.form.description}"
+
 
 class InstructionPlace(Place):
     """An instruction that a marker relocation points at; the relocation has no field."""
@@ -124,6 +182,9 @@ class InstructionPlace(Place):
 
     def fields(self, registry: Registry) -> Iterator[Field]:
         yield Field(self.instruction.get().path, 0)
+
+    def name(self, words: PlaceWords, write: Write) -> str:
+        return f"{write(self.instruction.get())} {words.instruction.description}"
 
 
 class RelocationPlace(Place):
@@ -135,6 +196,9 @@ class RelocationPlace(Place):
 
     def fields(self, registry: Registry) -> Iterator[Field]:
         yield Field("relocation", 0)
+
+    def name(self, words: PlaceWords, write: Write) -> str:
+        return words.relocation.description
 
 
 def _flag(value: Any) -> Any:

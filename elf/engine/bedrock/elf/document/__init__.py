@@ -10,13 +10,14 @@ from bedrock.document import TEMPLATES as ISA_TEMPLATES
 from bedrock.document.term import terms
 from bedrock.elf.abi import ElfSpec
 from bedrock.elf.code_model import CodeModels
-from bedrock.elf.document import code_model, dwarf, header, linking, loading, relocation
+from bedrock.elf.document import code_model, dwarf, header, linking, loading, property, relocation, tls
 from bedrock.elf.dwarf import DwarfNumbers
 from bedrock.elf.header import Header
 from bedrock.elf.linking import GlobalOffsetTable, PltEntry
 from bedrock.elf.loading import EntryPointRules, EntryState, SectionFlags, SegmentPermissions
 from bedrock.elf.property import ProgramProperties
 from bedrock.elf.relocation.kind import RELOCATIONS
+from bedrock.elf.relocation.words import RelocationWords
 from bedrock.elf.tls import ThreadControlBlock, TlsDescriptor, TlsModels
 from bedrock.generator import TEMPLATES as COMMON_TEMPLATES
 from bedrock.generator import Fragment, Lookup
@@ -29,14 +30,15 @@ TEMPLATES = Path(__file__).parent / "templates"
 
 
 def fragments(spec: ElfSpec) -> list[Fragment]:
+    words = spec.registry.one(RelocationWords)
     return [
         ANCHOR,
         Fragment(Header, "identification", header.identification),
         Fragment(Header, "fields", header.fields),
         Fragment(Header, "sizes", header.sizes),
         Fragment(RELOCATIONS, "vocabulary", relocation.vocabulary),
-        Fragment(RELOCATIONS, "types", relocation.types),
-        Fragment(RELOCATIONS, "use", relocation.use),
+        Fragment(RELOCATIONS, "types", lambda render, found: relocation.types(render, found, words)),
+        Fragment(RELOCATIONS, "use", lambda render, found: relocation.use(render, found, words)),
         Fragment(DwarfNumbers, "numbers", lambda render, found: dwarf.numbers(render, found, spec)),
         Fragment(EntryPointRules, "rules", loading.entry_point),
         Fragment(SegmentPermissions, "mappings", loading.permissions),
@@ -45,13 +47,13 @@ def fragments(spec: ElfSpec) -> list[Fragment]:
         Fragment(GlobalOffsetTable, "entries", linking.got),
         Fragment(GlobalOffsetTable, "relaxations", lambda render, found: linking.got_relaxation(render, found, spec)),
         Fragment(PltEntry, "layout", lambda render, found: linking.plt(render, found, spec)),
-        Fragment(ProgramProperties, "types", linking.property_types),
-        Fragment(ProgramProperties, "bits", linking.property_bits),
-        Fragment(ProgramProperties, "values", linking.property_values),
-        Fragment(TlsModels, "models", linking.models),
-        Fragment(ThreadControlBlock, "slots", linking.tcb),
-        Fragment(TlsDescriptor, "slots", linking.descriptor),
-        Fragment(TlsDescriptor, "relaxation", lambda render, found: linking.relaxation(render, found, spec)),
+        Fragment(ProgramProperties, "types", property.types),
+        Fragment(ProgramProperties, "bits", property.bits),
+        Fragment(ProgramProperties, "values", property.values),
+        Fragment(TlsModels, "models", tls.models),
+        Fragment(ThreadControlBlock, "slots", tls.tcb),
+        Fragment(TlsDescriptor, "slots", tls.descriptor),
+        Fragment(TlsDescriptor, "relaxation", lambda render, found: tls.relaxation(render, found, spec)),
         Fragment(CodeModels, "models", code_model.table),
         Fragment(CodeModels, "details", code_model.details),
         Fragment(TERMS, "terms", terms),

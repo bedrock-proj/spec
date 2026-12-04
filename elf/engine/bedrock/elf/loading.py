@@ -10,6 +10,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from bedrock.bits.field import BitField
+from bedrock.elf.words import TableWords
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
@@ -34,14 +35,6 @@ class EntryImage(StrEnum):
     ANY = "any"
     EXECUTABLE = "executable"
     SHARED_OBJECT = "shared_object"
-
-
-class TableWords(BaseModel):
-    """What the entry point table writes for a kind of e_entry or an image."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    description: str = Field(min_length=1)
 
 
 class EntryRule(BaseModel):

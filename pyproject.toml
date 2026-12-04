@@ -189,7 +189,8 @@ type = "forbidden"
 source_modules = [
     "bedrock.elf.abi", "bedrock.elf.code_model", "bedrock.elf.dwarf", "bedrock.elf.header", "bedrock.elf.kinds",
     "bedrock.elf.linking", "bedrock.elf.loading", "bedrock.elf.owner", "bedrock.elf.property", "bedrock.elf.relocation",
-    "bedrock.elf.slot_list", "bedrock.elf.statement", "bedrock.elf.tls", "bedrock.c_abi.abi", "bedrock.c_abi.atomic",
+    "bedrock.elf.slot_list", "bedrock.elf.statement", "bedrock.elf.tls", "bedrock.elf.words", "bedrock.c_abi.abi",
+    "bedrock.c_abi.atomic",
     "bedrock.c_abi.call_relocation", "bedrock.c_abi.data_model", "bedrock.c_abi.helper", "bedrock.c_abi.kinds",
     "bedrock.c_abi.memory_order", "bedrock.c_abi.preservation", "bedrock.c_abi.returns", "bedrock.c_abi.stack",
 ]

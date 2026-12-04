@@ -104,7 +104,9 @@ def test_function_arguments(tmp_path: Path) -> None:
 
 
 def test_form_without_the_width(tmp_path: Path) -> None:
-    _fails(tmp_path, "disp8s", "  - {form: isa/EA/EXT}", "  - {form: isa/EA/ABS}", "isa/EA/ABS has no 8-bit field")
+    _fails(
+        tmp_path, "disp8s", "  - {form: isa/EA/EXT}", "  - {form: isa/EA/ABS}", "isa/EA/ABS payload has no 8-bit field"
+    )
 
 
 def test_instruction_without_the_width(tmp_path: Path) -> None:
@@ -142,12 +144,20 @@ def test_value_called_as_a_function(tmp_path: Path) -> None:
 
 
 def test_six_bit_field_in_an_instruction(tmp_path: Path) -> None:
-    _fails(tmp_path, "sub6", "  - data", "  - {operand: immediate}", "operand of kind immediate has no 6-bit field")
+    _fails(
+        tmp_path,
+        "sub6",
+        "  - data",
+        "  - {operand: immediate}",
+        "immediate operand of any instruction has no 6-bit field",
+    )
 
 
 def test_uleb128_field_in_an_instruction(tmp_path: Path) -> None:
-    _fails(tmp_path, "set_uleb128", "  - data", "  - {form: isa/EA/IMM}", "isa/EA/IMM has no ULEB128 field")
+    _fails(tmp_path, "set_uleb128", "  - data", "  - {form: isa/EA/IMM}", "isa/EA/IMM payload has no ULEB128 field")
 
 
 def test_place_of_another_relocation_with_a_field(tmp_path: Path) -> None:
-    _fails(tmp_path, "abs32s", "  - data", "  - relocation", "place of another relocation has no 32-bit field")
+    _fails(
+        tmp_path, "abs32s", "  - data", "  - relocation", "place of the relocation that it marks has no 32-bit field"
+    )

@@ -7,9 +7,14 @@ from pathlib import Path
 import pytest
 from elf_tree import SPEC, elf_tree, replace
 
+from bedrock.collection import Collection
 from bedrock.elf.abi import load_elf
-from bedrock.elf.document import loading, reference, renderer
+from bedrock.elf.document import loading, property, reference, relocation, renderer
 from bedrock.elf.loading import EntryPointRules, EntryState
+from bedrock.elf.property import ProgramProperties
+from bedrock.elf.relocation.kind import RELOCATIONS
+from bedrock.elf.relocation.words import RelocationWords
+from bedrock.errors import LoadError
 from bedrock.generator.document import write
 
 
@@ -69,3 +74,43 @@ def test_entry_state_row_shows_its_declared_name_and_words(tmp_path: Path) -> No
     assert isinstance(state, EntryState)
     text = loading.entry_state(renderer(spec, root), state)
     assert r"Entry program counter & \texttt{PC}, the run-time entry\\" in text
+
+
+def test_relocation_tables_show_the_declared_words(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    words = root / "elf/relocation_words.yaml"
+    replace(words, '{description: "target operand"}', '{description: "branch target"}')
+    replace(words, '{description: "payload"}', '{description: "payload field"}')
+    replace(words, '{description: "size of the symbol"}', '{description: "symbol size"}')
+    replace(words, '{description: "wraps"}', '{description: "keeps the low bits"}')
+    spec = load_elf(root)
+    relocations = spec.content(RELOCATIONS)
+    assert relocations is not None
+    found = {relocation.name: relocation for relocation in relocations}
+    words_of = spec.registry.get("elf/RELOCATION_WORDS", RelocationWords)
+    render = renderer(spec, root)
+    used = relocation.use(render, Collection((found["R_BEDROCK_BRDISP8S"], found["R_BEDROCK_DISP8S"]), ()), words_of)
+    assert r"branch target of \texttt{JMP}, \texttt{Jcc}" in used
+    assert r"\texttt{GPRDISP} payload field" in used
+    typed = relocation.types(render, Collection((found["R_BEDROCK_COPY"], found["R_BEDROCK_ADD8"]), ()), words_of)
+    assert "& symbol size & none &" in typed
+    assert "& 8-bit unsigned & keeps the low bits &" in typed
+
+
+def test_relocation_place_of_an_operand_kind_without_words(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/relocation_words.yaml", '    relative_target: {description: "target operand"}\n', "")
+    with pytest.raises(LoadError, match="the relocation words name no operand of kind relative_target"):
+        load_elf(root)
+
+
+def test_property_types_show_the_declared_merge_rule(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    replace(root / "elf/properties.yaml", '{description: "OR-AND"}', '{description: "OR, then AND"}')
+    spec = load_elf(root)
+    text = property.types(renderer(spec, root), spec.registry.get("elf/PROPERTIES", ProgramProperties))
+    assert r"\texttt{GNU\_PROPERTY\_BEDROCK\_ISA\_1\_USED} & \texttt{0xc0000002} & OR, then AND &" in text
+
+
+def test_tls_relaxation_shows_the_statement_with_its_length(main_tex: str) -> None:
+    assert r"\texttt{LEN 10, MOV.Q variable@tls\_offset32s, R0}" in main_tex
