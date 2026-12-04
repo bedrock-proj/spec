@@ -159,3 +159,7 @@ function fetch_record() = {
     (space, bits)
   }
 }
+
+// The address of the instruction that follows the instruction in progress.
+val following_pc : unit -> bits(64)
+function following_pc() = wrap64(unsigned(PC) + record_length)

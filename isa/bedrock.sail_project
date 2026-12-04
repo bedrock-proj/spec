@@ -19,13 +19,18 @@ core {
     opcode_space.sail,
     ea/ea.sail,
     operand.sail,
+    stack_records/stack_record.sail,
     instructions/instruction.sail
 }
 
 base_instructions {
   requires core
   files
-    instructions/add/instruction.sail
+    instructions/add/instruction.sail,
+    instructions/jcc/instruction.sail,
+    instructions/call/instruction.sail,
+    instructions/cmpxchg/instruction.sail,
+    instructions/wrcr/instruction.sail
 }
 
 step {

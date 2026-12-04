@@ -259,9 +259,11 @@ function write_stores(stores) = match stores {
 }
 
 // An atomic compare and exchange: it reads the location, and it writes desired when the value equals expected.
-// It gives the value that it read.
-val atomic_compare_swap : forall 'n, 'n > 0. (memory_location, int('n), bits(8 * 'n), bits(8 * 'n)) -> bits(8 * 'n)
-function atomic_compare_swap(location, n, expected, desired) = {
+// It gives the value that it read. The memory order orders the operation with the other memory operations of the
+// logical processor, and a sequential model has no other memory operation to order.
+val atomic_compare_swap : forall 'n, 'n > 0.
+  (memory_location, int('n), memory_order, bits(8 * 'n), bits(8 * 'n)) -> bits(8 * 'n)
+function atomic_compare_swap(location, n, _, expected, desired) = {
   let observed = memory_read(location, n);
   if observed == expected then memory_write(location, n, desired);
   observed

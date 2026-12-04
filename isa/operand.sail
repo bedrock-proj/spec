@@ -72,3 +72,20 @@ function write(l, b, v) = match l {
   Located_memory(m) => memory_write(m, b, v),
   _ => model_error("a write of an operand that cannot be written"),
 }
+
+// The target of a control transfer: a displacement from the address of the instruction, or an operand that holds
+// the address at a size.
+union control_target = {
+  Target_relative : bits(64),
+  Target_operand : (operation_size, operand),
+}
+
+// The target address. A register or memory target is read at its size and zero-extended to 64 bits.
+val target_address : control_target -> bits(64)
+function target_address(target) = match target {
+  Target_relative(displacement) => wrap64(unsigned(PC) + unsigned(displacement)),
+  Target_operand(size, op) => {
+    let 'b = size_bytes(size);
+    sail_zero_extend(read(locate(op, Read_access, b, 0x00), b), 64)
+  },
+}
