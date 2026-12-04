@@ -32,17 +32,21 @@ class CpuidIndex(Entity, LayoutMixin[CpuidField], ValueTableOwnerMixin):
         if self.layout.width != self.result_bits:
             raise ValueError(f"layout is {self.layout.width} bits; a CPUID result is {self.result_bits}")
         for letter, field in self.fields.labelled():
-            width = self.layout.run(letter).width
+            width = self.field_width(letter)
+            largest = self._largest(letter)
             if field.kind is CpuidFieldKind.PREDICATE and width != 1:
                 raise ValueError(f"{field.name}: a predicate is one bit")
-            if field.value is not None and not 0 <= field.value < 1 << width:
+            if field.value is not None and not 0 <= field.value <= largest:
                 raise ValueError(f"{field.name}: value {field.value} does not fit in {width} bits")
             if field.range is not None:
-                top = (1 << width) - 1
                 last = field.range.start if field.range.end is None else field.range.end
-                if field.range.start < 0 or last > top:
-                    raise ValueError(f"{field.name}: the range does not fit in {width} bits (0 through {top})")
+                if field.range.start < 0 or last > largest:
+                    raise ValueError(f"{field.name}: the range does not fit in {width} bits (0 through {largest})")
         return self
+
+    def _largest(self, letter: str) -> int:
+        """The largest value the bits of the field at letter hold."""
+        return (1 << self.field_width(letter)) - 1
 
     def values(self, field: CpuidField) -> ValueRange | None:
         """The values field takes when it declares a range. A range without an end runs to the largest value that
@@ -51,7 +55,7 @@ class CpuidIndex(Entity, LayoutMixin[CpuidField], ValueTableOwnerMixin):
         if field.range is None:
             return None
         letter = next(letter for letter, member in self.fields.labelled() if member is field)
-        end = (1 << self.field_width(letter)) - 1 if field.range.end is None else field.range.end
+        end = self._largest(letter) if field.range.end is None else field.range.end
         return ValueRange(start=field.range.start, end=end)
 
     @property
