@@ -12,6 +12,7 @@ function clause control_register_reserved(_) = sail_zeros(64)
 function clause control_register_values_valid(_, _) = true
 function clause control_register_write(_, _) = model_error("a write to a selector that has no writable register")
 function clause commit_control_register(_, _) = model_error("a commit to a selector that has no writable register")
+function clause read_fp(_, _) = model_error("a floating-point read of an operand that has no floating-point value")
 
 end exception_kind
 end exception_attributes
@@ -27,6 +28,8 @@ end commit_control_register
 end ea_profile
 end ea_form
 end ea_operand
+end ea_payload
+end take_ea_payload
 end profile_compact
 end profile_has_form
 end profile_update_amounts
@@ -44,6 +47,7 @@ end decode_medium
 end decode_long
 end decode_extralong
 end decode_xxlong
+end read_fp
 
 union step_result = {
   Step_committed : unit,

@@ -1,9 +1,21 @@
-core {
+prelude {
   files
     prelude.sail,
     implementation.sail,
     size.sail,
-    event/event.sail,
+    event/event.sail
+}
+
+fp_types {
+  requires prelude
+  before core
+  files
+    extensions/fp/types.sail
+}
+
+core {
+  requires prelude
+  files
     registers/registers.sail,
     registers/formats/segment/segment.sail,
     condition_code.sail,
@@ -24,7 +36,7 @@ core {
 }
 
 base_instructions {
-  requires core
+  requires prelude, core
   files
     instructions/add/instruction.sail,
     instructions/jcc/instruction.sail,
@@ -33,8 +45,17 @@ base_instructions {
     instructions/wrcr/instruction.sail
 }
 
+fp {
+  requires prelude, fp_types, core
+  files
+    extensions/fp/fp.sail,
+    extensions/fp/ea/ea.sail,
+    extensions/fp/instructions/fadd/instruction.sail,
+    extensions/fp/instructions/fmadd/instruction.sail
+}
+
 step {
-  requires core, base_instructions
+  requires prelude, fp_types, core, base_instructions, fp
   files
     step.sail
 }

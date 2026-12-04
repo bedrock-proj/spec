@@ -55,8 +55,12 @@ scattered union ea_operand
 union clause ea_operand = EA_memory : ea_memory
 union clause ea_operand = EA_immediate : bits(64)
 
-// What a compact value selects. The payload follows the descriptors of the instruction.
-enum ea_payload = {Payload_none, Payload_displacement, Payload_immediate}
+// What a compact value selects. The payload follows the descriptors of the instruction. An extension adds the
+// payload of its immediate.
+scattered enum ea_payload
+enum clause ea_payload = Payload_none
+enum clause ea_payload = Payload_displacement
+enum clause ea_payload = Payload_immediate
 
 struct ea_compact = {
   form : ea_form,
@@ -231,19 +235,19 @@ function take_ea_descriptor(profile, compact, excluded) =
   }
 
 // The EA payload of a decoded compact value, in the second group of payloads.
-val take_ea_payload : (ea_compact, ea_memory) -> ea_operand
-function take_ea_payload(compact, memory) = match compact.payload {
-  Payload_none => EA_memory(memory),
-  Payload_displacement => EA_memory({memory with displacement = take_signed(compact.payload_bits)}),
-  Payload_immediate => EA_immediate(take_signed(compact.payload_bits)),
-}
+val take_ea_payload : (ea_payload, ea_compact, ea_memory) -> ea_operand
+scattered function take_ea_payload
+function clause take_ea_payload(Payload_none, _, memory) = EA_memory(memory)
+function clause take_ea_payload(Payload_displacement, compact, memory) =
+  EA_memory({memory with displacement = take_signed(compact.payload_bits)})
+function clause take_ea_payload(Payload_immediate, compact, _) = EA_immediate(take_signed(compact.payload_bits))
 
 // An EA operand with one compact field: its descriptor, then its payload.
 val decode_ea : (ea_profile, bits(7), list(ea_form)) -> ea_operand
 function decode_ea(profile, c, excluded) = {
   let compact = decode_compact(profile, c, excluded);
   let memory = take_ea_descriptor(profile, compact, excluded);
-  take_ea_payload(compact, memory)
+  take_ea_payload(compact.payload, compact, memory)
 }
 
 // One term of an address. A postincrement uses the temporary value and then increments it. A predecrement
