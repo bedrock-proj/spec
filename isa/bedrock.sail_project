@@ -13,6 +13,13 @@ fp_types {
     extensions/fp/types.sail
 }
 
+vector_types {
+  requires prelude
+  before core
+  files
+    extensions/vector/types.sail
+}
+
 core {
   requires prelude
   files
@@ -54,8 +61,15 @@ fp {
     extensions/fp/instructions/fmadd/instruction.sail
 }
 
+vector {
+  requires prelude, vector_types, core
+  files
+    extensions/vector/vector.sail,
+    extensions/vector/instructions/vziplo/instruction.sail
+}
+
 step {
-  requires prelude, fp_types, core, base_instructions, fp
+  requires prelude, fp_types, vector_types, core, base_instructions, fp, vector
   files
     step.sail
 }
