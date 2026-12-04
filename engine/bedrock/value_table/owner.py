@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, PrivateAttr
+from pydantic import BaseModel, ConfigDict
 
-from bedrock.attachment import AttachedFile, Attachment, AttachmentOwnerMixin
+from bedrock.attachment import Attached, Attachment, AttachmentOwnerMixin
 from bedrock.value_table import ValueTable
 from bedrock.value_table.named import TableValue
 
@@ -16,16 +16,17 @@ class ValueTableOwnerMixin(BaseModel, AttachmentOwnerMixin):
     at them with values.
     """
 
-    value_tables: list[AttachedFile] = []
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    _tables: list[ValueTable[Any]] = PrivateAttr(default_factory=list)
+    value_tables: list[Attached[ValueTable[Any]]] = []
 
     @property
     def tables(self) -> list[ValueTable[Any]]:
-        return list(self._tables)
+        """The value tables, once the load has read them."""
+        return [table.get() for table in self.value_tables]
 
     def attachments(self) -> list[Attachment]:
-        return [Attachment(file, ValueTable[TableValue], self._tables.append) for file in self.value_tables]
+        return [Attachment(table.file, ValueTable[TableValue], table.bind) for table in self.value_tables]
 
     def attached(self) -> list[Any]:
         return self.tables

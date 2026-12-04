@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import ConfigDict, Field, PrivateAttr, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
-from bedrock.attachment import AttachedFile, Attachment, AttachmentOwnerMixin
+from bedrock.attachment import Attached, Attachment, AttachmentOwnerMixin
 from bedrock.collection import Collection
 from bedrock.cpuid.field import CpuidField
 from bedrock.entity import Entity
@@ -47,13 +47,12 @@ class Instruction(Entity, AttachmentOwnerMixin):
     # The role in this instruction of each operand of its forms, by name; an operand that sets the size has none.
     operands: dict[str, Annotated[str, Field(min_length=1)]] = {}
     required_cpuid: list[Ref[CpuidField]] = []
-    operand_tables: list[AttachedFile] = []
-
-    _tables: list[OperandTable[Any]] = PrivateAttr(default_factory=list)
+    operand_tables: list[Attached[OperandTable[Any]]] = []
 
     @property
     def tables(self) -> list[OperandTable[Any]]:
-        return list(self._tables)
+        """The operand tables, once the load has read them."""
+        return [table.get() for table in self.operand_tables]
 
     def selects(self, table: object) -> bool:
         """An operand of a form selects a value of table. Needs resolved references."""
@@ -64,7 +63,7 @@ class Instruction(Entity, AttachmentOwnerMixin):
         )
 
     def attachments(self) -> list[Attachment]:
-        return [Attachment(file, OperandTable, self._tables.append) for file in self.operand_tables]
+        return [Attachment(table.file, OperandTable, table.bind) for table in self.operand_tables]
 
     def attached(self) -> list[Any]:
         return self.tables
