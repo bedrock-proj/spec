@@ -18,6 +18,7 @@ from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.form.field import EaRegisterField
 from bedrock.ea.profile import EaProfile
 from bedrock.errors import LoadError
+from bedrock.instruction.operand.mixin.addressing import Scale
 from bedrock.instruction.record import EaChoice
 from bedrock.statement.line import Hole, Part, ToEa, Token
 from bedrock.statement.spelled import EaEncoding, EaWriting, Same, Spelled, address, fixed_register_hole, register_hole
@@ -118,7 +119,7 @@ def _address(
     found: Address,
     fields: Mapping[str, EaRegisterField],
     displacement: Integers | None,
-    scale: Integers,
+    scale: Scale,
     owner: str,
 ) -> list[tuple[Part, ...]]:
     """The parts of each way a line writes the address of the EA operand owner, as its notation writes it with names
