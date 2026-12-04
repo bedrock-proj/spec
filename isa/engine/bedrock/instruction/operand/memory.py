@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import Literal
 
 from bedrock.instruction.operand import Lookup, Operand, bind_name
@@ -20,6 +19,3 @@ class MemoryOperand(RecordMemoryOperand):
         assert isinstance(target, RegisterOperand)
         if target.role is not OperandRegisterRole.ADDRESS:
             raise ValueError(f"{self.address.name} holds no address, so {self.name} has no memory to lay out")
-
-    def location(self, code: Callable[[str], str]) -> str:
-        return f"Memory at the address in {code(self.address.name)}"

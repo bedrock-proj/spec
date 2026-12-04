@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import ClassVar
 
 from pydantic import field_validator
@@ -26,7 +25,3 @@ class RecordMemoryOperand(Operand):
         if access is Access.READ_WRITE:
             raise ValueError("record memory is read or written, not both")
         return access
-
-    def location(self, code: Callable[[str], str]) -> str:
-        """Where the memory is, in words; code writes an architecture name."""
-        raise NotImplementedError

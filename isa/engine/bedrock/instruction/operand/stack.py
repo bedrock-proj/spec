@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import Literal
 
 from bedrock.instruction.operand.record_memory import RecordMemoryOperand
@@ -12,6 +11,3 @@ class StackOperand(RecordMemoryOperand):
     """
 
     kind: Literal["stack"]
-
-    def location(self, code: Callable[[str], str]) -> str:
-        return f"Stack memory at {code('SS')}:{code('SP')}"
