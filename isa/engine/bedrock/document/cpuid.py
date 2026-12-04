@@ -12,7 +12,6 @@ from bedrock.bits.field import BitField
 from bedrock.collection import Collection
 from bedrock.cpuid.cpuid_class import CpuidClass
 from bedrock.cpuid.cpuid_class.extension import ExtensionClass
-from bedrock.cpuid.field import CpuidField
 from bedrock.cpuid.fixed_field import SELECTOR, FixedField
 from bedrock.cpuid.index import CpuidIndex
 from bedrock.cpuid.kind import CPUID_CLASSES, CPUID_INDICES
@@ -183,14 +182,15 @@ def field_meanings(spec: IsaSpec) -> dict[str, str]:
                 f"{escape(present.description)}\\newline 1: {name} is implemented."
                 f"\\newline 0: {name} is not implemented."
             )
-    for number in spec.registry.all(CpuidField):
-        if number.range is not None:
-            values = f"Values: {number.range.start} through {number.range.end}."
-        elif number.value is not None:
-            values = f"Value: {number.value}."
-        else:
-            continue
-        meanings[number.path] = f"{escape(number.description)}\\newline {values}"
+    for index in spec.registry.all(CpuidIndex):
+        for number in index.fields:
+            if (declared := index.values(number)) is not None:
+                values = f"Values: {declared.start} through {declared.end}."
+            elif number.value is not None:
+                values = f"Value: {number.value}."
+            else:
+                continue
+            meanings[number.path] = f"{escape(number.description)}\\newline {values}"
     return meanings
 
 

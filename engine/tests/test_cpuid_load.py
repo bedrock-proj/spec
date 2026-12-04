@@ -9,6 +9,7 @@ from conftest import Tree
 
 from bedrock.cpuid.kind import CPUID_CLASSES, CPUID_INDICES
 from bedrock.errors import LoadError
+from bedrock.value_set import ValueRange
 
 CLASSES = "isa/cpuid/classes"
 
@@ -96,6 +97,28 @@ def test_a_fixed_value_fits_its_field(tree: Tree) -> None:
     identity = f"{CLASSES}/base/leaves/identity/indices/identity/index.yaml"
     tree.replace(identity, "ARCHITECTURE_ID, kind: number, value: 0,", "ARCHITECTURE_ID, kind: number, value: 0x10000,")
     with pytest.raises(LoadError, match="ARCHITECTURE_ID: value 65536 does not fit in 16 bits"):
+        tree.load()
+
+
+def test_a_range_without_an_end_runs_to_the_largest_value_of_its_field(spec: Any) -> None:
+    # SLOT_COUNT declares {start: 4} in 16 bits and LEVEL {start: 1} in 4 bits; PABITS declares both ends.
+    leaves = "isa/cpuid/classes/IMPLEMENTATION"
+    for index, field, start, end in [
+        (f"{leaves}/DEBUG_TRIGGERS/PARAMETERS", "SLOT_COUNT", 4, 0xFFFF),
+        (f"{leaves}/CACHE_TOPOLOGY/DESCRIPTORS", "LEVEL", 1, 15),
+        (f"{leaves}/ADDRESS_WIDTHS/PARAMETERS", "PABITS", 32, 56),
+    ]:
+        values = spec.registry.get(index).values(spec.registry.get(f"{index}#{field}"))
+        assert values == ValueRange(start=start, end=end)
+
+
+ADDRESS_WIDTHS = f"{CLASSES}/implementation/leaves/address_widths/indices/parameters/index.yaml"
+
+
+@pytest.mark.parametrize("written", ["{start: 32, end: 64}", "{start: 64}"])
+def test_a_range_fits_its_field(tree: Tree, written: str) -> None:
+    tree.replace(ADDRESS_WIDTHS, "range: {start: 32, end: 56}", f"range: {written}")
+    with pytest.raises(LoadError, match=r"PABITS: the range does not fit in 6 bits \(0 through 63\)"):
         tree.load()
 
 

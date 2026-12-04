@@ -37,7 +37,22 @@ class CpuidIndex(Entity, LayoutMixin[CpuidField], ValueTableOwnerMixin):
                 raise ValueError(f"{field.name}: a predicate is one bit")
             if field.value is not None and not 0 <= field.value < 1 << width:
                 raise ValueError(f"{field.name}: value {field.value} does not fit in {width} bits")
+            if field.range is not None:
+                top = (1 << width) - 1
+                last = field.range.start if field.range.end is None else field.range.end
+                if field.range.start < 0 or last > top:
+                    raise ValueError(f"{field.name}: the range does not fit in {width} bits (0 through {top})")
         return self
+
+    def values(self, field: CpuidField) -> ValueRange | None:
+        """The values field takes when it declares a range. A range without an end runs to the largest value that
+        the field's bits hold.
+        """
+        if field.range is None:
+            return None
+        letter = next(letter for letter, member in self.fields.labelled() if member is field)
+        end = (1 << self.field_width(letter)) - 1 if field.range.end is None else field.range.end
+        return ValueRange(start=field.range.start, end=end)
 
     @property
     def number(self) -> int | ValueRange:

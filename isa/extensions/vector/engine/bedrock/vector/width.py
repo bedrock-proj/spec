@@ -18,7 +18,7 @@ class MaxVlenWidth(WidthRule):
         return value // self.divisor
 
     def values(self, registry: Registry) -> tuple[int, ...]:
-        return registry.one(MaxVlen).values
+        return registry.one(MaxVlen).values(registry)
 
     @property
     def symbol(self) -> tuple[str, str]:
