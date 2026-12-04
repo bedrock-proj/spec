@@ -1,0 +1,37 @@
+{
+  "path": [
+    "engine/bedrock",
+    "isa/engine/bedrock",
+    "isa/extensions/cfi/engine/bedrock",
+    "isa/extensions/fp/engine/bedrock",
+    "isa/extensions/fptransa/engine/bedrock",
+    "isa/extensions/vector/engine/bedrock",
+    "elf/engine/bedrock",
+    "c/abi/engine/bedrock",
+    "style"
+  ],
+  "formatsExts": {
+    "python": ["py"],
+    "jinja2": ["j2"],
+    "latex": ["sty"]
+  },
+  "exitCode": 1,
+  "failOnEmpty": true,
+  "ignore": [
+    "**/__pycache__/**",
+    "style/bedrock-reference/tikz-diagrams.sty",
+    "isa/engine/bedrock/cpuid/cpuid_class/__init__.py",
+    "isa/engine/bedrock/cpuid/kind.py",
+    "isa/engine/bedrock/event/event_class.py",
+    "isa/engine/bedrock/stack_record/kind.py",
+    "isa/engine/bedrock/base.py",
+    "isa/engine/bedrock/ea/form/compact/immediate.py",
+    "isa/engine/bedrock/instruction/flags.py",
+    "isa/engine/bedrock/statement/operand.py",
+    "elf/engine/bedrock/elf/document/__init__.py",
+    "elf/engine/bedrock/elf/document/__main__.py",
+    "elf/engine/bedrock/elf/document/templates/property_values.tex.j2",
+    "c/abi/engine/bedrock/c_abi/preservation.py",
+    "c/abi/engine/bedrock/c_abi/returns.py"
+  ]
+}
