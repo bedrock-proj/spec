@@ -2,11 +2,17 @@
 name = "bedrock-spec-engine"
 version = "0.0.0"
 requires-python = ">=3.13"
-dependencies = ["pydantic>=2.12", "ruamel.yaml>=0.18", "jinja2>=3.1"]
+dependencies = [
+    "pydantic>=2.12,<2.13",
+    "ruamel.yaml>=0.18,<0.19",
+    "jinja2>=3.1,<3.2",
+    "lark==1.3.1",
+    "pylatexenc==2.11",
+]
 
 [dependency-groups]
-test = ["pytest>=8.4", "pytest-xdist>=3.8"]
-lint = ["ruff>=0.17", "import-linter>=2.17"]
+test = ["pytest==9.2.0", "pytest-xdist==3.8.0", "vulture==2.16"]
+lint = ["ruff==0.17.6", "import-linter==2.17", "mypy==2.4.1", "jscpd==5.4.3"]
 refactor = ["rope>=1.16", "libcst>=1.9", "pyright>=1.1.414"]
 
 [build-system]
