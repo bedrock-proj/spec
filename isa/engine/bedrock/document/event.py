@@ -15,6 +15,8 @@ from bedrock.event.saved_pc import SavedPc
 from bedrock.generator.document import Render
 from bedrock.generator.latex import escape
 from bedrock.isa import IsaSpec
+from bedrock.register import role_register
+from bedrock.register.role import PROGRAM_COUNTER
 from bedrock.slot.named import NamedSlot
 from bedrock.slot_record.slot import RegisterSlot
 
@@ -42,7 +44,10 @@ def events(render: Render, declared: Collection[Any, EventClass], spec: IsaSpec)
         for event_class in declared
         for event in event_class.declared_events()
     ]
-    return render.template("events.tex.j2", rows=sorted(rows, key=lambda row: row[0]), saved_pc=SAVED_PC_WORDS)
+    counter = role_register(spec.registry, PROGRAM_COUNTER)
+    return render.template(
+        "events.tex.j2", rows=sorted(rows, key=lambda row: row[0]), saved_pc=SAVED_PC_WORDS, counter=counter
+    )
 
 
 def frame(render: Render, header: EventFrame) -> str:
