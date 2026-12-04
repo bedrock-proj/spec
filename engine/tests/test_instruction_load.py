@@ -246,7 +246,7 @@ def test_variant_bits_name_payload_operands(tree: Tree) -> None:
 
 def test_immediates_load_with_their_widths(tree: Tree) -> None:
     tree.instruction("add", HEADER + IMMEDIATE_FORM + PAYLOAD_FORM.format(bits=", bits: {src: 16}"))
-    forms = tree.load().base.content(INSTRUCTIONS)[0].forms
+    forms = tree.load().registry.get("isa/instructions/ADD").forms
     assert forms[0].variants[0].encoding.run("i").width == 8 and not forms[0].fields.label("i").signed
     assert [variant.bits["src"] for variant in forms[1].variants] == [16, 32]
     assert forms[1].payload.label("src").signed
@@ -361,7 +361,7 @@ def test_computed_is_not_an_operand_name(tree: Tree) -> None:
 def test_repcc_may_observe_the_computed_result(tree: Tree) -> None:
     body = HEADER.replace("flags:", "repeat: {rep: true, repcc_observes: computed}\nflags:") + register_form()
     tree.instruction("add", body)
-    repeat = tree.load().base.content(INSTRUCTIONS)[0].repeat
+    repeat = tree.load().registry.get("isa/instructions/ADD").repeat
     assert type(repeat.repcc_observes).__name__ == "ComputedResult"
 
 
