@@ -70,6 +70,12 @@ def test_group_that_is_not_encoded_takes_no_encoding(tree: Tree) -> None:
         tree.load()
 
 
+def test_encoded_group_has_registers_with_encodings(tree: Tree) -> None:
+    tree.replace("isa/registers/special/group.yaml", "encoded: false", "encoded: true")
+    with pytest.raises(LoadError, match="isa/registers/SPECIAL is encoded, so a register of it takes an encoding"):
+        tree.load()
+
+
 def test_width_rule_comes_from_a_unit_it_depends_on(tree: Tree) -> None:
     tree.write(
         "isa/registers/special/group.yaml", "name: SPECIAL\ndescription: test\nwidth: MAX_VLEN\nencoded: false\n"

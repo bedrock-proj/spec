@@ -36,6 +36,8 @@ class RegisterKind(CollectionKind[Unit, RegisterGroup]):
             if group.rule is not None:
                 # The values a width rule reads come from declarations (a CPUID field), so they are there to read.
                 group.rule.values(context.registry)
+            if group.encoded and not any(register.encoding is not None for register in group.members):
+                raise LoadError(f"{group.path} is encoded, so a register of it takes an encoding")
             for register in group.members:
                 if not group.encoded and register.encoding is not None:
                     raise LoadError(f"{register.path}: {group.path} is not encoded, so its registers take no encoding")
