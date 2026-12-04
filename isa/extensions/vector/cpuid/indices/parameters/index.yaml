@@ -4,4 +4,4 @@ description: "Vector length bound."
 prose: [semantics]
 layout: "____________________________________________________________VVVV"
 fields:
-  V: {name: MAX_VLEN_LOG2_QUADWORDS, kind: number, range: {start: 0, end: 5}, description: 'Base-2 logarithm of MAX_VLEN in quadwords, from 0 through 5. MAX_VLEN is $64 \times 2^{n}$ bits for a field value $n$. VSTATUS.VLEN uses the same unit.'}
+  V: {name: MAX_VLEN_LOG2_QUADWORDS, kind: number, range: {start: 0, end: 5}, description: 'Base-2 logarithm of MAX_VLEN in quadwords. MAX_VLEN is $64 \times 2^{n}$ bits for a field value $n$. VSTATUS.VLEN uses the same unit.'}

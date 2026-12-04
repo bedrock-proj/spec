@@ -1,9 +1,8 @@
 With $N$ descriptors, the descriptors are indices 2 through $N + 1$, and \texttt{MAX\_INDEX} is $N + 1$. Software reads
 the header of the leaf first and reads indices 2 through \texttt{MAX\_INDEX}.
 
-Each descriptor has a nonzero \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#LEVEL}. The
-descriptors are in increasing order of cache level, then cache
-type. No two descriptors have the same cache type and cache level.
+The descriptors are in increasing order of cache level, then cache type. No two descriptors have the same cache type
+and cache level.
 
 For example, the descriptor \texttt{0x0000000000000185} has
 \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#TYPE} 1 (data),

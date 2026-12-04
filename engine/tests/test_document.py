@@ -408,6 +408,12 @@ def test_cpuid_fields_say_what_each_value_means(reference_text: str) -> None:
     assert r"{UNIFIED}{Unified cache.}" in text
 
 
+def test_a_cpuid_number_field_shows_the_values_it_declares(reference_text: str) -> None:
+    # The range of MAX_VLEN_LOG2_QUADWORDS (goal U: 0 through 5) and the fixed ARCHITECTURE_ID 0 (goal U).
+    assert r"VSTATUS.VLEN uses the same unit.\newline Values: 0 through 5.}" in reference_text
+    assert r"{Base ISA definition that the processor implements.\newline Value: 0.}" in reference_text
+
+
 def test_the_encoding_chapter(reference_text: str) -> None:
     text = reference_text
     # Decode results in the order of U-201: the first condition that holds gives the event.

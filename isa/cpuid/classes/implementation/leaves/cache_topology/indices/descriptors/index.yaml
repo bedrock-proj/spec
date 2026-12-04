@@ -6,7 +6,7 @@ value_tables: [type]
 layout: "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIICCCCCCCCCCCCCCCCSSSSLLLLLLVVVVTT"
 fields:
   T: {name: TYPE, kind: number, values: isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS/TYPE, description: 'Cache type.'}
-  V: {name: LEVEL, kind: number, description: 'Cache level, from 1 through 15.'}
+  V: {name: LEVEL, kind: number, range: {start: 1, end: 15}, description: 'Cache level.'}
   L: {name: LINE_LOG2, kind: number, description: 'Base-2 logarithm of the cache-line size. A line is $2^{\mathrm{LINE\_LOG2}}$ bytes.'}
   S: {name: SHARING_LEVEL, kind: number, tbd: true, description: 'Nested cache-sharing scope. Zero is one logical processor.'}
   C: {name: SHARING_LP_COUNT_MINUS1, kind: number, tbd: true, description: 'Number of logical processors in the sharing scope, minus 1.'}
