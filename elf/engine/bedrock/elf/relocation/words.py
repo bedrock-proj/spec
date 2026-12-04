@@ -1,5 +1,5 @@
 """What the relocation tables write for the kinds of place, the widths that are not a number of bits and the overflow
-rules, which the engine defines (elf/relocation_words.yaml).
+rules, which the engine defines (elf/relocations/words.yaml).
 """
 
 from __future__ import annotations
@@ -28,4 +28,4 @@ class RelocationWords(Entity):
         return self
 
 
-RELOCATION_WORDS = DeclarationKind("relocation_words", "relocation_words.yaml", RelocationWords)
+RELOCATION_WORDS = DeclarationKind("relocation_words", "relocations/words.yaml", RelocationWords)

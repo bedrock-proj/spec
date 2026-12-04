@@ -77,7 +77,7 @@ def test_entry_state_row_shows_its_declared_name_and_words(elf_tree: ElfTree) ->
 
 def test_relocation_tables_show_the_declared_words(elf_tree: ElfTree) -> None:
     root = elf_tree.root
-    words = root / "elf/relocation_words.yaml"
+    words = root / "elf/relocations/words.yaml"
     replace(words, '{description: "target operand"}', '{description: "branch target"}')
     replace(words, '{description: "payload"}', '{description: "payload field"}')
     replace(words, '{description: "size of the symbol"}', '{description: "symbol size"}')
@@ -98,7 +98,7 @@ def test_relocation_tables_show_the_declared_words(elf_tree: ElfTree) -> None:
 
 def test_relocation_place_of_an_operand_kind_without_words(elf_tree: ElfTree) -> None:
     root = elf_tree.root
-    replace(root / "elf/relocation_words.yaml", '    relative_target: {description: "target operand"}\n', "")
+    replace(root / "elf/relocations/words.yaml", '    relative_target: {description: "target operand"}\n', "")
     with pytest.raises(LoadError, match="the relocation words name no operand of kind relative_target"):
         elf_tree.load()
 
