@@ -29,6 +29,7 @@ from bedrock.loader.context import LoadContext, validation
 from bedrock.local_name import LocalName
 from bedrock.notation import SyntaxPlace
 from bedrock.opcode_space import OpcodeSpace
+from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.ref import Ref
 from bedrock.unit.scope import OpcodePattern
 from bedrock.variant import Variant
@@ -145,7 +146,7 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
             bind_name(name, self.operand, (Operand,), "an operand of this form")
         return self
 
-    def check(self, where: str) -> None:
+    def check(self, table: OpcodeSpaceTable, where: str) -> None:
         """Encodings fit the opcode space, fields and payload widths fit their operands, syntax_order lists the list
         operands.
 
@@ -154,7 +155,7 @@ class Form(BitFieldsMixin[Operand], EmitsKeysMixin):
         """
         space = self.opcode_space.get()
         for variant in self.variants:
-            space.check(variant.encoding, where)
+            table.check(space, variant.encoding, where)
             for letter, field in self.fields.labelled():
                 field.check_field(letter, variant.encoding.run(letter).width, where)
             for name, bits in variant.bits.items():

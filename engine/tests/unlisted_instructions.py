@@ -21,6 +21,7 @@ from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form
 from bedrock.isa import read_isa
 from bedrock.opcode_space import CLASS, OpcodeSpace
+from bedrock.opcode_space.table import OpcodeSpaceTable
 
 DECLARATION = "instruction.yaml"
 # A payload operand's widths, narrowest first.
@@ -69,7 +70,9 @@ def register_unlisted(root: Path) -> None:
     if not placeholders:
         return
 
-    forms = [form for entity in read_isa(root).registry.all(Instruction) for form in entity.forms]
+    registry = read_isa(root).registry
+    table = registry.one(OpcodeSpaceTable)
+    forms = [form for entity in registry.all(Instruction) for form in entity.forms]
     taken: dict[str, list[Pattern[Any]]] = {}
     for form in forms:
         if form.variants[0].encoding.text not in placeholders:
@@ -80,7 +83,7 @@ def register_unlisted(root: Path) -> None:
     for form in forms:
         data = placeholders.get(form.variants[0].encoding.text)
         if data is not None:
-            data["variants"] = [_temporary_variant(form, taken.setdefault(form.opcode_space.path, []))]
+            data["variants"] = [_temporary_variant(form, table, taken.setdefault(form.opcode_space.path, []))]
     _write(declarations)
 
 
@@ -96,17 +99,17 @@ def _write(declarations: dict[Path, dict[str, Any]]) -> None:
         yaml.dump(data, path)
 
 
-def _temporary_variant(form: Form, taken: list[Pattern[Any]]) -> dict[str, Any]:
+def _temporary_variant(form: Form, table: OpcodeSpaceTable, taken: list[Pattern[Any]]) -> dict[str, Any]:
     """A variant of form whose encoding matches no pattern in taken, which then holds it too."""
     where = f"temporary encoding of a form in {form.opcode_space.path}"
     widths = {letter: _field_width(operand, letter, where) for letter, operand in form.fields.labelled()}
     bits = {operand.name: _payload_bits(operand, where) for operand in form.payload}
     space = form.opcode_space.get()
     fields = "".join(letter * width for letter, width in widths.items())
-    for prefix in _prefixes(space, space.bits - len(fields)):
+    for prefix in _prefixes(table, space, space.bits - len(fields)):
         encoding = BitPattern.parse(prefix + fields)
         candidate = Pattern(encoding)
-        if _selects(space, encoding) and not any(candidate.conflicts(other) for other in taken):
+        if _selects(table, space, encoding) and not any(candidate.conflicts(other) for other in taken):
             taken.append(candidate)
             return _variant(encoding.text, bits)
     raise LoadError(f"{where}: no free encoding of {len(fields)} field bits")
@@ -134,13 +137,13 @@ def _payload_bits(operand: Any, where: str) -> int:
     raise LoadError(f"{where}: payload {operand.name} takes none of the widths {PAYLOAD_BITS}")
 
 
-def _prefixes(space: OpcodeSpace, width: int) -> Iterator[str]:
+def _prefixes(table: OpcodeSpaceTable, space: OpcodeSpace, width: int) -> Iterator[str]:
     """The fixed bits at the top of an encoding in space, width of them: the space's class values first when it has
     them (the class field is the top of its region), each value from the largest down.
     """
     if width < 0:
         return
-    region = space.region()
+    region = table.region(space)
     classes = region.allowed.get(CLASS)
     if classes is None:
         for value in range((1 << width) - 1, -1, -1):
@@ -155,9 +158,9 @@ def _prefixes(space: OpcodeSpace, width: int) -> Iterator[str]:
             yield format(selected, f"0{run.width}b") + (format(value, f"0{rest}b") if rest else "")
 
 
-def _selects(space: OpcodeSpace, encoding: BitPattern) -> bool:
+def _selects(table: OpcodeSpaceTable, space: OpcodeSpace, encoding: BitPattern) -> bool:
     try:
-        space.check(encoding, "temporary encoding")
+        table.check(space, encoding, "temporary encoding")
     except LoadError:
         return False
     return True

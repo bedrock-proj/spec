@@ -37,3 +37,9 @@ def test_one_opcode_space_table(tree: Tree) -> None:
     tree.write("isa/extensions/fp/opcode_space.yaml", (tree.root / TABLE).read_text())
     with pytest.raises(LoadError, match="isa/OPCODE_SPACE, isa/extensions/FP/OPCODE_SPACE: "):
         tree.load()
+
+
+def test_the_length_field_is_a_letter_of_a_framing(tree: Tree) -> None:
+    tree.replace(TABLE, "length: {field: L,", "length: {field: M,")
+    with pytest.raises(LoadError, match="(?s)isa/opcode_space.yaml: .*length field M is a letter of no framing"):
+        tree.load()

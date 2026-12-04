@@ -20,6 +20,7 @@ from bedrock.key.name import Name
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind
 from bedrock.loader.registry import Registry
+from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.ref import Ref
 from bedrock.register import flags_register
@@ -37,7 +38,7 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
             _check_predicates(instruction.required_cpuid, availability, instruction.path)
             for index, form in enumerate(instruction.forms):
                 where = f"{instruction.path} form {index}"
-                form.check(where)
+                form.check(context.registry.parent(form.opcode_space.get(), OpcodeSpaceTable), where)
                 instruction.check_mnemonic(form, where)
                 for operand in form.operands():
                     if isinstance(operand, GroupOperand):

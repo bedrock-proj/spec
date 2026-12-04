@@ -5,6 +5,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from bedrock.bits import BYTE, BitPattern, FieldRun
+from bedrock.bits.key import Pattern
 from bedrock.collection import Collection
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
@@ -13,6 +14,7 @@ from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
 from bedrock.opcode_space import CLASS, FREE, OpcodeSpace
 from bedrock.ref import Ref
+from bedrock.unit.scope import OpcodePattern
 
 
 class LengthField(BaseModel):
@@ -56,9 +58,10 @@ class OpcodeSpaceTable(Entity):
 
     @model_validator(mode="after")
     def _lengths(self) -> Self:
+        if not any(self.extended(space) for space in self.spaces):
+            raise ValueError(f"length field {self.length.field} is a letter of no framing")
         taken: dict[int, str] = {}
         for space in self.spaces:
-            space._class_bits = self.class_bits
             for item in space.classes or ():
                 for value in item.values():
                     if value >= 1 << self.class_bits:
@@ -71,6 +74,34 @@ class OpcodeSpaceTable(Entity):
                     f"{space.name}: {space.bytes} bytes exceed the longest encoded length {self.max_length}"
                 )
         return self
+
+    def region(self, space: OpcodeSpace) -> Pattern[OpcodePattern]:
+        """The bit strings after the framing that select space: the class field (c) takes the space's class values
+        and every other bit any value. A space the framing alone selects takes every bit string.
+        """
+        if space.classes is None:
+            return Pattern(BitPattern.parse(FREE * space.bits))
+        values = frozenset(value for item in space.classes for value in item.values())
+        bits = CLASS * self.class_bits + FREE * (space.bits - self.class_bits)
+        return Pattern(BitPattern.parse(bits), {CLASS: values})
+
+    def check(self, space: OpcodeSpace, encoding: BitPattern, where: str) -> None:
+        """The bits of encoding after the framing have the length of space and select only its class values."""
+        if space.custom:
+            raise LoadError(
+                f"{where}: {space.name} is reserved for custom extensions; the standard ISA assigns no encoding"
+            )
+        if encoding.width != space.bits:
+            raise LoadError(
+                f"{where}: a {space.name} encoding has {space.bits} bits after the framing ({space.framing.text}), "
+                f"not {encoding.width}"
+            )
+        region = self.region(space)
+        for run in region.pattern.runs:
+            allowed = region.allowed.get(run.letter)
+            outside = sorted(encoding.values_in(run.msb, run.lsb) - allowed) if allowed is not None else []
+            if outside:
+                raise LoadError(f"{where}: encoding can select class values outside {space.name}: {outside}")
 
     def extended(self, space: OpcodeSpace) -> bool:
         """The space's framing holds the length field, so the instruction can be longer than the space."""
