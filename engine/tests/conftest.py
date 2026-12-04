@@ -16,16 +16,20 @@ from collections.abc import Callable, Iterable
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import TextIO
+from typing import Protocol, TextIO
 
 import pytest
 from unlisted_instructions import register_unlisted
 
+from bedrock.c_abi.abi import CAbiSpec, load_c_abi
+from bedrock.elf.abi import ElfSpec, load_elf
 from bedrock.isa import IsaSpec, load_isa
 from bedrock.loader.listing import read_listing
 from bedrock.statement.assemble import Assembler
 
 SPEC = Path(__file__).resolve().parents[2]
+# The directories of the specifications, each loaded on top of the ones before it.
+LAYERS = ("isa", "elf", "c/abi")
 
 
 _SUITE_LOCK = pytest.StashKey[TextIO]()
@@ -64,7 +68,8 @@ def spec_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
     def copy(directory: Path) -> None:
         _copy_spec(directory)
         register_unlisted(directory)
-        _read_only(directory / "isa")
+        for layer in LAYERS:
+            _read_only(directory / layer)
 
     return once(tmp_path_factory, "spec", copy)
 
@@ -73,6 +78,18 @@ def spec_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def spec(spec_root: Path) -> IsaSpec:
     """The spec of spec_root, loaded once. Tests only read it."""
     return load_isa(spec_root)
+
+
+@pytest.fixture(scope="session")
+def elf_spec(spec_root: Path, spec: IsaSpec) -> ElfSpec:
+    """The ELF ABI of spec_root over spec, loaded once. Tests only read it."""
+    return load_elf(spec_root, spec)
+
+
+@pytest.fixture(scope="session")
+def c_abi_spec(spec_root: Path, elf_spec: ElfSpec) -> CAbiSpec:
+    """The C ABI of spec_root over elf_spec, loaded once. Tests only read it."""
+    return load_c_abi(spec_root, elf_spec)
 
 
 @pytest.fixture(scope="session")
@@ -195,16 +212,17 @@ def _link_spec(root: Path, source: Path, instructions: Iterable[str], extensions
 
 
 def _copy_spec(root: Path) -> None:
-    """Copies the isa directory of the spec into root, without its engine and Python caches."""
+    """Copies the directory of each specification into root, without its engine and Python caches."""
+    for layer in LAYERS:
 
-    def ignore(directory: str, names: list[str]) -> set[str]:
-        return (
-            {"engine", "__pycache__"}
-            if Path(directory) == SPEC / "isa"
-            else shutil.ignore_patterns("__pycache__")(directory, names)
-        )
+        def ignore(directory: str, names: list[str], top: Path = SPEC / layer) -> set[str]:
+            return (
+                {"engine", "__pycache__"}
+                if Path(directory) == top
+                else shutil.ignore_patterns("__pycache__")(directory, names)
+            )
 
-    shutil.copytree(SPEC / "isa", root / "isa", ignore=ignore)
+        shutil.copytree(SPEC / layer, root / layer, ignore=ignore)
 
 
 class Tree:
@@ -272,12 +290,69 @@ def _writable(directory: Path) -> None:
             path.chmod(path.stat().st_mode | 0o200)
 
 
+class MakeTree(Protocol):
+    """Makes the test's Tree, keeping the instructions and extensions it names."""
+
+    def __call__(self, instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> Tree: ...
+
+
 @pytest.fixture
-def make_tree(tmp_path: Path, spec_root: Path) -> Callable[..., Tree]:
+def make_tree(tmp_path: Path, spec_root: Path) -> MakeTree:
     def make(instructions: Iterable[str] = (), extensions: Iterable[str] | None = None) -> Tree:
         return Tree(tmp_path, spec_root / "isa", instructions, extensions)
 
     return make
+
+
+def replace(file: Path, old: str, new: str) -> None:
+    """file with its one occurrence of old replaced by new."""
+    text = file.read_text()
+    if text.count(old) != 1:
+        raise AssertionError(f"{file}: {old!r} occurs {text.count(old)} times")
+    file.write_text(text.replace(old, new))
+
+
+def _layer_tree(root: Path, source: Path, layer: str) -> None:
+    """root with the layers below layer linked to source, the run's copy of the spec, and layer copied to change."""
+    for below in LAYERS[: LAYERS.index(layer)]:
+        (root / below).parent.mkdir(parents=True, exist_ok=True)
+        (root / below).symlink_to(source / below)
+    shutil.copytree(source / layer, root / layer)
+    _writable(root / layer)
+
+
+class ElfTree:
+    """A copy in root, which a test changes, of the run's elf directory, loaded over the run's ISA."""
+
+    def __init__(self, root: Path, source: Path, isa: IsaSpec) -> None:
+        _layer_tree(root, source, "elf")
+        self.root = root
+        self._isa = isa
+
+    def load(self) -> ElfSpec:
+        return load_elf(self.root, self._isa)
+
+
+class CAbiTree:
+    """A copy in root, which a test changes, of the run's c/abi directory, loaded over the run's ELF ABI."""
+
+    def __init__(self, root: Path, source: Path, elf: ElfSpec) -> None:
+        _layer_tree(root, source, "c/abi")
+        self.root = root
+        self._elf = elf
+
+    def load(self) -> CAbiSpec:
+        return load_c_abi(self.root, self._elf)
+
+
+@pytest.fixture
+def elf_tree(tmp_path: Path, spec_root: Path, spec: IsaSpec) -> ElfTree:
+    return ElfTree(tmp_path / "tree", spec_root, spec)
+
+
+@pytest.fixture
+def c_abi_tree(tmp_path: Path, spec_root: Path, elf_spec: ElfSpec) -> CAbiTree:
+    return CAbiTree(tmp_path / "tree", spec_root, elf_spec)
 
 
 def with_placeholder_roles(body: str) -> str:

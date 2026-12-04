@@ -7,9 +7,9 @@ from pathlib import Path
 
 from bedrock.elf.kinds import KINDS
 from bedrock.elf.owner import ElfAbi
-from bedrock.isa import IsaSpec, load_isa
+from bedrock.isa import IsaSpec
 from bedrock.loader.context import LoadContext
-from bedrock.loader.layered import LayeredSpec, load_layer
+from bedrock.loader.layered import LayeredSpec, layer_registry, load_layer
 from bedrock.statement.assemble import Assembler
 
 
@@ -18,12 +18,12 @@ class ElfSpec(LayeredSpec[ElfAbi]):
     isa: IsaSpec
 
 
-def load_elf(spec_root: Path) -> ElfSpec:
-    """The ISA, then the ELF ABI's declarations in the same registry. The ELF ABI sees every unit of the ISA and the
-    members that each contributed to a family.
+def load_elf(spec_root: Path, isa: IsaSpec) -> ElfSpec:
+    """The ELF ABI's declarations under spec_root, in a registry that also holds isa's; isa keeps only its own. The
+    ELF ABI sees every unit of the ISA and the members that each contributed to a family.
     """
-    isa = load_isa(spec_root)
     owner = ElfAbi(Assembler(isa.registry))
     visible = {owner.path, *(unit.path for unit in isa.units)}
-    context = LoadContext(spec_root, registry=isa.registry, families=dict(isa.families), visible=lambda origin: visible)
-    return ElfSpec(isa=isa, registry=isa.registry, owner=owner, contents=load_layer(context, owner, KINDS))
+    registry = layer_registry(isa.registry)
+    context = LoadContext(spec_root, registry=registry, families=dict(isa.families), visible=lambda origin: visible)
+    return ElfSpec(isa=isa, registry=registry, owner=owner, contents=load_layer(context, owner, KINDS))

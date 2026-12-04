@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from conftest import Tree
 
-from bedrock.elf.abi import load_elf
+from bedrock.elf.abi import ElfSpec
 from bedrock.elf.relocation import Relocation
 from bedrock.isa import read_isa
 from bedrock.register import Register
@@ -149,11 +149,11 @@ def test_length_request_compares_only_extended_forms(make_tree: Any) -> None:
 
 
 def test_no_line_of_the_specification_has_two_shortest_encodings(
-    spec_root: Path, spec_templates: tuple[list[Template], frozenset[str]]
+    elf_spec: ElfSpec, spec_templates: tuple[list[Template], frozenset[str]]
 ) -> None:
     # Units add forms to each other's mnemonics and spellings can meet, so the encodings of a line are checked whole. A
     # symbol takes a payload of a width that an ELF ABI relocation has (Assembler Contract chapter).
-    relocations = load_elf(spec_root).registry.all(Relocation)
+    relocations = elf_spec.registry.all(Relocation)
     widths = frozenset(found.bits for found in relocations if isinstance(found.bits, int) and found.bits)
     found = ties(spec_templates[0], widths)
     assert not found, "\n".join(tie.describe() for tie in found)

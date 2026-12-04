@@ -8,9 +8,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bedrock.c_abi.kinds import KINDS
-from bedrock.elf.abi import ElfSpec, load_elf
+from bedrock.elf.abi import ElfSpec
 from bedrock.loader.context import LoadContext
-from bedrock.loader.layered import LayeredSpec, load_layer
+from bedrock.loader.layered import LayeredSpec, layer_registry, load_layer
 
 # The owner of every C ABI declaration: its path, and the directory of its files.
 C_ABI = "c/abi"
@@ -29,12 +29,12 @@ class CAbiSpec(LayeredSpec[CAbi]):
     elf: ElfSpec
 
 
-def load_c_abi(spec_root: Path) -> CAbiSpec:
-    """The ELF ABI (with the ISA), then the C ABI's declarations in the same registry. The C ABI sees the ELF ABI and
-    every unit of the ISA.
+def load_c_abi(spec_root: Path, elf: ElfSpec) -> CAbiSpec:
+    """The C ABI's declarations under spec_root, in a registry that also holds elf's (with the ISA's); elf keeps only
+    its own. The C ABI sees the ELF ABI and every unit of the ISA.
     """
-    elf = load_elf(spec_root)
     owner = CAbi()
     visible = {owner.path, elf.owner.path, *(unit.path for unit in elf.isa.units)}
-    context = LoadContext(spec_root, registry=elf.registry, visible=lambda origin: visible)
-    return CAbiSpec(elf=elf, registry=elf.registry, owner=owner, contents=load_layer(context, owner, KINDS))
+    registry = layer_registry(elf.registry)
+    context = LoadContext(spec_root, registry=registry, visible=lambda origin: visible)
+    return CAbiSpec(elf=elf, registry=registry, owner=owner, contents=load_layer(context, owner, KINDS))

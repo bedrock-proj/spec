@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from c_abi_tree import SPEC
+from conftest import SPEC
 
 from bedrock.c_abi.abi import CAbi
 from bedrock.c_abi.document import examples_directory

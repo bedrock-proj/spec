@@ -13,6 +13,7 @@ from bedrock.elf.abi import load_elf
 from bedrock.elf.document import reference, renderer
 from bedrock.generator.build import build, preview
 from bedrock.generator.document import write
+from bedrock.isa import load_isa
 
 
 def main(arguments: list[str]) -> int:
@@ -22,7 +23,7 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--chapter", action="append", default=[], help="a chapter directory, by name; repeat for more")
     options = parser.parse_args(arguments)
     root, output = options.root.resolve(), options.output.resolve()
-    spec = load_elf(root)
+    spec = load_elf(root, load_isa(root))
     document = reference(spec, root)
     if options.chapter:
         document = document.only(options.chapter)

@@ -10,26 +10,35 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from elf_tree import elf_tree
+from conftest import ElfTree
 
 from bedrock.bits.field import BitField
 from bedrock.bits.layout import LayoutMixin
-from bedrock.elf.abi import load_elf
+from bedrock.c_abi.abi import CAbiSpec
+from bedrock.elf.abi import ElfSpec
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
 from bedrock.loader.layered import load_layer
 from bedrock.value_table.owner import ValueTableOwnerMixin
 
 
-def test_an_elf_addition_is_applied(tmp_path: Path) -> None:
-    root = elf_tree(tmp_path)
+def test_the_isa_keeps_only_its_own_declarations(spec: IsaSpec, elf_spec: ElfSpec, c_abi_spec: CAbiSpec) -> None:
+    assert spec.registry.get("elf/HEADER") is None
+    assert elf_spec.registry.get("c/abi/DATA_MODEL") is None
+    assert c_abi_spec.registry.get("elf/HEADER") is elf_spec.registry.get("elf/HEADER")
+    assert elf_spec.registry.get("isa/registers/SPECIAL/PC") is spec.registry.get("isa/registers/SPECIAL/PC")
+
+
+def test_an_elf_addition_is_applied(elf_tree: ElfTree) -> None:
+    root = elf_tree.root
     (root / "elf/terms/term.yaml").write_text((root / "elf/terms/term.yaml").read_text() + "- added\n")
     (root / "elf/terms/added").mkdir()
     (root / "elf/terms/added/term.yaml").write_text("name: ADDED\naugments: isa/terms/MISSING\n")
     with pytest.raises(LoadError, match="augments isa/terms/MISSING, nothing, not Term"):
-        load_elf(root)
+        elf_tree.load()
 
 
 @dataclass(frozen=True)

@@ -28,6 +28,16 @@ class LayeredSpec[O: Owner](Spec):
         return [entity for entity in self.registry if self.registry.origin(entity.path) == self.owner.path]
 
 
+def layer_registry(base: Registry) -> Registry:
+    """A registry that holds every declaration of base with its origin and holder, for a specification loaded on top
+    of base to add its own to while base keeps only its own.
+    """
+    registry = Registry()
+    for entity in base:
+        registry.add(entity, entity.path, base.origin(entity.path), base.parent(entity))
+    return registry
+
+
 def load_layer[O: Owner](context: LoadContext, owner: O, kinds: tuple[Kind[O, Any], ...]) -> dict[Kind[O, Any], Any]:
     """Each kind's content under owner, in kind order, loaded as every specification loads (load_owners) with owner
     the one owner of every kind.
