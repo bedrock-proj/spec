@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 from conftest import SPEC, Tree
 
+from bedrock.ea.address import SegmentField
 from bedrock.errors import LoadError
 
 
@@ -17,7 +18,9 @@ def test_base_profile_follows_the_u268_compact_layout(spec: Any) -> None:
     assert len({encoding.pattern.text for form in compact for encoding in form.encodings()}) == 30
     gprdisp = spec.registry.get("isa/EA/GPRDISP")
     assert [variant.encoding.text for variant in gprdisp.variants] == ["1rrrrdd"]
-    assert gprdisp.address.base.field == "r" and gprdisp.fields.label("r").group.get().path == "isa/registers/GENERAL"
+    assert (
+        gprdisp.address.base.field.name == "r" and gprdisp.fields.label("r").group.get().path == "isa/registers/GENERAL"
+    )
     assert spec.registry.get("isa/EA/SPDISP").address.base.target.get().name == "SP"
     ext = spec.registry.get("isa/EA/BASEPOSTINC")
     assert ext.encoding.width == 8 and ext.address.base.update == "post_inc" and ext.encoding.run("b").width == 4
@@ -245,4 +248,28 @@ def test_shared_forms_come_from_one_profile(tree: Tree) -> None:
         """,
     )
     with pytest.raises(LoadError, match="isa/EA/GPR is a form of isa/EA and isa/extensions/FP/FEA/IMM is a form of"):
+        tree.load()
+
+
+@pytest.mark.parametrize(
+    ("form", "segment"),
+    [
+        # A form with a segment field uses the segment register that the field selects.
+        ("isa/EA/SEGIDX", "s"),
+        # A form whose base is SP uses SS; one whose base is PC uses CS.
+        ("isa/EA/SP", "isa/registers/SEGMENT/SS"),
+        ("isa/EA/PCDISP", "isa/registers/SEGMENT/CS"),
+        # Any other memory form uses DS, an absolute form included.
+        ("isa/EA/GPRDISP", "isa/registers/SEGMENT/DS"),
+        ("isa/EA/ABS", "isa/registers/SEGMENT/DS"),
+    ],
+)
+def test_a_memory_form_selects_its_segment_register(spec: Any, form: str, segment: str) -> None:
+    chosen = spec.registry.get(form).memory_address().segment(spec.registry)
+    assert (chosen.field.name if isinstance(chosen, SegmentField) else chosen.register.path) == segment
+
+
+def test_one_register_has_a_role(tree: Tree) -> None:
+    tree.replace("isa/registers/segment/ss/register.yaml", "description:", "role: data_segment\ndescription:")
+    with pytest.raises(LoadError, match="one register has role data_segment, not .*DS.*SS"):
         tree.load()

@@ -672,7 +672,7 @@ def _ea_form(spec: IsaSpec, profile: str, form: str) -> EaForm:
 def _segment(spec: IsaSpec, profile: str, form: str, segment: str | None) -> str | None:
     """The segment of an EA operand when its form has a segment field; the default segment is no field's value."""
     address = _ea_form(spec, profile, form).memory_address()
-    return segment if address is not None and address.segment is not None else None
+    return segment if address is not None and address.segment_field is not None else None
 
 
 class Normal:

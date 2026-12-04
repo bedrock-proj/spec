@@ -7,11 +7,13 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 
+from bedrock.errors import LoadError
 from bedrock.loader.context import validation
-from bedrock.register import Register
+from bedrock.register import role_register
+from bedrock.register.role import RegisterRole
 
-# FP declares FFLAGS in the base state group; its fields are the names fflags takes.
-FFLAGS = "isa/registers/STATE/FFLAGS"
+# The register whose fields fflags names: the accrued exception flags.
+FFLAGS = RegisterRole("fflags")
 
 
 class FFlagEffect(StrEnum):
@@ -44,9 +46,12 @@ class FFlags(BaseModel):
     @model_validator(mode="after")
     def _fields(self, info: ValidationInfo) -> Self:
         context = validation(info)
-        register = context.load.registry.get(FFLAGS) if context is not None else None
-        if not isinstance(register, Register):
-            raise ValueError(f"fflags needs {FFLAGS}")
+        if context is None:
+            raise ValueError("fflags names the fields of the register whose role is fflags, which a load finds")
+        try:
+            register = role_register(context.load.registry, FFLAGS)
+        except LoadError as error:
+            raise ValueError(str(error)) from None
         fields = [field.name for field in register.fields]
         if sorted(self.write) != sorted(fields):
             raise ValueError(f"fflags write names {sorted(self.write)}, not FFLAGS fields {sorted(fields)}")

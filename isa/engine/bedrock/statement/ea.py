@@ -111,7 +111,7 @@ def _address(
     """The parts of each way a line writes the address of the EA operand owner, as its notation writes it with names
     and values in place of the register fields, the scale and the displacement.
     """
-    segment = None if found.segment is None else _hole(found.segment, fields, owner)
+    segment = None if found.segment_field is None else _hole(found.segment_field.name, fields, owner)
     base = None if found.base is None else _parts(found.base, fields, owner)
     index = None if found.index is None else _parts(found.index, fields, owner)
     return address(segment, base, index, scale if index is not None else None, displacement, owner)
@@ -126,7 +126,7 @@ def _parts(
     register: FieldRegister | FixedRegister, fields: Mapping[str, EaRegisterField], owner: str
 ) -> tuple[Part, ...]:
     if isinstance(register, FieldRegister):
-        hole = _hole(register.field, fields, owner)
+        hole = _hole(register.field.name, fields, owner)
     else:
         hole = fixed_register_hole(register.target.get().name, (owner,))
     if register.update is Update.POST_INC:

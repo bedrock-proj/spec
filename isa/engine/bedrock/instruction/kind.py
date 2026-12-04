@@ -23,14 +23,15 @@ from bedrock.loader.registry import Registry
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.ref import Ref
-from bedrock.register import flags_register
+from bedrock.register import role_register
+from bedrock.register.role import FLAGS
 from bedrock.unit import ExtensionUnit, Unit, extensions
 from bedrock.unit.scope import Mnemonic
 
 
 class InstructionKind(CollectionKind[Unit, Instruction]):
     def check(self, context: LoadContext, unit: Unit, instructions: Collection[Any, Instruction]) -> None:
-        flags = [field.name for field in flags_register(context.registry).bit_layout.fields]
+        flags = [field.name for field in role_register(context.registry, FLAGS).bit_layout.fields]
         attached = {id(table): owner for owner in context.registry.all(Instruction) for table in owner.tables}
         availability = {unit.availability.path for unit in extensions(context.registry)}
         for instruction in instructions:

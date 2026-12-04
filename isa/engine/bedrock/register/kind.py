@@ -12,6 +12,7 @@ from bedrock.format import Format
 from bedrock.key.name import Name
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind
+from bedrock.register import role_register
 from bedrock.register.group import RegisterGroup
 from bedrock.unit import Unit
 from bedrock.unit.scope import FormatName, RegisterGroupName
@@ -26,6 +27,8 @@ class RegisterKind(CollectionKind[Unit, RegisterGroup]):
             if group.encoded and not any(register.encoding is not None for register in group.members):
                 raise LoadError(f"{group.path} is encoded, so a register of it takes an encoding")
             for register in group.members:
+                if register.role is not None:
+                    role_register(context.registry, register.role)
                 if not group.encoded and register.encoding is not None:
                     raise LoadError(f"{register.path}: {group.path} is not encoded, so its registers take no encoding")
                 layout = register.bit_layout.layout

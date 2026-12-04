@@ -1,2 +1,3 @@
 name: SP
 description: Stack pointer.
+segment: isa/registers/SEGMENT/SS

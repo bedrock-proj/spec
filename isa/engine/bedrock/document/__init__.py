@@ -130,9 +130,9 @@ def fragments(spec: IsaSpec, chosen: set[str] | None = None) -> list[Fragment]:
         Fragment(OpcodeSpaceTable, "examples", partial(encoding.examples, spec=spec)),
         Fragment(EaProfile, "compact", ea.compact),
         Fragment(EaProfile, "descriptors", ea.descriptors),
-        Fragment(EaProfile, "forms", ea.forms),
+        Fragment(EaProfile, "forms", partial(ea.forms, spec=spec)),
         Fragment(EaProfile, "unused", partial(ea.unused, spec=spec)),
-        Fragment(EaProfile, "updates", ea.updates),
+        Fragment(EaProfile, "updates", partial(ea.updates, spec=spec)),
     ]
     for module in modules:
         found.extend(getattr(module, "FRAGMENTS", ()))

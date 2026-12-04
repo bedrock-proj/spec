@@ -1,4 +1,5 @@
 name: PC
 description: Program counter.
 role: program_counter
+segment: isa/registers/SEGMENT/CS
 reset: {warm: {from: isa/control_registers/BOOTPC}, cold: {from: isa/control_registers/BOOTPC}}

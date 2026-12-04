@@ -11,23 +11,17 @@ from dataclasses import dataclass
 from bedrock.bits import BitPattern
 from bedrock.document.bit_diagram import Segment, byte_strings, diagram_bytes, diagram_field
 from bedrock.document.ea_flow import Flow, flow
-from bedrock.ea.address import Address, FixedRegister, Update
+from bedrock.ea.address import Address, FixedRegister, SegmentField, Update
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactForm
 from bedrock.ea.form.compact.escape import EscapeForm
-from bedrock.ea.form.compact.memory import MemoryForm, PayloadRole
 from bedrock.ea.form.extended import ExtendedForm
 from bedrock.ea.kind import EA
 from bedrock.ea.profile import EaProfile
 from bedrock.ea.update import UpdateAmount
 from bedrock.generator.document import Render
-from bedrock.generator.latex import label
+from bedrock.generator.latex import escape, label
 from bedrock.isa import IsaSpec
-
-# The segment register of a memory form without a segment field: SS for an SP base, CS for a PC base, else DS.
-SEGMENTS = {"SP": "SS", "PC": "CS"}
-DEFAULT_SEGMENT = "DS"
-SEGMENT_GROUP = "isa/registers/SEGMENT"
 
 
 @dataclass(frozen=True)
@@ -90,11 +84,11 @@ def descriptors(render: Render, profile: EaProfile) -> str:
     return render.template("ea_descriptors.tex.j2", profile=profile, rows=rows, escapes=escapes)
 
 
-def forms(render: Render, profile: EaProfile) -> str:
+def forms(render: Render, profile: EaProfile, spec: IsaSpec) -> str:
     """A section for each form the profile declares. The EXT escape has none: the extended descriptors table is
     where a link to it goes.
     """
-    sections = [_section(form, profile, True) for form in profile.forms if not isinstance(form, EscapeForm)]
+    sections = [_section(form, profile, True, spec) for form in profile.forms if not isinstance(form, EscapeForm)]
     return render.template("ea_forms.tex.j2", sections=sections)
 
 
@@ -106,23 +100,25 @@ def unused(render: Render, profile: EaProfile, spec: IsaSpec) -> str:
     return render.template("ea_unused.tex.j2", profile=profile, source=source, forms=missing)
 
 
-def updates(render: Render, profile: EaProfile) -> str:
+def updates(render: Render, profile: EaProfile, spec: IsaSpec) -> str:
     """A section for each shared autoupdate form, drawn with the profile's own update amounts."""
     shared = [ref.get() for ref in profile.shared]
     sections = [
-        _section(form, profile, False) for form in shared if (address := form.memory_address()) and _has_update(address)
+        _section(form, profile, False, spec)
+        for form in shared
+        if (address := form.memory_address()) and _has_update(address)
     ]
     return render.template("ea_forms.tex.j2", sections=sections)
 
 
-def _section(form: EaForm, profile: EaProfile, anchored: bool) -> FormSection:
+def _section(form: EaForm, profile: EaProfile, anchored: bool, spec: IsaSpec) -> FormSection:
     address = form.memory_address()
     return FormSection(
         form=form,
         heading=_heading(form, profile),
         anchored=anchored,
         notations=list(dict.fromkeys(form.notations())),
-        segment=_segment(form, address),
+        segment=_segment(address, spec) if address is not None else None,
         payload=_payload(form),
         updates=_updates(form, address, profile.update.amounts) if address is not None else [],
         descriptor=diagram_bytes(form.encoding.text, []) if isinstance(form, ExtendedForm) else None,
@@ -172,26 +168,17 @@ def _payload(form: EaForm) -> str:
     return f"{', '.join(names[:-1])} or {names[-1]}, as the encoding selects."
 
 
-def _segment(form: EaForm, address: Address | None) -> str | None:
-    """The segment register of a memory form; None for a form without a memory operand."""
-    if isinstance(form, MemoryForm) and form.role is PayloadRole.ABSOLUTE:
-        return _segment_link(DEFAULT_SEGMENT)
-    if address is None:
-        return None
-    if address.segment is not None:
-        group = form.register_fields()[address.segment].group.get()
-        return f"The register that {group.notation}({address.segment}) selects."
-    base = address.base.target.get().name if isinstance(address.base, FixedRegister) else ""
-    return _segment_link(SEGMENTS.get(base, DEFAULT_SEGMENT))
-
-
-def _segment_link(name: str) -> str:
-    return f"\\BedrockLink{{{label(f'{SEGMENT_GROUP}/{name}')}}}{{\\texttt{{{name}}}}}."
+def _segment(address: Address, spec: IsaSpec) -> str:
+    """The segment register of a memory form."""
+    chosen = address.segment(spec.registry)
+    if isinstance(chosen, SegmentField):
+        return f"The register that {chosen.field.get().group.get().notation}({chosen.field.name}) selects."
+    register = chosen.register
+    return f"\\BedrockLink{{{label(register.path)}}}{{\\texttt{{{escape(register.name)}}}}}."
 
 
 def _updates(form: EaForm, address: Address, amounts: tuple[UpdateAmount, UpdateAmount]) -> list[str]:
     """One sentence for each register the form updates."""
-    fields = form.register_fields()
     lines = []
     for register, amount in ((address.base, amounts[0]), (address.index, amounts[1])):
         if register is None or register.update is None:
@@ -199,7 +186,7 @@ def _updates(form: EaForm, address: Address, amounts: tuple[UpdateAmount, Update
         if isinstance(register, FixedRegister):
             name = register.target.get().name
         else:
-            name = f"{fields[register.field].group.get().notation}({register.field})"
+            name = f"{register.field.get().group.get().notation}({register.field.name})"
         if register.update is Update.POST_INC:
             lines.append(f"After use, {name} increases by {amount.description}.")
         else:

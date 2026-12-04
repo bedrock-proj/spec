@@ -632,7 +632,7 @@ def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: MakeTree) -
     )
     tree.append("isa/extensions/fp/ea/forms/form.yaml", "fsp")
     spec = tree.load()
-    text = ea.forms(renderer(spec, tree.root), spec.registry.get("isa/extensions/FP/FEA"))
+    text = ea.forms(renderer(spec, tree.root), spec.registry.get("isa/extensions/FP/FEA"), spec)
     heading = r"\subsubsection{Compact Stack-Pointer Short Displaced Memory}"
     assert heading + r"\BedrockAnchor{bedrock:isa/extensions/FP/FEA/FSP}" in text
     assert r"\BedrockLink{bedrock:isa/registers/SEGMENT/SS}{\texttt{SS}}." in text

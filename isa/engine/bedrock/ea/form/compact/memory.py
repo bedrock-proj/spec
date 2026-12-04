@@ -30,11 +30,11 @@ class MemoryForm(IntegerCompactForm[CompactVariant]):
     def notation(self, variant: CompactVariant, payload: str | None) -> str:
         if self.role is PayloadRole.ABSOLUTE:
             return f"[{payload}]"
-        return self.address.notation(self.register_fields(), payload)
+        return self.address.notation(payload)
 
     @model_validator(mode="after")
     def _address(self) -> Self:
-        self.address.check_fields(set(self.register_fields()))
+        self.address.bind_fields(self.register_fields())
         if self.role is PayloadRole.ABSOLUTE:
             if self.address.base or self.address.index:
                 raise ValueError("an absolute form has no base or index")

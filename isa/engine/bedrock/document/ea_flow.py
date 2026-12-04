@@ -83,8 +83,7 @@ def _address(form: EaForm, address: Address, displacement: bool, amounts: tuple[
 
 def _register(form: EaForm, label: str, register: FieldRegister | FixedRegister, amount: UpdateAmount) -> Register:
     if isinstance(register, FieldRegister):
-        group = form.register_fields()[register.field].group.get()
-        text = f"{group.notation}({register.field})"
+        text = f"{register.field.get().group.get().notation}({register.field.name})"
     else:
         text = register.target.get().name
     return Register(label, text, register.update, amount.notation if register.update is not None else None)

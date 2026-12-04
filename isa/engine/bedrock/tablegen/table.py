@@ -37,9 +37,7 @@ def profile_name(profile: EaProfile) -> str:
 def pointer_group(spec: IsaSpec) -> RegisterGroup:
     """The group whose registers hold addresses: the one group that the base fields of the EA forms select."""
     found = {
-        form.register_fields()[address.base.field].group.get().path: form.register_fields()[
-            address.base.field
-        ].group.get()
+        address.base.field.get().group.get().path: address.base.field.get().group.get()
         for profile in spec.registry.all(EaProfile)
         for form in profile.all_forms
         if (address := form.memory_address()) is not None and isinstance(address.base, FieldRegister)
@@ -63,11 +61,11 @@ def _address(form: EaForm, address: Address | None, pattern: BitPattern) -> list
     """The segment, base and index fields of an encoding row: lowest bit, width and class of each, the fixed base and
     the updates.
     """
-    segment = address.segment if address is not None else None
+    segment = address.segment_field.name if address is not None and address.segment_field is not None else None
     base = address.base if address is not None else None
     index = address.index if address is not None else None
-    base_letter = base.field if isinstance(base, FieldRegister) else None
-    index_letter = index.field if index is not None else None
+    base_letter = base.field.name if isinstance(base, FieldRegister) else None
+    index_letter = index.field.name if index is not None else None
     fixed = f"Bedrock::{register_name(base.target.get())}" if isinstance(base, FixedRegister) else "Bedrock::NoRegister"
     return [
         *_field(form, pattern, segment),

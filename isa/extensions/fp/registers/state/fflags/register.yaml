@@ -1,5 +1,6 @@
 name: FFLAGS
 description: Accrued IEEE 754 floating-point exception flags.
+role: fflags
 layout: "___________IZOUX"
 fields:
   I: {name: NV, description: Accrued invalid operation.}
