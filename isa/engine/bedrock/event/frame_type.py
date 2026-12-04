@@ -4,6 +4,7 @@ from pydantic import Field
 
 from bedrock.entity import Entity
 from bedrock.ref import Ref
+from bedrock.slot import SLOT_BYTES
 from bedrock.slot.named import NamedSlot
 
 PAYLOAD_ALIGN = 16
@@ -32,5 +33,5 @@ class FrameType(Entity):
         return header_bytes + self.allocated_bytes
 
     def frame_size(self, header_bytes: int) -> int:
-        """FRAME_CONTROL.FRAME_SIZE: the total in 8-byte units."""
-        return self.total_bytes(header_bytes) // 8
+        """FRAME_CONTROL.FRAME_SIZE: the total in slot units."""
+        return self.total_bytes(header_bytes) // SLOT_BYTES

@@ -7,6 +7,7 @@ from typing import Any
 
 from pydantic import Field, PrivateAttr
 
+from bedrock.bits import BYTE
 from bedrock.collection import Collection
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
@@ -33,7 +34,7 @@ class SlotUnit:
     rule: WidthRule | None = None
 
     def size(self, value: int) -> int:
-        return self.rule.bits(value) // 8 if self.rule is not None else self.fixed_bytes
+        return self.rule.bits(value) // BYTE if self.rule is not None else self.fixed_bytes
 
 
 class SlotRecord[S](Entity, SlotListMixin):
@@ -79,7 +80,7 @@ class SlotRecord[S](Entity, SlotListMixin):
                 if group.bits is None:
                     units.append(SlotUnit(name, align, 0, group.rule))
                     continue
-                if group.bits > SLOT_BYTES * 8:
+                if group.bits > SLOT_BYTES * BYTE:
                     raise LoadError(f"{self.path}: {register.path} is wider than a {SLOT_BYTES}-byte slot")
                 units.append(SlotUnit(name, align, SLOT_BYTES))
         return units

@@ -4,6 +4,7 @@ from typing import ClassVar, Self
 
 from pydantic import model_validator
 
+from bedrock.bits import BYTE
 from bedrock.bits.field import BitField
 from bedrock.bits.layout import LayoutMixin
 from bedrock.entity import Entity
@@ -17,6 +18,6 @@ class PackedSlot[F: BitField](Entity, LayoutMixin[F]):
 
     @model_validator(mode="after")
     def _width(self) -> Self:
-        if self.layout is None or self.layout.width != self.bytes * 8:
-            raise ValueError(f"a packed slot has a {self.bytes * 8}-bit layout")
+        if self.layout is None or self.layout.width != self.bytes * BYTE:
+            raise ValueError(f"a packed slot has a {self.bytes * BYTE}-bit layout")
         return self
