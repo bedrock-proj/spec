@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bedrock.bits import BYTE
 from bedrock.ea.address import ADDRESS_BITS
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
@@ -15,8 +16,8 @@ class PageTableKind(DeclarationKind[Unit, PageTable]):
     def check(self, context: LoadContext, unit: Unit, table: PageTable) -> None:
         _check_linear(table)
         for descriptor in table.descriptors:
-            if descriptor.layout is None or descriptor.layout.width != DESCRIPTOR_BYTES * 8:
-                raise LoadError(f"{descriptor.path}: a descriptor has a {DESCRIPTOR_BYTES * 8}-bit layout")
+            if descriptor.layout is None or descriptor.layout.width != DESCRIPTOR_BYTES * BYTE:
+                raise LoadError(f"{descriptor.path}: a descriptor has a {DESCRIPTOR_BYTES * BYTE}-bit layout")
         _check_walk(table)
         _check_selectors(context, table)
 

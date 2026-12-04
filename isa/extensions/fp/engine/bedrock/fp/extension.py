@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, ValidationInfo
 
+from bedrock.bits import BYTE
 from bedrock.fp.condition import FLOAT_CONDITION
 from bedrock.fp.constant import FloatConstantTable
 from bedrock.fp.ea.float_immediate import FloatImmediateForm
@@ -17,8 +18,8 @@ from bedrock.size import Size
 def _as_wide_as_size(chosen: FloatFormat, info: ValidationInfo) -> FloatFormat:
     """A size is as wide as its format."""
     size_bytes = info.data.get("bytes")
-    if size_bytes is not None and size_bytes * 8 != chosen.bits:
-        raise ValueError(f"the size is {size_bytes * 8} bits, but {chosen} is {chosen.bits}")
+    if size_bytes is not None and size_bytes * BYTE != chosen.bits:
+        raise ValueError(f"the size is {size_bytes * BYTE} bits, but {chosen} is {chosen.bits}")
     return chosen
 
 

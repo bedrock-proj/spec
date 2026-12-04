@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from bedrock.bits import BYTE
 from bedrock.errors import LoadError
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.local_name import LocalName
@@ -41,7 +42,7 @@ class AddressingMixin(WidthMixin):
         """
         bits = self.value_bits(size, where)
         if isinstance(bits, int):
-            return ScaleBytes(bits // 8)
+            return ScaleBytes(bits // BYTE)
         if isinstance(bits, WidthRule) and isinstance(self.width, LocalName):
             target = self.width.get()
             assert isinstance(target, GroupSelectorMixin), "only a register group's width follows a width rule"

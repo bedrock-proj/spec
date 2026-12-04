@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
+from bedrock.bits import BYTE
 from bedrock.collection import NamedByKeyMixin
 from bedrock.entity import Entity
 
@@ -16,4 +17,4 @@ class Size(Entity, NamedByKeyMixin):
 
     @property
     def bits(self) -> int:
-        return self.bytes * 8
+        return self.bytes * BYTE

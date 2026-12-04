@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from bedrock.bits import BYTE
+
 # Bit-diagram metrics: a bit cell and a 7pt Courier character, in pt.
 BIT_CELL = 0.0715625 * 72
 CHARACTER = 4.2
@@ -23,9 +25,9 @@ class Segment:
 
 def byte_strings(bits: str) -> list[str]:
     """The bit string split into its bytes, from bit 7 of its first byte."""
-    if len(bits) % 8:
+    if len(bits) % BYTE:
         raise ValueError(f"bit string of {len(bits)} bits is not whole bytes")
-    return [bits[start : start + 8] for start in range(0, len(bits), 8)]
+    return [bits[start : start + BYTE] for start in range(0, len(bits), BYTE)]
 
 
 def diagram_bytes(bits: str, abbreviations: list[tuple[str, str]]) -> list[list[Segment]]:

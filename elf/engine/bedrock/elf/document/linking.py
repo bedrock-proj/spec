@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from string import capwords
 
+from bedrock.bits import BYTE
 from bedrock.elf.abi import ElfSpec
 from bedrock.elf.linking import GlobalOffsetTable, PltEntry, PltLayout
 from bedrock.elf.property import FeatureBit, Merge, ProgramProperties
@@ -80,7 +81,7 @@ def _plt_rows(entry: PltEntry, layout: PltLayout) -> list[tuple[str, str, str]]:
             use = f"{code(payload.name)} field"
             if relocation is not None:
                 use += rf" of \texttt{{{escape(relocation.name)}}} with addend {payload.offset}"
-            rows.append((f"+0x{offset + payload.offset:02x}", f"{payload.bits // 8} bytes", use))
+            rows.append((f"+0x{offset + payload.offset:02x}", f"{payload.bits // BYTE} bytes", use))
     rows.append(
         (
             f"+0x{layout.padding_offset:02x}",

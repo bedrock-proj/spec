@@ -8,6 +8,7 @@ import re
 import struct
 from dataclasses import dataclass
 
+from bedrock.bits import BYTE
 from bedrock.errors import LoadError
 from bedrock.fp.ea.float_immediate import FloatImmediateForm
 from bedrock.fp.ea.float_payload import FloatPayload
@@ -143,7 +144,7 @@ def _encoding(format_: FloatFormat, value: float) -> int:
 
 
 def _value(format_: FloatFormat, encoding: int) -> float:
-    (value,) = struct.unpack(f"<{STRUCT[format_]}", encoding.to_bytes(format_.bits // 8, "little"))
+    (value,) = struct.unpack(f"<{STRUCT[format_]}", encoding.to_bytes(format_.bits // BYTE, "little"))
     return value
 
 

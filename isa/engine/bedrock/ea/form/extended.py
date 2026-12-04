@@ -4,7 +4,7 @@ from typing import Any, Literal, Self
 
 from pydantic import model_validator
 
-from bedrock.bits import BitPattern, BitPatternField
+from bedrock.bits import BYTE, BitPattern, BitPatternField
 from bedrock.bits.key import Pattern
 from bedrock.collection.emits_keys import EmittedKey
 from bedrock.ea.address import Address
@@ -31,7 +31,7 @@ class ExtendedForm(EaForm):
         return [self.address.notation(self.register_fields(), "displacement")]
 
     def descriptor_length(self) -> int:
-        return self.encoding.width // 8
+        return self.encoding.width // BYTE
 
     def emitted_keys(self, context: LoadContext, parent: Any, where: str) -> list[EmittedKey]:
         return [
@@ -40,7 +40,7 @@ class ExtendedForm(EaForm):
 
     @model_validator(mode="after")
     def _descriptor(self) -> Self:
-        if self.encoding.width % 8:
+        if self.encoding.width % BYTE:
             raise ValueError(f"descriptor {self.encoding.text} is not whole bytes")
         self.address.check_fields(set(self.register_fields()))
         return self

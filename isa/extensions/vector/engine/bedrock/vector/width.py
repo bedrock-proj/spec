@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from bedrock.bits import BYTE
 from bedrock.loader.registry import Registry
 from bedrock.register.width import WidthRule
 from bedrock.vector.max_vlen import MaxVlen
@@ -25,4 +26,4 @@ class MaxVlenWidth(WidthRule):
         return "B", "MAX_VLEN in bytes"
 
     def symbol_value(self, value: int) -> int:
-        return value // 8
+        return value // BYTE
