@@ -1,4 +1,5 @@
 name: SS
 description: "Stack segment."
 encoding: 1
+role: stack_segment
 format: isa/registers/formats/SEGMENT

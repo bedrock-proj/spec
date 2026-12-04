@@ -1,2 +1,3 @@
 name: BASE
 description: The Bedrock base instruction set.
+word: isa/SIZE#Q

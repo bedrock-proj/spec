@@ -1,2 +1,3 @@
 name: MAX_VLEN
 field: isa/extensions/VECTOR/cpuid/indices/PARAMETERS#MAX_VLEN_LOG2_QUADWORDS
+unit: isa/SIZE#Q
