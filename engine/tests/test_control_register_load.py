@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.control_register.kind import CONTROL_REGISTERS
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 
 
-def test_control_registers_load_with_manual_selectors(spec: Any) -> None:
+def test_control_registers_load_with_manual_selectors(spec: IsaSpec) -> None:
     registers = spec.base.content(CONTROL_REGISTERS)
     assert len(registers) == 33
     selectors = {register.name: register.selector for register in registers}
@@ -39,7 +38,7 @@ def test_control_registers_load_with_manual_selectors(spec: Any) -> None:
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 

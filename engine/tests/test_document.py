@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any
 
 import pytest
-from conftest import Tree, once
+from conftest import MakeTree, Tree, once
 
 from bedrock.document import INSTRUCTION_REFERENCE, ea, reference, renderer, select
 from bedrock.document.instruction import chosen_instructions
@@ -16,6 +15,7 @@ from bedrock.errors import LoadError
 from bedrock.generator.document import write
 from bedrock.generator.latex import escape, label
 from bedrock.instruction.kind import INSTRUCTIONS
+from bedrock.isa import IsaSpec
 from bedrock.stack_record.kind import STACK_RECORDS
 
 ADD = "isa/instructions/add/instruction.yaml"
@@ -24,7 +24,7 @@ REFERENCE_LINKS = ("repcc",)
 
 
 @pytest.fixture(scope="session")
-def reference_text(spec: Any, spec_root: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
+def reference_text(spec: IsaSpec, spec_root: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
     """The reference that the spec of spec_root writes, written once per test run."""
 
     def build(output: Path) -> None:
@@ -40,7 +40,7 @@ def test_escape_and_label() -> None:
     assert label("isa/control_registers/UINFO#EVENT_CODE") == "bedrock:isa/control_registers/UINFO:EVENT_CODE"
 
 
-def test_the_reference_has_the_base_chapters(spec: Any, reference_text: str) -> None:
+def test_the_reference_has_the_base_chapters(spec: IsaSpec, reference_text: str) -> None:
     root = Path(__file__).resolve().parents[2]
     document = reference(spec, root)
     assert [files[0] for files in document.chapters[:19]] == [
@@ -130,7 +130,7 @@ def test_the_extension_table_gives_each_unit_with_its_dependencies_and_availabil
     assert label("isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTORFP") in vectorfp
 
 
-def test_the_field_index_links_every_field_of_a_declaration(spec: Any, reference_text: str) -> None:
+def test_the_field_index_links_every_field_of_a_declaration(spec: IsaSpec, reference_text: str) -> None:
     # The canonical field name table of the old manual missed STATUS.UO and STATUS.EDEPTH (goal.md 3절).
     rows = [line.strip() for line in reference_text.splitlines() if line.strip().startswith(r"\BedrockFieldIndexRow{")]
     status = next(
@@ -158,7 +158,7 @@ def test_the_selector_table_gives_access_and_reset(reference_text: str) -> None:
     assert row("PTCR").startswith(r"{read/write}{\texttt{0}}")
 
 
-def test_a_preview_holds_only_the_named_chapters(spec: Any) -> None:
+def test_a_preview_holds_only_the_named_chapters(spec: IsaSpec) -> None:
     document = reference(spec, Path(__file__).resolve().parents[2])
     assert document.only(["encoding", "isa/extensions/fp/chapters/effective_address"]).chapters == [
         ["isa/chapters/encoding/chapter.tex"],
@@ -173,7 +173,7 @@ def test_a_preview_holds_only_the_named_chapters(spec: Any) -> None:
         document.only(["nowhere"])
 
 
-def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: Path) -> None:
+def test_instruction_prose_is_its_detailed_semantics(make_tree: MakeTree, tmp_path: Path) -> None:
     # The chapter prose links to these instructions, so the whole document needs them.
     linked = ["eret", "reset", "rdseg", "push", "rdflags", "wrflags", "rdstatus", "wrstatus", "fcall", "clrlink"]
     linked += ["cpuid", "rdpmc", "rdtime", "cfissave", "cfisrestore", "cfiland", "wait", "wake", "illegal"]
@@ -251,14 +251,14 @@ def test_instruction_prose_is_its_detailed_semantics(make_tree: Any, tmp_path: P
     assert "Detailed Semantics}\nADD adds its operands." in text
 
 
-def test_listed_prose_exists(make_tree: Any) -> None:
+def test_listed_prose_exists(make_tree: MakeTree) -> None:
     tree: Tree = make_tree(["add"])
     (tree.root / "isa/instructions/add/semantics.tex").unlink()
     with pytest.raises(LoadError, match="prose names semantics, but .* does not exist"):
         tree.load()
 
 
-def test_listed_control_register_prose_exists(make_tree: Any) -> None:
+def test_listed_control_register_prose_exists(make_tree: MakeTree) -> None:
     tree: Tree = make_tree()
     (tree.root / "isa/registers/formats/segment/control_registers.tex").unlink()
     with pytest.raises(LoadError, match="control_register_prose names control_registers, but .* does not exist"):
@@ -272,14 +272,14 @@ def test_a_shared_format_section_gives_the_rule_of_its_control_registers_once(re
     assert "accepts a complete valid segment value" in section
 
 
-def test_an_element_inside_a_file_has_no_prose(make_tree: Any) -> None:
+def test_an_element_inside_a_file_has_no_prose(make_tree: MakeTree) -> None:
     tree: Tree = make_tree()
     tree.replace("isa/opcode_space.yaml", '    framing: "0"\n', '    framing: "0"\n    prose: [extrashort]\n')
     with pytest.raises(LoadError, match="only a declaration with a file of its own has prose"):
         tree.load()
 
 
-def test_a_fragment_call_names_a_known_fragment(make_tree: Any, tmp_path: Path) -> None:
+def test_a_fragment_call_names_a_known_fragment(make_tree: MakeTree, tmp_path: Path) -> None:
     tree: Tree = make_tree()
     tree.write("isa/chapters/terminology/chapter.tex", "\\BedrockFragment{isa}{nothing}\n")
     spec = tree.load()
@@ -290,14 +290,14 @@ def test_a_fragment_call_names_a_known_fragment(make_tree: Any, tmp_path: Path) 
         write(reference(spec, tree.root), renderer(spec, tree.root), tmp_path / "out")
 
 
-def test_a_selected_group_writes_its_notation(make_tree: Any) -> None:
+def test_a_selected_group_writes_its_notation(make_tree: MakeTree) -> None:
     tree: Tree = make_tree(["add"])
     tree.replace("isa/registers/general/group.yaml", "notation: Rn\n", "")
     with pytest.raises(LoadError, match="isa/registers/GENERAL has no notation, so .* has no assembler syntax"):
         tree.load()
 
 
-def test_a_shared_cpuid_requirement_shows_once(spec: Any, reference_text: str) -> None:
+def test_a_shared_cpuid_requirement_shows_once(spec: IsaSpec, reference_text: str) -> None:
     text = reference_text
     pages = text.index(r"\subsection{FP Instructions}")
     page = text[text.index(r"\begin{BedrockInstruction}{FADD}", pages) :]
@@ -330,7 +330,7 @@ def test_an_alias_has_its_own_syntax_line(reference_text: str) -> None:
     assert r"\BedrockCodeLine{REP Rn, <instruction>}" in syntax
 
 
-def test_an_extension_adds_a_section_to_instruction_pages(spec: Any, reference_text: str) -> None:
+def test_an_extension_adds_a_section_to_instruction_pages(spec: IsaSpec, reference_text: str) -> None:
     text = reference_text
     pages = text.index(r"\subsection{FPTRANSA Instructions}")
     page = text[text.index(r"\begin{BedrockInstruction}{FSINA}", pages) :]
@@ -387,7 +387,7 @@ def test_the_cpuid_chapters(reference_text: str) -> None:
     )
 
 
-def test_a_name_too_wide_for_its_field_hangs_from_a_leader_line(spec: Any) -> None:
+def test_a_name_too_wide_for_its_field_hangs_from_a_leader_line(spec: IsaSpec) -> None:
     status = spec.registry.get("isa/registers/STATE/STATUS")
     placed = callouts(spans(status.layout, dict(status.fields.labelled())), status.layout.width)
     assert {callout.field.name for callout in placed} == {"UO", "EDEPTH", "IE", "PM", "RF", "TF", "NI", "EA"}
@@ -484,7 +484,7 @@ def test_the_effective_address_chapters(reference_text: str) -> None:
     assert r"\BedrockAnchor{bedrock:isa/EA/BASEPOSTINC}" not in vea
 
 
-def test_the_flags_chapter(spec: Any, reference_text: str) -> None:
+def test_the_flags_chapter(spec: IsaSpec, reference_text: str) -> None:
     root = Path(__file__).resolve().parents[2]
     render = renderer(spec, root)
     text = reference_text
@@ -582,7 +582,7 @@ def test_a_reference_shows_an_owner_only_when_its_name_is_architectural(referenc
     assert rf"\BedrockLink{{{release}}}{{\texttt{{RELEASE}}}}" in text
 
 
-def test_a_reference_in_the_owners_own_prose_shows_no_owner(spec: Any) -> None:
+def test_a_reference_in_the_owners_own_prose_shows_no_owner(spec: IsaSpec) -> None:
     render = renderer(spec, Path(__file__).resolve().parents[2])
     ptcr = spec.registry.get("isa/control_registers/PTCR")
     text, pe = r"\BedrockRef{isa/control_registers/PTCR#PE}", label("isa/control_registers/PTCR#PE")
@@ -614,7 +614,7 @@ def test_the_events_chapter(reference_text: str) -> None:
         assert len(anchors) == 1, path
 
 
-def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: Any) -> None:
+def test_a_sharing_profile_has_a_section_for_its_own_form(make_tree: MakeTree) -> None:
     tree: Tree = make_tree()
     tree.write(
         "isa/extensions/fp/ea/forms/fsp/form.yaml",
@@ -666,7 +666,7 @@ def test_gather_and_scatter_syntax_shows_the_address_form(reference_text: str) -
     assert lines and not [line for line in lines if "address" in line]
 
 
-def test_stack_accesses_follow_table_8_1(spec: Any) -> None:
+def test_stack_accesses_follow_table_8_1(spec: IsaSpec) -> None:
     from bedrock.document.execution import stack_accesses
 
     root = Path(__file__).resolve().parents[2]
@@ -682,7 +682,7 @@ def test_stack_accesses_follow_table_8_1(spec: Any) -> None:
     assert "{\\texttt{ERET}}" not in text
 
 
-def test_stack_records_list_slots_from_the_lowest_address(spec: Any) -> None:
+def test_stack_records_list_slots_from_the_lowest_address(spec: IsaSpec) -> None:
     from bedrock.document.execution import memory_pairs, stack_records
 
     root = Path(__file__).resolve().parents[2]
@@ -695,7 +695,7 @@ def test_stack_records_list_slots_from_the_lowest_address(spec: Any) -> None:
     assert "{\\texttt{MOVUU}}" in pairs and "{\\texttt{ADD}}" not in pairs
 
 
-def test_state_records_lay_out_slots_as_manual_17(spec: Any) -> None:
+def test_state_records_lay_out_slots_as_manual_17(spec: IsaSpec) -> None:
     from bedrock.document.state_record import record, transfers
     from bedrock.state_record.kind import STATE_RECORDS
 
@@ -723,7 +723,7 @@ def _entry(text: str, name: str) -> str:
     return text[start : text.index(r"\end{BedrockInstruction}", start)]
 
 
-def test_an_entry_shows_summary_syntax_flags_semantics_then_encodings(make_tree: Any, tmp_path: Path) -> None:
+def test_an_entry_shows_summary_syntax_flags_semantics_then_encodings(make_tree: MakeTree, tmp_path: Path) -> None:
     # U-219: Summary, Assembler Syntax and the attributes, Detailed Semantics, Encodings.
     tree: Tree = make_tree(["cmp"])
     spec = tree.load()
@@ -743,7 +743,7 @@ def test_an_entry_shows_summary_syntax_flags_semantics_then_encodings(make_tree:
     assert [entry.index(part) for part in parts] == sorted(entry.index(part) for part in parts)
 
 
-def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, tmp_path: Path) -> None:
+def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: MakeTree, tmp_path: Path) -> None:
     # U-205: the legend line under the table names the marks the table shows, and each * flag has its rule line.
     tree: Tree = make_tree(["add", "cmp", "btest"])
     spec = tree.load()
@@ -763,7 +763,7 @@ def test_the_flags_legend_explains_only_the_marks_of_its_table(make_tree: Any, t
     assert r"\BedrockInstructionField{FLAGS}{Not affected.}" in add and "BedrockFlagBlock" not in add
 
 
-def test_copied_flags_share_the_line_of_their_source(make_tree: Any, tmp_path: Path) -> None:
+def test_copied_flags_share_the_line_of_their_source(make_tree: MakeTree, tmp_path: Path) -> None:
     # ERET copies every field of the saved FLAGS value: one mark and one line for all the fields.
     tree: Tree = make_tree(["eret", *REFERENCE_LINKS])
     tree.write("isa/instructions/eret/semantics.tex", "ERET returns from an event.\n")
@@ -776,7 +776,7 @@ def test_copied_flags_share_the_line_of_their_source(make_tree: Any, tmp_path: P
     assert re.findall(r"\\BedrockFlagLine\{([^}]*)\}", eret) == ["Z, N, C, V"]
 
 
-def test_the_fflags_block_follows_the_flags_block(make_tree: Any, tmp_path: Path) -> None:
+def test_the_fflags_block_follows_the_flags_block(make_tree: MakeTree, tmp_path: Path) -> None:
     # U-205: an instruction that declares fflags has an FFLAGS block of the same form under its FLAGS block.
     tree: Tree = make_tree(["fadd", *REFERENCE_LINKS])
     fadd_file = "isa/extensions/fp/instructions/fadd/instruction.yaml"
@@ -808,7 +808,7 @@ def test_the_fflags_block_follows_the_flags_block(make_tree: Any, tmp_path: Path
     ]
 
 
-def test_named_instructions_alone_make_the_instruction_reference(make_tree: Any, tmp_path: Path) -> None:
+def test_named_instructions_alone_make_the_instruction_reference(make_tree: MakeTree, tmp_path: Path) -> None:
     # U-223: --instruction builds the Instruction Reference chapter with only the named instructions, and the parts
     # of the extensions that have one of them.
     tree: Tree = make_tree(["add", "cmp", "fadd"])
@@ -844,7 +844,7 @@ def test_the_summary_table_lists_each_instruction_of_the_set_in_entry_order(refe
     assert r"\BedrockLink{" + label("isa/extensions/FP/instructions/FADD") + "}" in fp and "{ADC}" not in fp
 
 
-def test_the_summary_table_of_a_preview_lists_only_the_named_instructions(make_tree: Any, tmp_path: Path) -> None:
+def test_the_summary_table_of_a_preview_lists_only_the_named_instructions(make_tree: MakeTree, tmp_path: Path) -> None:
     tree: Tree = make_tree(["add", "cmp"])
     spec = tree.load()
     document = select(reference(spec, tree.root), spec, [], chosen_instructions(spec, ["CMP"]))
@@ -853,7 +853,7 @@ def test_the_summary_table_of_a_preview_lists_only_the_named_instructions(make_t
     assert "{CMP}" in table and "{ADD}" not in table
 
 
-def test_named_chapters_and_instructions_make_one_document(make_tree: Any) -> None:
+def test_named_chapters_and_instructions_make_one_document(make_tree: MakeTree) -> None:
     # U-223: --chapter and --instruction together give the named chapters and the Instruction Reference chapter with
     # only the named instructions.
     tree: Tree = make_tree(["add", "cmp", "fadd"])
@@ -865,7 +865,7 @@ def test_named_chapters_and_instructions_make_one_document(make_tree: Any) -> No
     ]
 
 
-def test_the_fmovcr_page_shows_its_constants_where_its_prose_places_them(make_tree: Any, tmp_path: Path) -> None:
+def test_the_fmovcr_page_shows_its_constants_where_its_prose_places_them(make_tree: MakeTree, tmp_path: Path) -> None:
     # U-209: the FMOVCR page has the constant table, its value is a formula in the U-210 symbols and the Name column
     # stays; the prose of FMOVCR places the table.
     tree: Tree = make_tree(["fmovcr", *REFERENCE_LINKS])
@@ -884,7 +884,7 @@ def test_the_fmovcr_page_shows_its_constants_where_its_prose_places_them(make_tr
     assert fmovcr.index("Before the table.") < fmovcr.index(row) < fmovcr.index("After the table.")
 
 
-def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_tree: Any, tmp_path: Path) -> None:
+def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_tree: MakeTree, tmp_path: Path) -> None:
     # User answer of 2026-11-28: no Extension column; the meaning of an added field ends with the extension name.
     # The Events chapter and its error codes link to these instructions.
     tree: Tree = make_tree(["eret", "invdcache", "movuc", "reset", "wrcr", "wrstatus"])
@@ -896,7 +896,7 @@ def test_a_field_that_an_extension_adds_names_the_extension_in_its_meaning(make_
     assert "Extension}" not in text.split(r"\section{Events}")[1]
 
 
-def test_the_meaning_of_an_operand_is_its_kind_then_its_role(make_tree: Any, tmp_path: Path) -> None:
+def test_the_meaning_of_an_operand_is_its_kind_then_its_role(make_tree: MakeTree, tmp_path: Path) -> None:
     # 2026-11-30 "근데 왜 아직도 설명 부실한 곳이 있지": a Field table row says what the operand does in the
     # instruction after its kind, in every form; the size operand shows its kind alone.
     tree: Tree = make_tree(["cmp"])
@@ -922,7 +922,7 @@ def test_the_meaning_of_an_operand_is_its_kind_then_its_role(make_tree: Any, tmp
     assert r"\texttt{size} & Operation size: L or Q\\" in cmp
 
 
-def test_prose_draws_a_format_that_no_register_uses(make_tree: Any, tmp_path: Path) -> None:
+def test_prose_draws_a_format_that_no_register_uses(make_tree: MakeTree, tmp_path: Path) -> None:
     # A value that instructions produce, such as the class bitmap of FCLASS, is a format drawn where prose calls it.
     tree: Tree = make_tree(["cmp"])
     tree.append("isa/registers/formats/format.yaml", "probe")
@@ -953,7 +953,7 @@ def test_prose_draws_a_format_that_no_register_uses(make_tree: Any, tmp_path: Pa
     assert r"\BedrockFieldRow{" + label("isa/registers/formats/PROBE#HIGH") + "}{HIGH}{1}{The high flag.}" in cmp
 
 
-def test_chapter_listed_twice_fails(make_tree: Any) -> None:
+def test_chapter_listed_twice_fails(make_tree: MakeTree) -> None:
     tree: Tree = make_tree()
     tree.replace("isa/chapters/chapter.yaml", "- terminology\n", "- terminology\n- overview\n", 1)
     with pytest.raises(LoadError, match="isa/chapters/chapter.yaml: 'overview' is listed twice"):

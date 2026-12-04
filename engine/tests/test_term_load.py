@@ -2,21 +2,20 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 from bedrock.term.kind import TERMS
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 
-def test_base_terms_are_concepts_from_outside_the_document(spec: Any) -> None:
+def test_base_terms_are_concepts_from_outside_the_document(spec: IsaSpec) -> None:
     names = [term.name for term in spec.base.content(TERMS)]
     assert len(names) == 16
     assert {"logical processor", "architectural state", "opcode", "must be zero", "illegal use"} <= set(names)
@@ -25,13 +24,13 @@ def test_base_terms_are_concepts_from_outside_the_document(spec: Any) -> None:
     assert processor.definition.startswith("An architecturally independent execution context")
 
 
-def test_extension_terms_belong_to_their_extension(spec: Any) -> None:
+def test_extension_terms_belong_to_their_extension(spec: IsaSpec) -> None:
     fp = spec.extensions.label("FP")
     assert [term.name for term in fp.content(TERMS)] == ["floating-point exception condition"]
     assert spec.registry.origin("isa/extensions/FP/terms/FLOATING_POINT_EXCEPTION_CONDITION") == "isa/extensions/FP"
 
 
-def test_a_unit_without_terms_loads(spec: Any) -> None:
+def test_a_unit_without_terms_loads(spec: IsaSpec) -> None:
     assert spec.extensions.label("WAIT").content(TERMS) is None
     assert spec.extensions.label("VECTOR").content(TERMS) is None
 

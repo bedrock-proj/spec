@@ -5,10 +5,9 @@ that more than one shortest encoding takes, and the command that shows both.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.elf.abi import ElfSpec
 from bedrock.elf.relocation import Relocation
@@ -63,7 +62,9 @@ def choices(encodings: list[Encoding]) -> list[str]:
     return [", ".join(choice for way in encoding.ways for choice in way.choices) for encoding in encodings]
 
 
-def test_address_without_its_displacement_takes_a_displacement_of_zero(spec_templates: Any) -> None:
+def test_address_without_its_displacement_takes_a_displacement_of_zero(
+    spec_templates: tuple[list[Template], frozenset[str]],
+) -> None:
     # ADD.L 5, [R1]: the EA form without a displacement, or GPRDISP with a displacement of 0.
     encodings = taken(spec_templates, "ADD.L 5, [R1]")
     assert {"GPR", "GPRDISP disp8s"} <= set(choices(encodings))
@@ -71,36 +72,42 @@ def test_address_without_its_displacement_takes_a_displacement_of_zero(spec_temp
     assert "GPR" not in choices(taken(spec_templates, "ADD.L 5, [R1 + 0]"))
 
 
-def test_value_outside_a_signed_immediate_at_the_operation_width(spec_templates: Any) -> None:
+def test_value_outside_a_signed_immediate_at_the_operation_width(
+    spec_templates: tuple[list[Template], frozenset[str]],
+) -> None:
     # In ADD.Q 255, [R1], imm8s gives -1 at width 64, so the value takes imm16s.
     shortest = taken(spec_templates, "ADD.Q 255, [R1]")[0]
     assert shortest.template.payloads == ("<imm16s>",)
 
 
-def test_operands_that_must_differ(spec_templates: Any) -> None:
+def test_operands_that_must_differ(spec_templates: tuple[list[Template], frozenset[str]]) -> None:
     assert taken(spec_templates, "DIVMODU.Q R1, R2, R2") == []
     assert taken(spec_templates, "DIVMODU.Q R1, R2, R3")
 
 
-def test_floating_point_immediate_by_the_format_that_holds_it(spec_templates: Any) -> None:
+def test_floating_point_immediate_by_the_format_that_holds_it(
+    spec_templates: tuple[list[Template], frozenset[str]],
+) -> None:
     # 0.1 in the S format is a binary32 value; in the D format binary32 does not hold it.
     assert choices(taken(spec_templates, "FADD.S 0.1, F2"))[0] == "IMM immsf"
     assert choices(taken(spec_templates, "FADD.D 0.1, F2")) == ["IMM immdf"]
     assert choices(taken(spec_templates, "FADD.D 0.5, F2"))[0] == "IMM immsf"
 
 
-def test_instruction_statement_in_parentheses(spec_templates: Any) -> None:
+def test_instruction_statement_in_parentheses(spec_templates: tuple[list[Template], frozenset[str]]) -> None:
     assert taken(spec_templates, "REPNE R3, (CMP.B R4, [R1++])")
 
 
-def test_length_request_takes_only_extended_forms(spec_templates: Any) -> None:
+def test_length_request_takes_only_extended_forms(spec_templates: tuple[list[Template], frozenset[str]]) -> None:
     # ADD.Q 8, SP has a 1-byte extrashort form; with LEN 8 only the medium form with imm16s or imm32s takes it.
     assert taken(spec_templates, "ADD.Q 8, SP")[0].length == 1
     assert [encoding.length for encoding in taken(spec_templates, "LEN 8, ADD.Q 8, SP")] == [5, 7]
 
 
 @pytest.mark.parametrize("length", [18, 99])
-def test_length_request_that_the_length_field_cannot_give(spec_templates: Any, length: int) -> None:
+def test_length_request_that_the_length_field_cannot_give(
+    spec_templates: tuple[list[Template], frozenset[str]], length: int
+) -> None:
     # L is 4 bits with base 3 and the value 15 invalid, so it gives 3 through 17 bytes.
     with pytest.raises(ValueError, match=rf"\b{length}\b"):
         taken(spec_templates, f"LEN {length}, MOV.Q 5, R0")
@@ -118,7 +125,7 @@ def probe_ties(tree: Tree, forms: str) -> list[str]:
     return [tie.describe() for tie in ties(templates(read_isa(tree.root).registry))]
 
 
-def test_assembler_rejects_a_line_with_two_shortest_encodings(make_tree: Any) -> None:
+def test_assembler_rejects_a_line_with_two_shortest_encodings(make_tree: MakeTree) -> None:
     tree = make_tree()
     tree.instruction("probe", HEADER + SHORT_A + SHORT_B)
     assembler = Assembler(read_isa(tree.root).registry)
@@ -126,23 +133,23 @@ def test_assembler_rejects_a_line_with_two_shortest_encodings(make_tree: Any) ->
         assembler.assemble("PROBE PAIR0")
 
 
-def test_two_forms_of_one_length_that_take_one_line(make_tree: Any) -> None:
+def test_two_forms_of_one_length_that_take_one_line(make_tree: MakeTree) -> None:
     (found,) = probe_ties(make_tree(), SHORT_A + SHORT_B)
     assert found.splitlines()[0] == "PROBE PAIR0  (2 bytes)"
     assert "PROBE form 0 00001000000rrr; 2 bytes" in found
     assert "PROBE form 1 00001000001rrr; 2 bytes" in found
 
 
-def test_a_shorter_form_that_takes_the_lines_leaves_no_tie(make_tree: Any) -> None:
+def test_a_shorter_form_that_takes_the_lines_leaves_no_tie(make_tree: MakeTree) -> None:
     assert probe_ties(make_tree(), SHORT_A + SHORT_B + EXTRASHORT) == []
 
 
-def test_a_shorter_form_that_an_extension_gives_does_not_cover(make_tree: Any) -> None:
+def test_a_shorter_form_that_an_extension_gives_does_not_cover(make_tree: MakeTree) -> None:
     (found,) = probe_ties(make_tree(), SHORT_A + SHORT_B + EXTRASHORT + CRC)
     assert found.splitlines()[0] == "PROBE PAIR0  (2 bytes)"
 
 
-def test_length_request_compares_only_extended_forms(make_tree: Any) -> None:
+def test_length_request_compares_only_extended_forms(make_tree: MakeTree) -> None:
     # The short form is shorter without a request; with LEN n, only the two long forms encode the line.
     (found,) = probe_ties(make_tree(), LONG_A + LONG_B + SHORT_A)
     assert found.splitlines()[0] == "LEN 4, PROBE PAIR0  (4 bytes)"

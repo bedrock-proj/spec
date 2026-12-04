@@ -5,15 +5,16 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 
 FP = "isa/extensions/fp/state_records/user.yaml"
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 
@@ -22,7 +23,7 @@ def offsets(record: Any, value: int = 0) -> tuple[dict[str, int], int]:
     return {unit.name: unit.offset for unit in placed}, size
 
 
-def test_base_records_follow_sections_17_1_and_17_2(spec: Any) -> None:
+def test_base_records_follow_sections_17_1_and_17_2(spec: IsaSpec) -> None:
     user, size = offsets(spec.registry.get("isa/state_records/USER"))
     assert size == 192 and (user["R15"], user["GS0"], user["FLAGS"], user["LPC"], user["LPA"]) == (
         0x78,
@@ -36,14 +37,14 @@ def test_base_records_follow_sections_17_1_and_17_2(spec: Any) -> None:
     assert offsets(supervisor)[1] == 8 and packed.layout.run("D").lsb == 16 and packed.layout.run("S").msb == 15
 
 
-def test_fp_record_follows_section_17_3(spec: Any) -> None:
+def test_fp_record_follows_section_17_3(spec: IsaSpec) -> None:
     fp, size = offsets(spec.registry.get("isa/extensions/FP/state_records/USER"))
     assert size == 192 and (fp["FFLAGS"], fp["FSTATUS"], fp["PRESENCE"]) == (0x80, 0x88, 0x90)
     presence = spec.registry.get("isa/extensions/FP/state_records/USER#PRESENCE")
     assert (presence.layout.run("f").lsb, presence.layout.run("s").lsb) == (16, 17)
 
 
-def test_vector_record_size_follows_section_17_4(spec: Any) -> None:
+def test_vector_record_size_follows_section_17_4(spec: IsaSpec) -> None:
     record = spec.registry.get("isa/extensions/VECTOR/state_records/USER")
     for vlen in (128, 256, 512, 1024, 2048):
         b = vlen // 8
@@ -54,7 +55,7 @@ def test_vector_record_size_follows_section_17_4(spec: Any) -> None:
     assert offsets(record, 128)[0]["STATUS"] == 8 and status.layout.run("S").lsb == 16
 
 
-def test_cfi_record_follows_section_17_5(spec: Any) -> None:
+def test_cfi_record_follows_section_17_5(spec: IsaSpec) -> None:
     assert offsets(spec.registry.get("isa/extensions/CFI/state_records/SUPERVISOR")) == ({"LKL": 0, "LKH": 8}, 16)
 
 

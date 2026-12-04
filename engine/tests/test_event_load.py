@@ -2,23 +2,22 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
 from bedrock.event.kind import EVENT_CLASSES, FRAME_TYPES
+from bedrock.isa import IsaSpec
 
 EXCEPTION = "isa/event/classes/EXCEPTION"
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 
-def test_classes_follow_table_14_1(spec: Any) -> None:
+def test_classes_follow_table_14_1(spec: IsaSpec) -> None:
     classes = spec.base.content(EVENT_CLASSES)
     assert [(c.name, c.value, c.selector_policy) for c in classes] == [
         ("EXCEPTION", 0, "fixed"),
@@ -27,7 +26,7 @@ def test_classes_follow_table_14_1(spec: Any) -> None:
     ]
 
 
-def test_event_codes_follow_table_14_2(spec: Any) -> None:
+def test_event_codes_follow_table_14_2(spec: IsaSpec) -> None:
     exception = spec.registry.get(EXCEPTION)
     codes = {event.name: exception.code(event) for event in exception.events}
     assert codes["SINGLE_STEP"] == 0x00 and codes["SYSTEM_CALL"] == 0x03 and codes["DIVIDE_BY_ZERO"] == 0x04
@@ -38,7 +37,7 @@ def test_event_codes_follow_table_14_2(spec: Any) -> None:
     assert spec.registry.origin(f"{EXCEPTION}/FLOATING_POINT_EXCEPTION") == "isa/extensions/FP"
 
 
-def test_frame_header_follows_figure_14_2(spec: Any) -> None:
+def test_frame_header_follows_figure_14_2(spec: IsaSpec) -> None:
     frame = spec.registry.get("isa/event/FRAME")
     placed, size = frame.layout()
     assert size == 64 and [(unit.name, unit.offset) for unit in placed][::2] == [
@@ -59,7 +58,7 @@ def test_frame_header_follows_figure_14_2(spec: Any) -> None:
     ]
 
 
-def test_frame_types_follow_table_14_6(spec: Any) -> None:
+def test_frame_types_follow_table_14_6(spec: IsaSpec) -> None:
     types = spec.base.content(FRAME_TYPES)
     assert [
         (
@@ -80,7 +79,7 @@ def test_frame_types_follow_table_14_6(spec: Any) -> None:
     ]
 
 
-def test_error_codes_follow_section_14_7(spec: Any) -> None:
+def test_error_codes_follow_section_14_7(spec: IsaSpec) -> None:
     page = spec.registry.get(f"{EXCEPTION}/PAGE_NOT_PRESENT").error_layout
     assert page.path == "isa/event/error_codes/PAGE_ERROR_CODE"
     assert (page.layout.run("C").lsb, page.layout.run("V").lsb, page.layout.run("Z").lsb) == (8, 12, 27)
@@ -90,7 +89,7 @@ def test_error_codes_follow_section_14_7(spec: Any) -> None:
     assert spec.registry.get(f"{EXCEPTION}/SYSTEM_CALL").error_layout is None
 
 
-def test_saved_pc_follows_section_14_1(spec: Any) -> None:
+def test_saved_pc_follows_section_14_1(spec: IsaSpec) -> None:
     # Manual 14.1: a fault saves the faulting instruction and a trap saves the following instruction.
     saved = {
         name: spec.registry.get(f"{EXCEPTION}/{name}").saved_pc.value
@@ -105,7 +104,7 @@ def test_saved_pc_follows_section_14_1(spec: Any) -> None:
     }
 
 
-def test_decode_default_events(spec: Any) -> None:
+def test_decode_default_events(spec: IsaSpec) -> None:
     assert spec.registry.get("isa/OPCODE_SPACE").default_event.get().name == "INVALID_OPCODE"
     assert spec.registry.get("isa/extensions/VECTOR/VEA").default_event.get().name == "INVALID_ADDRESSING_FORM"
 

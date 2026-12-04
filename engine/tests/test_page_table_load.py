@@ -2,23 +2,22 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 from bedrock.page_table.kind import PAGE_TABLE
 
 FILE = "isa/page_table/page_table.yaml"
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 
-def test_formats_differ_only_in_their_root(spec: Any) -> None:
+def test_formats_differ_only_in_their_root(spec: IsaSpec) -> None:
     table = spec.base.content(PAGE_TABLE)
     assert table.path == "isa/PAGE_TABLE"
     la45, la56 = table.formats
@@ -38,7 +37,7 @@ def test_formats_differ_only_in_their_root(spec: Any) -> None:
     assert spec.registry.get("isa/PAGE_TABLE#LA56") is la56
 
 
-def test_descriptors_follow_tables_7_2_and_7_4(spec: Any) -> None:
+def test_descriptors_follow_tables_7_2_and_7_4(spec: IsaSpec) -> None:
     leaf = spec.registry.get("isa/PAGE_TABLE#LEAF")
     assert (leaf.layout.run("F").msb, leaf.layout.run("F").lsb, leaf.layout.run("M").lsb) == (55, 14, 2)
     pointer = spec.registry.get("isa/PAGE_TABLE#TABLE")
@@ -94,7 +93,7 @@ def test_tt_value_without_a_format(tree: Tree) -> None:
         tree.load()
 
 
-def test_walk_reads_the_fields_the_descriptors_name(spec: Any) -> None:
+def test_walk_reads_the_fields_the_descriptors_name(spec: IsaSpec) -> None:
     # Manual 7.5: a leaf gives the page frame in PFN, a table pointer the next table object in NEXT_TABLE, and the
     # layout selector T is 0 in a leaf and 1 in a table pointer; PTCR.ROOT_PAGE gives the root table object.
     table = spec.base.content(PAGE_TABLE)

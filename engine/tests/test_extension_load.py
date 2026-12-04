@@ -5,23 +5,23 @@ from __future__ import annotations
 import re
 import shutil
 import textwrap
-from typing import Any
 
 import pytest
-from conftest import SPEC, Tree, with_placeholder_roles
+from conftest import SPEC, MakeTree, Tree, with_placeholder_roles
 
 from bedrock.errors import LoadError
 from bedrock.instruction.kind import INSTRUCTIONS
+from bedrock.isa import IsaSpec
 from bedrock.size.kind import SIZE
 
 
-def test_each_unit_knows_its_own_file(spec: Any) -> None:
+def test_each_unit_knows_its_own_file(spec: IsaSpec) -> None:
     fp = spec.extensions.label("FP")
     assert (spec.base.source_file, spec.base.root) == ("isa/base.yaml", "isa")
     assert (fp.source_file, fp.root) == ("isa/extensions/fp/extension.yaml", "isa/extensions/fp")
 
 
-def test_extensions_load_with_their_sizes(spec: Any) -> None:
+def test_extensions_load_with_their_sizes(spec: IsaSpec) -> None:
     fp, vector = spec.extensions.label("FP"), spec.extensions.label("VECTOR")
 
     assert (fp.path, fp.name, vector.name) == ("isa/extensions/FP", "FP", "VECTOR")
@@ -131,7 +131,7 @@ flags: {{write: {{Z: unchanged, N: unchanged, C: unchanged, V: unchanged}}}}
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     made: Tree = make_tree(extensions=())
     availability_bits(made, [])
     return made
@@ -219,7 +219,7 @@ def test_size_set_row_can_point_at_a_size_of_another_unit(tree: Tree) -> None:
     assert [(row.names()[0], row.target.bytes) for row in rows] == [("S", 4), ("Q", 8)]
 
 
-def test_extension_directory_follows_figure_16_4(spec: Any) -> None:
+def test_extension_directory_follows_figure_16_4(spec: IsaSpec) -> None:
     directory = spec.registry.get("isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY")
     leaves = directory.discovery_leaves()
     bits = {unit.name: leaves[unit.availability.path] for unit in spec.extensions}
@@ -281,7 +281,7 @@ def test_size_set_rows_name_each_size_once(tree: Tree) -> None:
         tree.load()
 
 
-def test_an_extension_field_takes_only_reserved_bits(make_tree: Any) -> None:
+def test_an_extension_field_takes_only_reserved_bits(make_tree: MakeTree) -> None:
     # Open Question 3: an extension adds a field only in reserved bits of a base layout; bit 12 of FRAME_CONTROL is
     # SAVED_DFA.
     tree: Tree = make_tree()
@@ -290,7 +290,7 @@ def test_an_extension_field_takes_only_reserved_bits(make_tree: Any) -> None:
         tree.load()
 
 
-def test_two_extensions_cannot_add_fields_in_the_same_bits(make_tree: Any) -> None:
+def test_two_extensions_cannot_add_fields_in_the_same_bits(make_tree: MakeTree) -> None:
     # Open Question 3: once one extension adds a field in a reserved bit, the bit is no longer reserved.
     tree: Tree = make_tree()
     tree.write(
@@ -311,7 +311,7 @@ def test_two_extensions_cannot_add_fields_in_the_same_bits(make_tree: Any) -> No
         tree.load()
 
 
-def test_cfi_names_the_landing_instructions(spec: Any) -> None:
+def test_cfi_names_the_landing_instructions(spec: IsaSpec) -> None:
     # U-262: CFILAND and BKPT pass the landing check.
     landing = spec.registry.get("isa/extensions/CFI/LANDING")
     assert [instruction.path for instruction in landing.instructions] == [
@@ -320,7 +320,7 @@ def test_cfi_names_the_landing_instructions(spec: Any) -> None:
     ]
 
 
-def test_the_base_loads_without_cfi(make_tree: Any) -> None:
+def test_the_base_loads_without_cfi(make_tree: MakeTree) -> None:
     tree: Tree = make_tree(instructions=["bkpt"], extensions=())
     availability_bits(tree, [])
     loaded = tree.load()

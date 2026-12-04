@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
 
@@ -32,7 +30,7 @@ forms:
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 

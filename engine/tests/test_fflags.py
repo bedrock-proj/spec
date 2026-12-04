@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import re
-from typing import Any
 
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
 
@@ -14,7 +13,7 @@ FADD = "isa/extensions/fp/instructions/fadd/instruction.yaml"
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree(["fadd"])
 
 
@@ -43,7 +42,7 @@ def test_an_fp_instruction_declares_fflags(tree: Tree) -> None:
         tree.load()
 
 
-def test_a_base_instruction_takes_no_fflags(make_tree: Any) -> None:
+def test_a_base_instruction_takes_no_fflags(make_tree: MakeTree) -> None:
     tree: Tree = make_tree()
     tree.instruction(
         "probe",

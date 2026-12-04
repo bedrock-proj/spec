@@ -2,23 +2,22 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 from bedrock.operand_table.kind import CONDITION_CODE
 
 
-def test_condition_codes_follow_table_9_1(spec: Any) -> None:
+def test_condition_codes_follow_table_9_1(spec: IsaSpec) -> None:
     table = spec.base.content(CONDITION_CODE)
     assert table.path == "isa/CONDITION_CODE" and table.width == 4
     assert [(row.name, row.value) for row in table.rows][:4] == [("T", 0), ("F", 1), ("EQ", 2), ("NE", 3)]
     assert spec.registry.get("isa/CONDITION_CODE#UGE").aliases == ["NC"]
 
 
-def test_setcc_allows_every_condition_but_t_and_f(spec: Any) -> None:
+def test_setcc_allows_every_condition_but_t_and_f(spec: IsaSpec) -> None:
     setcc = spec.registry.get("isa/instructions/SETcc")
     form = setcc.forms[0]
     key = form.opcode_key(form.variants[0], "SETcc")
@@ -26,7 +25,7 @@ def test_setcc_allows_every_condition_but_t_and_f(spec: Any) -> None:
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree(instructions=["setcc"])
 
 

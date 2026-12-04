@@ -4,18 +4,17 @@ IEEE-754 binary32 and binary64 formats.
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 
 FMOVCR = "isa/extensions/fp/instructions/fmovcr"
 TABLE = "isa/extensions/FP/instructions/FMOVCR/CONSTANT"
 
 
-def test_constants_have_both_formats(spec: Any) -> None:
+def test_constants_have_both_formats(spec: IsaSpec) -> None:
     table = spec.registry.get(TABLE)
     rows = {row.name: row for row in table.rows}
     assert len(rows) == 40 and type(table).__name__ == "FloatConstantTable"
@@ -33,7 +32,7 @@ def test_constants_have_both_formats(spec: Any) -> None:
     assert (rows["EPSILON"].s, rows["EPSILON"].d) == (0x34000000, 0x3CB0000000000000)
 
 
-def test_fmovcr_selects_a_listed_constant(spec: Any) -> None:
+def test_fmovcr_selects_a_listed_constant(spec: IsaSpec) -> None:
     fmovcr = spec.registry.get("isa/extensions/FP/instructions/FMOVCR")
     assert [table.path for table in fmovcr.tables] == [TABLE]
     operand = next(iter(fmovcr.forms)).payload.label("fconst_id")
@@ -41,21 +40,21 @@ def test_fmovcr_selects_a_listed_constant(spec: Any) -> None:
     assert len(names) == 40 and names[:2] == ["ZERO", "NEG_ZERO"]
 
 
-def test_a_listed_table_file_exists(make_tree: Any) -> None:
+def test_a_listed_table_file_exists(make_tree: MakeTree) -> None:
     tree: Tree = make_tree(["fmovcr"])
     tree.replace(f"{FMOVCR}/instruction.yaml", "operand_tables: [constant]", "operand_tables: [constants]")
     with pytest.raises(LoadError, match="names constants, which does not exist"):
         tree.load()
 
 
-def test_a_table_kind_is_one_the_unit_sees(make_tree: Any) -> None:
+def test_a_table_kind_is_one_the_unit_sees(make_tree: MakeTree) -> None:
     tree: Tree = make_tree(["fmovcr"])
     tree.replace(f"{FMOVCR}/constant.yaml", "kind: float_constant", "kind: other")
     with pytest.raises(LoadError, match="instruction table kind 'other' is not one of float_constant"):
         tree.load()
 
 
-def test_only_the_owner_selects_its_table(make_tree: Any) -> None:
+def test_only_the_owner_selects_its_table(make_tree: MakeTree) -> None:
     tree: Tree = make_tree(["fmovcr"])
     tree.instruction(
         "other",

@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import textwrap
-from typing import Any
 
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
 from bedrock.instruction.kind import INSTRUCTIONS
-from bedrock.isa import read_isa
+from bedrock.isa import IsaSpec, read_isa
 
 
-def test_add_loads_with_manual_encodings(spec: Any) -> None:
+def test_add_loads_with_manual_encodings(spec: IsaSpec) -> None:
     add = spec.base.content(INSTRUCTIONS).label("ADD")
 
     assert add.path == "isa/instructions/ADD"
@@ -67,7 +66,7 @@ def register_form(encoding: str = "00001zssssdddd", allowed: str = "") -> str:
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 
@@ -378,7 +377,7 @@ FP_FORM = """\
 """
 
 
-def test_extension_adds_forms_to_a_base_instruction(make_tree: Any) -> None:
+def test_extension_adds_forms_to_a_base_instruction(make_tree: MakeTree) -> None:
     tree = make_tree(instructions=["add"])
     tree.write(
         "isa/extensions/fp/instructions/add/instruction.yaml",
@@ -389,14 +388,14 @@ def test_extension_adds_forms_to_a_base_instruction(make_tree: Any) -> None:
     assert len(add.forms) == 11 and add.forms[10].fields.label("s").group.get().identity == "FLOAT"
 
 
-def test_the_keys_of_an_instruction_operand_table_are_checked(make_tree: Any) -> None:
+def test_the_keys_of_an_instruction_operand_table_are_checked(make_tree: MakeTree) -> None:
     tree = make_tree(instructions=["fmovcr"])
     tree.replace("isa/extensions/fp/instructions/fmovcr/constant.yaml", "{value: 0x01,", "{value: 0x00,")
     with pytest.raises(LoadError, match="key 0x0 in .*FMOVCR/CONSTANT numbers conflicts"):
         tree.load()
 
 
-def test_added_forms_follow_the_adding_unit(make_tree: Any) -> None:
+def test_added_forms_follow_the_adding_unit(make_tree: MakeTree) -> None:
     tree = make_tree(instructions=["add"])
     tree.write(
         "isa/extensions/vector/instructions/add/instruction.yaml",
@@ -437,7 +436,7 @@ def test_every_instruction_gives_its_operands_roles(tree: Tree) -> None:
         tree.load()
 
 
-def test_repcc_eligible_needs_rep_eligible(make_tree: Any) -> None:
+def test_repcc_eligible_needs_rep_eligible(make_tree: MakeTree) -> None:
     tree = make_tree(instructions=["mulhu"])
     tree.replace(
         "isa/instructions/mulhu/instruction.yaml",

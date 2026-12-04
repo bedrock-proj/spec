@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.cpuid.kind import CPUID_CLASSES, CPUID_INDICES
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 from bedrock.value_set import ValueRange
 
 CLASSES = "isa/cpuid/classes"
 
 
-def test_classes_and_leaves_follow_table_16_3(spec: Any) -> None:
+def test_classes_and_leaves_follow_table_16_3(spec: IsaSpec) -> None:
     classes = spec.base.content(CPUID_CLASSES)
     assert [(item.name, item.value) for item in classes] == [("BASE", 0), ("EXTENSION", 1), ("IMPLEMENTATION", 2)]
     leaves = [(leaf.name, leaf.leaf) for item in classes for leaf in item.leaves]
@@ -40,7 +39,7 @@ def test_classes_and_leaves_follow_table_16_3(spec: Any) -> None:
     ]
 
 
-def test_extension_indices_are_in_its_own_leaf(spec: Any) -> None:
+def test_extension_indices_are_in_its_own_leaf(spec: IsaSpec) -> None:
     flag = spec.registry.get("isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT")
     assert flag.kind == "predicate"
     directory = spec.registry.get("isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY")
@@ -49,7 +48,7 @@ def test_extension_indices_are_in_its_own_leaf(spec: Any) -> None:
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 
@@ -100,7 +99,7 @@ def test_a_fixed_value_fits_its_field(tree: Tree) -> None:
         tree.load()
 
 
-def test_a_range_without_an_end_runs_to_the_largest_value_of_its_field(spec: Any) -> None:
+def test_a_range_without_an_end_runs_to_the_largest_value_of_its_field(spec: IsaSpec) -> None:
     # SLOT_COUNT declares {start: 4} in 16 bits and LEVEL {start: 1} in 4 bits; PABITS declares both ends.
     leaves = "isa/cpuid/classes/IMPLEMENTATION"
     for index, field, start, end in [

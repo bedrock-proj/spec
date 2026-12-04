@@ -3,23 +3,23 @@
 from __future__ import annotations
 
 import re
-from typing import Any
 
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 
 FSINA = "isa/extensions/fptransa/instructions/fsina/instruction.yaml"
 FCOSA = "isa/extensions/fptransa/instructions/fcosa/instruction.yaml"
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree(instructions=["fsina", "fcosa", "add"])
 
 
-def test_contracts_follow_table_16_10(spec: Any) -> None:
+def test_contracts_follow_table_16_10(spec: IsaSpec) -> None:
     fsina = spec.registry.get("isa/extensions/FPTRANSA/instructions/FSINA").accuracy_contract
     assert (fsina.contract_id, fsina.reference) == (1, r"$\sin(x)$ in radians")
     assert fsina.anchor_texts() == [r"$\sin(+0) = +0$", r"$\sin(-0) = -0$"]
@@ -49,7 +49,7 @@ def test_contract_ids_do_not_repeat(tree: Tree) -> None:
         tree.load()
 
 
-def test_the_properties_of_a_contract_are_declarations_that_read_as_prose(spec: Any) -> None:
+def test_the_properties_of_a_contract_are_declarations_that_read_as_prose(spec: IsaSpec) -> None:
     # U-276: FCOSA declares its symmetry, two monotonic intervals and its range.
     fcosa = spec.registry.get("isa/extensions/FPTRANSA/instructions/FCOSA").accuracy_contract
     assert fcosa.property_texts() == [
@@ -66,7 +66,7 @@ def test_a_contract_value_outside_the_notation_is_rejected(tree: Tree) -> None:
         tree.load()
 
 
-def test_anchor_has_a_result_for_each_notation(make_tree: Any) -> None:
+def test_anchor_has_a_result_for_each_notation(make_tree: MakeTree) -> None:
     tree = make_tree(instructions=["fsincosa"])
     fsincosa = "isa/extensions/fptransa/instructions/fsincosa/instruction.yaml"
     tree.replace(fsincosa, "{source: '-0', result: ['-0', '+1']}", "{source: '-0', result: '-0'}")

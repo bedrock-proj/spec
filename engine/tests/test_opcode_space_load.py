@@ -2,22 +2,21 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
+from bedrock.isa import IsaSpec
 
 TABLE = "isa/opcode_space.yaml"
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 
-def test_extended_spaces_encode_their_length(spec: Any) -> None:
+def test_extended_spaces_encode_their_length(spec: IsaSpec) -> None:
     table = spec.registry.get("isa/OPCODE_SPACE")
     lengths = {space.name: (space.bytes, table.extended(space)) for space in table.spaces}
     assert lengths["EXTRASHORT"] == (1, False) and lengths["SHORT"] == (2, False)

@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import pytest
-from conftest import Tree
+from conftest import MakeTree, Tree
 
 from bedrock.errors import LoadError
-from bedrock.isa import read_isa
+from bedrock.isa import IsaSpec, read_isa
 from bedrock.register.group import RegisterGroup
 
 
-def test_registers_load_with_manual_layouts(spec: Any) -> None:
+def test_registers_load_with_manual_layouts(spec: IsaSpec) -> None:
     general = spec.registry.get("isa/registers/GENERAL")
     assert [(r.name, r.path, r.encoding) for r in general.members][:2] == [
         ("R0", "isa/registers/GENERAL/R0", 0),
@@ -40,7 +39,7 @@ def test_registers_load_with_manual_layouts(spec: Any) -> None:
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     return make_tree()
 
 
@@ -96,7 +95,7 @@ def test_a_read_group_has_the_width_rule_that_its_width_names(spec_root: Path) -
     assert sorted(group.rule.name for group in groups if group.rule is not None) == ["MAX_VLEN", "MAX_VLEN/8"]
 
 
-def test_max_vlen_takes_the_values_of_its_cpuid_field(spec: Any) -> None:
+def test_max_vlen_takes_the_values_of_its_cpuid_field(spec: IsaSpec) -> None:
     # goal U: MAX_VLEN is a power of two from 64 through 2048 bits, and MAX_VLEN_LOG2_QUADWORDS is 0 through 5.
     vector = spec.registry.get("isa/extensions/VECTOR/registers/VECTOR")
     predicate = spec.registry.get("isa/extensions/VECTOR/registers/PREDICATE")
@@ -160,7 +159,7 @@ def test_layout_letters_match_fields(tree: Tree) -> None:
         tree.load()
 
 
-def test_a_register_another_unit_adds_belongs_to_that_unit(spec: Any) -> None:
+def test_a_register_another_unit_adds_belongs_to_that_unit(spec: IsaSpec) -> None:
     """FP adds FP_STATE_MODIFIED to the base HIDDEN group through a member directory of its own."""
     hidden = spec.registry.get("isa/registers/HIDDEN")
     added = spec.registry.get("isa/registers/HIDDEN/FP_STATE_MODIFIED")
@@ -169,7 +168,7 @@ def test_a_register_another_unit_adds_belongs_to_that_unit(spec: Any) -> None:
     assert added.source_file == "isa/extensions/fp/registers/hidden/fp_state_modified/register.yaml"
 
 
-def test_the_group_holds_a_register_another_unit_adds(spec: Any) -> None:
+def test_the_group_holds_a_register_another_unit_adds(spec: IsaSpec) -> None:
     """The holder of FP_STATE_MODIFIED is the base HIDDEN group, not FP, the unit that declares it (U-108)."""
     added = spec.registry.get("isa/registers/HIDDEN/FP_STATE_MODIFIED")
     assert spec.registry.parent(added, RegisterGroup) is spec.registry.get("isa/registers/HIDDEN")
@@ -199,7 +198,7 @@ def test_augment_only_into_units_it_depends_on(tree: Tree) -> None:
         tree.load()
 
 
-def test_fixed_register_operand_points_at_a_register(make_tree: Any) -> None:
+def test_fixed_register_operand_points_at_a_register(make_tree: MakeTree) -> None:
     tree = make_tree(instructions=["add"])
     tree.replace(
         "isa/instructions/add/instruction.yaml",
@@ -221,7 +220,7 @@ def test_reset_from_another_register(tree: Tree) -> None:
     assert reset.warm == "preserve" and reset.cold.source.get().name == "R0"
 
 
-def test_register_operands_point_at_their_group(spec: Any) -> None:
+def test_register_operands_point_at_their_group(spec: IsaSpec) -> None:
     fadd = spec.registry.get("isa/extensions/FP/instructions/FADD").forms[0]
     assert fadd.fields.label("s").group.get() is spec.registry.get("isa/extensions/FP/registers/FLOAT")
     add = spec.registry.get("isa/instructions/ADD").forms
@@ -243,19 +242,19 @@ def test_array_member_cannot_take_the_path_of_another_member(tree: Tree) -> None
         tree.load()
 
 
-def test_segment_group_has_an_unselectable_cs(spec: Any) -> None:
+def test_segment_group_has_an_unselectable_cs(spec: IsaSpec) -> None:
     segment = spec.registry.get("isa/registers/SEGMENT")
     assert [(r.name, r.encoding) for r in segment.members][:4] == [("CS", None), ("DS", 0), ("SS", 1), ("XS", 2)]
 
 
-def test_cs_resets_to_a_window_over_every_offset(spec: Any) -> None:
+def test_cs_resets_to_a_window_over_every_offset(spec: IsaSpec) -> None:
     # U-237: CS resets to base 0 with E = 63, M = 127 and B = 0; the other segment registers reset to 0 (disabled).
     cs, ds = spec.registry.get("isa/registers/SEGMENT/CS"), spec.registry.get("isa/registers/SEGMENT/DS")
     assert (cs.reset.warm, cs.reset.cold) == (0x0000000000003FFE, 0x0000000000003FFE)
     assert (ds.reset.warm, ds.reset.cold) == (0, 0)
 
 
-def test_segment_registers_share_the_segment_format(spec: Any) -> None:
+def test_segment_registers_share_the_segment_format(spec: IsaSpec) -> None:
     segment = spec.registry.get("isa/registers/formats/SEGMENT")
     assert [
         (field.name, segment.layout.run(letter).msb, segment.layout.run(letter).lsb)
@@ -289,7 +288,7 @@ def test_format_is_as_wide_as_the_group(tree: Tree) -> None:
         tree.load()
 
 
-def test_general_segment_registers_are_one_array(spec: Any) -> None:
+def test_general_segment_registers_are_one_array(spec: IsaSpec) -> None:
     segment = spec.registry.get("isa/registers/SEGMENT")
     assert [(register.name, register.encoding) for register in segment.members] == [
         ("CS", None),
@@ -305,7 +304,7 @@ def test_general_segment_registers_are_one_array(spec: Any) -> None:
     assert spec.registry.get("isa/registers/SEGMENT/GS4").description == "General segment register 4."
 
 
-def test_link_state_follows_sections_3_8_and_3_9(spec: Any) -> None:
+def test_link_state_follows_sections_3_8_and_3_9(spec: IsaSpec) -> None:
     link = spec.registry.get("isa/registers/LINK")
     assert [(r.name, r.encoding, r.reset.warm, r.reset.cold) for r in link.members] == [
         ("LPC", None, 0, 0),

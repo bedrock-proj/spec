@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
-from conftest import Tree, with_placeholder_roles
+from conftest import MakeTree, Tree, with_placeholder_roles
 
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.operand.mixin.addressing import AddressingMixin, ScaleBytes, ScaleGroup
+from bedrock.isa import IsaSpec
 from bedrock.size.kind import SIZE
 
 FEATURES = "isa/cpuid/classes/BASE/BASE_INSTRUCTIONS/FEATURES"
@@ -84,7 +83,7 @@ def gather(tree: Tree, body: str = GATHER, unit: str = "isa/extensions/vector") 
 
 
 @pytest.fixture
-def tree(make_tree: Any) -> Tree:
+def tree(make_tree: MakeTree) -> Tree:
     tree = make_tree()
     probe(tree)
     tree.append("isa/instructions/instruction.yaml", "probe")
@@ -134,7 +133,7 @@ def test_base_instruction_features_follow_the_groups(tree: Tree) -> None:
     assert features.layout.run("A").lsb == 0 and features.layout.run("J").lsb == 9
 
 
-def test_fp_holds_the_tzz_sizes(spec: Any) -> None:
+def test_fp_holds_the_tzz_sizes(spec: IsaSpec) -> None:
     sizes = spec.extensions.label("FP").content(SIZE).sets.label("SIZE_TZZ_HSD")
     assert [(row.names()[0], row.value, row.target.bytes) for row in sizes.rows] == [
         ("H", 5, 2),
@@ -183,22 +182,22 @@ def test_address_parts_are_not_listed(tree: Tree) -> None:
         tree.load()
 
 
-def _addressing(spec: Any, mnemonic: str) -> AddressingMixin:
+def _addressing(spec: IsaSpec, mnemonic: str) -> AddressingMixin:
     (instruction,) = [found for found in spec.registry.all(Instruction) if found.name == mnemonic]
     return next(found for form in instruction.forms for found in form.operands() if isinstance(found, AddressingMixin))
 
 
-def test_scale_of_a_sized_ea_operand_is_its_width_in_bytes(spec: Any) -> None:
+def test_scale_of_a_sized_ea_operand_is_its_width_in_bytes(spec: IsaSpec) -> None:
     # ADD.L 5, [DS:R1 + R2 * 4 + 16]: the scale of the L operand is 4 (Instruction Statements section).
     assert _addressing(spec, "ADD").scale(32, "test") == ScaleBytes(4)
 
 
-def test_scale_of_an_ea_operand_with_an_implementation_width_is_its_group(spec: Any) -> None:
+def test_scale_of_an_ea_operand_with_an_implementation_width_is_its_group(spec: IsaSpec) -> None:
     # PMOV's EA operand has the width of a predicate register, which the implementation gives (U-285).
     scale = _addressing(spec, "PMOV").scale(None, "test")
     assert isinstance(scale, ScaleGroup) and scale.group.identity == "PREDICATE"
 
 
-def test_scale_of_a_vector_address_is_the_element_width(spec: Any) -> None:
+def test_scale_of_a_vector_address_is_the_element_width(spec: IsaSpec) -> None:
     # VGATHER.B P1, P2, [R1 + V3 * 1], V4: the index is scaled by the element width, 1 byte for B.
     assert _addressing(spec, "VGATHER").scale(8, "test") == ScaleBytes(1)
