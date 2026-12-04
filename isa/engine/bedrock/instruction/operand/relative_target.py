@@ -12,6 +12,7 @@ class RelativeTargetOperand(ValueConstraintMixin, Operand):
     """A signed branch displacement from the instruction's PC."""
 
     places: ClassVar = frozenset({Place.FIELD, Place.PAYLOAD})
+    relative: ClassVar = True
 
     kind: Literal["relative_target"]
 

@@ -137,29 +137,25 @@ def records(spec: IsaSpec, kinds: Mapping[str, str]) -> list[Record]:
     table = spec.registry.one(OpcodeSpaceTable)
     found: list[Record] = []
     for space in table.spaces:
-        framing = space.framing
         classes = space.classes or []
         if len(classes) > 1:
             raise LoadError(f"{space.path}: the TableGen generator takes one class range per opcode space")
         has, low, high = (1, classes[0].start, classes[0].end) if classes else (0, 0, 0)
-        # The framing is the first bits of the opcode byte, so its masks stand above the bits it leaves.
-        shift = 8 - framing.width
+        byte = space.first_byte
         found.append(
             Record(
                 "",
                 [
-                    f"BedrockOpcodeSpace<{string(space.name)}, {framing.width}, {framing.fixed_mask << shift}, "
-                    f"{framing.fixed_value << shift}, {has}, "
+                    f"BedrockOpcodeSpace<{string(space.name)}, {space.framing.width}, {byte.fixed_mask}, "
+                    f"{byte.fixed_value}, {has}, "
                     f"{table.class_bits}, {low}, {high}, {space.bytes}>"
                 ],
             )
         )
     length = table.length
-    framing = next(space.framing for space in table.spaces if length.field in space.framing.letters)
-    run = framing.run(length.field)
-    low, width = run.lsb + 8 - framing.width, run.width
+    run = table.length_run()
     (invalid,) = length.invalid
-    found.append(Record("", [f"BedrockLengthField<{low}, {width}, {length.base}, {invalid}>"]))
+    found.append(Record("", [f"BedrockLengthField<{run.lsb}, {run.width}, {length.base}, {invalid}>"]))
     for profile in spec.registry.all(EaProfile):
         found.extend(_encoding_rows(profile, kinds))
     return found

@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bedrock.c_abi.data_model import BYTE
+from bedrock.bits import BYTE
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext

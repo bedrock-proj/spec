@@ -44,8 +44,7 @@ def _float_immediate(form: FloatImmediateForm, writing: EaWriting) -> list[Spell
         )
         named = frozenset() if payload.format is operand else frozenset({payload.size.name})
         values = Floats(classes, named, operand, payload)
-        choice = EaChoice(form.name, encoding.pattern, payload=payload.bits, payload_name=form.payload_name(payload))
-        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), EaEncoding(owner, choice)))
+        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), EaEncoding(owner, EaChoice(form, encoding))))
     return found
 
 

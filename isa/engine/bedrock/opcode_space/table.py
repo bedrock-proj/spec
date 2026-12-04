@@ -4,14 +4,14 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from bedrock.bits import BitPattern
+from bedrock.bits import BYTE, BitPattern, FieldRun
 from bedrock.collection import Collection
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.event import Event
 from bedrock.key.name import Name
 from bedrock.key.scope import CollectionScope
-from bedrock.opcode_space import OpcodeSpace
+from bedrock.opcode_space import CLASS, FREE, OpcodeSpace
 from bedrock.ref import Ref
 
 
@@ -93,6 +93,22 @@ class OpcodeSpaceTable(Entity):
         if length not in self.lengths(space):
             raise ValueError(f"the length field of {space.name} gives no length of {length} bytes")
         return space.framing.with_value(self.length.field, length - self.length.base)
+
+    @property
+    def length_bits(self) -> int:
+        """The leading bits of byte 0 that give the encoded length: through the length field of an extended framing."""
+        return BYTE - self.length_run().lsb
+
+    def length_run(self) -> FieldRun:
+        """The bits of byte 0 that the length field takes in an extended framing."""
+        return next(space.first_byte for space in self.spaces if self.extended(space)).run(self.length.field)
+
+    def header(self, space: OpcodeSpace) -> BitPattern:
+        """The header of an instruction in space (Length and Opcode Space section): the framing, the class field (c)
+        of a space with class values, then bits of the opcode space (x) to the end of the byte.
+        """
+        bits = space.framing.text + (CLASS * self.class_bits if space.classes is not None else "")
+        return BitPattern.parse(bits + FREE * (-len(bits) % BYTE))
 
     @property
     def max_length(self) -> int:

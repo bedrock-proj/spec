@@ -30,6 +30,8 @@ class Operand(BaseModel):
     places: ClassVar[frozenset[Place]] = frozenset()
     # The operand defines the form's operation size (at most one per form).
     sets_size: ClassVar[bool] = False
+    # The instruction adds the operand's value to its own address.
+    relative: ClassVar[bool] = False
 
     @classmethod
     def kind_name(cls) -> str:

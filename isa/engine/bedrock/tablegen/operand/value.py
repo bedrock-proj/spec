@@ -64,11 +64,11 @@ class RelativeTargetRenderer(OperandRenderer[RelativeTargetOperand]):
         if context.place(operand) is Place.PAYLOAD:
             name = f"Rel{bits}Payload"
             return context.definitions.define(name, f"BedrockRelOperand<{string(name)}, {bits}, 1, 0>")
-        # A fixup writes whole little-endian bytes, which a header field holds only as one aligned byte.
-        low, width = context.header_run(operand)
-        if width != 8 or low % 8:
+        # A fixup writes whole little-endian bytes.
+        site = context.record.field(operand).site
+        if not site.whole_byte():
             raise LoadError(f"{context.where}: the relative field {operand.name} is not one aligned header byte")
-        byte = (context.header_bits - low - width) // 8
+        byte = site.byte_offset()
         name = f"Rel{bits}Byte{byte}"
         return context.definitions.define(name, f"BedrockRelOperand<{string(name)}, {bits}, 0, {byte}>")
 

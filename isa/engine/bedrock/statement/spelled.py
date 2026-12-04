@@ -57,9 +57,10 @@ class EaEncoding:
     def describe(self) -> str:
         """The EA form and its payload."""
         choice = self.choice
+        name = choice.written.name
         if choice.payload_name is not None:
-            return f"{choice.form} {choice.payload_name}"
-        return f"{choice.form} no displacement" if choice.descriptor is not None else choice.form
+            return f"{name} {choice.payload_name}"
+        return f"{name} no displacement" if choice.extended is not None else name
 
 
 @dataclass(frozen=True)

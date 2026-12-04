@@ -233,7 +233,7 @@ def bit_rows(
     """The opcode space byte by byte, in rows of at most eight bytes: (first byte, bytes). Payloads follow the
     opcode space and are not drawn.
     """
-    return diagram_rows(form.opcode_space.get().framing.text + variant.encoding.text, abbreviations)
+    return diagram_rows(form.record(variant).bits, abbreviations)
 
 
 def operand_line(instruction: Instruction, letter: str, operand: Operand) -> tuple[str, str, str]:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from types import ModuleType
 from typing import Any
 
+from bedrock.bits import BYTE
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
 from bedrock.opcode_space.table import OpcodeSpaceTable
@@ -63,7 +64,7 @@ def generate(spec: IsaSpec) -> dict[str, str]:
     registers = Registers(spec)
     definitions = Definitions(registers)
     features = Features(spec, every)
-    builder = Instructions(renderers, definitions, features, spec.registry.one(OpcodeSpaceTable).length.field)
+    builder = Instructions(renderers, definitions, features, spec.registry.one(OpcodeSpaceTable))
     records = [record for instruction in every for record in builder.records(instruction)]
     return {
         "BedrockGenFeatures.td": file(features.records()),
@@ -73,6 +74,6 @@ def generate(spec: IsaSpec) -> dict[str, str]:
         "BedrockGenOperands.td": file([*definitions.records.values(), *definitions.allowed_records()]),
         "BedrockGenInstructions.td": file(
             records + builder.relation_records() + builder.alias_records() + decoder_tables(builder.widths),
-            header_classes({space.bytes * 8 for space in spec.registry.one(OpcodeSpaceTable).spaces}),
+            header_classes({space.bytes * BYTE for space in spec.registry.one(OpcodeSpaceTable).spaces}),
         ),
     }

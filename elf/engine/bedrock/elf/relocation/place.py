@@ -15,7 +15,6 @@ from bedrock.instruction import Instruction
 from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 
-BYTE = 8
 # The width of a relocation field: bits, a ULEB128 number as long as the object gives it, or the symbol's size.
 ULEB128 = "uleb128"
 SYMBOL_SIZE = "variable"
@@ -62,21 +61,17 @@ class OperandPlace(Place):
 
 
 def _operand_widths(instruction: Instruction, kind: str) -> set[int]:
+    """The width of each field of an operand of the kind in the instruction's records that a relocation can write."""
     found = set()
     for form in instruction.forms:
-        framing = form.opcode_space.get().framing.width
         for variant in form.variants:
-            for letter, operand in form.fields.labelled():
-                if operand.kind_name() != kind or letter not in variant.encoding.letters:
-                    continue
-                run = variant.encoding.run(letter)
-                start = framing + variant.encoding.width - 1 - run.msb
-                if run.width == BYTE and start % BYTE == 0:
-                    found.add(BYTE)
-            for name, bits in variant.bits.items():
-                operand = form.payload.label(name)
-                if operand is not None and operand.kind_name() == kind:
-                    found.add(bits)
+            record = form.record(variant)
+            for field in record.fields:
+                if field.operand.kind_name() == kind and field.site.whole_byte():
+                    found.add(field.site.bits)
+            for payload in record.payloads:
+                if payload.operand.kind_name() == kind:
+                    found.add(payload.bits)
     return found
 
 

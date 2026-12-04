@@ -97,19 +97,33 @@ class Assembler:
         """
         template = encoding.template
         form = template.instruction.forms[template.form]
-        record = form.record(template.variant, {owner: ea.choice for owner, ea in values.eas.items()})
-        assert record.length == encoding.length, f"{encoding.describe()}: a record of {record.length} bytes"
-        length = requested if requested is not None else record.length
+        record = form.record(template.variant)
+        choices = {owner: ea.choice for owner, ea in values.eas.items()}
+        layout = record.layout(choices)
+        assert layout.length == encoding.length, f"{encoding.describe()}: a record of {layout.length} bytes"
+        length = requested if requested is not None else layout.length
         named: list[PayloadField] = []
         payloads: dict[str, int] = {}
-        for payload in record.payloads:
-            value = values.payloads.get(payload.operand, 0)
+        for part in layout.parts:
+            if part.descriptor:
+                continue
+            value = values.payloads.get(part.operand, 0)
             if isinstance(value, Symbol):
-                named.append(PayloadField(payload.name, payload.offset, payload.bits))
+                assert part.name is not None, f"{part.operand}: a payload has a notation"
+                named.append(PayloadField(part.name, part.site.byte_offset(), part.site.bits))
                 value = 0
-            payloads[payload.operand] = value
-        framing = self.table.framing(form.opcode_space.get(), length)
-        return record.encode(framing, values.fields, values.ea_fields, payloads, length), named
+            payloads[part.operand] = value
+        fields = dict(values.fields)
+        descriptors: dict[str, int] = {}
+        for found in record.eas:
+            choice = choices[found.operand.name]
+            inside = values.ea_fields.get(found.operand.name, {})
+            fields[found.letter] = choice.compact_value(inside)
+            descriptor = choice.descriptor_value(inside)
+            if descriptor is not None:
+                descriptors[found.operand.name] = descriptor
+        framing = self.table.framing(record.space, length)
+        return record.encode(framing, fields, layout, descriptors, payloads, length), named
 
 
 @dataclass

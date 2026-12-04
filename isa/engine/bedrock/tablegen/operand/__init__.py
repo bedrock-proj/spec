@@ -18,6 +18,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.mixin.addressing import AddressingMixin, Scale
 from bedrock.instruction.operand.mixin.width import WidthMixin
 from bedrock.instruction.operand.place import Place
+from bedrock.instruction.record import InstructionRecord
 from bedrock.register.width import WidthRule
 from bedrock.size import Size
 from bedrock.tablegen.register import Registers
@@ -84,6 +85,7 @@ class Context:
     instruction: Instruction
     form: Form
     variant: FormVariant
+    record: InstructionRecord
     choices: dict[str, Choice]
     definitions: Definitions
     where: str
@@ -99,16 +101,6 @@ class Context:
         if any(found is operand for found in self.form.payload):
             return Place.PAYLOAD
         return Place.FIXED
-
-    @property
-    def header_bits(self) -> int:
-        return self.form.opcode_space.get().framing.width + self.variant.encoding.width
-
-    def header_run(self, operand: Operand) -> tuple[int, int]:
-        """The lowest header bit and the width of a field operand, with bit header_bits - 1 the first bit of byte 0."""
-        letter = next(letter for letter, found in self.form.fields.labelled() if found is operand)
-        run = self.variant.encoding.run(letter)
-        return run.lsb, run.width
 
     def field_bits(self, operand: Operand) -> int:
         """The bits of a field operand in this variant, or the payload bits of a payload operand."""

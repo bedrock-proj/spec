@@ -10,6 +10,8 @@ from typing import Annotated
 
 from pydantic import PlainValidator
 
+# The bits of a byte.
+BYTE = 8
 # 0 and 1 are fixed bits, a letter is a field, _ is a reserved bit.
 _BITS = re.compile(r"[01_a-zA-Z]+")
 

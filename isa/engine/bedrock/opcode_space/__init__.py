@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field, PrivateAttr
 
-from bedrock.bits import BitPattern, BitPatternField
+from bedrock.bits import BYTE, BitPattern, BitPatternField
 from bedrock.bits.key import Pattern
 from bedrock.collection import NamedByKeyMixin
 from bedrock.entity import Entity
@@ -39,7 +39,12 @@ class OpcodeSpace(Entity, NamedByKeyMixin):
     @property
     def bytes(self) -> int:
         """The opcode space's own length: its framing and its bits."""
-        return (self.framing.width + self.bits) // 8
+        return (self.framing.width + self.bits) // BYTE
+
+    @property
+    def first_byte(self) -> BitPattern:
+        """Byte 0 of an instruction in the space: the framing from bit 7, then bits it leaves to the space (x)."""
+        return BitPattern.parse(self.framing.text + FREE * (BYTE - self.framing.width))
 
     def region(self) -> Pattern[OpcodePattern]:
         """The bit strings after the framing that select this space: the class field (c) takes the space's class

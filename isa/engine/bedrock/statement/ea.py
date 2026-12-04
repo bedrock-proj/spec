@@ -7,11 +7,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from functools import lru_cache, singledispatch
 
-from bedrock.bits import BitPattern
 from bedrock.ea.address import ADDRESS_BITS, Address, FieldRegister, FixedRegister, Update
 from bedrock.ea.form import EaForm
-from bedrock.ea.form.compact import Payload
-from bedrock.ea.form.compact.escape import EscapeForm
+from bedrock.ea.form.compact import CompactEncoding, Payload
+from bedrock.ea.form.compact.escape import EscapeForm, EscapeVariant
 from bedrock.ea.form.compact.immediate import ImmediateForm
 from bedrock.ea.form.compact.memory import MemoryForm, PayloadRole
 from bedrock.ea.form.extended import ExtendedForm
@@ -40,7 +39,7 @@ def ways(profile: Same, excluded: frozenset[str], writing: EaWriting) -> tuple[S
                 length = encoding.variant.descriptor_bytes
                 for extended in forms:
                     if isinstance(extended, ExtendedForm) and extended.descriptor_length() == length:
-                        result += _after(extended, writing, encoding.pattern, encoding.payload)
+                        result += _after(extended, writing, form, encoding)
         elif not isinstance(form, ExtendedForm):
             result += spelled(form, writing)
     return tuple(result)
@@ -63,8 +62,7 @@ def _immediate(form: ImmediateForm, writing: EaWriting) -> list[Spelled]:
         payload = encoding.payload
         assert payload is not None
         values = field_integers(payload.bits, payload.signed, writing.width, None, unknown=True)
-        choice = EaChoice(form.name, encoding.pattern, payload=payload.bits, payload_name=form.payload_name(payload))
-        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), EaEncoding(owner, choice)))
+        found.append(Spelled((Hole(values, (owner,), into=ToEa(owner)),), EaEncoding(owner, EaChoice(form, encoding))))
     return found
 
 
@@ -82,36 +80,24 @@ def _memory(form: MemoryForm, writing: EaWriting) -> list[Spelled]:
             writings: list[tuple[Part, ...]] = [(Token("["), Hole(values, (owner,), into=ToEa(owner)), Token("]"))]
         else:
             writings = _address(form.address, form.register_fields(), values, writing.scale, owner)
-        choice = EaChoice(
-            form.name,
-            encoding.pattern,
-            payload=0 if payload is None else payload.bits,
-            payload_name=None if payload is None else form.payload_name(payload),
-        )
-        found += [Spelled(parts, EaEncoding(owner, choice)) for parts in writings]
+        found += [Spelled(parts, EaEncoding(owner, EaChoice(form, encoding))) for parts in writings]
     return found
 
 
-def _after(form: ExtendedForm, writing: EaWriting, escape: BitPattern, displacement: Payload | None) -> list[Spelled]:
-    """Each way a line writes the extended form after the escape encoding escape, whose displacement is displacement
+def _after(
+    form: ExtendedForm, writing: EaWriting, escape: EscapeForm, encoding: CompactEncoding[EscapeVariant, Payload]
+) -> list[Spelled]:
+    """Each way a line writes the extended form after an encoding of the escape, whose payload is the displacement
     (None: no displacement).
     """
+    displacement = encoding.payload
     values = (
         None
         if displacement is None
         else field_integers(displacement.bits, displacement.signed, ADDRESS_BITS, None, unknown=True)
     )
     writings = _address(form.address, form.register_fields(), values, writing.scale, writing.owner)
-    chosen = EaEncoding(
-        writing.owner,
-        EaChoice(
-            form.name,
-            escape,
-            form.encoding,
-            payload=0 if displacement is None else displacement.bits,
-            payload_name=None if displacement is None else displacement.notation("disp"),
-        ),
-    )
+    chosen = EaEncoding(writing.owner, EaChoice(escape, encoding, form))
     return [Spelled(parts, chosen) for parts in writings]
 
 

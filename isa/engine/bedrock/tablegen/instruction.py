@@ -6,6 +6,7 @@ import itertools
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from bedrock.bits import BYTE
 from bedrock.errors import LoadError
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
@@ -13,7 +14,9 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.ea import EaOperand
 from bedrock.instruction.operand.group import GroupOperand
 from bedrock.instruction.operand.place import Place
+from bedrock.instruction.record import InstructionRecord
 from bedrock.notation import SyntaxPlace
+from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.tablegen.feature import Features
 from bedrock.tablegen.operand import Choice, Context, Definitions, Renderers
 from bedrock.tablegen.td import Record, bits, dag, field_name, identifier, string
@@ -33,31 +36,23 @@ class _Bit:
     number: int = 0
 
 
-def _header(
-    form: Form, variant: FormVariant, choices: dict[str, Choice], operands: dict[str, Operand], where: str
-) -> list[_Bit]:
-    """The header bits from its first bit: the framing, then the variant's encoding."""
-    space = form.opcode_space.get()
-    header = [_Bit(constant=bit if bit in "01" else UNSET) for bit in space.framing.text]
-    encoding = variant.encoding.text
-    seen: dict[str, int] = {}
-    for letter in encoding:
-        if letter in "01":
-            header.append(_Bit(constant=letter))
+def _header(record: InstructionRecord, choices: dict[str, Choice], operands: dict[str, Operand]) -> list[_Bit]:
+    """The bits of the opcode space from its first bit: a fixed bit, a bit of an operand field, or a framing bit that
+    the code emitter fills.
+    """
+    header: list[_Bit] = []
+    for position, bit in enumerate(record.bits):
+        found = record.field_at(position)
+        if found is None:
+            header.append(_Bit(constant=bit if bit in "01" else UNSET))
             continue
-        operand = form.fields.label(letter)
-        if operand is None:
-            raise LoadError(f"{where}: encoding letter {letter} names no field")
-        width = variant.encoding.run(letter).width
-        index = seen.get(letter, 0)
-        seen[letter] = index + 1
-        number = width - 1 - index
-        choice = choices.get(operand.name)
+        number = found.site.end - 1 - position
+        choice = choices.get(found.operand.name)
         if choice is not None:
             header.append(_Bit(constant=str((choice.value >> number) & 1)))
         else:
-            header.append(_Bit(operand=operand.name, number=number))
-            operands[operand.name] = operand
+            header.append(_Bit(operand=found.operand.name, number=number))
+            operands[found.operand.name] = found.operand
     return header
 
 
@@ -95,12 +90,13 @@ def _lets(header: list[_Bit], widths: dict[str, int]) -> list[str]:
 
 
 class Instructions:
-    def __init__(self, renderers: Renderers, definitions: Definitions, features: Features, length_field: str) -> None:
+    def __init__(
+        self, renderers: Renderers, definitions: Definitions, features: Features, table: OpcodeSpaceTable
+    ) -> None:
         self.renderers = renderers
         self.definitions = definitions
         self.features = features
-        # The letter of the length field in an extended framing.
-        self.length_field = length_field
+        self.table = table
         # The header lengths in bits of the records written so far.
         self.widths: set[int] = set()
         # Each other spelling of a mnemonic, to the mnemonic of the records.
@@ -139,9 +135,10 @@ class Instructions:
     ) -> Record:
         mnemonic = self._mnemonic(instruction.name, splitting, choices, where)
         self._aliases(instruction, form, splitting, choices, mnemonic, where)
-        context = Context(instruction, form, variant, choices, self.definitions, where)
+        record = form.record(variant)
+        context = Context(instruction, form, variant, record, choices, self.definitions, where)
         header_operands: dict[str, Operand] = {}
-        header = _header(form, variant, choices, header_operands, where)
+        header = _header(record, choices, header_operands)
         operands: list[tuple[str, Operand]] = []
         written: list[str] = []
         for name in form.syntax_order:
@@ -161,9 +158,8 @@ class Instructions:
             for _, operand in operands
         ]
         body += _lets(header, widths)
-        signed = {operand.name for operand in form.payload if operand.value_signed()}
-        body += _payload_order(form, variant, [operand for _, operand in operands], signed, where)
-        if self.length_field in form.opcode_space.get().framing.letters:
+        body += _payload_order(record, [operand for _, operand in operands], where)
+        if self.table.extended(record.space):
             body.append("let HasLength = 1;")
         repeat = instruction.repeat
         if repeat is not None and repeat.rep:
@@ -280,17 +276,17 @@ def _relations(name: str, form: Form, listed: list[Operand], choices: dict[str, 
     return [Record("", [f"BedrockOperandRelation<{row}>"]) for row in rows]
 
 
-def _payload_order(form: Form, variant: FormVariant, listed: list[Operand], signed: set[str], where: str) -> list[str]:
-    """let lines for EAOperands and Payloads: the MCInst operand index of each EA operand and of each other payload,
-    in the order that the form declares them (manual, Encoding chapter, Payload Order).
+def _payload_order(record: InstructionRecord, listed: list[Operand], where: str) -> list[str]:
+    """let lines for EAOperands and Payloads: the MCInst operand index of each EA operand and of each payload of the
+    form, in the record's order (Payload Order section).
     """
     index, position = _indices(listed)
-    eas = [index[operand.name] for operand in form.fields if isinstance(operand, EaOperand)]
+    eas = [index[found.operand.name] for found in record.eas]
     payloads = [
-        index[operand.name]
-        | ((variant.bits[operand.name] // 8).bit_length() - 1) << 5
-        | (1 if operand.name in signed else 0) << 7
-        for operand in form.payload
+        index[payload.operand.name]
+        | ((payload.bits // BYTE).bit_length() - 1) << 5
+        | (1 if payload.operand.value_signed() else 0) << 7
+        for payload in record.payloads
     ]
     if len(eas) > SLOTS or len(payloads) > SLOTS or position > NONE:
         raise LoadError(f"{where}: the payload order of the form does not fit the TSFlags slots")
@@ -306,7 +302,8 @@ def header_class(bits: int) -> str:
 def decoder_tables(widths: set[int]) -> list[Record]:
     """For each header length that some record has, the decoder table that TableGen writes for it."""
     return [
-        Record("", [f"BedrockDecoderTable<{width // 8}, [{{DecoderTableBedrock{width}}}]>"]) for width in sorted(widths)
+        Record("", [f"BedrockDecoderTable<{width // BYTE}, [{{DecoderTableBedrock{width}}}]>"])
+        for width in sorted(widths)
     ]
 
 
@@ -314,6 +311,6 @@ def header_classes(widths: set[int]) -> str:
     """The instruction class of each opcode header length; bits<n> takes only a literal n."""
     return "".join(
         f"\nclass {header_class(width)}<dag outs, dag ins, string asm> : BedrockInst<outs, ins, asm> {{\n"
-        f"  let Size = {width // 8};\n  field bits<{width}> Inst;\n  field bits<{width}> SoftFail = 0;\n}}\n"
+        f"  let Size = {width // BYTE};\n  field bits<{width}> Inst;\n  field bits<{width}> SoftFail = 0;\n}}\n"
         for width in sorted(widths)
     )

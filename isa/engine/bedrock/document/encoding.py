@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from bedrock.bits import BYTE
 from bedrock.document.bit_diagram import Segment, diagram_bytes
 from bedrock.document.instruction import form_view
 from bedrock.ea.form import EaForm
@@ -11,11 +12,8 @@ from bedrock.ea.form.compact import CompactForm
 from bedrock.generator.document import Render
 from bedrock.instruction import Instruction
 from bedrock.isa import IsaSpec
-from bedrock.opcode_space import OpcodeSpace
+from bedrock.opcode_space import CLASS, FREE, OpcodeSpace
 from bedrock.opcode_space.table import OpcodeSpaceTable
-
-# The bits of byte 0 that select the framing and the encoded length (manual 5.2).
-HEADER_BITS = 6
 
 
 def lengths(render: Render, table: OpcodeSpaceTable) -> str:
@@ -24,7 +22,7 @@ def lengths(render: Render, table: OpcodeSpaceTable) -> str:
     for space in _framings(table):
         framing = space.framing.text
         if not table.extended(space):
-            rows.append((framing + "x" * (HEADER_BITS - len(framing)), str(space.bytes)))
+            rows.append((framing + "x" * (table.length_bits - len(framing)), str(space.bytes)))
             continue
         width = space.framing.run(table.length.field).width
         prefix = framing.replace(table.length.field, "")
@@ -48,8 +46,7 @@ def headers(render: Render, table: OpcodeSpaceTable) -> str:
     """
     rows: list[tuple[str, list[list[Segment]]]] = []
     for space in _framings(table):
-        bits = space.framing.text + ("C" * table.class_bits if space.classes is not None else "")
-        bits += "E" * (-len(bits) % 8)
+        bits = table.header(space).text.replace(CLASS, "C").replace(FREE, "E")
         name = "extended" if table.extended(space) else space.name.lower()
         rows.append((name, diagram_bytes(bits, [])))
     return render.template("encoding_headers.tex.j2", rows=rows)
@@ -59,14 +56,14 @@ def record(render: Render, table: OpcodeSpaceTable, spec: IsaSpec) -> str:
     """The parts of an instruction record and the byte counts each can have (manual 5.1, 5.4)."""
     descriptors = {size for entity in render.entities if isinstance(entity, EaForm) for size in entity.escape_lengths()}
     payloads = {
-        found.payload.bits // 8
+        found.payload.bits // BYTE
         for entity in render.entities
         if isinstance(entity, CompactForm)
         for found in entity.encodings()
         if found.payload is not None
     }
     payloads |= {
-        bits // 8
+        bits // BYTE
         for instruction in spec.registry.all(Instruction)
         for form in instruction.forms
         for variant in form.variants
@@ -93,7 +90,9 @@ def spaces(render: Render, table: OpcodeSpaceTable) -> str:
     (manual Table 5-2). Where the class field lies is stated once, for the column.
     """
     extended = next(space for space in table.spaces if space.classes is not None)
-    where = _positions(extended.framing.width, table.class_bits)
+    header = table.header(extended)
+    run = header.run(CLASS)
+    where = _positions(header.width - 1 - run.msb, run.width)
     rows = [(space, _framing(space, table), _classes(space), _length(space, table)) for space in table.spaces]
     return render.template("encoding_spaces.tex.j2", rows=rows, where=where)
 
@@ -117,9 +116,9 @@ def _positions(first: int, count: int) -> str:
     parts = []
     position = first
     while position < first + count:
-        byte, high = divmod(position, 8)
-        taken = min(8 - high, first + count - position)
-        msb, lsb = 7 - high, 7 - high - taken + 1
+        byte, high = divmod(position, BYTE)
+        taken = min(BYTE - high, first + count - position)
+        msb, lsb = BYTE - 1 - high, BYTE - high - taken
         parts.append(f"byte {byte} bit {msb}" if msb == lsb else f"byte {byte} bits {msb}..{lsb}")
         position += taken
     return ", ".join(parts)

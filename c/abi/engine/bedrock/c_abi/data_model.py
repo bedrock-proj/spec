@@ -8,10 +8,9 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from bedrock.bits import BYTE
 from bedrock.entity import Entity
 from bedrock.loader.kind import DeclarationKind
-
-BYTE = 8
 
 
 class TypeLayout(BaseModel):

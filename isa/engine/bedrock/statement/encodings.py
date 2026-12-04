@@ -217,7 +217,7 @@ def _form(
                 variant,
                 size,
                 spellings,
-                space.bytes + sum(variant.bits.values()) // 8,
+                form.record(variant).base_length,
                 table.lengths(space),
                 requirements,
                 trailing,

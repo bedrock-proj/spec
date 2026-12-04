@@ -72,7 +72,7 @@ from ruamel.yaml import YAML
 from unlisted_instructions import DECLARATION, instruction_directories
 from unlisted_instructions import listed as listed_members
 
-from bedrock.bits import BitPattern
+from bedrock.bits import BYTE, BitPattern
 from bedrock.ea.form import EaForm
 from bedrock.ea.form.compact import CompactEncoding, CompactForm
 from bedrock.ea.form.extended import ExtendedForm
@@ -259,6 +259,22 @@ class EaChoice:
     # each operation size.
     immediate: bool = False
 
+    @property
+    def descriptor_bits(self) -> int:
+        return len(self.descriptor) * BYTE
+
+    @property
+    def payload_bits(self) -> int:
+        return len(self.payload) * BYTE
+
+    @property
+    def payload_name(self) -> None:
+        return None
+
+    @property
+    def relative(self) -> bool:
+        return False
+
 
 class Profile:
     """The encodings of an EA profile's forms."""
@@ -422,22 +438,24 @@ class Encoder:
         give; length_value is a length field value instead.
         """
         space = form.opcode_space.get()
+        record = form.record(variant)
+        names = {found.letter: found.operand.name for found in record.eas}
+        chosen = {names[letter]: choice for letter, choice in eas.items()}
+        layout = record.layout(chosen)
         values = {**fields, **{letter: choice.compact for letter, choice in eas.items()}}
-        opcode = format(_fill(variant.encoding, values), f"0{variant.encoding.width}b")
-        parts = b"".join(choice.descriptor for choice in eas.values())
-        parts += b"".join(choice.payload for choice in eas.values())
-        parts += b"".join(_little(payloads[operand.name], variant.bits[operand.name]) for operand in form.payload)
-        framing = space.framing
+        descriptors = {name: int.from_bytes(choice.descriptor, "big") for name, choice in chosen.items()}
+        parts = {**payloads, **{name: int.from_bytes(choice.payload, "little") for name, choice in chosen.items()}}
         if not self.table.extended(space):
-            return _bits(framing.text + opcode) + parts
-        required = space.bytes + len(parts)
-        encoded = length(required) if length is not None else min(required, self.table.max_length)
+            return record.encode(space.framing, values, layout, descriptors, parts, layout.length)
+        encoded = length(layout.length) if length is not None else min(layout.length, self.table.max_length)
         if not self.table.length.base <= encoded <= self.table.max_length:
             return None
-        field = self.table.length.field
-        value = length_value if length_value is not None else encoded - self.table.length.base
-        header = _bits(framing.with_value(field, value).text + opcode)
-        return (header + parts)[:encoded].ljust(encoded, bytes([PADDING]))
+        if length_value is None:
+            framing = self.table.framing(space, encoded)
+        else:
+            framing = space.framing.with_value(self.table.length.field, length_value)
+        data = record.encode(framing, values, layout, descriptors, parts, layout.length)
+        return data[:encoded].ljust(encoded, bytes([PADDING]))
 
 
 def _bits(text: str) -> bytes:
@@ -628,9 +646,7 @@ class Cases:
                 if not any(value & pattern.fixed_mask == pattern.fixed_value for pattern in patterns):
                     found.add(value)
             for value in sorted(found):
-                framing = space.framing
-                if self.table.extended(space):
-                    framing = framing.with_value(self.table.length.field, space.bytes - self.table.length.base)
+                framing = self.table.framing(space, space.bytes)
                 data = _bits(framing.text + format(value, f"0{space.bits}b"))
                 yield Case(f"{space.name} unassigned {value:#x}", data, unassigned=True)
 
