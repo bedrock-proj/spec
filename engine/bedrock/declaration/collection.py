@@ -1,0 +1,41 @@
+"""Ordered key-checked declaration collections (`Collection[K, E]`)."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import Any
+
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.key import Key, KeySpace
+from bedrock.declaration.path import Path
+
+
+class Collection[K: Key[Any], E: Entity]:
+    """Ordered collection of same-typed declarations whose keys do not collide (U-056)."""
+
+    def __init__(self, path: Path, element_type: type[E], *, key_space: KeySpace[K] | None = None) -> None:
+        self.path = path
+        self.element_type = element_type
+        self._elements: list[E] = []
+        self._keys: KeySpace[K] = key_space if key_space is not None else KeySpace(str(path))
+
+    @property
+    def elements(self) -> tuple[E, ...]:
+        return tuple(self._elements)
+
+    def add(self, element: E, key: K) -> None:
+        """Append element after asserting key does not collide in this collection's key space."""
+        self._keys.add(key, element.path)
+        self._elements.append(element)
+
+    def __iter__(self) -> Iterator[E]:
+        return iter(self._elements)
+
+    def __len__(self) -> int:
+        return len(self._elements)
+
+    def __getitem__(self, index: int) -> E:
+        return self._elements[index]
+
+    def __bool__(self) -> bool:
+        return bool(self._elements)

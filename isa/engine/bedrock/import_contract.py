@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -11,14 +12,23 @@ from importlinter import Contract, ContractCheck
 from importlinter.application import output
 from importlinter.contracts._common import format_line_numbers
 
-from bedrock.collection.layout.directory import DirectoryLayout
-from bedrock.loader.context import LoadContext
-from bedrock.loader.element import members, place_element
-from bedrock.path import child_path
-from bedrock.unit import ExtensionUnit
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.kind import Kind
+from bedrock.declaration.path import Path as DeclPath
+from bedrock.declaration.reference import Ref
+from bedrock.declaration.specification import Spec, load_directory, resolve_references
 
-_BASE = "isa"
-_EXTENSIONS = DirectoryLayout("extensions", "extension", "extension")
+
+class _ExtensionDecl(Entity):
+    depends: tuple[Ref[_ExtensionDecl], ...] = ()
+    availability: DeclPath
+
+
+class _ExtensionSpec(Spec):
+    pass
+
+
+_EXTENSION_KIND: Kind[_ExtensionDecl] = Kind(model=_ExtensionDecl, plural="extensions", noun="extension")
 
 
 @dataclass(frozen=True)
@@ -37,26 +47,27 @@ class _ChainGroup:
 
 def load_extension_dependencies(spec_root: Path) -> dict[str, set[str]]:
     """Map each extension package name to the extension package names it transitively depends on."""
-    context = LoadContext(spec_root)
-    units: list[ExtensionUnit] = []
-    extensions_path = child_path(_BASE, "extensions")
-    if context.exists(_EXTENSIONS.listing_file(_BASE)):
-        for directory, relative in members(context, _EXTENSIONS, _BASE):
-            unit = context.validate(ExtensionUnit, context.read(relative) or {}, relative, _BASE)
-            own = child_path(extensions_path, unit.identity)
-            place_element(context, unit, own, own, None, directory, relative)
-            units.append(unit)
+    base_path = DeclPath.parse("isa")
+    spec = _ExtensionSpec(spec_root, base_path)
+    extensions = load_directory(spec, _EXTENSION_KIND, "isa", base_path)
+    resolve_references(spec)
 
-    for unit in units:
-        for dependency in unit.depends:
-            target = context.registry.get(dependency.path)
-            assert isinstance(target, ExtensionUnit)
-            dependency.resolve(target)
-
-    return {
-        PurePosixPath(unit.root).name: {PurePosixPath(dep.root).name for dep in unit.dependencies()}
-        for unit in units
-    }
+    result: dict[str, set[str]] = {}
+    for ext in extensions:
+        ext_name = PurePosixPath(ext.source_file).parent.name
+        deps: set[str] = set()
+        seen = {ext.path}
+        queue: deque[_ExtensionDecl] = deque([ext])
+        while queue:
+            current = queue.popleft()
+            for ref in current.depends:
+                target = ref.target
+                if target.path not in seen:
+                    seen.add(target.path)
+                    deps.add(PurePosixPath(target.source_file).parent.name)
+                    queue.append(target)
+        result[ext_name] = deps
+    return result
 
 
 class ExtensionDependenciesContract(Contract):
