@@ -14,14 +14,11 @@ from bedrock.key.slot import Slot
 from bedrock.loader.context import LoadContext
 from bedrock.register.range import group_of
 from bedrock.register.width import WidthRule
-from bedrock.slot import Placed, SlotListMixin, place
+from bedrock.slot import SLOT_BYTES, Placed, SlotListMixin, place
 from bedrock.slot.named import NamedSlot
 from bedrock.slot.packed import PackedSlot
 from bedrock.slot_record.field import PresenceField, ValueField
 from bedrock.slot_record.slot import RegisterSlot
-
-# A slot of a register of fixed width is one zero-extended 64-bit unit.
-FIXED_SLOT_BYTES = 8
 
 
 @dataclass(frozen=True)
@@ -82,9 +79,9 @@ class SlotRecord[S](Entity, SlotListMixin):
                 if group.bits is None:
                     units.append(SlotUnit(name, align, 0, group.rule))
                     continue
-                if group.bits > FIXED_SLOT_BYTES * 8:
-                    raise LoadError(f"{self.path}: {register.path} is wider than a {FIXED_SLOT_BYTES}-byte slot")
-                units.append(SlotUnit(name, align, FIXED_SLOT_BYTES))
+                if group.bits > SLOT_BYTES * 8:
+                    raise LoadError(f"{self.path}: {register.path} is wider than a {SLOT_BYTES}-byte slot")
+                units.append(SlotUnit(name, align, SLOT_BYTES))
         return units
 
 

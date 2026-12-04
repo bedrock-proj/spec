@@ -27,7 +27,6 @@ from bedrock.register import Register
 from bedrock.unit import ExtensionUnit
 from bedrock.value_set import ValueRange
 
-RESULT_BITS = 64
 UNAVAILABLE = "isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION"
 
 
@@ -197,11 +196,11 @@ def words(items: list[str]) -> str:
 def fixed_layout(render: Render, owner: Caption, fields: tuple[FixedField, ...]) -> str:
     """A 64-bit layout the engine defines: its diagram and field table, with no link targets."""
     letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    bits = ["_"] * RESULT_BITS
+    bits = ["_"] * CpuidIndex.result_bits
     named: dict[str, BitField] = {}
     for letter, field in zip(letters, fields, strict=False):
         for bit in range(field.lsb, field.msb + 1):
-            bits[RESULT_BITS - 1 - bit] = letter
+            bits[CpuidIndex.result_bits - 1 - bit] = letter
         named[letter] = BitField(name=field.name, description=field.description)
     return render_layout(render, owner, BitPattern.parse("".join(bits)), named, anchored=False)
 

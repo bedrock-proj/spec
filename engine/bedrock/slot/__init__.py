@@ -6,6 +6,10 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field
 
+# A named slot, a packed slot and the slot of a register of fixed width are each one 64-bit unit; a narrower register
+# is zero-extended in its slot.
+SLOT_BYTES = 8
+
 
 @dataclass(frozen=True)
 class Placed:
