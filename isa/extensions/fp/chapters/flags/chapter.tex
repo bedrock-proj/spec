@@ -45,9 +45,8 @@ of the relation of the two values is 1. The table gives each condition. The True
 1 bits.
 \BedrockFragment{isa/extensions/FP/FLOAT_CONDITION}{conditions}
 
-A condition whose name starts with \texttt{U} is also true for unordered. The complement of a condition has each of its
-4 bits inverted. For example, \BedrockRef{isa/extensions/FP/FLOAT_CONDITION#LT} is \texttt{0100}, and its complement
-\BedrockRef{isa/extensions/FP/FLOAT_CONDITION#UGE} is \texttt{1011}.
+The complement of a condition has each of its bits inverted. For example,
+\BedrockRef{isa/extensions/FP/FLOAT_CONDITION#LT} is \texttt{0100}, and its complement \BedrockRef{isa/extensions/FP/FLOAT_CONDITION#UGE} is \texttt{1011}.
 
 A comparison under a floating-point condition generates \BedrockRef{isa/registers/STATE/FFLAGS#NV} in these cases:
 \begin{itemize}
