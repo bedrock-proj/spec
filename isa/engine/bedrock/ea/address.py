@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from bedrock.ref import Ref
 from bedrock.register import Register
 from bedrock.register.group_selector import GroupSelectorMixin
+from bedrock.register.role import PROGRAM_COUNTER
 
 # The width of an address: an effective address, the sum a displacement or a relative target joins, a linear address.
 ADDRESS_BITS = 64
@@ -58,6 +59,12 @@ class Address(BaseModel):
             terms.append(displacement)
         segment = f"{_selector(self.segment, fields)}:" if self.segment is not None else ""
         return f"[{segment}{' + '.join(terms)}]"
+
+    def relative(self) -> bool:
+        """The base is the program counter, so the address is the instruction's own address plus the rest. Needs
+        resolved references.
+        """
+        return isinstance(self.base, FixedRegister) and self.base.target.get().role is PROGRAM_COUNTER
 
     def letters(self) -> set[str]:
         named = [self.segment, getattr(self.base, "field", None), getattr(self.index, "field", None)]

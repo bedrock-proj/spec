@@ -27,6 +27,7 @@ from bedrock.loader.registry import Registry
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table import OperandTable
 from bedrock.path import child_path
+from bedrock.register.role import RegisterRole
 from bedrock.register.width import WidthRule
 from bedrock.schema_extension import SchemaExtension
 from bedrock.spec import Spec
@@ -85,6 +86,8 @@ def _contribute(context: LoadContext, origin: str, items: Any) -> None:
                 context.family(SchemaExtension).add(origin, (item.target.__name__, name), item)
         elif isinstance(item, UpdateAmount):
             context.family(UpdateAmount).add(origin, item.name, item)
+        elif isinstance(item, RegisterRole):
+            context.family(RegisterRole).add(origin, item.name, item)
         elif isinstance(item, WidthRule):
             context.family(WidthRule).add(origin, item.name, item)
         elif isinstance(item, type) and issubclass(item, EaForm):

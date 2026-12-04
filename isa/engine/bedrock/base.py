@@ -31,6 +31,7 @@ from bedrock.opcode_space.kind import OPCODE_SPACE
 from bedrock.operand_table.kind import CONDITION_CODE, MEMORY_ORDER
 from bedrock.page_table.kind import PAGE_TABLE
 from bedrock.register.kind import REGISTER_FORMATS, REGISTERS
+from bedrock.register.role import FLAGS, PROGRAM_COUNTER
 from bedrock.size.kind import SIZE
 from bedrock.stack_record.kind import STACK_RECORDS
 from bedrock.state_record.kind import STATE_RECORDS
@@ -57,6 +58,8 @@ CONTRIBUTIONS = (
     EA,
     UpdateAmount("scale", "scale", "the interpretation width in bytes"),
     UpdateAmount("one", "1", "1, before scaling"),
+    FLAGS,
+    PROGRAM_COUNTER,
     INSTRUCTIONS,
     TERMS,
     MemoryForm,

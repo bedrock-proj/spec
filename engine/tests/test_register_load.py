@@ -76,6 +76,12 @@ def test_encoded_group_has_registers_with_encodings(tree: Tree) -> None:
         tree.load()
 
 
+def test_register_role_that_no_unit_contributes(tree: Tree) -> None:
+    tree.replace("isa/registers/special/pc/register.yaml", "role: program_counter", "role: counter")
+    with pytest.raises(LoadError, match="register role 'counter' is not one of"):
+        tree.load()
+
+
 def test_width_rule_comes_from_a_unit_it_depends_on(tree: Tree) -> None:
     tree.write(
         "isa/registers/special/group.yaml", "name: SPECIAL\ndescription: test\nwidth: MAX_VLEN\nencoded: false\n"

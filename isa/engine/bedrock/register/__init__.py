@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
-
 from pydantic import Field
 
 from bedrock.cpuid.field import CpuidField
@@ -11,14 +9,9 @@ from bedrock.errors import LoadError
 from bedrock.format.formatted import FormattedLayoutMixin
 from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
+from bedrock.register.role import FLAGS, RoleField
 from bedrock.reset import ArchitecturalState
 from bedrock.value_table.owner import ValueTableOwnerMixin
-
-
-class RegisterRole(StrEnum):
-    """What the loader looks a register up by. flags: the register whose fields instructions' flags effects name."""
-
-    FLAGS = "flags"
 
 
 class Register(ArchitecturalState, FormattedLayoutMixin, ValueTableOwnerMixin):
@@ -30,7 +23,7 @@ class Register(ArchitecturalState, FormattedLayoutMixin, ValueTableOwnerMixin):
 
     description: str
     encoding: int | None = Field(default=None, ge=0)
-    role: RegisterRole | None = None
+    role: RoleField | None = None
     availability: Ref[CpuidField] | None = None
 
     @property
@@ -40,7 +33,7 @@ class Register(ArchitecturalState, FormattedLayoutMixin, ValueTableOwnerMixin):
 
 def flags_register(registry: Registry) -> Register:
     """The one register whose role is flags."""
-    found = [register for register in registry.all(Register) if register.role is RegisterRole.FLAGS]
+    found = [register for register in registry.all(Register) if register.role is FLAGS]
     if len(found) != 1:
         raise LoadError(f"one register has role flags, not {[register.path for register in found]}")
     return found[0]
