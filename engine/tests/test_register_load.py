@@ -106,6 +106,16 @@ def test_max_vlen_needs_the_range_of_its_cpuid_field(tree: Tree) -> None:
         tree.load()
 
 
+def test_max_vlen_reads_the_field_its_declaration_names(tree: Tree) -> None:
+    tree.replace(
+        "isa/extensions/vector/max_vlen.yaml",
+        "isa/extensions/VECTOR/cpuid/indices/PARAMETERS#MAX_VLEN_LOG2_QUADWORDS",
+        "isa/cpuid/classes/BASE/BASE_IDENTITY/IDENTITY#ARCHITECTURE_ID",
+    )
+    with pytest.raises(LoadError, match="ARCHITECTURE_ID is not a CPUID field with a range of values"):
+        tree.load()
+
+
 def test_register_names_are_unique_across_units(tree: Tree) -> None:
     tree.write("isa/extensions/fp/registers/float/register.yaml", "- fn\n- r0\n")
     tree.write("isa/extensions/fp/registers/float/r0/register.yaml", "name: R0\ndescription: test\nencoding: 0\n")

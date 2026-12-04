@@ -1,0 +1,27 @@
+"""MAX_VLEN, the largest vector length of an implementation: max_vlen.yaml names the CPUID field that reports it."""
+
+from __future__ import annotations
+
+from bedrock.cpuid.field import CpuidField
+from bedrock.entity import Entity
+from bedrock.errors import LoadError
+from bedrock.loader.kind import DeclarationKind
+from bedrock.ref import Ref
+from bedrock.unit import Unit
+
+
+class MaxVlen(Entity):
+    """field reports MAX_VLEN as the base-2 logarithm of its quadwords; its range gives the values of MAX_VLEN."""
+
+    field: Ref[CpuidField]
+
+    @property
+    def values(self) -> tuple[int, ...]:
+        """Every MAX_VLEN in bits, in the order of the field values."""
+        reported = self.field.get()
+        if reported.range is None:
+            raise LoadError(f"{self.path}: {reported.path} is not a CPUID field with a range of values")
+        return tuple(64 << quadwords for quadwords in reported.range.values())
+
+
+MAX_VLEN = DeclarationKind[Unit, MaxVlen]("max_vlen", "max_vlen.yaml", MaxVlen)

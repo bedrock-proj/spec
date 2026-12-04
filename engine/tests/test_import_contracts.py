@@ -91,6 +91,7 @@ EXTENSION_MODEL = {
     "bedrock.fptransa.accuracy",
     "bedrock.fptransa.extension",
     "bedrock.vector.extension",
+    "bedrock.vector.max_vlen",
     "bedrock.vector.operand",
     "bedrock.vector.width",
 }

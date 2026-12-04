@@ -127,7 +127,7 @@ source_modules = [
     "bedrock.value_constraint", "bedrock.variant", "bedrock.cfi.extension", "bedrock.cfi.landing",
     "bedrock.fp.condition", "bedrock.fp.constant", "bedrock.fp.ea", "bedrock.fp.extension", "bedrock.fp.fflags",
     "bedrock.fp.float_format", "bedrock.fptransa.accuracy", "bedrock.fptransa.extension", "bedrock.vector.extension",
-    "bedrock.vector.operand", "bedrock.vector.width",
+    "bedrock.vector.max_vlen", "bedrock.vector.operand", "bedrock.vector.width",
 ]
 forbidden_modules = [
     "bedrock.statement", "bedrock.document", "bedrock.generator", "bedrock.tablegen", "bedrock.fp.document",
