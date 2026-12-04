@@ -15,7 +15,7 @@ class ResetFrom(BaseModel):
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    source: Ref[ResetState] = Field(alias="from")
+    source: Ref[ArchitecturalState] = Field(alias="from")
 
 
 # preserve keeps the value across the reset; platform takes a value the platform supplies (cold reset only);
@@ -38,7 +38,7 @@ class ResetMixin(BaseModel):
     reset: Reset = Field(default_factory=lambda: Reset())
 
 
-class ResetState(Entity, ResetMixin):
+class ArchitecturalState(Entity, ResetMixin):
     """Architectural state other state may take its reset value from."""
 
 

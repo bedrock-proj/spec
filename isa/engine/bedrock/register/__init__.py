@@ -11,7 +11,7 @@ from bedrock.errors import LoadError
 from bedrock.format.formatted import FormattedLayoutMixin
 from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
-from bedrock.reset import ResetState
+from bedrock.reset import ArchitecturalState
 from bedrock.value_table.owner import ValueTableOwnerMixin
 
 
@@ -21,7 +21,7 @@ class RegisterRole(StrEnum):
     FLAGS = "flags"
 
 
-class Register(ResetState, FormattedLayoutMixin, ValueTableOwnerMixin):
+class Register(ArchitecturalState, FormattedLayoutMixin, ValueTableOwnerMixin):
     """encoding is present only in an encoded group. Its layout, own or by format, is as long as the group width.
 
     availability names the CPUID predicate that reports whether the register is implemented (a performance counter);

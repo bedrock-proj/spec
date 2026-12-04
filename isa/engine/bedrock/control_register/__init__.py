@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import ClassVar, Literal, get_args
 
 from bedrock.format.formatted import FormattedLayoutMixin
-from bedrock.reset import ResetState
+from bedrock.reset import ArchitecturalState
 from bedrock.value_table.owner import ValueTableOwnerMixin
 
 SelectorWidth = Literal[16]
@@ -13,7 +13,7 @@ SelectorWidth = Literal[16]
 Access = Literal["read_write", "read_only"]
 
 
-class ControlRegister(ResetState, FormattedLayoutMixin, ValueTableOwnerMixin):
+class ControlRegister(ArchitecturalState, FormattedLayoutMixin, ValueTableOwnerMixin):
     layout_bits: ClassVar[int] = 64
     selector_bits: ClassVar[int] = get_args(SelectorWidth)[0]
 
