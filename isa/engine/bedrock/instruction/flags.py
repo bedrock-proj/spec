@@ -5,7 +5,9 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bedrock.path import Identifier
+from bedrock.bits.field import BitField
+from bedrock.instruction.operand import Operand
+from bedrock.local_name import LocalName
 
 
 class FlagEffect(StrEnum):
@@ -23,10 +25,10 @@ class FlagEffect(StrEnum):
 class ConditionRead(BaseModel):
     """The instruction reads the FLAGS bits that the condition its operand selects tests."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
-    # The name of the condition operand in every form of the instruction.
-    condition: Identifier
+    # The condition operand, which every form of the instruction has under this name.
+    condition: LocalName[Operand]
 
 
 class Flags(BaseModel):
@@ -38,7 +40,7 @@ class Flags(BaseModel):
 
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
-    read: list[str] | ConditionRead | None = None
+    read: list[LocalName[BitField]] | ConditionRead | None = None
     write: dict[str, FlagEffect]
     rules: dict[str, Annotated[str, Field(min_length=1)]] = {}
     source: Annotated[str, Field(min_length=1)] | None = None

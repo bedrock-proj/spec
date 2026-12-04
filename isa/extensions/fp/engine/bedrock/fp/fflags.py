@@ -7,8 +7,10 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 
+from bedrock.bits.field import BitField
 from bedrock.errors import LoadError
 from bedrock.loader.context import validation
+from bedrock.local_name import LocalName
 from bedrock.register import role_register
 from bedrock.register.role import RegisterRole
 
@@ -35,9 +37,9 @@ class FFlags(BaseModel):
     fields the copied fields take.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
-    read: list[str] | None = None
+    read: list[LocalName[BitField]] | None = None
     write: dict[str, FFlagEffect]
     causes: dict[str, Annotated[str, Field(min_length=1)]] = {}
     rules: dict[str, Annotated[str, Field(min_length=1)]] = {}
@@ -66,8 +68,10 @@ class FFlags(BaseModel):
         copied = [name for name, effect in self.write.items() if effect == FFlagEffect.COPIED]
         if bool(copied) != (self.source is not None):
             raise ValueError(f"fflags source is the value of the copied fields {copied}, and only of them")
-        if self.read is not None and (
-            not self.read or len(set(self.read)) != len(self.read) or not set(self.read) <= set(fields)
-        ):
-            raise ValueError(f"fflags read names {self.read}, not distinct {register.name} fields {fields}")
+        if self.read is not None:
+            names = [name.name for name in self.read]
+            if not names or len(set(names)) != len(names) or not set(names) <= set(fields):
+                raise ValueError(f"fflags read names {names}, not distinct {register.name} fields {fields}")
+            for name in self.read:
+                name.bind(next(field for field in register.fields if field.name == name.name))
         return self

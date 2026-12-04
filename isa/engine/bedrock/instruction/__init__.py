@@ -12,7 +12,7 @@ from bedrock.cpuid.field import CpuidField
 from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.instruction.alias import MnemonicAlias
-from bedrock.instruction.flags import Flags
+from bedrock.instruction.flags import ConditionRead, Flags
 from bedrock.instruction.form import Form
 from bedrock.instruction.operand import Operand, named_operands, operand_at
 from bedrock.instruction.operand.place import Place
@@ -129,6 +129,14 @@ class Instruction(Entity, AttachmentOwnerMixin):
                 raise ValueError(f"form {index} names operands {clash} the instruction declares as implicit")
             for implicit in self.implicit:
                 implicit.bind(form.operand)
+        read = self.flags.read
+        if isinstance(read, ConditionRead):
+            for index, form in enumerate(self.forms):
+                operand = form.operand(read.condition.name)
+                if operand is None:
+                    raise ValueError(f"form {index} has no operand {read.condition.name} for flags read")
+                if index == 0:
+                    read.condition.bind(operand)
         observed = self.repeat.repcc_observes if self.repeat is not None else None
         if observed is not None and not isinstance(observed, ComputedResult):
             for index, form in enumerate(self.forms):

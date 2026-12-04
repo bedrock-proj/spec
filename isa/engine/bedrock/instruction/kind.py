@@ -23,7 +23,7 @@ from bedrock.loader.registry import Registry
 from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.operand_table.condition_code import ConditionCodeTable
 from bedrock.ref import Ref
-from bedrock.register import role_register
+from bedrock.register import Register, role_register
 from bedrock.register.role import FLAGS
 from bedrock.unit import ExtensionUnit, Unit, extensions
 from bedrock.unit.scope import Mnemonic
@@ -31,7 +31,7 @@ from bedrock.unit.scope import Mnemonic
 
 class InstructionKind(CollectionKind[Unit, Instruction]):
     def check(self, context: LoadContext, unit: Unit, instructions: Collection[Any, Instruction]) -> None:
-        flags = [field.name for field in role_register(context.registry, FLAGS).bit_layout.fields]
+        flags = role_register(context.registry, FLAGS)
         attached = {id(table): owner for owner in context.registry.all(Instruction) for table in owner.tables}
         availability = {unit.availability.path for unit in extensions(context.registry)}
         for instruction in instructions:
@@ -50,14 +50,17 @@ class InstructionKind(CollectionKind[Unit, Instruction]):
                 form.require(form_requirements(context.registry, instruction, form))
 
 
-def _check_flags(instruction: Instruction, fields: list[str]) -> None:
+def _check_flags(instruction: Instruction, flags: Register) -> None:
     """write gives every FLAGS field an effect, all changed or all unchanged; rules has a line for each computed field
     and no other; source is there when a field is copied and only then; read names FLAGS fields or a condition operand
     of every form.
     """
+    fields = [field.name for field in flags.bit_layout.fields]
     write = instruction.flags.write
     if sorted(write) != sorted(fields):
-        raise LoadError(f"{instruction.path}: flags write names {sorted(write)}, not FLAGS fields {sorted(fields)}")
+        raise LoadError(
+            f"{instruction.path}: flags write names {sorted(write)}, not {flags.name} fields {sorted(fields)}"
+        )
     unchanged = [flag for flag, effect in write.items() if effect == FlagEffect.UNCHANGED]
     if unchanged and len(unchanged) < len(write):
         raise LoadError(
@@ -76,14 +79,17 @@ def _check_flags(instruction: Instruction, fields: list[str]) -> None:
     read = instruction.flags.read
     if isinstance(read, ConditionRead):
         for index, form in enumerate(instruction.forms):
-            operand = form.operand(read.condition)
+            operand = form.operand(read.condition.name)
             if not isinstance(operand, TableOperand) or not isinstance(operand.table.get(), ConditionCodeTable):
                 raise LoadError(
-                    f"{instruction.path} form {index}: {read.condition} is no operand that selects a condition"
+                    f"{instruction.path} form {index}: {read.condition.name} is no operand that selects a condition"
                 )
     elif read is not None:
-        if not read or len(set(read)) != len(read) or not set(read) <= set(fields):
-            raise LoadError(f"{instruction.path}: flags read names {read}, not distinct FLAGS fields {fields}")
+        names = [name.name for name in read]
+        if not read or len(set(names)) != len(names) or not set(names) <= set(fields):
+            raise LoadError(f"{instruction.path}: flags read names {names}, not distinct {flags.name} fields {fields}")
+        for name in read:
+            name.bind(next(field for field in flags.bit_layout.fields if field.name == name.name))
 
 
 def _check_implicit(instruction: Instruction, form: Form, where: str) -> None:

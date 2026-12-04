@@ -338,7 +338,7 @@ def test_flags_read_names_only_fields_of_the_flags_register(tree: Tree) -> None:
 
 def test_flags_read_through_a_condition_needs_the_operand_in_every_form(tree: Tree) -> None:
     tree.instruction("add", HEADER.replace("flags: {", "flags: {read: {condition: cc}, ") + register_form())
-    with pytest.raises(LoadError, match="form 0: cc is no operand that selects a condition"):
+    with pytest.raises(LoadError, match="form 0 has no operand cc for flags read"):
         tree.load()
 
 
