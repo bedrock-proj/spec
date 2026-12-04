@@ -32,8 +32,11 @@ class CpuidIndex(Entity, LayoutMixin[CpuidField], ValueTableOwnerMixin):
         if self.layout.width != self.result_bits:
             raise ValueError(f"layout is {self.layout.width} bits; a CPUID result is {self.result_bits}")
         for letter, field in self.fields.labelled():
-            if field.kind is CpuidFieldKind.PREDICATE and self.layout.run(letter).width != 1:
+            width = self.layout.run(letter).width
+            if field.kind is CpuidFieldKind.PREDICATE and width != 1:
                 raise ValueError(f"{field.name}: a predicate is one bit")
+            if field.value is not None and not 0 <= field.value < 1 << width:
+                raise ValueError(f"{field.name}: value {field.value} does not fit in {width} bits")
         return self
 
     @property

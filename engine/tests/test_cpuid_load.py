@@ -92,6 +92,13 @@ def test_what_a_tbd_declaration_holds_is_tbd(tree: Tree) -> None:
     assert not spec.registry.get(f"{leaf}/MAINTENANCE#MAINTENANCE_GRANULE_BYTES").tbd
 
 
+def test_a_fixed_value_fits_its_field(tree: Tree) -> None:
+    identity = f"{CLASSES}/base/leaves/identity/indices/identity/index.yaml"
+    tree.replace(identity, "ARCHITECTURE_ID, kind: number, value: 0,", "ARCHITECTURE_ID, kind: number, value: 0x10000,")
+    with pytest.raises(LoadError, match="ARCHITECTURE_ID: value 65536 does not fit in 16 bits"):
+        tree.load()
+
+
 def test_value_fits_its_field(tree: Tree) -> None:
     descriptors = f"{CLASSES}/implementation/leaves/cache_topology/indices/descriptors"
     tree.replace(f"{descriptors}/type.yaml", "{value: 3, name: UNIFIED", "{value: 4, name: UNIFIED")
