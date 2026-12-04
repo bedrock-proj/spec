@@ -49,13 +49,12 @@ def _calls_plt(relocation: Relocation) -> bool:
 
 
 def _fills_call_target(relocation: Relocation, instruction: Instruction, registry: Registry) -> bool:
-    """A place of the relocation is an operand of the instruction that the instruction adds to its own address: the
+    """A place of the relocation is a field of the instruction that the instruction adds to its own address: the
     relative target of the call.
     """
     return any(
         isinstance(place, OperandPlace)
-        and place.operand.relative
-        and any(path == instruction.path for path, _ in place.widths(registry))
+        and any(field.owner == instruction.path and field.relative for field in place.fields(registry))
         for place in relocation.places
     )
 

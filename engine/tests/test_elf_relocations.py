@@ -41,15 +41,35 @@ def test_default_of_a_32_bit_call() -> None:
     relocations = spec().content(RELOCATIONS)
     assert relocations is not None
     defaults = default_relocations(spec().registry, relocations)
-    assert defaults["isa/instructions/CALL", 32].name == "R_BEDROCK_CALL32S"
-    assert defaults["isa/instructions/JMP", 32].name == "R_BEDROCK_BRDISP32S"
-    assert defaults["isa/EA/PCDISP", 32].name == "R_BEDROCK_PCREL32S"
+    assert defaults["isa/instructions/CALL", 32, True].name == "R_BEDROCK_CALL32S"
+    assert defaults["isa/instructions/JMP", 32, True].name == "R_BEDROCK_BRDISP32S"
+    assert defaults["isa/EA/PCDISP", 32, True].name == "R_BEDROCK_PCREL32S"
 
 
 def test_default_of_a_32_bit_data_word() -> None:
     relocations = spec().content(RELOCATIONS)
     assert relocations is not None
-    assert default_relocations(spec().registry, relocations)["data", 32].name == "R_BEDROCK_ABS32S"
+    assert default_relocations(spec().registry, relocations)["data", 32, False].name == "R_BEDROCK_ABS32S"
+
+
+def test_default_follows_whether_the_instruction_adds_the_field_to_its_address(tmp_path: Path) -> None:
+    root = elf_tree(tmp_path)
+    relocations = root / "elf/relocations"
+    # An absolute and a relative relocation of 32 bits with each other's places.
+    replace(relocations / "imm32s/relocation.yaml", "  - {form: isa/EA/IMM}\n", RELATIVE_PLACES)
+    replace(relocations / "pcrel32s/relocation.yaml", "  - data\n", "  - data\n  - {operand: immediate}\n")
+    loaded = load_elf(root)
+    content = loaded.content(RELOCATIONS)
+    assert content is not None
+    defaults = default_relocations(loaded.registry, content)
+    # Relocations chapter: symbol + addend in an absolute field, symbol + addend - place in a field that the
+    # instruction adds to its own address.
+    assert defaults["isa/instructions/ADD", 32, False].name == "R_BEDROCK_IMM32S"
+    assert defaults["isa/instructions/CALL", 32, True].name == "R_BEDROCK_CALL32S"
+    assert defaults["isa/EA/PCDISP", 32, True].name == "R_BEDROCK_PCREL32S"
+
+
+RELATIVE_PLACES = "  - {form: isa/EA/IMM}\n  - {operand: relative_target}\n  - {form: isa/EA/PCDISP}\n"
 
 
 def test_operand_kind_that_no_unit_contributes(tmp_path: Path) -> None:

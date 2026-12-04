@@ -39,9 +39,9 @@ class RelocationKind(CollectionKind[Any, Relocation]):
 
 def _check_place(registry: Registry, relocation: Relocation, place: Place) -> None:
     """The place has a field of the relocation's width; each instruction an operand place names has one."""
-    found = list(place.widths(registry))
-    fitting = {site for site, width in found if width == relocation.bits}
-    missing = {site for site, _ in found} - fitting
+    found = list(place.fields(registry))
+    fitting = {field.owner for field in found if field.bits == relocation.bits}
+    missing = {field.owner for field in found} - fitting
     if not fitting or (isinstance(place, OperandPlace) and place.instructions and missing):
         where = ", ".join(sorted(missing)) if fitting else _name(place)
         raise LoadError(f"{relocation.path}: {where} has no {_width(relocation.bits)} field")
@@ -57,28 +57,26 @@ def _width(width: Width) -> str:
 
 def default_relocations(
     registry: Registry, relocations: Iterable[Relocation]
-) -> dict[tuple[Hashable, Width], Relocation]:
-    """The relocation an assembler writes for a symbol in a field without an annotation, by the field's site and
-    width: the one with a notation whose calculation is plain (Relocation.calculation.plain). A calculation that
-    subtracts place is the default only in an instruction field, which the instruction adds to its own address; a data
-    word takes it through its annotation. Two for one field are a load error. Needs resolved references.
+) -> dict[tuple[Hashable, Width, bool], Relocation]:
+    """The relocation an assembler writes for a symbol in a field without an annotation, by the field's owner, width
+    and whether the instruction adds it to its own address (Relocations chapter): the one with a notation and a plain
+    calculation (Relocation.calculation.plain) that subtracts place exactly when the instruction adds the field to its
+    own address. A data word adds nothing. Two for one field are a load error. Needs resolved references.
     """
-    defaults: dict[tuple[Hashable, Width], Relocation] = {}
+    defaults: dict[tuple[Hashable, Width, bool], Relocation] = {}
     for relocation in relocations:
         if relocation.notation is None or not relocation.calculation.plain():
             continue
         relative = relocation.calculation.subtracts_place()
         for place in relocation.places:
-            if relative and isinstance(place, DataPlace):
-                continue
-            for site, bits in place.widths(registry):
-                if bits != relocation.bits:
+            for field in place.fields(registry):
+                if field.bits != relocation.bits or field.relative != relative:
                     continue
-                other = defaults.setdefault((site, bits), relocation)
+                other = defaults.setdefault((field.owner, field.bits, field.relative), relocation)
                 if other is not relocation:
                     raise LoadError(
-                        f"{relocation.path}: {other.path} is also the relocation of a {bits}-bit field of {site} that "
-                        "has no annotation"
+                        f"{relocation.path}: {other.path} is also the relocation of a {field.bits}-bit field of "
+                        f"{field.owner} that has no annotation"
                     )
     return defaults
 

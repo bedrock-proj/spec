@@ -5,6 +5,7 @@ instruction that a marker relocation points at, or the place of the relocation t
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainValidator, ValidationInfo
@@ -38,13 +39,24 @@ def _operand_type(value: Any, info: ValidationInfo) -> type[Operand]:
 OperandType = Annotated[type[Operand], PlainValidator(_operand_type)]
 
 
+@dataclass(frozen=True)
+class Field:
+    """A field that a place has: the instruction, EA form or data that has it, its width, and whether the
+    instruction adds the value it holds to its own address.
+    """
+
+    owner: str
+    bits: Width
+    relative: bool = False
+
+
 class Place(BaseModel):
     """Where a relocation field is."""
 
     model_config = ConfigDict(extra="forbid")
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
-        """Each site of the place that has a field, with the field's width. Needs resolved references."""
+    def fields(self, registry: Registry) -> Iterator[Field]:
+        """Each field of the place. Needs resolved references."""
         raise NotImplementedError
 
 
@@ -53,9 +65,9 @@ class DataPlace(Place):
 
     data: Literal[True] = True
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
+    def fields(self, registry: Registry) -> Iterator[Field]:
         for width in DATA_WIDTHS:
-            yield "data", width
+            yield Field("data", width)
 
 
 class OperandPlace(Place):
@@ -68,25 +80,25 @@ class OperandPlace(Place):
     operand: OperandType
     instructions: list[Ref[Instruction]] = []
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
+    def fields(self, registry: Registry) -> Iterator[Field]:
         chosen = [ref.get() for ref in self.instructions] or registry.all(Instruction)
         for instruction in chosen:
-            for bits in _operand_widths(instruction, self.operand):
-                yield instruction.path, bits
+            for bits, relative in sorted(_operand_fields(instruction, self.operand)):
+                yield Field(instruction.path, bits, relative)
 
 
-def _operand_widths(instruction: Instruction, kind: type[Operand]) -> set[int]:
-    """The width of each field of an operand of type kind in the instruction's records that a relocation can write."""
-    found = set()
+def _operand_fields(instruction: Instruction, kind: type[Operand]) -> set[tuple[int, bool]]:
+    """The width of each field of an operand of type kind in the instruction's records, and whether it is relative."""
+    found: set[tuple[int, bool]] = set()
     for form in instruction.forms:
         for variant in form.variants:
             record = form.record(variant)
             for field in record.fields:
                 if isinstance(field.operand, kind) and field.site.whole_byte():
-                    found.add(field.site.bits)
+                    found.add((field.site.bits, field.site.relative))
             for payload in record.payloads:
                 if isinstance(payload.operand, kind):
-                    found.add(payload.bits)
+                    found.add((payload.bits, payload.relative))
     return found
 
 
@@ -95,12 +107,14 @@ class FormPlace(Place):
 
     form: Ref[EaForm]
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
+    def fields(self, registry: Registry) -> Iterator[Field]:
         form = self.form.get()
+        address = form.memory_address()
+        relative = address is not None and address.relative()
         if isinstance(form, CompactForm):
             for encoding in form.encodings():
                 if encoding.payload is not None:
-                    yield form.path, encoding.payload.bits
+                    yield Field(form.path, encoding.payload.bits, relative)
 
 
 class InstructionPlace(Place):
@@ -108,8 +122,8 @@ class InstructionPlace(Place):
 
     instruction: Ref[Instruction]
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
-        yield self.instruction.get().path, 0
+    def fields(self, registry: Registry) -> Iterator[Field]:
+        yield Field(self.instruction.get().path, 0)
 
 
 class RelocationPlace(Place):
@@ -119,8 +133,8 @@ class RelocationPlace(Place):
 
     relocation: Literal[True] = True
 
-    def widths(self, registry: Registry) -> Iterator[tuple[str, Width]]:
-        yield "relocation", 0
+    def fields(self, registry: Registry) -> Iterator[Field]:
+        yield Field("relocation", 0)
 
 
 def _flag(value: Any) -> Any:
