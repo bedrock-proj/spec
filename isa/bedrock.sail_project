@@ -73,3 +73,18 @@ step {
   files
     step.sail
 }
+
+scenarios {
+  requires prelude, fp_types, vector_types, core, base_instructions, fp, vector, step
+  files
+    scenarios/scenario.sail,
+    instructions/add/scenario.sail,
+    instructions/jcc/scenario.sail,
+    instructions/call/scenario.sail,
+    instructions/cmpxchg/scenario.sail,
+    instructions/wrcr/scenario.sail,
+    extensions/fp/instructions/fadd/scenario.sail,
+    extensions/fp/instructions/fmadd/scenario.sail,
+    extensions/vector/instructions/vziplo/scenario.sail,
+    scenarios/main.sail
+}

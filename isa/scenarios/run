@@ -1,0 +1,14 @@
+#!/bin/sh
+# Type-checks the Sail model and runs its scenarios.
+set -eu
+cd "$(dirname "$0")/.."
+out="${TMPDIR:-/tmp}/bedrock-sail-scenarios"
+mkdir -p "$out"
+sail --project bedrock.sail_project --all-modules --config scenarios/config.json --strict-var --strict-bitvector \
+  --just-check
+sail --project bedrock.sail_project --all-modules --config scenarios/config.json --strict-var --strict-bitvector \
+  -c -o "$out/model"
+lib="$(sail --dir)/lib"
+cc -O1 -o "$out/model" "$out/model.c" "$lib/sail.c" "$lib/rts.c" "$lib/elf.c" "$lib/sail_failure.c" \
+  "$lib/sail_config.c" "$lib/cJSON.c" -I "$lib" -lgmp -lz
+"$out/model"

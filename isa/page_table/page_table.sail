@@ -1,8 +1,10 @@
 // Paging: the walk of the page-table hierarchy that PTCR selects.
 
 // The lowest layer: physical memory of the emulator that the Sail C runtime gives.
-val emulator_read_mem = impure "emulator_read_mem" : forall 'n, 'n >= 0. (int(64), bits(64), int('n)) -> bits(8 * 'n)
-val emulator_write_mem = impure "emulator_write_mem" : forall 'n, 'n > 0. (int(64), bits(64), int('n), bits(8 * 'n)) -> bool
+val emulator_read_mem = impure "emulator_read_mem" : forall 'n 'addrsize, 'n >= 0 & 'addrsize in {32, 64}.
+  (int('addrsize), bits('addrsize), int('n)) -> bits(8 * 'n)
+val emulator_write_mem = impure "emulator_write_mem" : forall 'n 'addrsize, 'n > 0 & 'addrsize in {32, 64}.
+  (int('addrsize), bits('addrsize), int('n), bits(8 * 'n)) -> bool
 
 val physical_read : forall 'n, 'n >= 0. (bits(64), int('n)) -> bits(8 * 'n)
 function physical_read(address, n) = emulator_read_mem(64, address, n)
