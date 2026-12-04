@@ -1,5 +1,5 @@
-"""The C stack: the size of one stack word, and the offset of the first stack argument from SP at the entry of a
-callee.
+"""The C stack: its pointer register, the size of one stack word, and the offset of the first stack argument from the
+pointer at the entry of a callee.
 """
 
 from __future__ import annotations
@@ -11,15 +11,17 @@ from bedrock.errors import LoadError
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import DeclarationKind
 from bedrock.ref import Ref
+from bedrock.register import Register
 from bedrock.size import Size
 
 
 class Stack(Entity):
-    """Between call boundaries SP is a multiple of word, and the stack figures show one word per row. The first stack
-    argument is at SP plus first_argument bytes at the entry of a callee.
+    """pointer is the stack pointer. Between call boundaries it is a multiple of word, and the stack figures show one
+    word per row. The first stack argument is at the pointer plus first_argument bytes at the entry of a callee.
     """
 
     description: str
+    pointer: Ref[Register]
     word: Ref[Size]
     first_argument: int = Field(gt=0)
 

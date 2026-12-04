@@ -152,7 +152,8 @@ def callee_entry(render: Render, record: StackRecord, stack: Stack) -> str:
     padding at each word up to the first stack argument, and the first stack argument.
     """
     units, size = record.layout()
-    rows = [(f"+{unit.offset}" if unit.offset else "SP", code(unit.name)) for unit in units]
+    pointer = escape(stack.pointer.get().name)
+    rows = [(f"+{unit.offset}" if unit.offset else pointer, code(unit.name), not unit.offset) for unit in units]
     padding = [(f"+{offset}", "alignment padding") for offset in range(size, stack.first_argument, stack.word_bytes)]
     argument = [(f"+{stack.first_argument}", "first stack argument, if present")]
     title = f"Stack at Callee Entry with the {record.name.title()}"

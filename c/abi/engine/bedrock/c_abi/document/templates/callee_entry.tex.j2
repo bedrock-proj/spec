@@ -1,6 +1,6 @@
 \begin{BedrockListedStackFrameDiagram}{<< title >>}
-<% for offset, content in rows %>
-<% if offset == "SP" %>  \BedrockStackFrameSPSlot{SP}{<< content >>}
+<% for offset, content, at_pointer in rows %>
+<% if at_pointer %>  \BedrockStackFrameSPSlot{<< offset >>}{<< content >>}
 <% else %>  \BedrockStackFrameSlot{<< offset >>}{<< content >>}
 <% endif %><% endfor %>
 <% for offset, content in padding %>  \BedrockStackFramePayload{<< offset >>}{<< content >>}
