@@ -20,13 +20,8 @@ class RegisterRange(BaseModel):
     def expand(self, registry: Registry) -> list[Register]:
         """Needs resolved references."""
         start, end = self.start.get(), self.end.get()
-        group = group_of(registry, start)
+        group = registry.parent(start, RegisterGroup)
         members = list(group.members)
         if end not in members or members.index(end) < members.index(start):
             raise LoadError(f"{self.end.path} does not follow {self.start.path} in {group.path}")
         return members[members.index(start) : members.index(end) + 1]
-
-
-def group_of(registry: Registry, register: Register) -> RegisterGroup:
-    """The group a register is a member of, its own or the one another unit added it to."""
-    return next(group for group in registry.all(RegisterGroup) if register in group.members)

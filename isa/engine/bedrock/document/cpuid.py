@@ -12,6 +12,7 @@ from bedrock.bits.field import BitField
 from bedrock.collection import Collection
 from bedrock.cpuid.cpuid_class import CpuidClass
 from bedrock.cpuid.cpuid_class.extension import ExtensionClass
+from bedrock.cpuid.field import CpuidField
 from bedrock.cpuid.fixed_field import SELECTOR, FixedField
 from bedrock.cpuid.index import CpuidIndex
 from bedrock.cpuid.kind import CPUID_CLASSES, CPUID_INDICES
@@ -22,12 +23,10 @@ from bedrock.generator.latex import escape, label
 from bedrock.instruction import Instruction
 from bedrock.instruction.kind import INSTRUCTIONS
 from bedrock.isa import IsaSpec
-from bedrock.path import last_name
+from bedrock.opcode_space.table import OpcodeSpaceTable
 from bedrock.register import Register
 from bedrock.unit import ExtensionUnit
 from bedrock.value_set import ValueRange
-
-UNAVAILABLE = "isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION"
 
 
 @dataclass(frozen=True)
@@ -139,7 +138,8 @@ def field_meanings(spec: IsaSpec) -> dict[str, str]:
     register's availability predicate says whether that register is implemented. A number field shows the range of
     values it declares, or the value this specification fixes for it.
     """
-    unavailable = reference(UNAVAILABLE)
+    event = spec.registry.one(OpcodeSpaceTable).unavailable_event.get()
+    unavailable = reference(event.path, event.name)
     meanings: dict[str, str] = {}
     for unit in spec.extensions:
         field = unit.availability.get()
@@ -161,8 +161,7 @@ def field_meanings(spec: IsaSpec) -> dict[str, str]:
                     if instruction not in some.setdefault(required.path, []):
                         some[required.path].append(instruction)
     for path in {*whole, *some}:
-        feature = spec.registry.get(path)
-        assert isinstance(feature, BitField), "required_cpuid names CPUID fields"
+        feature = spec.registry.get(path, CpuidField)
         usable = []
         if path in whole:
             usable.append(words([reference(item.path, item.name) for item in whole[path]]))
@@ -194,9 +193,8 @@ def field_meanings(spec: IsaSpec) -> dict[str, str]:
     return meanings
 
 
-def reference(path: str, name: str | None = None) -> str:
-    shown = last_name(path) if name is None else name
-    return f"\\BedrockLink{{{label(path)}}}{{\\texttt{{{escape(shown)}}}}}"
+def reference(path: str, name: str) -> str:
+    return f"\\BedrockLink{{{label(path)}}}{{\\texttt{{{escape(name)}}}}}"
 
 
 def words(items: list[str]) -> str:

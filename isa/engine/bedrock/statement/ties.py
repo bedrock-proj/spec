@@ -164,10 +164,10 @@ def _joint(spelling: str, full: Shape, sharing: Sequence[Template], requested: b
             piece = meet(left.values, right.values)
             if piece is None:
                 continue
-            allowed = left.template.requirements | right.template.requirements
+            allowed = left.template.required | right.template.required
             shorter = covers.setdefault(
                 (left.length, allowed),
-                [item.values for item in found if item.length < left.length and item.template.requirements <= allowed],
+                [item.values for item in found if item.length < left.length and item.template.required <= allowed],
             )
             rest = uncovered(piece, shorter)
             if rest is None:
@@ -177,7 +177,7 @@ def _joint(spelling: str, full: Shape, sharing: Sequence[Template], requested: b
                 item
                 for item in found
                 if item.length == left.length
-                and item.template.requirements <= allowed
+                and item.template.required <= allowed
                 and meet(item.values, point) is not None
             )
             key = (requested, frozenset((id(item.template), *map(id, item.ways)) for item in tied))

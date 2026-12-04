@@ -65,7 +65,7 @@ def _add(context: LoadContext, addition: Addition, target: Entity) -> None:
         for label, member in zip(members.labels(), members, strict=True):
             collection.add(member, label)
             if isinstance(member, Entity):
-                register(context, member, collection.member_path(member.identity), addition.origin)
+                register(context, member, collection.member_path(member.identity), addition.origin, target)
             else:
                 context.added[id(member)] = addition.origin
 

@@ -10,8 +10,10 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import cached_property
 from itertools import product
 
+from bedrock.cpuid.field import CpuidField
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import Form, FormVariant
 from bedrock.instruction.kind import form_requirements
@@ -23,7 +25,6 @@ from bedrock.instruction.overlap import Overlap
 from bedrock.loader.registry import Registry
 from bedrock.notation import SyntaxPlace
 from bedrock.opcode_space.table import OpcodeSpaceTable
-from bedrock.path import last_name
 from bedrock.size import Size
 from bedrock.statement.line import Box, Hole, Part, Token, axes, shape
 from bedrock.statement.operand import spelled
@@ -87,9 +88,14 @@ class Template:
     spellings: Mapping[str, Mapping[str, int]]
     base: int
     lengths: frozenset[int]
-    requirements: frozenset[str]
+    requirements: tuple[CpuidField, ...]
     payloads: tuple[str, ...]
     groups: tuple[tuple[Way, ...], ...]
+
+    @cached_property
+    def required(self) -> frozenset[str]:
+        """The paths of the CPUID fields the form needs."""
+        return frozenset(needed.path for needed in self.requirements)
 
     @property
     def extended(self) -> bool:
@@ -150,7 +156,7 @@ class Encoding:
         template = self.template
         items = [f"{template.instruction.name} form {template.form} {template.variant.encoding.text}"]
         items += [choice for way in self.ways for choice in way.choices] + list(template.payloads)
-        needs = sorted(last_name(path) for path in template.requirements)
+        needs = sorted(needed.name for needed in template.requirements)
         return ", ".join(items) + f"; {self.length} bytes" + (f"; needs {' '.join(needs)}" if needs else "")
 
 
@@ -182,7 +188,7 @@ def _form(
 ) -> Iterator[Template]:
     where = f"{instruction.path} form {index}"
     space = form.opcode_space.get()
-    requirements = frozenset(field.path for field in form_requirements(registry, instruction, form))
+    requirements = form_requirements(registry, instruction, form)
     payload = frozenset(operand.name for operand in form.payload)
     listed = [name.get() for name in form.syntax_order]
     spans = _spans(form, listed)

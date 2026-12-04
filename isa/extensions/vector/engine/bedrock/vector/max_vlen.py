@@ -8,7 +8,6 @@ from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.loader.kind import DeclarationKind
 from bedrock.loader.registry import Registry
-from bedrock.path import parent_path
 from bedrock.ref import Ref
 from bedrock.unit import Unit
 
@@ -23,10 +22,7 @@ class MaxVlen(Entity):
         gives the field's values.
         """
         reported = self.field.get()
-        holder = parent_path(reported.path)
-        index = registry.get(holder) if holder is not None else None
-        assert isinstance(index, CpuidIndex), "a CPUID index holds every CPUID field"
-        values = index.values(reported)
+        values = registry.parent(reported, CpuidIndex).values(reported)
         if values is None:
             raise LoadError(f"{self.path}: {reported.path} is not a CPUID field with a range of values")
         return tuple(64 << quadwords for quadwords in values.values())

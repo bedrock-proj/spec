@@ -15,16 +15,16 @@ from bedrock.key.scope import CollectionScope
 from bedrock.loader.context import LoadContext
 
 
-def register(context: LoadContext, entity: Entity, path: str, origin: str) -> None:
-    """The entity and the entities of its in-file collections, which take paths under it."""
-    context.registry.add(entity, path, origin)
+def register(context: LoadContext, entity: Entity, path: str, origin: str, parent: Entity | None) -> None:
+    """The entity, held by parent, and the entities of its in-file collections, which take paths under it."""
+    context.registry.add(entity, path, origin, parent)
     for name in type(entity).model_fields:
         value = getattr(entity, name)
         if isinstance(value, Collection) and value.layout is IN_FILE:
             value.path = entity.path
             for member in value:
                 if isinstance(member, Entity):
-                    register(context, member, value.member_path(member.identity), origin)
+                    register(context, member, value.member_path(member.identity), origin, entity)
 
 
 def check_keys(context: LoadContext, model: BaseModel, where: str, parent: Any) -> None:

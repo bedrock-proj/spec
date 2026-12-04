@@ -18,7 +18,7 @@ from bedrock.generator.document import Render
 from bedrock.generator.latex import code, escape
 from bedrock.loader.registry import Registry
 from bedrock.register import Register
-from bedrock.register.range import group_of
+from bedrock.register.group import RegisterGroup
 from bedrock.stack_record import StackRecord
 
 
@@ -45,7 +45,7 @@ def spans(registers: list[Register], registry: Registry) -> str:
 
 
 def _follows(before: Register, register: Register, registry: Registry) -> bool:
-    members = list(group_of(registry, before).members)
+    members = list(registry.parent(before, RegisterGroup).members)
     return (
         register.source_file == before.source_file
         and register in members

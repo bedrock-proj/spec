@@ -13,7 +13,7 @@ from bedrock.entity import Entity
 from bedrock.errors import LoadError
 from bedrock.key.slot import Slot
 from bedrock.loader.context import LoadContext
-from bedrock.register.range import group_of
+from bedrock.register.group import RegisterGroup
 from bedrock.register.width import WidthRule
 from bedrock.slot import SLOT_BYTES, Placed, SlotListMixin, place
 from bedrock.slot.named import NamedSlot
@@ -74,7 +74,7 @@ class SlotRecord[S](Entity, SlotListMixin):
                 continue
             assert isinstance(slot, RegisterSlot)
             for position, register in enumerate(slot.expand(context.registry)):
-                group = group_of(context.registry, register)
+                group = context.registry.parent(register, RegisterGroup)
                 align = (slot.align or 1) if position == 0 else 1
                 name = slot.name or register.name
                 if group.bits is None:
@@ -95,7 +95,7 @@ def _check_packed(context: LoadContext, record: Any, slot: Any, names: list[str]
         if isinstance(field, ValueField):
             state = field.state.get()
             layout = state.bit_layout.layout
-            group = group_of(context.registry, state)
+            group = context.registry.parent(state, RegisterGroup)
             used = layout.runs[0].msb + 1 if layout is not None and layout.runs else group.bits
             if used is None or used > width:
                 raise LoadError(

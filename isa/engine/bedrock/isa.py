@@ -62,7 +62,7 @@ def _unit[U: Unit](context: LoadContext, model: type[U], relative: str, director
     """The base has path isa; an extension has path isa/extensions/<name>. A unit is its own owner."""
     unit = context.validate(model, context.read(relative) or {}, relative, BASE)
     own = BASE if path is None else child_path(path, unit.identity)
-    place_element(context, unit, own, own, directory, relative)
+    place_element(context, unit, own, own, None, directory, relative)
     return unit
 
 

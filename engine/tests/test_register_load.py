@@ -171,6 +171,12 @@ def test_a_register_another_unit_adds_belongs_to_that_unit(spec: Any) -> None:
     assert added.source_file == "isa/extensions/fp/registers/hidden/fp_state_modified/register.yaml"
 
 
+def test_the_group_holds_a_register_another_unit_adds(spec: Any) -> None:
+    """The holder of FP_STATE_MODIFIED is the base HIDDEN group, not FP, the unit that declares it (U-108)."""
+    added = spec.registry.get("isa/registers/HIDDEN/FP_STATE_MODIFIED")
+    assert spec.registry.parent(added, RegisterGroup) is spec.registry.get("isa/registers/HIDDEN")
+
+
 def test_added_registers_follow_the_target_group(tree: Tree) -> None:
     tree.write("isa/extensions/wait/registers/register.yaml", "- special\n")
     tree.write("isa/extensions/wait/registers/special/group.yaml", "name: SPECIAL\naugments: isa/registers/SPECIAL\n")

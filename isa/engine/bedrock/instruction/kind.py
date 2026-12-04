@@ -117,10 +117,9 @@ def form_requirements(registry: Registry, instruction: Instruction, form: Form) 
     mnemonic's and the form's required_cpuid.
     """
     units: dict[str, Unit] = {}
-    for start in (registry.get(form.origin), registry.get(registry.origin(instruction.path))):
-        if isinstance(start, Unit):
-            for unit in (start, *start.dependencies()):
-                units.setdefault(unit.path, unit)
+    for start in (registry.get(form.origin, Unit), registry.get(registry.origin(instruction.path), Unit)):
+        for unit in (start, *start.dependencies()):
+            units.setdefault(unit.path, unit)
     bits = [unit.availability.get() for unit in units.values() if isinstance(unit, ExtensionUnit)]
     fields = [
         *bits,

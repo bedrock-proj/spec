@@ -57,7 +57,6 @@ from bedrock.unit import ExtensionUnit, Unit
 FRAGMENTS = (
     ANCHOR,
     Fragment(Unit, "terms", term.terms),
-    Fragment(Unit, "field_index", field_index.field_index),
     Fragment(CONTROL_REGISTERS, "selectors", control_register.selectors),
     Fragment(CONTROL_REGISTERS, "formats", control_register.formats),
     Fragment(CPUID_CLASSES, "selector", cpuid.selector),
@@ -125,6 +124,7 @@ def fragments(spec: IsaSpec, chosen: set[str] | None = None) -> list[Fragment]:
         Fragment(CPUID_CLASSES, "leaves", partial(cpuid.leaves, spec=spec)),
         Fragment(ExtensionUnit, "discovery", partial(cpuid.discovery, spec=spec)),
         Fragment(Unit, "extensions", partial(extension.extensions, spec=spec)),
+        Fragment(Unit, "field_index", partial(field_index.field_index, spec=spec)),
         Fragment(SizeTable, "sizes", partial(size.sizes, spec=spec)),
         Fragment(OpcodeSpaceTable, "record", partial(encoding.record, spec=spec)),
         Fragment(OpcodeSpaceTable, "examples", partial(encoding.examples, spec=spec)),

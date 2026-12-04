@@ -14,7 +14,7 @@ from bedrock.loader.kind import DeclarationKind
 from bedrock.loader.registry import Registry
 from bedrock.ref import Ref
 from bedrock.register import Register
-from bedrock.register.range import group_of
+from bedrock.register.group import RegisterGroup
 
 
 class InRegisters(BaseModel):
@@ -80,7 +80,7 @@ class Returns(Entity):
 
 def _consecutive(registers: list[Register], registry: Registry) -> bool:
     """The registers are of one group and follow each other in its order."""
-    group = group_of(registry, registers[0])
+    group = registry.parent(registers[0], RegisterGroup)
     members = list(group.members)
     if any(register not in members for register in registers):
         return False
@@ -89,7 +89,7 @@ def _consecutive(registers: list[Register], registry: Registry) -> bool:
 
 
 def _check_bytes(returns: Returns, kind: str, rule: ObjectBytes, registers: list[Register], registry: Registry) -> None:
-    group = group_of(registry, registers[0])
+    group = registry.parent(registers[0], RegisterGroup)
     bits = group.bits
     if bits is None:
         raise LoadError(f"{returns.path}: {kind!r} holds object bytes in {group.path}, whose width is a width rule")

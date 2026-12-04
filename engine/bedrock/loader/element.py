@@ -84,7 +84,9 @@ def load_element(
     """
     found = _read_element(context, element, data, relative, directory, parent, origin)
     if isinstance(found, Entity):
-        place_element(context, found, child_path(collection, found.identity), origin, directory, relative)
+        # An owner outside the registry (the ELF ABI, the C ABI) holds its declarations without being an entity.
+        holder = parent if isinstance(parent, Entity) else None
+        place_element(context, found, child_path(collection, found.identity), origin, holder, directory, relative)
     return found
 
 
@@ -108,11 +110,19 @@ def _read_element(
     return entity
 
 
-def place_element(context: LoadContext, entity: Entity, path: str, origin: str, directory: str, relative: str) -> None:
-    """Registers the declaration read from relative at path as the owner at origin declares it, binds its prose and
-    loads the files it names and its member directories.
+def place_element(
+    context: LoadContext,
+    entity: Entity,
+    path: str,
+    origin: str,
+    parent: Entity | None,
+    directory: str,
+    relative: str,
+) -> None:
+    """Registers the declaration read from relative at path, held by parent, as the owner at origin declares it,
+    binds its prose and loads the files it names and its member directories.
     """
-    register(context, entity, path, origin)
+    register(context, entity, path, origin, parent)
     bind_prose(context, entity, directory, relative)
     entity._file = relative
     _load_attachments(context, entity, directory, origin)
