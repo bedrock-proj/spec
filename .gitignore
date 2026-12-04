@@ -2,4 +2,4 @@ build/
 .DS_Store
 __pycache__/
 .venv/
-sail_smt_cache/
+sail_smt_cache
