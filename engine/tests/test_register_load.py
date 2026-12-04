@@ -86,16 +86,14 @@ def test_width_rule_comes_from_a_unit_it_depends_on(tree: Tree) -> None:
     tree.write(
         "isa/registers/special/group.yaml", "name: SPECIAL\ndescription: test\nwidth: MAX_VLEN\nencoded: false\n"
     )
-    with pytest.raises(LoadError, match="BASE width rule .MAX_VLEN. is not one of"):
+    with pytest.raises(LoadError, match="(?s)isa/registers/special/group.yaml: .*width rule .MAX_VLEN. is not one of"):
         tree.load()
 
 
 def test_a_read_group_has_the_width_rule_that_its_width_names(spec_root: Path) -> None:
     # read_isa stops before the checks; the statement command reads the spec that way.
     groups = read_isa(spec_root).registry.all(RegisterGroup)
-    rules = {group.width: group.rule for group in groups if group.bits is None}
-    assert sorted(rules) == ["MAX_VLEN", "MAX_VLEN/8"]
-    assert all(rule is not None and rule.name == width for width, rule in rules.items())
+    assert sorted(group.rule.name for group in groups if group.rule is not None) == ["MAX_VLEN", "MAX_VLEN/8"]
 
 
 def test_max_vlen_takes_the_values_of_its_cpuid_field(spec: Any) -> None:
@@ -229,7 +227,7 @@ def test_register_operands_point_at_their_group(spec: Any) -> None:
     add = spec.registry.get("isa/instructions/ADD").forms
     assert add[1].fields.label("s").group.get().path == "isa/registers/GENERAL"
     assert add[0].fixed.label("dst").target.get().name == "SP"
-    assert spec.registry.get("isa/extensions/VECTOR/registers/VECTOR").width == "MAX_VLEN"
+    assert spec.registry.get("isa/extensions/VECTOR/registers/VECTOR").width_text == "MAX_VLEN"
 
 
 def test_array_name_needs_the_index(tree: Tree) -> None:

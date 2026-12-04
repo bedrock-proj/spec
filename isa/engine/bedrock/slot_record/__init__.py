@@ -99,7 +99,7 @@ def _check_packed(context: LoadContext, record: Any, slot: Any, names: list[str]
             used = layout.runs[0].msb + 1 if layout is not None and layout.runs else group.bits
             if used is None or used > width:
                 raise LoadError(
-                    f"{field.path}: {width} bits; {field.state.path} uses {group.width if used is None else used}"
+                    f"{field.path}: {width} bits; {field.state.path} uses {group.width_text if used is None else used}"
                 )
         elif isinstance(field, PresenceField):
             for name in (field.slots.start, field.slots.end):

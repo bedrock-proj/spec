@@ -1,6 +1,6 @@
 <% from "code_range.tex.j2" import code_range %>
 \subsection{<< title|tex >>}\BedrockAnchor{<< group.path|label >>}%
-<< group.description|tex >> Each is << group.width|tex >> <% if group.width == 1 %>bit<% else %>bits<% endif %> wide<% if group.notation %>; an operand that selects one is written << group.notation|tex >><% endif %><% if group.pair_notation %>, and an operand that selects a register pair is written << group.pair_notation|tex >><% endif %>.<% if owner %> These registers are part of the << owner|tex >> extension.<% endif %><% if mixed %> The description of a register that an extension adds ends with the name of the extension in parentheses.<% endif %>
+<< group.description|tex >> Each is << group.width_text|tex >> <% if group.width == 1 %>bit<% else %>bits<% endif %> wide<% if group.notation %>; an operand that selects one is written << group.notation|tex >><% endif %><% if group.pair_notation %>, and an operand that selects a register pair is written << group.pair_notation|tex >><% endif %>.<% if owner %> These registers are part of the << owner|tex >> extension.<% endif %><% if mixed %> The description of a register that an extension adds ends with the name of the extension in parentheses.<% endif %>
 <% for text in group_prose %>
 
 << text >>

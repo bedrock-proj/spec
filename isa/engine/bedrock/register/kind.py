@@ -13,24 +13,11 @@ from bedrock.key.name import Name
 from bedrock.loader.context import LoadContext
 from bedrock.loader.kind import CollectionKind
 from bedrock.register.group import RegisterGroup
-from bedrock.register.width import WidthRule
 from bedrock.unit import Unit
 from bedrock.unit.scope import FormatName, RegisterGroupName
 
 
 class RegisterKind(CollectionKind[Unit, RegisterGroup]):
-    def load(self, context: LoadContext, owner: Unit) -> Collection[Any, RegisterGroup] | None:
-        """The groups, each with the width rule that its width names among the rules its unit sees."""
-        groups = super().load(context, owner)
-        if groups is None:
-            return None
-        for group in groups:
-            if group.bits is None:
-                group.use_rule(
-                    context.member(WidthRule, group.width, owner.path, f"{group.path}: {owner.name} width rule")
-                )
-        return groups
-
     def check(self, context: LoadContext, unit: Unit, groups: Collection[Any, RegisterGroup]) -> None:
         for group in groups:
             if group.rule is not None:
@@ -44,11 +31,12 @@ class RegisterKind(CollectionKind[Unit, RegisterGroup]):
                 layout = register.bit_layout.layout
                 if layout is not None and group.rule is not None:
                     raise LoadError(
-                        f"{register.path}: {group.path} has width rule {group.width}, so its registers take no layout"
+                        f"{register.path}: {group.path} has width rule {group.width_text}, "
+                        "so its registers take no layout"
                     )
                 if layout is not None and layout.width != group.bits:
                     raise LoadError(
-                        f"{register.path}: layout is {layout.width} bits; {group.path} registers are {group.width}"
+                        f"{register.path}: layout is {layout.width} bits; {group.path} registers are {group.width_text}"
                     )
                 if (
                     register.availability is not None

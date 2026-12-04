@@ -24,8 +24,8 @@ class RegisterPairOperand(GroupOperand):
         bits = super().named_width(size, where)
         if not isinstance(bits, int):
             raise LoadError(
-                f"{where}: the registers of {self.name} have the width rule {self.group.get().width}, so the pair has "
-                "no width"
+                f"{where}: the registers of {self.name} have the width rule {self.group.get().width_text}, "
+                "so the pair has no width"
             )
         return 2 * bits
 
