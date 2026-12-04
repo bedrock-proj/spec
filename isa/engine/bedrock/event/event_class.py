@@ -24,7 +24,10 @@ from bedrock.loader.context import LoadContext
 from bedrock.ref import Ref
 from bedrock.unit.scope import EventName
 
-SELECTOR_BITS = 24
+# The width of an event selector, the low bits of an event code (U-142): the key width of a declared event and the
+# shift of the class above it.
+SelectorBits = Literal[24]
+SELECTOR_BITS: int = get_args(SelectorBits)[0]
 
 
 class EventClass(Entity):
@@ -59,11 +62,14 @@ class EventClass(Entity):
     def select(cls, data: Any, parent: Any, context: LoadContext, origin: str, relative: str) -> type[EventClass]:
         """The class type whose selector_policy values hold the one data writes."""
         policy = data.get("selector_policy") if isinstance(data, dict) else None
-        types: tuple[type[EventClass], ...] = (AssignedClass, SuppliedClass)
-        for chosen in types:
-            if policy in get_args(chosen.model_fields["selector_policy"].annotation):
-                return chosen
-        raise LoadError(f"{relative}: selector_policy {policy!r} is not one of fixed, identity and source")
+        types: dict[str, type[EventClass]] = {
+            value: chosen
+            for chosen in (AssignedClass, SuppliedClass)
+            for value in get_args(chosen.model_fields["selector_policy"].annotation)
+        }
+        if policy not in types:
+            raise LoadError(f"{relative}: selector_policy {policy!r} is not one of {', '.join(types)}")
+        return types[policy]
 
 
 class AssignedClass(EventClass):
@@ -74,7 +80,7 @@ class AssignedClass(EventClass):
     children: ClassVar = {"events": DirectoryLayout("", "event", "event", required=False)}
 
     selector_policy: Literal["fixed"]
-    events: Collection[Keys[Name[EventName], Number[Literal[24], CollectionScope]], Event] = Field(
+    events: Collection[Keys[Name[EventName], Number[SelectorBits, CollectionScope]], Event] = Field(
         default_factory=lambda: Collection((), ())
     )
 

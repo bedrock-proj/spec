@@ -178,7 +178,7 @@ def test_a_fixed_class_gives_frame_types_in_its_events(tree: Tree) -> None:
 
 def test_a_selector_policy_the_manual_does_not_define(tree: Tree) -> None:
     tree.replace("isa/event/classes/nmi/class.yaml", "selector_policy: source", "selector_policy: posted")
-    with pytest.raises(LoadError, match="selector_policy 'posted' is not one of fixed, identity and source"):
+    with pytest.raises(LoadError, match="selector_policy 'posted' is not one of fixed, identity, source"):
         tree.load()
 
 
