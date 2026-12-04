@@ -56,7 +56,7 @@ def test_cpuid_headers_follow_figure_16_2() -> None:
 
 def test_profiles_name_their_update_amounts(spec: Any) -> None:
     updates = {
-        name: (profile.update.base, profile.update.index)
+        name: (profile.update.base.name, profile.update.index.name)
         for name, profile in [
             ("EA", spec.registry.get("isa/EA")),
             ("FEA", spec.registry.get("isa/extensions/FP/FEA")),
@@ -69,7 +69,7 @@ def test_profiles_name_their_update_amounts(spec: Any) -> None:
 def test_an_update_amount_is_one_the_unit_sees(make_tree: Any) -> None:
     tree: Tree = make_tree()
     tree.replace("isa/ea/ea.yaml", "update: {base: scale, index: one}", "update: {base: vlen_bytes, index: one}")
-    with pytest.raises(LoadError, match="base update 'vlen_bytes' is not one of"):
+    with pytest.raises(LoadError, match="(?s)isa/ea/ea.yaml: .*update.base.*update amount 'vlen_bytes' is not one of"):
         tree.load()
 
 

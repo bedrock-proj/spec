@@ -5,7 +5,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TypeVar
 
-from pydantic import BaseModel, ValidationError, ValidationInfo, create_model
+from pydantic import BaseModel, GetCoreSchemaHandler, ValidationError, ValidationInfo, create_model
+from pydantic_core import core_schema
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
@@ -124,3 +125,25 @@ class Validation:
 def validation(info: ValidationInfo) -> Validation | None:
     """The load's validation context, or None when the model is validated outside a load."""
     return info.context if isinstance(info.context, Validation) else None
+
+
+@dataclass(frozen=True)
+class FamilyMember:
+    """The type of a declaration field that names a member of root's family by its key: validation makes the name
+    the member that the declaring owner sees, and rejects a name it does not see. what says what the name names.
+    """
+
+    root: type
+    what: str
+
+    def __get_pydantic_core_schema__(self, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        def resolve(name: str, info: ValidationInfo) -> Any:
+            context = validation(info)
+            if context is None:
+                raise ValueError(f"{self.what} {name!r} is found among the members a load sees")
+            try:
+                return context.load.member(self.root, name, context.origin, self.what)
+            except LoadError as error:
+                raise ValueError(str(error)) from None
+
+        return core_schema.with_info_after_validator_function(resolve, core_schema.str_schema())

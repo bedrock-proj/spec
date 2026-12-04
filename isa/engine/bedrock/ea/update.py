@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, PrivateAttr
+from pydantic import BaseModel, ConfigDict
+
+from bedrock.loader.context import FamilyMember
 
 
 @dataclass(frozen=True)
@@ -18,22 +21,19 @@ class UpdateAmount:
     description: str
 
 
+# An update amount named in a declaration: one that the declaring unit sees.
+NamedUpdateAmount = Annotated[UpdateAmount, FamilyMember(UpdateAmount, "update amount")]
+
+
 class ProfileUpdate(BaseModel):
     """The amounts a profile's autoupdate forms add to or subtract from the base and the index register."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
-    base: str
-    index: str
-    _amounts: tuple[UpdateAmount, UpdateAmount] | None = PrivateAttr(default=None)
-
-    def use_amounts(self, base: UpdateAmount, index: UpdateAmount) -> None:
-        """The amounts that base and index name among those the profile's units contribute."""
-        self._amounts = (base, index)
+    base: NamedUpdateAmount
+    index: NamedUpdateAmount
 
     @property
     def amounts(self) -> tuple[UpdateAmount, UpdateAmount]:
-        """The base and the index amount. Needs use_amounts."""
-        if self._amounts is None:
-            raise RuntimeError("update amounts are not bound")
-        return self._amounts
+        """The base and the index amount."""
+        return (self.base, self.index)
