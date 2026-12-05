@@ -208,6 +208,12 @@ class Isa(Spec):
         return self.word_bits
 
     @property
+    def event_code_bits(self) -> int:
+        """The bits of an event code: the width of the frame's event code field (U-142)."""
+        (field,) = self.all(EventCodeField)
+        return field.bits.width
+
+    @property
     def slot_bytes(self) -> int:
         """Stack and record slot stride in bytes derived from `base.yaml`'s `word` size (D15, Q9)."""
         return self.word_bytes
@@ -1147,7 +1153,7 @@ def _check_whole_isa(
     event_code_fields = [entity for entity in isa.entities.values() if isinstance(entity, EventCodeField)]
     if len(event_code_fields) != 1:
         raise LoadError(f"expected exactly 1 EventCodeField, found {len(event_code_fields)}")
-    event_code_bits = event_code_fields[0].bits.width
+    event_code_bits = isa.event_code_bits
     for entity in isa.entities.values():
         if isinstance(entity, EventClass):
             listing_present = entity.selector_policy is SelectorPolicy.FIXED

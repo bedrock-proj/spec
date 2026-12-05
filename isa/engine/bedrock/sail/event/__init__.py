@@ -9,7 +9,6 @@ from dataclasses import dataclass
 
 from bedrock.event import SELECTOR_BITS, SavedPc
 from bedrock.event.classes import EventClass, SelectorPolicy
-from bedrock.event.frame.field.code import EventCodeField
 from bedrock.sail.declaration.entity import identifier
 from bedrock.sail.event.frame.type import constructor
 from bedrock.specification import Isa
@@ -41,21 +40,16 @@ def _saved_pc_kind(saved_pc: SavedPc) -> str:
     return f"Saved_pc_{saved_pc.value}"
 
 
-def _code_width(isa: Isa) -> int:
-    (field,) = isa.all(EventCodeField)
-    return field.bits.width
-
-
 def functions(isa: Isa, unit: Unit) -> tuple[EventFunctions, ...]:
     """The enum of the events and the functions over them, when `unit` is the base unit."""
     if not unit.is_base:
         return ()
-    return (EventFunctions(tuple(_saved_pc_kind(kind) for kind in SavedPc), SELECTOR_BITS, _code_width(isa)),)
+    return (EventFunctions(tuple(_saved_pc_kind(kind) for kind in SavedPc), SELECTOR_BITS, isa.event_code_bits),)
 
 
 def events(isa: Isa, unit: Unit) -> tuple[EventSail, ...]:
     """The clauses of each event of a fixed-selector class that `unit` declares."""
-    code_width = _code_width(isa)
+    code_width = isa.event_code_bits
     return tuple(
         EventSail(
             name=identifier(event.identity),
