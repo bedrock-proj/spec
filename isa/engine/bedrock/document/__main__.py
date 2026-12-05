@@ -7,8 +7,7 @@ import sys
 from collections.abc import Sequence
 
 from bedrock.document import write_document
-from bedrock.latex.build import build, preview
-from bedrock.latex.command import add_document_arguments
+from bedrock.latex.command import add_document_arguments, build_document
 from bedrock.specification import load_isa
 
 
@@ -30,8 +29,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     output_dir = args.output_dir.resolve()
     isa = load_isa(spec_root)
     main_tex = write_document(isa, output_dir, chapters=args.chapters, instructions=args.instructions)
-    runner = preview if (args.chapters or args.instructions) else build
-    print(runner(main_tex, spec_root / "style"))
+    print(build_document(main_tex, spec_root / "style", args.chapters, args.instructions))
     return 0
 
 

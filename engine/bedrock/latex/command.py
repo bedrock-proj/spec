@@ -1,4 +1,4 @@
-"""Shared CLI argument parsing and chapter selection for specification document builders (D2)."""
+"""Shared CLI arguments, chapter selection, and whole or preview build for specification document builders (D2)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from pathlib import Path as FsPath
 
 from bedrock.chapter import Chapter
 from bedrock.declaration.error import LoadError
+from bedrock.latex.build import build, preview
 
 
 def add_document_arguments(parser: argparse.ArgumentParser) -> None:
@@ -21,6 +22,11 @@ def add_document_arguments(parser: argparse.ArgumentParser) -> None:
         default=[],
         help="Build only the named chapter directory or relative chapter path (repeatable preview filter)",
     )
+
+
+def build_document(main_tex: FsPath, style: FsPath, *filters: Sequence[str]) -> FsPath:
+    """Build the whole document, or preview it in one LaTeX run when any filter selects only a part of it."""
+    return (preview if any(filters) else build)(main_tex, style)
 
 
 def select_chapters(
