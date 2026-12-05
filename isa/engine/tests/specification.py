@@ -8,6 +8,7 @@ import pytest
 from bedrock.declaration.path import Path
 from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.group import GroupNode
+from bedrock.declaration.tree.placement import Placement
 from bedrock.declaration.tree.root import NodeRoot
 from bedrock.specification import Extensions, Isa
 
@@ -23,9 +24,7 @@ REPOSITORY = pathlib.Path(__file__).parents[3]
 )
 def test_extension_class_of_an_entry_module_reads_the_declarations_it_adds(path: str, file: str) -> None:
     root = NodeRoot()
-    isa = Isa.load_into(REPOSITORY, None, None)
-    assert isa is not None
-    root.add_group(isa)
+    Isa.load_into(Placement(REPOSITORY, None, root), root)
     declaration = root.find_node(Path.parse(path))
     assert isinstance(declaration, DeclarationNode)
     assert declaration.sources == [REPOSITORY / file]
@@ -35,10 +34,11 @@ def test_extension_engine_joins_the_import_path_when_its_entry_module_is_loaded(
     script = (
         "import pathlib\n"
         "from bedrock.declaration.path import Path\n"
+        "from bedrock.declaration.tree.placement import Placement\n"
         "from bedrock.declaration.tree.root import NodeRoot\n"
         "from bedrock.specification import Isa\n"
         "root = NodeRoot()\n"
-        "root.add_group(Isa.load_into(pathlib.Path('.'), None, None))\n"
+        "Isa.load_into(Placement(pathlib.Path('.'), None, root), root)\n"
         "print(root.find_node(Path.parse('isa/extensions/FP/float_condition')).compute_path())\n"
     )
     environment = {"PATH": os.environ["PATH"], "PYTHONPATH": os.pathsep.join(["engine", "isa/engine"])}
@@ -62,4 +62,5 @@ def test_entry_module_that_does_not_set_an_extension_class_is_rejected(
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text)
     with pytest.raises(TypeError, match="must set EXTENSION"):
-        Extensions.load_into(tmp_path / "isa", GroupNode("isa", None), None)
+        isa = GroupNode("isa", NodeRoot())
+        Extensions.load_into(Placement(tmp_path / "isa", None, isa.owner), isa)

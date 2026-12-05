@@ -9,6 +9,7 @@ from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.declaration.array_index import ArrayIndex
 from bedrock.declaration.tree.node.element_list import ElementListMixin
 from bedrock.declaration.tree.node.group import GroupNode
+from bedrock.declaration.tree.placement import Placement
 
 WriteFiles = Callable[[dict[str, str]], pathlib.Path]
 AddExtension = Callable[[str], DeclarationNode]
@@ -85,7 +86,7 @@ def find(start: Node, path: str) -> DeclarationNode:
 
 def test_elements_follow_the_list_and_keep_their_files(write_files: WriteFiles, isa: GroupNode) -> None:
     directory = write_files(BASE_REGISTERS)
-    RegisterGroups.load_into(directory / "isa", isa, None)
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
     registers = isa.get_child("registers")
     assert registers is not None
     assert [child.name for child in registers.children] == ["GENERAL", "STATE", "formats"]
@@ -93,7 +94,7 @@ def test_elements_follow_the_list_and_keep_their_files(write_files: WriteFiles, 
 
 
 def test_declaration_with_a_list_holds_its_elements_directly(write_files: WriteFiles, isa: GroupNode) -> None:
-    RegisterGroups.load_into(write_files(BASE_REGISTERS) / "isa", isa, None)
+    RegisterGroups.load_into(Placement(write_files(BASE_REGISTERS) / "isa", None, isa.owner), isa)
     general = find(isa, "registers/GENERAL")
     assert [child.name for child in general.children] == ["R0"]
     assert str(find(general, "R0").compute_path()) == "isa/registers/GENERAL/R0"
@@ -103,21 +104,21 @@ def test_declaration_without_a_list_holds_no_elements(write_files: WriteFiles, i
     directory = write_files(
         {"isa/registers/register.yaml": "- EMPTY\n", "isa/registers/EMPTY/group.yaml": "title: no registers\n"}
     )
-    RegisterGroups.load_into(directory / "isa", isa, None)
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
     assert find(isa, "registers/EMPTY").children == ()
 
 
 def test_listed_element_without_a_file_is_rejected(write_files: WriteFiles, isa: GroupNode) -> None:
     directory = write_files({"isa/state_records/state_record.yaml": "- USER\n"})
     with pytest.raises(ValueError, match="does not exist"):
-        StateRecords.load_into(directory / "isa", isa, None)
+        StateRecords.load_into(Placement(directory / "isa", None, isa.owner), isa)
 
 
 @pytest.mark.parametrize("listing", ["USER\n", "- 7\n"], ids=["not a list", "not a name"])
 def test_malformed_list_file_is_rejected(write_files: WriteFiles, isa: GroupNode, listing: str) -> None:
     directory = write_files({"isa/state_records/state_record.yaml": listing})
     with pytest.raises(ValueError):
-        StateRecords.load_into(directory / "isa", isa, None)
+        StateRecords.load_into(Placement(directory / "isa", None, isa.owner), isa)
 
 
 def test_extension_element_of_a_merging_class_joins_the_base_element(
@@ -131,8 +132,9 @@ def test_extension_element_of_a_merging_class_joins_the_base_element(
             "isa/extensions/FP/registers/STATE/FFLAGS/register.yaml": "encoding: none\n",
         }
     )
-    RegisterGroups.load_into(directory / "isa", isa, None)
-    RegisterGroups.load_into(directory / "isa/extensions/FP", add_extension("FP"), isa)
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
+    fp = add_extension("FP")
+    RegisterGroups.load_into(Placement(directory / "isa/extensions/FP", isa, fp.owner), fp)
     assert str(find(isa, "registers/STATE/FFLAGS").compute_path()) == "isa/registers/STATE/FFLAGS"
 
 
@@ -146,8 +148,9 @@ def test_extension_file_for_a_base_element_adds_to_its_sources(
             "isa/extensions/CFI/registers/STATE/group.yaml": "title: more state\n",
         }
     )
-    RegisterGroups.load_into(directory / "isa", isa, None)
-    RegisterGroups.load_into(directory / "isa/extensions/CFI", add_extension("CFI"), isa)
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
+    cfi = add_extension("CFI")
+    RegisterGroups.load_into(Placement(directory / "isa/extensions/CFI", isa, cfi.owner), cfi)
     assert find(isa, "registers/STATE").sources == [
         directory / "isa/registers/STATE/group.yaml",
         directory / "isa/extensions/CFI/registers/STATE/group.yaml",
@@ -164,9 +167,9 @@ def test_extension_element_of_a_new_name_stands_in_the_extension(
             "isa/extensions/FP/registers/FLOAT/group.yaml": "title: floating-point registers\n",
         }
     )
-    RegisterGroups.load_into(directory / "isa", isa, None)
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
     fp = add_extension("FP")
-    RegisterGroups.load_into(directory / "isa/extensions/FP", fp, isa)
+    RegisterGroups.load_into(Placement(directory / "isa/extensions/FP", isa, fp.owner), fp)
     assert str(find(fp, "registers/FLOAT").compute_path()) == "isa/extensions/FP/registers/FLOAT"
 
 
@@ -181,15 +184,15 @@ def test_extension_element_of_a_class_that_does_not_merge_stands_apart(
             "isa/extensions/FP/state_records/USER/state_record.yaml": "align: 64\n",
         }
     )
-    StateRecords.load_into(directory / "isa", isa, None)
+    StateRecords.load_into(Placement(directory / "isa", None, isa.owner), isa)
     fp = add_extension("FP")
-    StateRecords.load_into(directory / "isa/extensions/FP", fp, isa)
+    StateRecords.load_into(Placement(directory / "isa/extensions/FP", isa, fp.owner), fp)
     assert str(find(fp, "state_records/USER").compute_path()) == "isa/extensions/FP/state_records/USER"
     assert find(isa, "state_records/USER").sources == [directory / "isa/state_records/USER/state_record.yaml"]
 
 
 def test_other_node_classes_in_the_directory_load_after_the_elements(write_files: WriteFiles, isa: GroupNode) -> None:
-    RegisterGroups.load_into(write_files(BASE_REGISTERS) / "isa", isa, None)
+    RegisterGroups.load_into(Placement(write_files(BASE_REGISTERS) / "isa", None, isa.owner), isa)
     assert str(find(isa, "registers/formats/SEGMENT").compute_path()) == "isa/registers/formats/SEGMENT"
 
 
@@ -203,9 +206,9 @@ def test_extension_element_named_like_a_base_node_of_another_class_stands_apart(
             "isa/extensions/FP/registers/formats/group.yaml": "title: a group named like the base formats\n",
         }
     )
-    RegisterGroups.load_into(directory / "isa", isa, None)
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
     fp = add_extension("FP")
-    RegisterGroups.load_into(directory / "isa/extensions/FP", fp, isa)
+    RegisterGroups.load_into(Placement(directory / "isa/extensions/FP", isa, fp.owner), fp)
     assert str(find(fp, "registers/formats").compute_path()) == "isa/extensions/FP/registers/formats"
 
 
@@ -214,7 +217,7 @@ SEGMENT_ARRAY = "array:\n  n:\n    start: 0\n    end: 4\nencoding_base: 3\n"
 
 def test_array_element_expands_to_one_element_for_each_value(write_files: WriteFiles, isa: GroupNode) -> None:
     directory = write_files(SEGMENT_REGISTERS | {"isa/registers/SEGMENT/GS{n}/register.yaml": SEGMENT_ARRAY})
-    RegisterGroups.load_into(directory / "isa", isa, None)
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
     assert [child.name for child in find(isa, "registers/SEGMENT").children] == [
         "CS",
         "GS0",
@@ -241,7 +244,7 @@ def test_array_element_expands_to_one_element_for_each_value(write_files: WriteF
 def test_malformed_array_is_rejected(write_files: WriteFiles, isa: GroupNode, array: str) -> None:
     directory = write_files(SEGMENT_REGISTERS | {"isa/registers/SEGMENT/GS{n}/register.yaml": array})
     with pytest.raises(ValueError):
-        RegisterGroups.load_into(directory / "isa", isa, None)
+        RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
 
 
 def test_array_name_with_two_variables_is_rejected(write_files: WriteFiles, isa: GroupNode) -> None:
@@ -253,9 +256,9 @@ def test_array_name_with_two_variables_is_rejected(write_files: WriteFiles, isa:
         }
     )
     with pytest.raises(ValueError, match="one variable"):
-        RegisterGroups.load_into(directory / "isa", isa, None)
+        RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
 
 
 def test_array_without_a_declaration_is_rejected(write_files: WriteFiles, isa: GroupNode) -> None:
     with pytest.raises(ValueError, match="has no values"):
-        RegisterGroups.load_into(write_files(SEGMENT_REGISTERS) / "isa", isa, None)
+        RegisterGroups.load_into(Placement(write_files(SEGMENT_REGISTERS) / "isa", None, isa.owner), isa)

@@ -11,8 +11,8 @@ from bedrock.declaration.tree.node import Node
 class MemberNode[M: MemberMixin](Node):
     inner: ClassVar[bool] = True
 
-    def __init__(self, content: M, parent: Node) -> None:
-        super().__init__(content.name, parent)
+    def __init__(self, content: M, parent: Node, *, owner: Node | None = None) -> None:
+        super().__init__(content.name, parent, owner=owner)
         self.content = content
 
     @classmethod

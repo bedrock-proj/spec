@@ -39,7 +39,7 @@ class _Unaddressed(CollectionNode):
 def sample_tree() -> tuple[NodeRoot, dict[str, Node]]:
     """A cut-down tree in the layout of the declarations, with its nodes by their path in the declarations."""
     root = NodeRoot()
-    isa = root.add_group(GroupNode("isa", None))
+    isa = GroupNode("isa", root)
     registers = _Addressed("registers", isa)
     general = DeclarationNode("GENERAL", registers)
     r0 = DeclarationNode("R0", general)
@@ -55,7 +55,7 @@ def sample_tree() -> tuple[NodeRoot, dict[str, Node]]:
     rx = MemberNode(MemberMixin(name="RX"), access)
     fp = DeclarationNode("FP", _Addressed("extensions", isa))
     float_group = DeclarationNode("FLOAT", _Addressed("registers", fp))
-    types = DeclarationNode("types", GroupNode("abi", root.add_group(GroupNode("c", None))))
+    types = DeclarationNode("types", GroupNode("abi", GroupNode("c", root)))
     nodes = [isa, r0, fflags, pabits, rx, float_group, types]
     return root, dict(zip(SAMPLE_PATHS, nodes, strict=True))
 
@@ -76,7 +76,7 @@ def write_files(tmp_path: pathlib.Path) -> Callable[[dict[str, str]], pathlib.Pa
 
 @pytest.fixture
 def isa() -> GroupNode:
-    return NodeRoot().add_group(GroupNode("isa", None))
+    return GroupNode("isa", NodeRoot())
 
 
 @pytest.fixture
@@ -96,6 +96,6 @@ def add_extension(isa: GroupNode) -> Callable[[str], DeclarationNode]:
     """Add an extension declaration under `isa/extensions` and return it."""
 
     def add(name: str) -> DeclarationNode:
-        return DeclarationNode(name, _Addressed.get_or_create("extensions", isa))
+        return DeclarationNode(name, _Addressed.get_or_create("extensions", isa, owner=isa.owner))
 
     return add

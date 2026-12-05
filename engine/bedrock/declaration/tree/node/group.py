@@ -1,20 +1,21 @@
 """GroupNode: a directory that only holds other nodes and declares nothing itself (`isa`, `isa/event`)."""
 
-import pathlib
-from typing import ClassVar, Self
+import dataclasses
+from typing import ClassVar
 
 from bedrock.declaration.tree.node import Node
+from bedrock.declaration.tree.placement import Placement
 
 
 class GroupNode(Node):
     directory_name: ClassVar[str]
 
     @classmethod
-    def load_into(cls, directory: pathlib.Path, parent: Node | None, base: Node | None) -> Self | None:
-        """Add the group at `directory/<directory_name>` and what it holds."""
-        folder = directory / cls.directory_name
+    def load_into(cls, placement: Placement, parent: Node) -> None:
+        """Add the group at `placement.directory/<directory_name>` and what it holds."""
+        folder = placement.directory / cls.directory_name
         if not folder.is_dir():
-            return None
-        group = cls.get_or_create(cls.directory_name, parent)
-        group.load_contents(folder, base.get_child(cls.directory_name) if base is not None else None)
-        return group
+            return
+        group = cls.get_or_create(cls.directory_name, parent, owner=placement.owner)
+        base = placement.base.get_child(cls.directory_name) if placement.base is not None else None
+        group.load_contents(dataclasses.replace(placement, directory=folder, base=base))

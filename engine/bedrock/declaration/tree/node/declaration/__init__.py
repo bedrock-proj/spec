@@ -18,8 +18,10 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
     content_type: ClassVar[type[BaseModel]]
     """The content model: the type parameter of the class, such as `FileDeclarationNode[MemoryOrderTable]`."""
 
-    def __init__(self, name: str, parent: Node, array_index: ArrayIndex | None = None) -> None:
-        super().__init__(name, parent)
+    def __init__(
+        self, name: str, parent: Node, *, owner: Node | None = None, array_index: ArrayIndex | None = None
+    ) -> None:
+        super().__init__(name, parent, owner=owner)
         self.array_index = array_index
         self.sources: list[pathlib.Path] = []
         """The files that declare this node: its own file first, then the files that extensions add to it."""

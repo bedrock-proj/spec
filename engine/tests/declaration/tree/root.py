@@ -1,5 +1,3 @@
-from collections.abc import Callable
-
 import pytest
 
 from bedrock.declaration.path import Path
@@ -34,7 +32,7 @@ def test_same_name_in_two_unaddressed_collections_is_ambiguous(
     addressed: type[CollectionNode], unaddressed: type[CollectionNode]
 ) -> None:
     root = NodeRoot()
-    group = DeclarationNode("GENERAL", addressed("registers", root.add_group(GroupNode("isa", None))))
+    group = DeclarationNode("GENERAL", addressed("registers", GroupNode("isa", root)))
     DeclarationNode("R0", unaddressed("register", group))
     DeclarationNode("R0", unaddressed("alias", group))
     with pytest.raises(LookupError):
@@ -47,15 +45,8 @@ def test_path_that_starts_with_no_group_is_rejected(sample_tree: tuple[NodeRoot,
         root.find_node(Path.parse("elf/got"))
 
 
-@pytest.mark.parametrize(
-    "second",
-    [
-        pytest.param(lambda isa: GroupNode("isa", None), id="same name twice"),
-        pytest.param(lambda isa: GroupNode("event", isa), id="group below another node"),
-    ],
-)
-def test_group_that_cannot_start_a_path_is_rejected(second: Callable[[GroupNode], GroupNode]) -> None:
+def test_same_group_name_twice_under_the_root_is_rejected() -> None:
     root = NodeRoot()
-    isa = root.add_group(GroupNode("isa", None))
-    with pytest.raises(ValueError, match="cannot start a path|already starts"):
-        root.add_group(second(isa))
+    GroupNode("isa", root)
+    with pytest.raises(ValueError, match="appears twice"):
+        GroupNode("isa", root)

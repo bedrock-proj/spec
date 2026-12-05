@@ -9,6 +9,7 @@ from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.declaration.file import FileDeclarationNode
 from bedrock.declaration.tree.node.group import GroupNode
+from bedrock.declaration.tree.placement import Placement
 from bedrock.declaration.tree.root import NodeRoot
 
 WriteFiles = Callable[[dict[str, str]], pathlib.Path]
@@ -29,8 +30,8 @@ def test_same_name_twice_under_one_parent_is_rejected(isa: GroupNode, addressed:
 
 
 def test_get_or_create_reuses_a_child_of_the_same_class(isa: GroupNode, addressed: type[CollectionNode]) -> None:
-    registers = addressed.get_or_create("registers", isa)
-    assert addressed.get_or_create("registers", isa) is registers
+    registers = addressed.get_or_create("registers", isa, owner=isa.owner)
+    assert addressed.get_or_create("registers", isa, owner=isa.owner) is registers
 
 
 class _Sizes(FileDeclarationNode):
@@ -52,6 +53,8 @@ class _Base(_Component):
 
 def test_node_class_adds_its_contents_to_those_of_its_base_classes(write_files: WriteFiles) -> None:
     directory = write_files({"isa/size.yaml": "sizes: []\n", "isa/memory_order.yaml": "orders: []\n"})
-    base = _Base.load_into(directory, None, None)
+    root = NodeRoot()
+    _Base.load_into(Placement(directory, None, root), root)
+    base = root.get_child("isa")
     assert base is not None
     assert [type(child) for child in base.children] == [_Sizes, _MemoryOrders]

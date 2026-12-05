@@ -5,6 +5,7 @@ from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.declaration.file import FileDeclarationNode
 from bedrock.declaration.tree.node.group import GroupNode
+from bedrock.declaration.tree.placement import Placement
 from bedrock.declaration.tree.root import NodeRoot
 
 WriteFiles = Callable[[dict[str, str]], pathlib.Path]
@@ -45,15 +46,18 @@ def test_group_holds_what_its_directory_declares(write_files: WriteFiles, isa: G
             "isa/event/classes/EXCEPTION/class.yaml": "value: 0\n",
         }
     )
-    event = Event.load_into(directory / "isa", isa, None)
+    Event.load_into(Placement(directory / "isa", None, isa.owner), isa)
+    event = isa.get_child("event")
     assert event is not None
     assert [str(child.compute_path()) for child in event.children] == ["isa/event/frame", "isa/event/classes"]
 
 
 def test_top_group_starts_a_path(write_files: WriteFiles) -> None:
-    isa = Isa.load_into(write_files({"isa/size.yaml": "sizes: []\n"}), None, None)
+    root = NodeRoot()
+    Isa.load_into(Placement(write_files({"isa/size.yaml": "sizes: []\n"}), None, root), root)
+    isa = root.get_child("isa")
     assert isa is not None
-    assert str(NodeRoot().add_group(isa).compute_path()) == "isa"
+    assert str(isa.compute_path()) == "isa"
 
 
 def test_extension_group_passes_the_base_group_to_what_it_holds(
@@ -66,13 +70,13 @@ def test_extension_group_passes_the_base_group_to_what_it_holds(
             "isa/extensions/CFI/event/classes/class.yaml": "- EXCEPTION\n",
         }
     )
-    Event.load_into(directory / "isa", isa, None)
+    Event.load_into(Placement(directory / "isa", None, isa.owner), isa)
     cfi = add_extension("CFI")
-    Event.load_into(directory / "isa/extensions/CFI", cfi, isa)
+    Event.load_into(Placement(directory / "isa/extensions/CFI", isa, cfi.owner), cfi)
     classes = isa.find_child("event", inner=False).find_child("classes", inner=False)
     assert [child.name for child in classes.children] == ["EXCEPTION"]
 
 
 def test_missing_directory_adds_nothing(write_files: WriteFiles, isa: GroupNode) -> None:
-    assert Event.load_into(write_files({}) / "isa", isa, None) is None
+    Event.load_into(Placement(write_files({}) / "isa", None, isa.owner), isa)
     assert isa.children == ()

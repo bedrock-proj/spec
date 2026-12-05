@@ -1,17 +1,18 @@
 """Node of the declaration tree. A node knows its name and its parent; its path follows from where it sits."""
 
-import pathlib
+import dataclasses
 from collections.abc import Iterator
 from typing import ClassVar, Protocol, Self
 
 from bedrock.declaration.path import Path
+from bedrock.declaration.tree.placement import Placement
 
 
 class Placeable(Protocol):
     """A node class that sits in a directory and adds itself under `parent` when the directory declares it."""
 
-    def load_into(self, directory: pathlib.Path, parent: "Node", base: "Node | None") -> object:
-        """`base` is the node at the place of `parent` in the declarations that `directory` adds to, or `None`."""
+    def load_into(self, placement: Placement, parent: "Node") -> None:
+        """Add what `placement.directory` declares for this class under `parent`."""
         ...
 
 
@@ -21,9 +22,18 @@ class Node:
     contents: ClassVar[tuple[Placeable, ...]] = ()
     """The node classes that this class adds to those of its base classes for this node's directory."""
 
-    def __init__(self, name: str, parent: "Node | None") -> None:
+    owns_contents: ClassVar[bool] = False
+    """Whether this node is the owner of the nodes made below it, such as an extension."""
+
+    def __init__(self, name: str, parent: "Node | None", *, owner: "Node | None" = None) -> None:
         self.name = name
         self.parent = parent
+        self.owner: Node
+        """The node that placed this one: itself if it owns its contents or sits at the top, or else as given."""
+        if self.owns_contents or parent is None:
+            self.owner = self
+        else:
+            self.owner = owner or parent.owner
         self._children: dict[str, Node] = {}
         if parent is not None:
             parent._adopt(self)
@@ -41,11 +51,26 @@ class Node:
             node = node.parent
         return Path(tuple(reversed(declaration_parts)), tuple(reversed(inner_names)))
 
+    def walk(self) -> Iterator["Node"]:
+        """This node, then each node below it, parents first."""
+        yield self
+        for child in self._children.values():
+            yield from child.walk()
+
+    def find_node(self, path: Path) -> "Node":
+        """The node that `path` names, counted from this node."""
+        node = self
+        for part in path.declaration_parts:
+            node = node.find_child(part, inner=False)
+        for name in path.inner_names:
+            node = node.find_child(name, inner=True)
+        return node
+
     @classmethod
-    def get_or_create(cls, name: str, parent: "Node | None") -> Self:
-        """The child of `parent` named `name` if it is of this class, or a new one."""
-        existing = parent.get_child(name) if parent is not None else None
-        return existing if isinstance(existing, cls) else cls(name, parent)
+    def get_or_create(cls, name: str, parent: "Node", *, owner: "Node") -> Self:
+        """The child of `parent` named `name` if it is of this class, or a new one that `owner` places."""
+        existing = parent.get_child(name)
+        return existing if isinstance(existing, cls) else cls(name, parent, owner=owner)
 
     def get_child(self, name: str) -> "Node | None":
         return self._children.get(name)
@@ -61,10 +86,13 @@ class Node:
             raise LookupError(f"{self.compute_path()} has {len(found)} children named {name!r}")
         return found[0]
 
-    def load_contents(self, directory: pathlib.Path, base: "Node | None") -> None:
-        """Add what `directory` declares for `list_contents()`. `base` is this node's place in what it adds to."""
+    def load_contents(self, placement: Placement) -> None:
+        """Add what `placement.directory` declares for `list_contents()`. `placement.base` is this node's place in
+        what it adds to. A node that owns its contents is their owner."""
+        if self.owns_contents:
+            placement = dataclasses.replace(placement, owner=self)
         for node_class in self.list_contents():
-            node_class.load_into(directory, self, base)
+            node_class.load_into(placement, self)
 
     @classmethod
     def list_contents(cls) -> tuple[Placeable, ...]:

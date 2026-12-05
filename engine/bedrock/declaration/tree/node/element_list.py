@@ -1,5 +1,6 @@
 """ElementListMixin: a node that holds elements named in a list file and declared in their own directories."""
 
+import dataclasses
 import pathlib
 import re
 import sys
@@ -14,6 +15,7 @@ from bedrock.declaration.set import Set
 from bedrock.declaration.tree.node import Node
 from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.declaration.array_index import ArrayIndex
+from bedrock.declaration.tree.placement import Placement
 
 _ELEMENT_NAMES = TypeAdapter(list[str], config={"strict": True})
 _ARRAY = TypeAdapter(dict[str, Set[int]], config={"strict": True})
@@ -31,13 +33,13 @@ class ElementListMixin(Node):
         listing = directory / cls.list_file
         return listing if listing.is_file() else None
 
-    def load_contents(self, directory: pathlib.Path, base: Node | None) -> None:
-        """Add the elements that `directory` lists, if it has a list, then what else `directory` declares."""
-        listing = self.find_list(directory)
+    def load_contents(self, placement: Placement) -> None:
+        """Add the elements that the directory lists, if it has a list, then what else the directory declares."""
+        listing = self.find_list(placement.directory)
         if listing is not None:
             for listed in _ELEMENT_NAMES.validate_python(YAML(typ="safe").load(listing)):
-                self._load_listed(directory, listing, listed, base)
-        super().load_contents(directory, base)
+                self._load_listed(placement, listing, listed)
+        super().load_contents(placement)
 
     def get_element_class(self, folder: pathlib.Path) -> type[DeclarationNode]:
         """The node class of the element declared in `folder`."""
@@ -47,18 +49,18 @@ class ElementListMixin(Node):
         """The base that an element loads against: the base declaration it adds to, if any."""
         return target
 
-    def _load_listed(self, directory: pathlib.Path, listing: pathlib.Path, listed: str, base: Node | None) -> None:
-        folder = directory / listed
+    def _load_listed(self, placement: Placement, listing: pathlib.Path, listed: str) -> None:
+        folder = placement.directory / listed
         element_class = self.get_element_class(folder)
         file = folder / element_class.file_name
         for name, array_index in self._expand_listed_name(listed, file):
-            target = element_class.find_merge_target(base, name)
-            element = target or element_class(name, self, array_index)
+            target = element_class.find_merge_target(placement.base, name)
+            element = target or element_class(name, self, owner=placement.owner, array_index=array_index)
             if file.is_file():
                 element.sources.append(file)
             elif target is None:
                 raise ValueError(f"{listing} lists {listed!r}, but {file} does not exist")
-            element.load_contents(folder, self.get_element_base(target))
+            element.load_contents(dataclasses.replace(placement, directory=folder, base=self.get_element_base(target)))
 
     @staticmethod
     def _expand_listed_name(listed: str, file: pathlib.Path) -> Iterator[tuple[str, ArrayIndex | None]]:
