@@ -4,7 +4,9 @@ from typing import ClassVar, Self, cast, get_args
 
 from pydantic import BaseModel
 
+from bedrock.declaration.content import walk_content
 from bedrock.declaration.merge import merge_documents
+from bedrock.declaration.reference import Reference
 from bedrock.declaration.tree.node import Node
 from bedrock.declaration.tree.node.declaration.array_index import ArrayIndex
 from bedrock.declaration.tree.node.declaration.source import Source
@@ -65,3 +67,9 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
     def content(self) -> C:
         """The content that `parse_content` parsed."""
         return self._content
+
+    def resolve_references(self, root: Node) -> None:
+        """Resolve every reference in `content` against the tree under `root`."""
+        for part in walk_content(self.content):
+            if isinstance(part, Reference):
+                part.resolve(root)
