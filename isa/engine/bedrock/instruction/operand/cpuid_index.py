@@ -1,40 +1,16 @@
+"""CPUID leaf index selector operand."""
+
 from __future__ import annotations
 
-from typing import ClassVar, Literal
+from typing import Literal
 
 from bedrock.cpuid.leaf import CpuidLeaf
-from bedrock.errors import LoadError
+from bedrock.declaration.reference import Ref
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.place import Place
-from bedrock.notation import integer_name
-from bedrock.ref import Ref
 
 
 class CpuidIndexOperand(Operand):
-    """A constant that names an index of a CPUID leaf (RDPMC's counter ID is an index of PERFORMANCE_COUNTERS)."""
+    """Operand selecting a dynamic index within a declared `CpuidLeaf`."""
 
-    places: ClassVar = frozenset({Place.FIELD, Place.PAYLOAD})
-
-    kind: Literal["cpuid_index"]
+    kind: Literal["cpuid_index"] = "cpuid_index"
     leaf: Ref[CpuidLeaf]
-
-    def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:
-        return frozenset(value for index in self.leaf.get().indices for value in index.span.values())
-
-    def check_field(self, letter: str, width: int, where: str) -> None:
-        self.check_bits(width, where)
-
-    def check_bits(self, bits: int, where: str) -> None:
-        for index in self.leaf.get().indices:
-            if index.span.end >= 1 << bits:
-                raise LoadError(f"{where}: {self.name} is {bits} bits; {index.path} does not fit")
-
-    def value_signed(self) -> bool:
-        return False
-
-    def notation(self, bits: int | None) -> str:
-        assert bits is not None, "a CPUID index is a field or a payload"
-        return integer_name("imm", bits, self.value_signed())
-
-    def summary(self) -> str:
-        return f"Index of the CPUID leaf {self.leaf.get().name}"

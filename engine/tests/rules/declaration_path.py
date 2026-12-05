@@ -9,7 +9,7 @@ from pathlib import Path
 
 from bedrock.c_abi.abi import load_c_abi
 from bedrock.elf.abi import load_elf
-from bedrock.isa import load_isa
+from bedrock.specification import load_isa
 
 SPEC_ROOT = Path(__file__).resolve().parents[3]
 _SPEC_ROOT_PATHS = {"isa", "elf", "c/abi"}

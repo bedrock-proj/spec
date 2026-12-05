@@ -21,9 +21,7 @@ _SUFFIXES = (
     ".j2",
 )
 
-TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[str, ...]] = {
-    "5.5_isa_upper": ("isa/engine/bedrock/instruction/operand/next_instruction.py",),
-}
+TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[str, ...]] = {}
 
 
 def _words(component: str) -> set[str]:

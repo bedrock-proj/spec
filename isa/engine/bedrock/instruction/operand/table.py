@@ -1,27 +1,25 @@
+"""Named `ValueTable` encoding operand."""
+
 from __future__ import annotations
 
-from typing import Any, ClassVar, Literal
+from collections.abc import Mapping
+from typing import Literal
 
-from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.place import Place
-from bedrock.notation import SyntaxPlace
-from bedrock.operand_table import OperandTable
-from bedrock.table_values import TableValuesMixin
+from bedrock.declaration.reference import Ref
+from bedrock.instruction.operand import Lookup, Operand
+from bedrock.value_table import Row, ValueTable
 
 
-class TableOperand(TableValuesMixin[OperandTable[Any]], Operand):
-    """Selects a row of an operand table (condition, memory order). The table type places it in syntax."""
+class TableOperand(Lookup, Operand):
+    """Operand encoded or passed as a member of a named `ValueTable`."""
 
-    places: ClassVar = frozenset({Place.FIELD, Place.PAYLOAD})
-
-    kind: Literal["table"]
+    kind: Literal["table"] = "table"
+    table: Ref[ValueTable[Row]]
 
     @property
-    def syntax_place(self) -> SyntaxPlace:
-        return self.table.get().syntax_place
+    def syntax_place(self) -> str:
+        """Where this operand appears in assembly syntax according to its `ValueTable`."""
+        return self.table.target.syntax_place
 
-    def value_signed(self) -> bool:
-        return False
-
-    def summary(self) -> str:
-        return self.table.get().name.replace("_", " ").capitalize()
+    def _table_values_and_width(self) -> tuple[Mapping[str, int], int]:
+        return self.table.target.values, self.table.target.width

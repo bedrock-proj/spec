@@ -1,46 +1,50 @@
+"""Extended EA descriptor form (`kind: extended`, D5)."""
+
 from __future__ import annotations
 
-from typing import Any, Literal, Self
+from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 
-from bedrock.bits import BYTE, BitPattern, BitPatternField
-from bedrock.bits.key import Pattern
-from bedrock.collection.emits_keys import EmittedKey
+from bedrock.declaration.key import Pattern
 from bedrock.ea.address import Address
-from bedrock.ea.form import EaForm
-from bedrock.loader.context import LoadContext
-from bedrock.unit.scope import EaDescriptorPattern
+from bedrock.ea.form import Form, parse_pattern
+from bedrock.size import BYTE
 
 
-class ExtendedForm(EaForm):
-    """An extended descriptor form. Its length is the descriptor length; the escape decides the displacement."""
+class ExtendedForm(Form):
+    """Multi-byte extended EA descriptor following an EXT escape."""
 
     kind: Literal["extended"]
-    encoding: BitPatternField
+    encoding: Pattern
     address: Address
 
-    def bit_patterns(self) -> list[BitPattern]:
-        return [self.encoding]
+    @field_validator("encoding", mode="before")
+    @classmethod
+    def _parse_encoding(cls, raw: object) -> Pattern:
+        return parse_pattern(raw)
+
+    @model_validator(mode="after")
+    def _validate_descriptor(self) -> Self:
+        if self.encoding.width % BYTE != 0:
+            raise ValueError(f"descriptor {self.encoding.bits!r} must be a whole number of bytes")
+        if self.encoding.letters != set(self.fields):
+            raise ValueError(
+                f"descriptor letters {sorted(self.encoding.letters)} do not match fields {sorted(self.fields)}"
+            )
+        for letter in self.encoding.letters:
+            self.encoding.single_run(letter)
+        self.address.bind_fields(self.register_fields())
+        return self
+
+    def bit_patterns(self) -> tuple[Pattern, ...]:
+        return (self.encoding,)
 
     def memory_address(self) -> Address:
         return self.address
 
-    def notations(self) -> list[str]:
-        """The displacement is the one the EXT escape selects."""
-        return [self.address.notation("displacement")]
-
     def descriptor_length(self) -> int:
         return self.encoding.width // BYTE
 
-    def emitted_keys(self, context: LoadContext, parent: Any, where: str) -> list[EmittedKey]:
-        return [
-            EmittedKey(EaDescriptorPattern, parent.path, Pattern(self.encoding), f"{self.path} {self.encoding.text}")
-        ]
-
-    @model_validator(mode="after")
-    def _descriptor(self) -> Self:
-        if self.encoding.width % BYTE:
-            raise ValueError(f"descriptor {self.encoding.text} is not whole bytes")
-        self.address.bind_fields(self.register_fields())
-        return self
+    def notations(self, address_bits: int) -> tuple[str, ...]:
+        return (self.address.notation("displacement"),)

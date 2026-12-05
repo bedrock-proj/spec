@@ -1,31 +1,37 @@
-"""Allowed-value sets declared as explicit item lists or `{start, end}` ranges."""
+"""Allowed-value sets declared as explicit item lists, `{start, end}` ranges, or combinations."""
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import core_schema
 
+from bedrock.declaration.error import LoadError
 from bedrock.declaration.range import Range
 
 
 class ValueSet:
     """Ordered unique sequence of allowed integer or string values."""
 
-    def __init__(self, items: list[str | int] | Range) -> None:
+    def __init__(self, items: Sequence[str | int | Range] | Range) -> None:
         if isinstance(items, Range):
             self._values: tuple[str | int, ...] = tuple(items.expand())
-        else:
-            if not items:
-                raise ValueError("value set must not be empty")
-            seen: set[tuple[type, str | int]] = set()
-            for item in items:
-                marker = (bool if isinstance(item, bool) else type(item), item)
+            return
+        if not items:
+            raise ValueError("value set must not be empty")
+        expanded: list[str | int] = []
+        seen: set[tuple[type, str | int]] = set()
+        for item in items:
+            entries: tuple[str | int, ...] = tuple(item.expand()) if isinstance(item, Range) else (item,)
+            for entry in entries:
+                marker = (bool if isinstance(entry, bool) else type(entry), entry)
                 if marker in seen:
-                    raise ValueError(f"duplicate item {item!r} in value set")
+                    raise ValueError(f"duplicate item {entry!r} in value set")
                 seen.add(marker)
-            self._values = tuple(items)
+                expanded.append(entry)
+        self._values = tuple(expanded)
 
     def values(self) -> tuple[str | int, ...]:
         """Return the expanded tuple of values in declaration order."""
@@ -59,12 +65,52 @@ class ValueSet:
             if isinstance(raw, dict):
                 return cls(Range.model_validate(raw))
             if isinstance(raw, list):
-                validated: list[str | int] = []
+                validated: list[str | int | Range] = []
                 for item in raw:
-                    if isinstance(item, bool) or not isinstance(item, (str, int)):
-                        raise ValueError(f"value set entries must be str or int, got {item!r}")
-                    validated.append(item)
+                    if isinstance(item, Range):
+                        validated.append(item)
+                    elif isinstance(item, dict):
+                        validated.append(Range.model_validate(item))
+                    elif isinstance(item, bool) or not isinstance(item, (str, int)):
+                        raise ValueError(f"value set entries must be str, int, or {{start, end}}, got {item!r}")
+                    else:
+                        validated.append(item)
                 return cls(validated)
             raise ValueError("value set must be a non-empty list or {start, end} mapping")
 
         return core_schema.no_info_plain_validator_function(_validate)
+
+
+def resolve_value_set(items: ValueSet, table: Mapping[str, int] | None, what: str) -> frozenset[int]:
+    """Resolve every scalar in `items` to integer encodings using `table` for named entries."""
+    resolved: set[int] = set()
+    for item in items:
+        if isinstance(item, int):
+            resolved.add(item)
+        elif table is None:
+            raise LoadError(f"{what}: named value {item!r} requires a value table")
+        elif item in table:
+            resolved.add(table[item])
+        else:
+            raise LoadError(f"{what}: {item!r} is not in its value table")
+    return frozenset(resolved)
+
+
+def constrain_values(
+    table: Mapping[str, int] | None,
+    width: int,
+    *,
+    allowed: ValueSet | None,
+    excluded: ValueSet | None,
+    what: str,
+) -> frozenset[int] | None:
+    """Compute permitted integer encodings from `table`/`width` constrained by `allowed` or `excluded`."""
+    if allowed is not None and excluded is not None:
+        raise LoadError(f"{what}: cannot specify both allowed and excluded")
+    if allowed is not None:
+        return resolve_value_set(allowed, table, what)
+    base: set[int] | None = set(table.values()) if table is not None else None
+    if excluded is not None:
+        pool = base if base is not None else set(range(1 << width))
+        return frozenset(pool - resolve_value_set(excluded, table, what))
+    return frozenset(base) if base is not None else None

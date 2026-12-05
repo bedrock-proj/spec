@@ -106,16 +106,6 @@ untyped_calls_exclude = ["pylatexenc", "vulture"]
 module = ["pylatexenc", "pylatexenc.*", "vulture", "vulture.*"]
 follow_untyped_imports = true
 
-# Temporary baseline disable — Area 5.5 (ISA model upper)
-[[tool.mypy.overrides]]
-module = [
-    "bedrock.instruction.kind",
-    "bedrock.instruction.operand",
-    "bedrock.instruction.operand.record_memory",
-    "bedrock.isa",
-]
-ignore_errors = true
-
 # Temporary baseline disable — Area 5.7 (ISA assembler)
 [[tool.mypy.overrides]]
 module = ["bedrock.statement.assemble", "bedrock.statement.ties"]
@@ -170,14 +160,6 @@ ignore_errors = true
 module = [
     # Area 5.1 (common loader & tests)
     "tests.conftest",
-    # Area 5.5 (ISA upper model)
-    "tests.test_ea_load",
-    "tests.test_extension_load",
-    "tests.test_implicit_operands",
-    "tests.test_instruction_load",
-    "tests.test_instruction_operands",
-    "tests.test_instruction_record",
-    "tests.test_instruction_requirements",
     # Area 5.6 (extension models)
     "tests.test_accuracy_contract_load",
     "tests.test_extension_engines",
@@ -233,7 +215,8 @@ layers = [
     "c_abi",
     "elf",
     "document | tablegen | statement | import_contract",
-    "base : control_register : cpuid : debug : ea : event : instruction : isa : layout : notation : opcode_space : page_table : record : register : reset : role : size : table_values : unit : value_constraint : value_table : variant",
+    "specification",
+    "control_register : cpuid : debug : ea : event : instruction : layout : opcode_space : page_table : record : register : reset : role : size : unit : value_table",
     "latex",
     "chapter | term",
     "declaration | template",
@@ -263,10 +246,10 @@ layers = [
 name = "The ISA and extension models do not know consumers or the common generator"
 type = "forbidden"
 source_modules = [
-    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.isa", "bedrock.layout", "bedrock.notation", "bedrock.opcode_space",
-    "bedrock.page_table", "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
-    "bedrock.table_values", "bedrock.unit", "bedrock.value_constraint", "bedrock.value_table", "bedrock.variant",
+    "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.instruction", "bedrock.layout", "bedrock.opcode_space", "bedrock.page_table",
+    "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
+    "bedrock.specification", "bedrock.unit", "bedrock.value_table",
     "bedrock.cfi.extension", "bedrock.cfi.landing",
     "bedrock.fp.condition", "bedrock.fp.constant", "bedrock.fp.ea", "bedrock.fp.extension", "bedrock.fp.fflags",
     "bedrock.fp.float_format", "bedrock.fptransa.accuracy", "bedrock.fptransa.extension",
@@ -342,10 +325,10 @@ name = "The base engine does not know an extension's engine"
 type = "forbidden"
 source_modules = [
     "bedrock.declaration", "bedrock.chapter", "bedrock.term", "bedrock.template", "bedrock.latex",
-    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.isa", "bedrock.layout", "bedrock.notation", "bedrock.opcode_space",
-    "bedrock.page_table", "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
-    "bedrock.table_values", "bedrock.unit", "bedrock.value_constraint", "bedrock.value_table", "bedrock.variant",
+    "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
+    "bedrock.instruction", "bedrock.layout", "bedrock.opcode_space", "bedrock.page_table",
+    "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
+    "bedrock.specification", "bedrock.unit", "bedrock.value_table",
     "bedrock.document", "bedrock.tablegen", "bedrock.statement", "bedrock.import_contract",
 ]
 forbidden_modules = ["bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector"]

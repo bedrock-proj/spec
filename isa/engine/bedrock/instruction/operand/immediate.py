@@ -1,44 +1,58 @@
+"""Immediate integer, enumeration, or bitmap operand."""
+
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import ClassVar, Literal
+from typing import Literal, Self
 
-from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.mixin.number import NumberMixin
-from bedrock.instruction.operand.mixin.width import WidthMixin
-from bedrock.instruction.operand.place import Place
-from bedrock.notation import integer_name
-from bedrock.value_constraint import ValueConstraintMixin
+from pydantic import model_validator
+
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.value_set import ValueSet, constrain_values
+from bedrock.instruction.operand import Operand, WidthMixin
 
 
-class ImmediateValue(StrEnum):
-    """How the instruction reads the value (manual Table 5-3): a number, a choice among assigned values, or bits."""
+class ImmediateValueKind(StrEnum):
+    """Semantic interpretation of an immediate operand's bits."""
 
     INTEGER = "integer"
     ENUMERATION = "enumeration"
     BITMAP = "bitmap"
 
 
-class ImmediateOperand(NumberMixin, ValueConstraintMixin, WidthMixin, Operand):
-    """An encoded value. In a field its width is the field's; in a payload each variant of the form gives its bits.
-    Assembler syntax writes an integer by its width (imm6, <imm16s> as a payload) and any other value by the operand's
-    name (pt_level).
-    """
+class ImmediateOperand(Operand, WidthMixin):
+    """Encoded or payload immediate value operand."""
 
-    places: ClassVar = frozenset({Place.FIELD, Place.PAYLOAD})
+    kind: Literal["immediate"] = "immediate"
+    signed: bool
+    value: ImmediateValueKind = ImmediateValueKind.INTEGER
+    allowed: ValueSet | None = None
+    excluded: ValueSet | None = None
 
-    kind: Literal["immediate"]
-    value: ImmediateValue = ImmediateValue.INTEGER
+    @model_validator(mode="after")
+    def _exclusive_constraints(self) -> Self:
+        if self.allowed is not None and self.excluded is not None:
+            raise ValueError(f"immediate operand {self.name!r} cannot specify both allowed and excluded")
+        return self
 
-    def notation(self, bits: int | None) -> str:
-        if self.value is not ImmediateValue.INTEGER:
-            return self.name
-        assert bits is not None, "an immediate is a field or a payload"
-        return integer_name("imm", bits, self.value_signed())
+    def _check_constraints(self, bits: int, where: str) -> frozenset[int] | None:
+        if bits <= 0:
+            raise LoadError(f"{where}: immediate bit width must be positive, got {bits}")
+        if self.allowed is None and self.excluded is None:
+            return None
+        values = constrain_values(None, bits, allowed=self.allowed, excluded=self.excluded, what=where)
+        if values is not None and not self.signed:
+            limit = 1 << bits
+            bad = sorted(v for v in values if v < 0 or v >= limit)
+            if bad:
+                raise LoadError(f"{where}: unsigned values {bad} exceed {bits}-bit range")
+        return values
 
-    def summary(self) -> str:
-        if self.value is ImmediateValue.ENUMERATION:
-            return "Enumerated value"
-        if self.value is ImmediateValue.BITMAP:
-            return "Bitmap"
-        return "Signed immediate" if self.signed else "Unsigned immediate"
+    def allowed_encodings(self, encoding_bits: int, where: str) -> frozenset[int] | None:
+        return self._check_constraints(encoding_bits, where)
+
+    def check_encoding_width(self, encoding_bits: int, where: str) -> None:
+        self._check_constraints(encoding_bits, where)
+
+    def check_payload_bits(self, bits: int, where: str) -> None:
+        self._check_constraints(bits, where)

@@ -1,31 +1,19 @@
+"""Control-register selector operand."""
+
 from __future__ import annotations
 
-from typing import ClassVar, Literal
+from typing import Literal
 
-from bedrock.control_register import ControlRegister
-from bedrock.errors import LoadError
+from bedrock.control_register import SELECTOR_BITS
+from bedrock.declaration.error import LoadError
 from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.place import Place
-from bedrock.notation import integer_name
 
 
 class ControlRegisterOperand(Operand):
-    """A payload holding a control-register selector (RDCR, WRCR). Its width is the selector width."""
+    """Instruction operand carrying a control-register architectural selector."""
 
-    places: ClassVar = frozenset({Place.PAYLOAD})
+    kind: Literal["control_register"] = "control_register"
 
-    kind: Literal["control_register"]
-
-    def check_bits(self, bits: int, where: str) -> None:
-        if bits != ControlRegister.selector_bits:
-            raise LoadError(f"{where}: {self.name} is {bits} bits; a selector is {ControlRegister.selector_bits}")
-
-    def value_signed(self) -> bool:
-        return False
-
-    def notation(self, bits: int | None) -> str:
-        assert bits is not None, "a control register selector is a field or a payload"
-        return integer_name("imm", bits, self.value_signed())
-
-    def summary(self) -> str:
-        return "Control-register selector"
+    def check_payload_bits(self, bits: int, where: str) -> None:
+        if bits != SELECTOR_BITS:
+            raise LoadError(f"{where}: control_register payload requires {SELECTOR_BITS} bits, got {bits}")

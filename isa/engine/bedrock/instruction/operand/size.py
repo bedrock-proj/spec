@@ -1,32 +1,34 @@
+"""Encoded operation-size table operand."""
+
 from __future__ import annotations
 
-from typing import ClassVar, Literal
+from collections.abc import Mapping
+from typing import Literal
 
-from bedrock.errors import LoadError
-from bedrock.instruction.operand import Operand
-from bedrock.instruction.operand.place import Place
-from bedrock.notation import SyntaxPlace
-from bedrock.size.set import SizeSet
-from bedrock.table_values import TableValuesMixin
+from bedrock.declaration.reference import Ref
+from bedrock.instruction.operand import Lookup, Operand
+from bedrock.size import Size, SizeSet
 
 
-class SizeOperand(TableValuesMixin[SizeSet], Operand):
-    """Selects the operation size by the values of a size set."""
+class SizeOperand(Lookup, Operand):
+    """Operand selecting a data operation `Size` from a `SizeSet`."""
 
-    places: ClassVar = frozenset({Place.FIELD})
-    sets_size: ClassVar[bool] = True
+    kind: Literal["size"] = "size"
+    table: Ref[SizeSet]
 
-    kind: Literal["size"]
+    def _table_values_and_width(self) -> tuple[Mapping[str, int], int]:
+        return self.table.target.values, self.table.target.width
 
-    @property
-    def syntax_place(self) -> SyntaxPlace:
-        return SyntaxPlace.SUFFIX
-
-    def named_width(self, size: int | None, where: str) -> int:
-        if size is None:
-            raise LoadError(f"{where}: {self.name} gives the operation size, which has no value here")
-        return size
-
-    def summary(self, where: str = "") -> str:
-        names = self.allowed_names(where)
-        return "Operation size: " + (", ".join(names[:-1]) + " or " + names[-1] if len(names) > 1 else names[0])
+    def allowed_sizes(self, encoding_bits: int | None = None, where: str = "") -> tuple[Size, ...]:
+        """Return allowed `Size` objects in declared `SizeSet` order."""
+        allowed_encodings = self.resolve_values(
+            self.table.target.values,
+            self.table.target.width,
+            encoding_bits=encoding_bits,
+            where=where or self.name,
+        )
+        return tuple(
+            row.size.target
+            for row in self.table.target.rows
+            if allowed_encodings is None or row.value in allowed_encodings
+        )

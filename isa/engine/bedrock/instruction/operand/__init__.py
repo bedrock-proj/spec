@@ -1,147 +1,168 @@
-"""Instruction operands. An operand states its kind; the unit's operand family maps a place and kind to a type."""
+"""Abstract `Operand`, `Lookup`, width/addressing mixins, and binding helpers (D5)."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Mapping
-from typing import Any, ClassVar
+from collections.abc import Mapping
+from enum import StrEnum
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationInfo
+from pydantic import BaseModel, ConfigDict, Field, PlainValidator, model_validator
 
-from bedrock.errors import LoadError
-from bedrock.instruction.operand.place import Place
-from bedrock.loader.context import Validation, validation
-from bedrock.loader.family import kind_literal
-from bedrock.local_name import LocalName
-from bedrock.notation import SyntaxPlace
-from bedrock.register.width import WidthRule
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.path import Path
+from bedrock.declaration.reference import Ref
+from bedrock.declaration.value_set import ValueSet, constrain_values
+from bedrock.register.group import RegisterGroup
+from bedrock.size import Size
 
-# Looks up another operand of the same form by name.
-Lookup = Callable[[str], "Operand | None"]
+
+class Place(StrEnum):
+    """Where an operand lives inside an instruction form."""
+
+    FIELD = "field"
+    PAYLOAD = "payload"
+    FIXED = "fixed"
+
+
+class ScaleBytes(BaseModel):
+    """Fixed byte scaling factor for operand addressing."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    bytes: int = Field(gt=0)
+
+
+class ScaleGroup(BaseModel):
+    """Register-group-driven scaling for operand addressing."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", arbitrary_types_allowed=True)
+
+    group: Ref[RegisterGroup]
+
+
+def _parse_width(raw: object) -> Ref[Size] | str:
+    if isinstance(raw, Ref):
+        return raw
+    if isinstance(raw, str):
+        if "/" in raw or "#" in raw:
+            return Ref[Size](Path.parse(raw), Size)
+        return raw
+    raise ValueError(f"operand width must be a Size reference or operand name, got {type(raw).__name__}")
+
+
+type Scale = ScaleBytes | ScaleGroup
+type Width = Annotated[Ref[Size] | str, PlainValidator(_parse_width)]
+
+
+class Lookup(BaseModel):
+    """Shared constraint mixin (`allowed` / `excluded`) for table- and size-backed operands."""
+
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    allowed: ValueSet | None = None
+    excluded: ValueSet | None = None
+
+    @model_validator(mode="after")
+    def _exclusive_constraints(self) -> Self:
+        if self.allowed is not None and self.excluded is not None:
+            raise ValueError("cannot specify both allowed and excluded")
+        return self
+
+    def resolve_values(
+        self,
+        table_values: Mapping[str, int],
+        table_width: int,
+        *,
+        encoding_bits: int | None,
+        where: str,
+    ) -> frozenset[int] | None:
+        """Resolve allowed integer encodings and verify bit width when `encoding_bits` is known."""
+        effective_bits = table_width
+        if encoding_bits is not None:
+            if table_width > encoding_bits and self.allowed is None:
+                raise LoadError(f"{where}: field is {encoding_bits} bits, table needs {table_width}")
+            effective_bits = encoding_bits
+        values = constrain_values(
+            table_values,
+            effective_bits,
+            allowed=self.allowed,
+            excluded=self.excluded,
+            what=where,
+        )
+        if encoding_bits is not None and values is not None:
+            limit = 1 << encoding_bits
+            out_of_range = sorted(v for v in values if v < 0 or v >= limit)
+            if out_of_range:
+                raise LoadError(f"{where}: values {out_of_range} do not fit in {encoding_bits} bits")
+        return values
+
+    def _table_values_and_width(self) -> tuple[Mapping[str, int], int]:
+        raise NotImplementedError
+
+    def check_encoding_width(self, encoding_bits: int, where: str) -> None:
+        """Verify table minimum width and constraint fit against `encoding_bits`."""
+        values, width = self._table_values_and_width()
+        self.resolve_values(values, width, encoding_bits=encoding_bits, where=where)
+
+    def allowed_encodings(self, encoding_bits: int, where: str) -> frozenset[int] | None:
+        """Return restricted integer values for this table-backed encoding field."""
+        if self.allowed is None and self.excluded is None:
+            return None
+        values, width = self._table_values_and_width()
+        return self.resolve_values(values, width, encoding_bits=encoding_bits, where=where)
 
 
 class Operand(BaseModel):
-    """kind selects the type at a place; places lists where the type may appear."""
+    """Abstract base class for every instruction operand kind (`fields`, `payload`, `fixed`)."""
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True, arbitrary_types_allowed=True)
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
-    name: str
-    kind: str
+    name: str = Field(min_length=1)
+    kind: str = Field(min_length=1)
+    place: Place = Place.FIELD
+    letter: str | None = None
 
-    places: ClassVar[frozenset[Place]] = frozenset()
-    # The operand defines the form's operation size (at most one per form).
-    sets_size: ClassVar[bool] = False
-    # The instruction adds the operand's value to its own address.
-    relative: ClassVar[bool] = False
+    def check_encoding_width(self, encoding_bits: int, where: str) -> None:
+        """Verify encoding bit-field width compatibility; subclasses override when constrained."""
+        if encoding_bits <= 0:
+            raise LoadError(f"{where}: encoding field must have positive bit width")
 
-    @classmethod
-    def kind_name(cls) -> str:
-        return kind_literal(cls)
+    def check_payload_bits(self, bits: int, where: str) -> None:
+        """Verify appended payload bit-width compatibility; subclasses override when constrained."""
+        if bits <= 0:
+            raise LoadError(f"{where}: payload bit width must be positive, got {bits}")
 
-    @property
-    def syntax_place(self) -> SyntaxPlace:
-        return SyntaxPlace.LIST
-
-    def notation(self, bits: int | None) -> str:
-        """How assembler syntax writes the operand; bits is its field or payload width, None when fixed. A payload
-        operand is written in angle brackets by the form; an operand that may bring a payload brackets itself (<ea>).
-        """
-        return self.name
-
-    def written(self, widths: Mapping[str, int], payload: Collection[str]) -> str:
-        """How assembler syntax writes the operand in a variant: widths maps each field and payload operand of the
-        form to its bits; an operand in payload is written in angle brackets (<imm16s>).
-        """
-        text = self.notation(widths.get(self.name))
-        return f"<{text}>" if self.name in payload else text
-
-    @property
-    def parts(self) -> tuple[LocalName[Operand], ...]:
-        """Operands of the form written only inside this one."""
-        return ()
-
-    def bind(self, lookup: Lookup) -> None:
-        """Bind the names of other operands of the form this operand refers to."""
-
-    def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:
-        """The values an encoding field takes for this operand; None takes every value. Needs resolved references."""
+    def allowed_encodings(self, encoding_bits: int, where: str) -> frozenset[int] | None:
+        """Return restricted integer values for this encoding field, or `None` when unconstrained."""
         return None
 
-    def check_field(self, letter: str, width: int, where: str) -> None:
-        """A field operand's encoding field letter of width bits in one variant of its form holds the operand. Needs
-        resolved references.
-        """
 
-    def payload_values(self, bits: int, where: str) -> frozenset[int] | None:
-        """The values a payload of bits takes for this operand at decode; None takes every value."""
-        return None
+class WidthMixin(BaseModel):
+    """Mixin for operands carrying an explicit or operand-referenced value width."""
 
-    def check_bits(self, bits: int, where: str) -> None:
-        """A payload operand's width in one variant of its form. Needs resolved references."""
-
-    def value_signed(self) -> bool | None:
-        """Whether the encoded bits read as an integer are two's complement; None when they are not an integer (a
-        register, a table, an EA, a size).
-        """
-        return None
-
-    def named_width(self, size: int | None, where: str) -> int | WidthRule | None:
-        """The bits of the value of an operand that names this one as its width, when the operation size is size bits;
-        the width rule when the implementation sets it.
-        """
-        raise LoadError(f"{where}: {self.name} gives no width")
-
-    def summary(self) -> str:
-        """What the operand is, as an instruction entry's operand table says it."""
-        return self.kind.replace("_", " ").capitalize()
+    width: Width | None = None
 
 
-def parse_operand(place: Place, value: Any, context: Validation) -> Operand:
-    """The operand type the unit sees for place and kind validates the value."""
-    kind = value.get("kind") if isinstance(value, dict) else None
-    try:
-        model: type[Operand] = context.load.member(Operand, (place, kind), context.origin, "operand place and kind")
-    except LoadError as error:
-        # A validator reports through ValueError, so the load names the file and the field.
-        raise ValueError(str(error)) from None
-    operand: Operand = model.model_validate(value, context=context)
-    return operand
+class AddressingMixin(BaseModel):
+    """Mixin for register operands used directly as a memory address."""
+
+    role: Literal["address"] | None = None
 
 
-def operand_type(kind: str, context: Validation) -> type[Operand]:
-    """The operand type of kind that the owner sees, at whatever place it takes."""
-    members = context.load.visible_members(Operand, context.origin)
-    found = {model for (_, name), model in members.items() if name == kind}
-    if len(found) != 1:
-        seen = ", ".join(sorted({name for _, name in members}))
-        raise LoadError(f"operand kind {kind!r} is not one of {seen}")
-    (model,) = found
-    return model
-
-
-def operand_at(place: Place) -> PlainValidator:
-    """Validates an operand at place."""
-
-    def parse(value: Any, info: ValidationInfo) -> Operand:
-        if isinstance(value, Operand):
-            return value
-        context = validation(info)
-        if context is None:
-            raise ValueError(f"a {place} operand is chosen by kind only while loading")
-        return parse_operand(place, value, context)
-
-    return PlainValidator(parse)
-
-
-def named_operands(entries: Any) -> Any:
-    """A map from operand name to operand; the name moves into the operand."""
-    if not isinstance(entries, dict):
-        return entries
-    return {name: {**body, "name": name} if isinstance(body, dict) else body for name, body in entries.items()}
-
-
-def bind_name(name: LocalName[Operand], lookup: Lookup, kinds: tuple[type[Operand], ...], what: str) -> Operand:
-    target = lookup(name.name)
-    if not isinstance(target, kinds):
-        raise ValueError(f"{name.name} is not {what}")
-    name.bind(target)
-    return target
+def bind_operand_name(
+    name: str,
+    raw: object,
+    *,
+    place: Place,
+    letter: str | None = None,
+) -> dict[str, Any]:
+    """Attach normalized `name`, `place`, and optional encoding `letter` to an operand mapping."""
+    if not isinstance(raw, Mapping):
+        raise ValueError(f"operand {name!r} must be a mapping, got {type(raw).__name__}")
+    data: dict[str, Any] = dict(raw)
+    if "name" in data and data["name"] != name and letter is None:
+        raise ValueError(f"operand key {name!r} conflicts with declared name {data['name']!r}")
+    data.setdefault("name", name)
+    data["place"] = place
+    data["letter"] = letter
+    return data

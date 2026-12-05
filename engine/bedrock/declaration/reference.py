@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, get_args, get_origin
+from types import UnionType
+from typing import Any, Union, get_args, get_origin
 
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import core_schema
@@ -12,22 +13,42 @@ from bedrock.declaration.error import LoadError
 from bedrock.declaration.path import Path
 
 
-def _extract_expected_type(source_type: Any) -> type[Any] | None:
+def _unwrap_type(candidate: Any) -> type[Any] | None:
+    metadata = getattr(candidate, "__pydantic_generic_metadata__", None)
+    if isinstance(metadata, dict):
+        meta_origin = metadata.get("origin")
+        if isinstance(meta_origin, type):
+            return meta_origin
+    origin = get_origin(candidate)
+    if origin is not None:
+        return origin if isinstance(origin, type) else None
+    return candidate if isinstance(candidate, type) else None
+
+
+def _extract_expected_type(source_type: Any) -> type[Any] | tuple[type[Any], ...] | None:
     args = get_args(source_type)
     candidate = args[0] if args else None
     if candidate is None:
         return None
-    metadata = getattr(candidate, "__pydantic_generic_metadata__", None)
-    if isinstance(metadata, dict):
-        origin = metadata.get("origin")
-        if isinstance(origin, type):
-            return origin
-    return candidate if isinstance(candidate, type) and get_origin(candidate) is None else None
+    origin = get_origin(candidate)
+    if origin is Union or origin is UnionType:
+        members: list[type[Any]] = []
+        for member in get_args(candidate):
+            resolved = _unwrap_type(member)
+            if resolved is None:
+                return None
+            members.append(resolved)
+        return tuple(members)
+    return _unwrap_type(candidate)
 
 
-def _check_expected_type(expected: type[Any] | None, target: Any, subject: str) -> None:
-    if expected is not None and isinstance(expected, type) and not isinstance(target, expected):
-        raise LoadError(f"{subject} resolves to {type(target).__name__}, expected {expected.__name__}")
+def _check_expected_type(expected: type[Any] | tuple[type[Any], ...] | None, target: Any, subject: str) -> None:
+    if expected is not None and not isinstance(target, expected):
+        if isinstance(expected, tuple):
+            names = " | ".join(cls.__name__ for cls in expected)
+        else:
+            names = expected.__name__
+        raise LoadError(f"{subject} resolves to {type(target).__name__}, expected {names}")
 
 
 def _reference_core_schema[R](
@@ -43,7 +64,7 @@ def _reference_core_schema[R](
 class Ref[T]:
     """Reference to another Entity addressed by declaration path."""
 
-    def __init__(self, path: Path, expected_type: type[Any] | None = None) -> None:
+    def __init__(self, path: Path, expected_type: type[Any] | tuple[type[Any], ...] | None = None) -> None:
         self.path = path
         self._expected_type = expected_type
         self._target: T | None = None
@@ -95,7 +116,7 @@ class Ref[T]:
 class LocalName[T]:
     """Reference by name to an item defined within the same declaration."""
 
-    def __init__(self, name: str, expected_type: type[Any] | None = None) -> None:
+    def __init__(self, name: str, expected_type: type[Any] | tuple[type[Any], ...] | None = None) -> None:
         if not name:
             raise LoadError("local name must not be empty")
         self.name = name

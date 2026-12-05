@@ -1,52 +1,118 @@
-"""EA forms. A form groups encodings of one shape; its kind selects the form type from the unit's family."""
+"""Abstract EA `Form` and form field declarations (`RegisterField`, `SizeField`, D5, D6)."""
 
 from __future__ import annotations
 
-from typing import Any, ClassVar
+from collections.abc import Mapping
+from typing import Annotated, ClassVar, Literal, Self
 
-from bedrock.bits.fields import BitFieldsMixin
-from bedrock.collection.emits_keys import EmitsKeysMixin
-from bedrock.ea.address import Address
-from bedrock.ea.form.field import EaField, EaRegisterField
-from bedrock.entity import Entity
-from bedrock.loader.context import LoadContext
+from pydantic import BaseModel, ConfigDict, PlainValidator, model_validator
+
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.key.pattern import Pattern
+from bedrock.declaration.reference import Ref
+from bedrock.declaration.value_set import ValueSet, constrain_values
+from bedrock.ea.address import Address, RegisterField
+from bedrock.role import Role
+from bedrock.size import Size, SizeSet
 
 
-class EaForm(Entity, BitFieldsMixin[EaField], EmitsKeysMixin):
-    """title is the name a reader sees; forms that differ only in their autoupdate share it."""
+class SizeField(BaseModel):
+    """EA compact encoding bit field selecting the appended payload `Size`."""
+
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    name: str
+    kind: Literal["size"]
+    table: Ref[SizeSet]
+    allowed: ValueSet | None = None
+    excluded: ValueSet | None = None
+
+    @model_validator(mode="after")
+    def _exclusive_constraints(self) -> Self:
+        if self.allowed is not None and self.excluded is not None:
+            raise ValueError(f"size field {self.name!r} cannot specify both allowed and excluded")
+        return self
+
+    def field_values(self, letter: str, width: int, where: str) -> frozenset[int] | None:
+        size_set = self.table.target
+        return constrain_values(
+            size_set.values,
+            width,
+            allowed=self.allowed,
+            excluded=self.excluded,
+            what=f"{where}: field {letter} ({self.name})",
+        )
+
+    def check_width(self, letter: str, width: int, where: str) -> None:
+        size_set = self.table.target
+        if size_set.width > width:
+            raise LoadError(f"{where}: field {letter} is {width} bits, {size_set.path} needs {size_set.width}")
+        self.field_values(letter, width, where)
+
+    def sizes(self, letter: str, width: int, where: str) -> tuple[tuple[int, Size], ...]:
+        """Return `(encoding_value, Size)` pairs allowed by this field in table order."""
+        values = self.field_values(letter, width, where)
+        return tuple(
+            (row.value, row.size.target) for row in self.table.target.rows if values is None or row.value in values
+        )
+
+
+def parse_pattern(raw: object) -> Pattern:
+    """Coerce a raw encoding string into a `Pattern`."""
+    if isinstance(raw, Pattern):
+        return raw
+    if isinstance(raw, str):
+        return Pattern(raw)
+    raise ValueError(f"encoding must be a pattern string, got {type(raw).__name__}")
+
+
+def _parse_ea_field(raw: object) -> RegisterField | SizeField:
+    if isinstance(raw, (RegisterField, SizeField)):
+        return raw
+    if not isinstance(raw, dict):
+        raise ValueError(f"EA field must be a mapping, got {type(raw).__name__}")
+    if raw.get("kind") == "size":
+        return SizeField.model_validate(raw)
+    return RegisterField.model_validate(raw)
+
+
+EaField = Annotated[RegisterField | SizeField, PlainValidator(_parse_ea_field)]
+
+
+class Form(Entity):
+    """Abstract EA addressing/immediate/escape form."""
 
     title: str
-    description: str
     kind: str
+    fields: dict[str, EaField] = {}
+    role: Role | None = None
 
-    # The payload is the operand's value at its width (an immediate), not part of an address.
     YIELDS_VALUE: ClassVar[bool] = False
 
-    def register_fields(self) -> dict[str, EaRegisterField]:
-        """Each register field by its letter."""
-        return {letter: field for letter, field in self.fields.labelled() if isinstance(field, EaRegisterField)}
+    def __new__(cls, *args: object, **kwargs: object) -> Self:
+        if cls is Form:
+            raise TypeError("Form is abstract and must be subclassed")
+        return super().__new__(cls)
+
+    @property
+    def is_architectural_name(self) -> bool:
+        return True
+
+    def register_fields(self) -> Mapping[str, RegisterField]:
+        return {letter: field for letter, field in self.fields.items() if isinstance(field, RegisterField)}
+
+    def bit_patterns(self) -> tuple[Pattern, ...]:
+        return ()
 
     def memory_address(self) -> Address | None:
-        """The address the form calculates; None for a form without a memory operand (an immediate, the escape)."""
         return None
 
-    def escape_lengths(self) -> set[int]:
-        """Descriptor byte counts that may follow this form (only an escape has any)."""
-        return set()
-
-    def notations(self) -> list[str]:
-        """The assembler notation of each encoding, as manual Table 6-1 and 6.3 write it."""
-        raise NotImplementedError
+    def escape_lengths(self) -> frozenset[int]:
+        return frozenset()
 
     def descriptor_length(self) -> int | None:
-        """This form's own descriptor byte count (only an extended form has one)."""
         return None
 
-    @classmethod
-    def select(cls, data: Any, parent: Any, context: LoadContext, origin: str, relative: str) -> type[EaForm]:
-        kind = data.get("kind") if isinstance(data, dict) else None
-        unit = context.registry.get(origin)
-        chosen: type[EaForm] = context.member(
-            EaForm, kind, origin, f"{relative}: {unit.name if unit else origin} EA form kind"
-        )
-        return chosen
+    def notations(self, address_bits: int) -> tuple[str, ...]:
+        raise NotImplementedError

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Self
+from typing import ClassVar, Self
 
 from pydantic import Field, model_validator
 
@@ -26,6 +26,8 @@ class Row(Entity):
 
 class ValueTable[R: Row](Entity):
     """Ordered mapping from integer values to architectural names (D5)."""
+
+    syntax_place: ClassVar[str] = "list"
 
     rows: tuple[R, ...] = Field(min_length=1)
 

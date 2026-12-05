@@ -1,46 +1,122 @@
+"""Effective-address `Profile` owning compact/extended encoding spaces and shared forms (D5)."""
+
 from __future__ import annotations
 
-from typing import Any, ClassVar
+from collections.abc import Mapping
 
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
-from bedrock.collection import Collection
-from bedrock.collection.emits_keys import EmitsKeysMixin, EmittedKey
-from bedrock.collection.layout.directory import DirectoryLayout
-from bedrock.ea.form import EaForm
-from bedrock.ea.update import ProfileUpdate
-from bedrock.entity import Entity
+from bedrock.declaration.collection import Collection, empty_collection
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.key import KeySpace, Name, Pattern
+from bedrock.declaration.reference import Ref
+from bedrock.declaration.specification import Spec
+from bedrock.ea.form import Form
+from bedrock.ea.form.compact import CompactForm
+from bedrock.ea.update import UpdateRule
 from bedrock.event import Event
-from bedrock.key.name import Name
-from bedrock.key.scope import CollectionScope
-from bedrock.ref import Ref
 
 
-class EaProfile(Entity, EmitsKeysMixin):
-    """A unit's effective-address profile, declared in ea/ea.yaml; its own forms are the member directories of
-    ea/forms/, and shared names forms of another profile that it uses as they are (manual 6: an extension profile
-    reuses the address calculation and the extended descriptors). A form computes an address; the instruction that
-    uses the operand interprets the value, so one form serves profiles whose values differ.
+class ProfileUpdate(BaseModel):
+    """Base and index autoupdate rules declared on an EA `Profile`."""
 
-    compact_bits is the width of the compact field that selects a form. Its forms share one compact encoding space.
-    default_event is the event a compact or descriptor bit string that no form matches raises (U-167). update names
-    the amounts of its autoupdate forms (manual 6, 6.1.2).
-    """
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
-    children: ClassVar = {"forms": DirectoryLayout("forms", "form", "form", required=False)}
+    base: UpdateRule
+    index: UpdateRule
 
-    description: str
+    @classmethod
+    def with_update_rules(cls, rules: Mapping[str, UpdateRule]) -> type[ProfileUpdate]:
+        class _BoundProfileUpdate(ProfileUpdate):
+            @field_validator("base", "index", mode="before")
+            @classmethod
+            def _resolve_rule(cls, raw: object, info: ValidationInfo) -> UpdateRule:
+                if isinstance(raw, str) and raw in rules:
+                    return rules[raw]
+                return cls._parse_rule(raw, info)
+
+        return _BoundProfileUpdate
+
+    @field_validator("base", "index", mode="before")
+    @classmethod
+    def _parse_rule(cls, raw: object, info: ValidationInfo) -> UpdateRule:
+        if isinstance(raw, UpdateRule):
+            return raw
+        if isinstance(raw, str):
+            context = info.context
+            if isinstance(context, Mapping):
+                rules = context.get("update_rules")
+                if isinstance(rules, Mapping) and raw in rules:
+                    rule = rules[raw]
+                    if isinstance(rule, UpdateRule):
+                        return rule
+            raise ValueError(f"unknown EA update rule {raw!r}")
+        raise ValueError(f"invalid EA update rule {raw!r}")
+
+
+class Profile(Entity):
+    """Effective-address profile (`ea/ea.yaml`) governing compact width, forms, and shared forms."""
+
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
     compact_bits: int = Field(gt=0)
     default_event: Ref[Event]
     update: ProfileUpdate
-    forms: Collection[Name[CollectionScope], EaForm] = Field(default_factory=lambda: Collection((), ()))
-    shared: list[Ref[EaForm]] = []
+    forms: Collection[Name, Form] = Field(default_factory=lambda: empty_collection("forms", Form))
+    shared: tuple[Ref[Form], ...] = ()
+
+    @classmethod
+    def with_update_rules(cls, rules: Mapping[str, UpdateRule]) -> type[Profile]:
+        """Return a `Profile` validator resolving `update.{base,index}` strings via `rules`."""
+        bound_update = ProfileUpdate.with_update_rules(rules)
+
+        class _BoundProfile(Profile):
+            update: bound_update  # type: ignore[valid-type]
+
+        return _BoundProfile
 
     @property
-    def all_forms(self) -> list[EaForm]:
-        """Its own forms, then the shared ones."""
-        return [*self.forms, *(form.get() for form in self.shared)]
+    def is_architectural_name(self) -> bool:
+        return True
 
-    def emitted_keys(self, context: Any, parent: Any, where: str) -> list[EmittedKey]:
-        """The compact and descriptor keys of the shared forms, in this profile's encoding spaces."""
-        return [key for form in self.shared for key in form.get().emitted_keys(context, self, where)]
+    @property
+    def all_forms(self) -> tuple[Form, ...]:
+        """Return own forms followed by shared forms from a parent profile."""
+        return (*self.forms.elements, *(ref.target for ref in self.shared))
+
+    def check(self, spec: Spec, address_bits: int) -> None:
+        """Verify shared-origin uniformity, non-overlapping encodings, field widths, and payloads."""
+        if self.shared:
+            owners = {ref.target.owner_path for ref in self.shared}
+            if len(owners) != 1:
+                raise LoadError(
+                    f"{self.path}: shared forms must belong to one profile, found {sorted(map(str, owners))}"
+                )
+
+        forms = self.all_forms
+        escapes = {length for form in forms for length in form.escape_lengths()}
+        compact_space: KeySpace[Pattern] = KeySpace(f"{self.path} compact encodings")
+        descriptor_space: KeySpace[Pattern] = KeySpace(f"{self.path} extended descriptors")
+
+        for form in forms:
+            desc_len = form.descriptor_length()
+            if desc_len is not None and desc_len not in escapes:
+                raise LoadError(f"{form.path}: no escape form in {self.path} accepts {desc_len}-byte descriptors")
+            for pattern in form.bit_patterns():
+                if desc_len is None and pattern.width != self.compact_bits:
+                    raise LoadError(f"{form.path}: compact pattern {pattern.bits!r} is not {self.compact_bits} bits")
+                for letter in pattern.letters:
+                    field = form.fields.get(letter)
+                    if field is None:
+                        raise LoadError(f"{form.path}: undeclared field letter {letter!r}")
+                    field.check_width(letter, pattern.single_run(letter).width, str(form.path))
+
+            if isinstance(form, CompactForm):
+                form.check_payloads(address_bits)
+                for variant in form.variants:
+                    for key_pat in form.key_patterns(variant):
+                        compact_space.add(key_pat, form.path)
+            else:
+                for pattern in form.bit_patterns():
+                    descriptor_space.add(pattern, form.path)

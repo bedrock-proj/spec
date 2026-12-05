@@ -19,9 +19,6 @@
   "failOnEmpty": true,
   "ignore": [
     "**/__pycache__/**",
-    "isa/engine/bedrock/base.py",
-    "isa/engine/bedrock/ea/form/compact/immediate.py",
-    "isa/engine/bedrock/instruction/flags.py",
     "isa/engine/bedrock/statement/operand.py",
     "elf/engine/bedrock/elf/document/__init__.py",
     "elf/engine/bedrock/elf/document/__main__.py",
