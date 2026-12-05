@@ -12,7 +12,7 @@
 \RequirePackage{bedrock-reference/declaration}
 \RequirePackage{bedrock-reference/table}
 
-% U-220: each Instructions section in the Instruction Reference chapter starts on a new page.
+% Each Instructions section in the Instruction Reference chapter starts on a new page.
 \newcommand{\BedrockInstructionGroupSection}[2]{%
   \clearpage
   \subsection{#1}\label{#2}}
@@ -44,7 +44,7 @@
 }{%
   \end{BedrockCode}\par}
 
-% Contract 3 (U-221): Sail Operation block with escapeinside delimiters so helper names link to Sail Helpers.
+% Sail Operation block with escapeinside delimiters so helper names link to Sail Helpers.
 \lstdefinestyle{bedrockSailStyle}{
   style=bedrockCodeStyle,
   escapeinside={(*@}{@*)}
@@ -55,7 +55,7 @@
   \lstset{style=bedrockSailStyle}%
 }{}
 
-% Contract 3 (U-222): Sail helper entry (anchor, display name, val/type signature) plus optional body.
+% Sail helper entry (anchor, display name, val/type signature) plus optional body.
 \newenvironment{BedrockSailEntry}[3]{%
   \par\Needspace{0.65in}%
   \BedrockAnchor{#1}%
@@ -64,7 +64,7 @@
 }{%
   \par\vspace{2pt}}
 
-% U-205: FLAGS / FFLAGS effect block with marks table, legend, and per-flag rule list.
+% FLAGS / FFLAGS effect block with marks table, legend, and per-flag rule list.
 \NewDocumentCommand{\BedrockFlagBlock}{m m m m m m}{%
   \BedrockBlockField{#1:}{%
     \begin{tabular}[t]{@{}*{#2}{>{\centering\arraybackslash}p{0.30in}}@{}}
