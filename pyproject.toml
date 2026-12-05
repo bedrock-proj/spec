@@ -52,6 +52,7 @@ testpaths = [
     "isa/extensions/fp/engine/tests",
     "isa/extensions/fptransa/engine/tests",
     "isa/extensions/vector/engine/tests",
+    "elf/engine/tests",
 ]
 python_files = ["*.py"]
 pythonpath = [
@@ -113,22 +114,6 @@ untyped_calls_exclude = ["pylatexenc", "vulture"]
 module = ["pylatexenc", "pylatexenc.*", "vulture", "vulture.*"]
 follow_untyped_imports = true
 
-# Temporary baseline disable — Area 5.11 (ELF ABI)
-[[tool.mypy.overrides]]
-module = [
-    "bedrock.elf.code_model",
-    "bedrock.elf.document.property",
-    "bedrock.elf.dwarf",
-    "bedrock.elf.header",
-    "bedrock.elf.loading",
-    "bedrock.elf.property",
-    "bedrock.elf.relocation",
-    "bedrock.elf.relocation.place",
-    "bedrock.elf.relocation.words",
-    "bedrock.elf.tls",
-]
-ignore_errors = true
-
 # Temporary baseline disable — Area 5.12 (C ABI)
 [[tool.mypy.overrides]]
 module = [
@@ -145,16 +130,6 @@ ignore_errors = true
 # Temporary baseline disable — Legacy engine/tests (removed as each Phase 5 area rewrites its tests)
 [[tool.mypy.overrides]]
 module = [
-    # Area 5.1 (common loader & tests)
-    "tests.conftest",
-    # Area 5.11 (ELF ABI)
-    "tests.test_elf_code_models",
-    "tests.test_elf_document",
-    "tests.test_elf_dwarf",
-    "tests.test_elf_dynamic",
-    "tests.test_elf_header",
-    "tests.test_elf_loading",
-    "tests.test_elf_relocations",
     # Area 5.12 (C ABI)
     "tests.test_c_abi_atomics",
     "tests.test_c_abi_call_relocations",
@@ -198,7 +173,11 @@ containers = ["bedrock.elf"]
 exhaustive = true
 layers = [
     "document",
-    "abi : code_model : dwarf : header : kinds : linking : loading : owner : property : relocation : slot_list : statement : tls : words",
+    "specification",
+    "code_models : got : plt : tls",
+    "record : statement",
+    "dwarf : entry : header : properties : relocation : section_flags : segment_permissions",
+    "words",
 ]
 
 [[tool.importlinter.contracts]]
@@ -258,9 +237,10 @@ allow_indirect_imports = true
 name = "The ELF ABI model does not know ISA document, TableGen, or the common generator"
 type = "forbidden"
 source_modules = [
-    "bedrock.elf.abi", "bedrock.elf.code_model", "bedrock.elf.dwarf", "bedrock.elf.header", "bedrock.elf.kinds",
-    "bedrock.elf.linking", "bedrock.elf.loading", "bedrock.elf.owner", "bedrock.elf.property", "bedrock.elf.relocation",
-    "bedrock.elf.slot_list", "bedrock.elf.statement", "bedrock.elf.tls", "bedrock.elf.words",
+    "bedrock.elf.code_models", "bedrock.elf.dwarf", "bedrock.elf.entry", "bedrock.elf.got", "bedrock.elf.header",
+    "bedrock.elf.plt", "bedrock.elf.properties", "bedrock.elf.record", "bedrock.elf.relocation",
+    "bedrock.elf.section_flags", "bedrock.elf.segment_permissions", "bedrock.elf.specification",
+    "bedrock.elf.statement", "bedrock.elf.tls", "bedrock.elf.words",
 ]
 forbidden_modules = ["bedrock.document", "bedrock.tablegen", "bedrock.sail", "bedrock.latex", "bedrock.template"]
 

@@ -8,7 +8,7 @@ import tomllib
 from pathlib import Path
 
 from bedrock.c_abi.abi import load_c_abi
-from bedrock.elf.abi import load_elf
+from bedrock.elf.specification import load_elf
 from bedrock.specification import load_isa
 
 SPEC_ROOT = Path(__file__).resolve().parents[3]

@@ -17,13 +17,7 @@ from vulture.core import Vulture
 
 SPEC_ROOT = Path(__file__).resolve().parents[3]
 
-# The ELF ABI statements (task 5.11) read the symbol references of an assembler line.
-TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[tuple[str, str], ...]] = {
-    "5.11_elf": (
-        ("isa/engine/bedrock/assembler/__init__.py", "symbol_refs"),
-        ("isa/engine/bedrock/assembler/statement.py", "quoted"),
-    ),
-}
+TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[tuple[str, str], ...]] = {}
 
 # A rule, terminal or alias of a Lark grammar: a Lark Transformer calls the method of that name.
 _GRAMMAR_NAME = re.compile(

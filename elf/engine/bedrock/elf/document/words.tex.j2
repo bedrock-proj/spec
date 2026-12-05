@@ -1,0 +1,1 @@
+<% macro sentence(text, values) %><< text.literals[0] >><% for slot in text.slots %><< values[slot] >><< text.literals[loop.index] >><% endfor %><% endmacro %>

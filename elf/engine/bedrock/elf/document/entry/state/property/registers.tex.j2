@@ -1,0 +1,1 @@
+<% macro contract(property) %><% for register in property.registers %><< ref(register.path) >><% if not loop.last %>, <% endif %><% endfor %><% if property.description is not none %>, << property.description >><% endif %><% endmacro %>

@@ -62,7 +62,7 @@ def test_symbol_payloads_padding_and_error_cases(assembler: Assembler) -> None:
     assert call.payloads == (PayloadField("imm32s", 3, 32),)
 
     assert assembler.symbols("CALL `R1`@plt32") == frozenset({"`R1`@plt32"})
-    assert assembler.symbol_refs("CALL `R1`@plt32") == frozenset({SymbolToken("R1", "plt32", True, "`R1`@plt32")})
+    assert assembler.symbol_refs("CALL `R1`@plt32") == frozenset({SymbolToken("R1", "plt32", "`R1`@plt32")})
 
     with pytest.raises(ValueError, match="no payload width for target"):
         assembler.assemble("JMP.Q [PC + target]")

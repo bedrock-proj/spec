@@ -1,0 +1,1 @@
+<% macro calculation(value) %><% for item in value.terms %><% if not loop.first %><% if item.subtracted %> - <% else %> + <% endif %><% endif %><< write(item.term, "term") >><% endfor %><% endmacro %>

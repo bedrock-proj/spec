@@ -1,0 +1,7 @@
+identifier: WORDS
+name: "ELF ABI document words"
+description: "The sentences that the ELF ABI document writes beside generated tables."
+record: "The entries take {bytes} bytes and are {align}-byte aligned."
+plt: "An ordinary PLT entry is {bytes} bytes long and {align}-byte aligned."
+bit_set: "The table gives the bits of {properties}."
+value_set: "The table gives the values of {properties}."

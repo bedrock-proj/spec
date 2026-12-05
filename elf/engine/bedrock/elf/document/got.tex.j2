@@ -1,0 +1,13 @@
+<% from "record.tex.j2" import slot_table with context %>
+
+<% macro entries(got) %>
+<< slot_table(got, "Global Offset Table Reserved Entries", true) >>
+<% endmacro %>
+
+<% macro relaxations(got) %>
+\begin{BedrockReferenceTable}{GOT Relaxation}{L{1.40in}L{1.15in}L{0.45in}L{1.40in}L{1.00in}}{\textbf{Instruction} & \textbf{Relocation} & \textbf{Bytes} & \textbf{Replacement Instruction} & \textbf{Replacement Relocation}}
+<% for relaxation in got.relaxations %>
+  \texttt{<< relaxation.original.assembly >>} & << ref(relaxation.original_relocation.path) >> & << relaxation.length >> & \texttt{<< relaxation.relaxed.assembly >>} & << ref(relaxation.relaxed_relocation.path) >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>

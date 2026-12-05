@@ -1,0 +1,1 @@
+<% macro term(value) %>\BedrockRelocFunc{<< value.name >>}{<% for argument in value.arguments %><% if not loop.first %>, <% endif %><< write(argument, "calculation") >><% endfor %>}<% endmacro %>

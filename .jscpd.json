@@ -19,9 +19,6 @@
   "failOnEmpty": true,
   "ignore": [
     "**/__pycache__/**",
-    "elf/engine/bedrock/elf/document/__init__.py",
-    "elf/engine/bedrock/elf/document/__main__.py",
-    "elf/engine/bedrock/elf/document/templates/property_values.tex.j2",
     "c/abi/engine/bedrock/c_abi/preservation.py",
     "c/abi/engine/bedrock/c_abi/returns.py"
   ]

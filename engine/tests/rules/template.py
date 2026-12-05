@@ -11,27 +11,6 @@ _EXCLUDED_TEMPLATES = {"main.tex.j2", "example.tex.j2", "project.sail_project.j2
 _TEMPLATE_SUFFIXES = (".tex.j2", ".td.j2", ".sail.j2")
 
 TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[str, ...]] = {
-    "5.11_elf": (
-        "elf/engine/bedrock/elf/document/templates/code_model_details.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/code_models.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/dwarf_numbers.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/elf_values.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/entry_point.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/entry_state.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/got_relaxation.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/plt.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/property_bits.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/property_types.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/property_values.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/relocation_types.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/relocation_use.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/relocation_vocabulary.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/section_flags.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/segment_permissions.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/slots.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/tls_models.tex.j2",
-        "elf/engine/bedrock/elf/document/templates/tls_relaxation.tex.j2",
-    ),
     "5.12_c_abi": (
         "c/abi/engine/bedrock/c_abi/document/templates/abbreviations.tex.j2",
         "c/abi/engine/bedrock/c_abi/document/templates/call_relocations.tex.j2",

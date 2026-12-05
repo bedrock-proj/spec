@@ -1,8 +1,0 @@
-\BedrockAnchor{<< entry.path|label >>}An ordinary PLT entry is << entry.bytes_ >> bytes long and << entry.align >>-byte aligned.
-<% for name, rows in forms %>
-\begin{BedrockReferenceTable}{Procedure Linkage Table Entry, << name >> Form}{L{0.65in}L{1.45in}L{3.30in}}{\textbf{Offset} & \textbf{Bytes} & \textbf{Contents}}
-<% for offset, data, contents in rows %>
-  \texttt{<< offset >>} & << data >> & << contents >>\\
-<% endfor %>
-\end{BedrockReferenceTable}
-<% endfor %>

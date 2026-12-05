@@ -44,7 +44,6 @@ class SymbolToken:
 
     name: str
     relocation: str | None
-    quoted: bool
     raw: str
 
 
@@ -117,7 +116,7 @@ def _quoted_symbol(raw: str, relocation: str | None = None) -> SymbolToken:
     else:
         split = raw.rfind("@")
         inner = raw[1 : split - 1]
-    return SymbolToken(name=_unescape_quoted(inner), relocation=relocation, quoted=True, raw=raw)
+    return SymbolToken(name=_unescape_quoted(inner), relocation=relocation, raw=raw)
 
 
 def _token_to_syntax(tok: Token) -> SyntaxToken:
@@ -132,7 +131,7 @@ def _token_to_syntax(tok: Token) -> SyntaxToken:
         return _quoted_symbol(tok.value, relocation=reloc)
     if tok.type == "BARE_SYMBOL":
         name, reloc = tok.value.split("@", 1)
-        return SymbolToken(name=name, relocation=reloc, quoted=False, raw=tok.value)
+        return SymbolToken(name=name, relocation=reloc, raw=tok.value)
     return PunctToken(tok.value)
 
 
@@ -169,7 +168,7 @@ class _ToAst(Transformer[Token, SourceLine]):
         assert isinstance(tok, Token)
         if tok.type == "QUOTED_NAME":
             return _quoted_symbol(tok.value)
-        return SymbolToken(name=tok.value, relocation=None, quoted=False, raw=tok.value)
+        return SymbolToken(name=tok.value, relocation=None, raw=tok.value)
 
     def directive_text(self, items: list[Any]) -> str:
         tok = items[0]

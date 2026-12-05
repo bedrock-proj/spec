@@ -1,0 +1,1 @@
+<% macro place(value) %><< {"immediate": "immediate operand", "relative_target": "target operand"}[value.operand] >> of <% if value.instructions %><% for instruction in value.instructions %><< ref(instruction.path) >><% if not loop.last %>, <% endif %><% endfor %><% else %>any instruction<% endif %><% endmacro %>

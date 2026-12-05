@@ -372,7 +372,7 @@ def eval_expression(
         elif isinstance(tok, NameToken):
             if tok.name.upper() in registers:
                 return None
-            terms.append(SymbolToken(name=tok.name, relocation=None, quoted=False, raw=tok.name))
+            terms.append(SymbolToken(name=tok.name, relocation=None, raw=tok.name))
         elif isinstance(tok, SymbolToken):
             terms.append(tok)
         else:

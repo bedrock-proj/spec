@@ -1,36 +1,30 @@
-"""python -m bedrock.elf.document <spec root> <output directory> [--chapter NAME ...]: writes main.tex and builds the
-ELF ABI document. With --chapter, the document holds only those chapters and one pdflatex run builds it, for a quick
-look.
+"""python3 -m bedrock.elf.document <spec root> <output directory> [--chapter NAME ...]: writes main.tex and builds the
+ELF ABI document. With --chapter, the document holds only those chapters and one LaTeX run builds it, for a quick look.
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
-from pathlib import Path
+from collections.abc import Sequence
 
-from bedrock.elf.abi import load_elf
-from bedrock.elf.document import reference, renderer
-from bedrock.generator.build import build, preview
-from bedrock.generator.document import write
-from bedrock.isa import load_isa
+from bedrock.elf.document import write_document
+from bedrock.elf.specification import load_elf
+from bedrock.latex.command import add_document_arguments, build_document
+from bedrock.specification import load_isa
 
 
-def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="python -m bedrock.elf.document")
-    parser.add_argument("root", type=Path, help="the spec root")
-    parser.add_argument("output", type=Path, help="the output directory")
-    parser.add_argument("--chapter", action="append", default=[], help="a chapter directory, by name; repeat for more")
-    options = parser.parse_args(arguments)
-    root, output = options.root.resolve(), options.output.resolve()
-    spec = load_elf(root, load_isa(root))
-    document = reference(spec, root)
-    if options.chapter:
-        document = document.only(options.chapter)
-    main_tex = write(document, renderer(spec, root), output)
-    print((preview if options.chapter else build)(main_tex, root / "style"))
+def main(argv: Sequence[str] | None = None) -> int:
+    """Load the ISA and the ELF ABI, write main.tex, and build or preview the PDF."""
+    parser = argparse.ArgumentParser(prog="python3 -m bedrock.elf.document", description="Build the Bedrock ELF ABI")
+    add_document_arguments(parser)
+    args = parser.parse_args(argv)
+    spec_root = args.spec_root.resolve()
+    elf = load_elf(spec_root, load_isa(spec_root))
+    main_tex = write_document(elf, args.output_dir.resolve(), chapters=args.chapters)
+    print(build_document(main_tex, spec_root / "style", args.chapters))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    raise SystemExit(main(sys.argv[1:]))

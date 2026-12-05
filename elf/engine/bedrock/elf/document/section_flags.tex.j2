@@ -1,0 +1,8 @@
+<% macro flags(flags) %>
+\BedrockAnchor{<< flags.path|anchor >>}%
+\begin{BedrockReferenceTable}{Processor-Specific Section Flags}{L{2.00in}L{1.00in}L{2.40in}}{\textbf{Name} & \textbf{Value} & \textbf{Meaning}}
+<% for flag in flags.flags %>
+  \BedrockBreakableName{<< flag.name >>} & \texttt{<< "0x%08x"|format(flag.value) >>} & << flag.description >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>

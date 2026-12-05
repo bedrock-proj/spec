@@ -1,0 +1,3 @@
+<% macro registers(entry, row) %><< ref(row.registers[0].path) >><% if row.registers|length > 1 %>--<< ref(row.registers[-1].path) >><% endif %><% endmacro %>
+
+<% macro status(entry, row) %><% if entry.requires is not none %><< ref(entry.requires.path) >> extension present<% else %>assigned<% endif %><% if row.return_address %>; CIE return-address register<% endif %><% endmacro %>

@@ -1,0 +1,27 @@
+<% macro field(relocation) %><% if relocation.bits == 0 %>none<% elif relocation.bits is string %><< {"uleb128": "ULEB128", "variable": "size of the symbol"}[relocation.bits] >><% else %><< relocation.bits >>-bit<% if relocation.overflow is not none %> <% if relocation.signed %>signed<% else %>unsigned<% endif %><% endif %><% endif %><% endmacro %>
+
+<% macro overflow(relocation) %><% if relocation.overflow is none %>none<% else %><< {"check": "error", "wrap": "wraps"}[relocation.overflow] >><% endif %><% endmacro %>
+
+<% macro vocabulary(relocations) %>
+\begin{BedrockReferenceTable}{Relocation Calculation Vocabulary}{L{1.90in}L{3.50in}}{\textbf{Name} & \textbf{Meaning}}
+<% for word in calculation_words %>
+  \BedrockRelocExpr{<% if word.arguments is none %>\BedrockRelocVar{<< word.name >>}<% else %>\BedrockRelocFunc{<< word.name >>}{<% for argument in word.arguments %><% if not loop.first %>, <% endif %>\BedrockRelocVar{<< argument >>}<% endfor %>}<% endif %>} & << word.meaning >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro types(relocations) %>
+\begin{BedrockReferenceTable}{Relocation Types}{L{0.40in}L{1.85in}L{0.85in}L{0.65in}L{1.65in}}{\textbf{Type} & \textbf{Name} & \textbf{Field} & \textbf{Overflow} & \textbf{Calculation}}
+<% for relocation in relocations %>
+  \BedrockAnchor{<< relocation.path|anchor >>}<< relocation.number >> & \BedrockBreakableName{<< relocation.display_name >>}<% if relocation.tbd %>\BedrockTBD<% endif %> & << field(relocation) >> & << overflow(relocation) >> & \BedrockRelocExpr{<< write(relocation.calculation, "calculation") >>}\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro use(relocations) %>
+\begin{BedrockReferenceTable}{Relocation Uses}{L{1.70in}L{1.55in}L{0.85in}L{1.30in}}{\textbf{Name} & \textbf{Description} & \textbf{Notation} & \textbf{Places}}
+<% for relocation in relocations %>
+  \BedrockBreakableName{<< relocation.display_name >>} & << relocation.description >> & <% if relocation.notation is not none %>\texttt{<< relocation.notation >>}<% else %>none<% endif %> & <% for value in relocation.places %><< write(value, "place") >><% if not loop.last %>; <% endif %><% else %>none<% endfor %>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>

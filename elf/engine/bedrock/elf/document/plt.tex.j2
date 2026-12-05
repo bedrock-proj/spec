@@ -1,0 +1,20 @@
+<% from "words.tex.j2" import sentence %>
+
+<% macro offset(value) %>\texttt{<< "+0x%02x"|format(value) >>}<% endmacro %>
+
+<% macro hex_bytes(data) %>\texttt{<% for byte in data %><< "%02x"|format(byte) >><% if not loop.last %> <% endif %><% endfor %>}<% endmacro %>
+
+<% macro layout(entry) %>
+\BedrockAnchor{<< entry.path|anchor >>}<< sentence(elf.words.plt, {"bytes": entry.bytes_, "align": entry.align}) >>
+<% for form in entry.forms %>
+\begin{BedrockReferenceTable}{Procedure Linkage Table Entry, << form.name[:1]|upper ~ form.name[1:] >> Form}{L{0.65in}L{1.45in}L{3.30in}}{\textbf{Offset} & \textbf{Bytes} & \textbf{Contents}}
+<% for placed in form.layout.statements %>
+  << offset(placed.offset) >> & << hex_bytes(placed.opcode) >> & \texttt{<< placed.statement.assembly >>}\\
+<% for payload in placed.payloads %>
+  << offset(payload.offset) >> & << payload.bytes >> bytes & \texttt{<< payload.name >>} field<% if placed.statement.relocation is not none %> of << ref(placed.statement.relocation.path) >> with addend << payload.addend >><% endif %>\\
+<% endfor %>
+<% endfor %>
+  << offset(form.layout.offset) >> & << hex_bytes(form.layout.padding.data) >> $\times$ << form.layout.count >> & \texttt{<< entry.padding >>} padding\\
+\end{BedrockReferenceTable}
+<% endfor %>
+<% endmacro %>

@@ -6,16 +6,16 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bedrock.entity import Entity
-from bedrock.loader.kind import DeclarationKind
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.kind import Kind
 
 # The gABI constants each e_ident field takes (System V gABI, ELF Header, e_ident,
 # https://www.sco.com/developers/gabi/latest/ch4.eheader.html, read 2026-12-03). The NONE values of EI_CLASS, EI_DATA
 # and EI_VERSION mark an invalid file and are not among them.
-ElfClass = Literal["ELFCLASS32", "ELFCLASS64"]
-ElfData = Literal["ELFDATA2LSB", "ELFDATA2MSB"]
-ElfVersion = Literal["EV_CURRENT"]
-ElfOsAbi = Literal[
+type ElfClass = Literal["ELFCLASS32", "ELFCLASS64"]
+type ElfData = Literal["ELFDATA2LSB", "ELFDATA2MSB"]
+type ElfVersion = Literal["EV_CURRENT"]
+type ElfOsAbi = Literal[
     "ELFOSABI_NONE",
     "ELFOSABI_HPUX",
     "ELFOSABI_NETBSD",
@@ -70,6 +70,13 @@ class Identification(BaseModel):
     EI_OSABI: OsAbi
     EI_ABIVERSION: int = Field(ge=0, lt=1 << 8)
 
+    def values(self) -> tuple[tuple[str, tuple[str, ...]], ...]:
+        """Each field in gABI order and the values it may hold: both values of EI_OSABI, one value of any other."""
+        found: list[tuple[str, tuple[str, ...]]] = []
+        for field, value in self:
+            found.append((field, (value.default, value.gnu) if isinstance(value, OsAbi) else (str(value),)))
+        return tuple(found)
+
 
 class HeaderSizes(BaseModel):
     """The byte size of the ELF header and of one program and one section header entry."""
@@ -84,11 +91,10 @@ class HeaderSizes(BaseModel):
 class Header(Entity):
     """The values the ABI fixes in the ELF header. flags is the e_flags value of the baseline profile."""
 
-    description: str
     machine: Machine
     flags: int = Field(ge=0, lt=1 << 32)
     identification: Identification
     sizes: HeaderSizes
 
 
-HEADER = DeclarationKind("header", "header.yaml", Header)
+HEADER: Kind[Header] = Kind(model=Header, file="header.yaml", required=True)

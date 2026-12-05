@@ -1,0 +1,1 @@
+<% macro contract(property) %><< ref(property.target.path) >>, << property.align >>-byte aligned<% if property.description is not none %>, << property.description >><% endif %><% endmacro %>

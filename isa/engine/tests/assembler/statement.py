@@ -29,7 +29,7 @@ def test_empty_comments_labels_and_directives() -> None:
     assert comment.labels == () and comment.body is None
 
     single_label = read_line("loop:")
-    assert single_label.labels == (SymbolToken("loop", None, False, "loop"),)
+    assert single_label.labels == (SymbolToken("loop", None, "loop"),)
     assert single_label.body is None
 
     multi_label = read_line("first: .Ltmp0: `a;b`: `c\\`d\\\\`:")
@@ -37,7 +37,7 @@ def test_empty_comments_labels_and_directives() -> None:
     assert multi_label.body is None
 
     directive = read_line("  .L0: .text foo, bar ; trailing")
-    assert directive.labels == (SymbolToken(".L0", None, False, ".L0"),)
+    assert directive.labels == (SymbolToken(".L0", None, ".L0"),)
     assert directive.body == Directive(".text", "foo, bar")
 
 
@@ -50,12 +50,12 @@ def test_instruction_statement_parts_and_relocation_rules() -> None:
     assert stmt.operands[1] == ExpressionSyntax((NameToken("sp"),))
 
     label_len = read_line("LEN: NOP")
-    assert label_len.labels == (SymbolToken("LEN", None, False, "LEN"),)
+    assert label_len.labels == (SymbolToken("LEN", None, "LEN"),)
     assert label_len.body == Statement(None, "NOP", ())
 
     quoted_reloc = read_statement("MOV.Q `R1`@abs64, `R1@abs64`")
-    assert quoted_reloc.operands[0] == ExpressionSyntax((SymbolToken("R1", "abs64", True, "`R1`@abs64"),))
-    assert quoted_reloc.operands[1] == ExpressionSyntax((SymbolToken("R1@abs64", None, True, "`R1@abs64`"),))
+    assert quoted_reloc.operands[0] == ExpressionSyntax((SymbolToken("R1", "abs64", "`R1`@abs64"),))
+    assert quoted_reloc.operands[1] == ExpressionSyntax((SymbolToken("R1@abs64", None, "`R1@abs64`"),))
 
     ordered = read_statement("CMPXCHG.Q/SEQ_CST R1, R2, [R3]")
     assert ordered.spelling == "CMPXCHG.Q/SEQ_CST"

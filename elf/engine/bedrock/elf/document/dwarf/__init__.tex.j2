@@ -1,0 +1,10 @@
+<% macro numbers(dwarf) %>
+\BedrockAnchor{<< dwarf.path|anchor >>}%
+\begin{BedrockReferenceTable}{DWARF Register Numbers}{L{1.10in}L{1.60in}L{2.70in}}{\textbf{Numbers} & \textbf{Registers} & \textbf{Status}}
+<% for row in dwarf.rows(elf.isa) %>
+  << span(row) >> & << write(row.entry, "registers", row) >> & << write(row.entry, "status", row) >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro span(row) %><% if row.last is none %><< row.first >> and greater<% elif row.first == row.last %><< row.first >><% else %><< row.first >>--<< row.last >><% endif %><% endmacro %>
