@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from bedrock.assembler.expression import SymbolExpr
-from bedrock.assembler.extension import AssemblerExtension, EaEncoding, Hole, ToOperand
+from bedrock.assembler.extension import EaEncoding, Hole, ToOperand
 from bedrock.assembler.selection import Body, Bound, Encoding, Template, build_templates, taking
 from bedrock.assembler.statement import Statement, SymbolToken, read_statement
 from bedrock.register import Register
@@ -38,8 +38,8 @@ class Encoded:
 class Assembler:
     """Encodes lines of assembler source using the declarations in an `Isa`."""
 
-    def __init__(self, isa: Isa, extensions: AssemblerExtension | None = None) -> None:
-        self.templates: list[Template] = build_templates(isa, extensions)
+    def __init__(self, isa: Isa) -> None:
+        self.templates: list[Template] = build_templates(isa)
         self.registers: frozenset[str] = frozenset(
             entity.name.upper() for entity in isa.entities.values() if isinstance(entity, Register)
         )

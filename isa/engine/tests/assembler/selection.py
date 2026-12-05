@@ -1,20 +1,15 @@
-"""Unit tests for encoding selection, ties, extension hooks, and `python3 -m bedrock.assembler` CLI."""
+"""Unit tests for encoding selection, ties, and `python3 -m bedrock.assembler` CLI."""
 
 from __future__ import annotations
 
 import shutil
 from pathlib import Path as FsPath
-from typing import Literal
 
 import pytest
 
 from bedrock.assembler.__main__ import main
-from bedrock.assembler.expression import Integers
-from bedrock.assembler.extension import AssemblerExtension, Hole, SpellContext, Spelled, Writing
 from bedrock.assembler.selection import Encoding, Template, build_templates, find_ties, taking
 from bedrock.assembler.statement import read_statement
-from bedrock.ea.form.compact import CompactVariant, IntegerCompactForm
-from bedrock.instruction.operand import Operand
 from bedrock.register import Register
 from bedrock.specification import read_isa
 
@@ -130,34 +125,6 @@ def test_synthetic_ties_cases(tmp_path: FsPath) -> None:
 def test_no_ties_across_base_specification(base_templates: tuple[list[Template], frozenset[str]]) -> None:
     found = find_ties(base_templates[0], frozenset({8, 16, 32, 64}))
     assert not found, "\n".join(tie.describe() for tie in found)
-
-
-def test_assembler_extension_contract_merge_and_dispatch() -> None:
-    class _CustomOp(Operand):
-        kind: Literal["custom"] = "custom"
-
-    class _CustomEa(IntegerCompactForm[CompactVariant]):
-        kind: Literal["custom_ea"] = "custom_ea"
-
-        def prefix(self) -> str:
-            return "c"
-
-        def notation(self, variant: CompactVariant, payload: str | None) -> str:
-            return payload or "c"
-
-    def _spell_op(op: _CustomOp, writing: Writing, ctx: SpellContext) -> list[Spelled]:
-        return [Spelled((Hole(Integers.point(1), (op.name,)),))]
-
-    def _spell_ea(form: _CustomEa, writing: object, ctx: SpellContext) -> list[Spelled]:
-        return []
-
-    merged = AssemblerExtension.merge(
-        [
-            AssemblerExtension(operands={_CustomOp: _spell_op}),
-            AssemblerExtension(ea_forms={_CustomEa: _spell_ea}),
-        ]
-    )
-    assert _CustomOp in merged.operands and _CustomEa in merged.ea_forms
 
 
 def test_cli_encodings_and_ties(tmp_path: FsPath, capsys: pytest.CaptureFixture[str]) -> None:

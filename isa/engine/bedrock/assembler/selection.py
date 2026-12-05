@@ -22,19 +22,17 @@ from bedrock.assembler.expression import (
     field_integers,
 )
 from bedrock.assembler.extension import (
-    AssemblerExtension,
     Destination,
     EaEncoding,
     EaWriting,
+    ExtensionSpellings,
     Hole,
     Part,
-    SpellContext,
     Spelled,
     ToEa,
     Token,
     ToOperand,
     Writing,
-    load_assembler_extensions,
 )
 from bedrock.assembler.statement import (
     AddressSyntax,
@@ -266,7 +264,7 @@ class Encoding:
 
 
 def _address_parts(
-    ctx: SpellContext,
+    ctx: _TemplateBuilder,
     found: Address,
     fields: Mapping[str, RegisterField],
     displacement: Integers | None,
@@ -308,8 +306,7 @@ def _address_parts(
 class _TemplateBuilder:
     """Stateful per-build `SpellContext` owning group/EA spelling caches without global state."""
 
-    def __init__(self, isa: Isa, extensions: AssemblerExtension, sample_statement: str) -> None:
-        self._isa = isa
+    def __init__(self, isa: Isa, extensions: ExtensionSpellings, sample_statement: str) -> None:
         self._address_bits = isa.address_bits
         self._extensions = extensions
         self._sample_statement = sample_statement
@@ -386,9 +383,9 @@ class _TemplateBuilder:
         return [Spelled((Hole(values, (operand.name,), into=ToOperand(operand.name)),))]
 
     def spell_operand(self, operand: Operand, writing: Writing) -> Sequence[Spelled]:
-        for cls in type(operand).__mro__:
-            if cls in self._extensions.operands:
-                return self._extensions.operands[cls](operand, writing, self)
+        spelling = self._extensions.operand(operand)
+        if spelling is not None:
+            return spelling.spelled(operand, writing, self)
         if isinstance(operand, op_imm.ImmediateOperand):
             width = operand.resolve_value_bits(writing.operands, writing.size, writing.where)
             if isinstance(width, WidthRule):
@@ -498,9 +495,9 @@ class _TemplateBuilder:
         return [Spelled(parts, chosen) for parts in writings]
 
     def _spell_ea_form(self, form: EaForm, writing: EaWriting) -> Sequence[Spelled]:
-        for cls in type(form).__mro__:
-            if cls in self._extensions.ea_forms:
-                return self._extensions.ea_forms[cls](form, writing, self)
+        spelling = self._extensions.ea_form(form)
+        if spelling is not None:
+            return spelling.spelled(form, writing, self)
         owner = writing.owner
         if isinstance(form, ea_immediate.ImmediateForm):
             if not isinstance(writing.width, int):
@@ -549,13 +546,10 @@ def _sample_nested_statement(isa: Isa) -> str:
     return "()"
 
 
-def _spans(listed: Sequence[Operand], form: InstructionForm) -> list[tuple[int, int]]:
+def _spans(listed: Sequence[Operand], form: InstructionForm, extensions: ExtensionSpellings) -> list[tuple[int, int]]:
     def position(name: str) -> int:
         for index, operand in enumerate(listed):
-            if operand.name == name:
-                return index
-            parts = getattr(operand, "parts", ())
-            if any(part.name == name for part in parts):
+            if operand.name == name or any(part.name == name for part in extensions.parts(operand)):
                 return index
         raise ValueError(f"operand {name!r} not in syntax_order")
 
@@ -643,10 +637,10 @@ def _related(form: InstructionForm, writing: Writing, line: tuple[Part, ...]) ->
     return lines
 
 
-def build_templates(isa: Isa, extensions: AssemblerExtension | None = None) -> list[Template]:
+def build_templates(isa: Isa) -> list[Template]:
     """Compile matching `Template` records across every instruction form in `isa`."""
-    resolved_ext = extensions if extensions is not None else load_assembler_extensions(isa)
-    builder = _TemplateBuilder(isa, resolved_ext, _sample_nested_statement(isa))
+    extensions = ExtensionSpellings.of(isa)
+    builder = _TemplateBuilder(isa, extensions, _sample_nested_statement(isa))
     opcode_space = isa.opcode_space()
     found: list[Template] = []
     next_template_id = 0
@@ -660,7 +654,7 @@ def build_templates(isa: Isa, extensions: AssemblerExtension | None = None) -> l
             requirements = form.all_required_cpuid(unit, instruction.required_cpuid)
             operands_by_name = form.operands_by_name
             listed = [operands_by_name[name] for name in form.syntax_order]
-            spans = _spans(listed, form)
+            spans = _spans(listed, form, extensions)
             for variant in form.variants:
                 bits = form.widths(variant)
                 allowed: dict[str, frozenset[int] | None] = {

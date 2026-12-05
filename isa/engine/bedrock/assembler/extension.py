@@ -1,19 +1,21 @@
-"""Extension assembler contract (`bedrock.<ext>.assembler`, D9, U-024, U-034)."""
+"""The contract of an extension's part of the assembler (`bedrock.<extension>.assembler`, D9, U-024, U-034): the
+pieces of a line that a spelling gives, and the spelling classes that the base assembler reads from that module.
+"""
 
 from __future__ import annotations
 
 import importlib
-import sys
-from collections.abc import Callable, Iterable, Mapping, Sequence
+import inspect
+from abc import ABC, abstractmethod
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, ClassVar, Protocol
 
-from bedrock.assembler.expression import Integers, Names, Values
+from bedrock.assembler.expression import Integers, Values
 from bedrock.declaration.error import LoadError
 from bedrock.ea.form import Form as EaForm
 from bedrock.instruction.encoding import EaChoice
 from bedrock.instruction.operand import Operand, Scale
-from bedrock.register.group import RegisterGroup
 from bedrock.register.width import WidthRule
 from bedrock.specification import Isa
 
@@ -125,90 +127,104 @@ class Spelled:
 
 
 class SpellContext(Protocol):
-    """Host capabilities exposed by the base assembler to base and extension spellers."""
+    """What the base assembler gives a spelling: the address width, how a line writes another operand of the form,
+    and how it writes a scale.
+    """
 
     @property
     def address_bits(self) -> int: ...
 
     def spell_operand(self, operand: Operand, writing: Writing) -> Sequence[Spelled]: ...
 
-    def register_hole(
-        self,
-        group: RegisterGroup,
-        allowed: frozenset[int] | None,
-        owners: tuple[str, ...],
-        per_value: int = 1,
-        into: Destination = None,
-    ) -> Hole: ...
-
-    def fixed_register_hole(self, name: str, owners: tuple[str, ...]) -> Hole: ...
-
     def scale_part(self, scale: Scale, owners: tuple[str, ...]) -> Part: ...
 
 
-type EaFormSpeller = Callable[[Any, EaWriting, SpellContext], Sequence[Spelled]]
-type OperandSpeller = Callable[[Any, Writing, SpellContext], Sequence[Spelled]]
+class OperandSpelling[O: Operand](ABC):
+    """How a line writes an operand of a type that an extension adds. A subclass names that type in `operand_type`."""
+
+    operand_type: ClassVar[type[Operand]]
+
+    @abstractmethod
+    def spelled(self, operand: O, writing: Writing, host: SpellContext) -> Sequence[Spelled]:
+        """Each way a line writes `operand`."""
+
+    def parts(self, operand: O) -> tuple[Operand, ...]:
+        """The other operands of the form whose values the writing of `operand` holds."""
+        return ()
+
+
+class EaFormSpelling[F: EaForm](ABC):
+    """How a line writes an EA operand in an EA form of a type that an extension adds. A subclass names that type in
+    `form_type`.
+    """
+
+    form_type: ClassVar[type[EaForm]]
+
+    @abstractmethod
+    def spelled(self, form: F, writing: EaWriting, host: SpellContext) -> Sequence[Spelled]:
+        """Each way a line writes the EA operand in `form`, with the encoding of the form that each way gives."""
+
+
+type Spelling = OperandSpelling[Any] | EaFormSpelling[Any]
 
 
 @dataclass(frozen=True)
-class AssemblerExtension:
-    """Typed dispatch table exported as `ASSEMBLER` by `bedrock.<ext>.assembler`."""
+class ExtensionSpellings:
+    """The spellings of the extensions of an ISA, by the type that each one takes."""
 
-    ea_forms: Mapping[type[EaForm], EaFormSpeller] = field(default_factory=dict)
-    operands: Mapping[type[Operand], OperandSpeller] = field(default_factory=dict)
+    operands: Mapping[type[Operand], OperandSpelling[Any]]
+    ea_forms: Mapping[type[EaForm], EaFormSpelling[Any]]
 
     @classmethod
-    def merge(cls, items: Iterable[AssemblerExtension]) -> AssemblerExtension:
-        """Combine multiple extension assembler fragments into one lookup table."""
-        ea_forms: dict[type[EaForm], EaFormSpeller] = {}
-        operands: dict[type[Operand], OperandSpeller] = {}
-        for item in items:
-            ea_forms.update(item.ea_forms)
-            operands.update(item.operands)
-        return cls(ea_forms=ea_forms, operands=operands)
+    def of(cls, isa: Isa) -> ExtensionSpellings:
+        """The spellings that `bedrock.<extension>.assembler` defines, for each extension of `isa` whose engine has
+        that module (U-034). The module defines each spelling as a concrete subclass of `OperandSpelling` or
+        `EaFormSpelling`.
+        """
+        found: list[Spelling] = []
+        for unit in isa.units.elements:
+            if unit.is_base:
+                continue
+            source = isa.root / unit.root_dir / "engine" / "bedrock" / unit.package_name / "assembler.py"
+            if not source.is_file():
+                continue
+            module = importlib.import_module(f"bedrock.{unit.package_name}.assembler")
+            found += [
+                spelling()
+                for _, spelling in inspect.getmembers(module, inspect.isclass)
+                if spelling.__module__ == module.__name__
+                and issubclass(spelling, (OperandSpelling, EaFormSpelling))
+                and not inspect.isabstract(spelling)
+            ]
+        return cls.taking(found)
 
+    @classmethod
+    def taking(cls, spellings: Iterable[Spelling]) -> ExtensionSpellings:
+        """The spellings `spellings`; two of them may not take the same type."""
+        operands: dict[type[Operand], OperandSpelling[Any]] = {}
+        ea_forms: dict[type[EaForm], EaFormSpelling[Any]] = {}
+        for spelling in spellings:
+            kind: type[Operand] | type[EaForm]
+            taken: Spelling
+            if isinstance(spelling, OperandSpelling):
+                kind = spelling.operand_type
+                taken = operands.setdefault(kind, spelling)
+            else:
+                kind = spelling.form_type
+                taken = ea_forms.setdefault(kind, spelling)
+            if taken is not spelling:
+                raise LoadError(f"{type(taken).__name__} and {type(spelling).__name__} both spell {kind.__name__}")
+        return cls(operands, ea_forms)
 
-def load_assembler_extensions(isa: Isa) -> AssemblerExtension:
-    """Discover and merge optional `bedrock.<ext>.assembler` `ASSEMBLER` contracts (U-034)."""
-    loaded: list[AssemblerExtension] = []
-    for unit in isa.units.elements:
-        if unit.is_base:
-            continue
-        engine_dir = isa.root / unit.root_dir / "engine"
-        pkg_dir = engine_dir / "bedrock" / unit.package_name
-        has_module = (pkg_dir / "assembler.py").is_file() or (pkg_dir / "assembler" / "__init__.py").is_file()
-        if not has_module:
-            continue
-        engine_str = str(engine_dir)
-        if engine_str not in sys.path:
-            sys.path.insert(0, engine_str)
-        module_name = f"bedrock.{unit.package_name}.assembler"
-        module = importlib.import_module(module_name)
-        contract = getattr(module, "ASSEMBLER", None)
-        if not isinstance(contract, AssemblerExtension):
-            raise LoadError(
-                f"extension assembler module {module_name!r} must export ASSEMBLER: AssemblerExtension",
-                file=str(pkg_dir / "assembler.py"),
-            )
-        loaded.append(contract)
-    return AssemblerExtension.merge(loaded)
+    def operand(self, operand: Operand) -> OperandSpelling[Any] | None:
+        """The spelling of the type of `operand` or of the nearest type it extends, if an extension gives one."""
+        return next((self.operands[cls] for cls in type(operand).__mro__ if cls in self.operands), None)
 
+    def ea_form(self, form: EaForm) -> EaFormSpelling[Any] | None:
+        """The spelling of the type of `form` or of the nearest type it extends, if an extension gives one."""
+        return next((self.ea_forms[cls] for cls in type(form).__mro__ if cls in self.ea_forms), None)
 
-__all__ = [
-    "AssemblerExtension",
-    "Destination",
-    "EaEncoding",
-    "EaFormSpeller",
-    "EaWriting",
-    "Hole",
-    "Names",
-    "OperandSpeller",
-    "Part",
-    "SpellContext",
-    "Spelled",
-    "ToEa",
-    "ToOperand",
-    "Token",
-    "Writing",
-    "load_assembler_extensions",
-]
+    def parts(self, operand: Operand) -> tuple[Operand, ...]:
+        """The other operands of the form whose values the writing of `operand` holds."""
+        spelling = self.operand(operand)
+        return () if spelling is None else spelling.parts(operand)
