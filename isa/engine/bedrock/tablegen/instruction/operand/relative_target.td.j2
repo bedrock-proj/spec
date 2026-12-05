@@ -1,0 +1,4 @@
+{% macro record(item) %}
+
+def {{ item.name }} : BedrockRelOperand<{{ item.name|td_string }}, {{ item.bits }}, {{ item.payload }}, {{ item.byte_offset }}>;
+{% endmacro %}

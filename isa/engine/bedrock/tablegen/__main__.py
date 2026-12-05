@@ -1,7 +1,4 @@
-"""python -m bedrock.tablegen <spec root> (<output directory> | --llvm-project <checkout> [--check]): writes the
-TableGen files of the Bedrock target to the output directory, or to the target's Generated directory of an
-llvm-project checkout. With --check it writes nothing and reports each file of the checkout that differs.
-"""
+"""CLI entry point: `python3 -m bedrock.tablegen <spec root> (<output> | --llvm-project <dir> [--check])`."""
 
 from __future__ import annotations
 
@@ -9,32 +6,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from bedrock.errors import LoadError
-from bedrock.isa import load_isa
-from bedrock.tablegen.generate import generate
-
-# Where an llvm-project checkout keeps the generated files of the Bedrock target.
-GENERATED = Path("llvm/lib/Target/Bedrock/Generated")
-
-
-def stale(files: dict[str, str], directory: Path) -> list[Path]:
-    """The paths in directory that differ from files: a file with other text, a missing one and an extra one."""
-    found = {path.name for path in directory.glob("*.td")} if directory.is_dir() else set()
-    differing = [
-        directory / name
-        for name, text in files.items()
-        if not (directory / name).is_file() or (directory / name).read_text(encoding="utf-8") != text
-    ]
-    return sorted(differing + [directory / name for name in found - files.keys()])
-
-
-def write(files: dict[str, str], directory: Path) -> None:
-    directory.mkdir(parents=True, exist_ok=True)
-    for path in directory.glob("*.td"):
-        if path.name not in files:
-            path.unlink()
-    for name, text in files.items():
-        (directory / name).write_text(text, encoding="utf-8")
+from bedrock.declaration.error import LoadError
+from bedrock.specification import load_isa
+from bedrock.tablegen import generate
+from bedrock.tablegen.checkout import GENERATED, stale, write
 
 
 def main(arguments: list[str]) -> int:

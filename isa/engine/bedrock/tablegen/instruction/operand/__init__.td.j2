@@ -1,0 +1,9 @@
+{% macro render(records, write) -%}
+// Generated from the Bedrock specification. Do not edit.
+{% for item in records.records.values() %}{{ write(item) }}{% endfor %}
+{% for run in records.allowed_runs() %}
+
+def : BedrockAllowedValue<{{ run.set_id }}, {{ run.start }}, {{ run.end }}>;
+{% endfor %}
+
+{%- endmacro %}

@@ -58,12 +58,19 @@ def form_spellings(
     aliases: tuple[MnemonicAlias, ...],
     operands_by_name: Mapping[str, Operand],
     where: str,
+    widths: Mapping[str, int] | None = None,
 ) -> tuple[tuple[Size | None, dict[str, dict[str, int]]], ...]:
-    """Expand valid `(size, {spelling: {operand_name: encoded_value}})` groups for one form."""
+    """Expand valid `(size, {spelling: {operand_name: encoded_value}})` groups for one form. With `widths`, the field
+    widths of one variant, only the values that those fields can encode are expanded.
+    """
     operands = list(operands_by_name.values())
+
+    def bits(operand: Operand) -> int | None:
+        return None if widths is None else widths[operand.name]
+
     size_op = next((op for op in operands if isinstance(op, (SizeOperand, FixedSizeOperand))), None)
     if isinstance(size_op, SizeOperand):
-        sizes: tuple[Size | None, ...] = size_op.allowed_sizes(where=where)
+        sizes: tuple[Size | None, ...] = size_op.allowed_sizes(bits(size_op), where=where)
     elif isinstance(size_op, FixedSizeOperand):
         sizes = (size_op.target.target,)
     else:
@@ -77,7 +84,7 @@ def form_spellings(
         mn_values = mnemonic_op.table.target.values
         base_spellings = {
             instruction_name.replace(mnemonic_op.name, name): {mnemonic_op.name: mn_values[name]}
-            for name in mnemonic_op.allowed_names(where=where)
+            for name in mnemonic_op.allowed_names(bits(mnemonic_op), where=where)
         }
         for alias in aliases:
             base_spellings[alias.name] = {mnemonic_op.name: mn_values[alias.value]}
@@ -94,7 +101,12 @@ def form_spellings(
             pieces.append([(f".{size.identity}", {})])
         for ord_op in order_ops:
             ord_values = ord_op.table.target.values
-            pieces.append([(f"/{name}", {ord_op.name: ord_values[name]}) for name in ord_op.allowed_names(where=where)])
+            pieces.append(
+                [
+                    (f"/{name}", {ord_op.name: ord_values[name]})
+                    for name in ord_op.allowed_names(bits(ord_op), where=where)
+                ]
+            )
         spellings = {
             base_name + "".join(text for text, _ in chosen): base_vals
             | {k: v for _, vals in chosen for k, v in vals.items()}

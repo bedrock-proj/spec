@@ -1,0 +1,9 @@
+{% macro render(spaces) -%}
+// Generated from the Bedrock specification. Do not edit.
+{% for space in spaces.spaces %}
+
+def : BedrockOpcodeSpace<{{ space.name|td_string }}, {{ space.framing_bytes }}, {{ space.first_mask }}, {{ space.first_value }}, {{ space.has_classes }}, {{ space.class_bits }}, {{ space.low_class }}, {{ space.high_class }}, {{ space.min_bytes }}>;
+{% endfor %}
+
+def : BedrockLengthField<{{ spaces.length.lsb }}, {{ spaces.length.width }}, {{ spaces.length.base }}, {{ spaces.length.invalid }}>;
+{%- endmacro %}

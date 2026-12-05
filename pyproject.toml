@@ -106,11 +106,6 @@ untyped_calls_exclude = ["pylatexenc", "vulture"]
 module = ["pylatexenc", "pylatexenc.*", "vulture", "vulture.*"]
 follow_untyped_imports = true
 
-# Temporary baseline disable — Area 5.9 (ISA tablegen)
-[[tool.mypy.overrides]]
-module = ["bedrock.tablegen.instruction"]
-ignore_errors = true
-
 # Temporary baseline disable — Area 5.10 (Extension consumers)
 [[tool.mypy.overrides]]
 module = ["bedrock.fp.statement"]
@@ -150,9 +145,6 @@ ignore_errors = true
 module = [
     # Area 5.1 (common loader & tests)
     "tests.conftest",
-    # Area 5.9 (ISA tablegen)
-    "tests.test_tablegen",
-    "tests.test_tablegen_decode",
     # Area 5.11 (ELF ABI)
     "tests.test_elf_code_models",
     "tests.test_elf_document",
@@ -233,7 +225,7 @@ source_modules = [
 ]
 forbidden_modules = [
     "bedrock.assembler", "bedrock.document", "bedrock.latex", "bedrock.template", "bedrock.tablegen",
-    "bedrock.fp.statement", "bedrock.fp.tablegen",
+    "bedrock.fp.statement",
     "bedrock.vector.statement", "bedrock.vector.tablegen",
 ]
 
@@ -275,7 +267,7 @@ name = "Only the document generators use the common generator"
 type = "forbidden"
 source_modules = [
     "bedrock.tablegen", "bedrock.assembler", "bedrock.import_contract",
-    "bedrock.fp.statement", "bedrock.fp.tablegen", "bedrock.vector.statement", "bedrock.vector.tablegen",
+    "bedrock.fp.statement", "bedrock.vector.statement", "bedrock.vector.tablegen",
 ]
 forbidden_modules = ["bedrock.latex"]
 

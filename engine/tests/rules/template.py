@@ -123,3 +123,23 @@ def test_every_template_has_matching_model_module() -> None:
                 missing.append(rel_repo)
 
     assert not missing, f"Templates without matching relative-path model module: {missing}"
+
+
+_CONSUMER_ENTRIES = {"__main__.py", "checkout.py"}
+
+
+def test_every_generator_module_has_matching_model_module() -> None:
+    # Q11: a module of the TableGen or Sail generator turns one model concept into the target's values, so it sits at
+    # the relative path of that concept's model module. The generator's own entry modules are the exception.
+    missing: list[str] = []
+    for consumer_root, model_roots in _consumer_roots():
+        if consumer_root.name not in ("tablegen", "sail") or not consumer_root.is_dir():
+            continue
+        for module in sorted(consumer_root.rglob("*.py")):
+            relative = module.relative_to(consumer_root)
+            if module.name in _CONSUMER_ENTRIES or relative == Path("__init__.py"):
+                continue
+            stem = relative.parent if module.name == "__init__.py" else relative.with_suffix("")
+            if not _has_model_module(model_roots, stem):
+                missing.append(module.relative_to(SPEC_ROOT).as_posix())
+    assert not missing, f"Generator modules without matching relative-path model module: {missing}"

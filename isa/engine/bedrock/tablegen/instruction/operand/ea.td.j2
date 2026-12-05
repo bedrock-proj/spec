@@ -1,0 +1,6 @@
+{% macro record(item) %}
+
+def {{ item.name }}Kind : BedrockEAOperandKind<{{ item.ordinal }}, {{ item.profile|td_string }}, {{ item.mask }}, {{ item.width }}, {{ item.scale|td_string }}>;
+
+def {{ item.name }} : BedrockEAOperand<{{ (item.name ~ "Kind")|td_string }}>;
+{% endmacro %}

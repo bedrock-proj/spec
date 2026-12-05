@@ -1,0 +1,4 @@
+{% macro record(item) %}
+
+def {{ item.name }} : BedrockRegOperand<{{ item.register_class }}>;
+{% endmacro %}

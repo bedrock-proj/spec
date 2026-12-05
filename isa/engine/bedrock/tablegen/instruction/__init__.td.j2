@@ -1,0 +1,52 @@
+{% macro render(instructions) -%}
+// Generated from the Bedrock specification. Do not edit.
+{% for header in instructions.header_classes %}
+
+class BedrockInst{{ header.bits }}<dag outs, dag ins, string asm> : BedrockInst<outs, ins, asm> {
+  let Size = {{ header.bytes }};
+  field bits<{{ header.bits }}> Inst;
+  field bits<{{ header.bits }}> SoftFail = 0;
+}
+{% endfor %}
+{% for rec in instructions.records %}
+
+def {{ rec.name }} : BedrockInst{{ rec.header_bits }}<(outs), (ins{% if rec.entries %} {% for entry in rec.entries %}{{ entry.record }}:${{ entry.field }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}), {{ rec.asm|td_string }}> {
+{% for field in rec.fields %}
+  bits<{{ field.bits }}> {{ field.name }};
+{% endfor %}
+{% for let in rec.lets %}
+  let Inst{{ "{" }}{{ let.high }}-{{ let.low }}{{ "}" }} = {% if let.field is not none %}{{ let.field }}{% if not let.whole %}{{ "{" }}{{ let.top }}-{{ let.bottom }}{{ "}" }}{% endif %}{% else %}0b{{ let.bits }}{% endif %};
+{% endfor %}
+  let EAOperands = {{ rec.ea_operands }};
+  let Payloads = {{ rec.payloads }};
+{% if rec.has_length %}
+  let HasLength = 1;
+{% endif %}
+{% if rec.rep_eligible %}
+  let RepEligible = 1;
+{% endif %}
+{% if rec.repcc_eligible %}
+  let RepccEligible = 1;
+{% endif %}
+{% for required in rec.body_requires %}
+  let BodyRequires = {{ required }};
+{% endfor %}
+{% if rec.predicates %}
+  let Predicates = [{{ rec.predicates|join(", ") }}];
+{% endif %}
+}
+{% endfor %}
+{% for relation in instructions.relations %}
+
+def : BedrockOperandRelation<{{ relation.record }}, {{ relation.kind }}, {{ relation.left }}, {{ relation.right }}, {{ relation.limit }}>;
+{% endfor %}
+{% for alias in instructions.aliases %}
+
+def : MnemonicAlias<{{ alias.spelling|td_string }}, {{ alias.target|td_string }}>;
+{% endfor %}
+{% for header in instructions.header_classes %}
+
+def : BedrockDecoderTable<{{ header.bytes }}, [{DecoderTableBedrock{{ header.bits }}}]>;
+{% endfor %}
+
+{%- endmacro %}

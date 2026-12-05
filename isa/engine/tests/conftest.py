@@ -361,6 +361,18 @@ def make_tree(tmp_path: FsPath, spec_root: FsPath) -> MakeTree:
     return make
 
 
+@pytest.fixture(scope="session")
+def llvm_build() -> FsPath:
+    """The llvm-project build directory named by `BEDROCK_LLVM_BUILD`."""
+    value = os.environ.get("BEDROCK_LLVM_BUILD")
+    if not value:
+        pytest.fail("BEDROCK_LLVM_BUILD names no llvm-project build directory")
+    build = FsPath(value)
+    if not (build / "bin/llvm-mc").is_file() or not (build / "bin/llvm-tblgen").is_file():
+        pytest.fail(f"{build} lacks bin/llvm-mc or bin/llvm-tblgen")
+    return build
+
+
 @pytest.fixture
 def register_unlisted_fn() -> Callable[..., list[str]]:
     return register_unlisted
