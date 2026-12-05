@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
@@ -167,12 +168,6 @@ class OperandKind[O: Operand](ABC):
     """The TableGen part of one operand kind. Each subclass names the model type it takes."""
 
     operand_type: ClassVar[type[Operand]]
-    _by_type: ClassVar[dict[type[Operand], OperandKind[Any]]] = {}
-
-    def __init_subclass__(cls, **kwargs: Any) -> None:
-        super().__init_subclass__(**kwargs)
-        if "operand_type" in vars(cls):
-            OperandKind._by_type[cls.operand_type] = cls()
 
     @abstractmethod
     def record(self, operand: O, context: Context) -> str:
@@ -205,12 +200,19 @@ def _module(model: str) -> str | None:
 
 
 def kind(operand: Operand) -> OperandKind[Any]:
-    """The TableGen part of the kind of `operand`, from the module of its type or of the nearest type it extends."""
+    """The TableGen part of the kind of `operand`: the `OperandKind` subclass that the module of its type, or of the
+    nearest type it extends, defines for that type.
+    """
     for cls in type(operand).__mro__:
-        if cls not in OperandKind._by_type and issubclass(cls, Operand):
-            module = _module(cls.__module__)
-            if module is not None:
-                importlib.import_module(module)
-        if cls in OperandKind._by_type:
-            return OperandKind._by_type[cls]
+        module = _module(cls.__module__) if issubclass(cls, Operand) else None
+        if module is None:
+            continue
+        found = [
+            member
+            for _, member in inspect.getmembers(importlib.import_module(module), inspect.isclass)
+            if issubclass(member, OperandKind) and not inspect.isabstract(member) and member.operand_type is cls
+        ]
+        if found:
+            (taken,) = found
+            return taken()
     raise LoadError(f"no TableGen module takes operand {operand.name} ({type(operand).__name__})")
