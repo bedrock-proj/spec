@@ -3,9 +3,10 @@
 from bedrock.cpuid.leaf import CpuidLeaves
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
+from bedrock.declaration.unparsed import Unparsed
 
 
-class CpuidClass(DeclarationNode):
+class CpuidClass(DeclarationNode[Unparsed]):
     file_name = "class.yaml"
     contents = (CpuidLeaves,)
 

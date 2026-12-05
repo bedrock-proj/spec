@@ -11,6 +11,7 @@ from bedrock.declaration.tree.node.declaration.file import FileDeclarationNode
 from bedrock.declaration.tree.node.group import GroupNode
 from bedrock.declaration.tree.placement import Placement
 from bedrock.declaration.tree.root import NodeRoot
+from bedrock.declaration.unparsed import Unparsed
 
 WriteFiles = Callable[[dict[str, str]], pathlib.Path]
 
@@ -34,11 +35,11 @@ def test_get_or_create_reuses_a_child_of_the_same_class(isa: GroupNode, addresse
     assert addressed.get_or_create("registers", isa, owner=isa.owner) is registers
 
 
-class _Sizes(FileDeclarationNode):
+class _Sizes(FileDeclarationNode[Unparsed]):
     file_name = "size.yaml"
 
 
-class _MemoryOrders(FileDeclarationNode):
+class _MemoryOrders(FileDeclarationNode[Unparsed]):
     file_name = "memory_order.yaml"
 
 

@@ -2,9 +2,10 @@
 
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
+from bedrock.declaration.unparsed import Unparsed
 
 
-class Relocation(DeclarationNode):
+class Relocation(DeclarationNode[Unparsed]):
     file_name = "relocation.yaml"
 
 

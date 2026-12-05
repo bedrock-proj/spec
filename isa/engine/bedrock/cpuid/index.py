@@ -2,9 +2,10 @@
 
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
+from bedrock.declaration.unparsed import Unparsed
 
 
-class CpuidIndex(DeclarationNode):
+class CpuidIndex(DeclarationNode[Unparsed]):
     file_name = "index.yaml"
 
 

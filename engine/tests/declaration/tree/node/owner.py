@@ -9,6 +9,7 @@ from bedrock.declaration.tree.node.element_list import ElementListMixin
 from bedrock.declaration.tree.node.group import GroupNode
 from bedrock.declaration.tree.placement import Placement
 from bedrock.declaration.tree.root import NodeRoot
+from bedrock.declaration.unparsed import Unparsed
 
 WriteFiles = Callable[[dict[str, str]], pathlib.Path]
 
@@ -17,12 +18,12 @@ class _Extension(DeclarationNode):
     owns_contents = True
 
 
-class _Register(DeclarationNode):
+class _Register(DeclarationNode[Unparsed]):
     file_name = "register.yaml"
     merges = True
 
 
-class _RegisterGroup(ElementListMixin, DeclarationNode):
+class _RegisterGroup(ElementListMixin, DeclarationNode[Unparsed]):
     file_name = "group.yaml"
     merges = True
     list_file = "register.yaml"

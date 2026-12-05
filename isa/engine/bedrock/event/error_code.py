@@ -3,9 +3,10 @@
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.declaration.file import FileDeclarationNode
+from bedrock.declaration.unparsed import Unparsed
 
 
-class ErrorCode(DeclarationNode):
+class ErrorCode(DeclarationNode[Unparsed]):
     file_name = "error_code.yaml"
 
 
@@ -16,7 +17,7 @@ class ErrorCodes(CollectionNode):
     addressed = True
 
 
-class EventErrorCode(FileDeclarationNode):
+class EventErrorCode(FileDeclarationNode[Unparsed]):
     """The error code that sits in the directory of the one event that has it."""
 
     file_name = "error_code.yaml"

@@ -2,10 +2,11 @@
 
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
+from bedrock.declaration.unparsed import Unparsed
 from bedrock.ea.form import Forms
 
 
-class Profile(DeclarationNode):
+class Profile(DeclarationNode[Unparsed]):
     file_name = "profile.yaml"
     contents = (Forms,)
 

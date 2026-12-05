@@ -5,16 +5,17 @@ from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.declaration.file import FileDeclarationNode
 from bedrock.declaration.tree.node.group import GroupNode
 from bedrock.declaration.tree.placement import Placement
+from bedrock.declaration.unparsed import Unparsed
 
 WriteFiles = Callable[[dict[str, str]], pathlib.Path]
 AddExtension = Callable[[str], DeclarationNode]
 
 
-class Size(FileDeclarationNode):
+class Size(FileDeclarationNode[Unparsed]):
     file_name = "size.yaml"
 
 
-class Frame(FileDeclarationNode):
+class Frame(FileDeclarationNode[Unparsed]):
     file_name = "frame.yaml"
     merges = True
 

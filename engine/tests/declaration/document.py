@@ -10,18 +10,19 @@ from bedrock.declaration.tree.node.element_list import ElementListMixin
 from bedrock.declaration.tree.node.group import GroupNode
 from bedrock.declaration.tree.placement import Placement
 from bedrock.declaration.tree.root import NodeRoot
+from bedrock.declaration.unparsed import Unparsed
 
 
 class Extensions(CollectionNode):
     addressed = True
 
 
-class Register(DeclarationNode):
+class Register(DeclarationNode[Unparsed]):
     file_name = "register.yaml"
     merges = True
 
 
-class RegisterGroup(ElementListMixin, DeclarationNode):
+class RegisterGroup(ElementListMixin, DeclarationNode[Unparsed]):
     file_name = "group.yaml"
     merges = True
     list_file = "register.yaml"

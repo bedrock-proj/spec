@@ -2,9 +2,10 @@
 
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
+from bedrock.declaration.unparsed import Unparsed
 
 
-class StackRecord(DeclarationNode):
+class StackRecord(DeclarationNode[Unparsed]):
     file_name = "stack_record.yaml"
 
 

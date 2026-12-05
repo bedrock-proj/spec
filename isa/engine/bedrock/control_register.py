@@ -2,9 +2,10 @@
 
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
+from bedrock.declaration.unparsed import Unparsed
 
 
-class ControlRegister(DeclarationNode):
+class ControlRegister(DeclarationNode[Unparsed]):
     file_name = "control_register.yaml"
     merges = True
 

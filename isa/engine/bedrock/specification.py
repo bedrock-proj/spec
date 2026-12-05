@@ -11,6 +11,7 @@ from bedrock.declaration.tree.node import Node, Placeable
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.group import GroupNode
+from bedrock.declaration.unparsed import Unparsed
 from bedrock.ea.profile import Profiles
 from bedrock.event.directory import EventDirectory
 from bedrock.instruction import Instructions
@@ -46,7 +47,7 @@ class Component(Node):
     )
 
 
-class Extension(Component, DeclarationNode):
+class Extension(Component, DeclarationNode[Unparsed]):
     """An extension. One that declares more than the base ISA has its own subclass in its entry module."""
 
     file_name = "extension.yaml"

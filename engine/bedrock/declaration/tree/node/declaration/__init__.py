@@ -8,6 +8,7 @@ from bedrock.declaration.tree.node import Node
 from bedrock.declaration.tree.node.declaration.array_index import ArrayIndex
 from bedrock.declaration.tree.node.declaration.source import Source
 from bedrock.declaration.tree.node.member import MemberNode
+from bedrock.declaration.unparsed import Unparsed
 
 
 class DeclarationNode[C: BaseModel = BaseModel](Node):
@@ -32,6 +33,8 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
             arguments = get_args(base)
             if arguments and isinstance(arguments[0], type) and issubclass(arguments[0], BaseModel):
                 cls.content_type = arguments[0]
+        if hasattr(cls, "file_name") and not hasattr(cls, "content_type"):
+            raise TypeError(f"{cls.__name__} declares {cls.file_name} but has no content model")
 
     @classmethod
     def find_merge_target(cls, base: Node | None, name: str) -> Self | None:
@@ -40,13 +43,15 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
         return target if isinstance(target, cls) else None
 
     def parse_content(self) -> None:
-        """Parse the declaration file into `content` and add a member node for each named part of it."""
-        if not hasattr(type(self), "content_type"):
-            raise TypeError(f"{type(self).__name__} has no content model")
-        if len(self.sources) != 1:
-            raise ValueError(
-                f"{self.compute_path()} has {len(self.sources)} files, and how to merge its files is not set"
-            )
+        """Parse the declaration files into `content` and add a member node for each named part of it."""
+        if len(self.sources) > 1 and not self.merges:
+            raise ValueError(f"{self.compute_path()} has {len(self.sources)} files, and its class does not merge")
+        if self.content_type is Unparsed:
+            # content_type is the type argument C of this class, so the unparsed model is a C.
+            self._content = cast(C, Unparsed(documents=tuple(source.document for source in self.sources)))
+            return
+        if len(self.sources) > 1:
+            raise NotImplementedError("merging the files of a declaration is not implemented yet")
         # content_type is the type argument C of this class, so the parsed model is a C.
         self._content = cast(C, self.content_type.model_validate(self.sources[0].document))
         MemberNode.add_members(self, self._content)
