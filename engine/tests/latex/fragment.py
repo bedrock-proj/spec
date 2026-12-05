@@ -58,9 +58,7 @@ def test_fragment_expander_expands_refs_and_macros(tmp_path: FsPath) -> None:
     expander = FragmentExpander(spec, resolver)
 
     outputs = expander.render_prose(item)
-    assert outputs == (
-        r"See \BedrockDeclCodeLink{bedrock:isa/items/FOO}{FOO\_BAR} and \BedrockDeclCode{FOO\_BAR}.",
-    )
+    assert outputs == (r"See \BedrockDeclCodeLink{bedrock:isa/items/FOO}{FOO\_BAR} and \BedrockDeclCode{FOO\_BAR}.",)
 
     with pytest.raises(LoadError, match="no macro 'missing'"):
         expander.expand(r"\BedrockFragment{isa/items/FOO}{missing}", "test.tex")

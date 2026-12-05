@@ -64,8 +64,7 @@ def test_reference_resolution_prefix_and_anchor_filtering(tmp_path: object) -> N
     # Non-architectural word entity emits prose link or plain text.
     linked_words = resolve_reference("isa/registers/GENERAL", entities, anchored={words.path})
     assert (
-        format_reference(linked_words)
-        == r"\BedrockDeclLink{bedrock:isa/registers/GENERAL}{general-purpose registers}"
+        format_reference(linked_words) == r"\BedrockDeclLink{bedrock:isa/registers/GENERAL}{general-purpose registers}"
     )
     plain_words = resolve_reference("isa/registers/GENERAL", entities, anchored=set())
     assert format_reference(plain_words) == "general-purpose registers"
