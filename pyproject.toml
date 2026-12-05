@@ -53,6 +53,7 @@ testpaths = [
     "isa/extensions/FPTRANSA/engine/tests",
     "isa/extensions/VECTOR/engine/tests",
     "elf/engine/tests",
+    "c/abi/engine/tests",
 ]
 python_files = ["*.py"]
 pythonpath = [

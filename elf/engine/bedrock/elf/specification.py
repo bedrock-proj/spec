@@ -12,10 +12,13 @@ from bedrock.elf.section_flags import SectionFlags
 from bedrock.elf.tls import Tls
 from bedrock.elf.tls.control_block import ThreadControlBlock
 from bedrock.elf.tls.descriptor import TlsDescriptor
+from bedrock.specification import Isa
 
 
 class ElfAbi(GroupNode):
     directory_name = "elf"
+    owns_contents = True
+    requires = (Isa,)
     contents = (
         Relocations,
         CodeModels,

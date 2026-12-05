@@ -73,3 +73,6 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
         for part in walk_content(self.content):
             if isinstance(part, Reference):
                 part.resolve(root)
+
+    def check(self, root: Node) -> None:
+        """Verify the content once every reference in the tree is resolved. Raise `ValueError` for a violation."""

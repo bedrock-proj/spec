@@ -23,8 +23,7 @@ REPOSITORY = pathlib.Path(__file__).parents[3]
     ],
 )
 def test_extension_class_of_an_entry_module_reads_the_declarations_it_adds(path: str, file: str) -> None:
-    root = NodeRoot()
-    Isa.load_into(Placement(REPOSITORY, None, root), root)
+    root = NodeRoot.load(REPOSITORY, Isa)
     declaration = root.find_node(Path.parse(path))
     assert isinstance(declaration, DeclarationNode)
     assert [source.file for source in declaration.sources] == [REPOSITORY / file]
@@ -34,11 +33,9 @@ def test_extension_engine_joins_the_import_path_when_its_entry_module_is_loaded(
     script = (
         "import pathlib\n"
         "from bedrock.declaration.path import Path\n"
-        "from bedrock.declaration.tree.placement import Placement\n"
         "from bedrock.declaration.tree.root import NodeRoot\n"
         "from bedrock.specification import Isa\n"
-        "root = NodeRoot()\n"
-        "Isa.load_into(Placement(pathlib.Path('.'), None, root), root)\n"
+        "root = NodeRoot.load(pathlib.Path('.'), Isa)\n"
         "print(root.find_node(Path.parse('isa/extensions/FP/float_condition')).compute_path())\n"
     )
     environment = {"PATH": os.environ["PATH"], "PYTHONPATH": os.pathsep.join(["engine", "isa/engine"])}

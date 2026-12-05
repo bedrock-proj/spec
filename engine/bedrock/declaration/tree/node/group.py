@@ -9,6 +9,8 @@ from bedrock.declaration.tree.placement import Placement
 
 class GroupNode(Node):
     directory_name: ClassVar[str]
+    requires: ClassVar[tuple[type["GroupNode"], ...]] = ()
+    """The groups that this one reads from, which are loaded before it."""
 
     @classmethod
     def load_into(cls, placement: Placement, parent: Node) -> None:

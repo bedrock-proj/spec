@@ -51,6 +51,7 @@ class Extension(Component, DeclarationNode[Unparsed]):
     """An extension. One that declares more than the base ISA has its own subclass in its entry module."""
 
     file_name = "extension.yaml"
+    owns_contents = True
 
 
 class Extensions(CollectionNode):
@@ -80,4 +81,5 @@ class Extensions(CollectionNode):
 
 class Isa(Component, GroupNode):
     directory_name = "isa"
+    owns_contents = True
     contents = (Extensions,)

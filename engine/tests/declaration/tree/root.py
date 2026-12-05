@@ -1,11 +1,116 @@
-import pytest
+import dataclasses
+import pathlib
+from collections.abc import Callable
+from typing import ClassVar
 
+import pytest
+from pydantic import BaseModel
+
+from bedrock.declaration.content import CONTENT_CONFIG
+from bedrock.declaration.error import LoadError
 from bedrock.declaration.path import Path
+from bedrock.declaration.reference import Reference
 from bedrock.declaration.tree.node import Node
 from bedrock.declaration.tree.node.collection import CollectionNode
 from bedrock.declaration.tree.node.declaration import DeclarationNode
+from bedrock.declaration.tree.node.declaration.file import FileDeclarationNode
 from bedrock.declaration.tree.node.group import GroupNode
+from bedrock.declaration.tree.placement import Placement
 from bedrock.declaration.tree.root import NodeRoot
+
+WriteFiles = Callable[[dict[str, str]], pathlib.Path]
+
+
+class Item(BaseModel):
+    model_config = CONTENT_CONFIG
+    value: int
+
+
+class Pair(BaseModel):
+    model_config = CONTENT_CONFIG
+    value: int
+    other: int | None = None
+
+
+class One(FileDeclarationNode[Item]):
+    file_name = "one.yaml"
+
+
+class Two(FileDeclarationNode[Item]):
+    file_name = "two.yaml"
+
+
+class Checked(FileDeclarationNode[Item]):
+    file_name = "checked.yaml"
+    checked: ClassVar[list[str]] = []
+
+    def check(self, root: Node) -> None:
+        Checked.checked.append(str(self.compute_path()))
+
+
+class Merged(FileDeclarationNode[Pair]):
+    file_name = "merged.yaml"
+    merges = True
+
+
+class Target(FileDeclarationNode[Item]):
+    file_name = "target.yaml"
+
+
+class User(BaseModel):
+    model_config = CONTENT_CONFIG
+    target: Reference[Target]
+
+
+class UserDeclaration(FileDeclarationNode[User]):
+    file_name = "user.yaml"
+    read: ClassVar[list[int]] = []
+
+    def check(self, root: Node) -> None:
+        UserDeclaration.read.append(self.content.target.target.content.value)
+
+
+class WithExtension:
+    """Loads `Merged` from the directory, then again from its `ext` directory as an extension's addition."""
+
+    @classmethod
+    def load_into(cls, placement: Placement, parent: Node) -> None:
+        Merged.load_into(placement, parent)
+        Merged.load_into(dataclasses.replace(placement, directory=placement.directory / "ext", base=parent), parent)
+
+
+class A(GroupNode):
+    directory_name = "a"
+    contents = (One, Two, Checked, WithExtension, Target)
+
+
+class B(GroupNode):
+    directory_name = "b"
+    requires = (A,)
+    contents = (UserDeclaration,)
+
+
+class C(GroupNode):
+    directory_name = "c"
+    requires = (B,)
+
+
+class X(GroupNode):
+    directory_name = "x"
+
+
+class Y(GroupNode):
+    directory_name = "y"
+    requires = (X,)
+
+
+X.requires = (Y,)
+
+
+def make_directory(write_files: WriteFiles, files: dict[str, str] | None = None) -> pathlib.Path:
+    return write_files(
+        {"a/target.yaml": "value: 7\n", "c/keep": "", "b/user.yaml": "target: a/target\n", **(files or {})}
+    )
 
 
 def test_path_finds_its_node(sample_tree: tuple[NodeRoot, dict[str, Node]], sample_path: str) -> None:
@@ -50,3 +155,50 @@ def test_same_group_name_twice_under_the_root_is_rejected() -> None:
     GroupNode("isa", root)
     with pytest.raises(ValueError, match="appears twice"):
         GroupNode("isa", root)
+
+
+def test_load_places_required_groups_first(write_files: WriteFiles) -> None:
+    root = NodeRoot.load(make_directory(write_files), C)
+    assert [child.name for child in root.children] == ["a", "b", "c"]
+
+
+def test_group_requested_twice_or_required_is_loaded_once(write_files: WriteFiles) -> None:
+    root = NodeRoot.load(make_directory(write_files), C, A, C)
+    assert [child.name for child in root.children] == ["a", "b", "c"]
+
+
+def test_requires_cycle_is_rejected(write_files: WriteFiles) -> None:
+    with pytest.raises(ValueError, match="cycle"):
+        NodeRoot.load(write_files({}), X)
+
+
+def test_parse_problems_are_collected_from_every_declaration(write_files: WriteFiles) -> None:
+    Checked.checked.clear()
+    directory = make_directory(
+        write_files, {"a/one.yaml": "value: x\n", "a/two.yaml": "value: y\n", "a/checked.yaml": "value: 1\n"}
+    )
+    with pytest.raises(LoadError) as raised:
+        NodeRoot.load(directory, A)
+    assert (raised.value.stage, len(raised.value.problems), Checked.checked) == ("parse", 2, [])
+    assert {problem.path.declaration_parts for problem in raised.value.problems} == {("a", "one"), ("a", "two")}
+    assert "a/one" in str(raised.value)
+
+
+def test_problem_of_a_merged_declaration_names_every_source(write_files: WriteFiles) -> None:
+    directory = make_directory(write_files, {"a/merged.yaml": "value: 1\n", "a/ext/merged.yaml": "other: text\n"})
+    with pytest.raises(LoadError) as raised:
+        NodeRoot.load(directory, A)
+    assert raised.value.problems[0].files == (directory / "a/merged.yaml", directory / "a/ext/merged.yaml")
+
+
+def test_check_runs_after_every_reference_is_resolved(write_files: WriteFiles) -> None:
+    UserDeclaration.read.clear()
+    NodeRoot.load(make_directory(write_files), B)
+    assert UserDeclaration.read == [7]
+
+
+def test_unresolvable_reference_is_a_resolve_problem(write_files: WriteFiles) -> None:
+    directory = make_directory(write_files, {"b/user.yaml": "target: a/missing\n"})
+    with pytest.raises(LoadError) as raised:
+        NodeRoot.load(directory, B)
+    assert (raised.value.stage, len(raised.value.problems)) == ("resolve", 1)

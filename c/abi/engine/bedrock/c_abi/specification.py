@@ -8,6 +8,7 @@ from bedrock.c_abi.registers import RegistersDirectory
 from bedrock.c_abi.stack import Stack
 from bedrock.c_abi.types import Types
 from bedrock.declaration.tree.node.group import GroupNode
+from bedrock.elf.specification import ElfAbi
 
 
 class CAbi(GroupNode):
@@ -25,4 +26,6 @@ class CAbi(GroupNode):
 
 class CDirectory(GroupNode):
     directory_name = "c"
+    owns_contents = True
+    requires = (ElfAbi,)
     contents = (CAbi,)
