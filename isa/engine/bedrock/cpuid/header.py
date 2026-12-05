@@ -21,6 +21,12 @@ SELECTOR: tuple[HeaderField, ...] = (
     HeaderField("index", 15, 0, "Result index within the selected leaf."),
 )
 
+
+def selector(class_value: int, leaf: int, index: int = 0) -> int:
+    """The CPUID selector of index `index` in leaf `leaf` of class `class_value`, laid out as `SELECTOR`."""
+    return sum(value << field.lsb for field, value in zip(SELECTOR, (class_value, leaf, index), strict=True))
+
+
 MAX_CLASS = HeaderField("MAX_CLASS", 63, 32, "Greatest class the implementation recognizes.")
 MAX_LEAF = HeaderField("MAX_LEAF", 31, 16, "Greatest leaf recognized within the selected class.")
 MAX_INDEX = HeaderField("MAX_INDEX", 15, 0, "Greatest index recognized within the selected leaf.")

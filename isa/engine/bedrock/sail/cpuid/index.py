@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from bedrock.cpuid import SELECTOR
+from bedrock.cpuid import SELECTOR, selector
 from bedrock.cpuid.field import PredicateField
 from bedrock.sail.cpuid.field.predicate import configured, function
 from bedrock.sail.cpuid.leaf import Placed, placed
@@ -89,7 +89,7 @@ def _sail(isa: Isa, item: Placed) -> CpuidIndexSail:
         function=f"read_cpuid_{item.name}",
         bitfield=f"cpuid_{item.name}_bits",
         width=isa.word_bits,
-        prefix=(item.class_value << (_CLASS.lsb - _LEAF.lsb)) | item.leaf,
+        prefix=selector(item.class_value, item.leaf) >> _LEAF.lsb,
         prefix_width=_CLASS.msb - _LEAF.lsb + 1,
         prefix_msb=_CLASS.msb,
         prefix_lsb=_LEAF.lsb,

@@ -33,7 +33,7 @@
 <% if not state.first %>
 
 <% endif %><% set state.first = false %>
-<< render_leaf(leaf.display_name, leaf.path, item.value, leaf.leaf, (item.value * 4294967296) + (leaf.leaf * 65536), leaf.header(item.value), leaf.indices, leaf.description, prose(leaf), leaf.tbd, true, relations) >>
+<< render_leaf(leaf.display_name, leaf.path, item.value, leaf.leaf, leaf.selector(item.value), leaf.header(item.value), leaf.indices, leaf.description, prose(leaf), leaf.tbd, true, relations) >>
 <% endfor %>
 <% endfor %>
 <% endmacro %>

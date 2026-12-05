@@ -14,7 +14,7 @@ from bedrock.control_register import ControlRegister, check_control_registers
 from bedrock.cpuid import CpuidClass, CpuidIndex, CpuidLeaf
 from bedrock.cpuid.discovery import discovery_leaves
 from bedrock.cpuid.field.number import NumberField
-from bedrock.cpuid.header import CpuidHeader, HeaderField
+from bedrock.cpuid.header import CpuidHeader, HeaderField, selector
 from bedrock.debug import TriggerSlot
 from bedrock.declaration.array import expand_array
 from bedrock.declaration.augment import Augment, is_augment, merge_layout_pattern, parse_augment
@@ -99,7 +99,7 @@ class CpuidDiscoveryData:
 
     @property
     def selector(self) -> int:
-        return (self.class_value << 32) | (self.leaf_number << 16)
+        return selector(self.class_value, self.leaf_number)
 
 
 @dataclass(frozen=True)

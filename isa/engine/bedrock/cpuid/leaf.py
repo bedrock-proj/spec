@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field as PydanticField
 
-from bedrock.cpuid.header import CpuidHeader, HeaderField
+from bedrock.cpuid.header import CpuidHeader, HeaderField, selector
 from bedrock.cpuid.index import CpuidIndex
 from bedrock.declaration.collection import Collection
 from bedrock.declaration.entity import Entity
@@ -24,6 +24,10 @@ class CpuidLeaf(Entity):
     @property
     def is_architectural_name(self) -> bool:
         return True
+
+    def selector(self, class_value: int) -> int:
+        """The selector of index 0 of this leaf in class `class_value`."""
+        return selector(class_value, self.leaf)
 
     def header(self, class_value: int) -> tuple[HeaderField, ...]:
         return CpuidHeader.for_leaf(class_value, self.leaf)
