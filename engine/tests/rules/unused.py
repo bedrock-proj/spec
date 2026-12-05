@@ -5,6 +5,8 @@ from __future__ import annotations
 import ast
 import enum
 import importlib
+import inspect
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -15,11 +17,18 @@ from vulture.core import Vulture
 
 SPEC_ROOT = Path(__file__).resolve().parents[3]
 
+# The ELF ABI statements (task 5.11) read the symbol references of an assembler line.
 TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[tuple[str, str], ...]] = {
-    "5.4_isa_state": (("isa/engine/bedrock/slot_record/field.py", "PackedField"),),
-    "5.5_isa_upper": (("isa/engine/bedrock/instruction/record.py", "low_bit"),),
-    "5.6_extensions": (("isa/extensions/fp/engine/bedrock/fp/condition.py", "signals_on_quiet_nan"),),
+    "5.11_elf": (
+        ("isa/engine/bedrock/assembler/__init__.py", "symbol_refs"),
+        ("isa/engine/bedrock/assembler/statement.py", "quoted"),
+    ),
 }
+
+# A rule, terminal or alias of a Lark grammar: a Lark Transformer calls the method of that name.
+_GRAMMAR_NAME = re.compile(
+    r"^\s*[?!]?([A-Za-z_][A-Za-z0-9_]*)(?:\.\d+)?\s*:|->\s*([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE
+)
 
 
 def _pyproject() -> dict[str, object]:
@@ -64,6 +73,17 @@ def _template_names(portions: list[str]) -> set[str]:
                 ):
                     names.add(node.arg.value)
     return names
+
+
+def _grammar_names(portions: list[str]) -> set[str]:
+    return {
+        name
+        for portion in portions
+        for grammar in (SPEC_ROOT / portion).rglob("*.lark")
+        for found in _GRAMMAR_NAME.findall(grammar.read_text(encoding="utf-8"))
+        for name in found
+        if name
+    }
 
 
 def _is_external_module(module_name: str | None) -> bool:
@@ -122,6 +142,17 @@ def _collect_python_exemptions(
                         pydantic_fields.update(obj.model_fields.keys())
                     if issubclass(obj, enum.Enum):
                         enum_members.update(obj.__members__.keys())
+                    # A concrete class of an engine contract that the engine finds by its type (an operand kind of a
+                    # generator, an extension's spelling) is used by that lookup.
+                    if (
+                        obj.__module__ == mod_name
+                        and not inspect.isabstract(obj)
+                        and any(
+                            inspect.isabstract(base) and base.__module__.startswith("bedrock")
+                            for base in obj.__mro__[1:]
+                        )
+                    ):
+                        dynamic_exports.add((rel_repo, obj.__name__))
 
             if py.name == "__main__.py":
                 for key in mod_vars:
@@ -157,7 +188,7 @@ def _collect_python_exemptions(
 
 def test_no_unused_code_in_engine() -> None:
     portions = _portion_paths()
-    template_names = _template_names(portions)
+    template_names = _template_names(portions) | _grammar_names(portions)
     ext_mro_attrs, ext_decorated, pydantic_fields, enum_members, dynamic_exports = _collect_python_exemptions(portions)
     ignored = {item for items in TEMPORARY_DISABLED_BY_AREA.values() for item in items}
 
