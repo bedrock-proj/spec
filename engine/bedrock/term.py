@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from pydantic import Field
 
 from bedrock.declaration.entity import Entity
@@ -16,3 +18,8 @@ class Term(Entity):
 
 
 TERMS: Kind[Term] = Kind(model=Term, plural="terms", noun="term")
+
+
+def in_name_order(terms: Iterable[Term]) -> tuple[Term, ...]:
+    """Terms in the order of the Terminology chapter: by name, ignoring case."""
+    return tuple(sorted(terms, key=lambda term: term.name.casefold()))

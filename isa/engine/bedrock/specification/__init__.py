@@ -69,7 +69,7 @@ from bedrock.role import Role
 from bedrock.size import BYTE, Size, SizeDeclaration, load_size_declaration
 from bedrock.specification.extension import ExtensionContract, load_extension_contract
 from bedrock.specification.kinds import UnitKinds, assemble_unit_kinds
-from bedrock.term import TERMS, Term
+from bedrock.term import TERMS, Term, in_name_order
 from bedrock.unit import Unit
 from bedrock.value_table import Row, ValueTable
 from bedrock.value_table.condition_code import ConditionCodeTable
@@ -380,7 +380,7 @@ class Isa(Spec):
         return self.all(StackRecord)
 
     def all_terms(self) -> tuple[Term, ...]:
-        return tuple(sorted(self.all(Term), key=lambda term: term.name.casefold()))
+        return in_name_order(self.all(Term))
 
     def all_sizes(self) -> tuple[tuple[Size, Unit], ...]:
         """All `Size` declarations paired with their declaring `Unit` in unit order."""
