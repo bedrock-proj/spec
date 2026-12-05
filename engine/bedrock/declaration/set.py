@@ -1,31 +1,11 @@
-"""Set notation of declarations: one value, a range, or a list that mixes them (U-286, U-287)."""
+"""Set notation of declarations: one value, a range, or a list that mixes them."""
 
 from collections.abc import Sequence
-from typing import Annotated, Self
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, field_validator, model_validator
+from pydantic import ConfigDict, Field, RootModel, field_validator
 
-
-class Range[E](BaseModel):
-    """The values from `start` through `end` in the order of a domain. Without `end`, through the end of the domain."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-
-    start: E
-    end: E | None = None
-
-    @model_validator(mode="after")
-    def _not_one_value(self) -> Self:
-        if self.end == self.start:
-            raise ValueError("one value is written as the value, not as a range")
-        return self
-
-    def positions(self, domain: Sequence[E]) -> range:
-        first = _position(domain, self.start)
-        last = len(domain) - 1 if self.end is None else _position(domain, self.end)
-        if last < first:
-            raise ValueError(f"range start {self.start!r} comes after its end {self.end!r}")
-        return range(first, last + 1)
+from bedrock.declaration.range import Range, find_index
 
 
 class Set[E](RootModel[Annotated[tuple[E | Range[E], ...], Field(min_length=1)]]):
@@ -35,15 +15,12 @@ class Set[E](RootModel[Annotated[tuple[E | Range[E], ...], Field(min_length=1)]]
 
     @field_validator("root", mode="before")
     @classmethod
-    def _as_items(cls, raw: object) -> object:
+    def _wrap_single_value(cls, raw: object) -> object:
         return tuple(raw) if isinstance(raw, list) else (raw,)
 
-    def runs(self, domain: Sequence[E]) -> tuple[Sequence[E], ...]:
-        """The members as contiguous runs of the domain, in domain order. Two items may not cover one value."""
-        spans = sorted(
-            (item.positions(domain) if isinstance(item, Range) else _single(domain, item) for item in self.root),
-            key=lambda span: span.start,
-        )
+    def select(self, domain: Sequence[E]) -> tuple[Sequence[E], ...]:
+        """The members as contiguous slices of the domain, in domain order. Two items may not cover one value."""
+        spans = sorted((_find_item_indices(domain, item) for item in self.root), key=lambda span: span.start)
         merged = [spans[0]]
         for span in spans[1:]:
             last = merged[-1]
@@ -53,13 +30,8 @@ class Set[E](RootModel[Annotated[tuple[E | Range[E], ...], Field(min_length=1)]]
         return tuple(domain[span.start : span.stop] for span in merged)
 
 
-def _single[E](domain: Sequence[E], value: E) -> range:
-    first = _position(domain, value)
+def _find_item_indices[E](domain: Sequence[E], item: E | Range[E]) -> range:
+    if isinstance(item, Range):
+        return item.find_indices(domain)
+    first = find_index(domain, item)
     return range(first, first + 1)
-
-
-def _position[E](domain: Sequence[E], value: E) -> int:
-    try:
-        return domain.index(value)
-    except ValueError:
-        raise ValueError(f"{value!r} is not in the domain") from None
