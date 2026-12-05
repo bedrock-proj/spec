@@ -201,8 +201,8 @@ class Isa(Spec):
         pc = self.register_by_role(Role.PROGRAM_COUNTER)
         if pc.effective_layout is not None:
             return pc.effective_layout.pattern.width
-        group_path = Path(segments=pc.path.segments[:-1])
-        group = self.require(group_path, RegisterGroup)
+        assert pc.path.parent is not None
+        group = self.require(pc.path.parent, RegisterGroup)
         if group.bits is not None:
             return group.bits
         return self.word_bits
@@ -210,8 +210,7 @@ class Isa(Spec):
     @property
     def event_code_bits(self) -> int:
         """The bits of an event code: the width of the frame's event code field (U-142)."""
-        (field,) = self.all(EventCodeField)
-        return field.bits.width
+        return self.one(EventCodeField).bits.width
 
     @property
     def slot_bytes(self) -> int:
@@ -237,26 +236,19 @@ class Isa(Spec):
 
     def opcode_space(self) -> OpcodeSpace:
         """Return the unique `OpcodeSpace` declaration."""
-        spaces = [entity for entity in self.entities.values() if isinstance(entity, OpcodeSpace)]
-        if len(spaces) != 1:
-            raise LoadError(f"expected exactly 1 OpcodeSpace declaration, found {len(spaces)}")
-        return spaces[0]
+        return self.one(OpcodeSpace)
 
     def instruction_words(self) -> InstructionWords:
         """Return the base `InstructionWords` wording declaration."""
-        return self.require(Path.parse("isa/INSTRUCTION_WORDS"), InstructionWords)
+        return self.one(InstructionWords)
 
     def frame(self) -> Frame:
         """Return the architectural event `Frame` declaration."""
-        return self.require(Path.parse("isa/event/FRAME"), Frame)
+        return self.one(Frame)
 
     def instructions(self) -> tuple[Instruction, ...]:
         """All loaded `Instruction` declarations in unit/listing order."""
-        seen: dict[Path, Instruction] = {}
-        for entity in self.entities.values():
-            if isinstance(entity, Instruction):
-                seen[entity.path] = entity
-        return tuple(seen.values())
+        return self.all(Instruction)
 
     def flags_readers(self) -> tuple[Instruction, ...]:
         """Instructions that read architectural `FLAGS` directly or via a condition code (D7)."""
@@ -1143,17 +1135,12 @@ def _check_whole_isa(
         elif isinstance(entity, Profile):
             entity.check(isa, isa.address_bits)
 
-    control_regs = [entity for entity in isa.entities.values() if isinstance(entity, ControlRegister)]
-    check_control_registers(control_regs, word_bits)
+    check_control_registers(isa.all(ControlRegister), word_bits)
 
-    event_code_fields = [entity for entity in isa.entities.values() if isinstance(entity, EventCodeField)]
-    if len(event_code_fields) != 1:
-        raise LoadError(f"expected exactly 1 EventCodeField, found {len(event_code_fields)}")
     event_code_bits = isa.event_code_bits
-    for entity in isa.entities.values():
-        if isinstance(entity, EventClass):
-            listing_present = entity.selector_policy is SelectorPolicy.FIXED
-            entity.check_events(event_listing_present=listing_present, event_code_bits=event_code_bits)
+    for event_class in isa.all(EventClass):
+        listing_present = event_class.selector_policy is SelectorPolicy.FIXED
+        event_class.check_events(event_listing_present=listing_present, event_code_bits=event_code_bits)
 
     key_spaces: dict[Path, KeySpace[Pattern]] = {
         space.path: KeySpace(f"{space.path} opcodes") for space in opcode_space.spaces.elements
@@ -1165,8 +1152,8 @@ def _check_whole_isa(
         for extra in kinds_by_unit[unit.path].extra_kinds:
             if extra.check is None:
                 continue
-            for entity in isa.entities.values():
-                if isinstance(entity, extra.kind.model) and isa.owning_unit(entity.path) == unit.path:
+            for entity in isa.all(extra.kind.model):
+                if isa.owning_unit(entity.path) == unit.path:
                     extra.check(entity, isa)
 
     for contract in contracts.values():

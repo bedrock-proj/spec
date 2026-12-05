@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from bedrock.declaration.error import LoadError
 from bedrock.declaration.specification import Spec
 from bedrock.register.width import WidthRule
 from bedrock.size import BYTE
@@ -20,10 +19,7 @@ class MaxVlenWidth(WidthRule):
         return value // self.divisor
 
     def values(self, spec: Spec) -> tuple[int, ...]:
-        found = [entity for entity in spec.entities.values() if isinstance(entity, MaxVlen)]
-        if len(found) != 1:
-            raise LoadError(f"expected exactly 1 MaxVlen declaration, found {len(found)}")
-        return found[0].values(spec)
+        return spec.one(MaxVlen).values(spec)
 
     def symbol_value(self, value: int) -> int:
         return value // BYTE

@@ -20,6 +20,6 @@ class FflagsMixin(BaseModel):
 def check_fflags(spec: Spec) -> None:
     """Validate every instruction declaring `fflags` against the architectural `Role.FFLAGS` register."""
     fflags_reg = find_by_role(spec, Role.FFLAGS)
-    for entity in spec.entities.values():
-        if isinstance(entity, Instruction) and isinstance(entity, FflagsMixin) and entity.fflags is not None:
+    for entity in spec.all(Instruction):
+        if isinstance(entity, FflagsMixin) and entity.fflags is not None:
             entity.fflags.check_against_register(fflags_reg, entity.operands, f"{entity.path}.fflags")

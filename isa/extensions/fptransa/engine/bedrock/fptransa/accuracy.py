@@ -191,8 +191,8 @@ class AccuracyContractMixin(BaseModel):
 def check_accuracy_contracts(spec: Spec) -> None:
     """Verify unique `contract_id` across instructions declaring `accuracy_contract`."""
     seen: dict[int, str] = {}
-    for entity in spec.entities.values():
-        if isinstance(entity, Instruction) and isinstance(entity, AccuracyContractMixin):
+    for entity in spec.all(Instruction):
+        if isinstance(entity, AccuracyContractMixin):
             contract = entity.accuracy_contract
             if contract is None:
                 continue

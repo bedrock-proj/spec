@@ -40,9 +40,7 @@ class Assembler:
 
     def __init__(self, isa: Isa) -> None:
         self.templates: list[Template] = build_templates(isa)
-        self.registers: frozenset[str] = frozenset(
-            entity.name.upper() for entity in isa.entities.values() if isinstance(entity, Register)
-        )
+        self.registers: frozenset[str] = frozenset(register.name.upper() for register in isa.all(Register))
         self.opcode_space = isa.opcode_space()
 
     def _collect_symbol_tokens(self, line: str, address: int) -> list[SymbolToken]:

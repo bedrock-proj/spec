@@ -84,8 +84,8 @@ class FloatSizeMixin(BaseModel):
 
 def check_fp_sizes(spec: Spec) -> None:
     """Verify every `Size` with a floating-point `format` matches its byte bit-width."""
-    for entity in spec.entities.values():
-        if isinstance(entity, Size) and isinstance(entity, FloatSizeMixin) and entity.format is not None:
+    for entity in spec.all(Size):
+        if isinstance(entity, FloatSizeMixin) and entity.format is not None:
             if entity.bits != entity.format.bits:
                 raise LoadError(
                     f"{entity.path}: size width {entity.bits} bits does not match "
