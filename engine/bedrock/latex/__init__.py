@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from bedrock.latex.anchor import anchor
 from bedrock.latex.build import CLEAN_SIEVE_OUTPUT, BuildError, build, preview, sieve_log
-from bedrock.latex.command import DocumentArgs, add_document_arguments, parse_document_args, select_chapters
+from bedrock.latex.command import add_document_arguments, select_chapters
 from bedrock.latex.environment import escape_tex_text, escape_text, latex_environment
 from bedrock.latex.fragment import FRAGMENT_RE, FragmentExpander
 from bedrock.latex.reference import REF_RE, ResolvedReference, format_reference, resolve_reference
@@ -14,7 +14,6 @@ __all__ = [
     "FRAGMENT_RE",
     "REF_RE",
     "BuildError",
-    "DocumentArgs",
     "FragmentExpander",
     "ResolvedReference",
     "add_document_arguments",
@@ -24,7 +23,6 @@ __all__ = [
     "escape_text",
     "format_reference",
     "latex_environment",
-    "parse_document_args",
     "preview",
     "resolve_reference",
     "select_chapters",

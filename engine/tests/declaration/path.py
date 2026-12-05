@@ -57,13 +57,12 @@ def test_parse_rejects_invalid_paths(raw: str) -> None:
         Path.parse(raw)
 
 
-def test_child_member_and_with_root() -> None:
+def test_child_and_member() -> None:
     base = Path.parse("isa")
     assert base.child("registers").child("R0").member("BIT") == Path.parse("isa/registers/R0#BIT")
     assert Path.parse("isa/event/FRAME").member("FRAME_CONTROL").member("FRAME_SIZE") == Path.parse(
         "isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE"
     )
-    assert Path.parse("registers/R0").with_root(base) == Path.parse("isa/registers/R0")
 
     with pytest.raises(LoadError):
         Path.parse("isa/SIZE#Q").child("extra")

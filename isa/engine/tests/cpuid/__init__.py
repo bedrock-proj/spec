@@ -90,8 +90,7 @@ def test_load_real_cpuid_tree_headers_discovery_and_validation() -> None:
     assert [f.name for f in CpuidHeader.for_leaf(2, 1)] == ["MAX_INDEX"]
 
     ext_class = spec.require(Path.parse("isa/cpuid/classes/EXTENSION"), CpuidClass)
-    ext_dir = ext_class.leaf_by_number(0)
-    assert ext_dir is not None
+    ext_dir = next(leaf for leaf in ext_class.leaves if leaf.leaf == 0)
     found_leaves = discovery_leaves(ext_dir, word_bits)
     assert {p.leaf: leaf for p, leaf in found_leaves.items()} == {
         "FP": 1,

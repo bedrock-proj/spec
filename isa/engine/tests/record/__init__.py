@@ -151,7 +151,7 @@ def test_dynamic_width_rule_placement_and_validation_errors() -> None:
     dyn_rec.check_slots(spec, slot_bytes)
     p256 = dyn_rec.place(256)
     assert p256.slots[1].offset == 64
-    assert p256.slots[1].padding_before == 56
+    assert p256.slots[0].offset + p256.slots[0].size == 8
     assert p256.size == 64 + 4 * (256 // BYTE)
 
     bad_presence = StateRecord.model_validate(

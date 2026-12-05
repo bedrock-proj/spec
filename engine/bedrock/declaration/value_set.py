@@ -37,10 +37,6 @@ class ValueSet:
         """Return the expanded tuple of values in declaration order."""
         return self._values
 
-    def contains(self, value: str | int) -> bool:
-        """Return True if value matches any member with the same scalar type."""
-        return any(type(item) is type(value) and item == value for item in self._values)
-
     def __iter__(self) -> Any:
         return iter(self._values)
 

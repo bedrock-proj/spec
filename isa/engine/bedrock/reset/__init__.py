@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import Annotated, Self
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, PlainValidator
 
@@ -12,11 +12,6 @@ class ResetValue(BaseModel, ABC):
     """Abstract base for one warm or cold reset rule."""
 
     model_config = ConfigDict(extra="forbid")
-
-    def __new__(cls, *args: object, **kwargs: object) -> Self:
-        if cls is ResetValue:
-            raise TypeError("ResetValue is abstract and must be subclassed")
-        return super().__new__(cls)
 
 
 from bedrock.reset.copied import CopiedReset  # noqa: E402

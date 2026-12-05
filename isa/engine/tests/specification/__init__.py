@@ -283,7 +283,6 @@ def test_real_base_isa_loads_and_computes_derived_properties() -> None:
     assert isa.word_bytes == 8
     assert isa.address_bits == 64
     assert isa.slot_bytes == 8
-    assert isa.payload_align == 16
     assert isa.by_role(Role.FLAGS).identity == "FLAGS"
     assert isa.by_role(Role.ABSOLUTE).identity == "ABS"
     assert len(isa.flags_readers()) > 0

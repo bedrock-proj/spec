@@ -218,11 +218,6 @@ class Isa(Spec):
         """Stack and record slot stride in bytes derived from `base.yaml`'s `word` size (D15, Q9)."""
         return self.word_bytes
 
-    @property
-    def payload_align(self) -> int:
-        """Architectural payload alignment in bytes derived from `Frame.align` (D15, Q9)."""
-        return self.frame().align
-
     def register_by_role(self, role: Role) -> Register:
         """Resolve the single architectural `Register` bearing `role`."""
         return find_by_role(self, role)
@@ -405,9 +400,6 @@ class Isa(Spec):
                         rows.append((size, unit))
         return tuple(rows)
 
-    def all_event_classes(self) -> tuple[EventClass, ...]:
-        return self.all(EventClass)
-
     def all_events_ordered(self) -> tuple[tuple[int, Event, ErrorCode | None, Unit | None], ...]:
         """All fixed-code events sorted by 32-bit event code with error layout and owning unit."""
         rows: list[tuple[int, Event, ErrorCode | None, Unit | None]] = []
@@ -567,14 +559,18 @@ class Isa(Spec):
         }
         return owners if len(set(owners.values())) > 1 else {}
 
-    def unique_formats_used_by(self, group: RegisterGroup, described: set[Path]) -> tuple[Format, ...]:
-        """Return shared `Format`s introduced by `group`'s members not yet in `described`."""
-        found: list[Format] = []
-        for member in group.members:
-            if member.format is not None and member.format.path not in described:
-                described.add(member.format.path)
-                found.append(member.format.target)
-        return tuple(found)
+    def unique_formats_used_by(self, group: RegisterGroup) -> tuple[Format, ...]:
+        """Shared `Format`s whose first user, in register group order, is a member of `group`."""
+        described: set[Path] = set()
+        for candidate in self.all_register_groups():
+            found: list[Format] = []
+            for member in candidate.members:
+                if member.format is not None and member.format.path not in described:
+                    described.add(member.format.path)
+                    found.append(member.format.target)
+            if candidate is group:
+                return tuple(found)
+        raise LoadError(f"{group.path} is not a register group of this specification")
 
     def shared_control_register_groups(self) -> tuple[tuple[Format | None, tuple[ControlRegister, ...]], ...]:
         """Group control registers by shared `Format` (preserving first selector order)."""

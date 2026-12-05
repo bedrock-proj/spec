@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from abc import abstractmethod
 from dataclasses import dataclass
-from typing import Any, Protocol, Self
+from typing import Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -105,8 +106,8 @@ class CompactForm[V: CompactVariant, P: EaPayload](Form):
     def escape_lengths(self) -> frozenset[int]:
         return frozenset(self.descriptor_bytes(variant) for variant in self.variants) - {0}
 
-    def payload(self, size: Size, address_bits: int) -> P:
-        raise NotImplementedError
+    @abstractmethod
+    def payload(self, size: Size, address_bits: int) -> P: ...
 
     def check_payloads(self, address_bits: int) -> None:
         """Verify every size selected by the form's size field yields a valid payload."""
@@ -146,11 +147,11 @@ class CompactForm[V: CompactVariant, P: EaPayload](Form):
             return (variant.encoding,)
         return tuple(variant.encoding.with_value(letter, val) for val in sorted(values))
 
-    def payload_name(self, payload: P) -> str:
-        raise NotImplementedError
+    @abstractmethod
+    def payload_name(self, payload: P) -> str: ...
 
-    def notation(self, variant: V, payload: str | None) -> str | None:
-        raise NotImplementedError
+    @abstractmethod
+    def notation(self, variant: V, payload: str | None) -> str | None: ...
 
     def notations(self, address_bits: int) -> tuple[str, ...]:
         items: list[str] = []
@@ -180,14 +181,11 @@ class CompactForm[V: CompactVariant, P: EaPayload](Form):
 class IntegerCompactForm[V: CompactVariant](CompactForm[V, IntegerPayload]):
     """Compact EA form whose payload is an `IntegerPayload` sized by a `SizeField`."""
 
-    def prefix(self) -> str:
-        raise NotImplementedError
+    @abstractmethod
+    def prefix(self) -> str: ...
 
     def payload(self, size: Size, address_bits: int) -> IntegerPayload:
         return IntegerPayload(size.bits, address_bits)
 
     def payload_name(self, payload: IntegerPayload) -> str:
         return payload.notation(self.prefix())
-
-
-EaCompactFormAny = CompactForm[Any, Any]

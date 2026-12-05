@@ -50,11 +50,6 @@ class Descriptor(Entity, LayoutMixin[Field], ABC):
 
     selector: DescriptorSelector
 
-    def __new__(cls, *args: object, **kwargs: object) -> Self:
-        if cls is Descriptor:
-            raise TypeError("Descriptor is abstract and must be subclassed")
-        return super().__new__(cls)
-
     @model_validator(mode="after")
     def _bind_selector(self) -> Self:
         if self.layout is None:
@@ -93,9 +88,6 @@ class TableDescriptor(Descriptor):
         assert self.layout is not None
         _bind_layout_field(self.layout, self.next_table)
         return self
-
-
-DescriptorUnion = LeafDescriptor | TableDescriptor
 
 
 class PagingFormat(Entity):

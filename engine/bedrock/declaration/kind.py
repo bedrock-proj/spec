@@ -51,11 +51,10 @@ class Kind[E: Entity]:
         assert self.plural is not None and self.noun is not None
         return f"{directory}/{self.plural}/{self.noun}.yaml"
 
-    def member_file(self, directory: str, member: str) -> tuple[str, str]:
-        """Return `(member_dir, member_file)` relative to spec root for one listed member."""
+    def member_file(self, directory: str, member: str) -> str:
+        """Return `<dir>/<plural>/<member>/<noun>.yaml` relative to spec root for one listed member."""
         assert self.plural is not None and self.noun is not None
-        member_dir = f"{directory}/{self.plural}/{member}"
-        return member_dir, f"{member_dir}/{self.noun}.yaml"
+        return f"{directory}/{self.plural}/{member}/{self.noun}.yaml"
 
     def fixed_file(self, directory: str) -> str:
         """Return `<dir>/<file>` relative to spec root for a single fixed declaration."""

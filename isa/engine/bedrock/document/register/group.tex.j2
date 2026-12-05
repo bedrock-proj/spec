@@ -2,7 +2,7 @@
 <% from "layout/format.tex.j2" import format_section with context %>
 <% from "reset/__init__.tex.j2" import reset_cell with context %>
 
-<% macro _code_range(first, last) %>\texttt{<< first >>}<% if last != first %>--\texttt{<< last >>}<% endif %><% endmacro %>
+<% macro _code_range(run, first, last) %>\texttt{<< first >>}<% if run.is_range %>--\texttt{<< last >>}<% endif %><% endmacro %>
 
 <% macro member_prose(members) %><% for member in members %><% for text in prose(member) %>
 
@@ -10,7 +10,6 @@
 <% endfor %><% endfor %><% endmacro %>
 
 <% macro groups(collection) %>
-<% set described_paths = [] %>
 <% for group in isa.all_register_groups() %>
 <% if not loop.first %>
 
@@ -28,13 +27,13 @@
 <% set table = "BedrockEncodedRegisterTable" if group.encoded else "BedrockRegisterTable" %>
 \begin{<< table >>}{<< title >>}
 <% for run in group.member_runs(owners) %>
-  \<< "BedrockEncodedRegisterRow" if group.encoded else "BedrockRegisterRow" >>{<% for reg in run.registers %>\BedrockAnchor{<< reg.path|anchor >>}<% endfor %>}{<< _code_range(run.first.display_name, run.last.display_name) >><% if run.tbd %>\BedrockTBD<% endif %>}<% if group.encoded %>{<% if run.first.encoding is not none %><< _code_range(run.first.encoding, run.last.encoding) >><% else %>none<% endif %>}<% endif %>{<< reset_cell(run.first.reset) >>}{<< run.description >><% if run.owner %> (<< run.owner >>)<% endif %>}
+  \<< "BedrockEncodedRegisterRow" if group.encoded else "BedrockRegisterRow" >>{<% for reg in run.registers %>\BedrockAnchor{<< reg.path|anchor >>}<% endfor %>}{<< _code_range(run, run.first.display_name, run.last.display_name) >><% if run.tbd %>\BedrockTBD<% endif %>}<% if group.encoded %>{<% if run.first.encoding is not none %><< _code_range(run, run.first.encoding, run.last.encoding) >><% else %>none<% endif %>}<% endif %>{<< reset_cell(run.first.reset) >>}{<< run.description >><% if run.owner %> (<< run.owner >>)<% endif %>}
 <% endfor %>
 \end{<< table >>}
-<% for shared in group.members %><% if shared.format is not none and shared.format.path not in described_paths %><% set _ = described_paths.append(shared.format.path) %>
+<% for shared in isa.unique_formats_used_by(group) %>
 
-<< format_section(shared.format.target) >>
-<% endif %><% endfor %>
+<< format_section(shared) >>
+<% endfor %>
 <% for member in group.members %><% if member.format is none and member.layout is not none %>
 
 \subsubsection*{<< member.display_name >><% if member.tbd %>\BedrockTBD<% endif %>}

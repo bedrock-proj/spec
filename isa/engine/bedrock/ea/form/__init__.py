@@ -29,7 +29,6 @@ class EaFlowData:
     has_displacement: bool
     index_label: str | None
     index_update: Update | None
-    yields_value: bool
 
 
 class SizeField(BaseModel):
@@ -105,11 +104,6 @@ class Form(Entity):
 
     YIELDS_VALUE: ClassVar[bool] = False
 
-    def __new__(cls, *args: object, **kwargs: object) -> Self:
-        if cls is Form:
-            raise TypeError("Form is abstract and must be subclassed")
-        return super().__new__(cls)
-
     @property
     def is_architectural_name(self) -> bool:
         return True
@@ -157,7 +151,6 @@ class Form(Entity):
                 has_displacement=False,
                 index_label=None,
                 index_update=None,
-                yields_value=self.YIELDS_VALUE,
             )
         if self.role is Role.ABSOLUTE:
             return EaFlowData(
@@ -168,7 +161,6 @@ class Form(Entity):
                 has_displacement=False,
                 index_label=None,
                 index_update=None,
-                yields_value=False,
             )
         return EaFlowData(
             is_immediate=False,
@@ -178,5 +170,4 @@ class Form(Entity):
             has_displacement=bool(self.payload_names(address_bits)) or self.descriptor_length() is not None,
             index_label=Address.register_label(addr.index) if addr.index is not None else None,
             index_update=addr.index.update if addr.index is not None else None,
-            yields_value=False,
         )

@@ -179,10 +179,6 @@ class RegisterGroup(Entity):
             if reg.encoding is not None and reg.encoding // per_value >= limit:
                 raise LoadError(f"{prefix}{width}-bit selector cannot encode {reg.path} (encoding {reg.encoding})")
 
-    def member_by_encoding(self, encoding: int) -> Register | None:
-        """Return the member register with `encoding`, if any."""
-        return next((reg for reg in self.members if reg.encoding == encoding), None)
-
     def pair_name(self, pair_index: int) -> str:
         """Return architectural register-pair spelling for `pair_index` (U-040)."""
         if self.pair_notation is None:

@@ -22,17 +22,14 @@ from bedrock.specification import load_isa
 SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
-def test_real_base_instructions_operands_flags_syntax_and_lengths() -> None:
+def test_real_base_instructions_operands_flags_and_syntax() -> None:
     isa = load_isa(SPEC_ROOT, include_extensions=False)
     words = isa.instruction_words()
     assert isinstance(words, InstructionWords)
     assert words.word_for(FlagEffect.COMPUTED).symbol == "*"
 
     add_inst = isa.require(Path.parse("isa/instructions/ADD"), Instruction)
-    assert not add_inst.flags.affects_flags
-    add_bounds = add_inst.forms[1].length_bounds(isa.opcode_space())
-    assert add_bounds.min_bytes == 2
-    assert add_inst.forms[3].length_bounds(isa.opcode_space()).min_bytes == 5
+    assert not add_inst.flags.reads_flags and not add_inst.flags.writes_flags
 
     adc_inst = isa.require(Path.parse("isa/instructions/ADC"), Instruction)
     assert adc_inst.flags.reads_flags

@@ -240,7 +240,8 @@ def _choice_names(form: InstructionForm, values: Mapping[str, int], size: Size |
             assert size is not None
             names.append(identifier(size.identity))
         elif isinstance(operand, TableOperand) and operand.syntax_place != SyntaxPlace.LIST:
-            row = next(row for row in operand.table.target.rows if row.value == values[operand.name])
+            row = operand.table.target.by_value(values[operand.name])
+            assert row is not None
             names.append(identifier(row.names()[0]))
     return names
 

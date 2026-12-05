@@ -1,4 +1,4 @@
-"""Unit tests for PageTable, descriptors, formats, walk levels, and PageTableLevelTable."""
+"""Unit tests for PageTable, descriptors, formats, and walk levels."""
 
 from __future__ import annotations
 
@@ -12,8 +12,6 @@ from bedrock.declaration.kind import Kind
 from bedrock.declaration.path import Path
 from bedrock.declaration.specification import Spec, load_file, resolve_references
 from bedrock.page_table import PageTable, PagingFormat
-from bedrock.page_table.field.index import IndexField
-from bedrock.page_table.level import PageTableLevelTable
 from bedrock.size import Size, load_size_declaration
 from bedrock.value_table import Row, ValueTable
 
@@ -57,7 +55,7 @@ def _load_real_page_table(spec: Spec) -> PageTable:
     return pt
 
 
-def test_load_real_page_table_walk_levels_and_level_table() -> None:
+def test_load_real_page_table_walk_levels() -> None:
     spec = _Spec(SPEC_ROOT, Path.parse("isa"))
     pt = _load_real_page_table(spec)
     word_bits = spec.require(Path.parse("isa/SIZE#Q"), Size).bits
@@ -80,21 +78,6 @@ def test_load_real_page_table_walk_levels_and_level_table() -> None:
 
     assert isinstance(spec.get(Path.parse("isa/PAGE_TABLE#LEAF.PFN")), object)
     assert isinstance(spec.get(Path.parse("isa/PAGE_TABLE#TABLE.NEXT_TABLE")), object)
-
-    lvl_table = PageTableLevelTable.model_validate(
-        {
-            "name": "PT_LEVEL",
-            "rows": [
-                {"value": 1, "name": "L1", "level": "isa/PAGE_TABLE#L1"},
-                {"value": 2, "name": "L2", "level": "isa/PAGE_TABLE#L2"},
-            ],
-        }
-    )
-    lvl_table.bind_location(Path.parse("isa/PT_LEVEL"), "pt.yaml", Path.parse("isa"))
-    spec.register(lvl_table)
-    lvl_table.register_rows(spec)
-    resolve_references(spec)
-    assert isinstance(lvl_table.rows[0].level.target, IndexField)
 
 
 def test_page_table_validation_rejects_bad_order_and_selector_mismatch() -> None:

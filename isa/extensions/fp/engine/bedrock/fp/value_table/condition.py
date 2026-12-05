@@ -44,10 +44,6 @@ class FloatConditionTable(ValueTable[Row], LayoutMixin[Relation]):
         )
         return tuple(rel for bit, rel in ranked if (row.value >> bit) & 1)
 
-    def signals_on_quiet_nan(self, row: Row) -> bool:
-        """True when `row` holds a single ordering relation (IEEE 754 signaling compare)."""
-        return sum(rel.ordering for rel in self.relations(row)) == 1
-
 
 def register_float_condition_members(table: FloatConditionTable, spec: Spec) -> None:
     """Register both row encodings and relation layout fields on `spec`."""

@@ -36,10 +36,7 @@ class _DemoSpec(Spec):
     pass
 
 
-def test_entity_identity_and_spec_abstractness(tmp_path: FsPath) -> None:
-    with pytest.raises(TypeError, match="abstract"):
-        Spec(tmp_path, Path.parse("isa"))
-
+def test_entity_identity() -> None:
     with pytest.raises(ValueError, match="declare an identifier"):
         _Widget.model_validate({"name": "bad name", "value": 1})
 

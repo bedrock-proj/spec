@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from abc import abstractmethod
 from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
@@ -203,8 +204,8 @@ class Lookup(Operand):
                 raise LoadError(f"{where}: values {out_of_range} do not fit in {encoding_bits} bits")
         return values
 
-    def _table_values_and_width(self) -> tuple[Mapping[str, int], int]:
-        raise NotImplementedError
+    @abstractmethod
+    def _table_values_and_width(self) -> tuple[Mapping[str, int], int]: ...
 
     def check_encoding_width(self, encoding_bits: int, where: str) -> None:
         """Verify table minimum width and constraint fit against `encoding_bits`."""

@@ -24,9 +24,6 @@ class CpuidClass(Entity):
     def is_architectural_name(self) -> bool:
         return True
 
-    def leaf_by_number(self, number: int) -> CpuidLeaf | None:
-        return next((leaf for leaf in self.leaves if leaf.leaf == number), None)
-
     def check_leaves(self, word_bits: int) -> None:
         """Verify unique leaf numbers, mandatory leaf 0 directory, and all leaf indices."""
         seen: dict[int, CpuidLeaf] = {}

@@ -45,8 +45,8 @@ def test_fp_extension_models_from_real_isa() -> None:
     fcond = isa.require(Path.parse("isa/extensions/FP/FLOAT_CONDITION"), FloatConditionTable)
     lt_row = fcond.by_name("LT")
     eq_row = fcond.by_name("EQ")
-    assert lt_row is not None and fcond.signals_on_quiet_nan(lt_row)
-    assert eq_row is not None and not fcond.signals_on_quiet_nan(eq_row)
+    assert lt_row is not None and [rel.name for rel in fcond.relations(lt_row)] == ["LESS"]
+    assert eq_row is not None and [rel.name for rel in fcond.relations(eq_row)] == ["EQUAL"]
 
     fconst = isa.require(Path.parse("isa/extensions/FP/instructions/FMOVCR/CONSTANT"), FloatConstantTable)
     one_row = fconst.by_name("ONE")

@@ -7,7 +7,7 @@ from dataclasses import fields as dataclass_fields
 from dataclasses import is_dataclass
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path as FsPath
-from typing import Any, Self
+from typing import Any
 
 from pydantic import BaseModel, ValidationError, create_model
 
@@ -25,12 +25,7 @@ from bedrock.declaration.source import read_yaml, validation_error
 
 
 class Spec:
-    """Abstract top-level loaded specification owning registered entities and collections (D3)."""
-
-    def __new__(cls, *args: object, **kwargs: object) -> Self:
-        if cls is Spec:
-            raise TypeError("Spec is abstract and must be subclassed")
-        return super().__new__(cls)
+    """Base of every loaded specification, owning its registered entities and collections (D3)."""
 
     def __init__(self, root: FsPath, root_path: Path) -> None:
         self.root = root
@@ -202,7 +197,7 @@ def load_directory[E: Entity](
         return collection
 
     for member in read_listing(spec.root, listing_rel):
-        member_dir_rel, member_file_rel = kind.member_file(directory, member)
+        member_file_rel = kind.member_file(directory, member)
         member_file = spec.root / member_file_rel
         if not member_file.is_file():
             raise LoadError(

@@ -113,7 +113,6 @@ def test_load_real_registers_roles_sets_and_validation() -> None:
     general = spec.require(Path.parse("isa/registers/GENERAL"), RegisterGroup)
     assert general.bits == 64
     assert len(general.members) == 16
-    assert general.member_by_encoding(5) is spec.require(Path.parse("isa/registers/GENERAL/R5"), Register)
     general.check_selector_width(4)
     with pytest.raises(LoadError, match="3-bit selector"):
         general.check_selector_width(3, where="R_FIELD")

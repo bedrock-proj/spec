@@ -81,10 +81,6 @@ class Path:
         fragment = f"{self.fragment}.{name}" if self.fragment is not None else name
         return Path(segments=self.segments, fragment=fragment)
 
-    def with_root(self, prefix: Path) -> Path:
-        """Prepend prefix segments before this path."""
-        return Path(segments=(*prefix.segments, *self.segments), fragment=self.fragment)
-
     def __str__(self) -> str:
         joined = "/".join(self.segments)
         return f"{joined}#{self.fragment}" if self.fragment is not None else joined

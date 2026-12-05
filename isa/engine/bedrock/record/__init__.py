@@ -42,16 +42,14 @@ class PlacedSlot:
     name: str
     offset: int
     size: int
-    padding_before: int
 
 
 @dataclass(frozen=True)
 class RecordPlacement:
-    """Resolved offsets, padding, and total byte size of a `Record`."""
+    """Resolved slot offsets and total byte size of a `Record`."""
 
     slots: tuple[PlacedSlot, ...]
     size: int
-    trailing_padding: int
 
 
 def _align_up(value: int, align: int) -> int:
@@ -60,16 +58,14 @@ def _align_up(value: int, align: int) -> int:
 
 
 def place_slots(units: Sequence[tuple[str, int, int]], record_align: int) -> RecordPlacement:
-    """Compute offsets, pre-slot alignment padding, trailing padding, and total record size."""
+    """Compute aligned slot offsets and the total record size rounded up to `record_align`."""
     offset = 0
     placed: list[PlacedSlot] = []
     for name, size, align in units:
         aligned = _align_up(offset, align)
-        padding = aligned - offset
-        placed.append(PlacedSlot(name=name, offset=aligned, size=size, padding_before=padding))
+        placed.append(PlacedSlot(name=name, offset=aligned, size=size))
         offset = aligned + size
-    total = _align_up(offset, record_align)
-    return RecordPlacement(slots=tuple(placed), size=total, trailing_padding=total - offset)
+    return RecordPlacement(slots=tuple(placed), size=_align_up(offset, record_align))
 
 
 def parse_record_slot(

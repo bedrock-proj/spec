@@ -1,17 +1,10 @@
-"""Inclusive integer `{start, end}` range helper."""
+"""Inclusive integer `{start, end}` range declared in YAML."""
 
 from __future__ import annotations
 
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
-
-
-def expand_range(start: int, end: int) -> range:
-    """Return the inclusive integer range `[start, end]`, checking `start <= end`."""
-    if start > end:
-        raise ValueError(f"range start {start} exceeds end {end}")
-    return range(start, end + 1)
 
 
 class Range(BaseModel):

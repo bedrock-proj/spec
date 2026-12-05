@@ -13,13 +13,7 @@ from bedrock.declaration.key import KeySpace, Pattern
 from bedrock.declaration.path import Path
 from bedrock.declaration.reference import Ref
 from bedrock.declaration.specification import Spec
-from bedrock.instruction.encoding import (
-    FormLengthBounds,
-    InstructionRecord,
-    VariantLength,
-    measure_form,
-    measure_variant,
-)
+from bedrock.instruction.encoding import InstructionRecord, check_variant_length
 from bedrock.instruction.implicit import ImplicitAccess
 from bedrock.instruction.implicit.memory import ImplicitMemory
 from bedrock.instruction.implicit.register import ImplicitRegister
@@ -316,25 +310,6 @@ class InstructionForm(BaseModel):
             ((op, variant.bits[name]) for name, op in self.payload.items()),
         )
 
-    def _variant_lengths(self, opcode_space: OpcodeSpace, where: str) -> tuple[VariantLength, ...]:
-        space = self.opcode_space.target
-        lengths: list[VariantLength] = []
-        for idx, variant in enumerate(self.variants):
-            lengths.append(
-                measure_variant(
-                    opcode_space,
-                    space,
-                    variant.encoding,
-                    variant.bits,
-                    where=f"{where}.variants[{idx}]",
-                )
-            )
-        return tuple(lengths)
-
-    def length_bounds(self, opcode_space: OpcodeSpace, where: str = "form") -> FormLengthBounds:
-        """Compute encoded opcode + payload byte length bounds for this form (D7)."""
-        return measure_form(self._variant_lengths(opcode_space, where))
-
     def check(
         self,
         instruction_path: Path,
@@ -351,9 +326,9 @@ class InstructionForm(BaseModel):
         operands = self.operands_by_name
         declared_letters = set(self.fields)
 
-        self._variant_lengths(opcode_space, where)
         for v_idx, variant in enumerate(self.variants):
             v_where = f"{where}.variants[{v_idx}]"
+            check_variant_length(opcode_space, space, variant.encoding, variant.bits, where=v_where)
             encoding_letters = set(variant.encoding.letters)
             if encoding_letters != declared_letters:
                 missing = sorted(declared_letters - encoding_letters)

@@ -65,11 +65,6 @@ class FlagsEffect(BaseModel):
         """True when at least one flag bit is not `unchanged`."""
         return any(effect != FlagEffect.UNCHANGED for effect in self.write.values())
 
-    @property
-    def affects_flags(self) -> bool:
-        """True when the instruction either reads or modifies any flag bit."""
-        return self.reads_flags or self.writes_flags
-
     def check_against_register(
         self,
         register: Register,
@@ -89,7 +84,7 @@ class FlagsEffect(BaseModel):
 
     def block_data(self, words: InstructionWords) -> FlagBlockData | None:
         """Build marks, legend, and explanation lines using wording from `words.yaml`, or `None` if unaffected."""
-        if all(effect == FlagEffect.UNCHANGED for effect in self.write.values()):
+        if not self.writes_flags:
             return None
         fields = tuple((name, words.word_for(effect).symbol) for name, effect in self.write.items())
         shown = set(self.write.values())

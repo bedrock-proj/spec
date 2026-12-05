@@ -4,24 +4,10 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
-from dataclasses import dataclass
 from pathlib import Path as FsPath
 
 from bedrock.chapter import Chapter
 from bedrock.declaration.error import LoadError
-
-
-@dataclass(frozen=True)
-class DocumentArgs:
-    """Parsed document builder command arguments."""
-
-    spec_root: FsPath
-    output_dir: FsPath
-    chapters: tuple[str, ...] = ()
-
-    @property
-    def is_preview(self) -> bool:
-        return bool(self.chapters)
 
 
 def add_document_arguments(parser: argparse.ArgumentParser) -> None:
@@ -34,22 +20,6 @@ def add_document_arguments(parser: argparse.ArgumentParser) -> None:
         action="append",
         default=[],
         help="Build only the named chapter directory or relative chapter path (repeatable preview filter)",
-    )
-
-
-def parse_document_args(
-    argv: Sequence[str] | None = None,
-    *,
-    description: str = "Build Bedrock specification document",
-) -> DocumentArgs:
-    """Parse CLI arguments for a Bedrock document build command."""
-    parser = argparse.ArgumentParser(description=description)
-    add_document_arguments(parser)
-    parsed = parser.parse_args(argv)
-    return DocumentArgs(
-        spec_root=parsed.spec_root,
-        output_dir=parsed.output_dir,
-        chapters=tuple(parsed.chapters),
     )
 
 

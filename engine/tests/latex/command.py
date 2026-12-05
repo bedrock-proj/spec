@@ -2,25 +2,27 @@
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path as FsPath
 
 import pytest
 
 from bedrock.chapter import Chapter
 from bedrock.declaration.error import LoadError
-from bedrock.latex.command import parse_document_args, select_chapters
+from bedrock.latex.command import add_document_arguments, select_chapters
 
 
-def test_parse_document_args_supports_full_and_chapter_preview(tmp_path: FsPath) -> None:
-    full = parse_document_args([str(tmp_path), str(tmp_path / "out")])
+def test_document_arguments_take_directories_and_repeated_chapters(tmp_path: FsPath) -> None:
+    parser = argparse.ArgumentParser()
+    add_document_arguments(parser)
+
+    full = parser.parse_args([str(tmp_path), str(tmp_path / "out")])
     assert full.spec_root == tmp_path
     assert full.output_dir == tmp_path / "out"
-    assert full.chapters == ()
-    assert not full.is_preview
+    assert full.chapters == []
 
-    partial = parse_document_args([str(tmp_path), str(tmp_path / "out"), "--chapter", "events", "--chapter", "cpuid"])
-    assert partial.chapters == ("events", "cpuid")
-    assert partial.is_preview
+    partial = parser.parse_args([str(tmp_path), str(tmp_path / "out"), "--chapter", "events", "--chapter", "cpuid"])
+    assert partial.chapters == ["events", "cpuid"]
 
 
 def test_select_chapters_matches_slug_or_path_and_rejects_unknown_or_ambiguous(tmp_path: FsPath) -> None:
