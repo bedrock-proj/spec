@@ -312,12 +312,13 @@ class InstructionForm(BaseModel):
                     key_spaces[space.path].add(pat, instruction_path)
 
         for op in operands.values():
+            op.check_in_form(operands, where)
             if isinstance(op, WidthMixin) and isinstance(op.width, str):
                 ref_op = operands.get(op.width)
-                if not isinstance(ref_op, (SizeOperand, FixedSizeOperand, RegisterPairOperand)):
+                if not isinstance(ref_op, (SizeOperand, FixedSizeOperand, RegisterOperand)):
                     raise LoadError(
                         f"{where}: operand {op.name!r} width references {op.width!r}, "
-                        "which is not a size or register_pair operand"
+                        "which is not a size or register operand"
                     )
 
         for overlap in self.overlaps:

@@ -1,29 +1,38 @@
-"""FPTRANSA accuracy contracts (manual 16.10): each approximate transcendental instruction names one contract, whose
-ID is an index of the FPTRANSA discovery leaf. The result layout is common to every contract (U-106).
-
-The anchors and properties of a contract are declarations that the Sail model checks (U-276). A value is a signed
-zero, an infinity, or a rational multiple of 1, pi or sqrt(2), written as `+0`, `-inf`, `1`, `-pi/2` or `sqrt(2)/2`.
-An interval is written as `[low, high]`, with a parenthesis at an open end.
-"""
+"""FPTRANSA accuracy contracts and shared CPUID discovery result fields (D4, D5, U-106, U-276)."""
 
 from __future__ import annotations
 
 import re
-from typing import Any, Literal, Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from bedrock.collection.emits_keys import EmitsKeysMixin, EmittedKey
-from bedrock.cpuid.fixed_field import FixedField
-from bedrock.cpuid.kind import CPUID_INDICES
-from bedrock.key.number import Number
-from bedrock.key.scope import CollectionScope
+from bedrock.cpuid.header import HeaderField
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.specification import Spec
+from bedrock.declaration.tex_text import TexText
+from bedrock.instruction import Instruction
 
-# The CPUID result for a contract ID (Figure 16-8). Field names are fixed by the compatibility boundary.
-RESULT = (
-    FixedField("PRESENT", 63, 63, "The instruction and both its S and D encodings are available under this contract."),
-    FixedField("D_MAX_ULP_Q8_8", 31, 16, "Certified worst-case D-format ULP bound, rounded upward to unsigned Q8.8."),
-    FixedField("S_MAX_ULP_Q8_8", 15, 0, "Certified worst-case S-format ULP bound, rounded upward to unsigned Q8.8."),
+# CPUID discovery leaf result layout shared by all FPTRANSA accuracy contracts (Figure 16-8).
+RESULT: tuple[HeaderField, ...] = (
+    HeaderField(
+        "PRESENT",
+        63,
+        63,
+        "The instruction and both its S and D encodings are available under this contract.",
+    ),
+    HeaderField(
+        "D_MAX_ULP_Q8_8",
+        31,
+        16,
+        "Certified worst-case D-format ULP bound, rounded upward to unsigned Q8.8.",
+    ),
+    HeaderField(
+        "S_MAX_ULP_Q8_8",
+        15,
+        0,
+        "Certified worst-case S-format ULP bound, rounded upward to unsigned Q8.8.",
+    ),
 )
 MAX_CONTRACT_ID = 0xFFFF
 
@@ -34,169 +43,161 @@ _VALUE = re.compile(
 _INTERVAL = re.compile(r"(?P<open>[\[(])\s*(?P<low>[^,\s]+)\s*,\s*(?P<high>\S+?)\s*(?P<close>[\])])")
 
 
-def _checked(text: str) -> str:
+def _checked_contract_value(text: str) -> str:
     if _VALUE.fullmatch(text) is None:
         raise ValueError(f"{text!r} is not a contract value")
     return text
 
 
-def value_tex(text: str) -> str:
-    """A contract value in LaTeX math."""
-    return text.replace("sqrt(2)", r"\sqrt{2}").replace("pi", r"\pi").replace("inf", r"\infty")
-
-
 class Interval(BaseModel):
-    """An interval of real values, from its written form."""
+    """Real interval parsed from `[low, high]` or `(low, high]` notation."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     text: str
     low: str
     high: str
+    open_left: bool
+    open_right: bool
 
     @classmethod
     def parse(cls, text: str) -> Interval:
+        """Parse bracketed real interval bounds validated as contract values."""
         found = _INTERVAL.fullmatch(text)
         if found is None:
             raise ValueError(f"{text!r} is not an interval")
-        return cls(text=text, low=_checked(found["low"]), high=_checked(found["high"]))
-
-    def tex(self) -> str:
-        return value_tex(self.text)
+        return cls(
+            text=text,
+            low=_checked_contract_value(found["low"]),
+            high=_checked_contract_value(found["high"]),
+            open_left=found["open"] == "(",
+            open_right=found["close"] == ")",
+        )
 
 
 class Anchor(BaseModel):
-    """A point value of the reference function: its result at a source, one result for each function of a contract
-    with more than one.
-    """
+    """Exact point identity of the reference function declared on a contract."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     source: str
-    result: str | list[str]
+    result: str | tuple[str, ...]
 
     @field_validator("source")
     @classmethod
-    def _source(cls, value: str) -> str:
-        return _checked(value)
+    def _validate_source(cls, value: str) -> str:
+        return _checked_contract_value(value)
 
     @field_validator("result")
     @classmethod
-    def _result(cls, value: str | list[str]) -> str | list[str]:
-        for item in [value] if isinstance(value, str) else value:
-            _checked(item)
+    def _validate_result(cls, value: str | tuple[str, ...]) -> str | tuple[str, ...]:
+        items = (value,) if isinstance(value, str) else value
+        if not items:
+            raise ValueError("anchor result must not be empty")
+        for item in items:
+            _checked_contract_value(item)
         return value
 
-    def results(self) -> list[str]:
-        return [self.result] if isinstance(self.result, str) else self.result
+    def results(self) -> tuple[str, ...]:
+        """Return one expected result expression per output notation."""
+        return (self.result,) if isinstance(self.result, str) else self.result
 
 
 class Symmetry(BaseModel):
-    """The reference function is odd or even."""
+    """Odd or even function symmetry property."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     symmetry: Literal["odd", "even"]
 
-    def text(self) -> str:
-        return self.symmetry
-
 
 class Monotonic(BaseModel):
-    """The result does not decrease (or not increase) as the source increases, over an interval of sources, or over
-    the contract domain when the interval is omitted.
-    """
+    """Monotonicity property over the full domain or a specified interval."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     monotonic: Literal["nondecreasing", "nonincreasing"]
     over: str | None = None
 
     @field_validator("over")
     @classmethod
-    def _over(cls, value: str | None) -> str | None:
+    def _validate_over(cls, value: str | None) -> str | None:
         if value is not None:
             Interval.parse(value)
         return value
 
     def interval(self) -> Interval | None:
+        """Parsed sub-interval when `over` is present."""
         return Interval.parse(self.over) if self.over is not None else None
-
-    def text(self) -> str:
-        found = self.interval()
-        return f"{self.monotonic} on " + (f"${found.tex()}$" if found is not None else "the contract domain")
 
 
 class Range(BaseModel):
-    """The interval that every result is in."""
+    """Output range bound guarantee for every domain input."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     range: str
 
     @field_validator("range")
     @classmethod
-    def _range(cls, value: str) -> str:
+    def _validate_range(cls, value: str) -> str:
         Interval.parse(value)
         return value
 
     def interval(self) -> Interval:
+        """Parsed interval bounds."""
         return Interval.parse(self.range)
 
-    def text(self) -> str:
-        found = self.interval()
-        if found.high == "+inf":
-            return f"result is at least ${value_tex(found.low)}$"
-        if found.low == "-inf":
-            return f"result is at most ${value_tex(found.high)}$"
-        return f"result is in ${found.tex()}$"
+
+type Property = Symmetry | Monotonic | Range
 
 
-Property = Symmetry | Monotonic | Range
+class AccuracyContract(BaseModel):
+    """Declarative accuracy guarantee for an approximate transcendental instruction."""
 
-
-class AccuracyContract(BaseModel, EmitsKeysMixin):
-    """The guarantee an approximate transcendental instruction gives. Its error metric and ISA maximum are common
-    to every contract and are stated in the FPTRANSA chapter. notation gives the reference function at a source {x} in
-    LaTeX math, one for each result. notes holds the guarantees that no property declaration gives.
-    """
-
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", arbitrary_types_allowed=True)
 
     contract_id: int = Field(ge=1, le=MAX_CONTRACT_ID)
-    reference: str
-    notation: str | list[str]
-    domain: str
-    special_values: list[str]
-    anchors: list[Anchor]
-    properties: list[Property]
-    notes: list[str] = []
+    reference: TexText = Field(min_length=1)
+    notation: str | tuple[str, ...]
+    domain: TexText = Field(min_length=1)
+    special_values: tuple[TexText, ...] = ()
+    anchors: tuple[Anchor, ...] = ()
+    properties: tuple[Property, ...] = ()
+    notes: tuple[TexText, ...] = ()
 
     @model_validator(mode="after")
-    def _anchor_results(self) -> Self:
-        if any(len(anchor.results()) != len(self.notations()) for anchor in self.anchors):
-            raise ValueError(f"contract {self.contract_id}: an anchor needs one result for each notation")
+    def _check_anchor_counts(self) -> Self:
+        expected = len(self.notations())
+        if expected == 0:
+            raise ValueError(f"contract {self.contract_id}: notation must not be empty")
+        if any(len(anchor.results()) != expected for anchor in self.anchors):
+            raise ValueError(f"contract {self.contract_id}: each anchor needs {expected} result(s)")
         return self
 
-    def notations(self) -> list[str]:
-        return [self.notation] if isinstance(self.notation, str) else self.notation
+    def notations(self) -> tuple[str, ...]:
+        """Return one math pattern template per output value."""
+        return (self.notation,) if isinstance(self.notation, str) else self.notation
 
-    def anchor_texts(self) -> list[str]:
-        """Each anchor in LaTeX: the reference function at the source, and its result."""
-        texts = []
-        for anchor in self.anchors:
-            source = value_tex(anchor.source)
-            texts.append(
-                " and ".join(
-                    f"${notation.replace('{x}', source)} = {value_tex(result)}$"
-                    for notation, result in zip(self.notations(), anchor.results(), strict=True)
+
+class AccuracyContractMixin(BaseModel):
+    """Schema extension attaching an optional `AccuracyContract` to FPTRANSA `Instruction`s."""
+
+    accuracy_contract: AccuracyContract | None = None
+
+
+def check_accuracy_contracts(spec: Spec) -> None:
+    """Verify unique `contract_id` across instructions declaring `accuracy_contract`."""
+    seen: dict[int, str] = {}
+    for entity in spec.entities.values():
+        if isinstance(entity, Instruction) and isinstance(entity, AccuracyContractMixin):
+            contract = entity.accuracy_contract
+            if contract is None:
+                continue
+            prev = seen.get(contract.contract_id)
+            if prev is not None:
+                raise LoadError(
+                    f"{entity.path}: duplicate accuracy contract_id {contract.contract_id} (already used by {prev})",
+                    file=entity.source_file,
                 )
-            )
-        return texts
-
-    def property_texts(self) -> list[str]:
-        return [found.text() for found in self.properties] + self.notes
-
-    def emitted_keys(self, context: Any, parent: Any, where: str) -> list[EmittedKey]:
-        """The contract ID is an index of the owning extension's discovery leaf."""
-        indices = f"{context.registry.origin(parent.path)}/{CPUID_INDICES.name}"
-        key: Number[Any, CollectionScope] = Number(self.contract_id, self.contract_id)
-        return [EmittedKey(CollectionScope, indices, key, f"{parent.path} accuracy contract")]
+            seen[contract.contract_id] = str(entity.path)

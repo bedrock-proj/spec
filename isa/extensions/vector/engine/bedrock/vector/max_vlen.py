@@ -1,31 +1,30 @@
-"""MAX_VLEN, the largest vector length of an implementation: max_vlen.yaml names the CPUID field that reports it."""
+"""VECTOR `MAX_VLEN` parameter declaration deriving supported vector lengths in bits (D5, Q9)."""
 
 from __future__ import annotations
 
-from bedrock.cpuid.field import CpuidField
-from bedrock.cpuid.index import CpuidIndex
-from bedrock.entity import Entity
-from bedrock.errors import LoadError
-from bedrock.loader.kind import DeclarationKind
-from bedrock.loader.registry import Registry
-from bedrock.ref import Ref
-from bedrock.unit import Unit
+from bedrock.cpuid.field.number import NumberField
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.kind import Kind
+from bedrock.declaration.reference import Ref
+from bedrock.declaration.specification import Spec
+from bedrock.size import Size
 
 
 class MaxVlen(Entity):
-    """field reports MAX_VLEN as the base-2 logarithm of its quadwords; its range gives the values of MAX_VLEN."""
+    """Maximum vector length bound (`max_vlen.yaml`), computed from `field` exponent and `unit`."""
 
-    field: Ref[CpuidField]
+    field: Ref[NumberField]
+    unit: Ref[Size]
 
-    def values(self, registry: Registry) -> tuple[int, ...]:
-        """Every MAX_VLEN in bits, in the order of the field values. The index in registry that holds the field
-        gives the field's values.
-        """
-        reported = self.field.get()
-        values = registry.parent(reported, CpuidIndex).values(reported)
-        if values is None:
-            raise LoadError(f"{self.path}: {reported.path} is not a CPUID field with a range of values")
-        return tuple(64 << quadwords for quadwords in values.values())
+    def values(self, _spec: Spec | None = None) -> tuple[int, ...]:
+        """Return all valid architectural `MAX_VLEN` bit widths from the CPUID parameter range."""
+        unit_bits = self.unit.target.bits
+        num_range = self.field.target.range
+        if num_range is None:
+            raise LoadError(f"{self.path}: CPUID parameter {self.field.path} must declare a range")
+        resolved = num_range.resolve((1 << self.field.target.bits.width) - 1)
+        return tuple(unit_bits * (1 << exp) for exp in resolved.expand())
 
 
-MAX_VLEN = DeclarationKind[Unit, MaxVlen]("max_vlen", "max_vlen.yaml", MaxVlen)
+MAX_VLEN: Kind[MaxVlen] = Kind(model=MaxVlen, file="max_vlen.yaml")

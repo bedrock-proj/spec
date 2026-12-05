@@ -63,22 +63,24 @@ from bedrock.value_table.condition_code import ConditionCodeTable
 from bedrock.value_table.memory_order import MemoryOrderTable
 
 
-def _iter_refs(value: object) -> Iterable[Ref[Any]]:
-    """Yield every `Ref` instance nested inside Pydantic models, tuples, lists, or mappings."""
+def _iter_refs(value: object, entities: Mapping[Path, Entity], *, is_root: bool = True) -> Iterable[Ref[Any]]:
+    """Yield every `Ref` belonging directly to an `Entity` (stopping at registered child entities)."""
     if isinstance(value, Ref):
         yield value
         return
+    if isinstance(value, Entity) and not is_root and value.path in entities:
+        return
     if isinstance(value, BaseModel):
         for field_name in type(value).model_fields:
-            yield from _iter_refs(getattr(value, field_name))
+            yield from _iter_refs(getattr(value, field_name), entities, is_root=False)
         return
     if isinstance(value, Mapping):
         for item in value.values():
-            yield from _iter_refs(item)
+            yield from _iter_refs(item, entities, is_root=False)
         return
     if isinstance(value, (tuple, list)):
         for item in value:
-            yield from _iter_refs(item)
+            yield from _iter_refs(item, entities, is_root=False)
 
 
 class Isa(Spec):
@@ -228,33 +230,46 @@ def _load_companion_tables(
 
 def _load_cpuid(isa: Isa, unit_dir: str, unit_path: Path) -> None:
     cpuid_dir = f"{unit_dir}/cpuid"
-    if not (isa.root / cpuid_dir / "classes" / "class.yaml").is_file():
+    if not (isa.root / cpuid_dir).is_dir():
         return
     before = set(isa.entities)
     cpuid_path = unit_path.child("cpuid")
-    classes = load_directory(isa, Kind(model=CpuidClass, plural="classes", noun="class"), cpuid_dir, cpuid_path)
-    for cpuid_cls in classes:
-        cls_dir = FsPath(cpuid_cls.source_file).parent.as_posix()
-        leaves = load_directory(
-            isa,
-            Kind(model=CpuidLeaf, plural="leaves", noun="leaf", path_segment="", required=False),
-            cls_dir,
-            cpuid_cls.path,
-        )
-        for leaf in leaves:
-            cpuid_cls.leaves.add(leaf, Name(leaf.identity))
-            leaf_dir = FsPath(leaf.source_file).parent.as_posix()
-            indices = load_directory(
+    if (isa.root / cpuid_dir / "classes" / "class.yaml").is_file():
+        classes = load_directory(isa, Kind(model=CpuidClass, plural="classes", noun="class"), cpuid_dir, cpuid_path)
+        for cpuid_cls in classes:
+            cls_dir = FsPath(cpuid_cls.source_file).parent.as_posix()
+            leaves = load_directory(
                 isa,
-                Kind(model=CpuidIndex, plural="indices", noun="index", path_segment="", required=False),
-                leaf_dir,
-                leaf.path,
+                Kind(model=CpuidLeaf, plural="leaves", noun="leaf", path_segment="", required=False),
+                cls_dir,
+                cpuid_cls.path,
             )
-            for idx in indices:
-                leaf.indices.add(idx, Name(idx.identity))
-                idx.register_fields(isa)
-                idx_dir = FsPath(idx.source_file).parent.as_posix()
-                _load_companion_tables(isa, idx, idx_dir, idx.path, unit_path)
+            for leaf in leaves:
+                cpuid_cls.leaves.add(leaf, Name(leaf.identity))
+                leaf_dir = FsPath(leaf.source_file).parent.as_posix()
+                indices = load_directory(
+                    isa,
+                    Kind(model=CpuidIndex, plural="indices", noun="index", path_segment="", required=False),
+                    leaf_dir,
+                    leaf.path,
+                )
+                for idx in indices:
+                    leaf.indices.add(idx, Name(idx.identity))
+                    idx.register_fields(isa)
+                    idx_dir = FsPath(idx.source_file).parent.as_posix()
+                    _load_companion_tables(isa, idx, idx_dir, idx.path, unit_path)
+
+    if (isa.root / cpuid_dir / "indices" / "index.yaml").is_file():
+        standalone_indices = load_directory(
+            isa,
+            Kind(model=CpuidIndex, plural="indices", noun="index"),
+            cpuid_dir,
+            cpuid_path,
+        )
+        for idx in standalone_indices:
+            idx.register_fields(isa)
+            idx_dir = FsPath(idx.source_file).parent.as_posix()
+            _load_companion_tables(isa, idx, idx_dir, idx.path, unit_path)
     isa.track_unit_ownership(unit_path, set(isa.entities) - before)
 
 
@@ -534,6 +549,22 @@ def _load_misc_unit_declarations(isa: Isa, unit: Unit, unit_kinds: UnitKinds, ct
             inst.bind_location(inst_root.child(inst.identity), inst_rel, unit.path)
             isa.register(inst)
             inst_collection.add(inst, Name(inst.identity))
+            for tbl_slug in inst.operand_tables:
+                tbl_rel = f"{unit.root_dir}/instructions/{slug}/{tbl_slug}.yaml"
+                tbl_raw = read_yaml(isa.root, tbl_rel)
+                if not isinstance(tbl_raw, Mapping):
+                    raise LoadError(f"{inst.path}: operand table must be a mapping", file=tbl_rel)
+                tbl_kind = tbl_raw.get("kind")
+                if tbl_kind is None:
+                    tbl_cls: type[ValueTable[Any]] = ValueTable[Row]
+                elif isinstance(tbl_kind, str) and tbl_kind in unit_kinds.table_kinds:
+                    tbl_cls = unit_kinds.table_kinds[tbl_kind]
+                else:
+                    raise LoadError(f"{inst.path}: unknown operand table kind {tbl_kind!r}", file=tbl_rel)
+                op_table = tbl_cls.model_validate(tbl_raw, context=ctx)
+                op_table.bind_location(inst.path.child(op_table.identity), tbl_rel, unit.path)
+                isa.register(op_table)
+                op_table.register_rows(isa)
         isa.collections[inst_root] = inst_collection
 
     load_chapters(isa.root, unit.root_dir, unit.path)
@@ -629,7 +660,7 @@ def _check_visibility(isa: Isa) -> None:
             continue
         owner_unit = unit_map[owner_unit_path]
         allowed = {base_path, owner_unit_path, *(dep.path for dep in owner_unit.dependencies())}
-        for ref in _iter_refs(entity):
+        for ref in _iter_refs(entity, isa.entities):
             target_unit = isa.owning_unit(ref.path)
             if target_unit is not None and target_unit not in allowed:
                 raise LoadError(
@@ -638,7 +669,11 @@ def _check_visibility(isa: Isa) -> None:
                 )
 
 
-def _check_whole_isa(isa: Isa, kinds_by_unit: Mapping[Path, UnitKinds]) -> None:
+def _check_whole_isa(
+    isa: Isa,
+    kinds_by_unit: Mapping[Path, UnitKinds],
+    contracts: Mapping[Path, ExtensionContract],
+) -> None:
     required_roles = (
         Role.PROGRAM_COUNTER,
         Role.STACK_POINTER,
@@ -666,6 +701,8 @@ def _check_whole_isa(isa: Isa, kinds_by_unit: Mapping[Path, UnitKinds]) -> None:
                 leaf.check_indices(word_bits)
                 for idx in leaf.indices.elements:
                     idx.check_result(word_bits)
+        elif isinstance(entity, CpuidIndex):
+            entity.check_result(word_bits)
         elif isinstance(entity, RegisterGroup):
             entity.check_members(isa)
         elif isinstance(entity, ControlRegister):
@@ -708,6 +745,10 @@ def _check_whole_isa(isa: Isa, kinds_by_unit: Mapping[Path, UnitKinds]) -> None:
             for entity in isa.entities.values():
                 if isinstance(entity, extra.kind.model) and isa.owning_unit(entity.path) == unit.path:
                     extra.check(entity, isa)
+
+    for contract in contracts.values():
+        for check_fn in contract.checks:
+            check_fn(isa)
 
 
 def load_isa(root: FsPath, *, include_extensions: bool = True) -> Isa:
@@ -764,7 +805,7 @@ def load_isa(root: FsPath, *, include_extensions: bool = True) -> Isa:
     _apply_augments(isa, kinds_by_unit)
     resolve_references(isa)
     _check_visibility(isa)
-    _check_whole_isa(isa, kinds_by_unit)
+    _check_whole_isa(isa, kinds_by_unit, contracts)
     return isa
 
 

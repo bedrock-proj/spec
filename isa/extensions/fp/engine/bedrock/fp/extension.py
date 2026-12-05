@@ -1,33 +1,44 @@
-"""Engine code of the FP extension: what it adds to the families and the declarations of the units that depend on it."""
+"""FP extension schema entry module exporting `EXTENSION: ExtensionContract` (D4, D5)."""
 
-from typing import Annotated
+from __future__ import annotations
 
-from pydantic import AfterValidator, ValidationInfo
-
-from bedrock.bits import BYTE
-from bedrock.fp.condition import FLOAT_CONDITION
-from bedrock.fp.constant import FloatConstantTable
-from bedrock.fp.ea.float_immediate import FloatImmediateForm
-from bedrock.fp.fflags import FFLAGS, FFlags
-from bedrock.fp.float_format import FloatFormat
-from bedrock.instruction import Instruction
-from bedrock.schema_extension import SchemaExtension
-from bedrock.size import Size
-
-
-def _as_wide_as_size(chosen: FloatFormat, info: ValidationInfo) -> FloatFormat:
-    """A size is as wide as its format."""
-    size_bytes = info.data.get("bytes")
-    if size_bytes is not None and size_bytes * BYTE != chosen.bits:
-        raise ValueError(f"the size is {size_bytes * BYTE} bits, but {chosen} is {chosen.bits}")
-    return chosen
-
-
-CONTRIBUTIONS = (
+from bedrock.declaration.specification import Spec
+from bedrock.fp.ea.form.compact.immediate import FloatImmediateForm
+from bedrock.fp.instruction.fflags import FflagsMixin, check_fflags
+from bedrock.fp.size import FloatSizeMixin, check_fp_sizes
+from bedrock.fp.value_table.condition import (
     FLOAT_CONDITION,
-    FloatImmediateForm,
-    FloatConstantTable,
-    SchemaExtension(Size, {"format": Annotated[FloatFormat, AfterValidator(_as_wide_as_size)]}),
-    FFLAGS,
-    SchemaExtension(Instruction, {"fflags": FFlags}),
+    FloatConditionTable,
+    register_float_condition_members,
+)
+from bedrock.fp.value_table.constant import FloatConstantTable
+from bedrock.instruction import Instruction
+from bedrock.size import Size
+from bedrock.specification.extension import ExtensionContract, ExtraKind
+
+
+def _check_float_condition(table: object, spec: Spec) -> None:
+    if isinstance(table, FloatConditionTable):
+        table.check(spec)
+
+
+EXTENSION = ExtensionContract(
+    mixins={
+        Size: FloatSizeMixin,
+        Instruction: FflagsMixin,
+    },
+    ea_form_kinds={
+        "float_immediate": FloatImmediateForm,
+    },
+    table_kinds={
+        "float_constant": FloatConstantTable,
+    },
+    extra_kinds=(
+        ExtraKind(
+            kind=FLOAT_CONDITION,
+            register_members=register_float_condition_members,
+            check=_check_float_condition,
+        ),
+    ),
+    checks=(check_fp_sizes, check_fflags),
 )

@@ -20,6 +20,7 @@ from bedrock.ea.update import UpdateRule
 from bedrock.instruction.operand import Operand
 from bedrock.register.width import WidthRule
 from bedrock.unit import Unit
+from bedrock.value_table import ValueTable
 
 
 @dataclass(frozen=True)
@@ -39,9 +40,11 @@ class ExtensionContract:
     operand_kinds: Mapping[str, type[Operand]] = field(default_factory=dict)
     fixed_kinds: Mapping[str, type[Operand]] = field(default_factory=dict)
     ea_form_kinds: Mapping[str, type[EaForm]] = field(default_factory=dict)
+    table_kinds: Mapping[str, type[ValueTable[Any]]] = field(default_factory=dict)
     ea_update_rules: Mapping[str, UpdateRule] = field(default_factory=dict)
     width_rules: Mapping[str, WidthRule] = field(default_factory=dict)
     extra_kinds: tuple[ExtraKind, ...] = ()
+    checks: tuple[Callable[[Spec], None], ...] = ()
 
 
 def load_extension_contract(unit: Unit, root: FsPath) -> ExtensionContract | None:

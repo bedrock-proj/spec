@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -32,6 +33,7 @@ from bedrock.register.width import WidthRule
 from bedrock.size import Size
 from bedrock.specification.extension import ExtensionContract, ExtraKind
 from bedrock.unit import Unit
+from bedrock.value_table import ValueTable
 
 BASE_EA_FORM_KINDS: Mapping[str, type[EaForm]] = {
     "memory": MemoryForm,
@@ -74,6 +76,7 @@ class UnitKinds:
     ea_form_kinds: Mapping[str, type[EaForm]]
     operand_kinds: Mapping[str, type[Operand]]
     fixed_kinds: Mapping[str, type[Operand]]
+    table_kinds: Mapping[str, type[ValueTable[Any]]]
     width_rules: Mapping[str, WidthRule]
     ea_update_rules: Mapping[str, UpdateRule]
     extra_kinds: tuple[ExtraKind, ...]
@@ -101,6 +104,7 @@ def assemble_unit_kinds(
     operand_kinds: dict[str, type[Operand]] = dict(BASE_OPERAND_KINDS)
     fixed_kinds: dict[str, type[Operand]] = dict(BASE_FIXED_KINDS)
     ea_form_kinds: dict[str, type[EaForm]] = dict(BASE_EA_FORM_KINDS)
+    table_kinds: dict[str, type[ValueTable[Any]]] = {}
     ea_update_rules: dict[str, UpdateRule] = dict(BASE_EA_UPDATE_RULES)
     width_rules: dict[str, WidthRule] = {}
 
@@ -108,6 +112,7 @@ def assemble_unit_kinds(
         operand_kinds.update(contract.operand_kinds)
         fixed_kinds.update(contract.fixed_kinds)
         ea_form_kinds.update(contract.ea_form_kinds)
+        table_kinds.update(contract.table_kinds)
         ea_update_rules.update(contract.ea_update_rules)
         width_rules.update(contract.width_rules)
 
@@ -133,6 +138,7 @@ def assemble_unit_kinds(
         ea_form_kinds=ea_form_kinds,
         operand_kinds=operand_kinds,
         fixed_kinds=fixed_kinds,
+        table_kinds=table_kinds,
         width_rules=width_rules,
         ea_update_rules=ea_update_rules,
         extra_kinds=extra_kinds,

@@ -160,12 +160,6 @@ ignore_errors = true
 module = [
     # Area 5.1 (common loader & tests)
     "tests.conftest",
-    # Area 5.6 (extension models)
-    "tests.test_accuracy_contract_load",
-    "tests.test_extension_engines",
-    "tests.test_fflags",
-    "tests.test_float_condition_load",
-    "tests.test_fmovcr_constant_load",
     # Area 5.7 (ISA assembler)
     "tests.test_assemble",
     "tests.test_assemble_llvm",
@@ -251,9 +245,10 @@ source_modules = [
     "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
     "bedrock.specification", "bedrock.unit", "bedrock.value_table",
     "bedrock.cfi.extension", "bedrock.cfi.landing",
-    "bedrock.fp.condition", "bedrock.fp.constant", "bedrock.fp.ea", "bedrock.fp.extension", "bedrock.fp.fflags",
-    "bedrock.fp.float_format", "bedrock.fptransa.accuracy", "bedrock.fptransa.extension",
-    "bedrock.vector.extension", "bedrock.vector.max_vlen", "bedrock.vector.operand", "bedrock.vector.width",
+    "bedrock.fp.ea", "bedrock.fp.extension", "bedrock.fp.instruction", "bedrock.fp.size", "bedrock.fp.value_table",
+    "bedrock.fptransa.accuracy", "bedrock.fptransa.extension",
+    "bedrock.vector.ea", "bedrock.vector.extension", "bedrock.vector.instruction",
+    "bedrock.vector.max_vlen", "bedrock.vector.register",
 ]
 forbidden_modules = [
     "bedrock.statement", "bedrock.document", "bedrock.latex", "bedrock.template", "bedrock.tablegen",

@@ -136,6 +136,10 @@ class Operand(BaseModel):
         """Return restricted integer values for this encoding field, or `None` when unconstrained."""
         return None
 
+    def check_in_form(self, operands: Mapping[str, Operand], where: str) -> None:
+        """Validate inter-operand relationships inside an `InstructionForm`; subclasses override."""
+        return None
+
 
 class WidthMixin(BaseModel):
     """Mixin for operands carrying an explicit or operand-referenced value width."""

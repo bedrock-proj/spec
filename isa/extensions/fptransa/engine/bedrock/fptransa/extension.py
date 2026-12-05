@@ -1,7 +1,12 @@
-"""Engine code of the FPTRANSA extension: what it adds to the declarations of the units that depend on it."""
+"""FPTRANSA extension schema entry module exporting `EXTENSION: ExtensionContract` (D4, D5)."""
 
-from bedrock.fptransa.accuracy import AccuracyContract
+from __future__ import annotations
+
+from bedrock.fptransa.accuracy import AccuracyContractMixin, check_accuracy_contracts
 from bedrock.instruction import Instruction
-from bedrock.schema_extension import SchemaExtension
+from bedrock.specification.extension import ExtensionContract
 
-CONTRIBUTIONS = (SchemaExtension(Instruction, {"accuracy_contract": AccuracyContract}),)
+EXTENSION = ExtensionContract(
+    mixins={Instruction: AccuracyContractMixin},
+    checks=(check_accuracy_contracts,),
+)
