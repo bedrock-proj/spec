@@ -3,7 +3,7 @@ from typing import Annotated
 
 import pydantic
 import pytest
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 from bedrock.declaration.content import CONTENT_CONFIG
 from bedrock.declaration.member import MemberMixin
@@ -28,21 +28,16 @@ def _overlay_letter(below: str, above: str) -> str:
     return below
 
 
-# CONTENT_CONFIG is strict, and strict pydantic takes no list for a tuple,
-# so the models that hold the documents' lists read them leniently.
-_READS_LISTS = ConfigDict(extra="forbid", frozen=True)
-
-
 class Field(MemberMixin):
     letter: str
     description: str
 
 
 class Layout(BaseModel):
-    model_config = _READS_LISTS
+    model_config = CONTENT_CONFIG
 
     pattern: Annotated[str, _Overlay()]
-    fields: tuple[Field, ...]
+    fields: list[Field]
 
 
 class ControlRegister(BaseModel):
@@ -64,10 +59,10 @@ class RegisterSlot(MemberMixin):
 
 
 class Frame(BaseModel):
-    model_config = _READS_LISTS
+    model_config = CONTENT_CONFIG
 
     align: int
-    slots: tuple[LayoutSlot | RegisterSlot, ...]
+    slots: list[LayoutSlot | RegisterSlot]
 
 
 class Entry(MemberMixin):
@@ -81,9 +76,9 @@ class Table(BaseModel):
 
 
 class Places(BaseModel):
-    model_config = _READS_LISTS
+    model_config = CONTENT_CONFIG
 
-    places: tuple[str, ...]
+    places: list[str]
 
 
 def _uinfo() -> dict[str, object]:
