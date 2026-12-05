@@ -78,3 +78,24 @@ def test_walk_visits_every_node_from_the_top(sample_tree: tuple[NodeRoot, dict[s
 
 def test_root_adds_no_name_to_a_path() -> None:
     assert str(GroupNode("isa", NodeRoot()).compute_path()) == "isa"
+
+
+class _LoadingExtension(_Extension):
+    contents = (_RegisterGroups,)
+
+
+def test_owning_node_is_the_owner_of_what_it_loads(
+    write_files: WriteFiles, isa: GroupNode, addressed: type[CollectionNode]
+) -> None:
+    directory = write_files(
+        {
+            "registers/register.yaml": "- STATE\n",
+            "registers/STATE/group.yaml": "title: state registers\n",
+            "registers/STATE/register.yaml": "- FLAGS\n",
+            "registers/STATE/FLAGS/register.yaml": "encoding: none\n",
+        }
+    )
+    fp = _LoadingExtension("FP", addressed("extensions", isa))
+    fp.load_contents(Placement(directory, None, isa.owner))
+    assert {node.owner for node in fp.walk() if node is not fp} == {fp}
+    assert len(list(fp.walk())) == 4
