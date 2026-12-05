@@ -510,10 +510,11 @@ class Isa(Spec):
     def record_part_bounds(self) -> RecordPartBounds:
         """Collect opcode-space, descriptor, payload, and padding byte counts across the ISA."""
         space = self.opcode_space()
-        descriptors = sorted({length for form in self.all(EaForm) for length in form.escape_lengths()})
+        forms = [form for profile in self.all(Profile) for form in profile.forms]
+        descriptors = sorted({length for form in forms for length in form.escape_lengths()})
         payloads: set[int] = {
             enc.payload.bits // BYTE
-            for form in self.all(EaForm)
+            for form in forms
             if isinstance(form, CompactForm)
             for enc in form.encodings(self.address_bits)
             if enc.payload is not None
