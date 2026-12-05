@@ -10,6 +10,7 @@ from bedrock.declaration.reference import Ref
 from bedrock.event.frame import Frame
 from bedrock.event.frame.field.size import FrameSizeField
 from bedrock.event.frame.field.type import FrameTypeField
+from bedrock.record import align_up
 from bedrock.record.slot.word import WordSlot
 
 
@@ -33,9 +34,7 @@ class FrameType(Entity):
 
     def allocated_bytes(self, frame: Frame, slot_bytes: int) -> int:
         """Payload bytes rounded up to `frame.align`."""
-        raw = self.payload_bytes(slot_bytes)
-        remainder = raw % frame.align
-        return raw if remainder == 0 else raw + frame.align - remainder
+        return align_up(self.payload_bytes(slot_bytes), frame.align)
 
     def total_bytes(self, frame: Frame, slot_bytes: int) -> int:
         """Total frame allocation in bytes including header slots and payload alignment."""

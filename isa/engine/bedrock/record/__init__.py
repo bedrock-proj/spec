@@ -52,7 +52,7 @@ class RecordPlacement:
     size: int
 
 
-def _align_up(value: int, align: int) -> int:
+def align_up(value: int, align: int) -> int:
     remainder = value % align
     return value if remainder == 0 else value + align - remainder
 
@@ -62,10 +62,10 @@ def place_slots(units: Sequence[tuple[str, int, int]], record_align: int) -> Rec
     offset = 0
     placed: list[PlacedSlot] = []
     for name, size, align in units:
-        aligned = _align_up(offset, align)
+        aligned = align_up(offset, align)
         placed.append(PlacedSlot(name=name, offset=aligned, size=size))
         offset = aligned + size
-    return RecordPlacement(slots=tuple(placed), size=_align_up(offset, record_align))
+    return RecordPlacement(slots=tuple(placed), size=align_up(offset, record_align))
 
 
 def parse_record_slot(
