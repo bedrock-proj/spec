@@ -1,0 +1,3 @@
+{% macro state(discovery, write) -%}
+let {{ discovery.name }} : bits({{ discovery.width }}) = {{ discovery.selector|hex(discovery.width) }}
+{%- endmacro %}

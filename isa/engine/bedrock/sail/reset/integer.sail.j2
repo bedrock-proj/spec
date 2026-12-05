@@ -1,0 +1,3 @@
+{% macro assignment(value, write, register) -%}
+{{ register.name }} = {% if register.width is none %}zeros(){% else %}{{ value.value|bits(register.width) }}{% endif %}
+{%- endmacro %}

@@ -20,7 +20,7 @@ from bedrock.tablegen import generate
 from bedrock.tablegen.__main__ import main
 from bedrock.tablegen.checkout import GENERATED
 from bedrock.tablegen.declaration.entity import identifier
-from bedrock.tablegen.instruction import operand as operand_kinds
+from bedrock.template import consumer_module
 
 SPEC_ROOT = Path(__file__).resolve().parents[3]
 TABLEGEN_PKG = SPEC_ROOT / "isa" / "engine" / "bedrock" / "tablegen"
@@ -85,12 +85,10 @@ def test_extension_form_requires_its_feature(files: Mapping[str, str]) -> None:
 def test_an_operand_kind_without_a_tablegen_module_is_an_error(
     isa_spec: Isa, files: Mapping[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    found = operand_kinds._module
+    def without_control_registers(model: str, consumer: str) -> str | None:
+        return None if model == ControlRegisterOperand.__module__ else consumer_module(model, consumer)
 
-    def without_control_registers(model: str) -> str | None:
-        return None if model == ControlRegisterOperand.__module__ else found(model)
-
-    monkeypatch.setattr(operand_kinds, "_module", without_control_registers)
+    monkeypatch.setattr("bedrock.tablegen.instruction.operand.consumer_module", without_control_registers)
     with pytest.raises(LoadError, match="no TableGen module takes"):
         generate(isa_spec)
 

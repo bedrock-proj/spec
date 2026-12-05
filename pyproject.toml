@@ -183,7 +183,7 @@ exhaustive_ignores = ["cfi", "fp", "fptransa", "vector"]
 layers = [
     "c_abi",
     "elf",
-    "document | tablegen | assembler | import_contract",
+    "document | tablegen | sail | assembler | import_contract",
     "specification",
     "control_register : cpuid : debug : ea : event : instruction : layout : opcode_space : page_table : record : register : reset : role : size : unit : value_table",
     "latex",
@@ -226,7 +226,7 @@ source_modules = [
     "bedrock.vector.max_vlen", "bedrock.vector.register",
 ]
 forbidden_modules = [
-    "bedrock.assembler", "bedrock.document", "bedrock.latex", "bedrock.template", "bedrock.tablegen",
+    "bedrock.assembler", "bedrock.document", "bedrock.latex", "bedrock.template", "bedrock.tablegen", "bedrock.sail",
     "bedrock.fp.assembler",
     "bedrock.vector.assembler", "bedrock.vector.tablegen",
 ]
@@ -240,7 +240,7 @@ source_modules = [
     "bedrock.c_abi.returns", "bedrock.c_abi.stack",
 ]
 forbidden_modules = [
-    "bedrock.elf.document", "bedrock.document", "bedrock.tablegen", "bedrock.latex", "bedrock.template",
+    "bedrock.elf.document", "bedrock.document", "bedrock.tablegen", "bedrock.sail", "bedrock.latex", "bedrock.template",
 ]
 
 [[tool.importlinter.contracts]]
@@ -262,13 +262,13 @@ source_modules = [
     "bedrock.elf.linking", "bedrock.elf.loading", "bedrock.elf.owner", "bedrock.elf.property", "bedrock.elf.relocation",
     "bedrock.elf.slot_list", "bedrock.elf.statement", "bedrock.elf.tls", "bedrock.elf.words",
 ]
-forbidden_modules = ["bedrock.document", "bedrock.tablegen", "bedrock.latex", "bedrock.template"]
+forbidden_modules = ["bedrock.document", "bedrock.tablegen", "bedrock.sail", "bedrock.latex", "bedrock.template"]
 
 [[tool.importlinter.contracts]]
 name = "Only the document generators use the common generator"
 type = "forbidden"
 source_modules = [
-    "bedrock.tablegen", "bedrock.assembler", "bedrock.import_contract",
+    "bedrock.tablegen", "bedrock.sail", "bedrock.assembler", "bedrock.import_contract",
     "bedrock.fp.assembler", "bedrock.vector.assembler", "bedrock.vector.tablegen",
 ]
 forbidden_modules = ["bedrock.latex"]
@@ -299,7 +299,7 @@ source_modules = [
     "bedrock.instruction", "bedrock.layout", "bedrock.opcode_space", "bedrock.page_table",
     "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
     "bedrock.specification", "bedrock.unit", "bedrock.value_table",
-    "bedrock.document", "bedrock.tablegen", "bedrock.assembler", "bedrock.import_contract",
+    "bedrock.document", "bedrock.tablegen", "bedrock.sail", "bedrock.assembler", "bedrock.import_contract",
 ]
 forbidden_modules = ["bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
 
@@ -312,7 +312,19 @@ forbidden_modules = ["bedrock.elf", "bedrock.c_abi"]
 [[tool.importlinter.contracts]]
 name = "The ISA consumers do not know each other"
 type = "independence"
-modules = ["bedrock.assembler", "bedrock.document", "bedrock.tablegen"]
+modules = ["bedrock.assembler", "bedrock.document", "bedrock.tablegen", "bedrock.sail"]
+
+[[tool.importlinter.contracts]]
+name = "An extension's TableGen piece knows no other consumer"
+type = "forbidden"
+source_modules = ["bedrock.vector.tablegen"]
+forbidden_modules = ["bedrock.assembler", "bedrock.document", "bedrock.sail"]
+
+[[tool.importlinter.contracts]]
+name = "An extension's assembler piece knows no other consumer"
+type = "forbidden"
+source_modules = ["bedrock.fp.assembler", "bedrock.vector.assembler"]
+forbidden_modules = ["bedrock.document", "bedrock.sail", "bedrock.tablegen"]
 
 [[tool.importlinter.contracts]]
 name = "No package imports its siblings in a cycle"

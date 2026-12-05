@@ -1,0 +1,7 @@
+{% macro opening(frame_types, write) -%}
+scattered enum event_frame_type
+{%- endmacro %}
+
+{% macro types(frame_type, write) -%}
+enum clause event_frame_type = {{ frame_type.constructor }}
+{%- endmacro %}

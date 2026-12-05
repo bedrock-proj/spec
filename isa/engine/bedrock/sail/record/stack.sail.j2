@@ -1,0 +1,13 @@
+{% macro controls(record, write) -%}
+let stack_{{ record.name }}_align : int = {{ record.align }}
+let stack_{{ record.name }}_size : int = {{ record.size }}
+
+struct {{ record.name }}_record = {
+{% for slot in record.slots %}
+  {{ slot.name }} : bits({{ slot.bits }}){{ "," if not loop.last }}
+{% endfor %}
+}
+
+val {{ record.release }} : unit -> unit
+function {{ record.release }}() = {{ record.stack_pointer }} = {{ record.stack_pointer }} + {{ record.size|hex(record.address_bits) }}
+{%- endmacro %}

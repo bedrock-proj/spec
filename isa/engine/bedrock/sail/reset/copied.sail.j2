@@ -1,0 +1,3 @@
+{% macro assignment(value, write, register) -%}
+{{ register.name }} = {{ value.source.target.identity|identifier }}
+{%- endmacro %}

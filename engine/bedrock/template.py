@@ -1,7 +1,9 @@
-"""MRO-based Jinja2 template and fragment macro resolution (D8, D16)."""
+"""The pieces that a consumer keeps at the relative path of a model module: Jinja2 templates and their macros
+(D8, D16), and the consumer's concept modules (D9, Q11)."""
 
 from __future__ import annotations
 
+import importlib.util
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -112,3 +114,21 @@ class TemplateResolver:
         """Find all macros named `macro_name` along `target`'s MRO across registered template roots."""
         _, _, matches = self._find_macros(target, macro_name, context=context)
         return tuple(macro for _, macro in matches)
+
+
+def consumer_module(model: str, consumer: str) -> str | None:
+    """The module of `consumer` at the relative path of the model module `model`, if there is one: under
+    `bedrock.<package>.<consumer>` when the package of `model` has that consumer (an extension's), else under
+    `bedrock.<consumer>`.
+    """
+    root, _, rest = model.partition(".")
+    package, _, tail = rest.partition(".")
+    if importlib.util.find_spec(f"{root}.{package}") and importlib.util.find_spec(f"{root}.{package}.{consumer}"):
+        candidate = f"{root}.{package}.{consumer}.{tail}"
+    else:
+        candidate = f"{root}.{consumer}.{rest}"
+    try:
+        found = importlib.util.find_spec(candidate)
+    except ModuleNotFoundError:
+        return None
+    return candidate if found is not None else None

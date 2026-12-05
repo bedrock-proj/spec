@@ -1,0 +1,38 @@
+{% macro opening(functions, write) -%}
+enum cr_access_kind = { {{ functions.access_kinds|join(", ") }} }
+newtype cr_selector = Cr_selector : bits({{ functions.selector_width }})
+
+val cr_access : cr_selector -> option(cr_access_kind)
+scattered function cr_access
+
+val cr_reserved_mask : cr_selector -> bits({{ functions.width }})
+scattered function cr_reserved_mask
+
+val cr_values_valid : (cr_selector, bits({{ functions.width }})) -> bool
+scattered function cr_values_valid
+
+val read_cr_selector : cr_selector -> option(bits({{ functions.width }}))
+scattered function read_cr_selector
+
+val write_cr_selector : (cr_selector, bits({{ functions.width }})) -> bool
+scattered function write_cr_selector
+{%- endmacro %}
+
+{% macro controls(register, write) -%}
+{% set selector = register.selector|hex(register.selector_width) %}
+val read_{{ register.function }} : unit -> bits({{ register.width }})
+function read_{{ register.function }}() = {{ register.register }} & {{ register.readable|hex(register.width) }}
+
+val write_{{ register.function }} : bits({{ register.width }}) -> unit
+function write_{{ register.function }}(value) = {{ register.register }} = value
+
+function clause cr_access(Cr_selector({{ selector }})) = Some({{ register.access }})
+function clause cr_reserved_mask(Cr_selector({{ selector }})) = {{ register.reserved|hex(register.width) }}
+function clause cr_values_valid(Cr_selector({{ selector }}), value) =
+{% for check in register.checks %}
+  ({% for allowed in check.values %}value[{{ check.msb }} .. {{ check.lsb }}] == {{ allowed|bits(check.width) }}{{ " | " if not loop.last }}{% endfor %}) &
+{% endfor %}
+  true
+function clause read_cr_selector(Cr_selector({{ selector }})) = Some(read_{{ register.function }}())
+function clause write_cr_selector(Cr_selector({{ selector }}), value) = { write_{{ register.function }}(value); true }
+{%- endmacro %}

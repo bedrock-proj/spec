@@ -1,0 +1,10 @@
+{% for module in project.modules %}
+{{ module.name }} {
+{% if module.requires %}
+  requires {{ module.requires|join(", ") }}
+{% endif %}
+{% if module.files %}
+  files {{ module.files|map("string_literal")|join(", ") }}
+{% endif %}
+}
+{{ "" if loop.last else "\n" }}{% endfor %}

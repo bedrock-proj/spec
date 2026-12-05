@@ -6,7 +6,6 @@ model module, under `bedrock.tablegen` or under `bedrock.<extension>.tablegen` f
 from __future__ import annotations
 
 import importlib
-import importlib.util
 import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Mapping
@@ -21,6 +20,7 @@ from bedrock.instruction.operand import Operand, Place, Scale, WidthMixin
 from bedrock.register import Register
 from bedrock.register.width import WidthRule
 from bedrock.size import Size
+from bedrock.template import consumer_module
 
 # TableGen lexer keywords (llvm/lib/TableGen/TGLexer.cpp), which cannot name a field of a record.
 _KEYWORDS = frozenset(
@@ -186,25 +186,12 @@ class OperandKind[O: Operand](ABC):
         return None
 
 
-def _module(model: str) -> str | None:
-    """The TableGen module at the relative path of the model module `model`: under `bedrock.<extension>.tablegen` for
-    the module of an extension that has one, else under `bedrock.tablegen`.
-    """
-    root, _, rest = model.partition(".")
-    head, _, tail = rest.partition(".")
-    if importlib.util.find_spec(f"{root}.{head}") is not None and importlib.util.find_spec(f"{root}.{head}.tablegen"):
-        candidate = f"{root}.{head}.tablegen.{tail}"
-    else:
-        candidate = f"{root}.tablegen.{rest}"
-    return candidate if importlib.util.find_spec(candidate) is not None else None
-
-
 def kind(operand: Operand) -> OperandKind[Any]:
     """The TableGen part of the kind of `operand`: the `OperandKind` subclass that the module of its type, or of the
     nearest type it extends, defines for that type.
     """
     for cls in type(operand).__mro__:
-        module = _module(cls.__module__) if issubclass(cls, Operand) else None
+        module = consumer_module(cls.__module__, "tablegen") if issubclass(cls, Operand) else None
         if module is None:
             continue
         found = [

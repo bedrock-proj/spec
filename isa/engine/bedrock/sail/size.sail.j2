@@ -1,0 +1,23 @@
+{% macro types(size, write) -%}
+enum {{ size.name }} = { {{ size.members|map(attribute="constructor")|join(", ") }} }
+
+val {{ size.name }}_bits : {{ size.name }} -> int
+function {{ size.name }}_bits(size) = match size {
+{% for member in size.members %}
+  {{ member.constructor }} => {{ member.bits }}{{ "," if not loop.last }}
+{% endfor %}
+}
+
+val {{ size.name }}_bytes : {{ size.name }} -> int
+function {{ size.name }}_bytes(size) = match size {
+{% for member in size.members %}
+  {{ member.constructor }} => {{ member.bytes }}{{ "," if not loop.last }}
+{% endfor %}
+}
+
+mapping {{ size.name }}_encoding : {{ size.name }} <-> bits({{ size.width }}) = {
+{% for member in size.members %}
+  {{ member.constructor }} <-> {{ member.encoding|bits(size.width) }}{{ "," if not loop.last }}
+{% endfor %}
+}
+{%- endmacro %}

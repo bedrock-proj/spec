@@ -1,0 +1,29 @@
+{% macro opening(functions, write) -%}
+enum saved_pc_kind = { {{ functions.saved_pc_kinds|join(", ") }} }
+
+scattered enum exception_kind
+
+val event_selector : exception_kind -> bits({{ functions.selector_width }})
+scattered function event_selector
+
+val event_code : exception_kind -> bits({{ functions.code_width }})
+scattered function event_code
+
+val event_frame_type_of : exception_kind -> event_frame_type
+scattered function event_frame_type_of
+
+val event_saved_pc : exception_kind -> saved_pc_kind
+scattered function event_saved_pc
+
+val event_has_error_code : exception_kind -> bool
+scattered function event_has_error_code
+{%- endmacro %}
+
+{% macro types(event, write) -%}
+enum clause exception_kind = {{ event.name }}
+function clause event_selector({{ event.name }}) = {{ event.selector|bits(event.selector_width) }}
+function clause event_code({{ event.name }}) = {{ event.code|bits(event.code_width) }}
+function clause event_frame_type_of({{ event.name }}) = {{ event.frame_type }}
+function clause event_saved_pc({{ event.name }}) = {{ event.saved_pc }}
+function clause event_has_error_code({{ event.name }}) = {{ event.error_code|lower }}
+{%- endmacro %}
