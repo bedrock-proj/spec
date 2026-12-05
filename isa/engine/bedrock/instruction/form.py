@@ -237,11 +237,13 @@ class InstructionForm(BaseModel):
         unit: Unit | None,
         instruction_cpuid: tuple[Ref[PredicateField], ...],
     ) -> tuple[PredicateField, ...]:
-        """Return all CPUID predicates required to execute this form (unit + instruction + form, D7)."""
+        """Return all CPUID predicates required to execute this form: the availability of `unit` and of the units it
+        depends on (U-101), then the instruction's and the form's own (U-189, D7).
+        """
         seen: dict[Any, PredicateField] = {}
         refs: list[Ref[PredicateField]] = []
-        if unit is not None and unit.availability is not None:
-            refs.append(unit.availability)
+        if unit is not None:
+            refs.extend(owner.availability for owner in (unit, *unit.dependencies()) if owner.availability is not None)
         refs.extend(instruction_cpuid)
         refs.extend(self.required_cpuid)
         for ref in refs:
