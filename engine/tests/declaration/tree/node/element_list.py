@@ -27,6 +27,10 @@ class RegisterGroup(ElementListMixin, DeclarationNode):
     element = Register
 
 
+class OwningExtension(DeclarationNode):
+    owns_contents = True
+
+
 class Format(DeclarationNode):
     file_name = "format.yaml"
 
@@ -90,7 +94,7 @@ def test_elements_follow_the_list_and_keep_their_files(write_files: WriteFiles, 
     registers = isa.get_child("registers")
     assert registers is not None
     assert [child.name for child in registers.children] == ["GENERAL", "STATE", "formats"]
-    assert find(isa, "registers/GENERAL").sources == [directory / "isa/registers/GENERAL/group.yaml"]
+    assert [s.file for s in find(isa, "registers/GENERAL").sources] == [directory / "isa/registers/GENERAL/group.yaml"]
 
 
 def test_declaration_with_a_list_holds_its_elements_directly(write_files: WriteFiles, isa: GroupNode) -> None:
@@ -151,7 +155,7 @@ def test_extension_file_for_a_base_element_adds_to_its_sources(
     RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
     cfi = add_extension("CFI")
     RegisterGroups.load_into(Placement(directory / "isa/extensions/CFI", isa, cfi.owner), cfi)
-    assert find(isa, "registers/STATE").sources == [
+    assert [s.file for s in find(isa, "registers/STATE").sources] == [
         directory / "isa/registers/STATE/group.yaml",
         directory / "isa/extensions/CFI/registers/STATE/group.yaml",
     ]
@@ -188,7 +192,9 @@ def test_extension_element_of_a_class_that_does_not_merge_stands_apart(
     fp = add_extension("FP")
     StateRecords.load_into(Placement(directory / "isa/extensions/FP", isa, fp.owner), fp)
     assert str(find(fp, "state_records/USER").compute_path()) == "isa/extensions/FP/state_records/USER"
-    assert find(isa, "state_records/USER").sources == [directory / "isa/state_records/USER/state_record.yaml"]
+    assert [s.file for s in find(isa, "state_records/USER").sources] == [
+        directory / "isa/state_records/USER/state_record.yaml"
+    ]
 
 
 def test_other_node_classes_in_the_directory_load_after_the_elements(write_files: WriteFiles, isa: GroupNode) -> None:
@@ -227,7 +233,7 @@ def test_array_element_expands_to_one_element_for_each_value(write_files: WriteF
         "GS4",
     ]
     gs2 = find(isa, "registers/SEGMENT/GS2")
-    assert (gs2.array_index, gs2.sources) == (
+    assert (gs2.array_index, [s.file for s in gs2.sources]) == (
         ArrayIndex("n", 2, 0),
         [directory / "isa/registers/SEGMENT/GS{n}/register.yaml"],
     )
@@ -262,3 +268,38 @@ def test_array_name_with_two_variables_is_rejected(write_files: WriteFiles, isa:
 def test_array_without_a_declaration_is_rejected(write_files: WriteFiles, isa: GroupNode) -> None:
     with pytest.raises(ValueError, match="has no values"):
         RegisterGroups.load_into(Placement(write_files(SEGMENT_REGISTERS) / "isa", None, isa.owner), isa)
+
+
+def test_array_elements_share_one_document_without_the_array_key(write_files: WriteFiles, isa: GroupNode) -> None:
+    directory = write_files(SEGMENT_REGISTERS | {"isa/registers/SEGMENT/GS{n}/register.yaml": SEGMENT_ARRAY})
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
+    first = find(isa, "registers/SEGMENT/GS0").sources[0].document
+    assert find(isa, "registers/SEGMENT/GS4").sources[0].document is first
+    assert isinstance(first, dict)
+    assert "array" not in first
+    assert first["encoding_base"] == 3
+
+
+def test_source_records_the_owner_that_placed_it(
+    write_files: WriteFiles, isa: GroupNode, addressed: type[CollectionNode]
+) -> None:
+    directory = write_files(
+        BASE_REGISTERS
+        | {
+            "isa/extensions/CFI/registers/register.yaml": "- STATE\n",
+            "isa/extensions/CFI/registers/STATE/group.yaml": "title: more state\n",
+        }
+    )
+    RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
+    cfi = OwningExtension("CFI", addressed("extensions", isa))
+    RegisterGroups.load_into(Placement(directory / "isa/extensions/CFI", isa, cfi.owner), cfi)
+    state = find(isa, "registers/STATE")
+    assert state.sources[1].owner is cfi
+    assert state.owner is not cfi
+
+
+@pytest.mark.parametrize("text", [pytest.param("", id="empty"), pytest.param("- 1\n", id="list")])
+def test_array_file_that_is_not_a_mapping_is_rejected(write_files: WriteFiles, isa: GroupNode, text: str) -> None:
+    directory = write_files(SEGMENT_REGISTERS | {"isa/registers/SEGMENT/GS{n}/register.yaml": text})
+    with pytest.raises(ValueError, match="mapping"):
+        RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)

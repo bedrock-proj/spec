@@ -27,7 +27,7 @@ def test_extension_class_of_an_entry_module_reads_the_declarations_it_adds(path:
     Isa.load_into(Placement(REPOSITORY, None, root), root)
     declaration = root.find_node(Path.parse(path))
     assert isinstance(declaration, DeclarationNode)
-    assert declaration.sources == [REPOSITORY / file]
+    assert [source.file for source in declaration.sources] == [REPOSITORY / file]
 
 
 def test_extension_engine_joins_the_import_path_when_its_entry_module_is_loaded() -> None:

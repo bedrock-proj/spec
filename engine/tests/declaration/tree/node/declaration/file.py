@@ -24,7 +24,7 @@ def test_file_declaration_is_named_after_its_file(write_files: WriteFiles, isa: 
     Size.load_into(Placement(directory / "isa", None, isa.owner), isa)
     size = isa.get_child("size")
     assert isinstance(size, Size)
-    assert (str(size.compute_path()), size.sources) == ("isa/size", [directory / "isa/size.yaml"])
+    assert (str(size.compute_path()), [s.file for s in size.sources]) == ("isa/size", [directory / "isa/size.yaml"])
 
 
 def test_extension_file_of_a_merging_class_adds_to_the_base_declaration(
@@ -36,7 +36,10 @@ def test_extension_file_of_a_merging_class_adds_to_the_base_declaration(
     Frame.load_into(Placement(directory / "isa/extensions/CFI", isa, cfi.owner), cfi)
     frame = isa.get_child("frame")
     assert isinstance(frame, Frame)
-    assert frame.sources == [directory / "isa/frame.yaml", directory / "isa/extensions/CFI/frame.yaml"]
+    assert [s.file for s in frame.sources] == [
+        directory / "isa/frame.yaml",
+        directory / "isa/extensions/CFI/frame.yaml",
+    ]
     assert cfi.children == ()
 
 

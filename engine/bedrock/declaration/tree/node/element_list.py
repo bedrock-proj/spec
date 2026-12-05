@@ -8,13 +8,14 @@ from collections.abc import Iterator
 from typing import ClassVar
 
 from pydantic import TypeAdapter
-from ruamel.yaml import YAML
 
+from bedrock.declaration.document import read_document
 from bedrock.declaration.range import Range
 from bedrock.declaration.set import Set
 from bedrock.declaration.tree.node import Node
 from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.declaration.array_index import ArrayIndex
+from bedrock.declaration.tree.node.declaration.source import Source
 from bedrock.declaration.tree.placement import Placement
 
 _ELEMENT_NAMES = TypeAdapter(list[str], config={"strict": True})
@@ -37,7 +38,7 @@ class ElementListMixin(Node):
         """Add the elements that the directory lists, if it has a list, then what else the directory declares."""
         listing = self.find_list(placement.directory)
         if listing is not None:
-            for listed in _ELEMENT_NAMES.validate_python(YAML(typ="safe").load(listing)):
+            for listed in _ELEMENT_NAMES.validate_python(read_document(listing)):
                 self._load_listed(placement, listing, listed)
         super().load_contents(placement)
 
@@ -53,27 +54,36 @@ class ElementListMixin(Node):
         folder = placement.directory / listed
         element_class = self.get_element_class(folder)
         file = folder / element_class.file_name
-        for name, array_index in self._expand_listed_name(listed, file):
+        document = read_document(file) if file.is_file() else None
+        for name, array_index, element_document in self._expand_listed_name(listed, file, document):
             target = element_class.find_merge_target(placement.base, name)
             element = target or element_class(name, self, owner=placement.owner, array_index=array_index)
             if file.is_file():
-                element.sources.append(file)
+                element.sources.append(Source(file, placement.owner, element_document))
             elif target is None:
                 raise ValueError(f"{listing} lists {listed!r}, but {file} does not exist")
             element.load_contents(dataclasses.replace(placement, directory=folder, base=self.get_element_base(target)))
 
     @staticmethod
-    def _expand_listed_name(listed: str, file: pathlib.Path) -> Iterator[tuple[str, ArrayIndex | None]]:
-        """Give one element for a plain name, and one element for each value of an array name such as `R{n}`."""
+    def _expand_listed_name(
+        listed: str, file: pathlib.Path, document: object
+    ) -> Iterator[tuple[str, ArrayIndex | None, object]]:
+        """Give one element for a plain name, and one element for each value of an array name such as `R{n}`.
+
+        The third value is the document the element declares: the file's, or for an array the one document, without
+        its `array` key, that every element shares."""
         variables = _ARRAY_VARIABLE.findall(listed)
         if not variables:
-            yield listed, None
+            yield listed, None, document
             return
         if len(variables) != 1:
             raise ValueError(f"the array name {listed!r} has {len(variables)} variables, but an array has one variable")
         if not file.is_file():
             raise ValueError(f"the array {listed!r} has no declaration {file}, so it has no values")
-        array = _ARRAY.validate_python(YAML(typ="safe").load(file).get("array"))
+        if not isinstance(document, dict):
+            raise ValueError(f"the array {listed!r} needs {file} to be a mapping, but it holds {document!r}")
+        array = _ARRAY.validate_python(document.get("array"))
+        shared = {key: value for key, value in document.items() if key != "array"}
         if list(array) != variables:
             raise ValueError(f"{file} has array variables {list(array)}, but its name {listed!r} uses {variables}")
         [variable] = variables
@@ -81,4 +91,4 @@ class ElementListMixin(Node):
             raise ValueError(f"the array {variable!r} in {file} has a range without an end")
         values = [value for run in array[variable].select(_NON_NEGATIVE) for value in run]
         for value in values:
-            yield listed.replace(f"{{{variable}}}", str(value)), ArrayIndex(variable, value, values[0])
+            yield listed.replace(f"{{{variable}}}", str(value)), ArrayIndex(variable, value, values[0]), shared

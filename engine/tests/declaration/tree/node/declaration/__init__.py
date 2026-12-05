@@ -5,8 +5,10 @@ import pytest
 from pydantic import BaseModel
 
 from bedrock.declaration.content import CONTENT_CONFIG
+from bedrock.declaration.document import read_document
 from bedrock.declaration.member import MemberMixin
 from bedrock.declaration.tree.node.declaration import DeclarationNode
+from bedrock.declaration.tree.node.declaration.source import Source
 from bedrock.declaration.tree.node.group import GroupNode
 
 WriteFiles = Callable[[dict[str, str]], pathlib.Path]
@@ -34,7 +36,7 @@ ORDERS = "orders:\n  - name: RELAXED\n    value: 0\n  - name: ACQUIRE\n    value
 
 
 def declare[C: BaseModel](node: DeclarationNode[C], *files: pathlib.Path) -> DeclarationNode[C]:
-    node.sources.extend(files)
+    node.sources.extend(Source(file, node.owner, read_document(file)) for file in files)
     return node
 
 

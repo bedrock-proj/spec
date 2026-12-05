@@ -1,13 +1,12 @@
 """DeclarationNode: a node with a declaration file of its own, and the content parsed from that file."""
 
-import pathlib
 from typing import ClassVar, Self, cast, get_args
 
 from pydantic import BaseModel
-from ruamel.yaml import YAML
 
 from bedrock.declaration.tree.node import Node
 from bedrock.declaration.tree.node.declaration.array_index import ArrayIndex
+from bedrock.declaration.tree.node.declaration.source import Source
 from bedrock.declaration.tree.node.member import MemberNode
 
 
@@ -23,7 +22,7 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
     ) -> None:
         super().__init__(name, parent, owner=owner)
         self.array_index = array_index
-        self.sources: list[pathlib.Path] = []
+        self.sources: list[Source] = []
         """The files that declare this node: its own file first, then the files that extensions add to it."""
         self._content: C
 
@@ -49,7 +48,7 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
                 f"{self.compute_path()} has {len(self.sources)} files, and how to merge its files is not set"
             )
         # content_type is the type argument C of this class, so the parsed model is a C.
-        self._content = cast(C, self.content_type.model_validate(YAML(typ="safe").load(self.sources[0])))
+        self._content = cast(C, self.content_type.model_validate(self.sources[0].document))
         MemberNode.add_members(self, self._content)
 
     @property
