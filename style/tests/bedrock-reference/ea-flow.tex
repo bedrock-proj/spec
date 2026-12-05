@@ -1,0 +1,39 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock EA Flow Style Test}
+\newcommand{\BedrockRunningTitle}{EA-FLOW TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{EA Flow Style Test}{}{}
+\BedrockFrontMatter*
+\section{EA Calculation Flow Diagrams}
+
+\BedrockEaFlow{
+  caption={Indexed Base-Postincrement Address Generation},
+  start-label={BASE REGISTER},
+  start-text={Rn(b)},
+  start-update=post,
+  start-sign={+},
+  start-amount={size},
+  displacement-label={DISPLACEMENT},
+  displacement-text={displacement},
+  index-label={INDEX REGISTER},
+  index-text={Rn(x)},
+  index-update=pre,
+  index-sign={$-$},
+  index-amount={1},
+  scale-label={SCALE},
+  scale-text={scale},
+  result-label={OPERAND POINTER},
+  result-text={EFFECTIVE ADDRESS},
+  memory=true
+}
+
+\BedrockEaFlow{
+  caption={Immediate Operand Value},
+  start-label={IMMEDIATE DATA},
+  start-text={immediate},
+  result-label={OPERAND},
+  result-text={IMMEDIATE VALUE},
+  memory=false
+}
+\end{document}

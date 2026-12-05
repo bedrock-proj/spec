@@ -1,0 +1,41 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Instruction Style Test}
+\newcommand{\BedrockRunningTitle}{INSTRUCTION TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Instruction Style Test}{}{}
+\BedrockFrontMatter*
+\section{Instruction Reference}
+
+\BedrockInstructionGroupSection{Floating-Point Instructions}{sec:fp}
+
+\begin{BedrockInstruction}{FMOVCR}{Floating-Point Move Constant}{insn:FMOVCR}
+\BedrockInstructionField{Summary}{Loads a named architectural constant in the selected format.}
+\begin{BedrockSyntax}
+\BedrockCodeLine{FMOVCR.\{S|D\}(z) <fconst\_id>, Fn(d)}
+\end{BedrockSyntax}
+\BedrockInstructionField{Privilege}{Unprivileged}
+\BedrockFlagBlock{FLAGS}{4}{\texttt{Z} & \texttt{N} & \texttt{C} & \texttt{V}}{\texttt{0} & \texttt{0} & \texttt{0} & \texttt{*}}{\BedrockFlagLegendItem{0}{writes 0}\BedrockFlagLegendItem{*}{writes rule}}{\begin{BedrockFlagLines}\BedrockFlagLine{V}{1 when bounds check fails. Otherwise 0.}\end{BedrockFlagLines}}
+\BedrockFlagUnaffected{FFLAGS}{Not affected.}
+
+\BedrockInstructionDescriptionHeading{Detailed Semantics}
+\BedrockSemanticsItem{Effect}
+Loads the architectural constant indexed by \texttt{fconst\_id}.
+
+\begin{BedrockOperation}
+let val = (*@\BedrockDeclCodeLink{sail:read_const}{read\_const}@*)(size, fconst_id);
+write_freg(d, val)
+\end{BedrockOperation}
+
+\begin{BedrockInstructionForm}
+\BedrockInstructionFormsHeading
+\BedrockInstructionRestrictionsHeading
+\BedrockInstructionRestrictionRow{Operand constraint}{\texttt{dst} excludes \texttt{IMM}.}
+\end{BedrockInstructionForm}
+\end{BedrockInstruction}
+
+\section{Sail Helpers}
+\begin{BedrockSailEntry}{sail:read_const}{read\_const}{val read\_const : (size\_t, fconst\_id) -> bits(64)}
+Reads the architectural floating-point constant table entry.
+\end{BedrockSailEntry}
+\end{document}

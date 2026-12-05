@@ -1,0 +1,23 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bedrock-reference/declaration}[2026/12/04 Bedrock declaration anchors, references, ranges, and TBD marker]
+
+\RequirePackage{amsmath}
+\RequirePackage{hyperref}
+
+% Allow line breaks after underscores in long architectural names, while keeping PDF bookmarks plain.
+\DeclareRobustCommand{\_}{\ifmmode\text{\textunderscore}\else\textunderscore\allowbreak\fi}
+\pdfstringdefDisableCommands{\def\_{\textunderscore}}
+
+\newcommand{\BedrockBreakableName}[1]{{\def\_{\textunderscore\allowbreak}\texttt{#1}}}
+
+% Horizontal mode first so a phantomsection inside a p{} cell does not insert a blank line.
+\newcommand{\BedrockAnchor}[1]{%
+  \leavevmode\if\relax\detokenize{#1}\relax\else\phantomsection\label{#1}\fi}
+
+\newcommand{\BedrockDeclLink}[2]{\hyperref[#1]{#2}}
+\newcommand{\BedrockDeclCodeLink}[2]{\hyperref[#1]{\BedrockBreakableName{#2}}}
+\newcommand{\BedrockDeclCode}[1]{\BedrockBreakableName{#1}}
+\newcommand{\BedrockDeclRange}[2]{\texttt{#1}--\texttt{#2}}
+\newcommand{\BedrockTBD}{\enspace\textsf{\footnotesize\bfseries TBD}}
+
+\endinput

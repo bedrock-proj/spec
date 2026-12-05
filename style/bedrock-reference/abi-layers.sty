@@ -1,19 +1,24 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesFile{bedrock-reference/abi-layers-diagram.sty}[2026/12/03 Bedrock reference ABI layers diagram]
+\ProvidesPackage{bedrock-reference/abi-layers}[2026/12/04 Bedrock architecture and ABI layers diagram]
 
-% The architecture and ABI layers that every Bedrock specification document shows. #1 is the layer that the document
-% specifies: 0 for the ISA specification, 1 through 4 for a core ABI layer. That layer is shaded and marked as this
-% document. The diagram has no caption and no figure number: the heading of its section names it.
+\RequirePackage{needspace}
+\RequirePackage{tikz}
+\RequirePackage{bedrock-reference/caption}
+\RequirePackage{bedrock-reference/diagram}
+
 \newcommand{\BedrockAbiLayerName}[1]{%
   \ifcase#1 Architecture / ISA specification\or 1. Binary Format ABI\or 2. Language ABI\or
   3. Language Standard Library ABI\or 4. Application ABI\fi}
-\newcommand{\BedrockAbiLayersDiagram}[1]{%
+
+% Optional #1: figure caption (e.g. ISA Overview chapter); omitted for uncaptioned ABI scope sections.
+% Mandatory #2: 0 for ISA, 1..4 for Core ABI layer.
+\NewDocumentCommand{\BedrockAbiLayersDiagram}{o m}{%
   \Needspace{2.6in}%
   \begin{center}\vspace{3pt}%
   \begin{tikzpicture}[x=1in,y=1in,every node/.style={font=\scriptsize}]%
   \tikzset{bedrockLayer/.style={minimum width=2.80in,minimum height=0.26in,font=\scriptsize\bfseries}}%
   \foreach \layer in {1,...,4} {%
-    \ifnum\layer=#1\relax
+    \ifnum\layer=#2\relax
       \node[bedrockLayer,bedrockFlowMemory] at (0,{0.34*(\layer-1)})
         {\BedrockAbiLayerName{\layer}\ (this document)};%
     \else
@@ -23,7 +28,7 @@
   \node[font=\scriptsize\bfseries] at (0,1.27) {Core ABI layers};
   \draw[bedrockFlowNode] (1.55,-0.13) rectangle (2.40,1.15);
   \node[align=center] at (1.975,0.51) {\textbf{Platform / OS ABI}\\spans layers\\1 through 4};
-  \ifnum#1=0\relax
+  \ifnum#2=0\relax
     \node[bedrockFlowMemory,minimum width=3.80in,minimum height=0.36in,align=center] at (0.50,-0.43)
       {\textbf{\BedrockAbiLayerName{0}}\\this document};
   \else
@@ -32,6 +37,7 @@
   \fi
   \draw[bedrockFlowArrow] (-1.60,-0.13) -- node[left,align=right] {higher-level\\ABI layers} (-1.60,1.15);
   \end{tikzpicture}%
+  \IfValueT{#1}{\BedrockFigureCaption{#1}}%
   \end{center}}
 
 \endinput

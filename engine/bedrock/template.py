@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +56,13 @@ class TemplateResolver:
                         candidates.append((root_dir, path))
         return candidates
 
-    def resolve(self, target: object, macro_name: str) -> Callable[..., Any]:
+    def resolve(
+        self,
+        target: object,
+        macro_name: str,
+        *,
+        context: Mapping[str, Any] | None = None,
+    ) -> Callable[..., Any]:
         """Find the unique macro named `macro_name` for `target`'s type MRO across registered template roots."""
         if isinstance(target, type):
             target_type: type[Any] = target
@@ -69,7 +75,8 @@ class TemplateResolver:
         for root_dir, template_path in candidates:
             rel_template = template_path.relative_to(root_dir).as_posix()
             env = self.environment.overlay(loader=FileSystemLoader(root_dir))
-            module = env.get_template(rel_template).module
+            template = env.get_template(rel_template)
+            module = template.make_module(dict(context)) if context is not None else template.module
             attr = getattr(module, macro_name, None)
             if isinstance(attr, Macro):
                 matches.append((template_path, attr))

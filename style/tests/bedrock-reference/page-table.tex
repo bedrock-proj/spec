@@ -1,0 +1,54 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Page Table Style Test}
+\newcommand{\BedrockRunningTitle}{PAGE-TABLE TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Page Table Style Test}{}{}
+\BedrockFrontMatter
+\section{Page Table Walk Diagrams}
+
+\begin{BedrockPageWalk}[
+  bits=64,
+  root={\texttt{PTCR.ROOT}},
+  pointer-label={\texttt{KIND} = 1: \texttt{NEXT\_TABLE}},
+  leaf-label={\texttt{KIND} = 0: \texttt{FRAME}}
+]{LA45 Three-Level Page Walk}
+  \BedrockPageWalkLinearCell{SIGN}{63}{45}
+  \BedrockPageWalkLinearCell{L3}{44}{36}
+  \BedrockPageWalkLinearCell{L2}{35}{24}
+  \BedrockPageWalkLinearCell{L1}{23}{12}
+  \BedrockPageWalkLinearCell{OFFSET}{11}{0}
+
+  \BedrockPageWalkLevel{L3}{4 KiB L3 table object}{L3 descriptor}
+  \BedrockPageWalkLevel{L2}{32 KiB L2 table object}{L2 descriptor}
+  \BedrockPageWalkLevel{L1}{32 KiB L1 table object}{L1 descriptor}
+
+  \BedrockPageWalkPhysicalCell{FRAME}{51}{12}
+  \BedrockPageWalkPhysicalCell{OFFSET}{11}{0}
+\end{BedrockPageWalk}
+
+\begin{BedrockPageWalk}[
+  bits=48,
+  root={\texttt{CR.ROOT}},
+  pointer-label={\texttt{P} = 1: \texttt{NEXT}},
+  leaf-label={\texttt{P} = 0: \texttt{PFN}},
+  linear-label={virtual},
+  physical-label={physical},
+  canonical-label={sign check}
+]{Compact Four-Level Page Walk}
+  \BedrockPageWalkLinearCell{S}{47}{40}
+  \BedrockPageWalkLinearCell{D4}{39}{32}
+  \BedrockPageWalkLinearCell{D3}{31}{24}
+  \BedrockPageWalkLinearCell{D2}{23}{16}
+  \BedrockPageWalkLinearCell{D1}{15}{8}
+  \BedrockPageWalkLinearCell{PG}{7}{0}
+
+  \BedrockPageWalkLevel{D4}{256 B D4 table}{D4 entry}
+  \BedrockPageWalkLevel{D3}{256 B D3 table}{D3 entry}
+  \BedrockPageWalkLevel{D2}{256 B D2 table}{D2 entry}
+  \BedrockPageWalkLevel{D1}{256 B D1 table}{D1 entry}
+
+  \BedrockPageWalkPhysicalCell{PFN}{39}{8}
+  \BedrockPageWalkPhysicalCell{PG}{7}{0}
+\end{BedrockPageWalk}
+\end{document}

@@ -1,5 +1,93 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesFile{bedrock-reference/document.sty}[2026/08/26 Bedrock reference document commands]
+\ProvidesPackage{bedrock-reference/document}[2026/12/04 Bedrock reference document geometry, fonts, headings, and front matter]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{geometry}
+\geometry{paperwidth=6.93in,paperheight=9.11in,inner=0.56in,outer=0.46in,top=0.66in,bottom=0.66in,headheight=14pt}
+\RequirePackage{amsmath}
+\RequirePackage{enumitem}
+\RequirePackage{etoolbox}
+\RequirePackage{needspace}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage[table]{xcolor}
+\RequirePackage{hyperref}
+
+\providecommand{\BedrockArchitectureName}{Bedrock}
+\providecommand{\BedrockDocumentTitle}{Bedrock Reference}
+\providecommand{\BedrockRunningTitle}{REFERENCE}
+\providecommand{\BedrockFooterTitle}{BEDROCK ARCHITECTURE}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  pdfauthor={Bedrock Architecture},
+  pdftitle={\BedrockDocumentTitle}
+}
+
+\definecolor{RuleGray}{gray}{0.18}
+\definecolor{LightRule}{gray}{0.80}
+\definecolor{BedrockMuted}{gray}{0.38}
+\definecolor{BedrockHeaderFill}{gray}{0.93}
+\definecolor{BedrockFixedFill}{gray}{0.86}
+\definecolor{BedrockVariableFill}{gray}{0.97}
+\definecolor{BedrockReservedFill}{gray}{0.94}
+
+\renewcommand{\@pnumwidth}{2.2em}
+\renewcommand{\@tocrmarg}{3.0em}
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{1.5em}{3.2em}}
+\renewcommand*{\l@subsubsection}{\@dottedtocline{3}{3.8em}{3.8em}}
+\renewcommand*{\l@figure}{\@dottedtocline{1}{1.5em}{3.5em}}
+\let\l@table\l@figure
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\AtBeginDocument{\raggedright}
+\emergencystretch=2em
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\raggedbottom
+\setlist[itemize]{leftmargin=1.0em,itemsep=1pt,topsep=2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small \BedrockArchitectureName}
+\fancyhead[RO]{\small \BedrockRunningTitle}
+\fancyfoot[LE,RO]{\small\thepage}
+\fancyfoot[LO,RE]{\small \BedrockFooterTitle}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\BedrockPartLabel}{%
+  \parbox{\textwidth}{%
+    \color{RuleGray}\bfseries\fontsize{22}{26}\selectfont
+    \MakeUppercase{\partname}\ \thepart
+    \hfill\color{BedrockMuted}\normalfont\small
+    \MakeUppercase{\BedrockArchitectureName}\ ARCHITECTURE\par}}
+
+\titleformat{\part}[display]
+  {\raggedright\normalfont}
+  {\BedrockPartLabel}
+  {1.20em}
+  {\color{RuleGray}\bfseries\fontsize{30}{34}\selectfont}
+  [\vspace{1.05em}{\color{RuleGray}\rule{\textwidth}{0.65pt}}]
+\titleformat{\section}{\large\bfseries\MakeUppercase}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\part}{0pt}{0pt}{0pt}
+\titlespacing*{\section}{0pt}{1.2em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.45em}
+\titlespacing*{\subsubsection}{0pt}{0.7em}{0.35em}
+
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\renewcommand{\thefigure}{\thesection-\arabic{figure}}
+\renewcommand{\thetable}{\thesection-\arabic{table}}
 
 \newcommand{\BedrockMakeTitlePage}[3]{%
   \pagenumbering{roman}
@@ -18,22 +106,15 @@
   \vfill
   \end{titlepage}}
 
-% The list of figures appears only when the previous run numbered a figure: a numbered figure caption marks the
-% document, and the end of the document records the mark in the aux file, which the front matter reads.
-\makeatletter
-\AtEndDocument{\ifdefined\BedrockDocumentHasFigure
-  \immediate\write\@auxout{\gdef\string\BedrockDocumentHadFigure{}}\fi}
-\makeatother
-\newcommand{\BedrockFrontMatter}{%
+\NewDocumentCommand{\BedrockFrontMatter}{s}{%
   \tableofcontents
   \clearpage
   \listoftables
   \clearpage
-  \ifdefined\BedrockDocumentHadFigure
+  \IfBooleanF{#1}{%
     \listoffigures
     \clearpage
-  \fi
+  }%
   \pagenumbering{arabic}}
-
 
 \endinput

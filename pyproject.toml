@@ -170,8 +170,6 @@ ignore_errors = true
 module = [
     # Area 5.1 (common loader & tests)
     "tests.conftest",
-    # Area 5.2 (latex & build)
-    "tests.test_build",
     # Area 5.3-5.5 (ISA model)
     "tests.test_condition_code_load",
     "tests.test_control_register_load",
@@ -245,7 +243,7 @@ layers = [
     "elf",
     "document | tablegen | statement | import_contract",
     "base : control_register : cpuid : debug : ea : event : instruction : isa : notation : opcode_space : operand_table : page_table : register : reset : size : slot_record : stack_record : state_record : table_values : unit : value_constraint : variant",
-    "generator",
+    "latex",
     "chapter | term",
     "declaration | template",
 ]
@@ -285,7 +283,7 @@ source_modules = [
     "bedrock.vector.extension", "bedrock.vector.max_vlen", "bedrock.vector.operand", "bedrock.vector.width",
 ]
 forbidden_modules = [
-    "bedrock.statement", "bedrock.document", "bedrock.generator", "bedrock.template", "bedrock.tablegen",
+    "bedrock.statement", "bedrock.document", "bedrock.latex", "bedrock.template", "bedrock.tablegen",
     "bedrock.fp.document", "bedrock.fp.statement", "bedrock.fp.tablegen",
     "bedrock.fptransa.document", "bedrock.vector.statement", "bedrock.vector.tablegen",
 ]
@@ -299,7 +297,7 @@ source_modules = [
     "bedrock.c_abi.returns", "bedrock.c_abi.stack",
 ]
 forbidden_modules = [
-    "bedrock.elf.document", "bedrock.document", "bedrock.tablegen", "bedrock.generator", "bedrock.template",
+    "bedrock.elf.document", "bedrock.document", "bedrock.tablegen", "bedrock.latex", "bedrock.template",
 ]
 
 [[tool.importlinter.contracts]]
@@ -321,7 +319,7 @@ source_modules = [
     "bedrock.elf.linking", "bedrock.elf.loading", "bedrock.elf.owner", "bedrock.elf.property", "bedrock.elf.relocation",
     "bedrock.elf.slot_list", "bedrock.elf.statement", "bedrock.elf.tls", "bedrock.elf.words",
 ]
-forbidden_modules = ["bedrock.document", "bedrock.tablegen", "bedrock.generator", "bedrock.template"]
+forbidden_modules = ["bedrock.document", "bedrock.tablegen", "bedrock.latex", "bedrock.template"]
 
 [[tool.importlinter.contracts]]
 name = "Only the document generators use the common generator"
@@ -330,7 +328,7 @@ source_modules = [
     "bedrock.tablegen", "bedrock.statement", "bedrock.import_contract",
     "bedrock.fp.statement", "bedrock.fp.tablegen", "bedrock.vector.statement", "bedrock.vector.tablegen",
 ]
-forbidden_modules = ["bedrock.generator"]
+forbidden_modules = ["bedrock.latex"]
 
 [[tool.importlinter.contracts]]
 name = "Models, chapter, term, assembler, and import_contract do not use templates"
@@ -353,7 +351,7 @@ forbidden_modules = ["bedrock.import_contract"]
 name = "The base engine does not know an extension's engine"
 type = "forbidden"
 source_modules = [
-    "bedrock.declaration", "bedrock.chapter", "bedrock.term", "bedrock.template", "bedrock.generator",
+    "bedrock.declaration", "bedrock.chapter", "bedrock.term", "bedrock.template", "bedrock.latex",
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.notation", "bedrock.opcode_space", "bedrock.operand_table",
     "bedrock.page_table", "bedrock.register", "bedrock.reset", "bedrock.size", "bedrock.slot_record",

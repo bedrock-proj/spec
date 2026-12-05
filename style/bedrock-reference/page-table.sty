@@ -1,0 +1,264 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bedrock-reference/page-table}[2026/12/04 Bedrock page table walk diagrams]
+
+\RequirePackage{needspace}
+\RequirePackage{tikz}
+\RequirePackage{bedrock-reference/caption}
+\RequirePackage{bedrock-reference/diagram}
+\RequirePackage{bedrock-reference/layout}
+
+\ExplSyntaxOn
+% Geometry in inches, matching the reference specification layout (U-239).
+\fp_const:Nn \c_bedrock_pt_bit_fp           { 0.08 }
+\fp_const:Nn \c_bedrock_pt_bar_h_fp         { 0.22 }
+\fp_const:Nn \c_bedrock_pt_table_x_fp       { 0.95 }
+\fp_const:Nn \c_bedrock_pt_table_w_fp       { 1.20 }
+\fp_const:Nn \c_bedrock_pt_entry_x_fp       { 2.70 }
+\fp_const:Nn \c_bedrock_pt_entry_w_fp       { 0.90 }
+\fp_const:Nn \c_bedrock_pt_canonical_y_fp   { -0.50 }
+\fp_const:Nn \c_bedrock_pt_root_y_fp        { -1.00 }
+\fp_const:Nn \c_bedrock_pt_first_row_y_fp   { -1.50 }
+\fp_const:Nn \c_bedrock_pt_row_pitch_fp     { 0.65 }
+\fp_const:Nn \c_bedrock_pt_phys_drop_fp     { 0.80 }
+\fp_const:Nn \c_bedrock_pt_lane_x_fp        { 3.30 }
+\fp_const:Nn \c_bedrock_pt_lane_pitch_fp    { 0.15 }
+\fp_const:Nn \c_bedrock_pt_bend_y_fp        { -0.12 }
+\fp_const:Nn \c_bedrock_pt_bend_pitch_fp    { 0.08 }
+
+\int_new:N \l_bedrock_pt_bits_int
+\tl_new:N \l_bedrock_pt_root_tl
+\tl_new:N \l_bedrock_pt_ptr_label_tl
+\tl_new:N \l_bedrock_pt_leaf_label_tl
+\tl_new:N \l_bedrock_pt_linear_label_tl
+\tl_new:N \l_bedrock_pt_physical_label_tl
+\tl_new:N \l_bedrock_pt_canonical_label_tl
+
+\keys_define:nn { bedrock/page-walk }
+  {
+    bits            .int_set:N = \l_bedrock_pt_bits_int,
+    bits            .initial:n = 64,
+    root            .tl_set:N = \l_bedrock_pt_root_tl,
+    pointer-label   .tl_set:N = \l_bedrock_pt_ptr_label_tl,
+    leaf-label      .tl_set:N = \l_bedrock_pt_leaf_label_tl,
+    linear-label    .tl_set:N = \l_bedrock_pt_linear_label_tl,
+    linear-label    .initial:n = linear~address,
+    physical-label  .tl_set:N = \l_bedrock_pt_physical_label_tl,
+    physical-label  .initial:n = physical~address,
+    canonical-label .tl_set:N = \l_bedrock_pt_canonical_label_tl,
+    canonical-label .initial:n = canonical~check,
+  }
+
+\bool_new:N \l_bedrock_pt_collect_bool
+\seq_new:N \l_bedrock_pt_linear_seq
+\seq_new:N \l_bedrock_pt_levels_seq
+\seq_new:N \l_bedrock_pt_physical_seq
+
+\cs_new:Npn \__bedrock_pt_cell_left:n #1
+  { \fp_eval:n { (\l_bedrock_pt_bits_int - 1 - (#1)) * \c_bedrock_pt_bit_fp } }
+
+\cs_new:Npn \__bedrock_pt_cell_right:n #1
+  { \fp_eval:n { (\l_bedrock_pt_bits_int - (#1)) * \c_bedrock_pt_bit_fp } }
+
+\cs_new:Npn \__bedrock_pt_cell_center:nn #1 #2
+  { \fp_eval:n { (\__bedrock_pt_cell_left:n {#1} + \__bedrock_pt_cell_right:n {#2}) / 2 } }
+
+\NewDocumentCommand{\BedrockPageWalkLinearCell}{m m m}
+  {
+    \bool_if:NT \l_bedrock_pt_collect_bool
+      { \seq_put_right:Nn \l_bedrock_pt_linear_seq { {#1}{#2}{#3} } }
+  }
+
+\NewDocumentCommand{\BedrockPageWalkLevel}{m m m}
+  {
+    \bool_if:NT \l_bedrock_pt_collect_bool
+      { \seq_put_right:Nn \l_bedrock_pt_levels_seq { {#1}{#2}{#3} } }
+  }
+
+\NewDocumentCommand{\BedrockPageWalkPhysicalCell}{m m m}
+  {
+    \bool_if:NT \l_bedrock_pt_collect_bool
+      { \seq_put_right:Nn \l_bedrock_pt_physical_seq { {#1}{#2}{#3} } }
+  }
+
+\cs_new_protected:Nn \__bedrock_pt_draw_bar:nnn
+  {
+    % #1 seq name, #2 y, #3 row label
+    \seq_map_indexed_inline:Nn #1
+      { \__bedrock_pt_draw_cell:w ##2 {#2} \q_stop }
+    \seq_get_left:NN #1 \l_tmpa_tl
+    \exp_last_unbraced:NV \__bedrock_pt_bar_first_left:nnn \l_tmpa_tl
+    \node[anchor=east,font=\scriptsize]
+      at (\fp_eval:n { \l_tmpa_fp - 0.06 }, \fp_eval:n { (#2) + \c_bedrock_pt_bar_h_fp / 2 }) {#3};
+    \node[font=\BedrockFormatBitPositionFont,anchor=south,inner~sep=0pt]
+      at (\fp_eval:n { \l_bedrock_pt_bits_int * \c_bedrock_pt_bit_fp - \c_bedrock_pt_bit_fp / 2 },
+          \fp_eval:n { (#2) + \c_bedrock_pt_bar_h_fp + 0.04 }) {0};
+  }
+
+\cs_new_protected:Npn \__bedrock_pt_bar_first_left:nnn #1 #2 #3
+  { \fp_set:Nn \l_tmpa_fp { \__bedrock_pt_cell_left:n {#2} } }
+
+\cs_new_protected:Npn \__bedrock_pt_draw_cell:w #1 #2 #3 #4 \q_stop
+  {
+    \fp_set:Nn \l_tmpa_fp { \__bedrock_pt_cell_left:n {#2} }
+    \fp_set:Nn \l_tmpb_fp { \__bedrock_pt_cell_right:n {#3} }
+    \path[bedrockLayoutSlot]
+      (\fp_use:N \l_tmpa_fp, #4) rectangle
+      (\fp_use:N \l_tmpb_fp, \fp_eval:n { (#4) + \c_bedrock_pt_bar_h_fp });
+    \node[font=\BedrockFormatFieldFont,inner~sep=0pt]
+      at (\fp_eval:n { (\l_tmpa_fp + \l_tmpb_fp) / 2 }, \fp_eval:n { (#4) + \c_bedrock_pt_bar_h_fp / 2 }) {#1};
+    \node[font=\BedrockFormatBitPositionFont,anchor=south,inner~sep=0pt]
+      at (\fp_eval:n { \l_tmpa_fp + \c_bedrock_pt_bit_fp / 2 },
+          \fp_eval:n { (#4) + \c_bedrock_pt_bar_h_fp + 0.04 }) {#2};
+  }
+
+\cs_new:Npn \__bedrock_pt_find_linear_cell:n #1
+  {
+    % Returns {name}{msb}{lsb} matching #1 in \l_bedrock_pt_linear_seq
+    \seq_map_inline:Nn \l_bedrock_pt_linear_seq
+      { \__bedrock_pt_match_name:w ##1 {#1} \q_stop }
+  }
+
+\tl_new:N \l_bedrock_pt_matched_msb_tl
+\tl_new:N \l_bedrock_pt_matched_lsb_tl
+
+\cs_new_protected:Npn \__bedrock_pt_match_name:w #1 #2 #3 #4 \q_stop
+  {
+    \str_if_eq:nnT {#1} {#4}
+      {
+        \tl_set:Nn \l_bedrock_pt_matched_msb_tl {#2}
+        \tl_set:Nn \l_bedrock_pt_matched_lsb_tl {#3}
+      }
+  }
+
+\NewDocumentEnvironment{BedrockPageWalk}{O{} m +b}
+  {
+    \group_begin:
+    \keys_set:nn { bedrock/page-walk } { #1 }
+    \seq_clear:N \l_bedrock_pt_linear_seq
+    \seq_clear:N \l_bedrock_pt_levels_seq
+    \seq_clear:N \l_bedrock_pt_physical_seq
+    \bool_set_true:N \l_bedrock_pt_collect_bool
+    #3
+    \bool_set_false:N \l_bedrock_pt_collect_bool
+
+    \int_set:Nn \l_tmpa_int { \seq_count:N \l_bedrock_pt_levels_seq }
+    \int_compare:nNnTF { \l_tmpa_int } < { 1 }
+      { \PackageError{bedrock-reference}{BedrockPageWalk~has~no~levels}{Add~at~least~one~\BedrockPageWalkLevel.} }
+      {}
+
+    \fp_set:Nn \l_tmpa_fp { \c_bedrock_pt_first_row_y_fp - \c_bedrock_pt_row_pitch_fp * (\l_tmpa_int - 1) - \c_bedrock_pt_phys_drop_fp }
+    \fp_set:Nn \l_tmpb_fp { 0.90 - \l_tmpa_fp }
+    \Needspace{\fp_to_decimal:n { \l_tmpb_fp }in}%
+    \begin{center}\vspace{3pt}%
+    \begin{tikzpicture}[x=1in,y=1in,every~node/.style={font=\scriptsize}]%
+    \tikzset{
+      bedrockWalkBox/.style={bedrockFlowNode,minimum~height=0.20in,font=\scriptsize},
+      bedrockWalkField/.style={draw=RuleGray,densely~dashed,line~width=0.45pt,-{Stealth[length=3pt]}},
+    }%
+
+    \__bedrock_pt_draw_bar:nnn \l_bedrock_pt_linear_seq { 0 } { \l_bedrock_pt_linear_label_tl }
+
+    % Sign cell is the first cell of the linear address bar.
+    \seq_get_left:NN \l_bedrock_pt_linear_seq \l_tmpa_tl
+    \exp_last_unbraced:NV \__bedrock_pt_set_matched:nnn \l_tmpa_tl
+    \fp_set:Nn \l_tmpb_fp { \__bedrock_pt_cell_center:nn { \l_bedrock_pt_matched_msb_tl } { \l_bedrock_pt_matched_lsb_tl } }
+    \node[bedrockFlowOperation,minimum~height=0.20in,font=\scriptsize] (canonical)
+      at (\fp_use:N \l_tmpb_fp, \fp_use:N \c_bedrock_pt_canonical_y_fp) { \l_bedrock_pt_canonical_label_tl };
+    \draw[bedrockWalkField] (\fp_use:N \l_tmpb_fp, 0) -- (canonical.north);
+
+    \node[bedrockFlowMemory,minimum~width=\fp_use:N \c_bedrock_pt_table_w_fp in,minimum~height=0.20in,font=\scriptsize] (root)
+      at (\fp_use:N \c_bedrock_pt_table_x_fp, \fp_use:N \c_bedrock_pt_root_y_fp) { \l_bedrock_pt_root_tl };
+
+    \int_zero:N \l_tmpb_int
+    \seq_map_inline:Nn \l_bedrock_pt_levels_seq
+      { \__bedrock_pt_draw_level:w ##1 \q_stop }
+
+    % Physical address bar at bottom.
+    \fp_set:Nn \l_tmpa_fp { \c_bedrock_pt_first_row_y_fp - \c_bedrock_pt_row_pitch_fp * (\l_tmpa_int - 1) - \c_bedrock_pt_phys_drop_fp }
+    \__bedrock_pt_draw_bar:nnn \l_bedrock_pt_physical_seq { \fp_use:N \l_tmpa_fp } { \l_bedrock_pt_physical_label_tl }
+
+    \draw[bedrockFlowArrow] (e\int_eval:n { \l_tmpa_int - 1 }) --
+      node[font=\scriptsize,left] { \l_bedrock_pt_leaf_label_tl }
+      (\fp_use:N \c_bedrock_pt_entry_x_fp, \fp_eval:n { \l_tmpa_fp + \c_bedrock_pt_bar_h_fp });
+
+    % Offset cell is the last cell of the linear address bar.
+    \seq_get_right:NN \l_bedrock_pt_linear_seq \l_tmpa_tl
+    \exp_last_unbraced:NV \__bedrock_pt_set_matched:nnn \l_tmpa_tl
+    \fp_set:Nn \l_tmpb_fp { \__bedrock_pt_cell_center:nn { \l_bedrock_pt_matched_msb_tl } { \l_bedrock_pt_matched_lsb_tl } }
+    \draw[bedrockWalkField] (\fp_use:N \l_tmpb_fp, 0) --
+      (\fp_use:N \l_tmpb_fp, \fp_eval:n { \l_tmpa_fp + \c_bedrock_pt_bar_h_fp });
+
+    \end{tikzpicture}%
+    \BedrockFigureCaption{#2}%
+    \end{center}%
+    \group_end:
+  }{}
+
+\cs_new_protected:Nn \__bedrock_pt_set_matched:nnn
+  {
+    \tl_set:Nn \l_bedrock_pt_matched_msb_tl {#2}
+    \tl_set:Nn \l_bedrock_pt_matched_lsb_tl {#3}
+  }
+
+\fp_new:N \l_bedrock_pt_row_y_fp
+\fp_new:N \l_bedrock_pt_lane_pos_fp
+\fp_new:N \l_bedrock_pt_left_edge_fp
+\fp_new:N \l_bedrock_pt_right_edge_fp
+\fp_new:N \l_bedrock_pt_src_fp
+\fp_new:N \l_bedrock_pt_bend_pos_fp
+
+\cs_new_protected:Npn \__bedrock_pt_draw_level:w #1 #2 #3 \q_stop
+  {
+    \fp_set:Nn \l_bedrock_pt_row_y_fp { \c_bedrock_pt_first_row_y_fp - \c_bedrock_pt_row_pitch_fp * \l_tmpb_int }
+    \node[bedrockWalkBox,minimum~width=\fp_use:N \c_bedrock_pt_table_w_fp in]
+      (t\int_use:N \l_tmpb_int) at (\fp_use:N \c_bedrock_pt_table_x_fp, \fp_use:N \l_bedrock_pt_row_y_fp) {#2};
+    \node[bedrockWalkBox,minimum~width=\fp_use:N \c_bedrock_pt_entry_w_fp in]
+      (e\int_use:N \l_tmpb_int) at (\fp_use:N \c_bedrock_pt_entry_x_fp, \fp_use:N \l_bedrock_pt_row_y_fp) {#3};
+    \draw[bedrockFlowArrow] (t\int_use:N \l_tmpb_int) -- (e\int_use:N \l_tmpb_int);
+
+    \int_compare:nNnTF { \l_tmpb_int } = { 0 }
+      { \draw[bedrockFlowArrow] (root) -- (t0); }
+      {
+        \draw[bedrockFlowArrow] (e\int_eval:n { \l_tmpb_int - 1 }.south) -- ++(0,-0.16) -|
+          node[font=\scriptsize,pos=0.25,above] { \l_bedrock_pt_ptr_label_tl }
+          (t\int_use:N \l_tmpb_int.north);
+      }
+
+    \tl_clear:N \l_bedrock_pt_matched_msb_tl
+    \__bedrock_pt_find_linear_cell:n {#1}
+    \tl_if_empty:NT \l_bedrock_pt_matched_msb_tl
+      { \PackageError{bedrock-reference}{No~linear~cell~matching~level~`#1'}{Declare~a~matching~BedrockPageWalkLinearCell.} }
+    \fp_set:Nn \l_bedrock_pt_left_edge_fp  { \__bedrock_pt_cell_left:n { \l_bedrock_pt_matched_msb_tl } }
+    \fp_set:Nn \l_bedrock_pt_right_edge_fp { \__bedrock_pt_cell_right:n { \l_bedrock_pt_matched_lsb_tl } }
+    \fp_set:Nn \l_bedrock_pt_src_fp        { (\l_bedrock_pt_left_edge_fp + \l_bedrock_pt_right_edge_fp) / 2 }
+    \fp_set:Nn \l_bedrock_pt_lane_pos_fp   { \c_bedrock_pt_lane_x_fp + \c_bedrock_pt_lane_pitch_fp * \l_tmpb_int }
+
+    \fp_compare:nNnTF { \l_bedrock_pt_left_edge_fp } > { \l_bedrock_pt_lane_pos_fp }
+      { \__bedrock_pt_route_bent:n { \int_use:N \l_tmpb_int } }
+      {
+        \fp_compare:nNnTF { \l_bedrock_pt_lane_pos_fp } > { \l_bedrock_pt_right_edge_fp }
+          { \__bedrock_pt_route_bent:n { \int_use:N \l_tmpb_int } }
+          {
+            \draw[bedrockWalkField]
+              (\fp_use:N \l_bedrock_pt_lane_pos_fp, 0) --
+              (\fp_use:N \l_bedrock_pt_lane_pos_fp, \fp_use:N \l_bedrock_pt_row_y_fp) --
+              (e\int_use:N \l_tmpb_int.east);
+          }
+      }
+    \int_incr:N \l_tmpb_int
+  }
+
+\cs_new_protected:Nn \__bedrock_pt_route_bent:n
+  {
+    \fp_set:Nn \l_bedrock_pt_bend_pos_fp
+      { \c_bedrock_pt_bend_y_fp - \c_bedrock_pt_bend_pitch_fp * (\l_tmpa_int - 1 - (#1)) }
+    \draw[bedrockWalkField]
+      (\fp_use:N \l_bedrock_pt_src_fp, 0) --
+      (\fp_use:N \l_bedrock_pt_src_fp, \fp_use:N \l_bedrock_pt_bend_pos_fp) --
+      (\fp_use:N \l_bedrock_pt_lane_pos_fp, \fp_use:N \l_bedrock_pt_bend_pos_fp) --
+      (\fp_use:N \l_bedrock_pt_lane_pos_fp, \fp_use:N \l_bedrock_pt_row_y_fp) --
+      (e#1.east);
+  }
+\ExplSyntaxOff
+
+\endinput

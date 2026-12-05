@@ -1,0 +1,218 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bedrock-reference/record}[2026/12/04 Bedrock memory record and stack frame diagrams]
+
+\RequirePackage{needspace}
+\RequirePackage{tikz}
+\RequirePackage{bedrock-reference/caption}
+\RequirePackage{bedrock-reference/diagram}
+
+\ExplSyntaxOn
+% ---- Memory record diagrams (2-pass self height measurement) ----
+\bool_new:N \l_bedrock_rec_measuring_bool
+\fp_new:N \l_bedrock_rec_cursor_fp
+\fp_new:N \l_bedrock_rec_series_top_fp
+\tl_new:N \l_bedrock_rec_series_size_tl
+
+\fp_const:Nn \c_bedrock_rec_left_fp    { 1.18 }
+\fp_const:Nn \c_bedrock_rec_right_fp   { 4.18 }
+\fp_const:Nn \c_bedrock_rec_center_fp  { 2.68 }
+\fp_const:Nn \c_bedrock_rec_offset_fp  { 1.02 }
+\fp_const:Nn \c_bedrock_rec_brace_fp   { 4.30 }
+\fp_const:Nn \c_bedrock_rec_yscale_fp  { 0.16 }
+
+\cs_new_protected:Nn \__bedrock_rec_draw_box:nnnn
+  {
+    % #1 style, #2 offset text (may be empty), #3 row units, #4 body text
+    \bool_if:NTF \l_bedrock_rec_measuring_bool
+      {
+        \fp_add:Nn \l_bedrock_rec_cursor_fp { #3 }
+      }
+      {
+        \tl_if_empty:nF {#2}
+          {
+            \node[anchor=east,align=right] at
+              (\fp_use:N \c_bedrock_rec_offset_fp, \fp_eval:n { -\l_bedrock_rec_cursor_fp }) {#2};
+          }
+        \fp_set:Nn \l_tmpa_fp { -\l_bedrock_rec_cursor_fp }
+        \fp_set:Nn \l_tmpb_fp { -\l_bedrock_rec_cursor_fp - (#3) }
+        \path[#1]
+          (\fp_use:N \c_bedrock_rec_left_fp, \fp_use:N \l_tmpa_fp) rectangle
+          (\fp_use:N \c_bedrock_rec_right_fp, \fp_use:N \l_tmpb_fp);
+        \node[align=center] at
+          (\fp_use:N \c_bedrock_rec_center_fp, \fp_eval:n { (\l_tmpa_fp + \l_tmpb_fp) / 2 }) {#4};
+        \fp_add:Nn \l_bedrock_rec_cursor_fp { #3 }
+      }
+  }
+
+\NewDocumentCommand{\BedrockMemoryRecordSlot}{O{2} m m}
+  {
+    \__bedrock_rec_draw_box:nnnn { bedrockLayoutSlot } {#2} {#1} {#3}
+  }
+
+\NewDocumentCommand{\BedrockMemoryRecordZeroSlot}{O{2} m m}
+  {
+    \__bedrock_rec_draw_box:nnnn { bedrockLayoutReserved } {#2} {#1} {#3}
+  }
+
+\NewDocumentCommand{\BedrockMemoryRecordSeriesBegin}{m m}
+  {
+    \bool_if:NF \l_bedrock_rec_measuring_bool
+      {
+        \node[anchor=east,align=right] at
+          (\fp_use:N \c_bedrock_rec_offset_fp, \fp_eval:n { -\l_bedrock_rec_cursor_fp }) {#1};
+        \fp_set_eq:NN \l_bedrock_rec_series_top_fp \l_bedrock_rec_cursor_fp
+        \tl_set:Nn \l_bedrock_rec_series_size_tl {#2}
+      }
+  }
+
+\NewDocumentCommand{\BedrockMemoryRecordSeriesRow}{O{1.5} m}
+  {
+    \__bedrock_rec_draw_box:nnnn { bedrockLayoutSlot } {} {#1} {#2}
+  }
+
+\NewDocumentCommand{\BedrockMemoryRecordSeriesEllipsis}{O{1.5}}
+  {
+    \__bedrock_rec_draw_box:nnnn { bedrockLayoutSlot } {} {#1} {\large$\vdots$}
+  }
+
+\NewDocumentCommand{\BedrockMemoryRecordSeriesEnd}{}
+  {
+    \bool_if:NF \l_bedrock_rec_measuring_bool
+      {
+        \draw[decorate,decoration={brace,amplitude=3.5pt},draw=RuleGray,line~width=0.35pt]
+          (\fp_use:N \c_bedrock_rec_brace_fp, \fp_eval:n { -\l_bedrock_rec_series_top_fp }) --
+          node[right=5pt] { \l_bedrock_rec_series_size_tl }
+          (\fp_use:N \c_bedrock_rec_brace_fp, \fp_eval:n { -\l_bedrock_rec_cursor_fp });
+      }
+  }
+
+\NewDocumentEnvironment{BedrockMemoryRecordDiagram}{m +b}
+  {
+    \group_begin:
+    \fp_zero:N \l_bedrock_rec_cursor_fp
+    \bool_set_true:N \l_bedrock_rec_measuring_bool
+    #2
+    \bool_set_false:N \l_bedrock_rec_measuring_bool
+    \fp_set:Nn \l_tmpa_fp { (\l_bedrock_rec_cursor_fp + 4) * \c_bedrock_rec_yscale_fp }
+    \Needspace{\fp_to_decimal:n { \l_tmpa_fp }in}%
+    \begin{center}\vspace{3pt}%
+    \begin{tikzpicture}[x=1in,y=\fp_use:N \c_bedrock_rec_yscale_fp in,every~node/.style={font=\scriptsize}]%
+    \fp_zero:N \l_bedrock_rec_cursor_fp
+    \node[anchor=south~east,text=BedrockMuted]
+      at (\fp_use:N \c_bedrock_rec_offset_fp, 0.22) {byte~offset};%
+    #2
+    \end{tikzpicture}%
+    \BedrockFigureCaption{#1}%
+    \end{center}%
+    \group_end:
+  }{}
+
+% ---- Stack frame diagrams (parameterized keys, 2-pass self height measurement) ----
+\bool_new:N \l_bedrock_sf_measuring_bool
+\int_new:N \l_bedrock_sf_rows_int
+\int_new:N \l_bedrock_sf_idx_int
+\tl_new:N \l_bedrock_sf_topbit_tl
+\tl_new:N \l_bedrock_sf_pointer_tl
+\tl_new:N \l_bedrock_sf_note_tl
+\tl_new:N \l_bedrock_sf_direction_tl
+
+\fp_const:Nn \c_bedrock_sf_width_fp  { 3.25 }
+\fp_const:Nn \c_bedrock_sf_height_fp { 0.50 }
+
+\keys_define:nn { bedrock/stack-frame }
+  {
+    top-bit   .tl_set:N = \l_bedrock_sf_topbit_tl,
+    top-bit   .initial:n = 63,
+    pointer   .tl_set:N = \l_bedrock_sf_pointer_tl,
+    pointer   .initial:n = SP,
+    note      .tl_set:N = \l_bedrock_sf_note_tl,
+    note      .initial:n = ,
+    direction .tl_set:N = \l_bedrock_sf_direction_tl,
+    direction .initial:n = {stack~grows\\toward~lower~addresses},
+  }
+
+\cs_new_protected:Nn \__bedrock_sf_slot_body:nnnn
+  {
+    % #1 offset, #2 content, #3 payload-open-bottom(0/1), #4 pointer-arrow(0/1)
+    \bool_if:NTF \l_bedrock_sf_measuring_bool
+      {
+        \int_incr:N \l_bedrock_sf_rows_int
+      }
+      {
+        \fp_set:Nn \l_tmpa_fp { -\c_bedrock_sf_height_fp * \l_bedrock_sf_idx_int }
+        \fp_set:Nn \l_tmpb_fp { \l_tmpa_fp - \c_bedrock_sf_height_fp / 2 }
+        \int_compare:nNnTF {#4} > {0}
+          {
+            \node[anchor=east] at (-0.44, \fp_use:N \l_tmpb_fp) { \l_bedrock_sf_pointer_tl };
+            \draw[bedrockFlowArrow] (-0.40, \fp_use:N \l_tmpb_fp) -- (-0.02, \fp_use:N \l_tmpb_fp);
+          }
+          {
+            \node[anchor=east] at (-0.08, \fp_use:N \l_tmpb_fp) {\texttt{#1}};
+          }
+        \int_compare:nNnTF {#3} > {0}
+          {
+            \path[draw=RuleGray,fill=BedrockReservedFill,densely~dashed,line~width=0.35pt]
+              (0, \fp_eval:n { \l_tmpa_fp - \c_bedrock_sf_height_fp }) --
+              (0, \fp_use:N \l_tmpa_fp) --
+              (\fp_use:N \c_bedrock_sf_width_fp, \fp_use:N \l_tmpa_fp) --
+              (\fp_use:N \c_bedrock_sf_width_fp, \fp_eval:n { \l_tmpa_fp - \c_bedrock_sf_height_fp });
+          }
+          {
+            \path[draw=RuleGray,fill=BedrockVariableFill,line~width=0.35pt]
+              (0, \fp_use:N \l_tmpa_fp) rectangle
+              (\fp_use:N \c_bedrock_sf_width_fp, \fp_eval:n { \l_tmpa_fp - \c_bedrock_sf_height_fp });
+          }
+        \node at (\fp_eval:n { \c_bedrock_sf_width_fp / 2 }, \fp_use:N \l_tmpb_fp) {#2};
+        \int_incr:N \l_bedrock_sf_idx_int
+      }
+  }
+
+\newcommand{\BedrockStackFrameSlot}[2]{\__bedrock_sf_slot_body:nnnn {#1}{#2}{0}{0}}
+\newcommand{\BedrockStackFramePointerSlot}[2]{\__bedrock_sf_slot_body:nnnn {#1}{#2}{0}{1}}
+\newcommand{\BedrockStackFramePayload}[2]{\__bedrock_sf_slot_body:nnnn {#1}{#2}{1}{0}}
+
+\cs_new_protected:Nn \__bedrock_sf_render:nnnn
+  {
+    % #1 key-values, #2 caption, #3 body, #4 caption macro
+    \group_begin:
+    \keys_set:nn { bedrock/stack-frame } { #1 }
+    \int_zero:N \l_bedrock_sf_rows_int
+    \bool_set_true:N \l_bedrock_sf_measuring_bool
+    #3
+    \bool_set_false:N \l_bedrock_sf_measuring_bool
+    \tl_if_empty:NTF \l_bedrock_sf_note_tl
+      { \fp_set:Nn \l_tmpa_fp { 0.86 + 0.18 * \l_bedrock_sf_rows_int } }
+      { \fp_set:Nn \l_tmpa_fp { 1.04 + 0.18 * \l_bedrock_sf_rows_int } }
+    \Needspace{\fp_to_decimal:n { \l_tmpa_fp }in}%
+    \begin{center}\vspace{3pt}%
+    \begin{tikzpicture}[x=1in,y=0.30in,every~node/.style={font=\scriptsize}]%
+    \fp_set:Nn \l_tmpb_fp { 0.06 - \c_bedrock_sf_height_fp * \l_bedrock_sf_rows_int }
+    \node[anchor=south] at (0.00, 0.26) { \l_bedrock_sf_topbit_tl };%
+    \node[anchor=south] at (\fp_use:N \c_bedrock_sf_width_fp, 0.26) {0};%
+    \node[anchor=south~west,text=BedrockMuted] at (0, 0.68) {higher~addresses};%
+    \node[anchor=north~west,text=BedrockMuted] at (0, \fp_use:N \l_tmpb_fp) {lower~addresses};%
+    \draw[bedrockFlowArrow] (\fp_eval:n { \c_bedrock_sf_width_fp + 0.42 }, 0.36) --
+      node[right,align=left] { \l_bedrock_sf_direction_tl }
+      (\fp_eval:n { \c_bedrock_sf_width_fp + 0.42 }, \fp_use:N \l_tmpb_fp);%
+    \tl_if_empty:NF \l_bedrock_sf_note_tl
+      {
+        \node[anchor=north~west,text=BedrockMuted] at
+          (0, \fp_eval:n { -0.24 - \c_bedrock_sf_height_fp * \l_bedrock_sf_rows_int })
+          { \l_bedrock_sf_note_tl };%
+      }
+    \int_zero:N \l_bedrock_sf_idx_int
+    #3
+    \end{tikzpicture}%
+    #4{#2}%
+    \end{center}%
+    \group_end:
+  }
+
+\NewDocumentEnvironment{BedrockStackFrameDiagram}{O{} m +b}
+  {\__bedrock_sf_render:nnnn {#1}{#2}{#3}{\BedrockCaption}}{}
+
+\NewDocumentEnvironment{BedrockListedStackFrameDiagram}{O{} m +b}
+  {\__bedrock_sf_render:nnnn {#1}{#2}{#3}{\BedrockFigureCaption}}{}
+\ExplSyntaxOff
+
+\endinput

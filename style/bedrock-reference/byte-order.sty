@@ -1,24 +1,31 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesFile{bedrock-reference/byte-order-diagram.sty}[2026/08/26 Bedrock reference byte-order-diagram commands]
+\ProvidesPackage{bedrock-reference/byte-order}[2026/12/04 Bedrock little-endian byte-order diagram]
+
+\RequirePackage{needspace}
+\RequirePackage{tikz}
+\RequirePackage{bedrock-reference/caption}
+\RequirePackage{bedrock-reference/diagram}
 
 \newif\ifBedrockByteOrderMeasuring
 \newcount\BedrockByteOrderCells
 \newcount\BedrockByteOrderCellIndex
+
 \newcommand{\BedrockByteCell}[2]{%
   \ifBedrockByteOrderMeasuring
     \advance\BedrockByteOrderCells by 1
   \else
-    \draw ({\the\BedrockByteOrderCellIndex},0) rectangle
+    \draw[bedrockLayoutSlot] ({\the\BedrockByteOrderCellIndex},0) rectangle
       ({\the\numexpr\BedrockByteOrderCellIndex+1\relax},1);
-    \node at ({\the\BedrockByteOrderCellIndex + 0.5},0.62) {#1};
-    \node[anchor=north] at ({\the\BedrockByteOrderCellIndex + 0.5},-0.04) {\texttt{#2}};
+    \node at ({\BedrockByteOrderCellIndex + 0.5},0.62) {#1};
+    \node[anchor=north] at ({\BedrockByteOrderCellIndex + 0.5},-0.04) {\texttt{#2}};
     \advance\BedrockByteOrderCellIndex by 1
   \fi}
+
 \newcommand{\BedrockRenderByteOrderDiagram}[8]{%
   \begingroup
   \BedrockByteOrderCells=0
   \BedrockByteOrderMeasuringtrue#7\BedrockByteOrderMeasuringfalse
-  \pgfmathsetmacro{\BedrockByteOrderXScale}{min(0.72, 4.70/\the\BedrockByteOrderCells)}
+  \pgfmathsetmacro{\BedrockByteOrderXScale}{min(0.72, 4.70/\the\BedrockByteOrderCells)}%
   \Needspace{1.35in}%
   \begin{center}\vspace{3pt}%
   \begin{tikzpicture}[x=\BedrockByteOrderXScale in,y=0.34in,every node/.style={font=\scriptsize}]%
@@ -33,9 +40,11 @@
   #8{#1}%
   \end{center}%
   \endgroup}
+
 \NewDocumentEnvironment{BedrockByteOrderDiagram}{m m m m m m +b}{%
   \BedrockRenderByteOrderDiagram{#1}{#2}{#3}{#4}{#5}{#6}{#7}{\BedrockCaption}%
 }{}
+
 \NewDocumentEnvironment{BedrockListedByteOrderDiagram}{m m m m m m +b}{%
   \BedrockRenderByteOrderDiagram{#1}{#2}{#3}{#4}{#5}{#6}{#7}{\BedrockFigureCaption}%
 }{}

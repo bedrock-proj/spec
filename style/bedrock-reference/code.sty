@@ -1,0 +1,50 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bedrock-reference/code}[2026/12/04 Bedrock monospace code blocks, listings, and ligature control]
+
+\RequirePackage{enumitem}
+\RequirePackage{listings}
+\RequirePackage{microtype}
+\RequirePackage{needspace}
+\RequirePackage{upquote}
+\RequirePackage{bedrock-reference/caption}
+
+% Disable ttfamily ligatures (-- and --- stay distinct) and keep straight quotes in listings.
+\DisableLigatures{encoding = T1, family = tt*}
+
+\lstdefinestyle{bedrockCodeStyle}{
+  basicstyle=\footnotesize\ttfamily,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  breaklines=false,
+  aboveskip=3pt,
+  belowskip=3pt,
+  xleftmargin=0pt
+}
+
+\newenvironment{BedrockCode}{%
+  \par\begingroup\small\ttfamily\frenchspacing\raggedright\setlength{\parskip}{0pt}%
+}{%
+  \par\endgroup}
+
+\NewDocumentCommand{\BedrockCodeLine}{O{0} m}{%
+  \par\noindent
+  \ifnum#1>0\relax\hspace*{\dimexpr#1\dimexpr 1.5em\relax\relax}\fi
+  #2\par}
+
+\lstnewenvironment{BedrockListing}[1][]{%
+  \lstset{style=bedrockCodeStyle}%
+  \def\BedrockListingCaption{#1}%
+}{%
+  \if\relax\detokenize\expandafter{\BedrockListingCaption}\relax\else
+    \BedrockFigureCaption{\BedrockListingCaption}%
+  \fi}
+
+\newenvironment{BedrockCodeList}{%
+  \begin{itemize}[leftmargin=1.5em,label={},nosep,topsep=2pt,partopsep=0pt]\item[]\raggedright
+}{%
+  \end{itemize}}
+
+\newcommand{\BedrockCodeInline}[1]{\texttt{#1}}
+
+\endinput

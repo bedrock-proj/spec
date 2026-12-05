@@ -19,7 +19,6 @@
   "failOnEmpty": true,
   "ignore": [
     "**/__pycache__/**",
-    "style/bedrock-reference/tikz-diagrams.sty",
     "isa/engine/bedrock/cpuid/cpuid_class/__init__.py",
     "isa/engine/bedrock/cpuid/kind.py",
     "isa/engine/bedrock/event/event_class.py",

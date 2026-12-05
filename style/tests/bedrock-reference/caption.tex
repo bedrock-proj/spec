@@ -1,0 +1,25 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Caption Style Test}
+\newcommand{\BedrockRunningTitle}{CAPTION TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Caption Style Test}{}{}
+\BedrockFrontMatter
+\section{Captions}
+See Figure~\ref{fig:sample-labeled} for the labeled figure caption test.
+
+\begin{center}
+\framebox[3.2in][c]{Sample Diagram Box}
+\BedrockCaption{Uncaptioned Standalone Title That Wraps Cleanly Across Multiple Lines Without Overflow}
+\end{center}
+
+\begin{center}
+\framebox[3.2in][c]{First Listed Figure}
+\BedrockFigureCaption{First Numbered Figure Caption}
+\end{center}
+
+\begin{center}
+\framebox[3.2in][c]{Second Listed Figure}
+\BedrockFigureCaptionAndLabel{fig:sample-labeled}{Second Numbered Figure Caption With Label}
+\end{center}
+\end{document}

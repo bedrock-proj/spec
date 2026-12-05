@@ -11,7 +11,6 @@ _EXCLUDED_TEMPLATES = {"main.tex.j2", "example.tex.j2", "project.sail_project.j2
 _TEMPLATE_SUFFIXES = (".tex.j2", ".td.j2", ".sail.j2")
 
 TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[str, ...]] = {
-    "5.2_latex": ("engine/bedrock/generator/templates/document.tex.j2",),
     "5.8_isa_document": (
         "isa/engine/bedrock/document/templates/bit_diagram.tex.j2",
         "isa/engine/bedrock/document/templates/code_range.tex.j2",
