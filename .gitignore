@@ -3,3 +3,11 @@ build/
 __pycache__/
 .venv/
 sail_smt_cache
+
+# Vim swap files (github/gitignore Global/Vim.gitignore)
+[._]*.s[a-v][a-z]
+!*.svg
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
