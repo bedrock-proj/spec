@@ -5,7 +5,7 @@
 <% set placed = header.place() %>
 <% set sp_name = isa.register_name(Role.STACK_POINTER) %>
 \begin{BedrockListedStackFrameDiagram}[pointer=<< sp_name >>]{Event Frame}
-\BedrockStackFramePayload{+0x40}{payload of the frame type}
+\BedrockStackFramePayload{+<< placed.size|hex(2) >>}{payload of the frame type}
 <% for slot in header.slots|reverse %>
 <% set off = placed.slots[header.slots|length - loop.index].offset %>
 <% if loop.last %>\BedrockStackFramePointerSlot<% else %>\BedrockStackFrameSlot<% endif %>{+<< off|hex(2) >>}{<< slot.target.target.display_name if slot.register is defined or slot.target is defined else slot.display_name >>}
