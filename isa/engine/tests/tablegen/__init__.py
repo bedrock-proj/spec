@@ -88,7 +88,7 @@ def test_an_operand_kind_without_a_tablegen_module_is_an_error(
     def without_control_registers(model: str, consumer: str) -> str | None:
         return None if model == ControlRegisterOperand.__module__ else consumer_module(model, consumer)
 
-    monkeypatch.setattr("bedrock.tablegen.instruction.operand.consumer_module", without_control_registers)
+    monkeypatch.setattr("bedrock.template.consumer_module", without_control_registers)
     with pytest.raises(LoadError, match="no TableGen module takes"):
         generate(isa_spec)
 

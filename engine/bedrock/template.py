@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import importlib
 import importlib.util
+import inspect
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -122,6 +124,8 @@ def consumer_module(model: str, consumer: str) -> str | None:
     `bedrock.<consumer>`.
     """
     root, _, rest = model.partition(".")
+    if root != "bedrock" or not rest:
+        return None
     package, _, tail = rest.partition(".")
     if importlib.util.find_spec(f"{root}.{package}") and importlib.util.find_spec(f"{root}.{package}.{consumer}"):
         candidate = f"{root}.{package}.{consumer}.{tail}"
@@ -132,3 +136,24 @@ def consumer_module(model: str, consumer: str) -> str | None:
     except ModuleNotFoundError:
         return None
     return candidate if found is not None else None
+
+
+def consumer_class(
+    model: type[Any], consumer: str, contract: type[Any], takes: Callable[[type[Any]], type[Any]]
+) -> type[Any] | None:
+    """The concrete subclass of `contract` that the module of `consumer` at the relative path of `model`, or of the
+    nearest type it extends, defines for that type; `takes` gives the model type that a subclass takes.
+    """
+    for cls in model.__mro__:
+        module = consumer_module(cls.__module__, consumer)
+        if module is None:
+            continue
+        found = [
+            member
+            for _, member in inspect.getmembers(importlib.import_module(module), inspect.isclass)
+            if issubclass(member, contract) and not inspect.isabstract(member) and takes(member) is cls
+        ]
+        if found:
+            (taken,) = found
+            return taken
+    return None

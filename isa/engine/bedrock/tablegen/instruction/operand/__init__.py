@@ -5,8 +5,6 @@ model module, under `bedrock.tablegen` or under `bedrock.<extension>.tablegen` f
 
 from __future__ import annotations
 
-import importlib
-import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
@@ -20,7 +18,7 @@ from bedrock.instruction.operand import Operand, Place, Scale, WidthMixin
 from bedrock.register import Register
 from bedrock.register.width import WidthRule
 from bedrock.size import Size
-from bedrock.template import consumer_module
+from bedrock.template import consumer_class
 
 # TableGen lexer keywords (llvm/lib/TableGen/TGLexer.cpp), which cannot name a field of a record.
 _KEYWORDS = frozenset(
@@ -190,16 +188,7 @@ def kind(operand: Operand) -> OperandKind[Any]:
     """The TableGen part of the kind of `operand`: the `OperandKind` subclass that the module of its type, or of the
     nearest type it extends, defines for that type.
     """
-    for cls in type(operand).__mro__:
-        module = consumer_module(cls.__module__, "tablegen") if issubclass(cls, Operand) else None
-        if module is None:
-            continue
-        found = [
-            member
-            for _, member in inspect.getmembers(importlib.import_module(module), inspect.isclass)
-            if issubclass(member, OperandKind) and not inspect.isabstract(member) and member.operand_type is cls
-        ]
-        if found:
-            (taken,) = found
-            return taken()
-    raise LoadError(f"no TableGen module takes operand {operand.name} ({type(operand).__name__})")
+    found = consumer_class(type(operand), "tablegen", OperandKind, lambda kind: kind.operand_type)
+    if found is None or not issubclass(found, OperandKind):
+        raise LoadError(f"no TableGen module takes operand {operand.name} ({type(operand).__name__})")
+    return found()

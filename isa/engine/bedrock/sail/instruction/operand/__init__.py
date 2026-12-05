@@ -6,15 +6,13 @@ operand of no other kind is a value of the bits that hold it.
 
 from __future__ import annotations
 
-import importlib
-import inspect
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, ClassVar, Protocol
 
 from bedrock.instruction.operand import Operand
 from bedrock.specification import Isa
-from bedrock.template import consumer_module
+from bedrock.template import consumer_class
 
 
 class Parameter(Protocol):
@@ -51,16 +49,7 @@ def kind(operand: Operand) -> OperandKind[Any]:
     """The Sail part of the kind of `operand`: the `OperandKind` subclass that the module of its type, or of the
     nearest type it extends, defines for that type.
     """
-    for cls in type(operand).__mro__:
-        module = consumer_module(cls.__module__, "sail") if issubclass(cls, Operand) else None
-        if module is None:
-            continue
-        found = [
-            member
-            for _, member in inspect.getmembers(importlib.import_module(module), inspect.isclass)
-            if issubclass(member, OperandKind) and not inspect.isabstract(member) and member.operand_type is cls
-        ]
-        if found:
-            (taken,) = found
-            return taken()
-    raise AssertionError(f"{type(operand).__name__} is not an operand")
+    found = consumer_class(type(operand), "sail", OperandKind, lambda kind: kind.operand_type)
+    if found is None or not issubclass(found, OperandKind):
+        raise AssertionError(f"{type(operand).__name__} is not an operand")
+    return found()
