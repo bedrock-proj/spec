@@ -17,3 +17,6 @@ class ControlRegisterOperand(Operand):
     def check_payload_bits(self, bits: int, where: str) -> None:
         if bits != SELECTOR_BITS:
             raise LoadError(f"{where}: control_register payload requires {SELECTOR_BITS} bits, got {bits}")
+
+    def payload_notation(self, bits: int) -> str:
+        return f"imm{bits}"

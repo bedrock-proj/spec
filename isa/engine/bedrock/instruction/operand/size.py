@@ -7,6 +7,7 @@ from typing import Literal
 
 from bedrock.declaration.reference import Ref
 from bedrock.instruction.operand import Lookup, Operand
+from bedrock.register.width import WidthRule
 from bedrock.size import Size, SizeSet
 
 
@@ -15,6 +16,9 @@ class SizeOperand(Lookup, Operand):
 
     kind: Literal["size"] = "size"
     table: Ref[SizeSet]
+
+    def operand_width(self, size_bits: int | None) -> int | WidthRule | None:
+        return size_bits
 
     def _table_values_and_width(self) -> tuple[Mapping[str, int], int]:
         return self.table.target.values, self.table.target.width

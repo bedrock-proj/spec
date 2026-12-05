@@ -13,7 +13,13 @@ from bedrock.declaration.key import KeySpace, Pattern
 from bedrock.declaration.path import Path
 from bedrock.declaration.reference import Ref
 from bedrock.declaration.specification import Spec
-from bedrock.instruction.encoding import FormLengthBounds, VariantLength, measure_form, measure_variant
+from bedrock.instruction.encoding import (
+    FormLengthBounds,
+    InstructionRecord,
+    VariantLength,
+    measure_form,
+    measure_variant,
+)
 from bedrock.instruction.implicit import ImplicitAccess
 from bedrock.instruction.implicit.memory import ImplicitMemory
 from bedrock.instruction.implicit.register import ImplicitRegister
@@ -245,6 +251,21 @@ class InstructionForm(BaseModel):
     def sail_function_name(self, instruction_name: str, form_index: int) -> str:
         """Return the canonical Sail handler identifier for this form (D5)."""
         return f"{instruction_name.lower()}_form_{form_index}"
+
+    def widths(self, variant: Variant) -> dict[str, int]:
+        """Return field and payload bit widths indexed by operand name for `variant`."""
+        result = {op.name: variant.encoding.single_run(letter).width for letter, op in self.fields.items()}
+        result.update(variant.bits)
+        return result
+
+    def record(self, variant: Variant) -> InstructionRecord:
+        """Return the `InstructionRecord` structure for `variant`."""
+        return InstructionRecord.of(
+            self.opcode_space.target,
+            variant.encoding,
+            self.fields.items(),
+            ((op, variant.bits[name]) for name, op in self.payload.items()),
+        )
 
     def _variant_lengths(self, opcode_space: OpcodeSpace, where: str) -> tuple[VariantLength, ...]:
         space = self.opcode_space.target

@@ -13,7 +13,8 @@ from bedrock.declaration.path import Path
 from bedrock.declaration.reference import Ref
 from bedrock.declaration.value_set import ValueSet, constrain_values
 from bedrock.register.group import RegisterGroup
-from bedrock.size import Size
+from bedrock.register.width import WidthRule
+from bedrock.size import BYTE, Size
 
 
 class Place(StrEnum):
@@ -140,11 +141,64 @@ class Operand(BaseModel):
         """Validate inter-operand relationships inside an `InstructionForm`; subclasses override."""
         return None
 
+    def operand_width(self, size_bits: int | None) -> int | WidthRule | None:
+        """Width contributed when another operand references this operand as `width:`."""
+        return None
+
+    def scale_group(self) -> Ref[RegisterGroup] | None:
+        """Register group governing implementation-defined scale when referenced as `width:`."""
+        return None
+
+    def payload_notation(self, bits: int) -> str:
+        """Architectural payload placeholder name (e.g., `imm32s`) for a `bits`-wide payload."""
+        return self.name
+
+    def is_relative(self) -> bool:
+        """Return True when this operand encodes a PC-relative offset."""
+        return False
+
+    def value_signed(self) -> bool:
+        """Return True when encoded bits sign-extend rather than zero-extend."""
+        return False
+
 
 class WidthMixin(BaseModel):
     """Mixin for operands carrying an explicit or operand-referenced value width."""
 
     width: Width | None = None
+
+    def resolve_value_bits(
+        self,
+        form_operands: Mapping[str, Operand],
+        size_bits: int | None,
+        where: str,
+    ) -> int | WidthRule | None:
+        """Resolve the operand's interpretation bit width or `WidthRule` under `size_bits`."""
+        if self.width is None:
+            return None
+        if isinstance(self.width, Ref):
+            return self.width.target.bits
+        target = form_operands.get(self.width)
+        if target is None:
+            raise LoadError(f"{where}: operand references unknown width operand {self.width!r}")
+        return target.operand_width(size_bits)
+
+    def resolve_scale(
+        self,
+        form_operands: Mapping[str, Operand],
+        size_bits: int | None,
+        where: str,
+    ) -> Scale:
+        """Resolve the scaled-index multiplier (`ScaleBytes` or `ScaleGroup`, U-285)."""
+        bits = self.resolve_value_bits(form_operands, size_bits, where)
+        if isinstance(bits, int):
+            return ScaleBytes(bytes=bits // BYTE)
+        if isinstance(bits, WidthRule) and isinstance(self.width, str):
+            grp = form_operands[self.width].scale_group()
+            if grp is not None:
+                return ScaleGroup(group=grp)
+        owner = getattr(self, "name", "operand")
+        raise LoadError(f"{where}: {owner} has no width for index scale")
 
 
 class AddressingMixin(BaseModel):

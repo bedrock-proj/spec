@@ -14,3 +14,6 @@ class CpuidIndexOperand(Operand):
 
     kind: Literal["cpuid_index"] = "cpuid_index"
     leaf: Ref[CpuidLeaf]
+
+    def payload_notation(self, bits: int) -> str:
+        return f"imm{bits}"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from enum import StrEnum
+from itertools import product
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -11,6 +12,7 @@ from bedrock.instruction.operand import Operand
 from bedrock.instruction.operand.fixed.size import FixedSizeOperand
 from bedrock.instruction.operand.size import SizeOperand
 from bedrock.instruction.operand.table import TableOperand
+from bedrock.size import Size
 
 
 class SyntaxPlace(StrEnum):
@@ -43,12 +45,64 @@ class SyntaxLine(BaseModel):
     aliases: tuple[MnemonicAlias, ...] = ()
 
 
-def integer_name(bits: int | None, *, signed: bool = False) -> str:
+def integer_name(prefix: str, bits: int | None, *, signed: bool = False) -> str:
     """Return the architectural integer placeholder token for an immediate/payload width."""
-    prefix = "s" if signed else "u"
+    suffix = "s" if signed else ""
     if bits is None:
-        return f"{prefix}imm"
-    return f"{prefix}{bits}"
+        return f"{prefix}{suffix}"
+    return f"{prefix}{bits}{suffix}"
+
+
+def form_spellings(
+    instruction_name: str,
+    aliases: tuple[MnemonicAlias, ...],
+    operands_by_name: Mapping[str, Operand],
+    where: str,
+) -> tuple[tuple[Size | None, dict[str, dict[str, int]]], ...]:
+    """Expand valid `(size, {spelling: {operand_name: encoded_value}})` groups for one form."""
+    operands = list(operands_by_name.values())
+    size_op = next((op for op in operands if isinstance(op, (SizeOperand, FixedSizeOperand))), None)
+    if isinstance(size_op, SizeOperand):
+        sizes: tuple[Size | None, ...] = size_op.allowed_sizes(where=where)
+    elif isinstance(size_op, FixedSizeOperand):
+        sizes = (size_op.target.target,)
+    else:
+        sizes = (None,)
+
+    table_ops = [op for op in operands if isinstance(op, TableOperand)]
+    mnemonic_op = next((op for op in table_ops if op.syntax_place == SyntaxPlace.MNEMONIC), None)
+    if mnemonic_op is None:
+        base_spellings: dict[str, dict[str, int]] = {instruction_name: {}}
+    else:
+        mn_values = mnemonic_op.table.target.values
+        base_spellings = {
+            instruction_name.replace(mnemonic_op.name, name): {mnemonic_op.name: mn_values[name]}
+            for name in mnemonic_op.allowed_names(where=where)
+        }
+        for alias in aliases:
+            base_spellings[alias.name] = {mnemonic_op.name: mn_values[alias.value]}
+
+    order_ops = [op for op in table_ops if op.syntax_place == SyntaxPlace.ORDER]
+    result: list[tuple[Size | None, dict[str, dict[str, int]]]] = []
+    for size in sizes:
+        pieces: list[list[tuple[str, dict[str, int]]]] = []
+        if isinstance(size_op, SizeOperand):
+            assert size is not None
+            pieces.append([(f".{size.identity}", {size_op.name: size_op.table.target.values[size.identity]})])
+        elif isinstance(size_op, FixedSizeOperand):
+            assert size is not None
+            pieces.append([(f".{size.identity}", {})])
+        for ord_op in order_ops:
+            ord_values = ord_op.table.target.values
+            pieces.append([(f"/{name}", {ord_op.name: ord_values[name]}) for name in ord_op.allowed_names(where=where)])
+        spellings = {
+            base_name + "".join(text for text, _ in chosen): base_vals
+            | {k: v for _, vals in chosen for k, v in vals.items()}
+            for base_name, base_vals in base_spellings.items()
+            for chosen in product(*pieces)
+        }
+        result.append((size, spellings))
+    return tuple(result)
 
 
 def build_syntax_line(

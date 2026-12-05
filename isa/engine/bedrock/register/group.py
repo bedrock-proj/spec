@@ -120,5 +120,11 @@ class RegisterGroup(Entity):
         """Return the member register with `encoding`, if any."""
         return next((reg for reg in self.members if reg.encoding == encoding), None)
 
+    def pair_name(self, pair_index: int) -> str:
+        """Return architectural register-pair spelling for `pair_index` (U-040)."""
+        if self.pair_notation is None:
+            raise LoadError(f"{self.path}: register group has no pair_notation")
+        return self.pair_notation.replace("n", str(pair_index))
+
     def __str__(self) -> str:
         return self.identifier or self.name

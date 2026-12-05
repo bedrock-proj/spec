@@ -7,6 +7,7 @@ from typing import ClassVar, Literal
 from bedrock.declaration.reference import Ref
 from bedrock.instruction.operand import AddressingMixin, Operand, WidthMixin
 from bedrock.register.group import RegisterGroup
+from bedrock.register.width import WidthRule
 
 
 class RegisterOperand(Operand, WidthMixin, AddressingMixin):
@@ -16,6 +17,12 @@ class RegisterOperand(Operand, WidthMixin, AddressingMixin):
 
     kind: Literal["register"] = "register"
     group: Ref[RegisterGroup]
+
+    def operand_width(self, size_bits: int | None) -> int | WidthRule | None:
+        return self.group.target.width
+
+    def scale_group(self) -> Ref[RegisterGroup] | None:
+        return self.group
 
     def check_encoding_width(self, encoding_bits: int, where: str) -> None:
         self.group.target.check_selector_width(

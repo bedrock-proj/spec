@@ -1,0 +1,55 @@
+start: line
+
+line: label* body? COMMENT?
+
+label: label_name ":"
+?label_name: DOT_NAME | BARE_NAME | QUOTED_NAME
+
+?body: directive | instruction_stmt
+
+directive: DIRECTIVE_NAME directive_text?
+directive_text: DIRECTIVE_TEXT
+
+instruction_stmt: length_prefix? mnemonic operand_list?
+length_prefix: LEN_KW INTEGER ","
+mnemonic: MNEMONIC
+
+operand_list: operand ("," operand)*
+?operand: nested_stmt | address | marked_float | float_literal | expression
+
+nested_stmt: "(" instruction_stmt ")"
+marked_float: MARKED_FLOAT
+float_literal: SIGN? FLOAT
+
+expression: SIGN? expr_term (SIGN expr_term)*
+?expr_term: INTEGER | QUOTED_SYMBOL | QUOTED_NAME | BARE_SYMBOL | DIRECTIVE_NAME | DOT_NAME | BARE_NAME
+
+address: "[" addr_seg? addr_body "]"
+addr_seg: BARE_NAME ":"
+addr_body: addr_first (SIGN addr_next)*
+addr_first: SIGN? addr_term
+addr_next: SIGN? addr_term
+?addr_term: addr_scaled | addr_reg_update | expr_term
+addr_scaled: addr_base "*" scale_val
+?addr_base: addr_reg_update | BARE_NAME
+addr_reg_update: BARE_NAME INC -> post_inc | DEC BARE_NAME -> pre_dec
+?scale_val: INTEGER | BARE_NAME
+
+LEN_KW.2: /(?i:LEN)(?=[ \t]+(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|[1-9][0-9]*|0)(?![0-9A-Za-z_.$])[ \t]*,)/
+MARKED_FLOAT.2: /![A-Za-z]*(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|[1-9][0-9]*|0)(?![0-9A-Za-z_.$])/
+FLOAT.2: /(?:0[xX](?:[0-9A-Fa-f]*\.[0-9A-Fa-f]+|[0-9A-Fa-f]+\.?)[pP][+-]?[0-9]+|(?:[0-9]*\.[0-9]+|[0-9]+\.)(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)(?![0-9A-Za-z_.$])/
+MNEMONIC.2: /[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)*(?:\/[A-Za-z0-9_]+)?/
+INTEGER: /(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|[1-9][0-9]*|0)(?![0-9A-Za-z_.$])/
+QUOTED_SYMBOL: /`(?:[^`\\\r\n]|\\[`\\])*`@[A-Za-z0-9_]+/
+QUOTED_NAME: /`(?:[^`\\\r\n]|\\[`\\])*`/
+BARE_SYMBOL: /[A-Za-z_.][A-Za-z0-9_.$]*@[A-Za-z0-9_]+/
+DIRECTIVE_NAME.2: /\.[A-Za-z0-9_.$]+(?![A-Za-z0-9_.$]|[ \t]*:)/
+DOT_NAME.2: /\.[A-Za-z0-9_.$]+/
+BARE_NAME: /[A-Za-z_][A-Za-z0-9_.$]*/
+DIRECTIVE_TEXT: /[^\r\n;]+/
+INC: "++"
+DEC: "--"
+SIGN: /[+-]/
+COMMENT: /;[^\r\n]*/
+
+%ignore /[ \t]+/

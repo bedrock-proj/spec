@@ -8,6 +8,7 @@ from pydantic import ConfigDict, Field
 
 from bedrock.declaration.reference import Ref
 from bedrock.instruction.operand import Operand, Place
+from bedrock.register.width import WidthRule
 from bedrock.size import Size
 
 
@@ -19,3 +20,6 @@ class FixedSizeOperand(Operand):
     kind: Literal["size"] = "size"
     target: Ref[Size] = Field(alias="size")
     place: Place = Place.FIXED
+
+    def operand_width(self, size_bits: int | None) -> int | WidthRule | None:
+        return self.target.target.bits

@@ -56,3 +56,11 @@ class ImmediateOperand(Operand, WidthMixin):
 
     def check_payload_bits(self, bits: int, where: str) -> None:
         self._check_constraints(bits, where)
+
+    def value_signed(self) -> bool:
+        return self.signed
+
+    def payload_notation(self, bits: int) -> str:
+        if self.value is not ImmediateValueKind.INTEGER:
+            return self.name
+        return f"imm{bits}{'s' if self.signed else ''}"

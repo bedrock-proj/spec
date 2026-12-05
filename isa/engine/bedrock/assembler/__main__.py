@@ -1,7 +1,4 @@
-"""python3 -m bedrock.statement <spec> [line ...] [--ties]: the encodings that take each line of assembler source, the
-shortest marked, and every line that more than one shortest encoding takes. It reads the declarations without the load
-checks, so it runs on a spec whose load fails.
-"""
+"""python3 -m bedrock.assembler <spec> [line ...] [--ties]: list encodings for each source line or find ties."""
 
 from __future__ import annotations
 
@@ -9,29 +6,32 @@ import argparse
 import sys
 from pathlib import Path
 
-from bedrock.isa import read_isa
+from bedrock.assembler.selection import build_templates, find_ties, taking
+from bedrock.assembler.statement import read_statement
 from bedrock.register import Register
-from bedrock.statement.encodings import templates
-from bedrock.statement.parse import read, taking
-from bedrock.statement.ties import ties
+from bedrock.specification import read_isa
 
 
-def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="python3 -m bedrock.statement", description=__doc__)
+def main(arguments: list[str] | None = None) -> int:
+    """CLI entry point for `python3 -m bedrock.assembler`."""
+    parser = argparse.ArgumentParser(prog="python3 -m bedrock.assembler", description=__doc__)
     parser.add_argument("spec", type=Path, help="the spec directory")
     parser.add_argument("lines", nargs="*", help="lines of assembler source, one instruction statement each")
     parser.add_argument("--ties", action="store_true", help="list every line with more than one shortest encoding")
     parser.add_argument(
-        "--address", type=lambda text: int(text, 0), default=0, help="the instruction address for a target (0)"
+        "--address",
+        type=lambda text: int(text, 0),
+        default=0,
+        help="the instruction address for a target (0)",
     )
     options = parser.parse_args(arguments)
-    spec = read_isa(options.spec)
-    found = templates(spec.registry)
-    registers = frozenset(entity.name.upper() for entity in spec.registry.all(Register))
+    isa = read_isa(options.spec)
+    found = build_templates(isa)
+    registers = frozenset(entity.name.upper() for entity in isa.entities.values() if isinstance(entity, Register))
     status = 0
     for line in options.lines:
         try:
-            encodings = taking(found, read(line), registers, options.address)
+            encodings = taking(found, read_statement(line), registers, options.address)
         except ValueError as error:
             print(error)
             status = 1
@@ -48,7 +48,7 @@ def main(arguments: list[str]) -> int:
         if count > 1:
             print(f"  {count} shortest encodings")
     if options.ties:
-        listed = ties(found)
+        listed = find_ties(found)
         for tie in listed:
             print(tie.describe())
         print(f"{len(listed)} lines have more than one shortest encoding" if listed else "no line has more than one")

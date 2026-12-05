@@ -101,6 +101,13 @@ class Isa(Spec):
         """Return the declaring unit `Path` for an entity `path`."""
         return self._unit_by_entity.get(path)
 
+    def unit_of(self, entity: Entity) -> Unit | None:
+        """Return the `Unit` declaring `entity`, if tracked."""
+        owner = self.owning_unit(entity.path)
+        if owner is None:
+            return None
+        return next((unit for unit in self.units.elements if unit.path == owner), None)
+
     @property
     def base_unit(self) -> Unit:
         """The single base ISA `Unit` (`isa/base.yaml`)."""
@@ -751,7 +758,7 @@ def _check_whole_isa(
             check_fn(isa)
 
 
-def load_isa(root: FsPath, *, include_extensions: bool = True) -> Isa:
+def load_isa(root: FsPath, *, include_extensions: bool = True, check: bool = True) -> Isa:
     """Load the ISA specification (base and optionally active extensions) from `root`."""
     isa = Isa(root)
     base_data = read_yaml(root, "isa/base.yaml")
@@ -804,11 +811,12 @@ def load_isa(root: FsPath, *, include_extensions: bool = True) -> Isa:
 
     _apply_augments(isa, kinds_by_unit)
     resolve_references(isa)
-    _check_visibility(isa)
-    _check_whole_isa(isa, kinds_by_unit, contracts)
+    if check:
+        _check_visibility(isa)
+        _check_whole_isa(isa, kinds_by_unit, contracts)
     return isa
 
 
 def read_isa(root: FsPath, *, include_extensions: bool = True) -> Isa:
-    """Alias for `load_isa`."""
-    return load_isa(root, include_extensions=include_extensions)
+    """Load the ISA specification without running whole-spec checks."""
+    return load_isa(root, include_extensions=include_extensions, check=False)
