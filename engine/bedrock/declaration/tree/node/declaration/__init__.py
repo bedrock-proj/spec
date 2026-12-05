@@ -4,6 +4,7 @@ from typing import ClassVar, Self, cast, get_args
 
 from pydantic import BaseModel
 
+from bedrock.declaration.merge import merge_documents
 from bedrock.declaration.tree.node import Node
 from bedrock.declaration.tree.node.declaration.array_index import ArrayIndex
 from bedrock.declaration.tree.node.declaration.source import Source
@@ -50,11 +51,15 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
             # content_type is the type argument C of this class, so the unparsed model is a C.
             self._content = cast(C, Unparsed(documents=tuple(source.document for source in self.sources)))
             return
-        if len(self.sources) > 1:
-            raise NotImplementedError("merging the files of a declaration is not implemented yet")
+        document = self.sources[0].document
+        owners: dict[tuple[str, ...], Node] = {}
+        for source in self.sources[1:]:
+            merged = merge_documents(self.content_type, document, source.document)
+            document = merged.document
+            owners.update((chain, source.owner) for chain in merged.added)
         # content_type is the type argument C of this class, so the parsed model is a C.
-        self._content = cast(C, self.content_type.model_validate(self.sources[0].document))
-        MemberNode.add_members(self, self._content)
+        self._content = cast(C, self.content_type.model_validate(document))
+        MemberNode.add_members(self, self._content, owners)
 
     @property
     def content(self) -> C:

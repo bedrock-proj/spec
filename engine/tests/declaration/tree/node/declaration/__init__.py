@@ -1,12 +1,16 @@
 import pathlib
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from typing import Annotated
 
+import pydantic
 import pytest
 from pydantic import BaseModel
 
 from bedrock.declaration.content import CONTENT_CONFIG
 from bedrock.declaration.document import read_document
 from bedrock.declaration.member import MemberMixin
+from bedrock.declaration.merge import MergeRule
+from bedrock.declaration.tree.node import Node
 from bedrock.declaration.tree.node.declaration import DeclarationNode
 from bedrock.declaration.tree.node.declaration.source import Source
 from bedrock.declaration.tree.node.group import GroupNode
@@ -95,3 +99,110 @@ def test_two_sources_of_a_class_that_does_not_merge_are_rejected(write_files: Wr
     )
     with pytest.raises(ValueError, match="does not merge"):
         orders.parse_content()
+
+
+class _Overlay(MergeRule):
+    """Lays one bit pattern over another of the same length; `_` is a blank."""
+
+    def merge(self, base: object, overlay: object) -> object:
+        assert isinstance(base, str) and isinstance(overlay, str)
+        return "".join(below if above == "_" else above for below, above in zip(base, overlay, strict=True))
+
+
+class _Bits(MemberMixin):
+    letter: str
+
+
+class _Layout(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    pattern: Annotated[str, _Overlay()]
+    fields: list[_Bits]
+
+
+class _LayoutSlot(MemberMixin):
+    description: str
+    layout: _Layout
+
+
+class _RegisterSlot(MemberMixin):
+    register_: str = pydantic.Field(alias="register")
+
+
+class _Frame(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    slots: list[_LayoutSlot | _RegisterSlot]
+
+
+class _Uinfo(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    description: str
+    layout: _Layout
+
+
+class _FrameNode(DeclarationNode[_Frame]):
+    file_name = "frame.yaml"
+    merges = True
+
+
+class _UinfoNode(DeclarationNode[_Uinfo]):
+    file_name = "uinfo.yaml"
+    merges = True
+
+
+class _Extension(DeclarationNode):
+    owns_contents = True
+
+
+def _slot(name: str, pattern: str, letter: str) -> dict[str, object]:
+    return {
+        "name": name,
+        "description": "d",
+        "layout": {"pattern": pattern, "fields": [{"name": name + "_F", "letter": letter}]},
+    }
+
+
+def _frame_sources(isa: GroupNode, overlay_slots: Sequence[object]) -> tuple[_FrameNode, Node]:
+    cfi = _Extension("CFI", isa)
+    frame = _FrameNode("FRAME", isa)
+    base = {"slots": [_slot("FRAME_CONTROL", "SS__", "S"), {"name": "SAVED_PC", "register": "PC"}]}
+    frame.sources.append(Source(pathlib.Path("frame.yaml"), frame.owner, base))
+    frame.sources.append(Source(pathlib.Path("cfi.yaml"), cfi, {"slots": overlay_slots}))
+    frame.parse_content()
+    return frame, cfi
+
+
+def _owner_of(frame: _FrameNode, path: str) -> Node:
+    return next(node.owner for node in frame.walk() if str(node.compute_path()) == path)
+
+
+def test_member_added_by_an_overlay_belongs_to_the_overlay_owner(isa: GroupNode) -> None:
+    overlay = [
+        {
+            "name": "FRAME_CONTROL",
+            "layout": {"pattern": "__L_", "fields": [{"name": "SAVED_LANDING_PENDING", "letter": "L"}]},
+        }
+    ]
+    frame, cfi = _frame_sources(isa, overlay)
+    assert _owner_of(frame, "isa/FRAME#FRAME_CONTROL.SAVED_LANDING_PENDING") is cfi
+    assert _owner_of(frame, "isa/FRAME#FRAME_CONTROL") is frame.owner
+    assert _owner_of(frame, "isa/FRAME#FRAME_CONTROL.FRAME_CONTROL_F") is frame.owner
+
+
+def test_member_inside_an_added_member_inherits_its_owner(isa: GroupNode) -> None:
+    frame, cfi = _frame_sources(isa, [_slot("SHADOW", "L___", "L")])
+    assert _owner_of(frame, "isa/FRAME#SHADOW") is cfi
+    assert _owner_of(frame, "isa/FRAME#SHADOW.SHADOW_F") is cfi
+
+
+def test_merged_content_is_validated_once_as_a_whole(isa: GroupNode) -> None:
+    uinfo = _UinfoNode("UINFO", isa)
+    base = {"description": "base", "layout": {"pattern": "____EEEE", "fields": [{"name": "E", "letter": "E"}]}}
+    overlay = {"layout": {"pattern": "_L______", "fields": [{"name": "L", "letter": "L"}]}}
+    uinfo.sources.append(Source(pathlib.Path("uinfo.yaml"), uinfo.owner, base))
+    uinfo.sources.append(Source(pathlib.Path("cfi.yaml"), _Extension("CFI", isa), overlay))
+    uinfo.parse_content()
+    assert uinfo.content.layout.pattern == "_L__EEEE"
+    assert uinfo.content.description == "base"

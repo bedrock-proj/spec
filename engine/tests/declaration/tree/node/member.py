@@ -69,3 +69,13 @@ def test_member_keeps_its_content(isa: GroupNode) -> None:
     order = Value(name="ACQUIRE", value=1)
     member = MemberNode(order, DeclarationNode("memory_order", isa))
     assert (member.name, member.content) == ("ACQUIRE", order)
+
+
+def test_member_belongs_to_the_owner_its_name_chain_maps_to_and_its_members_inherit_it(isa: GroupNode) -> None:
+    extension = DeclarationNode("EXT", isa)
+    record = DeclarationNode("REC", isa)
+    content = Layout(pattern="TP", fields=[Field(name="TT", letter="T", values=[Value(name="A", value=1)])])
+    MemberNode.add_members(record, content, {("TT",): extension})
+    owners = {str(node.compute_path()): node.owner for node in record.walk()}
+    assert owners["isa/REC#TT"] is extension
+    assert owners["isa/REC#TT.A"] is extension
