@@ -22,6 +22,7 @@ class Entity(BaseModel, ABC):
     identifier: str | None = None
     description: TexText | None = None
     prose: tuple[str, ...] = ()
+    tbd: bool = False
 
     _path: Path | None = PrivateAttr(default=None)
     _source_file: str | None = PrivateAttr(default=None)

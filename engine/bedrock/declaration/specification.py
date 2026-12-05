@@ -189,7 +189,8 @@ def load_directory[E: Entity](
     """Load a directory collection (`<directory>/<plural>/<noun>.yaml`), expanding `array:` and capturing augments."""
     assert kind.is_collection
     model_cls = model or kind.model
-    coll_path = owner_path.child(kind.collection_segment())
+    segment = kind.collection_segment()
+    coll_path = owner_path.child(segment) if segment else owner_path
     collection: Collection[Any, E] = Collection(coll_path, model_cls, key_space=key_space)
     listing_rel = kind.listing_file(directory)
     listing_file = spec.root / listing_rel

@@ -5,6 +5,9 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any
 
+from pydantic import GetCoreSchemaHandler
+from pydantic_core import core_schema
+
 from bedrock.declaration.entity import Entity
 from bedrock.declaration.key import Key, KeySpace
 from bedrock.declaration.path import Path
@@ -39,3 +42,11 @@ class Collection[K: Key[Any], E: Entity]:
 
     def __bool__(self) -> bool:
         return bool(self._elements)
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls,
+        _source_type: Any,
+        _handler: GetCoreSchemaHandler,
+    ) -> core_schema.CoreSchema:
+        return core_schema.is_instance_schema(cls)

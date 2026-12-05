@@ -15,6 +15,13 @@ from bedrock.declaration.path import Path
 def _extract_expected_type(source_type: Any) -> type[Any] | None:
     args = get_args(source_type)
     candidate = args[0] if args else None
+    if candidate is None:
+        return None
+    metadata = getattr(candidate, "__pydantic_generic_metadata__", None)
+    if isinstance(metadata, dict):
+        origin = metadata.get("origin")
+        if isinstance(origin, type):
+            return origin
     return candidate if isinstance(candidate, type) and get_origin(candidate) is None else None
 
 

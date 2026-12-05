@@ -12,7 +12,6 @@ SPEC_ROOT = Path(__file__).resolve().parents[3]
 
 # Areas whose layer-local `tests/` directory will be created during Phase 5 rewrites.
 TEMPORARY_MISSING_TESTPATHS_BY_AREA: dict[str, tuple[str, ...]] = {
-    "5.3_5.9_isa": ("isa/engine/tests",),
     "5.10_extensions": (
         "isa/extensions/cfi/engine/tests",
         "isa/extensions/fp/engine/tests",

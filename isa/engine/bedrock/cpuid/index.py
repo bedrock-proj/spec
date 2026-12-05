@@ -1,68 +1,69 @@
+"""CPUID result index declaration (`CpuidIndex`, D5)."""
+
 from __future__ import annotations
 
-from typing import ClassVar, Self
+from typing import Self
 
-from pydantic import Field, model_validator
+from pydantic import Field as PydanticField
+from pydantic import model_validator
 
-from bedrock.bits.layout import LayoutMixin
-from bedrock.cpuid.field import CpuidField, CpuidFieldKind
-from bedrock.entity import Entity
-from bedrock.value_set import ValueRange
-from bedrock.value_table.owner import ValueTableOwnerMixin
+from bedrock.cpuid.field import CpuidField, NumberField, PredicateField
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.range import Range
+from bedrock.layout import LayoutMixin
 
 
-class CpuidIndex(Entity, LayoutMixin[CpuidField], ValueTableOwnerMixin):
-    """One 64-bit result of a leaf. index is a number or, for a dense array of like results, a range.
+class CpuidIndex(Entity, LayoutMixin[CpuidField]):
+    """One CPUID result register index (or dense homogeneous index range >= 1)."""
 
-    Index 0 is the common header every leaf has, so a declared index starts at 1. A number field whose values have
-    names points at a value table beside the declaration.
-    """
-
-    result_bits: ClassVar[int] = 64
-
-    index: int | ValueRange = Field(union_mode="left_to_right")
-    description: str
+    index: int | Range = PydanticField(union_mode="left_to_right")
 
     @model_validator(mode="after")
-    def _result(self) -> Self:
+    def _validate_structure(self) -> Self:
         if self.span.start < 1:
-            raise ValueError("index 0 is the leaf header; a declared index starts at 1")
+            raise ValueError("index 0 is reserved for the CPUID leaf header; declared indices start at 1")
         if self.layout is None:
-            raise ValueError("a CPUID index needs the layout of its result")
-        if self.layout.width != self.result_bits:
-            raise ValueError(f"layout is {self.layout.width} bits; a CPUID result is {self.result_bits}")
-        for letter, field in self.fields.labelled():
-            width = self.field_width(letter)
-            largest = self._largest(letter)
-            if field.kind is CpuidFieldKind.PREDICATE and width != 1:
-                raise ValueError(f"{field.name}: a predicate is one bit")
-            if field.value is not None and not 0 <= field.value <= largest:
-                raise ValueError(f"{field.name}: value {field.value} does not fit in {width} bits")
-            if field.range is not None:
-                last = field.range.start if field.range.end is None else field.range.end
-                if field.range.start < 0 or last > largest:
-                    raise ValueError(f"{field.name}: the range does not fit in {width} bits (0 through {largest})")
+            raise ValueError(f"CPUID index {self.name!r} must declare a layout")
+        for field in self.layout.by_letter.values():
+            if isinstance(field, PredicateField) and field.width != 1:
+                raise ValueError(f"{field.name}: predicate CPUID field must be 1 bit wide")
         return self
 
-    def _largest(self, letter: str) -> int:
-        """The largest value the bits of the field at letter hold."""
-        return (1 << self.field_width(letter)) - 1
+    @property
+    def is_architectural_name(self) -> bool:
+        return True
 
-    def values(self, field: CpuidField) -> ValueRange | None:
-        """The values field takes when it declares a range. A range without an end runs to the largest value that
-        the field's bits hold.
-        """
+    @property
+    def span(self) -> Range:
+        """Inclusive index bounds covered by this declaration."""
+        if isinstance(self.index, Range):
+            return self.index
+        return Range(start=self.index, end=self.index)
+
+    def field_range(self, field: NumberField) -> Range | None:
+        """Resolve a `NumberField`'s bounds against its bit width, or `None` if unstated."""
         if field.range is None:
             return None
-        letter = next(letter for letter, member in self.fields.labelled() if member is field)
-        end = self._largest(letter) if field.range.end is None else field.range.end
-        return ValueRange(start=field.range.start, end=end)
+        return field.range.resolve((1 << field.width) - 1)
 
-    @property
-    def number(self) -> int | ValueRange:
-        return self.index
-
-    @property
-    def span(self) -> ValueRange:
-        """The indices this result covers: the range, or the one index as a range of one."""
-        return ValueRange(start=self.index, end=self.index) if isinstance(self.index, int) else self.index
+    def check_result(self, word_bits: int) -> None:
+        """Validate result layout width against `word_bits`, field bounds, and value tables (Q9)."""
+        assert self.layout is not None
+        if self.layout.width != word_bits:
+            raise LoadError(
+                f"{self.path}: layout is {self.layout.width} bits; CPUID result width is {word_bits}",
+                path=str(self.path) if self._path is not None else None,
+            )
+        for field in self.layout.by_letter.values():
+            largest = (1 << field.width) - 1
+            if field.value is not None and not 0 <= field.value <= largest:
+                raise LoadError(f"{field.name}: value {field.value} does not fit in {field.width} bits")
+            if isinstance(field, NumberField) and field.range is not None:
+                resolved = self.field_range(field)
+                assert resolved is not None
+                if resolved.end > largest:
+                    raise LoadError(
+                        f"{field.name}: range end {resolved.end} does not fit in {field.width} bits (0..{largest})"
+                    )
+        self.layout.check_value_tables()
