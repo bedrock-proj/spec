@@ -6,9 +6,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from bedrock.assembler.selection import build_templates, find_ties, taking
+from bedrock.assembler import Assembler
+from bedrock.assembler.selection import find_ties, taking
 from bedrock.assembler.statement import read_statement
-from bedrock.register import Register
 from bedrock.specification import read_isa
 
 
@@ -25,13 +25,11 @@ def main(arguments: list[str] | None = None) -> int:
         help="the instruction address for a target (0)",
     )
     options = parser.parse_args(arguments)
-    isa = read_isa(options.spec)
-    found = build_templates(isa)
-    registers = frozenset(entity.name.upper() for entity in isa.entities.values() if isinstance(entity, Register))
+    assembler = Assembler(read_isa(options.spec))
     status = 0
     for line in options.lines:
         try:
-            encodings = taking(found, read_statement(line), registers, options.address)
+            encodings = taking(assembler.templates, read_statement(line), assembler.registers, options.address)
         except ValueError as error:
             print(error)
             status = 1
@@ -48,7 +46,7 @@ def main(arguments: list[str] | None = None) -> int:
         if count > 1:
             print(f"  {count} shortest encodings")
     if options.ties:
-        listed = find_ties(found)
+        listed = find_ties(assembler.templates)
         for tie in listed:
             print(tie.describe())
         print(f"{len(listed)} lines have more than one shortest encoding" if listed else "no line has more than one")

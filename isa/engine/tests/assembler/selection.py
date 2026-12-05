@@ -7,10 +7,10 @@ from pathlib import Path as FsPath
 
 import pytest
 
+from bedrock.assembler import Assembler
 from bedrock.assembler.__main__ import main
 from bedrock.assembler.selection import Encoding, Template, build_templates, find_ties, taking
 from bedrock.assembler.statement import read_statement
-from bedrock.register import Register
 from bedrock.specification import read_isa
 
 SPEC_ROOT = FsPath(__file__).resolve().parents[4]
@@ -50,9 +50,8 @@ LONG_B = _pair_form("LONG", "11110000000000000000001rrr")
 
 @pytest.fixture(scope="module")
 def base_templates() -> tuple[list[Template], frozenset[str]]:
-    isa = read_isa(SPEC_ROOT, include_extensions=False)
-    registers = frozenset(entity.name.upper() for entity in isa.entities.values() if isinstance(entity, Register))
-    return build_templates(isa), registers
+    assembler = Assembler(read_isa(SPEC_ROOT, include_extensions=False))
+    return assembler.templates, assembler.registers
 
 
 def _taken(found: tuple[list[Template], frozenset[str]], line: str) -> list[Encoding]:
