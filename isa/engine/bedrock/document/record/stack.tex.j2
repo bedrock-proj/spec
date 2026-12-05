@@ -1,0 +1,7 @@
+<% macro stack_records(collection) %>
+\begin{BedrockReferenceTable}{Stack Records}{L{1.70in}L{3.70in}}{\textbf{Record} & \textbf{Slots}}
+<% for rec in isa.all_stack_records() %>
+  \BedrockAnchor{<< rec.path|anchor >>}<< (rec.display_name[:1]|upper ~ rec.display_name[1:]) >> & <% for slot in rec.slots %><% if slot.path is defined %>\BedrockAnchor{<< slot.path|anchor >>}<% endif %>\texttt{<< slot.target.target.display_name if slot.target is defined else slot.display_name >>}: <% if slot.description is defined %><< slot.description >><% else %>The value of \BedrockDeclCodeLink{<< slot.target.target.path|anchor >>}{<< slot.target.target.display_name >>}.<% endif %><% if not loop.last %>\newline <% endif %><% endfor %>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>

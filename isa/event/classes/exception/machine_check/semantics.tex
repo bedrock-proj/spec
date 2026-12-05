@@ -2,21 +2,21 @@
 \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE#PRECISE} is 1. The processor generates
 only the combinations in the table. The last column gives what the saved \BedrockRef{isa/registers/SPECIAL/PC} and the
 saved state mean.
-\begin{BedrockReferenceTable}{Machine-Check Continuations}{L{1.05in}L{0.75in}L{0.95in}L{2.65in}}{\textbf{\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE#SEVERITY}} & \textbf{\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE#PRECISE}} & \textbf{\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE#RETRY_SAFE}} & \textbf{Saved \BedrockRef{isa/registers/SPECIAL/PC} and state}}
-  \BedrockRef[\texttt{CORRECTED}]{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#CORRECTED} & 0 & 0 & The
+\begin{BedrockReferenceTable}{Machine-Check Continuations}{L{1.25in}L{0.70in}L{0.90in}L{2.55in}}{\textbf{\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE#SEVERITY}} & \textbf{\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE#PRECISE}} & \textbf{\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE#RETRY_SAFE}} & \textbf{Saved \BedrockRef{isa/registers/SPECIAL/PC} and state}}
+  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#CORRECTED} & 0 & 0 & The
   saved \BedrockRef{isa/registers/SPECIAL/PC} is the instruction after the corrected operation.\\
-  \BedrockRef[\texttt{RECOVERABLE}]{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#RECOVERABLE} & 0 & 0 & The
+  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#RECOVERABLE} & 0 & 0 & The
   saved \BedrockRef{isa/registers/SPECIAL/PC} is the next instruction at the delivery boundary, and the saved state is
   the state at that boundary. They do not identify the responsible operation.\\
-  \BedrockRef[\texttt{RECOVERABLE}]{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#RECOVERABLE} & 1 & 0 & The
+  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#RECOVERABLE} & 1 & 0 & The
   saved \BedrockRef{isa/registers/SPECIAL/PC} is the responsible instruction, and the saved state precedes it. A retry
   can repeat an external effect.\\
-  \BedrockRef[\texttt{RECOVERABLE}]{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#RECOVERABLE} & 1 & 1 & The
+  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#RECOVERABLE} & 1 & 1 & The
   saved \BedrockRef{isa/registers/SPECIAL/PC} is the responsible instruction, and the saved state precedes it. A retry
   cannot repeat an external effect.\\
-  \BedrockRef[\texttt{FATAL}]{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#FATAL} & 0 & 0 & The saved
+  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#FATAL} & 0 & 0 & The saved
   \BedrockRef{isa/registers/SPECIAL/PC} is the next instruction at the delivery boundary. It is for diagnosis only.\\
-  \BedrockRef[\texttt{FATAL}]{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#FATAL} & 1 & 0 & The saved
+  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK/MACHINE_CHECK_ERROR_CODE/SEVERITY#FATAL} & 1 & 0 & The saved
   \BedrockRef{isa/registers/SPECIAL/PC} is the responsible instruction, and the saved state precedes it. They are for
   diagnosis only.\\
 \end{BedrockReferenceTable}

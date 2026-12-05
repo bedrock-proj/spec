@@ -1,0 +1,7 @@
+<% from "cpuid/leaf.tex.j2" import render_leaf with context %>
+
+<% macro discovery(unit) %>
+<% set disc = isa.cpuid_discovery(unit) %>
+<% set relations = isa.cpuid_field_relations() %>
+<< render_leaf(unit.display_name ~ " Discovery", none, disc.class_value, disc.leaf_number, disc.selector, disc.header, disc.indices, none, [], unit.tbd, false, relations) >>
+<% endmacro %>

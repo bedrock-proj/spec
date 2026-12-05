@@ -9,7 +9,7 @@ from pydantic import model_validator
 
 from bedrock.declaration.error import LoadError
 from bedrock.declaration.value_set import ValueSet, constrain_values
-from bedrock.instruction.operand import Operand, WidthMixin
+from bedrock.instruction.operand import Operand, OperandConstraint, WidthMixin, value_set_constraint
 
 
 class ImmediateValueKind(StrEnum):
@@ -64,3 +64,6 @@ class ImmediateOperand(Operand, WidthMixin):
         if self.value is not ImmediateValueKind.INTEGER:
             return self.name
         return f"imm{bits}{'s' if self.signed else ''}"
+
+    def constraint_data(self) -> OperandConstraint | None:
+        return value_set_constraint(self.name, self.allowed, self.excluded)

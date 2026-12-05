@@ -14,6 +14,7 @@ from pylatexenc.latexencode._unicode_to_latex_encoder import (
     UnicodeToLatexEncoder,
 )
 
+from bedrock.declaration.path import Path
 from bedrock.declaration.tex_text import TexText
 from bedrock.latex.anchor import anchor
 
@@ -62,6 +63,10 @@ class _LatexEnvironment(Environment):
         return Markup("".join(value))
 
 
+def _anchor_filter(value: Path | str) -> Markup:
+    return Markup(anchor(value))
+
+
 def latex_environment(search_paths: Sequence[FsPath] = ()) -> Environment:
     """Build the Jinja2 `Environment` configured for LaTeX templates (Contract 2)."""
     loader = FileSystemLoader([str(path) for path in search_paths]) if search_paths else None
@@ -80,5 +85,5 @@ def latex_environment(search_paths: Sequence[FsPath] = ()) -> Environment:
         autoescape=False,
         finalize=_finalize,
     )
-    env.filters["anchor"] = anchor
+    env.filters["anchor"] = _anchor_filter
     return env

@@ -14,6 +14,7 @@ from bedrock.declaration.error import LoadError
 from bedrock.declaration.key.name import Name
 from bedrock.declaration.reference import Ref
 from bedrock.event import OWN, SELECTOR_BITS, Event
+from bedrock.event.error_code import ErrorCode
 from bedrock.event.frame.type import FrameType
 
 
@@ -55,6 +56,19 @@ class EventClass(Entity):
     def code(self, event: Event) -> int:
         """Compute full event code `(class.value << 24) | event.selector`."""
         return (self.value << SELECTOR_BITS) | event.selector
+
+    def shared_frame_type(self) -> FrameType | None:
+        """Return the class-wide `FrameType` when `frame_type` is declared at the class level."""
+        return self.frame_type.target if self.frame_type is not None else None
+
+    def own_error_code_events(self) -> tuple[tuple[Event, ErrorCode], ...]:
+        """Return `(Event, ErrorCode)` pairs for member events declaring `error_code: own`."""
+        found: list[tuple[Event, ErrorCode]] = []
+        for ev in self.events:
+            layout = ev.error_layout
+            if layout is not None and ev.error_code == OWN:
+                found.append((ev, layout))
+        return tuple(found)
 
     def check_events(self, *, event_listing_present: bool, event_code_bits: int) -> None:
         """Validate class code width, selector uniqueness, error code consistency, and policy constraints."""

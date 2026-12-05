@@ -1,0 +1,28 @@
+<# Base ISA root fragments (`isa` -> `Specification` / `Isa`). #>
+<% macro terms(target) %>
+\begin{BedrockTermList}
+<% for term in target.all_terms() %>
+  \BedrockTerm{<< term.path|anchor >>}{<< term.display_name >><% if term.tbd %>\BedrockTBD<% endif %>}{<< term.definition >><% for text in prose(term) %> << text >><% endfor %>}
+<% endfor %>
+\end{BedrockTermList}
+<% endmacro %>
+
+<% macro extensions(target) %>
+<% set where = target.root_path|string ~ " extensions" %>
+\begin{BedrockExtensionTable}{Base Architecture and Extensions}
+<% for unit in target.units.elements %>
+  <% set deps = unit.dependencies() %>
+  \BedrockExtensionRow{<< unit.display_name >>}{<% if deps %><% for dep in deps %><< ref(dep.path, none, where) >><% if not loop.last %>, <% endif %><% endfor %><% else %>none<% endif %>}{<% if unit.availability %><< ref(unit.availability.path, none, where) >><% else %>always present<% endif %>}{<< unit.description >>}
+<% endfor %>
+\end{BedrockExtensionTable}
+<% endmacro %>
+
+<% macro field_index(target) %>
+<% set where = target.root_path|string ~ " field_index" %>
+\begin{BedrockFieldIndexTable}{Field Index}
+<% for owner in target.field_index_entities() %>
+  <% set holder = target.entity_holder(owner) %>
+  \BedrockFieldIndexRow{<< ref(owner.path, none, where) >>}{<% if holder %><< ref(holder.path, none, where) >><% else %>none<% endif %>}{<% for _, field in owner.layout.labelled() %>\BedrockDeclCodeLink{<< field.path|anchor >>}{<< field.display_name >>}<% if not loop.last %>, <% endif %><% endfor %>}
+<% endfor %>
+\end{BedrockFieldIndexTable}
+<% endmacro %>

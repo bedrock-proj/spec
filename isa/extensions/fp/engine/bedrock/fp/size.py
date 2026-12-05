@@ -52,6 +52,22 @@ class FloatFormat(StrEnum):
         """Canonical default quiet NaN bit encoding."""
         return self.encoding(0, self.special_exponent, 1 << (self.trailing_significand_bits - 1))
 
+    def special_encodings(self) -> tuple[tuple[str, int], ...]:
+        """Return `(special_value_key, bit_encoding)` pairs for IEEE 754 special values."""
+        max_trail = (1 << self.trailing_significand_bits) - 1
+        return (
+            ("pos_zero", self.encoding(0, 0, 0)),
+            ("neg_zero", self.encoding(1, 0, 0)),
+            ("min_subnormal", self.encoding(0, 0, 1)),
+            ("max_subnormal", self.encoding(0, 0, max_trail)),
+            ("min_normal", self.encoding(0, 1, 0)),
+            ("one", self.encoding(0, self.bias, 0)),
+            ("max_finite", self.encoding(0, self.special_exponent - 1, max_trail)),
+            ("pos_inf", self.encoding(0, self.special_exponent, 0)),
+            ("neg_inf", self.encoding(1, self.special_exponent, 0)),
+            ("default_nan", self.default_nan),
+        )
+
 
 _FORMAT_FIELDS: dict[FloatFormat, tuple[int, int]] = {
     FloatFormat.BINARY16: (5, 10),

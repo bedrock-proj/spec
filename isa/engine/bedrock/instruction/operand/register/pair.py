@@ -15,3 +15,7 @@ class RegisterPairOperand(RegisterOperand):
 
     kind: Literal["register_pair"] = "register_pair"  # type: ignore[assignment]
     width: Width
+
+    def notation(self, bits: int | None) -> str:
+        group = self.group.target
+        return group.pair_notation or group.notation or self.name

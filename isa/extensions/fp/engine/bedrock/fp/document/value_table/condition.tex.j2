@@ -1,0 +1,13 @@
+<% from "layout/__init__.tex.j2" import render_layout with context %>
+
+<% macro conditions(table) %>
+\BedrockAnchor{<< table.path|anchor >>}%
+<< render_layout(table, "Value", table.layout, true) >>
+
+\begin{BedrockReferenceTable}{Floating-Point Conditions}{L{0.60in}L{0.55in}L{1.85in}L{2.40in}}{\textbf{Value} & \textbf{Name} & \textbf{True for} & \textbf{Meaning}}
+<% for row in table.rows %>
+<% set rels = table.relations(row) %>
+  \BedrockAnchor{<< row.path|anchor >>}\texttt{<< row.value|bin(table.layout.width) >>} & \texttt{<< row.display_name >><% if row.tbd %>\BedrockTBD<% endif %>} & <% if rels %><< rels|map(attribute="display_name")|map("lower")|join(", ") >><% else %>none<% endif %> & << row.description >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>

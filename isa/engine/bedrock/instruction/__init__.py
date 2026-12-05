@@ -49,6 +49,19 @@ class Instruction(Entity):
     def is_architectural_name(self) -> bool:
         return True
 
+    def role_of(self, operand: Any) -> TexText | None:
+        """Return reader-facing role description declared for `operand`, if any."""
+        name = getattr(operand, "name", operand)
+        return self.operands.get(str(name))
+
+    def shared_requirements(self, unit: Any) -> tuple[PredicateField, ...]:
+        """CPUID predicates shared identically across every form of this instruction."""
+        by_paths = {}
+        for form in self.forms:
+            reqs = form.all_required_cpuid(unit, self.required_cpuid)
+            by_paths[tuple(pred.path for pred in reqs)] = reqs
+        return next(iter(by_paths.values())) if len(by_paths) == 1 else ()
+
     def check(
         self,
         opcode_space: OpcodeSpace,

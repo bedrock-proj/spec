@@ -1,0 +1,17 @@
+<% from "layout/__init__.tex.j2" import render_layout with context %>
+
+<% macro layout(shared) %>
+\BedrockAnchor{<< shared.path|anchor >>}%
+<< render_layout(shared, "Value", shared.layout, true) >>
+<% endmacro %>
+
+<% macro format_section(shared) %>
+\subsubsection*{<< shared.display_name|title_words >>}%
+<< shared.description >>
+
+<< layout(shared) >>
+<% for text in prose(shared) %>
+
+<< text >>
+<% endfor %>
+<% endmacro %>

@@ -1,6 +1,0 @@
-<% from "ea_rows.tex.j2" import code %>
-\begin{BedrockReferenceTable}{<< profile.name|tex >> Compact Encodings}{L{0.85in}L{0.95in}L{1.85in}L{1.75in}}{\textbf{Encoding} & \textbf{Values} & \textbf{Notation} & \textbf{Form}}
-<% for row in rows %>
-  \texttt{<< row.bits >>} & << row.values >> & <% if row.notation is not none %><< code(row.notation) >><% else %><< row.summary|tex >><% endif %> & \BedrockLink{<< row.form.path|label >>}{<< row.form.title|tex >>}\\
-<% endfor %>
-\end{BedrockReferenceTable}

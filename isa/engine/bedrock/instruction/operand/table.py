@@ -6,11 +6,11 @@ from collections.abc import Mapping
 from typing import Literal
 
 from bedrock.declaration.reference import Ref
-from bedrock.instruction.operand import Lookup, Operand
+from bedrock.instruction.operand import Lookup
 from bedrock.value_table import Row, ValueTable
 
 
-class TableOperand(Lookup, Operand):
+class TableOperand(Lookup):
     """Operand encoded or passed as a member of a named `ValueTable`."""
 
     kind: Literal["table"] = "table"

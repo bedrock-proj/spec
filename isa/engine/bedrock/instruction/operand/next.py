@@ -12,3 +12,6 @@ class NextInstructionOperand(Operand):
 
     kind: Literal["next_instruction"] = "next_instruction"
     place: Place = Place.FIXED
+
+    def notation(self, bits: int | None) -> str:
+        return "<instruction>"

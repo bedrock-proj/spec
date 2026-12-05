@@ -40,7 +40,7 @@ from bedrock.instruction.operand.size import SizeOperand
 from bedrock.instruction.operand.table import TableOperand
 from bedrock.instruction.restriction import OverlapRestriction, SumRestriction
 from bedrock.instruction.syntax import MnemonicAlias, SyntaxLine, build_syntax_line
-from bedrock.opcode_space import OpcodeSpace, Space
+from bedrock.opcode_space import ByteSegment, OpcodeSpace, Space, byte_rows
 from bedrock.unit import Unit
 
 BASE_OPERAND_KINDS: Mapping[str, type[Operand]] = {
@@ -251,6 +251,54 @@ class InstructionForm(BaseModel):
     def sail_function_name(self, instruction_name: str, form_index: int) -> str:
         """Return the canonical Sail handler identifier for this form (D5)."""
         return f"{instruction_name.lower()}_form_{form_index}"
+
+    def syntax_lines(self, mnemonic: str, aliases: tuple[MnemonicAlias, ...] = ()) -> tuple[str, ...]:
+        """Return one assembly syntax string per variant plus any aliases for documentation."""
+        syntax = self.syntax_line(mnemonic, aliases)
+        suffix = ""
+        if isinstance(syntax.size_operand, FixedSizeOperand):
+            suffix += f".{syntax.size_operand.target.target.identity}"
+        elif isinstance(syntax.size_operand, SizeOperand):
+            names = [size.identity for size in syntax.size_operand.allowed_sizes()]
+            suffix += f".{names[0]}" if len(names) == 1 else f".{{{'|'.join(names)}}}"
+        for ord_op in syntax.order_tables:
+            suffix += f"/{ord_op.name}"
+        payload_names = set(self.payload)
+        lines: list[str] = []
+        for variant in self.variants:
+            widths = self.widths(variant)
+            listed = [self.operands_by_name[name].written(widths, payload_names) for name in self.syntax_order]
+            tail = " " + ", ".join(listed) if listed else ""
+            lines.append(f"{syntax.mnemonic}{suffix}{tail}")
+        prefix = f"{syntax.mnemonic}{suffix}"
+        alias_lines = [f"{alias.name}{suffix}{line[len(prefix) :]}" for alias in aliases for line in lines]
+        return tuple(dict.fromkeys([*lines, *alias_lines]))
+
+    def documented_operands(self) -> tuple[tuple[str, Operand], ...]:
+        """Return `(letter_or_empty, Operand)` rows in field, payload, fixed order."""
+        return (
+            *tuple(self.fields.items()),
+            *tuple(("", op) for op in self.payload.values()),
+            *tuple(("", op) for op in self.fixed.values()),
+        )
+
+    def constraints(self) -> tuple[Any, ...]:
+        """Return declared operand constraints across all operands on this form."""
+        return tuple(c for op in self.operands_by_name.values() if (c := op.constraint_data()) is not None)
+
+    def variant_bit_rows(self, variant: Variant) -> tuple[tuple[int, tuple[tuple[ByteSegment, ...], ...]], ...]:
+        """Return 8-byte diagram chunks `(first_byte, bytes)` of this variant's opcode-space encoding."""
+        space = self.opcode_space.target
+        return byte_rows(space.framing.bits + variant.encoding.bits)
+
+    def own_requirements(
+        self,
+        unit: Unit | None,
+        instruction_cpuid: tuple[Ref[PredicateField], ...],
+        shared: tuple[PredicateField, ...],
+    ) -> tuple[PredicateField, ...]:
+        """CPUID predicates for this form when forms do not all share the same predicate set."""
+        return () if shared else self.all_required_cpuid(unit, instruction_cpuid)
 
     def widths(self, variant: Variant) -> dict[str, int]:
         """Return field and payload bit widths indexed by operand name for `variant`."""

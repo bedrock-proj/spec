@@ -110,6 +110,29 @@ class Address(BaseModel):
                 return SegmentRegister(find_by_role(spec, Role.STACK_SEGMENT))
         return SegmentRegister(find_by_role(spec, Role.DATA_SEGMENT))
 
+    @staticmethod
+    def register_label(reg: FieldRegister | FixedRegister) -> str:
+        """Architectural selector or register label (without `++`/`--` suffix) for EA flow diagrams."""
+        return _format_selector(reg.field) if isinstance(reg, FieldRegister) else reg.target.target.identity
+
+    @staticmethod
+    def selector_label(field: LocalName[RegisterField]) -> str:
+        """Architectural selector label such as `SREG(s)`."""
+        return _format_selector(field)
+
+    def has_update(self) -> bool:
+        """Return True when either `base` or `index` performs an autoupdate."""
+        return any(reg is not None and reg.update is not None for reg in (self.base, self.index))
+
+    def updated_parts(self) -> tuple[tuple[str, Update, bool], ...]:
+        """Return `(register_label, Update, is_base)` entries for updated base/index registers."""
+        found: list[tuple[str, Update, bool]] = []
+        if self.base is not None and self.base.update is not None:
+            found.append((self.register_label(self.base), self.base.update, True))
+        if self.index is not None and self.index.update is not None:
+            found.append((self.register_label(self.index), self.index.update, False))
+        return tuple(found)
+
     def relative(self) -> bool:
         """Return True when addressing is PC-relative (`base` has `Role.PROGRAM_COUNTER`)."""
         return isinstance(self.base, FixedRegister) and self.base.target.target.role is Role.PROGRAM_COUNTER

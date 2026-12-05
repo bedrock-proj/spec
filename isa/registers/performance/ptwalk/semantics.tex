@@ -1,6 +1,6 @@
 The counter increments when a hardware page walk starts after a TLB miss with paging enabled. A walk that later reports a page
 fault counts. A segment-bound failure or a canonical-address failure that the processor finds before the walk starts
 does not count. Only a walk that makes the checks of an access counts, as for the
-\BedrockRef[\texttt{A}]{isa/PAGE_TABLE#LEAF.A} bit in the
+\BedrockRef{isa/PAGE_TABLE#LEAF.A} bit in the
 \nameref{bedrock-chapter:address_translation} chapter. The walks of \BedrockRef{isa/instructions/VTOP} and
 \BedrockRef{isa/instructions/PTQUERY} do not count.

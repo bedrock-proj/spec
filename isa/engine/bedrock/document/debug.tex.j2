@@ -1,0 +1,14 @@
+<% from "layout/__init__.tex.j2" import render_layout with context %>
+
+<% macro words(slot) %>
+\BedrockAnchor{<< slot.path|anchor >>}%
+\begin{BedrockReferenceTable}{Trigger Slot Words}{L{0.70in}L{1.00in}L{3.70in}}{\textbf{Bank} & \textbf{Word} & \textbf{Meaning}}
+<% for word in slot.words %>
+  \BedrockAnchor{<< word.path|anchor >>}<< word.bank >> & \texttt{<< word.display_name >><% if word.tbd %>\BedrockTBD<% endif %>} & << word.description >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% for word in slot.words %><% if word.layout is not none %>
+
+<< render_layout(word, "Word", word.layout, true) >>
+<% endif %><% endfor %>
+<% endmacro %>

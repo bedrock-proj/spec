@@ -1,0 +1,7 @@
+<% macro constants(table) %>
+\begin{BedrockReferenceTable}{FMOVCR Constants}{L{0.45in}L{1.35in}L{1.40in}L{0.85in}L{1.35in}}{\textbf{ID} & \textbf{Name} & \textbf{Value} & \textbf{S} & \textbf{D}}
+<% for row in table.rows %>
+  \BedrockAnchor{<< row.path|anchor >>}\texttt{<< row.value|hex(2) >>} & \texttt{<< row.display_name >><% if row.tbd %>\BedrockTBD<% endif %>} & << row.description >> & \texttt{<< row.s|hex(8) >>} & \texttt{<< row.d|hex(16) >>}\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>

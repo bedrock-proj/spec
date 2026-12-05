@@ -48,3 +48,8 @@ class ExtendedForm(Form):
 
     def notations(self, address_bits: int) -> tuple[str, ...]:
         return (self.address.notation("displacement"),)
+
+    def descriptor_byte_strings(self) -> tuple[str, ...]:
+        """Split the extended descriptor pattern into 8-bit byte strings."""
+        bits = self.encoding.bits
+        return tuple(bits[start : start + BYTE] for start in range(0, len(bits), BYTE))

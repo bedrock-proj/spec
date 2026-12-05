@@ -30,3 +30,6 @@ class RegisterOperand(Operand, WidthMixin, AddressingMixin):
             per_value=self.SELECTOR_PER_VALUE,
             where=where,
         )
+
+    def notation(self, bits: int | None) -> str:
+        return self.group.target.notation or self.name

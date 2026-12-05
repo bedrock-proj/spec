@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Literal, Self
+from typing import ClassVar, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -156,6 +156,8 @@ class AccuracyContract(BaseModel):
     """Declarative accuracy guarantee for an approximate transcendental instruction."""
 
     model_config = ConfigDict(frozen=True, extra="forbid", arbitrary_types_allowed=True)
+
+    result_fields: ClassVar[tuple[HeaderField, ...]] = RESULT
 
     contract_id: int = Field(ge=1, le=MAX_CONTRACT_ID)
     reference: TexText = Field(min_length=1)

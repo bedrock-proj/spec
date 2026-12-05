@@ -1,0 +1,45 @@
+<% from "layout/__init__.tex.j2" import render_layout with context %>
+<% from "layout/format.tex.j2" import format_section with context %>
+<% from "reset/__init__.tex.j2" import reset_cell with context %>
+
+<% macro _code_range(first, last) %>\texttt{<< first >>}<% if last != first %>--\texttt{<< last >>}<% endif %><% endmacro %>
+
+<% macro member_prose(members) %><% for member in members %><% for text in prose(member) %>
+
+\paragraph{<< member.display_name >><% if member.tbd %>\BedrockTBD<% endif %>} << text >>
+<% endfor %><% endfor %><% endmacro %>
+
+<% macro groups(collection) %>
+<% set described_paths = [] %>
+<% for group in isa.all_register_groups() %>
+<% if not loop.first %>
+
+<% endif %>
+<% set group_unit = isa.unit_of(group) %>
+<% set owners = isa.group_member_owners(group) %>
+<% set title = group.display_name|title_words %>
+\subsection{<< title >>}\BedrockAnchor{<< group.path|anchor >>}%
+<< group.description >> Each is << group.width_text >> <% if group.width == 1 %>bit<% else %>bits<% endif %> wide<% if group.notation %>; an operand that selects one is written << group.notation >><% endif %><% if group.pair_notation %>, and an operand that selects a register pair is written << group.pair_notation >><% endif %>.<% if group_unit and not group_unit.is_base %> These registers are part of the << group_unit.display_name >> extension.<% endif %><% if owners %> The description of a register that an extension adds ends with the name of the extension in parentheses.<% endif %>
+<% for text in prose(group) %>
+
+<< text >>
+<% endfor %>
+
+<% set table = "BedrockEncodedRegisterTable" if group.encoded else "BedrockRegisterTable" %>
+\begin{<< table >>}{<< title >>}
+<% for run in group.member_runs(owners) %>
+  \<< "BedrockEncodedRegisterRow" if group.encoded else "BedrockRegisterRow" >>{<% for reg in run.registers %>\BedrockAnchor{<< reg.path|anchor >>}<% endfor %>}{<< _code_range(run.first.display_name, run.last.display_name) >><% if run.tbd %>\BedrockTBD<% endif %>}<% if group.encoded %>{<% if run.first.encoding is not none %><< _code_range(run.first.encoding, run.last.encoding) >><% else %>none<% endif %>}<% endif %>{<< reset_cell(run.first.reset) >>}{<< run.description >><% if run.owner %> (<< run.owner >>)<% endif %>}
+<% endfor %>
+\end{<< table >>}
+<% for shared in group.members %><% if shared.format is not none and shared.format.path not in described_paths %><% set _ = described_paths.append(shared.format.path) %>
+
+<< format_section(shared.format.target) >>
+<% endif %><% endfor %>
+<% for member in group.members %><% if member.format is none and member.layout is not none %>
+
+\subsubsection*{<< member.display_name >><% if member.tbd %>\BedrockTBD<% endif %>}
+<< render_layout(member, "Register", member.layout, true) >>
+<% endif %><% endfor %>
+<< member_prose(group.members) >>
+<% endfor %>
+<% endmacro %>

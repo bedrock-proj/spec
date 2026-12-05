@@ -11,7 +11,7 @@ and \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 An instruction can translate an address without an access to it. An event of that translation reports
 \BedrockRef{isa/event/error_codes/PAGE_ERROR_CODE#ACCESS} as
-\BedrockRef[\texttt{NONE}]{isa/event/error_codes/PAGE_ERROR_CODE/ACCESS#NONE} and
+\BedrockRef{isa/event/error_codes/PAGE_ERROR_CODE/ACCESS#NONE} and
 \BedrockRef{isa/event/error_codes/PAGE_ERROR_CODE#ACCESS_SIZE} as
-\BedrockRef[\texttt{UNAVAILABLE}]{isa/event/error_codes/PAGE_ERROR_CODE/ACCESS_SIZE#UNAVAILABLE}. For example,
+\BedrockRef{isa/event/error_codes/PAGE_ERROR_CODE/ACCESS_SIZE#UNAVAILABLE}. For example,
 \BedrockRef{isa/instructions/INVDCACHE} reports \texttt{NONE} when its address is in a page that is not present.

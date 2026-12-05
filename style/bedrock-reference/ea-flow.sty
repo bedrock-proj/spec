@@ -6,6 +6,17 @@
 \RequirePackage{bedrock-reference/caption}
 \RequirePackage{bedrock-reference/diagram}
 
+\tikzset{
+  bedrockFlowWord/.style={bedrockFlowNode,minimum width=2.0in,minimum height=0.20in,font=\scriptsize},
+  bedrockFlowBits/.style={
+    label={[font=\tiny,anchor=south west,inner sep=1pt]north west:63},
+    label={[font=\tiny,anchor=south east,inner sep=1pt]north east:0}},
+  bedrockFlowAux/.style={bedrockFlowNode,minimum width=1.0in,minimum height=0.20in,font=\scriptsize},
+  bedrockFlowOp/.style={bedrockFlowOperation,circle,inner sep=0pt,minimum size=0.22in,font=\scriptsize},
+  bedrockFlowTarget/.style={bedrockFlowMemory,minimum width=2.0in,minimum height=0.20in,font=\scriptsize},
+  bedrockFlowLabel/.style={anchor=east,font=\scriptsize},
+}
+
 \ExplSyntaxOn
 \tl_new:N \l_bedrock_ea_caption_tl
 \tl_new:N \l_bedrock_ea_start_label_tl
@@ -57,17 +68,6 @@
     memory              .initial:n = true,
   }
 
-\tikzset{
-  bedrockFlowWord/.style={bedrockFlowNode,minimum~width=2.0in,minimum~height=0.20in,font=\scriptsize},
-  bedrockFlowBits/.style={
-    label={[font=\tiny,anchor=south~west,inner~sep=1pt]north~west:63},
-    label={[font=\tiny,anchor=south~east,inner~sep=1pt]north~east:0}},
-  bedrockFlowAux/.style={bedrockFlowNode,minimum~width=1.0in,minimum~height=0.20in,font=\scriptsize},
-  bedrockFlowOp/.style={bedrockFlowOperation,circle,inner~sep=0pt,minimum~size=0.22in,font=\scriptsize},
-  bedrockFlowTarget/.style={bedrockFlowMemory,minimum~width=2.0in,minimum~height=0.20in,font=\scriptsize},
-  bedrockFlowLabel/.style={anchor=east,font=\scriptsize},
-}
-
 \cs_new_protected:Nn \__bedrock_ea_draw_update:nnnnnn
   {
     \str_if_eq:nnTF {#6} { post }
@@ -94,7 +94,7 @@
       }
     \bool_if:NT \l_bedrock_ea_memory_bool { \int_incr:N \l_bedrock_ea_rows_int }
 
-    \par\Needspace{\fp_to_decimal:n { \l_bedrock_ea_rows_int * 0.37 + 0.45 }in}%
+    \par\Needspace{\fp_to_decimal:n { \l_bedrock_ea_rows_int * 0.37 + 0.70 }in}%
     \begin{center}\vspace{2pt}%
     \begin{tikzpicture}[node~distance=0.15in~and~0.25in]
       \clist_clear:N \l_bedrock_ea_labels_clist

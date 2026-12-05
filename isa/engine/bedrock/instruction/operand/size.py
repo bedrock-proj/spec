@@ -6,12 +6,12 @@ from collections.abc import Mapping
 from typing import Literal
 
 from bedrock.declaration.reference import Ref
-from bedrock.instruction.operand import Lookup, Operand
+from bedrock.instruction.operand import Lookup
 from bedrock.register.width import WidthRule
 from bedrock.size import Size, SizeSet
 
 
-class SizeOperand(Lookup, Operand):
+class SizeOperand(Lookup):
     """Operand selecting a data operation `Size` from a `SizeSet`."""
 
     kind: Literal["size"] = "size"

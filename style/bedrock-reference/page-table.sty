@@ -120,6 +120,7 @@
 
 \tl_new:N \l_bedrock_pt_matched_msb_tl
 \tl_new:N \l_bedrock_pt_matched_lsb_tl
+\fp_new:N \l_bedrock_pt_phys_y_fp
 
 \cs_new_protected:Npn \__bedrock_pt_match_name:w #1 #2 #3 #4 \q_stop
   {
@@ -146,8 +147,8 @@
       { \PackageError{bedrock-reference}{BedrockPageWalk~has~no~levels}{Add~at~least~one~\BedrockPageWalkLevel.} }
       {}
 
-    \fp_set:Nn \l_tmpa_fp { \c_bedrock_pt_first_row_y_fp - \c_bedrock_pt_row_pitch_fp * (\l_tmpa_int - 1) - \c_bedrock_pt_phys_drop_fp }
-    \fp_set:Nn \l_tmpb_fp { 0.90 - \l_tmpa_fp }
+    \fp_set:Nn \l_bedrock_pt_phys_y_fp { \c_bedrock_pt_first_row_y_fp - \c_bedrock_pt_row_pitch_fp * (\l_tmpa_int - 1) - \c_bedrock_pt_phys_drop_fp }
+    \fp_set:Nn \l_tmpb_fp { 0.90 - \l_bedrock_pt_phys_y_fp }
     \Needspace{\fp_to_decimal:n { \l_tmpb_fp }in}%
     \begin{center}\vspace{3pt}%
     \begin{tikzpicture}[x=1in,y=1in,every~node/.style={font=\scriptsize}]%
@@ -174,19 +175,18 @@
       { \__bedrock_pt_draw_level:w ##1 \q_stop }
 
     % Physical address bar at bottom.
-    \fp_set:Nn \l_tmpa_fp { \c_bedrock_pt_first_row_y_fp - \c_bedrock_pt_row_pitch_fp * (\l_tmpa_int - 1) - \c_bedrock_pt_phys_drop_fp }
-    \__bedrock_pt_draw_bar:nnn \l_bedrock_pt_physical_seq { \fp_use:N \l_tmpa_fp } { \l_bedrock_pt_physical_label_tl }
+    \__bedrock_pt_draw_bar:nnn \l_bedrock_pt_physical_seq { \fp_use:N \l_bedrock_pt_phys_y_fp } { \l_bedrock_pt_physical_label_tl }
 
     \draw[bedrockFlowArrow] (e\int_eval:n { \l_tmpa_int - 1 }) --
       node[font=\scriptsize,left] { \l_bedrock_pt_leaf_label_tl }
-      (\fp_use:N \c_bedrock_pt_entry_x_fp, \fp_eval:n { \l_tmpa_fp + \c_bedrock_pt_bar_h_fp });
+      (\fp_use:N \c_bedrock_pt_entry_x_fp, \fp_eval:n { \l_bedrock_pt_phys_y_fp + \c_bedrock_pt_bar_h_fp });
 
     % Offset cell is the last cell of the linear address bar.
     \seq_get_right:NN \l_bedrock_pt_linear_seq \l_tmpa_tl
     \exp_last_unbraced:NV \__bedrock_pt_set_matched:nnn \l_tmpa_tl
     \fp_set:Nn \l_tmpb_fp { \__bedrock_pt_cell_center:nn { \l_bedrock_pt_matched_msb_tl } { \l_bedrock_pt_matched_lsb_tl } }
     \draw[bedrockWalkField] (\fp_use:N \l_tmpb_fp, 0) --
-      (\fp_use:N \l_tmpb_fp, \fp_eval:n { \l_tmpa_fp + \c_bedrock_pt_bar_h_fp });
+      (\fp_use:N \l_tmpb_fp, \fp_eval:n { \l_bedrock_pt_phys_y_fp + \c_bedrock_pt_bar_h_fp });
 
     \end{tikzpicture}%
     \BedrockFigureCaption{#2}%

@@ -83,3 +83,28 @@ def test_resolver_errors_on_missing_or_ambiguous_macro(tmp_path: Path) -> None:
         resolver.resolve(item, "missing")
     with pytest.raises(TemplateError, match="ambiguous macro 'dup'"):
         resolver.resolve(item, "dup")
+
+
+def test_resolver_cross_root_import_and_resolve_all(tmp_path: Path) -> None:
+    base_root = tmp_path / "base"
+    ext_root = tmp_path / "ext"
+    (base_root / "item").mkdir(parents=True)
+    ext_root.mkdir(parents=True)
+
+    (base_root / "item/group.tex.j2").write_text(
+        "<% macro helper(val) %>[<< val >>]<% endmacro %>\n<% macro hook(obj) %>base:<< obj.name >><% endmacro %>\n",
+        encoding="utf-8",
+    )
+    (ext_root / "special.tex.j2").write_text(
+        '<% from "item/group.tex.j2" import helper %>\n'
+        "<% macro show(obj) %><< helper(obj.name) >><% endmacro %>\n"
+        "<% macro hook(obj) %>ext:<< obj.name >><% endmacro %>\n",
+        encoding="utf-8",
+    )
+
+    resolver = TemplateResolver(_latex_env(), [("bedrock.ext", ext_root), ("bedrock", base_root)])
+    item = _ExtendedItem(name="ALPHA")
+
+    assert resolver.resolve(item, "show")(item) == "[ALPHA]"
+    assert [m(item) for m in resolver.resolve_all(item, "hook")] == ["ext:ALPHA", "base:ALPHA"]
+    assert resolver.resolve_all(item, "absent") == ()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from collections.abc import Set as AbstractSet
 from typing import Literal, Self
 
 from pydantic import model_validator
@@ -59,3 +60,15 @@ class AddressOperand(Operand, WidthMixin, AddressingMixin):
                     f"{where}: address displacement {self.displacement.name!r} must reference a DisplacementOperand"
                 )
             self.displacement.bind(disp)
+
+    def written(self, widths: Mapping[str, int], payload_names: AbstractSet[str]) -> str:
+        terms: list[str] = []
+        for slot in (self.base, self.stride, self.index, self.displacement):
+            if slot is None:
+                continue
+            part = slot.target
+            text = part.written(widths, payload_names)
+            if slot is self.index and self.scaled:
+                text += " * scale"
+            terms.append(text)
+        return f"[{' + '.join(terms)}]"

@@ -1,0 +1,4 @@
+<# Reset value formatting helper matching Warm/Cold reset rules. #>
+<% macro _reset_part(val) %><% if val.source is defined %>from \BedrockDeclCodeLink{<< val.source.target.path|anchor >>}{<< val.source.target.display_name >>}<% elif val.__class__.__name__ == "PreservedReset" %>preserved<% elif val.__class__.__name__ == "PlatformReset" %>platform value<% elif val.__class__.__name__ == "ImplementationReset" %>implementation value<% elif val.value > 9 %>\texttt{<< val.value|hex >>}<% else %>\texttt{<< val.value >>}<% endif %><% endmacro %>
+
+<% macro reset_cell(reset) %><% set warm = _reset_part(reset.warm) %><% set cold = _reset_part(reset.cold) %><% if warm == cold %><< warm >><% else %>warm << warm >>, cold << cold >><% endif %><% endmacro %>

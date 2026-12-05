@@ -1,5 +1,0 @@
-\begin{BedrockReferenceTable}{Event Frame Types}{L{0.55in}L{1.05in}L{2.75in}L{1.05in}}{\textbf{Code} & \textbf{Type} & \textbf{Payload slots} & \textbf{\texttt{FRAME\_SIZE}}}
-<% for frame_type, size in rows %>
-  \BedrockAnchor{<< frame_type.path|label >>}\texttt{<< frame_type.code >>} & \texttt{<< frame_type.name|tex >><< frame_type|tbd >>} & <% for slot in frame_type.payload_slots %>\texttt{<< slot.get().name|tex >>}<% if not loop.last %>, <% endif %><% else %>none<% endfor %> & << size >>\\
-<% endfor %>
-\end{BedrockReferenceTable}

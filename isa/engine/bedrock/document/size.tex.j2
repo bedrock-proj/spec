@@ -1,0 +1,47 @@
+<% macro sizes(decl) %>
+\begin{BedrockReferenceTable}{Sizes}{L{1.00in}L{1.20in}L{1.00in}L{2.20in}}{\textbf{Size} & \textbf{Name} & \textbf{Bytes} & \textbf{Extension}}
+<% for size, unit in isa.all_sizes() %>
+  \BedrockAnchor{<< size.path|anchor >>}\texttt{<< size.display_name >><% if size.tbd %>\BedrockTBD<% endif %>} & << size.title >> & << size.bytes >> & << "None" if unit.is_base else unit.display_name >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro subfields(decl) %>
+<% set ordered = decl.sizes.elements|sort(attribute="bytes", reverse=true)|list %>
+<% set width = ordered[0].bits %>
+\begin{BedrockListedFormatDiagram}{Sizes in a << width >>-Bit Register}
+<% for size in ordered %>
+\BedrockFormatRow{<< size.display_name >>}{%
+<% if width - size.bits > 0 %>\BedrockFormatField{extension}{<< width - size.bits >>}
+<% endif %>\BedrockFormatField{value}{<< size.bits >>}
+}
+<% endfor %>
+\end{BedrockListedFormatDiagram}
+<% endmacro %>
+
+<% macro _grouped(value) %><% for g in value|digit_groups %><< g >><% if not loop.last %>\,<% endif %><% endfor %><% endmacro %>
+
+<% macro integer_ranges(decl) %>
+\begin{BedrockReferenceTable}{Integer Ranges}{L{0.55in}L{2.15in}L{2.70in}}{\textbf{Size} & \textbf{Unsigned} & \textbf{Signed}}
+<% for size in decl.sizes.elements %>
+  <% set bits = size.bits %>
+  <% set unsigned = (2 ** bits) - 1 %>
+  <% set half = 2 ** (bits - 1) %>
+  \texttt{<< size.display_name >>} & $0$ through $<< _grouped(unsigned) >>$ & $<< _grouped(-half) >>$ through $<< _grouped(half - 1) >>$\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro integer_formats(decl) %>
+\begin{BedrockListedFormatDiagram}{Integer Formats}
+<% for size in decl.sizes.elements %>
+\BedrockFormatRow{<< size.display_name >> unsigned}{%
+\BedrockFormatField{value}{<< size.bits >>}
+}
+\BedrockFormatRow{<< size.display_name >> signed}{%
+\BedrockFormatField{s}{1}
+\BedrockFormatField{value}{<< size.bits - 1 >>}
+}
+<% endfor %>
+\end{BedrockListedFormatDiagram}
+<% endmacro %>

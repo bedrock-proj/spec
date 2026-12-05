@@ -1,0 +1,140 @@
+<% from "layout/__init__.tex.j2" import bit_row with context %>
+
+<% macro instruction_list(instructions) %>
+\begin{quote}
+<% for inst in instructions %>\BedrockDeclCodeLink{<< inst.path|anchor >>}{<< inst.display_name >><% if inst.tbd %>\BedrockTBD<% endif %>}<% if not loop.last %>, <% endif %><% endfor %>
+\end{quote}
+<% endmacro %>
+
+<% macro flag_block(reg_name, effect, words_decl) %>
+<% set block = effect.block_data(words_decl) %>
+<% if block is none %>
+\BedrockFlagUnaffected{<< reg_name >>}{<< words_decl.not_affected >>}
+<% else %>
+\BedrockFlagBlock{<< reg_name >>}{<< block.fields|length >>}{<% for fname, _ in block.fields %>\texttt{<< fname >>}<% if not loop.last %> & <% endif %><% endfor %>}{<% for _, sym in block.fields %>\texttt{<< sym >>}<% if not loop.last %> & <% endif %><% endfor %>}{<% for sym, desc in block.legend %>\BedrockFlagLegendItem{<< sym >>}{<< desc >>}<% endfor %>}{<% if block.lines %>\begin{BedrockFlagLines}<% for fname, line in block.lines %>\BedrockFlagLine{<< fname >>}{<< line >>}<% endfor %>\end{BedrockFlagLines}<% endif %>}
+<% endif %>
+<% endmacro %>
+
+<% macro summary(collection) %>
+<% set unit = isa.unit_for_collection(collection) %>
+<% set caption = ("Base" if unit.is_base else unit.display_name) ~ " Instructions Summary" %>
+\begin{BedrockSummaryTable}{<< caption >>}
+<% for inst in collection %>
+<% if chosen is none or inst.identity in chosen %>
+  \BedrockSummaryRow{\BedrockDeclLink{<< inst.path|anchor >>}{<< inst.display_name >><% if inst.tbd %>\BedrockTBD<% endif %>}}{<< inst.description >>}
+<% endif %>
+<% endfor %>
+\end{BedrockSummaryTable}
+<% endmacro %>
+
+<% macro entries(collection) %>
+<% set space_tbl = isa.opcode_space() %>
+<% set rel_ev = space_tbl.operand_relation_event.target %>
+<% set res_ev = space_tbl.reserved_value_event.target %>
+<% set rep_inst = isa.repeat_instruction() %>
+<% set flags_name = isa.register_name(Role.FLAGS) %>
+<% for inst in collection %>
+<% if chosen is none or inst.identity in chosen %>
+<% set unit = isa.unit_of(inst) %>
+<% set shared_req = inst.shared_requirements(unit) %>
+<% set all_syntax = [] %>
+<% for form in inst.forms %><% for line in form.syntax_lines(inst.display_name, inst.aliases) %><% if line not in all_syntax %><% set _ = all_syntax.append(line) %><% endif %><% endfor %><% endfor %>
+\begin{BedrockInstruction}{<< inst.display_name >><% if inst.tbd %>\BedrockTBD<% endif %>}{<< inst.title >>}{<< inst.path|anchor >>}
+\BedrockInstructionField{Summary}{<< inst.description >>}
+\begin{BedrockSyntax}
+<% for line in all_syntax %>
+\BedrockCodeLine{<< line >>}
+<% endfor %>
+\end{BedrockSyntax}
+\BedrockInstructionField{Privilege}{<< inst.privilege.value|capitalize >>}
+<% if shared_req %>
+\BedrockInstructionField{Required CPUID}{<< shared_req|map(attribute="display_name")|join(", ") >>}
+<% endif %>
+\BedrockInstructionField{Repeat}{<% if inst.repeat is none %>Not repeat eligible<% elif inst.repeat.repcc_observes is not none %>\texttt{REP} and \BedrockDeclCodeLink{<< rep_inst.path|anchor >>}{<< rep_inst.display_name >>} eligible; \BedrockDeclCodeLink{<< rep_inst.path|anchor >>}{<< rep_inst.display_name >>} observes <% if inst.repeat.repcc_observes == "computed" %>a computed value<% else %>\texttt{<< inst.repeat.repcc_observes >>}<% endif %><% elif inst.repeat.rep %>\texttt{REP} eligible<% else %>Not repeat eligible<% endif %>}
+<< flag_block(flags_name, inst.flags, words) >>
+<% for extra_field in hooks(inst, "instruction_field") %>
+<< extra_field >>
+<% endfor %>
+<% for extra_sec in hooks(inst, "instruction_section") %>
+<< extra_sec >>
+<% endfor %>
+<% if inst.prose_files %>
+\BedrockInstructionDescriptionHeading{Detailed Semantics}
+<% for text in prose(inst) %>
+<< text >>
+<% endfor %>
+<% endif %>
+<% for form in inst.forms %>
+<% set form_req = form.own_requirements(unit, inst.required_cpuid, shared_req) %>
+<% set form_ops = form.documented_operands() %>
+<% set form_constraints = form.constraints() %>
+\begin{BedrockInstructionForm}
+<% if loop.first %>
+\BedrockInstructionFormsHeading
+<% endif %>
+<% for line in form.syntax_lines(inst.display_name, inst.aliases) %>
+\noindent\texttt{<< line >>}\par
+<% endfor %>
+<% if form_req %>
+\BedrockInstructionField{Required CPUID}{<< form_req|map(attribute="display_name")|join(", ") >>}
+<% endif %>
+<% for variant in form.variants %>
+\begin{BedrockBitDiagram}{Format: << form.syntax_lines(inst.display_name, inst.aliases)[loop.index0] >>}
+<% for start, row_bytes in form.variant_bit_rows(variant) %>
+<< bit_row("", start, row_bytes) >>
+<% endfor %>
+\end{BedrockBitDiagram}
+<% endfor %>
+<% if form_ops %>
+\begin{BedrockReferenceTable}{}{L{0.50in}L{1.10in}L{3.80in}}{\textbf{Field} & \textbf{Operand} & \textbf{Meaning}}
+<% for letter, op in form_ops %>
+<% set role_text = inst.role_of(op) %>
+\texttt{<< letter >>} & \texttt{<< op.name >>} & << first_macro(op, "meaning") >><% if role_text is not none %>. << role_text >><% endif %>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endif %>
+<% if form_constraints or form.overlaps or form.sums %>
+\BedrockInstructionRestrictionsHeading
+<% for c in form_constraints %>
+\BedrockInstructionRestrictionRow{Operand constraint}{\texttt{<< c.name >>} << c.relation >> \texttt{<< c.values|join(", ") >>}.}
+<% endfor %>
+<% for ov in form.overlaps %>
+\BedrockInstructionRestrictionRow{Operand overlap}{If \texttt{<< ov.operands[0] >>} and \texttt{<< ov.operands[1] >>} name the same register, the instruction raises \BedrockDeclCodeLink{<< rel_ev.path|anchor >>}{<< rel_ev.display_name >>}.}
+<% endfor %>
+<% for sm in form.sums %>
+\BedrockInstructionRestrictionRow{Bit-field sum}{If \texttt{<< sm.operands[0] >>} + \texttt{<< sm.operands[1] >>} exceeds the width of \texttt{<< sm.below >>}, the instruction raises \BedrockDeclCodeLink{<< res_ev.path|anchor >>}{<< res_ev.display_name >>}.}
+<% endfor %>
+<% endif %>
+\end{BedrockInstructionForm}
+<% endfor %>
+\end{BedrockInstruction}
+<% endif %>
+<% endfor %>
+<% endmacro %>
+
+<% macro supervisor(collection) %>
+<< instruction_list(isa.supervisor_instructions()) >>
+<% endmacro %>
+
+<% macro flag_writers(collection) %>
+<< instruction_list(isa.flags_writers()|sort(attribute="identity")) >>
+<% endmacro %>
+
+<% macro flag_readers(collection) %>
+<< instruction_list(isa.flags_readers()|sort(attribute="identity")) >>
+<% endmacro %>
+
+<% macro memory_pairs(collection) %>
+<< instruction_list(isa.memory_pair_instructions()) >>
+<% endmacro %>
+
+<% macro _sp_off(sp_name, offset) %>\mathrm{<< sp_name >>}<% if offset > 0 %> + << offset >><% elif offset < 0 %> - << -offset >><% endif %><% endmacro %>
+
+<% macro stack_accesses(collection) %>
+<% set sp_name = isa.register_name(Role.STACK_POINTER) %>
+\begin{BedrockReferenceTable}{Stack Accesses}{L{0.80in}L{0.70in}L{1.30in}L{2.60in}}{\textbf{Instruction} & \textbf{Access} & \textbf{Range} & \textbf{Slots}}
+<% for row in isa.stack_accesses() %>
+  \BedrockDeclCodeLink{<< row.instruction.path|anchor >>}{<< row.instruction.display_name >>} & << row.access.value|capitalize >> & $[<< _sp_off(sp_name, row.low_offset) >>, << _sp_off(sp_name, row.high_offset) >>)$ & <% for sname, soff in row.slots %>\texttt{<< sname >>} at $<< _sp_off(sp_name, soff) >>$<% if not loop.last %>, <% endif %><% endfor %>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>

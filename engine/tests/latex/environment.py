@@ -13,9 +13,7 @@ from bedrock.latex.environment import escape_tex_text, escape_text, latex_enviro
 
 def test_escape_rules_for_plain_str_and_tex_text() -> None:
     assert escape_text('a_b "x" <y>') == Markup(r"a\_b \textquotedbl{}x\textquotedbl{} \textless{}y\textgreater{}")
-    assert escape_tex_text(TexText("flag_0 when $a_i < b_i$ and 100%")) == Markup(
-        r"flag\_0 when $a_i < b_i$ and 100\%"
-    )
+    assert escape_tex_text(TexText("flag_0 when $a_i < b_i$ and 100%")) == Markup(r"flag\_0 when $a_i < b_i$ and 100\%")
 
 
 def test_nested_macro_calls_keep_markup_without_double_escaping(tmp_path: FsPath) -> None:
@@ -35,3 +33,9 @@ def test_environment_rejects_none_values() -> None:
     template = env.from_string("<< missing_value >>")
     with pytest.raises(TypeError, match="Cannot render None"):
         template.render(missing_value=None)
+
+
+def test_anchor_filter_preserves_underscores_without_tex_escaping() -> None:
+    env = latex_environment()
+    rendered = env.from_string(r"\BedrockAnchor{<< path|anchor >>}").render(path="isa/control_registers/BOOTPC#FIELD_A")
+    assert rendered == r"\BedrockAnchor{bedrock:isa/control_registers/BOOTPC:FIELD_A}"

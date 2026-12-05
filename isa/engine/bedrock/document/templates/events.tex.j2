@@ -1,5 +1,0 @@
-\begin{BedrockReferenceTable}{Event Codes}{L{0.90in}L{1.80in}L{0.80in}L{1.15in}L{1.00in}}{\textbf{Code} & \textbf{Event} & \textbf{Frame} & \textbf{Error code} & \textbf{Saved \texttt{<< counter.name|tex >>}}}
-<% for value, event, layout, extension in rows %>
-  \BedrockAnchor{<< event.path|label >>}\texttt{<< "0x{:08X}".format(value) >>} & \BedrockBreakableName{<< event.name|tex >><< event|tbd >>}<% if extension %> (<< extension|tex >>)<% endif %> & \BedrockLink{<< event.frame_type.get().path|label >>}{\texttt{<< event.frame_type.get().name|tex >>}} & <% if layout is none %>--<% else %>\BedrockLink{<< layout.path|label >>}{<< layout.name|tex >>}<% endif %> & << saved_pc[event.saved_pc]|tex >>\\
-<% endfor %>
-\end{BedrockReferenceTable}

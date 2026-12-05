@@ -14,9 +14,7 @@ from bedrock.specification import load_isa
 SPEC_ROOT = Path(__file__).resolve().parents[3]
 _SPEC_ROOT_PATHS = {"isa", "elf", "c/abi"}
 
-TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[str, ...]] = {
-    "5.8_isa_document": ("isa/engine/bedrock/document/templates/instruction.tex.j2",),
-}
+TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[str, ...]] = {}
 
 
 def _declaration_paths() -> set[str]:

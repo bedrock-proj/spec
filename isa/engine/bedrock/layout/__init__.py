@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Self
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 from pydantic import Field as PydanticField
@@ -15,10 +17,76 @@ from bedrock.declaration.key.name import Name
 from bedrock.declaration.key.pattern import Pattern
 from bedrock.declaration.path import Path
 from bedrock.declaration.specification import Spec
+from bedrock.declaration.tex_text import TexText
 from bedrock.layout.field import Field
-from bedrock.value_table import ValueTable
+from bedrock.value_table import Row, ValueTable
 
 Field.model_rebuild(_types_namespace={"ValueTable": ValueTable})
+
+
+class HeaderFieldLike(Protocol):
+    """Architectural bit slice with fixed name, bit bounds, and description (D5)."""
+
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def msb(self) -> int: ...
+
+    @property
+    def lsb(self) -> int: ...
+
+    @property
+    def description(self) -> str: ...
+
+
+@dataclass(frozen=True)
+class BitSpan:
+    """Contiguous MSB..LSB slice inside a bit layout, backing either a field or reserved bits."""
+
+    msb: int
+    lsb: int
+    field: Field | None
+    letter: str
+    label: str = ""
+    description: TexText | str = ""
+
+    @property
+    def width(self) -> int:
+        return self.msb - self.lsb + 1
+
+    @property
+    def bits_range(self) -> str:
+        return str(self.msb) if self.msb == self.lsb else f"{self.msb}..{self.lsb}"
+
+
+def header_spans(fields: Sequence[HeaderFieldLike], width: int) -> tuple[BitSpan, ...]:
+    """Convert fixed MSB..LSB header fields into full `width`-bit `BitSpan` runs with reserved gaps."""
+    ordered = sorted(fields, key=lambda item: -item.msb)
+    by_msb = {item.msb: item for item in ordered}
+    spans: list[BitSpan] = []
+    pos = width - 1
+    while pos >= 0:
+        item = by_msb.get(pos)
+        if item is not None:
+            spans.append(
+                BitSpan(
+                    msb=item.msb,
+                    lsb=item.lsb,
+                    field=None,
+                    letter="",
+                    label=item.name,
+                    description=item.description,
+                )
+            )
+            pos = item.lsb - 1
+            continue
+        low = pos
+        while low - 1 >= 0 and not any(f.lsb <= low - 1 <= f.msb for f in ordered):
+            low -= 1
+        spans.append(BitSpan(msb=pos, lsb=low, field=None, letter="_"))
+        pos = low - 1
+    return tuple(spans)
 
 
 class Layout[F: Field](BaseModel):
@@ -105,6 +173,39 @@ class Layout[F: Field](BaseModel):
                         f"{field.name} is {field.width} bits; {table.path} requires {table.width}",
                         path=str(field.path) if field._path is not None else None,
                     )
+
+    def spans(self) -> tuple[BitSpan, ...]:
+        """Return fields and reserved bit runs ordered from MSB (`width - 1`) down to `0`."""
+        result: list[BitSpan] = []
+        occupied = {bit for field in self.by_letter.values() for bit in range(field.bits.lsb, field.bits.msb + 1)}
+        by_msb = {field.bits.msb: (letter, field) for letter, field in self.by_letter.items()}
+        pos = self.width - 1
+        while pos >= 0:
+            found = by_msb.get(pos)
+            if found is not None:
+                letter, field = found
+                result.append(
+                    BitSpan(
+                        msb=field.bits.msb,
+                        lsb=field.bits.lsb,
+                        field=field,
+                        letter=letter,
+                        label=field.name,
+                        description=field.description or "",
+                    )
+                )
+                pos = field.bits.lsb - 1
+                continue
+            low = pos
+            while low - 1 >= 0 and (low - 1) not in occupied:
+                low -= 1
+            result.append(BitSpan(msb=pos, lsb=low, field=None, letter="_"))
+            pos = low - 1
+        return tuple(result)
+
+    def value_tables(self) -> tuple[ValueTable[Row], ...]:
+        """Return companion `ValueTable` targets referenced by fields in MSB-to-LSB order."""
+        return tuple(field.values.target for field in self.by_letter.values() if field.values is not None)
 
 
 class LayoutMixin[F: Field](BaseModel):

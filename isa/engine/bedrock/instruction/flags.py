@@ -3,14 +3,24 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from bedrock.declaration.error import LoadError
 from bedrock.declaration.tex_text import TexText
-from bedrock.instruction.words import FlagEffect
+from bedrock.instruction.words import FlagEffect, InstructionWords
 from bedrock.register import Register
+
+
+@dataclass(frozen=True)
+class FlagBlockData:
+    """Derived table marks, legend items, and per-flag rule lines for `BedrockFlagBlock`."""
+
+    fields: tuple[tuple[str, str], ...]
+    legend: tuple[tuple[str, TexText], ...]
+    lines: tuple[tuple[str, TexText], ...]
 
 
 class ConditionRead(BaseModel):
@@ -76,3 +86,20 @@ class FlagsEffect(BaseModel):
             raise LoadError(f"{where}: unknown flag field(s) {unknown} for {register.path}")
         if isinstance(self.read, ConditionRead) and self.read.condition not in operand_names:
             raise LoadError(f"{where}: read.condition {self.read.condition!r} is not a declared operand")
+
+    def block_data(self, words: InstructionWords) -> FlagBlockData | None:
+        """Build marks, legend, and explanation lines using wording from `words.yaml`, or `None` if unaffected."""
+        if all(effect == FlagEffect.UNCHANGED for effect in self.write.values()):
+            return None
+        fields = tuple((name, words.word_for(effect).symbol) for name, effect in self.write.items())
+        shown = set(self.write.values())
+        legend = tuple((word.symbol, word.meaning) for effect, word in words.flag_effects.items() if effect in shown)
+        notes = {**self.causes, **self.rules}
+        shared = [name for name, effect in self.write.items() if effect == FlagEffect.COPIED]
+        lines: list[tuple[str, TexText]] = []
+        for name in self.write:
+            if name in notes:
+                lines.append((name, notes[name]))
+            elif shared and name == shared[0] and self.source is not None:
+                lines.append((", ".join(shared), self.source))
+        return FlagBlockData(fields=fields, legend=legend, lines=tuple(lines))

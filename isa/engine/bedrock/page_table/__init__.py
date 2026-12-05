@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC
+from dataclasses import dataclass
 from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
@@ -12,6 +13,7 @@ from bedrock.declaration.collection import Collection, collection_from_mapping, 
 from bedrock.declaration.entity import Entity
 from bedrock.declaration.error import LoadError
 from bedrock.declaration.key import Name
+from bedrock.declaration.path import Path
 from bedrock.declaration.reference import LocalName, Ref
 from bedrock.declaration.specification import Spec
 from bedrock.layout import Layout, LayoutMixin
@@ -105,6 +107,29 @@ class PagingFormat(Entity):
     @property
     def is_architectural_name(self) -> bool:
         return True
+
+
+@dataclass(frozen=True)
+class AddressCell:
+    """Bit field slice shown inside a `BedrockPageWalk` address bar."""
+
+    name: str
+    msb: int
+    lsb: int
+
+
+@dataclass(frozen=True)
+class PageWalkData:
+    """Pure bit-range and architectural label data for a `BedrockPageWalk` diagram (D7, Contract 2)."""
+
+    paging: PagingFormat
+    bits: int
+    linear: tuple[AddressCell, ...]
+    levels: tuple[Level, ...]
+    physical: tuple[AddressCell, ...]
+    root_label: str
+    pointer_label: str
+    leaf_label: str
 
 
 def _build_descriptor(key: str, body: dict[str, Any]) -> Descriptor:
@@ -227,6 +252,49 @@ class PageTable(Entity, LayoutMixin[AddressFieldUnion]):
     def sign_bit(self, paging: PagingFormat) -> int:
         """Return bit index sign-extended by canonical addresses in `paging`."""
         return paging.root.target.bits.msb
+
+    def deepest_levels(self) -> tuple[tuple[Level, Path], ...]:
+        """Return `(Level, IndexField.path)` pairs across the deepest configured paging format."""
+        assert self.layout is not None
+        deepest = max(self.formats, key=lambda paging: len(self.levels(paging)))
+        paths = {field.identity: field.path for field in self.layout.fields}
+        return tuple((level, paths[level.name]) for level in self.levels(deepest))
+
+    def walk_data(self, paging: PagingFormat, spec: Spec, address_bits: int) -> PageWalkData:
+        """Return pure bit-slice and label metadata to render a `BedrockPageWalk` diagram."""
+        assert self.layout is not None
+        sign = self.sign_bit(paging)
+        linear_cells: list[AddressCell] = []
+        for _, field in self.layout.labelled():
+            if isinstance(field, SignField):
+                linear_cells.append(AddressCell(field.name, field.bits.msb, sign + 1))
+            elif field.bits.msb <= sign:
+                linear_cells.append(AddressCell(field.name, field.bits.msb, field.bits.lsb))
+        linear_cells.sort(key=lambda cell: -cell.msb)
+
+        levels = self.levels(paging)
+        leaf = self.leaf()
+        pointer = self.table_pointer()
+        frame = leaf.frame.target
+        next_table = pointer.next_table.target
+        offset_cell = linear_cells[-1]
+        physical = (
+            AddressCell(frame.name, frame.bits.msb, frame.bits.lsb),
+            AddressCell(offset_cell.name, levels[-1].leaf_offset_bits - 1, 0),
+        )
+        root_field = self.root.target
+        root_parent = spec.get(root_field.path.parent) if root_field.path.parent is not None else None
+        root_label = f"{root_parent.display_name}.{root_field.display_name}" if root_parent else root_field.display_name
+        return PageWalkData(
+            paging=paging,
+            bits=address_bits,
+            linear=tuple(linear_cells),
+            levels=levels,
+            physical=physical,
+            root_label=root_label,
+            pointer_label=f"{pointer.selector.field.name} = {pointer.selector.value}: {next_table.name}",
+            leaf_label=f"{leaf.selector.field.name} = {leaf.selector.value}: {frame.name}",
+        )
 
     def check(self, spec: Spec, *, address_bits: int, descriptor_bits: int) -> None:
         """Verify linear layout, descriptor widths, selector consistency, and format table bijection."""

@@ -1,5 +1,0 @@
-\begin{BedrockExtensionTable}{Base Architecture and Extensions}
-<% for unit, depends, availability in rows %>
-  \BedrockExtensionRow{<< unit.name|tex >>}{<% if depends %><< depends|join(", ") >><% else %>none<% endif %>}{<% if availability %><< availability >><% else %>always present<% endif %>}{<< unit.description|tex >>}
-<% endfor %>
-\end{BedrockExtensionTable}

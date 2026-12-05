@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Annotated, ClassVar, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, PlainValidator, model_validator
@@ -12,9 +13,23 @@ from bedrock.declaration.error import LoadError
 from bedrock.declaration.key.pattern import Pattern
 from bedrock.declaration.reference import Ref
 from bedrock.declaration.value_set import ValueSet, constrain_values
-from bedrock.ea.address import Address, RegisterField
+from bedrock.ea.address import Address, RegisterField, Update
 from bedrock.role import Role
 from bedrock.size import Size, SizeSet
+
+
+@dataclass(frozen=True)
+class EaFlowData:
+    """Pure term structure for `\\BedrockEaFlow` (Contract 2)."""
+
+    is_immediate: bool
+    is_absolute: bool
+    base_label: str | None
+    base_update: Update | None
+    has_displacement: bool
+    index_label: str | None
+    index_update: Update | None
+    yields_value: bool
 
 
 class SizeField(BaseModel):
@@ -116,3 +131,52 @@ class Form(Entity):
 
     def notations(self, address_bits: int) -> tuple[str, ...]:
         raise NotImplementedError
+
+    def unique_notations(self, address_bits: int) -> tuple[str, ...]:
+        """Deduplicated assembler notations ordered as declared."""
+        return tuple(dict.fromkeys(self.notations(address_bits)))
+
+    def payload_names(self, address_bits: int) -> tuple[str, ...]:
+        """Names of appended payload operands for this form, if any."""
+        return ()
+
+    def encoding_rows(self, address_bits: int) -> tuple[tuple[str, str], ...]:
+        """Return `(row_label, bit_pattern_bits)` rows for compact/descriptor encoding diagrams."""
+        patterns = self.bit_patterns()
+        return tuple(("", pattern.bits) for pattern in patterns)
+
+    def flow_data(self, address_bits: int) -> EaFlowData:
+        """Return pure flow structure for `\\BedrockEaFlow` without presentation strings."""
+        addr = self.memory_address()
+        if addr is None:
+            return EaFlowData(
+                is_immediate=True,
+                is_absolute=False,
+                base_label=None,
+                base_update=None,
+                has_displacement=False,
+                index_label=None,
+                index_update=None,
+                yields_value=self.YIELDS_VALUE,
+            )
+        if self.role is Role.ABSOLUTE:
+            return EaFlowData(
+                is_immediate=False,
+                is_absolute=True,
+                base_label=None,
+                base_update=None,
+                has_displacement=False,
+                index_label=None,
+                index_update=None,
+                yields_value=False,
+            )
+        return EaFlowData(
+            is_immediate=False,
+            is_absolute=False,
+            base_label=Address.register_label(addr.base) if addr.base is not None else None,
+            base_update=addr.base.update if addr.base is not None else None,
+            has_displacement=bool(self.payload_names(address_bits)) or self.descriptor_length() is not None,
+            index_label=Address.register_label(addr.index) if addr.index is not None else None,
+            index_update=addr.index.update if addr.index is not None else None,
+            yields_value=False,
+        )

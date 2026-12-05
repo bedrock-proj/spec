@@ -160,6 +160,22 @@ class CompactForm[V: CompactVariant, P: EaPayload](Form):
                 items.append(rendered)
         return tuple(items)
 
+    def payload_names(self, address_bits: int) -> tuple[str, ...]:
+        names = [self.payload_name(enc.payload) for enc in self.encodings(address_bits) if enc.payload is not None]
+        return tuple(dict.fromkeys(names))
+
+    def encoding_rows(self, address_bits: int) -> tuple[tuple[str, str], ...]:
+        encodings = self.encodings(address_bits)
+        if len(encodings) == 1:
+            return (("", encodings[0].pattern.bits),)
+        rows: list[tuple[str, str]] = []
+        for enc in encodings:
+            label = (
+                self.notation(enc.variant, self.payload_name(enc.payload) if enc.payload is not None else None) or ""
+            )
+            rows.append((label, enc.pattern.bits))
+        return tuple(rows)
+
 
 class IntegerCompactForm[V: CompactVariant](CompactForm[V, IntegerPayload]):
     """Compact EA form whose payload is an `IntegerPayload` sized by a `SizeField`."""

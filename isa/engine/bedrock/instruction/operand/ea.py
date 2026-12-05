@@ -9,7 +9,7 @@ from bedrock.declaration.error import LoadError
 from bedrock.declaration.reference import Ref
 from bedrock.ea.form import Form as EaForm
 from bedrock.ea.profile import Profile
-from bedrock.instruction.operand import Operand, Width, WidthMixin
+from bedrock.instruction.operand import Operand, OperandConstraint, Width, WidthMixin
 
 
 class EaRole(StrEnum):
@@ -39,3 +39,15 @@ class EaOperand(Operand, WidthMixin):
         for excluded in self.exclude:
             if excluded.path not in allowed:
                 raise LoadError(f"{where}: excluded EA form {excluded.path} does not belong to {profile.path}")
+
+    def notation(self, bits: int | None) -> str:
+        return "<ea>"
+
+    def constraint_data(self) -> OperandConstraint | None:
+        if not self.exclude:
+            return None
+        return OperandConstraint(
+            name=self.name,
+            relation="excludes",
+            values=tuple(ref.target.display_name for ref in self.exclude),
+        )

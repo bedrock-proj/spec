@@ -1,0 +1,55 @@
+<% from "layout/__init__.tex.j2" import bit_row with context %>
+
+<% macro _either_ints(vals) %><% for v in vals %><< v >><% if loop.revindex == 2 %> or <% elif not loop.last %>, <% endif %><% endfor %><% endmacro %>
+
+<% macro lengths(table) %>
+\begin{BedrockReferenceTable}{Encoded Instruction Length}{L{2.20in}L{3.20in}}{\textbf{Byte 0 bits 7..2} & \textbf{Encoded length (bytes)}}
+<% for pattern, length in table.length_rows() %>
+  \texttt{<< pattern >>} & << "invalid" if length is none else length >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro headers(table) %>
+\begin{BedrockBitDiagram}{Instruction Header}
+<% for name, segs in table.header_rows() %>
+<< bit_row(name, 0, segs) >>
+<% endfor %>
+\end{BedrockBitDiagram}
+<% endmacro %>
+
+<% macro spaces(table) %>
+<% set pos_parts = table.class_bit_ranges() %>
+<% set where_text %><% for b, msb, lsb in pos_parts %>byte << b >> <% if msb == lsb %>bit << msb >><% else %>bits << msb >>..<< lsb >><% endif %><% if not loop.last %>, <% endif %><% endfor %><% endset %>
+\begin{BedrockReferenceTable}{Opcode Spaces}{L{0.95in}L{0.85in}L{1.55in}L{0.95in}L{1.10in}}{\textbf{Opcode space} & \textbf{Byte 0 from bit 7} & \textbf{Class value (<< where_text >>)} & \textbf{Opcode-space bytes} & \textbf{Encoded length (bytes)}}
+<% for space in table.spaces %>
+  <% set framing = space.framing.bits.replace(table.length.field, "") %>
+  \BedrockAnchor{<< space.path|anchor >>}\texttt{<< space.display_name >><% if space.tbd %>\BedrockTBD<% endif %>} & \texttt{<< framing >>} & <% if space.classes is none %>--<% else %><% for r in space.classes %><% if r.start == r.end %><< r.start >><% else %><< r.start >>--<< r.end >><% endif %><% if not loop.last %>, <% endif %><% endfor %><% endif %><% if space.custom %> (custom extensions)<% endif %> & << space.bytes >> & <% if not table.extended(space) %>exactly << space.bytes >><% else %><< space.bytes >> through << table.max_length >><% endif %>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro record(table) %>
+<% set bounds = isa.record_part_bounds() %>
+\begin{BedrockReferenceTable}{Instruction Record Parts}{L{2.20in}L{3.20in}}{\textbf{Part} & \textbf{Bytes}}
+  Opcode space & << bounds.min_space_bytes >> through << bounds.max_space_bytes >>\\
+  Extended EA descriptor & << _either_ints(bounds.descriptor_bytes) >>\\
+  Other payload & << _either_ints(bounds.payload_bytes) >>\\
+  Padding & 0 through << bounds.max_padding_bytes >>\\
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro examples(table) %>
+<% for inst, form_idx in isa.opcode_space_examples() %>
+<% set form = inst.forms[form_idx] %>
+<% set first_syntax = form.syntax_lines(inst.display_name, inst.aliases)[0] %>
+<% if not loop.first %>
+
+<% endif %>
+\begin{BedrockBitDiagram}{Format: << first_syntax >>}
+<% for start, row_bytes in form.variant_bit_rows(form.variants[0]) %>
+<< bit_row("", start, row_bytes) >>
+<% endfor %>
+\end{BedrockBitDiagram}
+<% endfor %>
+<% endmacro %>

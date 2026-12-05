@@ -10,8 +10,7 @@ the event code.
 An event code is 32 bits. Bits 31 through 24 are the class value of the event, and bits 23 through 0 are its selector in
 that class.
 \begin{BedrockListedFormatDiagram}{Event Code Format}
-\def\BedrockFormatRowLabelDrop{0}%
-\BedrockFormatRow{event code[31..0]}{%
+\BedrockFormatRow[0]{event code[31..0]}{%
 \BedrockFormatField{class}{8}
 \BedrockFormatField{selector}{24}
 }

@@ -1,0 +1,35 @@
+<% from "layout/__init__.tex.j2" import render_layout with context %>
+
+<% macro frame(header) %>
+\BedrockAnchor{<< header.path|anchor >>}%
+<% set placed = header.place() %>
+<% set sp_name = isa.register_name(Role.STACK_POINTER) %>
+\begin{BedrockListedStackFrameDiagram}[pointer=<< sp_name >>]{Event Frame}
+\BedrockStackFramePayload{+0x40}{payload of the frame type}
+<% for slot in header.slots|reverse %>
+<% set off = placed.slots[header.slots|length - loop.index].offset %>
+<% if loop.last %>\BedrockStackFramePointerSlot<% else %>\BedrockStackFrameSlot<% endif %>{+<< off|hex(2) >>}{<< slot.target.target.display_name if slot.register is defined or slot.target is defined else slot.display_name >>}
+<% endfor %>
+\end{BedrockListedStackFrameDiagram}
+
+\begin{BedrockReferenceTable}{Event Frame Header}{L{0.70in}L{1.40in}L{3.30in}}{\textbf{Offset} & \textbf{Slot} & \textbf{Meaning}}
+<% for slot in header.slots %>
+  <% set off = placed.slots[loop.index0].offset %>
+  <% if slot.target is defined %>
+  \texttt{+<< off|hex(2) >>} & \texttt{<< slot.name >>} & Saved << ref(slot.target.path, none, "event frame") >>\\
+  <% else %>
+  \BedrockAnchor{<< slot.path|anchor >>}\texttt{+<< off|hex(2) >>} & \texttt{<< slot.display_name >>} & << slot.description >>\\
+  <% endif %>
+<% endfor %>
+\end{BedrockReferenceTable}
+<% for slot in header.slots %><% if slot.layout is defined and slot.layout is not none %>
+
+<< render_layout(slot, "Slot", slot.layout, true) >>
+<% endif %><% endfor %>
+
+\begin{BedrockReferenceTable}{Event Payload Slots}{L{1.40in}L{4.00in}}{\textbf{Slot} & \textbf{Meaning}}
+<% for slot in header.payload_slots %>
+  \BedrockAnchor{<< slot.path|anchor >>}\texttt{<< slot.display_name >><% if slot.tbd %>\BedrockTBD<% endif %>} & << slot.description >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>

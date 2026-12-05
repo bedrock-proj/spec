@@ -4,6 +4,10 @@
 \RequirePackage[T1]{fontenc}
 \RequirePackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
+\input{t1cmtt.fd}
+\input{t1phv.fd}
+\DeclareFontShape{T1}{cmtt}{bx}{n}{<5><6><7><8>ectt0800<9><10><10.95><12><14.4><17.28><20.74><24.88><29.86><35.83>genb*ectt}{}
+\DeclareFontShape{T1}{phv}{m}{it}{<-> \Hv@@scale phvro8t}{}
 \RequirePackage{geometry}
 \geometry{paperwidth=6.93in,paperheight=9.11in,inner=0.56in,outer=0.46in,top=0.66in,bottom=0.66in,headheight=14pt}
 \RequirePackage{amsmath}
@@ -36,8 +40,8 @@
 \definecolor{BedrockVariableFill}{gray}{0.97}
 \definecolor{BedrockReservedFill}{gray}{0.94}
 
-\renewcommand{\@pnumwidth}{2.2em}
-\renewcommand{\@tocrmarg}{3.0em}
+\renewcommand{\@pnumwidth}{2.5em}
+\renewcommand{\@tocrmarg}{3.3em}
 \renewcommand*{\l@subsection}{\@dottedtocline{2}{1.5em}{3.2em}}
 \renewcommand*{\l@subsubsection}{\@dottedtocline{3}{3.8em}{3.8em}}
 \renewcommand*{\l@figure}{\@dottedtocline{1}{1.5em}{3.5em}}

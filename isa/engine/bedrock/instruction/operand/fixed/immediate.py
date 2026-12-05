@@ -13,3 +13,6 @@ class FixedImmediateOperand(Operand):
     kind: Literal["value"] = "value"
     value: int
     place: Place = Place.FIXED
+
+    def notation(self, bits: int | None) -> str:
+        return str(self.value)

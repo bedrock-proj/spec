@@ -56,6 +56,33 @@ class TemplateResolver:
                         candidates.append((root_dir, path))
         return candidates
 
+    def _find_macros(
+        self,
+        target: object,
+        macro_name: str,
+        *,
+        context: Mapping[str, Any] | None = None,
+    ) -> tuple[type[Any], list[Path], list[tuple[Path, Callable[..., Any]]]]:
+        if isinstance(target, type):
+            target_type: type[Any] = target
+        else:
+            element_type = getattr(target, "element_type", None)
+            target_type = element_type if isinstance(element_type, type) else type(target)
+
+        candidates = self._candidate_paths(target_type)
+        search_dirs = [str(directory) for directory in dict.fromkeys(r for _, r in self.roots)]
+        matches: list[tuple[Path, Callable[..., Any]]] = []
+        for root_dir, template_path in candidates:
+            rel_template = template_path.relative_to(root_dir).as_posix()
+            ordered_dirs = list(dict.fromkeys([str(root_dir), *search_dirs]))
+            env = self.environment.overlay(loader=FileSystemLoader(ordered_dirs))
+            template = env.get_template(rel_template)
+            module = template.make_module(dict(context)) if context is not None else template.module
+            attr = getattr(module, macro_name, None)
+            if isinstance(attr, Macro):
+                matches.append((template_path, attr))
+        return target_type, [path for _, path in candidates], matches
+
     def resolve(
         self,
         target: object,
@@ -64,25 +91,9 @@ class TemplateResolver:
         context: Mapping[str, Any] | None = None,
     ) -> Callable[..., Any]:
         """Find the unique macro named `macro_name` for `target`'s type MRO across registered template roots."""
-        if isinstance(target, type):
-            target_type: type[Any] = target
-        else:
-            element_type = getattr(target, "element_type", None)
-            target_type = element_type if isinstance(element_type, type) else type(target)
-
-        candidates = self._candidate_paths(target_type)
-        matches: list[tuple[Path, Callable[..., Any]]] = []
-        for root_dir, template_path in candidates:
-            rel_template = template_path.relative_to(root_dir).as_posix()
-            env = self.environment.overlay(loader=FileSystemLoader(root_dir))
-            template = env.get_template(rel_template)
-            module = template.make_module(dict(context)) if context is not None else template.module
-            attr = getattr(module, macro_name, None)
-            if isinstance(attr, Macro):
-                matches.append((template_path, attr))
-
+        target_type, candidate_paths, matches = self._find_macros(target, macro_name, context=context)
         if not matches:
-            searched = ", ".join(str(path) for _, path in candidates) or "<none>"
+            searched = ", ".join(str(path) for path in candidate_paths) or "<none>"
             raise TemplateError(f"no macro {macro_name!r} for {target_type.__qualname__} (searched: {searched})")
         if len(matches) > 1:
             conflicts = ", ".join(str(path) for path, _ in matches)
@@ -90,3 +101,14 @@ class TemplateResolver:
                 f"ambiguous macro {macro_name!r} for {target_type.__qualname__}: defined in {conflicts}"
             )
         return matches[0][1]
+
+    def resolve_all(
+        self,
+        target: object,
+        macro_name: str,
+        *,
+        context: Mapping[str, Any] | None = None,
+    ) -> tuple[Callable[..., Any], ...]:
+        """Find all macros named `macro_name` along `target`'s MRO across registered template roots."""
+        _, _, matches = self._find_macros(target, macro_name, context=context)
+        return tuple(macro for _, macro in matches)

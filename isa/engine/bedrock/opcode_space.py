@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -18,6 +19,44 @@ from bedrock.size import BYTE
 
 CLASS = "c"
 FREE = "x"
+HEADER_CLASS = "C"
+HEADER_FREE = "E"
+ROW_BYTES = 8
+
+
+@dataclass(frozen=True)
+class ByteSegment:
+    """Contiguous bits within an instruction byte or field: fixed `'0'/'1'` literal or field letter."""
+
+    label: str
+    width: int
+    fixed: bool
+
+
+def bit_segments(bits: str) -> tuple[ByteSegment, ...]:
+    """Split a pattern bit string into contiguous runs of fixed bits or field letters."""
+    segments: list[ByteSegment] = []
+    for char in bits:
+        fixed = char in ("0", "1")
+        last = segments[-1] if segments else None
+        if last is not None and last.fixed == fixed and (fixed or last.label == char):
+            segments[-1] = ByteSegment(last.label + char if fixed else last.label, last.width + 1, fixed)
+        else:
+            segments.append(ByteSegment(char, 1, fixed))
+    return tuple(segments)
+
+
+def byte_segments(bits: str) -> tuple[tuple[ByteSegment, ...], ...]:
+    """Split a byte-aligned bit string into MSB-first bytes of `ByteSegment` runs."""
+    if len(bits) % BYTE:
+        raise ValueError(f"bit string of {len(bits)} bits is not whole bytes")
+    return tuple(bit_segments(bits[start : start + BYTE]) for start in range(0, len(bits), BYTE))
+
+
+def byte_rows(bits: str, row_bytes: int = ROW_BYTES) -> tuple[tuple[int, tuple[tuple[ByteSegment, ...], ...]], ...]:
+    """Chunk `byte_segments(bits)` into rows of at most `row_bytes` paired with the starting byte index."""
+    all_bytes = byte_segments(bits)
+    return tuple((start, all_bytes[start : start + row_bytes]) for start in range(0, len(all_bytes), row_bytes))
 
 
 class LengthField(BaseModel):
@@ -189,3 +228,59 @@ class OpcodeSpace(Entity):
             outside = sorted(encoding.values_in(class_range) - self.class_values(space))
             if outside:
                 raise LoadError(f"{where}: encoding matches class values outside {space.identity}: {outside}")
+
+    def framing_spaces(self) -> tuple[Space, ...]:
+        """Return the first `Space` sharing each unique `framing.bits` in declaration order."""
+        seen: dict[str, Space] = {}
+        for space in self.spaces:
+            seen.setdefault(space.framing.bits, space)
+        return tuple(seen.values())
+
+    def length_rows(self) -> tuple[tuple[str, int | None], ...]:
+        """Return `(byte0_prefix_pattern, byte_length_or_None_if_invalid)` across byte-0 length framings."""
+        rows: list[tuple[str, int | None]] = []
+        for space in self.framing_spaces():
+            framing = space.framing.bits
+            if not self.extended(space):
+                rows.append((framing + FREE * (self.length_bits - len(framing)), space.bytes))
+                continue
+            width = space.framing.single_run(self.length.field).width
+            prefix = framing.replace(self.length.field, "")
+            for value in range(1 << width):
+                length = None if value in self.length.invalid else self.length.base + value
+                rows.append((prefix + format(value, f"0{width}b"), length))
+        return tuple(rows)
+
+    def header_rows(self) -> tuple[tuple[str, tuple[tuple[ByteSegment, ...], ...]], ...]:
+        """Return `(framing_label, byte_segments)` for each distinct framing header."""
+        rows: list[tuple[str, tuple[tuple[ByteSegment, ...], ...]]] = []
+        for space in self.framing_spaces():
+            bits = self.header(space).bits.replace(CLASS, HEADER_CLASS).replace(FREE, HEADER_FREE)
+            label = "extended" if self.extended(space) else space.identity.lower()
+            rows.append((label, byte_segments(bits)))
+        return tuple(rows)
+
+    def class_bit_ranges(self) -> tuple[tuple[int, int, int], ...]:
+        """Return `(byte_index, msb, lsb)` spans describing where the `CLASS` field lies."""
+        extended = next(space for space in self.spaces if space.classes is not None)
+        header = self.header(extended)
+        run = header.single_run(CLASS)
+        position = header.width - 1 - run.msb
+        end = position + run.width
+        parts: list[tuple[int, int, int]] = []
+        while position < end:
+            byte_idx, high = divmod(position, BYTE)
+            taken = min(BYTE - high, end - position)
+            msb, lsb = BYTE - 1 - high, BYTE - high - taken
+            parts.append((byte_idx, msb, lsb))
+            position += taken
+        return tuple(parts)
+
+    def min_bytes(self) -> int:
+        return min(space.bytes for space in self.spaces)
+
+    def max_bytes(self) -> int:
+        return max(space.bytes for space in self.spaces)
+
+    def shortest_extended_bytes(self) -> int:
+        return min(space.bytes for space in self.spaces if self.extended(space))

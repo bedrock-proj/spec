@@ -28,6 +28,10 @@ class MaxVlenWidth(WidthRule):
     def symbol_value(self, value: int) -> int:
         return value // BYTE
 
+    @property
+    def symbol(self) -> tuple[str, str]:
+        return ("V", "MAX_VLEN / 8")
+
 
 WIDTH_RULES: dict[str, WidthRule] = {
     "MAX_VLEN": MaxVlenWidth("MAX_VLEN", 1),

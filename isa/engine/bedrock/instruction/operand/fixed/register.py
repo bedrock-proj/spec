@@ -19,3 +19,6 @@ class FixedRegisterOperand(Operand, WidthMixin):
     kind: Literal["register"] = "register"
     target: Ref[Register] = Field(alias="register")
     place: Place = Place.FIXED
+
+    def notation(self, bits: int | None) -> str:
+        return self.target.target.display_name

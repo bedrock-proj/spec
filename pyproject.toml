@@ -106,11 +106,6 @@ untyped_calls_exclude = ["pylatexenc", "vulture"]
 module = ["pylatexenc", "pylatexenc.*", "vulture", "vulture.*"]
 follow_untyped_imports = true
 
-# Temporary baseline disable — Area 5.8 (ISA document)
-[[tool.mypy.overrides]]
-module = ["bedrock.document.cpuid", "bedrock.document.field_index"]
-ignore_errors = true
-
 # Temporary baseline disable — Area 5.9 (ISA tablegen)
 [[tool.mypy.overrides]]
 module = ["bedrock.tablegen.instruction"]
@@ -118,7 +113,7 @@ ignore_errors = true
 
 # Temporary baseline disable — Area 5.10 (Extension consumers)
 [[tool.mypy.overrides]]
-module = ["bedrock.fp.document", "bedrock.fp.statement"]
+module = ["bedrock.fp.statement"]
 ignore_errors = true
 
 # Temporary baseline disable — Area 5.11 (ELF ABI)
@@ -155,10 +150,6 @@ ignore_errors = true
 module = [
     # Area 5.1 (common loader & tests)
     "tests.conftest",
-    # Area 5.8 (ISA document & unlisted fixture)
-    "tests.test_document",
-    "tests.test_unlisted_instructions",
-    "tests.unlisted_instructions",
     # Area 5.9 (ISA tablegen)
     "tests.test_tablegen",
     "tests.test_tablegen_decode",
@@ -242,8 +233,8 @@ source_modules = [
 ]
 forbidden_modules = [
     "bedrock.assembler", "bedrock.document", "bedrock.latex", "bedrock.template", "bedrock.tablegen",
-    "bedrock.fp.document", "bedrock.fp.statement", "bedrock.fp.tablegen",
-    "bedrock.fptransa.document", "bedrock.vector.statement", "bedrock.vector.tablegen",
+    "bedrock.fp.statement", "bedrock.fp.tablegen",
+    "bedrock.vector.statement", "bedrock.vector.tablegen",
 ]
 
 [[tool.importlinter.contracts]]

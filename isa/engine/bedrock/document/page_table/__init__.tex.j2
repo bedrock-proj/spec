@@ -1,0 +1,48 @@
+<% from "layout/__init__.tex.j2" import render_layout with context %>
+
+<% macro formats(table) %>
+\BedrockAnchor{<< table.path|anchor >>}<% for fld in table.layout.fields.elements %><% if fld.kind != "index" %>\BedrockAnchor{<< fld.path|anchor >>}<% endif %><% endfor %>%
+\begin{BedrockReferenceTable}{Paging Formats}{L{0.70in}L{0.80in}L{0.60in}L{3.30in}}{\textbf{Format} & \textbf{\texttt{PTCR.TT}} & \textbf{Root} & \textbf{Canonical Linear Address}}
+<% for paging in table.formats %>
+  <% set sign = table.sign_bit(paging) %>
+  \BedrockAnchor{<< paging.path|anchor >>}\texttt{<< paging.display_name >><% if paging.tbd %>\BedrockTBD<% endif %>} & \BedrockDeclCodeLink{<< paging.selector.target.path|anchor >>}{<< paging.selector.target.value|bin(3) >>} & << paging.root.target.display_name >> & Bits 63..<< sign + 1 >> equal bit << sign >>.\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro levels(table) %>
+\begin{BedrockReferenceTable}{Page-Table Levels}{L{0.50in}L{1.00in}L{0.70in}L{1.20in}L{1.80in}}{\textbf{Level} & \textbf{Index Bits} & \textbf{Entries} & \textbf{Table Object} & \textbf{Leaf Offset Bits and Size}}
+<% for level, path in table.deepest_levels() %>
+  \BedrockAnchor{<< path|anchor >>}\texttt{<< level.name >>} & << level.leaf_offset_bits + level.index_bits - 1 >>..<< level.leaf_offset_bits >> & << level.entries >> & << level.table_bytes|binary_size >> & << level.leaf_offset_bits - 1 >>..0, << level.leaf_bytes|binary_size >>\\
+<% endfor %>
+\end{BedrockReferenceTable}
+<% endmacro %>
+
+<% macro walks(table) %>
+<% for paging in table.formats %>
+<% set w = table.walk_data(paging, isa, isa.address_bits) %>
+<% if not loop.first %>
+
+<% endif %>
+\begin{BedrockPageWalk}[bits=<< w.bits >>,root=\texttt{<< w.root_label >>},pointer-label={<< w.pointer_label >>},leaf-label={<< w.leaf_label >>}]{<< paging.display_name >> Page Walk}
+<% for cell in w.linear %>
+  \BedrockPageWalkLinearCell{<< cell.name >>}{<< cell.msb >>}{<< cell.lsb >>}
+<% endfor %>
+<% for level in w.levels %>
+  \BedrockPageWalkLevel{<< level.name >>}{<< level.table_bytes|binary_size >> << level.name >> table object}{<< level.name >> descriptor}
+<% endfor %>
+<% for cell in w.physical %>
+  \BedrockPageWalkPhysicalCell{<< cell.name >>}{<< cell.msb >>}{<< cell.lsb >>}
+<% endfor %>
+\end{BedrockPageWalk}
+<% endfor %>
+<% endmacro %>
+
+<% macro descriptors(table) %>
+<% for desc in table.descriptors %>
+<% if not loop.first %>
+
+<% endif %>\BedrockAnchor{<< desc.path|anchor >>}%
+<< render_layout(desc, "Descriptor", desc.layout, true) >>
+<% endfor %>
+<% endmacro %>
