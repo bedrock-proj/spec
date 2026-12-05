@@ -15,7 +15,7 @@ from bedrock.layout import Field
 from bedrock.layout.format import Format
 from bedrock.value_table import Row, ValueTable
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 class _DummySpec(Spec):

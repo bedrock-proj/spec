@@ -24,7 +24,7 @@ from bedrock.register.width import WidthRule
 from bedrock.role import Role
 from bedrock.value_table import Row, ValueTable
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 class _Spec(Spec):

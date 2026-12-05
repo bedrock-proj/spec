@@ -16,7 +16,7 @@ from bedrock.sail import generate, write
 from bedrock.sail.__main__ import main
 from bedrock.specification import Isa, load_isa
 
-SPEC_ROOT = Path(__file__).resolve().parents[3]
+SPEC_ROOT = Path(__file__).resolve().parents[4]
 GENERATORS = (
     SPEC_ROOT / "isa/engine/bedrock/sail",
     *sorted(SPEC_ROOT.glob("isa/extensions/*/engine/bedrock/*/sail")),

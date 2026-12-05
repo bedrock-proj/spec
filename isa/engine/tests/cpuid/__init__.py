@@ -24,7 +24,7 @@ from bedrock.declaration.specification import Spec, load_directory, load_file, r
 from bedrock.size import Size, load_size_declaration
 from bedrock.value_table import Row, ValueTable
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 class _DummySpec(Spec):

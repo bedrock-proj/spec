@@ -17,7 +17,7 @@ from bedrock.page_table.level import PageTableLevelTable
 from bedrock.size import Size, load_size_declaration
 from bedrock.value_table import Row, ValueTable
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 class _Spec(Spec):

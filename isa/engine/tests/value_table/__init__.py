@@ -14,7 +14,7 @@ from bedrock.value_table import Row, ValueTable
 from bedrock.value_table.condition_code import ConditionCodeTable
 from bedrock.value_table.memory_order import MemoryOrderTable
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 class _IsaDummySpec(Spec):

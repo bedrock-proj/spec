@@ -13,7 +13,7 @@ from bedrock.document import assemble_chapters, chosen_instructions, render_docu
 from bedrock.latex.build import preview
 from bedrock.specification import Isa
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 class _Tree(Protocol):

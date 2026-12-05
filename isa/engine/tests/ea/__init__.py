@@ -15,7 +15,7 @@ from bedrock.ea import Form, ImmediateForm, MemoryForm, Profile, ScaleUpdate, Se
 from bedrock.role import Role
 from bedrock.specification import load_isa
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 def test_real_ea_profile_and_role_default_segments() -> None:

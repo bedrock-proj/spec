@@ -22,7 +22,7 @@ from bedrock.tablegen.checkout import GENERATED
 from bedrock.tablegen.declaration.entity import identifier
 from bedrock.template import consumer_module
 
-SPEC_ROOT = Path(__file__).resolve().parents[3]
+SPEC_ROOT = Path(__file__).resolve().parents[4]
 TABLEGEN_PKG = SPEC_ROOT / "isa" / "engine" / "bedrock" / "tablegen"
 BACKENDS = (
     "register-info",

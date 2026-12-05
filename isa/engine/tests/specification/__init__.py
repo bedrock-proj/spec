@@ -15,7 +15,7 @@ from bedrock.register.group import RegisterGroup
 from bedrock.role import Role
 from bedrock.specification import load_isa
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 def _write_yaml(root: FsPath, rel: str, content: str) -> None:

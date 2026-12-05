@@ -20,7 +20,7 @@ from bedrock.register.group import RegisterGroup
 from bedrock.register.width import WidthRule
 from bedrock.size import BYTE, Size, load_size_declaration
 
-SPEC_ROOT = FsPath(__file__).resolve().parents[3]
+SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
 
 class _Spec(Spec):
