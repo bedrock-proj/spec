@@ -1,185 +1,289 @@
-"""Page tables (manual 7.2-7.5): one hierarchy of levels, the descriptors every level uses, and the paging formats.
-
-A paging format differs from another only in the level its walk starts at (LA45 at L3, LA56 at L4). A walk reads one
-descriptor per level: a leaf descriptor ends it at a physical frame, a table-pointer descriptor continues it into the
-next table object.
-"""
+"""`PageTable`, paging formats, descriptors, and walk geometry validation (D5, D7, Q9)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from enum import StrEnum
-from typing import Self
+from abc import ABC
+from typing import Annotated, Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, model_validator
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import Field as PydanticField
 
-from bedrock.bits import FieldRun
-from bedrock.bits.field import BitField
-from bedrock.bits.layout import LayoutMixin
-from bedrock.collection import Collection, NamedByKeyMixin
-from bedrock.entity import Entity
-from bedrock.errors import LoadError
-from bedrock.key.name import Name
-from bedrock.key.scope import CollectionScope
-from bedrock.local_name import LocalName
-from bedrock.ref import Ref
-from bedrock.value_table.named import TableValue
-from bedrock.value_table.owner import ValueTableOwnerMixin
+from bedrock.declaration.collection import Collection, collection_from_mapping, empty_collection
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.key import Name
+from bedrock.declaration.reference import LocalName, Ref
+from bedrock.declaration.specification import Spec
+from bedrock.layout import Layout, LayoutMixin
+from bedrock.layout.field import Field
+from bedrock.page_table.field.index import IndexField
+from bedrock.page_table.field.offset import OffsetField
+from bedrock.page_table.field.sign import SignField
+from bedrock.page_table.level import Level
+from bedrock.size import BYTE
+from bedrock.value_table import Row, ValueTable
 
-DESCRIPTOR_BYTES = 8
-
-
-class LevelFieldKind(StrEnum):
-    """sign extends the bit below it; index selects an entry of one level; offset is the byte offset."""
-
-    SIGN = "sign"
-    INDEX = "index"
-    OFFSET = "offset"
+AddressFieldUnion = Annotated[SignField | IndexField | OffsetField, PydanticField(discriminator="kind")]
 
 
-class LevelField(BitField):
-    kind: LevelFieldKind
+def _bind_layout_field[F: Field](layout: Layout[F], local: LocalName[F]) -> F:
+    found = next((field for field in layout.fields if field.identity == local.name), None)
+    if found is None:
+        raise ValueError(f"no field {local.name!r} in layout")
+    local.bind(found)
+    return found
 
 
 class DescriptorSelector(BaseModel):
-    """The field that tells the descriptor layouts apart, and the value of it that picks this layout."""
+    """Discriminator field and value selecting a descriptor layout."""
 
     model_config = ConfigDict(extra="forbid")
 
-    field: LocalName[BitField]
-    value: NonNegativeInt
+    field: LocalName[Field]
+    value: int = PydanticField(ge=0)
 
 
-class Descriptor(Entity, LayoutMixin[BitField], NamedByKeyMixin):
-    """One 64-bit page-table entry layout; _ marks bits that must be zero. selector picks the layout."""
+class Descriptor(Entity, LayoutMixin[Field], ABC):
+    """Abstract base for page-table entry descriptor layouts."""
 
-    description: str
     selector: DescriptorSelector
 
+    def __new__(cls, *args: object, **kwargs: object) -> Self:
+        if cls is Descriptor:
+            raise TypeError("Descriptor is abstract and must be subclassed")
+        return super().__new__(cls)
+
     @model_validator(mode="after")
-    def _selector(self) -> Self:
-        self.bind(self.selector.field)
-        if self.selector.value >> self.run(self.selector.field.get()).width:
-            raise ValueError(f"selector value {self.selector.value} does not fit field {self.selector.field.name}")
+    def _bind_selector(self) -> Self:
+        if self.layout is None:
+            raise ValueError(f"descriptor {self.name!r} must declare a layout")
+        field = _bind_layout_field(self.layout, self.selector.field)
+        if self.selector.value >= 1 << field.width:
+            raise ValueError(
+                f"selector value {self.selector.value} does not fit {field.width}-bit field {field.identity!r}"
+            )
         return self
 
-    def bind(self, name: LocalName[BitField]) -> None:
-        """Resolves a name of one of this layout's fields."""
-        found = next((field for field in self.fields if field.name == name.name), None)
-        if found is None:
-            raise ValueError(f"no field {name.name}")
-        name.bind(found)
-
-    def run(self, field: BitField) -> FieldRun:
-        """The bits of one of this layout's fields."""
-        assert self.layout is not None
-        return self.layout.run(next(letter for letter, member in self.fields.labelled() if member is field))
+    @property
+    def is_architectural_name(self) -> bool:
+        return self.identifier is None
 
 
 class LeafDescriptor(Descriptor):
-    """Ends the walk: frame is the field that gives the physical frame of the page."""
+    """Descriptor terminating a page-table walk at a physical page frame."""
 
-    frame: LocalName[BitField]
+    frame: LocalName[Field]
 
     @model_validator(mode="after")
-    def _frame(self) -> Self:
-        self.bind(self.frame)
+    def _bind_frame(self) -> Self:
+        assert self.layout is not None
+        _bind_layout_field(self.layout, self.frame)
         return self
 
 
 class TableDescriptor(Descriptor):
-    """Continues the walk: next_table is the field that gives the physical base of the next table object."""
+    """Descriptor continuing a page-table walk into the next table object."""
 
-    next_table: LocalName[BitField]
+    next_table: LocalName[Field]
 
     @model_validator(mode="after")
-    def _next_table(self) -> Self:
-        self.bind(self.next_table)
+    def _bind_next_table(self) -> Self:
+        assert self.layout is not None
+        _bind_layout_field(self.layout, self.next_table)
         return self
 
 
-@dataclass(frozen=True)
-class Level:
-    """A level of the walk, from an index field: its table object and the leaf that may end the walk there."""
+DescriptorUnion = LeafDescriptor | TableDescriptor
 
-    name: str
-    index_bits: int
-    leaf_offset_bits: int
 
-    @property
-    def entries(self) -> int:
-        return 1 << self.index_bits
+class PagingFormat(Entity):
+    """Named paging mode (`LA45`, `LA56`) starting its walk at `root` index field."""
+
+    root: LocalName[IndexField]
+    selector: Ref[Row]
 
     @property
-    def table_bytes(self) -> int:
-        return self.entries * DESCRIPTOR_BYTES
-
-    @property
-    def leaf_bytes(self) -> int:
-        return 1 << self.leaf_offset_bits
+    def is_architectural_name(self) -> bool:
+        return True
 
 
-class PagingFormat(Entity, NamedByKeyMixin):
-    """A paging format: its walk starts at root; selector is its PTCR.TT value."""
+def _build_descriptor(key: str, body: dict[str, Any]) -> Descriptor:
+    payload: dict[str, Any] = (
+        {"identifier": key, **body} if "name" in body and "identifier" not in body else {"name": key, **body}
+    )
+    if "frame" in body and "next_table" not in body:
+        return LeafDescriptor.model_validate(payload)
+    if "next_table" in body and "frame" not in body:
+        return TableDescriptor.model_validate(payload)
+    raise ValueError(f"descriptor {key!r} must declare exactly one of 'frame' or 'next_table'")
 
-    description: str
-    root: LocalName[LevelField]
-    selector: Ref[TableValue]
 
-
-class PageTable(Entity, LayoutMixin[LevelField], ValueTableOwnerMixin):
-    """The page-table hierarchy. Its layout is the linear address of the deepest format: sign, the index field of
-    each level from the highest, then the offset. root is the control register field that gives the physical frame
-    of the root table object.
-    """
-
-    description: str
-    root: Ref[BitField]
-    formats: Collection[Name[CollectionScope], PagingFormat] = Field(default_factory=lambda: Collection((), ()))
-    descriptors: Collection[Name[CollectionScope], LeafDescriptor | TableDescriptor] = Field(
-        default_factory=lambda: Collection((), ())
+def _parse_descriptors(raw: object) -> Collection[Name, Descriptor]:
+    return collection_from_mapping(
+        raw,
+        section="descriptors",
+        element_type=Descriptor,
+        source_file="page_table.yaml",
+        build=_build_descriptor,
     )
 
+
+def _parse_formats(raw: object) -> Collection[Name, PagingFormat]:
+    return collection_from_mapping(
+        raw,
+        section="formats",
+        element_type=PagingFormat,
+        source_file="page_table.yaml",
+    )
+
+
+class PageTable(Entity, LayoutMixin[AddressFieldUnion]):
+    """Page-table hierarchy declaration (`page_table/page_table.yaml`, D5, D7)."""
+
+    root: Ref[Field]
+    formats: Collection[Name, PagingFormat] = PydanticField(
+        default_factory=lambda: empty_collection("formats", PagingFormat)
+    )
+    descriptors: Collection[Name, Descriptor] = PydanticField(
+        default_factory=lambda: empty_collection("descriptors", Descriptor)
+    )
+
+    @field_validator("descriptors", mode="before")
+    @classmethod
+    def _coerce_descriptors(cls, raw: object) -> Collection[Name, Descriptor]:
+        return _parse_descriptors(raw)
+
+    @field_validator("formats", mode="before")
+    @classmethod
+    def _coerce_formats(cls, raw: object) -> Collection[Name, PagingFormat]:
+        return _parse_formats(raw)
+
     @model_validator(mode="after")
-    def _roots(self) -> Self:
-        indices = {field.name: field for field in self.fields if field.kind is LevelFieldKind.INDEX}
+    def _bind_format_roots(self) -> Self:
+        if self.layout is None:
+            raise ValueError(f"page table {self.name!r} must declare a linear-address layout")
+        indices = {field.identity: field for field in self.layout.fields if isinstance(field, IndexField)}
         for paging in self.formats:
             if paging.root.name not in indices:
-                raise ValueError(f"{paging.name}: root {paging.root.name} is not an index field")
+                raise ValueError(f"paging format {paging.name!r}: root {paging.root.name!r} is not an index field")
             paging.root.bind(indices[paging.root.name])
         return self
 
+    @property
+    def is_architectural_name(self) -> bool:
+        return self.identifier is None
+
+    @property
+    def descriptor_bytes(self) -> int:
+        """Byte size of one page-table entry derived from its leaf descriptor layout (Q9)."""
+        layout = self.leaf().layout
+        assert layout is not None
+        return layout.width // BYTE
+
+    def register_members(self, spec: Spec) -> None:
+        """Register linear-address fields, paging formats, descriptors, and descriptor fields."""
+        self.register_fields(spec)
+        for paging in self.formats:
+            paging.bind_location(self.path.member(paging.identity), self.source_file, self.owner_path)
+            spec.register(paging)
+        for descriptor in self.descriptors:
+            descriptor.bind_location(self.path.member(descriptor.identity), self.source_file, self.owner_path)
+            spec.register(descriptor)
+            descriptor.register_fields(spec)
+
     def leaf(self) -> LeafDescriptor:
-        """The descriptor layout that ends a walk."""
-        return _one(self, [found for found in self.descriptors if isinstance(found, LeafDescriptor)], "leaf")
+        """Return the unique leaf descriptor layout."""
+        return self._unique_descriptor(LeafDescriptor, "leaf")
 
     def table_pointer(self) -> TableDescriptor:
-        """The descriptor layout that continues a walk."""
-        return _one(self, [found for found in self.descriptors if isinstance(found, TableDescriptor)], "table-pointer")
+        """Return the unique table-pointer descriptor layout."""
+        return self._unique_descriptor(TableDescriptor, "table-pointer")
 
-    def levels(self, paging: PagingFormat) -> list[Level]:
-        """The levels a format walks, root first."""
+    def _unique_descriptor[D: Descriptor](self, kind: type[D], label: str) -> D:
+        found = [desc for desc in self.descriptors if isinstance(desc, kind)]
+        if len(found) != 1:
+            raise LoadError(f"{self.path}: expected one {label} descriptor layout, found {len(found)}")
+        return found[0]
+
+    def levels(self, paging: PagingFormat) -> tuple[Level, ...]:
+        """Return walk levels for `paging` ordered from root level down to L1."""
         assert self.layout is not None
-        runs = {field.name: self.layout.run(letter) for letter, field in self.fields.labelled()}
-        root = runs[paging.root.name].msb
-        ordered = sorted(
-            (field for field in self.fields if field.kind is LevelFieldKind.INDEX),
-            key=lambda field: -runs[field.name].msb,
-        )
-        return [
-            Level(field.name, runs[field.name].width, runs[field.name].lsb)
-            for field in ordered
-            if runs[field.name].msb <= root
+        root_msb = paging.root.target.bits.msb
+        desc_bytes = self.descriptor_bytes
+        index_fields = [
+            field for field in self.layout.fields if isinstance(field, IndexField) and field.bits.msb <= root_msb
         ]
+        index_fields.sort(key=lambda field: -field.bits.msb)
+        return tuple(
+            Level(
+                name=field.identity,
+                index_bits=field.width,
+                leaf_offset_bits=field.bits.lsb,
+                descriptor_bytes=desc_bytes,
+            )
+            for field in index_fields
+        )
 
     def sign_bit(self, paging: PagingFormat) -> int:
-        """The bit the format's linear address must sign-extend: the top bit of its root index."""
+        """Return bit index sign-extended by canonical addresses in `paging`."""
+        return paging.root.target.bits.msb
+
+    def check(self, spec: Spec, *, address_bits: int, descriptor_bits: int) -> None:
+        """Verify linear layout, descriptor widths, selector consistency, and format table bijection."""
+        self._check_linear(address_bits)
+        for descriptor in self.descriptors:
+            assert descriptor.layout is not None
+            if descriptor.layout.width != descriptor_bits:
+                raise LoadError(
+                    f"{descriptor.path}: descriptor layout is {descriptor.layout.width} bits, "
+                    f"expected {descriptor_bits}"
+                )
+            descriptor.layout.check_value_tables()
+        self._check_walk()
+        self._check_selectors(spec)
+
+    def _check_linear(self, address_bits: int) -> None:
         assert self.layout is not None
-        letter = next(letter for letter, field in self.fields.labelled() if field is paging.root.get())
-        return self.layout.run(letter).msb
+        if self.layout.width != address_bits or not self.layout.pattern.bits.isalpha():
+            raise LoadError(f"{self.path}: linear address layout must cover {address_bits} contiguous field bits")
+        fields = list(self.layout.fields)
+        if (
+            len(fields) < 3
+            or not isinstance(fields[0], SignField)
+            or not isinstance(fields[-1], OffsetField)
+            or any(not isinstance(field, IndexField) for field in fields[1:-1])
+        ):
+            raise LoadError(f"{self.path}: linear address fields must be [sign, index+, offset]")
 
+    def _check_walk(self) -> None:
+        assert self.layout is not None
+        leaf = self.leaf()
+        pointer = self.table_pointer()
+        if (leaf.selector.field.name, leaf.selector.value) == (pointer.selector.field.name, pointer.selector.value):
+            raise LoadError(
+                f"{pointer.path}: selector {pointer.selector.field.name}={pointer.selector.value} "
+                f"collides with {leaf.path}"
+            )
+        offset_field = next(field for field in self.layout.fields if isinstance(field, OffsetField))
+        frame_lsb = leaf.frame.target.bits.lsb
+        if frame_lsb != offset_field.width:
+            raise LoadError(f"{leaf.path}: frame starts at bit {frame_lsb}, expected offset width {offset_field.width}")
 
-def _one[D: Descriptor](table: PageTable, found: list[D], kind: str) -> D:
-    if len(found) != 1:
-        raise LoadError(f"{table.path}: the walk needs one {kind} descriptor layout, not {len(found)}")
-    return found[0]
+    def _check_selectors(self, spec: Spec) -> None:
+        if not self.formats:
+            return
+        rows = [paging.selector.target for paging in self.formats]
+        first_parent = self.formats[0].selector.path.parent
+        if first_parent is None:
+            raise LoadError(f"{self.formats[0].path}: selector has no parent value table")
+        table = spec.get(first_parent)
+        if not isinstance(table, ValueTable):
+            raise LoadError(f"{self.formats[0].path}: selector parent {first_parent} is not a ValueTable")
+        for paging, row in zip(self.formats, rows, strict=True):
+            if row not in table.rows:
+                raise LoadError(f"{paging.path}: {row.path} is not in {table.path}")
+            if rows.count(row) > 1:
+                raise LoadError(f"{paging.path}: duplicate selector {row.path}")
+        for row in table.rows:
+            if row not in rows:
+                raise LoadError(f"{row.path}: no paging format uses selector")

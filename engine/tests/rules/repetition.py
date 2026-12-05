@@ -22,10 +22,6 @@ _SUFFIXES = (
 )
 
 TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[str, ...]] = {
-    "5.4_isa_state": (
-        "isa/engine/bedrock/event/event_class.py",
-        "isa/engine/bedrock/slot_record/slot.py",
-    ),
     "5.5_isa_upper": ("isa/engine/bedrock/instruction/operand/next_instruction.py",),
 }
 

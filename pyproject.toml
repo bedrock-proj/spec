@@ -170,21 +170,14 @@ ignore_errors = true
 module = [
     # Area 5.1 (common loader & tests)
     "tests.conftest",
-    # Area 5.3-5.5 (ISA model)
-    "tests.test_control_register_load",
-    "tests.test_debug_load",
+    # Area 5.5 (ISA upper model)
     "tests.test_ea_load",
-    "tests.test_event_load",
     "tests.test_extension_load",
     "tests.test_implicit_operands",
     "tests.test_instruction_load",
     "tests.test_instruction_operands",
     "tests.test_instruction_record",
     "tests.test_instruction_requirements",
-    "tests.test_opcode_space_load",
-    "tests.test_page_table_load",
-    "tests.test_register_load",
-    "tests.test_state_record_load",
     # Area 5.6 (extension models)
     "tests.test_accuracy_contract_load",
     "tests.test_extension_engines",
@@ -240,7 +233,7 @@ layers = [
     "c_abi",
     "elf",
     "document | tablegen | statement | import_contract",
-    "base : control_register : cpuid : debug : ea : event : instruction : isa : layout : notation : opcode_space : page_table : register : reset : role : size : slot_record : stack_record : state_record : table_values : unit : value_constraint : value_table : variant",
+    "base : control_register : cpuid : debug : ea : event : instruction : isa : layout : notation : opcode_space : page_table : record : register : reset : role : size : table_values : unit : value_constraint : value_table : variant",
     "latex",
     "chapter | term",
     "declaration | template",
@@ -272,9 +265,8 @@ type = "forbidden"
 source_modules = [
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.layout", "bedrock.notation", "bedrock.opcode_space",
-    "bedrock.page_table", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size", "bedrock.slot_record",
-    "bedrock.stack_record", "bedrock.state_record", "bedrock.table_values", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.value_table", "bedrock.variant",
+    "bedrock.page_table", "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
+    "bedrock.table_values", "bedrock.unit", "bedrock.value_constraint", "bedrock.value_table", "bedrock.variant",
     "bedrock.cfi.extension", "bedrock.cfi.landing",
     "bedrock.fp.condition", "bedrock.fp.constant", "bedrock.fp.ea", "bedrock.fp.extension", "bedrock.fp.fflags",
     "bedrock.fp.float_format", "bedrock.fptransa.accuracy", "bedrock.fptransa.extension",
@@ -352,9 +344,8 @@ source_modules = [
     "bedrock.declaration", "bedrock.chapter", "bedrock.term", "bedrock.template", "bedrock.latex",
     "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
     "bedrock.instruction", "bedrock.isa", "bedrock.layout", "bedrock.notation", "bedrock.opcode_space",
-    "bedrock.page_table", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size", "bedrock.slot_record",
-    "bedrock.stack_record", "bedrock.state_record", "bedrock.table_values", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.value_table", "bedrock.variant",
+    "bedrock.page_table", "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
+    "bedrock.table_values", "bedrock.unit", "bedrock.value_constraint", "bedrock.value_table", "bedrock.variant",
     "bedrock.document", "bedrock.tablegen", "bedrock.statement", "bedrock.import_contract",
 ]
 forbidden_modules = ["bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector"]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any
 
 from pydantic import GetCoreSchemaHandler
@@ -10,6 +10,7 @@ from pydantic_core import core_schema
 
 from bedrock.declaration.entity import Entity
 from bedrock.declaration.key import Key, KeySpace
+from bedrock.declaration.key.name import Name
 from bedrock.declaration.path import Path
 
 
@@ -50,3 +51,33 @@ class Collection[K: Key[Any], E: Entity]:
         _handler: GetCoreSchemaHandler,
     ) -> core_schema.CoreSchema:
         return core_schema.is_instance_schema(cls)
+
+
+def empty_collection[E: Entity](section: str, element_type: type[E]) -> Collection[Name, E]:
+    """Create an empty `Collection[Name, E]` rooted at `section`."""
+    return Collection(Path.parse(section), element_type)
+
+
+def collection_from_mapping[E: Entity](
+    raw: object,
+    *,
+    section: str,
+    element_type: type[E],
+    source_file: str,
+    owner_path: Path | None = None,
+    build: Callable[[str, dict[str, Any]], E] | None = None,
+) -> Collection[Name, E]:
+    """Parse a YAML mapping `{KEY: {...}}` into a `Collection[Name, E]`."""
+    if isinstance(raw, Collection):
+        return raw
+    if not isinstance(raw, dict):
+        raise ValueError(f"{section} must be a YAML mapping")
+    collection = empty_collection(section, element_type)
+    owner = owner_path if owner_path is not None else Path.parse("isa")
+    for key, body in raw.items():
+        if not isinstance(body, dict):
+            raise ValueError(f"{section} entry {key!r} must be a YAML mapping")
+        member = build(key, body) if build is not None else element_type.model_validate({"name": key, **body})
+        member.bind_location(collection.path.child(member.identity), source_file, owner)
+        collection.add(member, Name(member.identity))
+    return collection

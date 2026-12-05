@@ -1,41 +1,56 @@
-"""Registers: architectural state with a name, a reset value and, by its group, a width."""
+"""Architectural `Register` declaration and `Role` lookup (D5, D6)."""
 
 from __future__ import annotations
 
-from pydantic import Field
+from typing import Self
 
-from bedrock.cpuid.field import CpuidField
-from bedrock.errors import LoadError
-from bedrock.format.formatted import FormattedLayoutMixin
-from bedrock.loader.registry import Registry
-from bedrock.ref import Ref
-from bedrock.register.role import RegisterRole, RoleField
-from bedrock.reset import ArchitecturalState
-from bedrock.value_table.owner import ValueTableOwnerMixin
+from pydantic import Field as PydanticField
+from pydantic import model_validator
+
+from bedrock.cpuid.field.predicate import PredicateField
+from bedrock.declaration.entity import Entity
+from bedrock.declaration.error import LoadError
+from bedrock.declaration.reference import Ref
+from bedrock.declaration.specification import Spec
+from bedrock.layout import Layout, LayoutMixin
+from bedrock.layout.field import Field
+from bedrock.layout.format import Format
+from bedrock.reset import ResetMixin
+from bedrock.role import Role
 
 
-class Register(ArchitecturalState, FormattedLayoutMixin, ValueTableOwnerMixin):
-    """encoding is present only in an encoded group. Its layout, own or by format, is as long as the group width.
+class Register(Entity, LayoutMixin[Field], ResetMixin):
+    """Named architectural register belonging to a `RegisterGroup`."""
 
-    availability names the CPUID predicate that reports whether the register is implemented (a performance counter);
-    a register without one exists wherever its unit is available. segment is the segment register that a memory form
-    whose base is this register uses (SS for SP).
-    """
+    encoding: int | None = PydanticField(default=None, ge=0)
+    role: Role | None = None
+    format: Ref[Format] | None = None
+    availability: Ref[PredicateField] | None = None
 
-    description: str
-    encoding: int | None = Field(default=None, ge=0)
-    role: RoleField | None = None
-    availability: Ref[CpuidField] | None = None
-    segment: Ref[Register] | None = None
+    @model_validator(mode="after")
+    def _reject_format_and_layout(self) -> Self:
+        if self.format is not None and self.layout is not None:
+            raise ValueError(f"register {self.name!r} cannot declare both format and layout")
+        return self
+
+    @property
+    def is_architectural_name(self) -> bool:
+        return True
 
     @property
     def number(self) -> int | None:
         return self.encoding
 
+    @property
+    def effective_layout(self) -> Layout[Field] | None:
+        """Return this register's own layout or the layout of its referenced `Format`."""
+        return self.format.target.layout if self.format is not None else self.layout
 
-def role_register(registry: Registry, role: RegisterRole) -> Register:
-    """The one register whose role is role."""
-    found = [register for register in registry.all(Register) if register.role is role]
+
+def find_by_role(spec: Spec, role: Role) -> Register:
+    """Return the unique `Register` bound to `role`, raising `LoadError` if missing or duplicated."""
+    found = [reg for reg in spec.all(Register) if reg.role is role]
     if len(found) != 1:
-        raise LoadError(f"one register has role {role.name}, not {[register.path for register in found]}")
+        paths = [str(reg.path) for reg in found]
+        raise LoadError(f"expected one register with role {role.value!r}, found {paths}")
     return found[0]

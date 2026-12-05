@@ -41,6 +41,13 @@ def test_pattern_runs_mask_and_overlap() -> None:
 
     assert Pattern("01zz").overlaps(Pattern("0110"))
     assert not Pattern("01zz").overlaps(Pattern("1100"))
+    assert Pattern("11LLLL").with_value("L", 2) == Pattern("110010")
+    assert pat.values_in(BitRange(msb=8, lsb=7)) == frozenset({0b01})
+    assert pat.values_in(BitRange(msb=6, lsb=5)) == frozenset({0, 1, 2, 3})
+    assert Pattern("1c_0x").values_in(BitRange(msb=4, lsb=3)) == frozenset({2, 3})
+
+    with pytest.raises(ValueError, match="does not fit"):
+        Pattern("11LL").with_value("L", 4)
 
     split = Pattern("a0a")
     assert len(split.runs("a")) == 2

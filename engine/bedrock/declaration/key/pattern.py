@@ -73,6 +73,29 @@ class Pattern(Key[str]):
                 mask |= bit
         return mask, value
 
+    def with_value(self, letter: str, value: int) -> Pattern:
+        """Replace the single contiguous run of `letter` with MSB-first binary digits of `value`."""
+        run = self.single_run(letter)
+        if value < 0 or value >= (1 << run.width):
+            raise ValueError(f"value {value} does not fit {run.width}-bit field {letter!r}")
+        digits = format(value, f"0{run.width}b")
+        return Pattern(self.bits.replace(letter * run.width, digits, 1))
+
+    def values_in(self, bit_range: BitRange) -> frozenset[int]:
+        """Return all integer values matched inside `bit_range`."""
+        bit_range.check_within(self.width)
+        start = self.width - 1 - bit_range.msb
+        end = self.width - bit_range.lsb
+        values = [0]
+        for ch in self.bits[start:end]:
+            if ch == "0":
+                values = [v << 1 for v in values]
+            elif ch == "1":
+                values = [(v << 1) | 1 for v in values]
+            else:
+                values = [bit for v in values for bit in (v << 1, (v << 1) | 1)]
+        return frozenset(values)
+
     def overlaps(self, other: Pattern) -> bool:
         if len(self.bits) != len(other.bits):
             return False

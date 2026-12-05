@@ -19,8 +19,6 @@
   "failOnEmpty": true,
   "ignore": [
     "**/__pycache__/**",
-    "isa/engine/bedrock/event/event_class.py",
-    "isa/engine/bedrock/stack_record/kind.py",
     "isa/engine/bedrock/base.py",
     "isa/engine/bedrock/ea/form/compact/immediate.py",
     "isa/engine/bedrock/instruction/flags.py",

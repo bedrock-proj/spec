@@ -42,3 +42,12 @@ class KeySpace[K: Key[Any]]:
                     path=str(owner),
                 )
         self._entries.append((key, owner))
+
+
+from bedrock.declaration.key.bit_range import BitRange  # noqa: E402
+from bedrock.declaration.key.name import Name  # noqa: E402
+from bedrock.declaration.key.number import Number  # noqa: E402
+from bedrock.declaration.key.pattern import Pattern  # noqa: E402
+from bedrock.declaration.key.slot import Slot  # noqa: E402
+
+__all__ = ["BitRange", "Key", "KeySpace", "Name", "Number", "Pattern", "Slot"]

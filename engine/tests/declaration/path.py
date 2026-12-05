@@ -28,10 +28,29 @@ def test_parse_valid_paths() -> None:
     assert frag.parent == Path.parse("isa/SIZE")
     assert str(frag) == "isa/SIZE#Q"
 
+    nested = Path.parse("isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE")
+    assert nested.fragment == "FRAME_CONTROL.FRAME_SIZE"
+    assert nested.leaf == "FRAME_SIZE"
+    assert nested.parent == Path.parse("isa/event/FRAME#FRAME_CONTROL")
+    assert str(nested) == "isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE"
+
 
 @pytest.mark.parametrize(
     "raw",
-    ["", "/isa", "isa/", "isa//R0", "isa/../R0", "isa/./R0", "isa/SIZE#", "isa#a#b", "isa/SIZE#a/b"],
+    [
+        "",
+        "/isa",
+        "isa/",
+        "isa//R0",
+        "isa/../R0",
+        "isa/./R0",
+        "isa/SIZE#",
+        "isa#a#b",
+        "isa/SIZE#a/b",
+        "isa/A#.B",
+        "isa/A#B.",
+        "isa/A#B..C",
+    ],
 )
 def test_parse_rejects_invalid_paths(raw: str) -> None:
     with pytest.raises(LoadError):
@@ -41,12 +60,15 @@ def test_parse_rejects_invalid_paths(raw: str) -> None:
 def test_child_member_and_with_root() -> None:
     base = Path.parse("isa")
     assert base.child("registers").child("R0").member("BIT") == Path.parse("isa/registers/R0#BIT")
+    assert Path.parse("isa/event/FRAME").member("FRAME_CONTROL").member("FRAME_SIZE") == Path.parse(
+        "isa/event/FRAME#FRAME_CONTROL.FRAME_SIZE"
+    )
     assert Path.parse("registers/R0").with_root(base) == Path.parse("isa/registers/R0")
 
     with pytest.raises(LoadError):
         Path.parse("isa/SIZE#Q").child("extra")
     with pytest.raises(LoadError):
-        Path.parse("isa/SIZE#Q").member("B")
+        Path.parse("isa/SIZE#Q").member("A.B")
 
 
 def test_pydantic_validation_and_identifier_check() -> None:

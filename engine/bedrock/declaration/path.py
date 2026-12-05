@@ -37,6 +37,8 @@ class Path:
             base_part, fragment = raw.split("#", 1)
             if "#" in fragment or not fragment or "/" in fragment:
                 raise LoadError(f"invalid declaration path fragment in {raw!r}")
+            if any(not part for part in fragment.split(".")):
+                raise LoadError(f"invalid dotted fragment in {raw!r}")
         else:
             base_part, fragment = raw, None
 
@@ -51,6 +53,8 @@ class Path:
     @property
     def parent(self) -> Path | None:
         if self.fragment is not None:
+            if "." in self.fragment:
+                return Path(segments=self.segments, fragment=self.fragment.rsplit(".", 1)[0])
             return Path(segments=self.segments, fragment=None)
         if len(self.segments) <= 1:
             return None
@@ -58,7 +62,9 @@ class Path:
 
     @property
     def leaf(self) -> str:
-        return self.fragment if self.fragment is not None else self.segments[-1]
+        if self.fragment is not None:
+            return self.fragment.rsplit(".", 1)[-1]
+        return self.segments[-1]
 
     def child(self, segment: str) -> Path:
         """Return a sub-path by appending a collection or entity segment."""
@@ -69,12 +75,11 @@ class Path:
         return Path(segments=(*self.segments, segment), fragment=None)
 
     def member(self, name: str) -> Path:
-        """Return an in-file member path (`#name`) under this declaration path."""
-        if self.fragment is not None:
-            raise LoadError(f"cannot attach member {name!r} to fragment path {self}")
-        if not name or "/" in name or "#" in name or name in {".", ".."}:
+        """Return an in-file member path (`#name` or `#outer.name`) under this declaration path."""
+        if not name or "/" in name or "#" in name or "." in name:
             raise LoadError(f"invalid member fragment {name!r}")
-        return Path(segments=self.segments, fragment=name)
+        fragment = f"{self.fragment}.{name}" if self.fragment is not None else name
+        return Path(segments=self.segments, fragment=fragment)
 
     def with_root(self, prefix: Path) -> Path:
         """Prepend prefix segments before this path."""
