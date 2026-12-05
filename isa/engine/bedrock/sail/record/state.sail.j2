@@ -1,6 +1,0 @@
-{% macro controls(record, write) -%}
-let state_{{ record.name }}_align : int = {{ record.align }}
-{% if record.size is not none %}
-let state_{{ record.name }}_size : int = {{ record.size }}
-{% endif %}
-{%- endmacro %}

@@ -1,7 +1,0 @@
-{% macro width(register, write) -%}
-{% if register.width is none %}{{ write(register.rule, "width") }}{% else %}{{ register.width }}{% endif %}
-{%- endmacro %}
-
-{% macro state(register, write) -%}
-register {{ register.name }} : bits({{ width(register, write) }})
-{%- endmacro %}

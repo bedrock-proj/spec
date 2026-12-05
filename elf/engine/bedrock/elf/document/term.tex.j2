@@ -1,7 +1,0 @@
-<% macro terms(collection) %>
-\begin{BedrockTermList}
-<% for term in elf.terms() %>
-  \BedrockTerm{<< term.path|anchor >>}{<< term.display_name >><% if term.tbd %>\BedrockTBD<% endif %>}{<< term.definition >><% for text in prose(term) %> << text >><% endfor %>}
-<% endfor %>
-\end{BedrockTermList}
-<% endmacro %>

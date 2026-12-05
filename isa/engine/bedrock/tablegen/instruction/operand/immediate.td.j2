@@ -1,4 +1,0 @@
-{% macro record(item) %}
-
-def {{ item.name }} : BedrockImmOperand<{{ item.name|td_string }}, {{ item.bits }}, {{ item.signed }}, {{ item.width }}, {{ item.payload }}, {{ item.allowed_set }}>;
-{% endmacro %}

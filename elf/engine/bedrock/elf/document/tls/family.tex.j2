@@ -1,8 +1,0 @@
-<% macro models(families) %>
-\BedrockAnchor{<< families.path|anchor >>}%
-\begin{BedrockReferenceTable}{TLS Relocation Families}{L{1.20in}L{4.20in}}{\textbf{Model} & \textbf{Relocations}}
-<% for family in families.models %>
-  << family.name >> & <% for relocation in family.relocations %><< ref(relocation.path) >><% if not loop.last %>, <% endif %><% endfor %>\\
-<% endfor %>
-\end{BedrockReferenceTable}
-<% endmacro %>

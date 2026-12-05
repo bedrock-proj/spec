@@ -1,8 +1,0 @@
-<% macro state(state) %>
-\BedrockAnchor{<< state.path|anchor >>}%
-\begin{BedrockReferenceTable}{ELF Program Entry State}{L{1.40in}L{4.00in}}{\textbf{Property} & \textbf{Contract}}
-<% for property in state.properties() %>
-  << property.name >> & << write(property, "contract") >>\\
-<% endfor %>
-\end{BedrockReferenceTable}
-<% endmacro %>

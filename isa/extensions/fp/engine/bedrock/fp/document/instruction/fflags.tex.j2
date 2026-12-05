@@ -1,7 +1,0 @@
-<% from "instruction/__init__.tex.j2" import flag_block with context %>
-
-<% macro instruction_field(inst) %>
-<% if inst.fflags is defined and inst.fflags is not none %>
-<< flag_block(isa.register_name(Role.FFLAGS), inst.fflags, words) >>
-<% endif %>
-<% endmacro %>

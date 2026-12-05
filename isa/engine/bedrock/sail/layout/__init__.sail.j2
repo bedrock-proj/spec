@@ -1,7 +1,0 @@
-{% macro types(bitfield, write) -%}
-bitfield {{ bitfield.name }} : bits({{ bitfield.width }}) = {
-{% for field in bitfield.fields %}
-  {{ field.name }} : {{ field.msb }} .. {{ field.lsb }}{{ "," if not loop.last }}
-{% endfor %}
-}
-{%- endmacro %}

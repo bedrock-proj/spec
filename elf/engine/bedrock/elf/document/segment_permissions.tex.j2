@@ -1,8 +1,0 @@
-<% macro mappings(permissions) %>
-\BedrockAnchor{<< permissions.path|anchor >>}%
-\begin{BedrockReferenceTable}{ELF Segment Permission Mapping}{L{1.30in}L{0.75in}L{1.25in}L{2.10in}}{\textbf{ELF Flags} & \textbf{Leaf AM} & \textbf{Leaf Fields Set to 1} & \textbf{Meaning}}
-<% for mapping in permissions.mappings %>
-  <% for flag in mapping.flags %>\texttt{<< flag >>}<% if not loop.last %>|<% endif %><% endfor %> & << ref(mapping.am.path) >> & <% for field in mapping.set %><< ref(field.path) >><% if not loop.last %>, <% endif %><% endfor %> & << mapping.description >>\\
-<% endfor %>
-\end{BedrockReferenceTable}
-<% endmacro %>

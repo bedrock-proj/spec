@@ -1,9 +1,0 @@
-{% macro types(table, write) -%}
-enum {{ table.name }} = { {{ table.members|map(attribute="constructor")|join(", ") }} }
-
-mapping {{ table.name }}_encoding : {{ table.name }} <-> bits({{ table.width }}) = {
-{% for member in table.members %}
-  {{ member.constructor }} <-> {{ member.encoding|bits(table.width) }}{{ "," if not loop.last }}
-{% endfor %}
-}
-{%- endmacro %}

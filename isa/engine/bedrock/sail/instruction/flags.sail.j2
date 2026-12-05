@@ -1,9 +1,0 @@
-{% macro opening(flag_modes, write) -%}
-enum flag_write_mode = { {{ flag_modes.modes|join(", ") }} }
-{%- endmacro %}
-
-{% macro inst_helpers(flags, write) -%}
-val {{ flags.function }} : ({% for parameter in flags.parameters %}bits(1){{ ", " if not loop.last }}{% else %}unit{% endfor %}) -> unit
-function {{ flags.function }}({{ flags.parameters|join(", ") }}) =
-  apply_flags_effect({{ flags.modes|join(", ") }}, {% for value in flags.values %}{% if value.parameter is none %}{{ value.bit|bits(1) }}{% else %}{{ value.parameter }}{% endif %}{{ ", " if not loop.last }}{% endfor %})
-{%- endmacro %}

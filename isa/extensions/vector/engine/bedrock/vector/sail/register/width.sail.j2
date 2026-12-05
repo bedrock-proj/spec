@@ -1,3 +1,0 @@
-{% macro width(rule, write) -%}
-{% if rule.divisor == 1 %}max_vlen{% else %}div(max_vlen, {{ rule.divisor }}){% endif %}
-{%- endmacro %}

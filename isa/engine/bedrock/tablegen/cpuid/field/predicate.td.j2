@@ -1,9 +1,0 @@
-{% macro render(features) -%}
-// Generated from the Bedrock specification. Do not edit.
-{% for item in features.items %}
-
-def Feature{{ item.name }} : SubtargetFeature<{{ item.option|td_string }}, {{ item.predicate|td_string }}, "true", {{ ("CPUID " ~ item.identity)|td_string }}, [{% for dep in item.implies %}Feature{{ dep }}{% if not loop.last %}, {% endif %}{% endfor %}]>;
-
-def {{ item.predicate }} : Predicate<{{ ("Subtarget->has" ~ item.name ~ "()")|td_string }}>, AssemblerPredicate<(all_of Feature{{ item.name }}), {{ item.name|td_string }}>;
-{% endfor %}
-{%- endmacro %}

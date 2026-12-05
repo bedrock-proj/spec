@@ -1,9 +1,0 @@
-<% macro frame_types(collection) %>
-<% set header = isa.frame() %>
-<% set stride = isa.slot_bytes %>
-\begin{BedrockReferenceTable}{Event Frame Types}{L{0.55in}L{1.05in}L{2.75in}L{1.05in}}{\textbf{Code} & \textbf{Type} & \textbf{Payload slots} & \textbf{\texttt{FRAME\_SIZE}}}
-<% for ft in collection %>
-  \BedrockAnchor{<< ft.path|anchor >>}\texttt{<< ft.code >>} & \texttt{<< ft.display_name >><% if ft.tbd %>\BedrockTBD<% endif %>} & <% for slot in ft.payload_slots %>\texttt{<< slot.target.display_name >>}<% if not loop.last %>, <% endif %><% else %>none<% endfor %> & << ft.frame_size(header, stride) >>\\
-<% endfor %>
-\end{BedrockReferenceTable}
-<% endmacro %>
