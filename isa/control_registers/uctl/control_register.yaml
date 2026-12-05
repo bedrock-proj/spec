@@ -1,9 +1,0 @@
-name: UCTL
-description: "User-return FLAGS, STATUS, and validity state."
-prose: [semantics]
-selector: 0x010E
-layout: "_______________________________VSSSSSSSSSSSSSSSSFFFFFFFFFFFFFFFF"
-fields:
-  V: {name: V, description: "Complete user-return bank contains a valid return context."}
-  S: {name: STATUS, description: "Saved user STATUS value."}
-  F: {name: FLAGS, description: "Saved user FLAGS value."}

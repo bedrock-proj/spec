@@ -1,4 +1,0 @@
-name: TIMEBASE
-leaf: 5
-description: "The architectural timebase rate and its accuracy."
-prose: [semantics]

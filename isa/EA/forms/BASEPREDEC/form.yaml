@@ -1,0 +1,13 @@
+title: "Default-Segment Base with Autoupdate"
+kind: memory
+description: "Register base with predecrement in the default data segment, DS."
+variants:
+  - encoding: "1bbbb101"
+fields:
+  b:
+    name: base
+    group: isa/registers/GENERAL
+address:
+  base:
+    field: b
+    update: pre_dec

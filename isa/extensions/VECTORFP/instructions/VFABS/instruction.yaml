@@ -1,0 +1,85 @@
+title: "Vector Floating-Point Absolute Value"
+description: Clears the sign of active floating-point elements.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFABS reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form VFABS $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFABS reads.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: tbd
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFABS.{size} {govern}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: tbd
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      e:
+        name: src
+        kind: ea
+        profile: isa/extensions/VECTOR/VEA
+        role: value
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFABS.{size} {govern}, {src}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: tbd
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/extensions/VECTOR/VEA
+        role: value
+        width: size
+    syntax: "VFABS.{size} {govern}, {src}, {dst}"

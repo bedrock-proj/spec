@@ -1,0 +1,47 @@
+title: "Parity Test"
+description: Computes the parity of the source and writes the parity bit to an Rn register.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value whose 1 bits PARITY counts.'
+  dst: 'The register that receives the parity bit.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111001011zz110ddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "PARITY.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10011zz110ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "PARITY.{size} {src}, {dst}"

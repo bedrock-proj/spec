@@ -1,0 +1,161 @@
+title: "Bitwise Xor"
+description: Computes the bitwise XOR of the source and destination operands.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that XOR combines with $\mathtt{dst}$.'
+  dst: 'The other value of the XOR, and the location that receives the result.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "00110zssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "XOR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "00110zzsssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "XOR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "01110zzddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "XOR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110110000000100zzeeeeeee"
+        bytes:
+          src: 1
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "XOR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110110000000101zzeeeeeee"
+        bytes:
+          src: 2
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+        allowed: [W, L, Q]
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "XOR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111101100000001100zeeeeeee"
+        bytes:
+          src: 4
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "XOR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101010010eeeeeee"
+        bytes:
+          src: 8
+    fields:
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: false
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+    syntax: "XOR.{size} {src}, {dst}"

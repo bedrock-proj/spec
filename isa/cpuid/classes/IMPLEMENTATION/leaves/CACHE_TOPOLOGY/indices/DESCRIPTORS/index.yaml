@@ -1,0 +1,43 @@
+indices: {start: 2, end: 0xFFFF}
+description: "Dense array of cache descriptors."
+layout:
+  pattern: "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIICCCCCCCCCCCCCCCCSSSSLLLLLLVVVVTT"
+  fields:
+    - name: TYPE
+      letter: T
+      kind: number
+      description: Cache type.
+      values:
+        - name: DATA
+          value: 1
+          description: Data cache.
+        - name: INSTRUCTION
+          value: 2
+          description: Instruction cache.
+        - name: UNIFIED
+          value: 3
+          description: Unified cache.
+    - name: LEVEL
+      letter: V
+      kind: number
+      allowed: {start: 1}
+      description: Cache level.
+    - name: LINE_LOG2
+      letter: L
+      kind: number
+      description: Base-2 logarithm of the cache-line size. A line is $2^{\mathrm{LINE\_LOG2}}$ bytes.
+    - name: SHARING_LEVEL
+      letter: S
+      kind: number
+      tbd: true
+      description: Nested cache-sharing scope. Zero is one logical processor.
+    - name: SHARING_LP_COUNT_MINUS1
+      letter: C
+      kind: number
+      tbd: true
+      description: Number of logical processors in the sharing scope, minus 1.
+    - name: SHARING_ID
+      letter: I
+      kind: number
+      tbd: true
+      description: Identifier of the processor set at the reported sharing level.

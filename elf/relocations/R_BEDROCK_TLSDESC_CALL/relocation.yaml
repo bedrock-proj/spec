@@ -1,0 +1,6 @@
+number: 43
+description: "Marks the call of a TLS descriptor sequence for linker relaxation."
+calculation: "0"
+bits: 0
+places:
+  - {instruction: isa/instructions/CALL}

@@ -108,4 +108,26 @@
   \par\Needspace{0.70in}%
   \subsubsection*{#1}}
 
+\newcommand{\BedrockFlagsNotAffected}{Not affected.}
+\newcommand{\BedrockFlagEffectSymbol}[1]{%
+  \@ifundefined{bedrock@flag@symbol@#1}%
+    {\PackageError{bedrock-reference/instruction}{Unknown flag effect `#1'}{}}%
+    {\@nameuse{bedrock@flag@symbol@#1}}}
+\newcommand{\BedrockFlagEffectMeaning}[1]{%
+  \@ifundefined{bedrock@flag@meaning@#1}%
+    {\PackageError{bedrock-reference/instruction}{Unknown flag effect `#1'}{}}%
+    {\@nameuse{bedrock@flag@meaning@#1}}}
+\@namedef{bedrock@flag@symbol@zero}{0}
+\@namedef{bedrock@flag@meaning@zero}{writes 0}
+\@namedef{bedrock@flag@symbol@one}{1}
+\@namedef{bedrock@flag@meaning@one}{writes 1}
+\@namedef{bedrock@flag@symbol@unchanged}{-}
+\@namedef{bedrock@flag@meaning@unchanged}{unchanged}
+\@namedef{bedrock@flag@symbol@accrued}{+}
+\@namedef{bedrock@flag@meaning@accrued}{set to 1 when the cause its line below gives occurs; otherwise unchanged}
+\@namedef{bedrock@flag@symbol@computed}{*}
+\@namedef{bedrock@flag@meaning@computed}{writes the value its line below gives}
+\@namedef{bedrock@flag@symbol@copied}{=}
+\@namedef{bedrock@flag@meaning@copied}{writes the field of the same name of the value its line below gives}
+
 \endinput

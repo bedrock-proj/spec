@@ -1,0 +1,22 @@
+title: "Restore Base Supervisor State"
+description: Restores the base supervisor-state record.
+privilege: supervisor
+implicit:
+  memory:
+    kind: memory
+    address: record
+    access: read
+    record: isa/state_records/SUPERVISOR
+operands:
+  record: 'Holds the offset of the record in the segment that $\mathtt{DS}$ selects.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101011011rrrr"
+    fields:
+      r:
+        name: record
+        kind: register
+        group: isa/registers/GENERAL
+        role: address
+    syntax: "SRESTORE {record}"

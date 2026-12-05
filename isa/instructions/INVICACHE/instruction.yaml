@@ -1,0 +1,17 @@
+title: "Invalidate Instruction Cache"
+description: Invalidates one local instruction-cache maintenance block.
+privilege: supervisor
+operands:
+  address: 'A byte of the cache-maintenance block that INVICACHE operates on. INVICACHE uses only its address.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101000101eeeeeee"
+    fields:
+      e:
+        name: address
+        kind: ea
+        profile: isa/EA
+        role: address
+        width: isa/size#Q
+    syntax: "INVICACHE {address}"

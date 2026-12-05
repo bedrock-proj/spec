@@ -1,0 +1,9 @@
+number: 8
+description: "Absolute value in a 64-bit immediate."
+calculation: "symbol + addend"
+bits: 64
+overflow: wrap
+notation: imm64
+places:
+  - {operand: immediate}
+  - {form: isa/EA/IMM}

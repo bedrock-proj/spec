@@ -1,5 +1,0 @@
-name: CS
-description: "Code segment."
-role: code_segment
-format: isa/registers/formats/SEGMENT
-reset: {warm: 0x3FFE, cold: 0x3FFE}

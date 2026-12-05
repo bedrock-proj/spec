@@ -1,0 +1,4 @@
+description: "A CPUID bit the encoding requires is clear."
+selector: 0x13
+frame_type: isa/event/frame_types/BASIC
+saved_pc: current

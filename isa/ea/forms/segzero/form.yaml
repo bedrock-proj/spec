@@ -1,8 +1,0 @@
-name: SEGZERO
-title: "Explicit Segment with Zero Base"
-kind: extended
-description: "Explicit segment with a zero base."
-encoding: "1sss0011"
-fields:
-  s: {name: segment, group: isa/registers/SEGMENT}
-address: {segment: s}

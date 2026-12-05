@@ -1,0 +1,7 @@
+title: "Read Fence"
+description: Orders earlier reads before later reads.
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0001010"
+    syntax: "RFENCE"

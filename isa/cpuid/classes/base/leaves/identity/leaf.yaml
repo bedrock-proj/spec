@@ -1,4 +1,0 @@
-name: BASE_IDENTITY
-leaf: 0
-description: "Identity, revisions, vendor name and processor name."
-prose: [semantics]

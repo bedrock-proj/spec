@@ -1,0 +1,60 @@
+\BedrockFlagCause{FFLAGS}{NV}{An active source element is a signaling NaN or is less than zero.}
+\BedrockFlagCause{FFLAGS}{NX}{The rounded square root of an active element is not equal to its exact value.}
+
+\BedrockSemanticsItem{Effect}
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} computes the rounded square root of
+the element. In the form \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} \texttt{Pn, Vn},
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} reads the elements of \texttt{dst} and writes the results back
+to \texttt{dst}. In the other forms, \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} reads the elements of
+\texttt{src} and writes the results to \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} sets
+a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
+\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
+the \nameref{bedrock-chapter:data_formats} chapter. A value less than zero, other than negative zero, gives the default
+NaN. The square root of negative zero is negative zero. \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} joins
+the causes of all active elements into one set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once,
+as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
+
+For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
+are active, and element 3 is inactive. The elements of \texttt{src} are 4 (\texttt{0x40800000}), 2
+(\texttt{0x40000000}), $-0$ (\texttt{0x80000000}) and $-1$ (\texttt{0xBF800000}). When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}, the results of
+elements 0, 1 and 2 are 2 (\texttt{0x40000000}) with no cause, \texttt{0x3FB504F3} with
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}, and $-0$ with no cause. The value $-1$ of the inactive element 3 generates
+no \BedrockRef{isa/registers/STATE/FFLAGS#NV}. The joined set is \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} writes the
+three results, keeps element 3 of \texttt{dst} and sets \BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements. The
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives the address of each element and the checks of
+each access. The accesses use the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each element that the operand accesses. A memory operand with an active element in MMIO raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} accesses memory, as the
+\nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFSQRT} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

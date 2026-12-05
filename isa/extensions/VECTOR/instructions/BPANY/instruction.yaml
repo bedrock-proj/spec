@@ -1,0 +1,43 @@
+title: "Branch on Any Predicate Bit"
+description: Branches when any bit of the packed predicate value is set.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+operands:
+  src: 'The predicate whose packed predicate value BPANY tests.'
+  target: 'The address that BPANY transfers control to.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111101001110000000011pppp"
+        bytes:
+          target: 4
+    fields:
+      p:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+    payload:
+      target:
+        kind: relative_target
+    syntax: "BPANY {src}, {target}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "1111111000000011000000000000010ppppeeeeeee"
+    fields:
+      p:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "BPANY {src}, {target}"

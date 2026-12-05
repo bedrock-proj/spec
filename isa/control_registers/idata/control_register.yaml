@@ -1,4 +1,0 @@
-name: IDATA
-description: "The 64-identity interrupt-file word ISEL.WORD selects, through the pending or enable view ISEL.BANK selects."
-prose: [semantics]
-selector: 0x0304

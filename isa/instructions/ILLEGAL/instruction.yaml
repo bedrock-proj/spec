@@ -1,0 +1,7 @@
+title: "Illegal Instruction"
+description: Raises an illegal-instruction exception.
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0000000"
+    syntax: "ILLEGAL"

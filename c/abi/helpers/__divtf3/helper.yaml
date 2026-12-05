@@ -1,5 +1,4 @@
-name: __divtf3
-kind: binary128
-operation: "Divide"
-signature: "_Float128(_Float128, _Float128)"
-replaces: {operator: divide, types: [_Float128]}
+description: "Divide"
+operator: divide
+returns: "_Float128"
+parameters: ["_Float128", "_Float128"]

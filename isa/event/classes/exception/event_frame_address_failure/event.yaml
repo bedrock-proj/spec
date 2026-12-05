@@ -1,6 +1,0 @@
-name: EVENT_FRAME_ADDRESS_FAILURE
-description: "Delivery failed validating the frame storage range."
-selector: 0x7A
-frame_type: isa/event/frame_types/AUXILIARY
-saved_pc: failed_delivery
-error_code: isa/event/error_codes/DELIVERY_FAILURE_ERROR_CODE

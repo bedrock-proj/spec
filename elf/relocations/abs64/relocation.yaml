@@ -1,9 +1,0 @@
-name: R_BEDROCK_ABS64
-number: 4
-description: "Absolute address in a 64-bit data word."
-calculation: "symbol + addend"
-bits: 64
-overflow: wrap
-notation: abs64
-places:
-  - data

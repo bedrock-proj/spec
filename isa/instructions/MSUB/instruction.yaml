@@ -1,0 +1,34 @@
+title: "Multiply Subtract"
+description: Subtracts the low product of two sources from the destination.
+repeat: repcc
+repcc_observes: dst
+required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#MADDSUB
+operands:
+  lhs: 'The multiplicand.'
+  rhs: 'The multiplier.'
+  dst: 'The minuend, and the location that receives the difference.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000101010101zz00llllrrrrdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      l:
+        name: lhs
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      r:
+        name: rhs
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "MSUB.{size} {lhs}, {rhs}, {dst}"

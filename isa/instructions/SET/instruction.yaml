@@ -1,0 +1,17 @@
+title: "Set True"
+description: Writes integer one to the destination operand.
+repeat: repcc
+repcc_observes: dst
+operands:
+  dst: 'The register that receives 1.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "1000000000rrrr"
+    fields:
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "SET {dst}"

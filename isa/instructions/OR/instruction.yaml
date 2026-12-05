@@ -1,0 +1,161 @@
+title: "Bitwise Or"
+description: Computes the bitwise OR of the source and destination operands.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that OR combines with $\mathtt{dst}$.'
+  dst: 'The other value of the OR, and the location that receives the result.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "00101zssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "OR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "00101zzsssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "OR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "01101zzddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "OR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11100zz1101eeeeeee"
+        bytes:
+          src: 1
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "OR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11100zz1110eeeeeee"
+        bytes:
+          src: 2
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+        allowed: [W, L, Q]
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "OR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "111001z1111eeeeeee"
+        bytes:
+          src: 4
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "OR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101000111eeeeeee"
+        bytes:
+          src: 8
+    fields:
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: false
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+    syntax: "OR.{size} {src}, {dst}"

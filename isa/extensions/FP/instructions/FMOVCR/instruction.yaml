@@ -1,0 +1,231 @@
+title: "Floating-Point Move Constant"
+description: Writes the constant that an unsigned 8-bit ID selects, in the selected format.
+repeat: rep
+implicit:
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  dst: 'The F register that receives the constant.'
+  fconst_id: 'The ID of the constant that FMOVCR writes.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101100100z00dddd"
+        bytes:
+          fconst_id: 1
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    payload:
+      fconst_id:
+        kind: float_constant
+        values:
+          - name: ZERO
+            value: 0x00
+            s: 0x00000000
+            d: 0x0000000000000000
+            description: '$+0$'
+          - name: NEG_ZERO
+            value: 0x01
+            s: 0x80000000
+            d: 0x8000000000000000
+            description: '$-0$'
+          - name: ONE
+            value: 0x02
+            s: 0x3F800000
+            d: 0x3FF0000000000000
+            description: '$1$'
+          - name: NEG_ONE
+            value: 0x03
+            s: 0xBF800000
+            d: 0xBFF0000000000000
+            description: '$-1$'
+          - name: HALF
+            value: 0x04
+            s: 0x3F000000
+            d: 0x3FE0000000000000
+            description: '$1/2$'
+          - name: NEG_HALF
+            value: 0x05
+            s: 0xBF000000
+            d: 0xBFE0000000000000
+            description: '$-1/2$'
+          - name: TWO
+            value: 0x06
+            s: 0x40000000
+            d: 0x4000000000000000
+            description: '$2$'
+          - name: NEG_TWO
+            value: 0x07
+            s: 0xC0000000
+            d: 0xC000000000000000
+            description: '$-2$'
+          - name: TEN
+            value: 0x08
+            s: 0x41200000
+            d: 0x4024000000000000
+            description: '$10$'
+          - name: NEG_TEN
+            value: 0x09
+            s: 0xC1200000
+            d: 0xC024000000000000
+            description: '$-10$'
+          - name: PI
+            value: 0x10
+            s: 0x40490FDB
+            d: 0x400921FB54442D18
+            description: '$\pi$'
+          - name: PI_2
+            value: 0x11
+            s: 0x3FC90FDB
+            d: 0x3FF921FB54442D18
+            description: '$\pi/2$'
+          - name: PI_4
+            value: 0x12
+            s: 0x3F490FDB
+            d: 0x3FE921FB54442D18
+            description: '$\pi/4$'
+          - name: TWO_PI
+            value: 0x13
+            s: 0x40C90FDB
+            d: 0x401921FB54442D18
+            description: '$2\pi$'
+          - name: INV_PI
+            value: 0x14
+            s: 0x3EA2F983
+            d: 0x3FD45F306DC9C883
+            description: '$1/\pi$'
+          - name: TWO_INV_PI
+            value: 0x15
+            s: 0x3F22F983
+            d: 0x3FE45F306DC9C883
+            description: '$2/\pi$'
+          - name: SQRT2
+            value: 0x16
+            s: 0x3FB504F3
+            d: 0x3FF6A09E667F3BCD
+            description: '$\sqrt{2}$'
+          - name: SQRT1_2
+            value: 0x17
+            s: 0x3F3504F3
+            d: 0x3FE6A09E667F3BCD
+            description: '$1/\sqrt{2}$'
+          - name: E
+            value: 0x18
+            s: 0x402DF854
+            d: 0x4005BF0A8B145769
+            description: '$\mathrm{e}$'
+          - name: LOG2E
+            value: 0x19
+            s: 0x3FB8AA3B
+            d: 0x3FF71547652B82FE
+            description: '$\log_2 \mathrm{e}$'
+          - name: LOG10E
+            value: 0x1A
+            s: 0x3EDE5BD9
+            d: 0x3FDBCB7B1526E50E
+            description: '$\log_{10} \mathrm{e}$'
+          - name: LN2
+            value: 0x1B
+            s: 0x3F317218
+            d: 0x3FE62E42FEFA39EF
+            description: '$\ln 2$'
+          - name: LN10
+            value: 0x1C
+            s: 0x40135D8E
+            d: 0x40026BB1BBB55516
+            description: '$\ln 10$'
+          - name: LOG2_10
+            value: 0x1D
+            s: 0x40549A78
+            d: 0x400A934F0979A371
+            description: '$\log_2 10$'
+          - name: LOG10_2
+            value: 0x1E
+            s: 0x3E9A209B
+            d: 0x3FD34413509F79FF
+            description: '$\log_{10} 2$'
+          - name: INF
+            value: 0x20
+            s: 0x7F800000
+            d: 0x7FF0000000000000
+            description: '$+\infty$'
+          - name: NEG_INF
+            value: 0x21
+            s: 0xFF800000
+            d: 0xFFF0000000000000
+            description: '$-\infty$'
+          - name: QNAN
+            value: 0x22
+            s: 0x7FC00000
+            d: 0x7FF8000000000000
+            description: 'Default NaN'
+          - name: NEG_QNAN
+            value: 0x23
+            s: 0xFFC00000
+            d: 0xFFF8000000000000
+            description: 'Default NaN with $S = 1$'
+          - name: SNAN
+            value: 0x24
+            s: 0x7F800001
+            d: 0x7FF0000000000001
+            description: 'Signaling NaN with $S = 0$ and $T = 1$'
+          - name: NEG_SNAN
+            value: 0x25
+            s: 0xFF800001
+            d: 0xFFF0000000000001
+            description: 'Signaling NaN with $S = 1$ and $T = 1$'
+          - name: MAX
+            value: 0x26
+            s: 0x7F7FFFFF
+            d: 0x7FEFFFFFFFFFFFFF
+            description: '$(2 - \varepsilon) \times 2^{e_{\max}}$'
+          - name: NEG_MAX
+            value: 0x27
+            s: 0xFF7FFFFF
+            d: 0xFFEFFFFFFFFFFFFF
+            description: '$-(2 - \varepsilon) \times 2^{e_{\max}}$'
+          - name: MIN_NORMAL
+            value: 0x28
+            s: 0x00800000
+            d: 0x0010000000000000
+            description: '$2^{e_{\min}}$'
+          - name: NEG_MIN_NORMAL
+            value: 0x29
+            s: 0x80800000
+            d: 0x8010000000000000
+            description: '$-2^{e_{\min}}$'
+          - name: MIN_SUBNORMAL
+            value: 0x2A
+            s: 0x00000001
+            d: 0x0000000000000001
+            description: '$\varepsilon \times 2^{e_{\min}}$'
+          - name: NEG_MIN_SUBNORMAL
+            value: 0x2B
+            s: 0x80000001
+            d: 0x8000000000000001
+            description: '$-\varepsilon \times 2^{e_{\min}}$'
+          - name: EPSILON
+            value: 0x2C
+            s: 0x34000000
+            d: 0x3CB0000000000000
+            description: '$\varepsilon$'
+          - name: MAX_SUBNORMAL
+            value: 0x2D
+            s: 0x007FFFFF
+            d: 0x000FFFFFFFFFFFFF
+            description: '$(1 - \varepsilon) \times 2^{e_{\min}}$'
+          - name: NEG_MAX_SUBNORMAL
+            value: 0x2E
+            s: 0x807FFFFF
+            d: 0x800FFFFFFFFFFFFF
+            description: '$-(1 - \varepsilon) \times 2^{e_{\min}}$'
+    syntax: "FMOVCR.{size} {fconst_id}, {dst}"

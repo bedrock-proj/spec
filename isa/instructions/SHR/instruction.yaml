@@ -1,0 +1,68 @@
+title: "Shift Right"
+description: Logical-right-shifts the destination by the count modulo its selected width without changing FLAGS.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The shift count.'
+  dst: 'The value that SHR shifts, and the location of the result.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "01001zssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "SHR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111001111zz001sssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "SHR.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111010110zz0iiiiiieeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      i:
+        name: src
+        kind: immediate
+        signed: false
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "SHR.{size} {src}, {dst}"

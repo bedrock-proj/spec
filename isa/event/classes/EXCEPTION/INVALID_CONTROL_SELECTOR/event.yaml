@@ -1,0 +1,4 @@
+description: "RDCR or WRCR names no control register."
+selector: 0x40
+frame_type: isa/event/frame_types/BASIC
+saved_pc: current

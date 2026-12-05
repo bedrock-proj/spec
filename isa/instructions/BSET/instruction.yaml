@@ -1,0 +1,76 @@
+title: "Bit Set"
+description: Sets the selected bit of the destination, sets Z when the bit was clear, and clears NCV.
+repeat: repcc
+repcc_observes: computed
+flags:
+  write:
+    Z: computed
+    N: zero
+    C: zero
+    V: zero
+operands:
+  bit: 'The bit index. Its low six bits select the bit of $\mathtt{dst}$ that BSET changes.'
+  dst: 'The Q value that holds the selected bit, and the location of the result.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110000010bbbbeeeeeee"
+    fields:
+      b:
+        name: bit
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "BSET {bit}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111011100010iiiiiieeeeeee"
+    fields:
+      i:
+        name: bit
+        kind: immediate
+        signed: false
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "BSET {bit}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1000000010bbbbeeee"
+    fields:
+      b:
+        name: bit
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      e:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "BSET {bit}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111011001101010eeeeiiiiii"
+    fields:
+      i:
+        name: bit
+        kind: immediate
+        signed: false
+      e:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "BSET {bit}, {dst}"

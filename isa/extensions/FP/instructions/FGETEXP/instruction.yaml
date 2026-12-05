@@ -1,0 +1,60 @@
+title: "Floating-Point Get Exponent"
+description: Writes the exponent of the source as a value of the selected floating-point format.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    DZ: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The value $x$ that FGETEXP decomposes.'
+  dst: 'Receives the exponent.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100101z0000ddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      e:
+        name: src
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FGETEXP.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "101100z000ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FGETEXP.{size} {src}, {dst}"

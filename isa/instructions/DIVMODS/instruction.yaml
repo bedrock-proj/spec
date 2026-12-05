@@ -1,0 +1,62 @@
+title: "Signed Divide With Remainder"
+description: Divides the signed dividend in the quotient register by the source operand and writes the quotient and the remainder.
+repeat: repcc
+repcc_observes: quotient
+operands:
+  src: 'The divisor.'
+  quotient: 'The dividend, and the location that receives the quotient.'
+  remainder: 'The location that receives the remainder.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111100010001zz000qqqqrrrreeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      q:
+        name: quotient
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      r:
+        name: remainder
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "DIVMODS.{size} {src}, {quotient}, {remainder}"
+    overlaps:
+      - operands: [quotient, remainder]
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111100000000zz001000eeeeqqqqrrrr"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      q:
+        name: quotient
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      r:
+        name: remainder
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "DIVMODS.{size} {src}, {quotient}, {remainder}"
+    overlaps:
+      - operands: [quotient, remainder]

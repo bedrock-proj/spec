@@ -1,0 +1,36 @@
+title: "Vector Slide Up"
+description: Moves the old destination elements toward higher indices and writes zero to the vacated elements.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  vector_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  count: 'The unsigned number of positions that VSLIDEUP moves the elements.'
+  dst: 'The elements that VSLIDEUP moves, and the vector register that receives the result.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111101111100101zzppppvvvvviiiiii"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      i:
+        name: count
+        kind: immediate
+        signed: false
+    syntax: "VSLIDEUP.{size} {govern}, {count}, {dst}"

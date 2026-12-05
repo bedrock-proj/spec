@@ -1,0 +1,3 @@
+title: "state registers"
+description: Named state that dedicated instructions read and write.
+width: 16

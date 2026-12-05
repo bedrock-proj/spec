@@ -1,0 +1,17 @@
+Saved \BedrockRef{isa/registers/STATE/STATUS#PM} records the privilege of the instruction that made the access.
+\BedrockRef{isa/event/error_codes/PAGE#USER_DOMAIN} is 1 for an access through the user permission path. A
+supervisor instruction that accesses user memory, such as \BedrockRef{isa/instructions/MOVUC}, uses that path. An atomic
+read-modify-write reports \BedrockRef{isa/event/error_codes/PAGE#ACCESS} as a write.
+
+An event that the processor finds during a page-table walk reports the level of the PTE in
+\BedrockRef{isa/event/error_codes/PAGE#WALK_LEVEL}. An event that it finds before a walk reports 0, and so
+do \BedrockRef{isa/event/classes/EXCEPTION/PHYSICAL_ADDRESS_FAULT},
+\BedrockRef{isa/event/classes/EXCEPTION/MMIO_ALIGNMENT_FAULT}
+and \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+
+An instruction can translate an address without an access to it. An event of that translation reports
+\BedrockRef{isa/event/error_codes/PAGE#ACCESS} as
+\BedrockRef{isa/event/error_codes/PAGE#ACCESS.NONE} and
+\BedrockRef{isa/event/error_codes/PAGE#ACCESS_SIZE} as
+\BedrockRef{isa/event/error_codes/PAGE#ACCESS_SIZE.UNAVAILABLE}. For example,
+\BedrockRef{isa/instructions/INVDCACHE} reports \texttt{NONE} when its address is in a page that is not present.

@@ -1,0 +1,72 @@
+title: "Sign Extend To Long"
+description: Sign-extends the selected source width to a longword EA destination.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that EXTSL extends.'
+  dst: 'The location that receives the extended value.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110100111sssseeeeeee"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#L
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#B
+    syntax: "EXTSL.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110101111sssseeeeeee"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#L
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "EXTSL.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110000010zsssssssddddddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BW
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#L
+        excluded: [isa/EA/IMM]
+    syntax: "EXTSL.{size} {src}, {dst}"

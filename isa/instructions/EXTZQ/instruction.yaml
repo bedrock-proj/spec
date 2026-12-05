@@ -1,0 +1,137 @@
+title: "Zero Extend To Quad"
+description: Zero-extends the selected source width to a quadword destination.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that EXTZQ extends.'
+  dst: 'The location that receives the extended value.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110100000sssseeeeeee"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#B
+    syntax: "EXTZQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110101000sssseeeeeee"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "EXTZQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110110000sssseeeeeee"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "EXTZQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100001100sssssssddddddd"
+    fields:
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#B
+    syntax: "EXTZQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100001101sssssssddddddd"
+    fields:
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "EXTZQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100001110sssssssddddddd"
+    fields:
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "EXTZQ.{size} {src}, {dst}"

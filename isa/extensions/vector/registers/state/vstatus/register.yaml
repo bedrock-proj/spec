@@ -1,6 +1,0 @@
-name: VSTATUS
-description: Vector status.
-layout: "_____________LLL"
-fields:
-  L: {name: VLEN, description: "Selects VLEN, in bits, as 64 times 2 to the power of this value."}
-reset: {warm: 7, cold: 7}

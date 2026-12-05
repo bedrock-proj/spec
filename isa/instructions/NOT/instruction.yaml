@@ -1,0 +1,37 @@
+title: "Bitwise Not"
+description: Writes the selected-width bitwise complement of the destination.
+repeat: repcc
+repcc_observes: dst
+operands:
+  dst: 'The value that NOT complements, and the location of the result.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "10100z0101rrrr"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "NOT.{size} {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11100zz1100eeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "NOT.{size} {dst}"

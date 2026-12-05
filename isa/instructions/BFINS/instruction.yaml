@@ -1,0 +1,41 @@
+title: "Bit Field Insert"
+description: Inserts the low bits of the source into a bit field of the destination.
+repeat: repcc
+repcc_observes: dst
+required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#BF
+operands:
+  lsb: 'The position of the lowest bit of the bit field in $\mathtt{dst}$.'
+  width: 'The width of the bit field minus 1.'
+  src: 'The value whose low bits BFINS inserts.'
+  dst: 'The value that holds the bit field, and the location that receives the result.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000110zzllllllwwwwwwssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      l:
+        name: lsb
+        kind: immediate
+        signed: false
+      w:
+        name: width
+        kind: immediate
+        signed: false
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "BFINS.{size} {lsb}, {width}, {src}, {dst}"
+    sums:
+      - operands: [lsb, width]
+        below: size

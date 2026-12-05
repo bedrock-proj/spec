@@ -1,0 +1,85 @@
+title: "Vector Bitwise NOT"
+description: Complements every bit of each active element.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VNOT reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form VNOT $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VNOT reads.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11111010000010zz0ppppvvvvv"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VNOT.{size} {govern}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "11111110000000100011zz0101ppppvvvvveeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      e:
+        name: src
+        kind: ea
+        profile: isa/extensions/VECTOR/VEA
+        role: value
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VNOT.{size} {govern}, {src}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "11111110000000100011zz0110ppppvvvvveeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/extensions/VECTOR/VEA
+        role: value
+        width: size
+    syntax: "VNOT.{size} {govern}, {src}, {dst}"

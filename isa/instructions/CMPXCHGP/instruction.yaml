@@ -1,0 +1,44 @@
+title: "Compare And Exchange Pair"
+description: Atomically compares and conditionally exchanges a 128-bit memory value using two register pairs.
+required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#CMPXCHGP
+flags:
+  write:
+    Z: computed
+    N: zero
+    C: zero
+    V: zero
+operands:
+  order: 'The memory order of the operation.'
+  expected: 'The 128-bit value that CMPXCHGP compares with memory, and the register pair that receives the value that it reads.'
+  desired: 'The 128-bit value that CMPXCHGP stores when the comparison succeeds.'
+  memory: 'The 16-byte location that CMPXCHGP reads, compares and conditionally writes.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000101100000oooxxxdddeeeeeee"
+    fields:
+      o:
+        name: order
+        kind: table
+        table: isa/memory_order
+        allowed:
+          start: 0x0
+          end: 0x4
+      x:
+        name: expected
+        kind: register_pair
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      d:
+        name: desired
+        kind: register_pair
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      e:
+        name: memory
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: expected
+        excluded: [isa/EA/IMM]
+    syntax: "CMPXCHGP/{order} {expected}, {desired}, {memory}"

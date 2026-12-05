@@ -1,0 +1,55 @@
+title: "Vector Floating-Point Fused Multiply-Subtract"
+description: Performs fused multiply-subtract on corresponding active floating-point elements.
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+  vector_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  lhs: 'The first factor of each element.'
+  rhs: 'The second factor of each element.'
+  dst: 'The subtrahend of each element, and the vector register that receives the results.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111011100zz1ppppvvvvvwwwwwyyyyy"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: lhs
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      w:
+        name: rhs
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      y:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    syntax: "VFMSUB.{size} {govern}, {lhs}, {rhs}, {dst}"

@@ -1,0 +1,5 @@
+description: "An MMIO access is misaligned."
+selector: 0x31
+frame_type: isa/event/frame_types/PAGE
+saved_pc: current
+error_code: isa/event/error_codes/PAGE

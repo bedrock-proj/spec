@@ -1,7 +1,0 @@
-name: ITHRESH
-description: "Interrupt-identity priority threshold."
-prose: [semantics]
-selector: 0x0301
-layout: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
-fields:
-  T: {name: THRESHOLD, description: "An identity numerically less than the threshold passes it. Every identity passes a threshold of zero."}

@@ -1,0 +1,7 @@
+title: "Relax"
+description: Permits a finite implementation-selected delay, including zero.
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0001000"
+    syntax: "RELAX"

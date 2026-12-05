@@ -1,0 +1,6 @@
+title: "value record"
+description: "One 64-bit value."
+align: 8
+slots:
+  - name: VALUE
+    description: "The value."

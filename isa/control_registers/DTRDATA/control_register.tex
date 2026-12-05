@@ -1,0 +1,27 @@
+Warm and cold reset disable every trigger slot.
+
+A slot is staged while \BedrockRef{isa/trigger_slot#CONFIG.VALID} is zero. Software writes
+\BedrockRef{isa/trigger_slot#CONFIG}, \BedrockRef{isa/trigger_slot#LOW} and
+\BedrockRef{isa/trigger_slot#HIGH} in any order. The last of these writes sets
+\BedrockRef{isa/trigger_slot#CONFIG.VALID} to one. This activation validates all of these conditions in one step:
+\begin{itemize}
+\item \BedrockRef{isa/trigger_slot#LOW} is less than \BedrockRef{isa/trigger_slot#HIGH}.
+\item At least one of \BedrockRef{isa/trigger_slot#CONFIG.MATCH_EXECUTE},
+\BedrockRef{isa/trigger_slot#CONFIG.MATCH_READ} and \BedrockRef{isa/trigger_slot#CONFIG.MATCH_WRITE} is
+one.
+\item At least one of \BedrockRef{isa/trigger_slot#CONFIG.MATCH_USER} and
+\BedrockRef{isa/trigger_slot#CONFIG.MATCH_SUPERVISOR} is one.
+\item Every reserved bit is zero.
+\end{itemize}
+A write that would activate the slot is rejected when one of these conditions is false.
+
+While a slot is active, a write to \BedrockRef{isa/trigger_slot#LOW} or \BedrockRef{isa/trigger_slot#HIGH}
+is rejected. A write to \BedrockRef{isa/trigger_slot#CONFIG} that changes a bit other than
+\BedrockRef{isa/trigger_slot#CONFIG.VALID} is also rejected. To replace an active slot, software first writes the
+current \BedrockRef{isa/trigger_slot#CONFIG} value with only \BedrockRef{isa/trigger_slot#CONFIG.VALID}
+cleared.
+
+A rejected write raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. It changes neither the slot nor
+\BedrockRef{isa/control_registers/DTRSEL}. A successful \BedrockRef{isa/instructions/WRCR} to
+\BedrockRef{isa/control_registers/DTRDATA} replaces the selected staged word or activates the complete staged slot, in
+one step.

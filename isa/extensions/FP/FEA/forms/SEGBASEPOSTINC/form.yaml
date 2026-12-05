@@ -1,0 +1,18 @@
+title: "Explicit-Segment Base with Autoupdate"
+kind: memory
+description: "Explicit segment with a postincremented register base."
+variants:
+  - encoding: "1sss1000bbbb0000"
+fields:
+  s:
+    name: segment
+    group: isa/registers/SEGMENT
+  b:
+    name: base
+    group: isa/registers/GENERAL
+address:
+  segment:
+    field: s
+  base:
+    field: b
+    update: post_inc

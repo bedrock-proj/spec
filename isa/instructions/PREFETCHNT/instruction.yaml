@@ -1,0 +1,17 @@
+title: "Prefetch Non-Temporal"
+description: Hints that the program reads the byte at the effective address soon and uses it once.
+repeat: rep
+operands:
+  src: 'The byte that PREFETCHNT names for the hint. PREFETCHNT uses only its address.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101001001eeeeeee"
+    fields:
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: address
+        width: isa/size#B
+    syntax: "PREFETCHNT {src}"

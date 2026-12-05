@@ -1,0 +1,62 @@
+title: "Approximate Floating-Point Hyperbolic Cosine"
+description: Approximates hyperbolic cosine for finite values and signed infinity.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 9
+  reference: '$\cosh(x)$'
+  notation: '\cosh({x})'
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - 'Infinite source: the result is $+\infty$.'
+    - "Zero source: the result is positive one."
+  anchors:
+    - source: '+0'
+      result: '+1'
+    - source: '-0'
+      result: '+1'
+    - source: '+inf'
+      result: '+inf'
+    - source: '-inf'
+      result: '+inf'
+  properties:
+    - symmetry: even
+    - monotonic: nonincreasing
+      over: '(-inf, 0]'
+    - monotonic: nondecreasing
+      over: '[0, +inf)'
+    - range: '[1, +inf)'
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100111z0100001ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FCOSHA.{size} {src}, {dst}"

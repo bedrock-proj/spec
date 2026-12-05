@@ -1,0 +1,28 @@
+title: "Last Set Predicate Element"
+description: Writes the index of the last predicate element that is 1 for the selected size.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+operands:
+  src: 'The predicate that PLAST scans.'
+  dst: 'The general register that receives the index.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11111010010100zz11rrrrpppp"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      p:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+    syntax: "PLAST.{size} {src}, {dst}"

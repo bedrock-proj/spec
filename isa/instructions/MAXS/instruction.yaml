@@ -1,0 +1,68 @@
+title: "Signed Maximum"
+description: Writes the signed greater of source and destination to the destination.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that MAXS compares with $\mathtt{dst}$.'
+  dst: 'The other value of the comparison, and the location that receives the greater value.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111001001zz010ddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "MAXS.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111001101zz010sssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "MAXS.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10001zz010ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "MAXS.{size} {src}, {dst}"

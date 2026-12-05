@@ -1,0 +1,22 @@
+title: "Read Control Register"
+description: Reads a privileged control register.
+privilege: supervisor
+operands:
+  src: 'The selector of the control register that RDCR reads.'
+  dst: 'Receives the value of the control register.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101000001dddd"
+        bytes:
+          src: 2
+    fields:
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    payload:
+      src:
+        kind: control_register
+    syntax: "RDCR {src}, {dst}"

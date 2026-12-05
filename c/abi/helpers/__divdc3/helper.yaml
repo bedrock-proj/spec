@@ -1,5 +1,4 @@
-name: __divdc3
-kind: complex
-operation: "Binary64 divide"
-signature: "c64(double, double, double, double)"
-replaces: {operator: divide, types: [c64]}
+description: "Binary64 divide"
+operator: divide
+returns: "double _Complex"
+parameters: ["double", "double", "double", "double"]

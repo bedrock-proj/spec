@@ -1,0 +1,9 @@
+indices: {start: 3, end: 10}
+description: "64-byte vendor name, eight UTF-8 bytes per index in increasing index order."
+layout:
+  pattern: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  fields:
+    - name: BYTES
+      letter: B
+      kind: number
+      description: 'Eight bytes of the name.'

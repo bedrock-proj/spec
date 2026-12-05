@@ -1,0 +1,35 @@
+title: "Predicate Lower-Half Interleave"
+description: Interleaves the lower halves of the predicate elements of two sources.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  vector_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  lhs: 'The first source of the result predicate elements.'
+  rhs: 'The second source of the result predicate elements.'
+  dst: 'The predicate register that receives the result.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111101111111000zz001ppppqqqqhhhh"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      p:
+        name: lhs
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      q:
+        name: rhs
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      h:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+    syntax: "PZIPLO.{size} {lhs}, {rhs}, {dst}"

@@ -1,0 +1,58 @@
+title: "Approximate Floating-Point e To x Minus One"
+description: 'Approximates $e^x - 1$ without an intermediate rounded exponential.'
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 13
+  reference: '$e^x - 1$, without an intermediate rounded exponential'
+  notation: 'e^{{x}} - 1'
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - 'Positive infinity: the result is $+\infty$.'
+    - 'Negative infinity: the result is $-1$.'
+    - "Zero source: the result is the source."
+  anchors:
+    - source: '+0'
+      result: '+0'
+    - source: '-0'
+      result: '-0'
+    - source: '-inf'
+      result: '-1'
+  properties:
+    - monotonic: nondecreasing
+    - range: '[-1, +inf)'
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100111z0100011ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FETOXM1A.{size} {src}, {dst}"

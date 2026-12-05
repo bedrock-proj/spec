@@ -1,5 +1,4 @@
-name: __fixtfsi
-kind: binary128
-operation: "Binary128 to signed 32-bit"
-signature: "int(_Float128)"
-replaces: {operator: convert, types: [_Float128, int]}
+description: "Binary128 to signed 32-bit"
+operator: convert
+returns: "int"
+parameters: ["_Float128"]

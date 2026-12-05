@@ -1,0 +1,60 @@
+\BedrockFlagCause{FFLAGS}{NV}{An operand is a signaling NaN, or one of $\mathtt{dst}$ and $\mathtt{src}$ is a zero and the other is an infinity.}
+\BedrockFlagCause{FFLAGS}{OF}{The rounded result overflows, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.}
+\BedrockFlagCause{FFLAGS}{UF}{The rounded result is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.}
+\BedrockFlagCause{FFLAGS}{NX}{The rounded result is inexact or overflows, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero, or the conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.}
+
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/FP/instructions/FMUL} reads \texttt{dst} and \texttt{src} in the format that \texttt{size}
+selects. The \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value
+of the format. \BedrockRef{isa/extensions/FP/instructions/FMUL} multiplies \texttt{dst} by \texttt{src} and writes the
+rounded product to \texttt{dst}. An F register \texttt{dst} receives the result in the bits that the
+\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F
+register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point
+immediate of the \nameref{bedrock-section:effective_address:fea-profile} section of the
+\nameref{bedrock-chapter:effective_address} chapter. That section gives the conversion of the immediate to the format
+that \texttt{size} selects and the causes of the conversion.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+\BedrockRef{isa/extensions/FP/instructions/FMUL} applies the steps of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter, with \texttt{dst} before \texttt{src} in operand order. A NaN operand gives the NaN that the
+\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
+selects. The sign of the product is the exclusive OR of the signs of the operands, also for a zero or an infinite
+product. The product of a zero and an infinity has no numeric result and gives the default NaN. The product of an
+infinity and a finite value that is not zero is an infinity.
+
+For example, \texttt{FMUL.S} with the \texttt{dst} value $-0$ (\texttt{0x80000000}) and the \texttt{src} value 5
+(\texttt{0x40A00000}) writes $-0$ (\texttt{0x80000000}). With the \texttt{dst} value $2^{100}$ (\texttt{0x71800000}) and
+the \texttt{src} value $2^{100}$, the product $2^{200}$ overflows. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN}
+and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \texttt{FMUL.S} writes $+\infty$ (\texttt{0x7F800000}) when
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}. It writes the
+largest finite value \texttt{0x7F7FFFFF} when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS#RM.TOWARD_ZERO}. It generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX} in both directions. With the \texttt{dst} value $+0$ and the \texttt{src}
+value $+\infty$, \texttt{FMUL.S} generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes the default NaN \texttt{0x7FC00000}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. The access covers the bytes of the format that \texttt{size} selects, in the byte
+order that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment
+that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of
+\BedrockRef{isa/extensions/FP/instructions/FMUL} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its
+own.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/FP/instructions/FMUL} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
+to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/FP/instructions/FMUL} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit. 

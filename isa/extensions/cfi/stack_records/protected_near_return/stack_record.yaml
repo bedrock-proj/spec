@@ -1,7 +1,0 @@
-identifier: PROTECTED_NEAR_RETURN
-name: "protected near return record"
-description: "The authenticated return record of a protected near call."
-align: 8
-slots:
-  - {name: PC, description: "The continuation PC."}
-  - {name: PA, description: "The nonzero 63-bit PA of the continuation."}

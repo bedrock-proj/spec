@@ -1,0 +1,6 @@
+relocations:
+  - elf/relocations/R_BEDROCK_ABS64
+  - elf/relocations/R_BEDROCK_PCREL64
+  - elf/relocations/R_BEDROCK_GOTPCREL64
+  - elf/relocations/R_BEDROCK_PLT64
+  - elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL64

@@ -1,0 +1,52 @@
+\BedrockFlagCause{FFLAGS}{NV}{The source is a signaling NaN, or the source is less than zero.}
+\BedrockFlagCause{FFLAGS}{DZ}{The source is a zero.}
+\BedrockFlagCause{FFLAGS}{NX}{The result is not equal to the exact value of the reference function.}
+
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNA} reads \texttt{src} in the format that \texttt{size} selects. It
+writes an approximation of the reference function of its accuracy contract at that value to \texttt{dst}. The accuracy
+contract on this page gives the reference function, its domain, its special values, its anchors and its properties. When
+\texttt{src} is in the domain outside the special values and its reference value is finite and within the finite range
+of the format, the measured error of the result is not greater than the bound that the
+\nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives for the
+contract. The \nameref{bedrock-chapter:FPTRANSA/common_model} chapter defines the measured error. \texttt{dst} receives
+the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits
+above them. The write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
+
+For example, \texttt{FLOGNA.S} reads \texttt{0x40000000}, which is 2. The reference value $\ln(2) \approx 0.6931471806$
+is between the \texttt{S} values \texttt{0x3F317217} and \texttt{0x3F317218}. $\mathrm{ulp}_F$ of the reference value is
+$2^{-24}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is \texttt{0x0100}, the bound is 1 ULP. Both \texttt{S}
+values meet the bound. \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNA} generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \texttt{dst}
+receives one of the \texttt{S} values that meet the bound in bits 31 through 0 and 0 in bits 63 through 32.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNA} does not compute an exact result and round it. It replaces
+steps 3 and 6 of the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter with the
+approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNA} applies
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the
+\nameref{bedrock-chapter:FPTRANSA/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the
+\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
+selects. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} applies to a tiny result, as the
+\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives. \BedrockRef{isa/registers/STATE/FSTATUS#RM} does not change the result.
+
+For example, \texttt{FLOGNA.S} reads \texttt{0x00400000}, the subnormal value $2^{-127}$. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNA} uses $+0$
+and generates \BedrockRef{isa/registers/STATE/FFLAGS#DZ}. When \BedrockRef{isa/registers/STATE/FSTATUS#DZ_EN} is 0, it
+writes $-\infty$, which is \texttt{0xFF800000}. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference
+value $\ln(2^{-127})$ is approximately $-88.0296919311$. With a bound of 1 ULP, the approximation is \texttt{0xC2B00F33}
+or \texttt{0xC2B00F34}.
+
+\BedrockSemanticsItem{Events}
+When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNA} is 0,
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNA} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION} before it accesses an operand or floating-point state,
+as the \nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives.
+\BedrockRef{isa/extensions/FPTRANSA/instructions/FLOGNA} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
+to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.

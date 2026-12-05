@@ -1,0 +1,58 @@
+title: "Approximate Floating-Point Hyperbolic Sine"
+description: Approximates hyperbolic sine for finite values and signed infinity.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 8
+  reference: '$\sinh(x)$'
+  notation: '\sinh({x})'
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - "Infinite or zero source: the result is the source."
+  anchors:
+    - source: '+0'
+      result: '+0'
+    - source: '-0'
+      result: '-0'
+    - source: '+inf'
+      result: '+inf'
+    - source: '-inf'
+      result: '-inf'
+  properties:
+    - symmetry: odd
+    - monotonic: nondecreasing
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100111z0101010ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FSINHA.{size} {src}, {dst}"

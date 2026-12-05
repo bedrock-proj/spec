@@ -1,0 +1,9 @@
+indices: 1
+description: "Floating-point feature bits."
+layout:
+  pattern: "_______________________________________________________________F"
+  fields:
+    - name: FP16_CONVERT
+      letter: F
+      kind: predicate
+      description: "Binary16 conversion. It does not advertise binary16 arithmetic."

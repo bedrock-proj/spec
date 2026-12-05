@@ -1,5 +1,4 @@
-name: __floatuntitf
-kind: binary128
-operation: "Unsigned 128-bit to binary128"
-signature: "_Float128(u128)"
-replaces: {operator: convert, types: [u128, _Float128]}
+description: "Unsigned 128-bit to binary128"
+operator: convert
+returns: "_Float128"
+parameters: ["unsigned __int128"]

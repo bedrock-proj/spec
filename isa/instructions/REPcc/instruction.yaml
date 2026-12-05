@@ -1,0 +1,38 @@
+title: "Repeat Conditional"
+description: Repeats the next instruction while the counter and condition remain active.
+aliases:
+  - name: REP
+    value: T
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  repeat_pc:
+    kind: register
+    register: isa/registers/INTERNAL/REPEAT_PC
+  repeat_control:
+    kind: register
+    register: isa/registers/INTERNAL/REPEAT_CONTROL
+operands:
+  cc: 'The condition that the repeat tests after each iteration.'
+  counter: 'The register that holds the number of iterations that remain.'
+  body: 'The instruction that the repeat executes in each iteration.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1110111110ccccrrrr"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        excluded: [F]
+      r:
+        name: counter
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    fixed:
+      body:
+        kind: next_instruction
+    syntax: "REP{cc} {counter}, {body}"

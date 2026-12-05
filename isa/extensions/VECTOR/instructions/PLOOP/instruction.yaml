@@ -1,0 +1,49 @@
+title: "Predicate Loop Chunk"
+description: Builds the next predicate chunk from a remaining count and element offset.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  vector_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  remaining: 'The general register that holds the unsigned count of elements that remain.'
+  offset: 'The general register that holds the unsigned index of the first element of the chunk.'
+  predicate: 'The predicate register that receives the predicate of the chunk.'
+  target: 'The address that PLOOP transfers control to when no element remains.'
+forms:
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "11111110000000101010zz0rrrrssssppppeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      r:
+        name: remaining
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      s:
+        name: offset
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      p:
+        name: predicate
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+    syntax: "PLOOP.{size} {remaining}, {offset}, {predicate}, {target}"
+    overlaps:
+      - operands: [remaining, offset]

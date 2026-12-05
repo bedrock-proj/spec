@@ -1,0 +1,19 @@
+title: "Read Floating-Point Status"
+description: Reads the FPU status/control register into an Rn register.
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+operands:
+  dst: 'The general register that receives the value of FSTATUS.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101000100dddd"
+    fields:
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "RDFSTATUS {dst}"

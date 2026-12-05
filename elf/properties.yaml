@@ -1,34 +1,49 @@
-identifier: PROPERTIES
-name: "program properties"
-description: "The program properties that Bedrock defines in the processor-specific range of program property types."
-bit_sets:
-  - name: "feature bits"
-    properties:
-      - {name: GNU_PROPERTY_BEDROCK_FEATURE_1_AND, type: 0xc0000000, merge: and,
-         description: "Features that every input object supports."}
+data: isa/size#L
+properties:
+  - name: GNU_PROPERTY_BEDROCK_FEATURE_1_AND
+    type: 0xc0000000
+    merge: and
+    description: "Features that every input object supports."
     bits:
-      - {name: GNU_PROPERTY_BEDROCK_FEATURE_1_CFI,
-         description: "Each address in the object that an indirect control transfer can reach starts with a landing instruction."}
-  - name: "instruction set bits"
-    properties:
-      - {name: GNU_PROPERTY_BEDROCK_ISA_1_NEEDED, type: 0xc0000001, merge: or,
-         description: "Extensions that the object needs the processor to implement."}
-      - {name: GNU_PROPERTY_BEDROCK_ISA_1_USED, type: 0xc0000002, merge: or_and,
-         description: "Extensions that the object uses."}
+      - name: GNU_PROPERTY_BEDROCK_FEATURE_1_CFI
+        bit: 0
+        description: "Each address in the object that an indirect control transfer can reach starts with a landing instruction."
+  - name: GNU_PROPERTY_BEDROCK_ISA_1_NEEDED
+    type: 0xc0000001
+    merge: or
+    description: "Extensions that the object needs the processor to implement."
     bits:
-      - {name: GNU_PROPERTY_BEDROCK_ISA_1_FP, extension: isa/extensions/FP}
-      - {name: GNU_PROPERTY_BEDROCK_ISA_1_FPTRANSA, extension: isa/extensions/FPTRANSA}
-      - {name: GNU_PROPERTY_BEDROCK_ISA_1_VECTOR, extension: isa/extensions/VECTOR}
-      - {name: GNU_PROPERTY_BEDROCK_ISA_1_VECTORFP, extension: isa/extensions/VECTORFP}
-      - {name: GNU_PROPERTY_BEDROCK_ISA_1_WAIT, extension: isa/extensions/WAIT}
-      - {name: GNU_PROPERTY_BEDROCK_ISA_1_CFI, extension: isa/extensions/CFI}
-value_sets:
-  - name: "continuation forms"
-    properties:
-      - {name: GNU_PROPERTY_BEDROCK_CONTINUATION, type: 0xc0000003, merge: equal,
-         description: "The continuation form of the calls and returns between objects."}
+      - name: GNU_PROPERTY_BEDROCK_ISA_1_FP
+        bit: 0
+        extension: isa/extensions/FP
+      - name: GNU_PROPERTY_BEDROCK_ISA_1_FPTRANSA
+        bit: 1
+        extension: isa/extensions/FPTRANSA
+      - name: GNU_PROPERTY_BEDROCK_ISA_1_VECTOR
+        bit: 2
+        extension: isa/extensions/VECTOR
+      - name: GNU_PROPERTY_BEDROCK_ISA_1_VECTORFP
+        bit: 3
+        extension: isa/extensions/VECTORFP
+      - name: GNU_PROPERTY_BEDROCK_ISA_1_WAIT
+        bit: 4
+        extension: isa/extensions/WAIT
+      - name: GNU_PROPERTY_BEDROCK_ISA_1_CFI
+        bit: 5
+        extension: isa/extensions/CFI
+  - name: GNU_PROPERTY_BEDROCK_ISA_1_USED
+    type: 0xc0000002
+    merge: or_and
+    description: "Extensions that the object uses."
+    bits_of: GNU_PROPERTY_BEDROCK_ISA_1_NEEDED
+  - name: GNU_PROPERTY_BEDROCK_CONTINUATION
+    type: 0xc0000003
+    merge: equal
+    description: "The continuation form of the calls and returns between objects."
     values:
-      - {name: GNU_PROPERTY_BEDROCK_CONTINUATION_UNPROTECTED, value: 0,
-         description: "Calls between objects make continuations without a PA."}
-      - {name: GNU_PROPERTY_BEDROCK_CONTINUATION_PROTECTED, value: 1,
-         description: "Calls and returns between objects are protected calls and protected returns."}
+      - name: GNU_PROPERTY_BEDROCK_CONTINUATION_UNPROTECTED
+        value: 0
+        description: "Calls between objects make continuations without a PA."
+      - name: GNU_PROPERTY_BEDROCK_CONTINUATION_PROTECTED
+        value: 1
+        description: "Calls and returns between objects are protected calls and protected returns."

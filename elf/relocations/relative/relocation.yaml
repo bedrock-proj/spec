@@ -1,8 +1,0 @@
-name: R_BEDROCK_RELATIVE
-number: 34
-description: "Address in the loaded object."
-calculation: "load_base + addend"
-bits: 64
-overflow: wrap
-places:
-  - data

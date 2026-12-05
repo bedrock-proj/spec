@@ -1,0 +1,48 @@
+\BedrockFlagRule{FLAGS}{Z}{1 when the low $n$ bits of $\mathtt{dst} - \mathtt{src}$ minus the incoming C are all 0, for an operation size of $n$ bits; otherwise 0.}
+\BedrockFlagRule{FLAGS}{N}{Bit $n - 1$ of $\mathtt{dst} - \mathtt{src}$ minus the incoming C, for an operation size of $n$ bits.}
+\BedrockFlagRule{FLAGS}{C}{1 when the unsigned value of $\mathtt{dst} - \mathtt{src}$ minus the incoming C is less than 0, for an operation size of $n$ bits; otherwise 0. A 1 is a borrow.}
+\BedrockFlagRule{FLAGS}{V}{1 when the signed value of $\mathtt{dst} - \mathtt{src}$ minus the incoming C is less than $-2^{n-1}$ or more than $2^{n-1} - 1$, for an operation size of $n$ bits; otherwise 0.}
+
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/SBB} reads \texttt{dst} and \texttt{src} at the selected size of $n$ bits. It also reads
+the incoming borrow, which is the value of \BedrockRef{isa/registers/STATE/FLAGS#C} before
+\BedrockRef{isa/instructions/SBB}. It subtracts
+\texttt{src} and the incoming borrow from \texttt{dst} modulo $2^{n}$ and writes the difference to \texttt{dst}.
+
+A register \texttt{dst} receives the difference zero-extended to the width of the register, as the
+\nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives.
+
+For example, \BedrockRef{isa/registers/STATE/FLAGS#C} is 0, \texttt{R0} holds 0 and \texttt{R2} holds 1. \texttt{SBB.Q
+R2, R0} writes \texttt{0xFFFFFFFFFFFFFFFF} to \texttt{R0} and 1 to \BedrockRef{isa/registers/STATE/FLAGS#C}. \texttt{R1}
+holds 1 and \texttt{R3} holds 0. \texttt{SBB.Q R3, R1} then subtracts the incoming borrow 1, writes 0 to \texttt{R1} and
+writes 0 to \BedrockRef{isa/registers/STATE/FLAGS#C}. \texttt{R1} holds bits 127 through 64 and \texttt{R0} holds bits
+63 through 0 of the 128-bit difference $2^{64} - 1$.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load. \BedrockRef{isa/instructions/SBB} does not write it. A memory \texttt{dst} is one
+load and then one store of the result to the same bytes. The load and the store are two accesses, not an atomic
+read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations} section of the
+\nameref{bedrock-chapter:memory_model} chapter defines it.
+
+A memory operand of \BedrockRef{isa/instructions/SBB} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when each access is tear-free. The accesses have no memory order of
+their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/SBB} raises no event of its own for any value of its operands.
+
+A memory \texttt{dst} in MMIO, which \BedrockRef{isa/instructions/SBB} reads and writes, raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/SBB} reads it,
+as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the
+\nameref{bedrock-section:instruction_execution:exception-order} section of the
+\nameref{bedrock-chapter:instruction_execution} chapter. When an access raises an event,
+\BedrockRef{isa/instructions/SBB} writes no operand and does not change \BedrockRef{isa/registers/STATE/FLAGS}. A
+faulting load comes before the store, and a faulting store writes no byte.

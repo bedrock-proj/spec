@@ -1,0 +1,5 @@
+description: "The effective page permissions do not allow the access."
+selector: 0x21
+frame_type: isa/event/frame_types/PAGE
+saved_pc: current
+error_code: isa/event/error_codes/PAGE

@@ -1,0 +1,16 @@
+title: "Invalidate TLB By ASID"
+description: Invalidates the TLB entries of an ASID.
+privilege: supervisor
+operands:
+  asid: 'The 16-bit ASID whose translations INVASID invalidates.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "111011110000000100"
+        bytes:
+          asid: 2
+    payload:
+      asid:
+        kind: immediate
+        signed: false
+    syntax: "INVASID {asid}"

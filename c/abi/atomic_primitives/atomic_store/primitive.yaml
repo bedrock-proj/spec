@@ -1,5 +1,0 @@
-name: atomic_store
-description: "An aligned store with the sequence of its C order."
-lowering: {pattern: ordered_access, uses: isa/instructions/MOV}
-alternatives:
-  - {pattern: ordered_access, uses: isa/instructions/MOVREL}

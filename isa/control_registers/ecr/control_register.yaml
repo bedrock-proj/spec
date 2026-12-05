@@ -1,9 +1,0 @@
-name: ECR
-description: "Architectural event-delivery control."
-prose: [semantics]
-selector: 0x0002
-layout: "____________________________________________________MMMMN______V"
-fields:
-  M: {name: MAX_EDEPTH, description: "Event-depth limit of maskable-interrupt admission."}
-  N: {name: NMI_P, description: "Coalesced pending-NMI state."}
-  V: {name: V, description: "Architectural event-entry state is valid."}

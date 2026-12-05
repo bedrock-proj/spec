@@ -1,0 +1,33 @@
+The user context bank consists of \BedrockRef{isa/control_registers/UPC}, \BedrockRef{isa/control_registers/USP},
+\BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS}, \BedrockRef{isa/control_registers/USS},
+\BedrockRef{isa/control_registers/UXS}, \BedrockRef{isa/control_registers/UCTL} and
+\BedrockRef{isa/control_registers/UINFO}. A saved user
+\BedrockRef{isa/registers/STATE/STATUS} value has \BedrockRef{isa/registers/STATE/STATUS#PM},
+\BedrockRef{isa/registers/STATE/STATUS#EA}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
+\BedrockRef{isa/registers/STATE/STATUS#UO} and every reserved bit clear.
+
+While \BedrockRef{isa/control_registers/UCTL#V} is zero, \BedrockRef{isa/instructions/WRCR} to
+\BedrockRef{isa/control_registers/UPC}, \BedrockRef{isa/control_registers/USP}, \BedrockRef{isa/control_registers/UCS},
+\BedrockRef{isa/control_registers/UDS}, \BedrockRef{isa/control_registers/USS}, \BedrockRef{isa/control_registers/UXS}
+or \BedrockRef{isa/control_registers/UINFO} stages the 64-bit value in one step. It does not validate the complete bank.
+A write to \BedrockRef{isa/control_registers/UINFO} still requires its reserved bits to be zero.
+
+When a \BedrockRef{isa/instructions/WRCR} sets \BedrockRef{isa/control_registers/UCTL#V} to one, it validates the
+complete candidate bank before it replaces the selected register. It does the same when it writes another bank register
+and \BedrockRef{isa/control_registers/UCTL#V} stays one. The candidate bank is valid when
+\BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS}, \BedrockRef{isa/control_registers/USS}
+and \BedrockRef{isa/control_registers/UXS} hold valid segment values and the saved
+\BedrockRef{isa/registers/STATE/STATUS} value has \BedrockRef{isa/registers/STATE/STATUS#PM},
+\BedrockRef{isa/registers/STATE/STATUS#EA}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
+\BedrockRef{isa/registers/STATE/STATUS#UO} and every reserved bit clear. When the candidate
+bank is not valid, the \BedrockRef{isa/instructions/WRCR} raises
+\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register.
+
+Software stages a context by writing \BedrockRef{isa/control_registers/UPC}, \BedrockRef{isa/control_registers/USP},
+\BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS}, \BedrockRef{isa/control_registers/USS},
+\BedrockRef{isa/control_registers/UXS} and \BedrockRef{isa/control_registers/UINFO} before it sets
+\BedrockRef{isa/control_registers/UCTL#V} to one. The bank belongs to the interrupted user
+\gls{thread}. Software must save the bank with the supervisor context of the thread across preemption or migration.
+
+\BedrockRef{isa/instructions/ERET} returns through the bank only when \BedrockRef{isa/control_registers/UCTL#V} is one.
+A return through the bank clears \BedrockRef{isa/control_registers/UCTL#V}.

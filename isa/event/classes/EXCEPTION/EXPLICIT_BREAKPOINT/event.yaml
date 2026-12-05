@@ -1,0 +1,4 @@
+description: "BKPT completed."
+selector: 0x01
+frame_type: isa/event/frame_types/BASIC
+saved_pc: next

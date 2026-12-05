@@ -1,0 +1,31 @@
+words:
+  - name: CONFIG
+    bank: 0
+    description: "Validity, access-kind and privilege-domain controls."
+    layout:
+      pattern: "__________________________________________________________SUWRXV"
+      fields:
+        - name: VALID
+          letter: V
+          description: "The slot participates in matching."
+        - name: MATCH_EXECUTE
+          letter: X
+          description: "Match instruction execution at the architectural PC."
+        - name: MATCH_READ
+          letter: R
+          description: "Match instruction-owned data reads."
+        - name: MATCH_WRITE
+          letter: W
+          description: "Match instruction-owned data writes."
+        - name: MATCH_USER
+          letter: U
+          description: "Match accesses in the user permission domain."
+        - name: MATCH_SUPERVISOR
+          letter: S
+          description: "Match accesses in the supervisor permission domain."
+  - name: LOW
+    bank: 1
+    description: "Inclusive low effective-address or PC bound."
+  - name: HIGH
+    bank: 2
+    description: "Exclusive high effective-address or PC bound."

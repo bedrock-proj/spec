@@ -1,4 +1,0 @@
-name: EXCEPTION
-value: 0x00
-description: Synchronous exception. This specification assigns the selectors.
-selector_policy: fixed

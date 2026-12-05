@@ -1,0 +1,8 @@
+description: Vector status.
+layout:
+  pattern: "_____________LLL"
+  fields:
+    - name: VLEN
+      letter: L
+      description: Selects VLEN, in bits, as 64 times 2 to the power of this value.
+reset: 7

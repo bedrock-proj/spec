@@ -1,0 +1,92 @@
+title: "Jump Conditional"
+description: Transfers control when the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+operands:
+  cc: 'The condition that selects whether Jcc transfers control.'
+  target: 'The address that Jcc transfers control to when the condition is true.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "11cccciiiiiiii"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      i:
+        name: target
+        kind: relative_target
+    syntax: "J{cc} {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101110000010cccc"
+        bytes:
+          target: 2
+      - encoding: "11101110000011cccc"
+        bytes:
+          target: 4
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+    payload:
+      target:
+        kind: relative_target
+    syntax: "J{cc} {target}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110110001001zcccceeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "J{cc}.{size} {target}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110110011000001zccccrrrr"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      r:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "J{cc}.{size} {target}"

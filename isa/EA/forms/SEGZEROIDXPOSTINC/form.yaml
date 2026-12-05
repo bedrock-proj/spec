@@ -1,0 +1,18 @@
+title: "Explicit-Segment Zero-Base Indexed"
+kind: memory
+description: "Explicit segment, zero base and postincremented scaled index."
+variants:
+  - encoding: "1sss10010000iiii"
+fields:
+  s:
+    name: segment
+    group: isa/registers/SEGMENT
+  i:
+    name: index
+    group: isa/registers/GENERAL
+address:
+  segment:
+    field: s
+  index:
+    field: i
+    update: post_inc

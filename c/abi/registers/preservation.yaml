@@ -1,0 +1,26 @@
+preserved:
+  - collection: isa/registers/GENERAL
+    range: {start: R8, end: R15}
+  - collection: isa/extensions/FP/registers/FLOAT
+    range: {start: F8, end: F15}
+  - collection: isa/extensions/VECTOR/registers/VECTOR
+    range: {start: V16, end: V31}
+  - collection: isa/extensions/VECTOR/registers/PREDICATE
+    range: {start: P8, end: P15}
+  - collection: isa/registers/STATE
+    list: [FSTATUS, VSTATUS]
+  - collection: isa/registers/SEGMENT
+    list: [CS, DS, SS, XS, GS0]
+volatile:
+  - collection: isa/registers/GENERAL
+    range: {start: R0, end: R7}
+  - collection: isa/extensions/FP/registers/FLOAT
+    range: {start: F0, end: F7}
+  - collection: isa/extensions/VECTOR/registers/VECTOR
+    range: {start: V0, end: V15}
+  - collection: isa/extensions/VECTOR/registers/PREDICATE
+    range: {start: P0, end: P7}
+  - collection: isa/registers/STATE
+    list: [FLAGS, FFLAGS]
+  - collection: isa/registers/SEGMENT
+    range: {start: GS1, end: GS4}

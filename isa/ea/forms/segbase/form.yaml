@@ -1,9 +1,0 @@
-name: SEGBASE
-title: "Explicit Segment with Base"
-kind: extended
-description: "Explicit segment with a register base."
-encoding: "0sssbbbb"
-fields:
-  s: {name: segment, group: isa/registers/SEGMENT}
-  b: {name: base, group: isa/registers/GENERAL}
-address: {segment: s, base: {field: b}}

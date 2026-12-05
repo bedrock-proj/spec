@@ -1,0 +1,79 @@
+title: "Call Conditional"
+description: Performs a call when the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  lpa:
+    kind: register
+    register: isa/registers/LINK/LPA
+  stack:
+    kind: stack
+    access: write
+    record: isa/stack_records/NEAR_RETURN
+operands:
+  cc: 'The condition that selects whether CALLcc calls.'
+  target: 'Gives the address that CALLcc calls when the condition is true.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101110000000cccc"
+        bytes:
+          target: 2
+      - encoding: "11101110000001cccc"
+        bytes:
+          target: 4
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+    payload:
+      target:
+        kind: relative_target
+    syntax: "CALL{cc} {target}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111101100010000cccceeeeeee"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "CALL{cc} {target}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111101100110000000ccccrrrr"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      r:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "CALL{cc} {target}"

@@ -1,5 +1,4 @@
-name: __divti3
-kind: int128
-operation: "Signed divide"
-signature: "i128(i128, i128)"
-replaces: {operator: divide, types: [i128]}
+description: "Signed divide"
+operator: divide
+returns: "__int128"
+parameters: ["__int128", "__int128"]

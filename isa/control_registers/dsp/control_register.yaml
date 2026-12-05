@@ -1,4 +1,0 @@
-name: DSP
-description: "Double-fault stack top."
-prose: [semantics]
-selector: 0x0231

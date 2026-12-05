@@ -1,0 +1,95 @@
+title: "Floating-Point Fused Negative Multiply Subtract"
+description: Computes the old destination minus the source product as one fused operation and rounds once.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  lhs: 'The first factor of the product.'
+  rhs: 'The second factor of the product.'
+  dst: 'The minuend, and the register that receives the result.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100111z000llllrrrrdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      l:
+        name: lhs
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      r:
+        name: rhs
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FNMSUB.{size} {lhs}, {rhs}, {dst}"
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111001000000z011rrrrddddlllllll"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      r:
+        name: rhs
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      l:
+        name: lhs
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+    syntax: "FNMSUB.{size} {lhs}, {rhs}, {dst}"
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111001000000z111llllddddrrrrrrr"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      l:
+        name: lhs
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      r:
+        name: rhs
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+    syntax: "FNMSUB.{size} {lhs}, {rhs}, {dst}"

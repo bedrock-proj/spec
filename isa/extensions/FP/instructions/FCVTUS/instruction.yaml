@@ -1,0 +1,97 @@
+title: "Convert Unsigned and Single Precision"
+description: Converts between S and unsigned B/W/L/Q integers.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The value that FCVTUS converts.'
+  dst: 'Receives the converted value.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111101110101000zzssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: isa/extensions/FP/size#S
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "FCVTUS.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111101110101001zzssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: isa/extensions/FP/size#S
+    syntax: "FCVTUS.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111101100110zzddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: isa/extensions/FP/size#S
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+    syntax: "FCVTUS.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111101100111zzsssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: isa/extensions/FP/size#S
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "FCVTUS.{size} {src}, {dst}"

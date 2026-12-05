@@ -1,0 +1,47 @@
+title: "Carryless Multiply"
+description: Writes the low selected-width half of the carryless source-by-destination product.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The multiplier polynomial.'
+  dst: 'The multiplicand polynomial, and the location that receives the low half of the product.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111001010zz010ddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "CLMUL.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10010zz010ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "CLMUL.{size} {src}, {dst}"

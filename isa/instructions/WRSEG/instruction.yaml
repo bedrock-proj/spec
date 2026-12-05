@@ -1,0 +1,21 @@
+title: "Write Segment Register"
+description: Writes an SREG segment value from an Rn register.
+operands:
+  src: 'The segment value that WRSEG writes.'
+  dst: 'The segment register that receives the value.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101111110sssdddd"
+    fields:
+      d:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      s:
+        name: dst
+        kind: register
+        group: isa/registers/SEGMENT
+        width: isa/size#Q
+    syntax: "WRSEG {src}, {dst}"

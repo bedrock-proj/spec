@@ -1,0 +1,24 @@
+title: "Push Register Pair"
+description: Pushes one Rn register pair selected by an inline pair index.
+repeat: rep
+implicit:
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: write
+    record: isa/stack_records/PAIR
+operands:
+  src: 'The register pair that PUSHP writes to stack memory.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0010iii"
+    fields:
+      i:
+        name: src
+        kind: register_pair
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "PUSHP {src}"

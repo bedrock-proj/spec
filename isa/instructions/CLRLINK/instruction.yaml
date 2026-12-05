@@ -1,0 +1,14 @@
+title: "Clear Resident Link"
+description: Atomically discards the resident continuation without changing the CFI key.
+implicit:
+  lpc:
+    kind: register
+    register: isa/registers/LINK/LPC
+  lpa:
+    kind: register
+    register: isa/registers/LINK/LPA
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "01110000000000"
+    syntax: "CLRLINK"

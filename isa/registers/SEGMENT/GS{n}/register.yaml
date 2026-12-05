@@ -1,0 +1,7 @@
+array:
+  n:
+    start: 0
+    end: 4
+description: "General segment register {n}."
+encoding_base: 3
+layout: isa/registers/formats/SEGMENT

@@ -1,5 +1,4 @@
-name: __modti3
-kind: int128
-operation: "Signed remainder"
-signature: "i128(i128, i128)"
-replaces: {operator: remainder, types: [i128]}
+description: "Signed remainder"
+operator: remainder
+returns: "__int128"
+parameters: ["__int128", "__int128"]

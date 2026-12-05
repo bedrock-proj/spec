@@ -1,0 +1,254 @@
+title: "Sign Extend To Quad"
+description: Sign-extends the selected source width to a quadword destination.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that EXTSQ extends.'
+  dst: 'The location that receives the extended value.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1000100110ssssdddd"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    fixed:
+      size:
+        kind: size
+        size: isa/size#B
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1000101110ssssdddd"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "100010ssssdddd"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110000110sssseeeeeee"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#B
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1101100ddddeeeeeee"
+    fields:
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    fixed:
+      size:
+        kind: size
+        size: isa/size#B
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110001110sssseeeeeee"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1101101ddddeeeeeee"
+    fields:
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100110010110sssseeeeeee"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1101110ddddeeeeeee"
+    fields:
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100000110sssssssddddddd"
+    fields:
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#B
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100000111sssssssddddddd"
+    fields:
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "EXTSQ.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100001000sssssssddddddd"
+    fields:
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "EXTSQ.{size} {src}, {dst}"

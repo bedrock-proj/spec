@@ -1,0 +1,58 @@
+\BedrockFlagCause{FFLAGS}{NV}{An active source element is a signaling NaN.}
+
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} starts with the first active element as its result. For each
+active element in element order, that first element included, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN}
+replaces the result with the lesser of the result and the element. It selects the lesser value by the rules of
+\BedrockRef{isa/extensions/FP/instructions/FMIN}, with the result as the first operand and the element as the second
+operand. When no element is active, the result is positive infinity.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} writes the result to \texttt{dst} as a value of the element
+size. \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for
+that size, with 0 in the bits above them. A write of \texttt{dst} writes 1 to
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
+
+For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0, 4, 8 and 12 set. All four elements
+are active. The elements of \texttt{src} are the quiet NaN \texttt{0x7FC00000}, 2 (\texttt{0x40000000}), $-0$
+(\texttt{0x80000000}) and $+0$ (\texttt{0x00000000}). The result starts as the NaN. Element 1 makes it 2. Element 2
+makes it $-0$. Element 3 leaves it at $-0$. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} writes $-0$
+(\texttt{0x80000000}) and generates no cause. When \texttt{govern} has no governing bit set,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} writes $+\infty$ (\texttt{0x7F800000}).
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section
+and takes no part in the result.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+When exactly one operand of a step is a NaN, the step gives the other operand. Of positive zero and negative zero, the
+step gives negative zero. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} joins the causes of all steps into
+one set and tests the set once, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section
+gives.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. The
+\nameref{bedrock-section:data_formats:vector-data-in-memory} section gives the address of each element and the checks of
+each access. The accesses use the segment that the \nameref{bedrock-section:effective_address:address-calculation}
+section of the \nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
+In that case, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} does not write \texttt{dst} and does not change
+\BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand accesses. A memory operand
+with an active element in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} accesses memory, as the
+\nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDMIN} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

@@ -1,5 +1,4 @@
-name: __fixdfti
-kind: conversion
-operation: "Binary64 to signed"
-signature: "i128(double)"
-replaces: {operator: convert, types: [double, i128]}
+description: "Binary64 to signed"
+operator: convert
+returns: "__int128"
+parameters: ["double"]

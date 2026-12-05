@@ -1,34 +1,31 @@
-identifier: MEMORY_ORDER
-name: "C atomic memory order mapping"
-description: "The instruction order and the load, store and fence sequences of each C memory order."
 orders:
   relaxed:
-    instruction_order: isa/MEMORY_ORDER#RELAXED
+    instruction_order: isa/memory_order#RELAXED
     load: [access]
     store: [access]
     fence: []
   consume:
-    instruction_order: isa/MEMORY_ORDER#ACQUIRE
+    instruction_order: isa/memory_order#ACQUIRE
     load: [access, isa/instructions/AFENCE]
     store: null
     fence: [isa/instructions/AFENCE]
   acquire:
-    instruction_order: isa/MEMORY_ORDER#ACQUIRE
+    instruction_order: isa/memory_order#ACQUIRE
     load: [access, isa/instructions/AFENCE]
     store: null
     fence: [isa/instructions/AFENCE]
   release:
-    instruction_order: isa/MEMORY_ORDER#RELEASE
+    instruction_order: isa/memory_order#RELEASE
     load: null
     store: [isa/instructions/AFENCE, access]
     fence: [isa/instructions/AFENCE]
   acq_rel:
-    instruction_order: isa/MEMORY_ORDER#ACQREL
+    instruction_order: isa/memory_order#ACQREL
     load: null
     store: null
     fence: [isa/instructions/AFENCE]
   seq_cst:
-    instruction_order: isa/MEMORY_ORDER#SEQCST
+    instruction_order: isa/memory_order#SEQCST
     load: [isa/instructions/AFENCE, access, isa/instructions/AFENCE]
     store: [isa/instructions/AFENCE, access, isa/instructions/AFENCE]
     fence: [isa/instructions/AFENCE]

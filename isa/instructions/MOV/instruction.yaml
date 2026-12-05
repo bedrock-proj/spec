@@ -1,0 +1,164 @@
+title: "Move"
+description: Copies the source operand to the destination operand.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that MOV copies.'
+  dst: 'The location that receives the value.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "101rrrr"
+    fields:
+      r:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+      dst:
+        kind: register
+        register: isa/registers/SPECIAL/SP
+        width: size
+    syntax: "MOV.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "110rrrr"
+    fields:
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+      src:
+        kind: register
+        register: isa/registers/SPECIAL/SP
+        width: size
+    syntax: "MOV.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "00000zssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "MOV.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "100110ssssdddd"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#B
+    syntax: "MOV.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "100111ssssdddd"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "MOV.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "00000zzsssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "MOV.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "01000zzddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "MOV.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111000100zzsssssssddddddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "MOV.{size} {src}, {dst}"

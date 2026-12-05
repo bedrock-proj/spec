@@ -1,0 +1,7 @@
+title: "Breakpoint"
+description: Raises the breakpoint exception.
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0000111"
+    syntax: "BKPT"

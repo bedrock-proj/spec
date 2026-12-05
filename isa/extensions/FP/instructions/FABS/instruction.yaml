@@ -1,0 +1,81 @@
+title: "Floating-Point Absolute Value"
+description: Clears the sign bit of the floating-point source and writes the result.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+operands:
+  src: 'The value that FABS takes the magnitude of.'
+  dst: 'Receives the result.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "101000z000ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    implicit:
+      fp_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+    syntax: "FABS.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100100z0000ddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      e:
+        name: src
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    implicit:
+      fp_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+    syntax: "FABS.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100100z1000sssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+        excluded: [isa/extensions/FP/FEA/IMM]
+    syntax: "FABS.{size} {src}, {dst}"

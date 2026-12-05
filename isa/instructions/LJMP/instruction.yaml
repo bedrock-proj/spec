@@ -1,0 +1,42 @@
+title: "Long Jump"
+description: Atomically transfers control to a new CS:PC pair.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  cs:
+    kind: register
+    register: isa/registers/SEGMENT/CS
+operands:
+  segment: 'The register that holds the new value of CS.'
+  target: 'The offset that LJMP transfers control to in the new code segment.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100111000011rrrreeeeeee"
+    fields:
+      r:
+        name: segment
+        kind: register
+        group: isa/registers/GENERAL
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+    syntax: "LJMP {segment}, {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1100000010ssssdddd"
+    fields:
+      s:
+        name: segment
+        kind: register
+        group: isa/registers/GENERAL
+      d:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "LJMP {segment}, {target}"

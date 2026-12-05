@@ -1,5 +1,4 @@
-name: __lshrti3
-kind: int128
-operation: "Logical shift right"
-signature: "u128(u128, int)"
-replaces: {operator: shift_right_logical, types: [u128]}
+description: "Logical shift right"
+operator: shift_right_logical
+returns: "unsigned __int128"
+parameters: ["unsigned __int128", "int"]

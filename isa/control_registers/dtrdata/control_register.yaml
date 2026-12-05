@@ -1,4 +1,0 @@
-name: DTRDATA
-description: "The TRIGGER_SLOT word DTRSEL selects: CONFIG, LOW or HIGH of slot DTRSEL.SLOT."
-prose: [semantics]
-selector: 0x0401

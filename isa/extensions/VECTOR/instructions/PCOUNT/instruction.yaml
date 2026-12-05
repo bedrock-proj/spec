@@ -1,0 +1,28 @@
+title: "Predicate Population Count"
+description: Counts the set significant positions for the selected element size.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+operands:
+  src: 'The predicate whose predicate elements PCOUNT counts.'
+  dst: 'The general register that receives the count.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11111010010101zz00rrrrpppp"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      p:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+    syntax: "PCOUNT.{size} {src}, {dst}"

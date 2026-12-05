@@ -1,0 +1,28 @@
+title: "Move Acquire"
+description: Loads from memory with acquire ordering.
+required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#MOVACQREL
+operands:
+  memory: 'The location that MOVACQ loads.'
+  dst: 'The register that receives the loaded value.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000101010000zz000ddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: memory
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "MOVACQ.{size} {memory}, {dst}"

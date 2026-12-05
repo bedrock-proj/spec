@@ -1,0 +1,6 @@
+array:
+  n:
+    start: 0
+    end: 15
+description: "Floating-point register {n}."
+encoding_base: 0

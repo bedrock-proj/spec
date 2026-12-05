@@ -1,0 +1,3 @@
+title: "performance registers"
+description: Performance counters that RDPMC reads by counter ID.
+width: 64

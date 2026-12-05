@@ -1,0 +1,45 @@
+\BedrockFlagCause{FFLAGS}{NV}{An active H or D source element is a signaling NaN.}
+\BedrockFlagCause{FFLAGS}{OF}{The rounded S result of an active D source element overflows S.}
+\BedrockFlagCause{FFLAGS}{UF}{The rounded S result of an active D source element is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.}
+\BedrockFlagCause{FFLAGS}{NX}{The rounded S result of an active D or integer source element is not equal to the source value.}
+
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTS} converts each active source value to the \texttt{S} format. The
+suffix \texttt{H} or \texttt{D} selects a floating-point source of that format. The suffix \texttt{L} or \texttt{Q}
+selects a signed integer source of that size. Each element is a container of the larger of the source size and 32 bits,
+as the \nameref{bedrock-section:data_formats:width-changing-elements} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTS} reads the source value from the low bytes of the source size of
+the container of \texttt{src}. It writes the \texttt{S} result to the low 32 bits of the container of \texttt{dst} with
+the same index. The other bits of that container keep their values. When
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTS} sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and
+raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate
+register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The container count depends on the VLEN that \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} for the container size select the active containers. An inactive container
+follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+Each active conversion follows the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
+\nameref{bedrock-chapter:data_formats} chapter. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTS} joins the
+causes of all active elements into one set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as
+the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
+
+For example, when VLEN is 128, \texttt{VFCVTS.D} has two 64-bit containers. Bits 0 and 8 of \texttt{govern} govern them.
+\texttt{govern} has bit 0 set and bit 8 clear. Container 0 of \texttt{src} holds the \texttt{D} value $1 + 2^{-24}$
+(\texttt{0x3FF0000010000000}), and container 0 of \texttt{dst} holds \texttt{0x1111111122222222}. The value is halfway
+between the \texttt{S} values 1 and $1 + 2^{-23}$. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
+\BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}, \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTS}
+rounds the value to 1 (\texttt{0x3F800000}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, container 0 of \texttt{dst} then holds \texttt{0x111111113F800000}.
+Container 1 of \texttt{dst} keeps its value. \texttt{VFCVTS.L} has 32-bit containers. When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}, it converts the
+integer $2^{24} + 1$ (\texttt{0x01000001}) to $2^{24}$ (\texttt{0x4B800000}) and generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTS} raises
+\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.

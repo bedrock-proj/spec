@@ -1,0 +1,4 @@
+description: "Stack segment."
+encoding: 1
+role: stack_segment
+layout: isa/registers/formats/SEGMENT

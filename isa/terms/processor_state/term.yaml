@@ -1,3 +1,0 @@
-identifier: PROCESSOR_STATE
-name: "processor state"
-definition: "The complete architectural state set of a logical processor."

@@ -1,5 +1,4 @@
-name: __divsc3
-kind: complex
-operation: "Binary32 divide"
-signature: "c32(float, float, float, float)"
-replaces: {operator: divide, types: [c32]}
+description: "Binary32 divide"
+operator: divide
+returns: "float _Complex"
+parameters: ["float", "float", "float", "float"]

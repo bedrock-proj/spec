@@ -1,0 +1,10 @@
+indices: 1
+description: "Debug-trigger slot count."
+layout:
+  pattern: "________________________________________________SSSSSSSSSSSSSSSS"
+  fields:
+    - name: SLOT_COUNT
+      letter: S
+      kind: number
+      allowed: {start: 4}
+      description: 'Exact number of slots that DTRSEL.SLOT accepts.'

@@ -1,0 +1,11 @@
+title: "System Call"
+description: Raises the SYSTEM_CALL architectural event.
+implicit:
+  status:
+    kind: register
+    register: isa/registers/STATE/STATUS
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0000101"
+    syntax: "SYSCALL"

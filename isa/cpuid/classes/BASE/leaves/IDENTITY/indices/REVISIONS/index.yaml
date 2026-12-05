@@ -1,0 +1,13 @@
+indices: 2
+description: "Architecture and implementation revisions."
+layout:
+  pattern: "________________________________IIIIIIIIIIIIIIIIAAAAAAAAAAAAAAAA"
+  fields:
+    - name: ARCHITECTURE_REVISION
+      letter: A
+      kind: number
+      description: "Unsigned 16-bit revision of the base ISA definition selected by ARCHITECTURE_ID."
+    - name: IMPLEMENTATION_REVISION
+      letter: I
+      kind: number
+      description: 'Unsigned revision that the vendor assigns. Software compares it only when VENDOR_ID and IMPLEMENTATION_ID match.'

@@ -1,0 +1,93 @@
+title: "Floating-Point Conditional Move"
+description: Copies a floating-point source only when the encoded integer condition is true.
+repeat: rep
+flags:
+  read:
+    condition: cc
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+operands:
+  cc: 'The condition on FLAGS that selects whether FMOVcc copies.'
+  src: 'The value that FMOVcc copies.'
+  dst: 'The location that receives the copy when the condition is true.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11111000101000ccccssssdddd"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: isa/size#Q
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: isa/size#Q
+    implicit:
+      fp_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+    syntax: "FMOV{cc} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100000zccccddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+      e:
+        name: src
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    implicit:
+      fp_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+    syntax: "FMOV{cc}.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100001zccccsssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+        excluded: [isa/extensions/FP/FEA/IMM]
+    syntax: "FMOV{cc}.{size} {src}, {dst}"

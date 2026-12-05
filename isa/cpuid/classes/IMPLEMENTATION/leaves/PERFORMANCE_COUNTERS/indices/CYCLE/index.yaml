@@ -1,0 +1,9 @@
+indices: 1
+description: "Presence of the CYCLE counter."
+layout:
+  pattern: "_______________________________________________________________P"
+  fields:
+    - name: PRESENT
+      letter: P
+      kind: predicate
+      description: "The counter ID is available to RDPMC."

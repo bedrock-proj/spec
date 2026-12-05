@@ -1,4 +1,0 @@
-name: PERFORMANCE_COUNTERS
-leaf: 2
-description: "The presence of each standard RDPMC counter."
-prose: [semantics]

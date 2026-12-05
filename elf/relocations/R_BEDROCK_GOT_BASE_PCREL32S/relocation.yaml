@@ -1,0 +1,9 @@
+number: 29
+description: "PC-relative address of the GOT base in a 32-bit displacement."
+calculation: "got_base + addend - place"
+bits: 32
+signed: true
+overflow: check
+notation: got_base_pcrel32s
+places:
+  - {form: isa/EA/PCDISP}

@@ -1,6 +1,0 @@
-identifier: LINK_KEY
-name: "control-flow integrity key state"
-description: Pointer-authentication key of the L architectural-state family.
-prose: [semantics]
-width: 64
-encoded: false

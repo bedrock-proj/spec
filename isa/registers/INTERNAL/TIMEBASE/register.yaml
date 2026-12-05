@@ -1,0 +1,4 @@
+description: "The timebase: an unsigned tick count that advances by one at each tick and wraps to 0."
+reset:
+  warm: preserve
+  cold: 0

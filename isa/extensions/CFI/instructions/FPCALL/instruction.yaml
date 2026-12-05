@@ -1,0 +1,58 @@
+title: "Fast Protected Call"
+description: Installs an authenticated resident continuation and writes no return record to memory.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  lpc:
+    kind: register
+    register: isa/registers/LINK/LPC
+  lpa:
+    kind: register
+    register: isa/registers/LINK/LPA
+  lkl:
+    kind: register
+    register: isa/extensions/CFI/registers/LINK_KEY/LKL
+  lkh:
+    kind: register
+    register: isa/extensions/CFI/registers/LINK_KEY/LKH
+operands:
+  target: 'The address that FPCALL calls.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "100000011110010000"
+        bytes:
+          target: 2
+      - encoding: "100000011110010001"
+        bytes:
+          target: 4
+    payload:
+      target:
+        kind: relative_target
+    syntax: "FPCALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10000001110eeeeeee"
+    fields:
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "FPCALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10000001111000rrrr"
+    fields:
+      r:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "FPCALL {target}"

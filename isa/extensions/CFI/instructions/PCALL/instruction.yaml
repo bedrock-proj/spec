@@ -1,0 +1,59 @@
+title: "Protected Call"
+description: Writes a protected near return record to the stack and transfers control.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: write
+    record: isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN
+  lpa:
+    kind: register
+    register: isa/registers/LINK/LPA
+  lkl:
+    kind: register
+    register: isa/extensions/CFI/registers/LINK_KEY/LKL
+  lkh:
+    kind: register
+    register: isa/extensions/CFI/registers/LINK_KEY/LKH
+operands:
+  target: 'The address that PCALL calls.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "100000011010010000"
+        bytes:
+          target: 2
+      - encoding: "100000011010010001"
+        bytes:
+          target: 4
+    payload:
+      target:
+        kind: relative_target
+    syntax: "PCALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10000001100eeeeeee"
+    fields:
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "PCALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10000001101000rrrr"
+    fields:
+      r:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "PCALL {target}"

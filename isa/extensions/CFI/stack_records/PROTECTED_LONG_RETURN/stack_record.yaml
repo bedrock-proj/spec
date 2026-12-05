@@ -1,0 +1,8 @@
+title: "protected long return record"
+description: "The authenticated return record of a protected long call."
+align: 8
+slots:
+  - register: isa/registers/SPECIAL/PC
+  - register: isa/registers/SEGMENT/CS
+  - name: PA
+    description: "The nonzero PA of the continuation PC and CS."

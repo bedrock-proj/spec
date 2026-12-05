@@ -1,0 +1,22 @@
+title: "Reverse Bits"
+description: Reverses bit order within the selected operand width.
+repeat: repcc
+repcc_observes: dst
+required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#REVBIT
+operands:
+  dst: 'The value whose bits REVBIT reverses, and the location of the result.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000101010110zz0000000000dddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "REVBIT.{size} {dst}"

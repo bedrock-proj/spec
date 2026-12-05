@@ -1,0 +1,4 @@
+description: "Default data segment."
+encoding: 0
+role: data_segment
+layout: isa/registers/formats/SEGMENT

@@ -1,0 +1,217 @@
+\section{Data Formats}\label{bedrock-chapter:data_formats}
+
+\subsection{Bit Numbering and Notation}\label{bedrock-section:data_formats:bit-numbering-and-notation}
+
+Bit 0 of a value is its least significant bit. Bit $n - 1$ of an $n$-bit value is its most significant bit. Bit $k$ of
+a value has the weight $2^{k}$.
+
+In a figure or a table, $m..n$ names bits $m$ through $n$ of a value. $V[m..n]$ names those bits of the value $V$, and
+$V[k]$ names bit $k$ of $V$. A bit range always gives the more significant bit first. A figure of a value shows its
+most significant bit at the left.
+
+A number with the prefix \texttt{0x} is hexadecimal. A number with the prefix \texttt{0b} is binary. A number with no
+prefix is decimal.
+
+$R.F$ names the field $F$ of the register or value $R$, such as
+\BedrockRef{isa/registers/STATE/STATUS#PM}. $S{:}A$ names the memory at the address $A$ in the segment $S$, such as
+\BedrockRef{isa/registers/SEGMENT/SS}:\BedrockRef{isa/registers/SPECIAL/SP}.
+
+\subsection{Sizes}\label{bedrock-section:data_formats:sizes}
+
+A byte is 8 bits. A size is the number of bytes of an operand value. A value of a size of $B$ bytes has $8B$ bits.
+Each size has a one-letter name and a name in words.
+
+A form selects the size of its operation with a size operand, or the form has one fixed size. In assembly syntax, the
+one-letter name follows the mnemonic after a period, as in \texttt{ADD.Q}.
+
+The table gives each size. The Extension column names the extension that declares a size. It is None for a size of
+the base ISA.
+\BedrockFragment{isa/size}{sizes}
+
+A value of a size is a string of bits. The instruction that reads the value gives its interpretation: an integer, a
+bit, a bit field or a floating-point value.
+
+\subsection{Integers}\label{bedrock-section:data_formats:integers}
+
+An integer value of $n$ bits has two interpretations:
+\begin{itemize}
+\item As an unsigned integer, the value is $\sum_{i=0}^{n-1} 2^{i} V[i]$. It is from $0$ through $2^{n} - 1$.
+\item As a signed integer, the value is in two's complement. Bit $n - 1$ is the sign bit, and the value is
+$-2^{n-1} V[n-1] + \sum_{i=0}^{n-2} 2^{i} V[i]$. It is from $-2^{n-1}$ through $2^{n-1} - 1$. A value with sign bit
+1 is negative. A value with sign bit 0 is zero or positive.
+\end{itemize}
+
+The figure shows the bits of each interpretation for each integer size. In the figure, s is the sign bit.
+\BedrockFragment{isa/size}{integer_formats}
+The table gives the least and the greatest value of each integer size in each interpretation.
+\BedrockFragment{isa/size}{integer_ranges}
+
+For example, the \texttt{W} value \texttt{0xFFFE} is 65534 as an unsigned integer and $-2$ as a signed integer. The
+\texttt{W} value \texttt{0x8000} is 32768 as an unsigned integer and $-32768$ as a signed integer.
+
+An operation that gives the same result bits for both interpretations, such as addition, does not select an
+interpretation. An operation whose result depends on the interpretation has a signed form and an unsigned form, or its
+description states the interpretation that it uses.
+
+Unless the description of an instruction states otherwise, integer arithmetic of $n$ bits is modulo $2^{n}$. The result
+is the low $n$ bits of the exact result. For example, an \texttt{L} addition of \texttt{0xFFFFFFFF} and 1 gives 0.
+
+\subsubsection{Extension and Truncation}\label{bedrock-section:data_formats:extension-and-truncation}
+
+In these operations, $V$ is a value of $n$ bits and $m > n$:
+\begin{itemize}
+\item To zero-extend $V$ to $m$ bits is to keep $V[n-1..0]$ and to make bits $m-1$ through $n$ zero. The result has the
+unsigned value of $V$.
+\item To sign-extend $V$ to $m$ bits is to keep $V[n-1..0]$ and to make each of bits $m-1$ through $n$ equal to
+$V[n-1]$. The result has the signed value of $V$.
+\item To truncate a value of $m$ bits to $n$ bits is to keep its bits $n-1$ through $0$ and to discard its other bits.
+\end{itemize}
+For example, the \texttt{B} value \texttt{0x80} zero-extended to \texttt{Q} is \texttt{0x0000000000000080}, and
+sign-extended to \texttt{Q} is \texttt{0xFFFFFFFFFFFFFF80}. The \texttt{Q} value \texttt{0x0000000123456789} truncated
+to \texttt{L} is \texttt{0x23456789}.
+
+\subsection{Bits and Bit Fields}\label{bedrock-section:data_formats:bits-and-bit-fields}
+
+\subsubsection{Bits}\label{bedrock-section:data_formats:bits}
+
+A bit operand is one bit of a \texttt{Q} operand. An instruction with a bit operand selects the bit with a bit index.
+The low six bits of the bit index give the number of the bit, and the instruction ignores the other bits of the index.
+
+The operand of a bit instruction in memory is the \texttt{Q} value at the effective address $A$. By the byte order of
+memory, bit $j$ of the operand is bit $j \bmod 8$ of the byte at address $A + \lfloor j / 8 \rfloor$. For example, the
+bit index 13 selects bit 5 of the byte at $A + 1$. The bit index 77 selects the same bit, because $77 \bmod 64 = 13$.
+
+\subsubsection{Bit Fields}\label{bedrock-section:data_formats:bit-fields}
+
+A bit field of an $n$-bit value $V$ is the $w$ consecutive bits $V[p+w-1..p]$. The number $p$ is the position of the
+bit field, and the number $w$ is its width. A bit field has at least one bit and lies inside the value: $w \geq 1$ and
+$p + w \leq n$.
+
+The value of a bit field is the $w$-bit value $V[p+w-1..p]$. Bit $p$ of $V$ is bit 0 of this value. As a signed integer,
+the value has the sign bit $V[p+w-1]$.
+
+An instruction does one of these operations on a bit field of its operand:
+\begin{itemize}
+\item An unsigned extraction zero-extends the value of the bit field to the size of the operation.
+\item A signed extraction sign-extends the value of the bit field to the size of the operation.
+\item An insertion replaces $V[p+w-1..p]$ with the low $w$ bits of a source value. It keeps the other bits of $V$.
+\end{itemize}
+
+A bit-field instruction gives $p$ in its \texttt{lsb} operand and $w - 1$ in its \texttt{width} operand.
+
+For example, when the \texttt{W} value is \texttt{0xABCD}, the bit field with position 4 and width 8 has the value
+\texttt{0xBC}. The figure shows this bit field. The unsigned extraction gives \texttt{0x00BC} (188), and the signed extraction
+gives \texttt{0xFFBC} ($-68$). The insertion of the source value \texttt{0x12} gives \texttt{0xA12D}. A bit-field
+instruction encodes this bit field with \texttt{lsb} 4 and \texttt{width} 7.
+
+\begin{BedrockListedFormatDiagram}{Bit Field with Position 4 and Width 8 in a W Value}
+\BedrockFormatRow{\texttt{0xABCD}}{%
+\BedrockFormatField{\texttt{A}}{4}
+\BedrockFormatFixed{\texttt{BC}}{8}
+\BedrockFormatField{\texttt{D}}{4}
+}
+\end{BedrockListedFormatDiagram}
+
+\subsection{Data in Registers}\label{bedrock-section:data_formats:data-in-registers}
+
+An operation reads a value of its size from the low bits of a register in the \BedrockRef{isa/registers/GENERAL}. It
+ignores the bits above the value. In a write, the bits above the value are its extension. The figure shows the value
+and the extension of each integer size in a register.
+\BedrockFragment{isa/size}{subfields}
+
+A write to one of these registers writes all of its bits. The instruction writes its result to the bits of the size and
+zero-extends it to the width of the register. An instruction whose description states that it sign-extends its result
+sign-extends it instead. For example, an instruction that writes the \texttt{B} result \texttt{0x80} and does not
+sign-extend it writes \texttt{0x0000000000000080} to the register.
+
+The extension does not change the flags. An instruction that writes \BedrockRef{isa/registers/STATE/FLAGS} computes
+them from the result at the size of the operation.
+
+A form can declare the width of an operand, such as the destination of an instruction that extends a value to a wider
+size. Such an operand uses its declared width in place of the size of the operation.
+
+\subsubsection{Register Pairs}\label{bedrock-section:data_formats:register-pairs}
+
+A register pair is two registers of one group: the register with encoding $2k$ and the register with encoding
+$2k + 1$, for a pair index $k$. A pair operand encodes the pair index. Its assembly notation is the pair notation of
+the group, such as \texttt{PAIRn} for the \BedrockRef{isa/registers/GENERAL}.
+
+An instruction that treats a pair of 64-bit registers as one 128-bit value $V$ holds $V[63..0]$ in the even register
+and $V[127..64]$ in the odd register, as the figure shows. A 16-byte memory operand of such an instruction has the
+byte order of any other value. The byte at its effective address holds $V[7..0]$.
+
+\begin{BedrockListedFormatDiagram}{128-Bit Value in a Register Pair}
+\BedrockFormatRowRange{register $2k + 1$}{127}{64}{\BedrockFormatField{V[127..64]}{64}}
+\BedrockFormatRowRange{register $2k$}{63}{0}{\BedrockFormatField{V[63..0]}{64}}
+\end{BedrockListedFormatDiagram}
+
+\subsection{Data in Memory}\label{bedrock-section:data_formats:data-in-memory}
+
+Memory is an array of bytes, and an address selects one byte. A memory operand of a size is that number of bytes at
+consecutive addresses. Its effective address is the address of its lowest byte. A read of the operand reads exactly
+these bytes, and a write of the operand writes exactly these bytes. A memory operand whose form declares its width has
+the bytes of that width.
+
+A value in memory is little-endian. For a value $V$ of $N$ bytes at address $A$, the byte at address $A + k$ holds
+$V[8k+7..8k]$, for each $k$ from $0$ to $N - 1$. The figure shows the byte order of a \texttt{Q} value $V$.
+
+\begin{BedrockListedByteOrderDiagram}{Little-Endian Byte Order for a Q Value}{byte}{address}{increasing addresses}{least significant byte first}{most significant byte last}
+\BedrockByteCell{$V[7..0]$}{A+0}
+\BedrockByteCell{$V[15..8]$}{A+1}
+\BedrockByteCell{$V[23..16]$}{A+2}
+\BedrockByteCell{$V[31..24]$}{A+3}
+\BedrockByteCell{$V[39..32]$}{A+4}
+\BedrockByteCell{$V[47..40]$}{A+5}
+\BedrockByteCell{$V[55..48]$}{A+6}
+\BedrockByteCell{$V[63..56]$}{A+7}
+\end{BedrockListedByteOrderDiagram}
+
+For example, when memory holds the bytes that the table gives at addresses \texttt{0x1000} through \texttt{0x1007},
+reads of these bytes give these values:
+\begin{itemize}
+\item The \texttt{B} value at \texttt{0x1000} is \texttt{0x12}.
+\item The \texttt{W} value at \texttt{0x1000} is \texttt{0x3412}.
+\item The \texttt{L} value at \texttt{0x1004} is \texttt{0xF0DEBC9A}.
+\item The \texttt{Q} value at \texttt{0x1000} is \texttt{0xF0DEBC9A78563412}.
+\item The \texttt{W} value at \texttt{0x1003} is \texttt{0x9A78}.
+\end{itemize}
+
+\begin{BedrockReferenceTable}{Example Memory Contents}{L{0.70in}*{8}{L{0.42in}}}{\textbf{Address} & \texttt{0x1000} & \texttt{0x1001} & \texttt{0x1002} & \texttt{0x1003} & \texttt{0x1004} & \texttt{0x1005} & \texttt{0x1006} & \texttt{0x1007}}
+  Byte & \texttt{0x12} & \texttt{0x34} & \texttt{0x56} & \texttt{0x78} & \texttt{0x9A} & \texttt{0xBC} & \texttt{0xDE} &
+  \texttt{0xF0}\\
+\end{BedrockReferenceTable}
+
+\subsubsection{Alignment}\label{bedrock-section:data_formats:alignment}
+
+A memory operand of $N$ bytes is naturally aligned when its effective address is a multiple of $N$. A \texttt{B} operand
+is naturally aligned at every address. For example, the \texttt{W} value at \texttt{0x1000} is naturally
+aligned, and the \texttt{W} value at \texttt{0x1003} is not.
+
+A memory operand does not have to be naturally aligned, except in these accesses:
+\begin{itemize}
+\item The memory operand of an atomic read-modify-write instruction. A misaligned operand raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} before the instruction writes memory or commits a
+result.
+\item The record of a state-record instruction. The record address must be a multiple of the alignment of the record,
+which the \nameref{bedrock-chapter:state_records} chapter gives. A misaligned record raises
+\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} before the instruction reads or writes the record.
+\item An access to MMIO. A misaligned MMIO access raises \BedrockRef{isa/event/classes/EXCEPTION/MMIO_ALIGNMENT_FAULT}.
+\end{itemize}
+An instruction can also require alignment. Its description then states the requirement and the event.
+
+\subsection{Immediates}\label{bedrock-section:data_formats:immediates}
+
+An immediate is a value that an instruction encodes in an operand field or in a payload. The Meaning column of the
+field table of a form gives how the instruction reads each immediate:
+\begin{itemize}
+\item A signed immediate is a signed integer of its encoded width. The instruction sign-extends it to the width of the
+operation.
+\item An unsigned immediate is an unsigned integer of its encoded width. The instruction zero-extends it to the width of
+the operation.
+\item An enumerated value selects one entry of a list that the instruction description gives. A value that the list
+does not give raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
+\item A bitmap gives one bit for each item that the instruction description names.
+\end{itemize}
+For example, the signed 8-bit immediate \texttt{0xF0} is $-16$, and in a \texttt{Q} operation it is
+\texttt{0xFFFFFFFFFFFFFFF0}. The unsigned 8-bit immediate \texttt{0xF0} is 240, and in a \texttt{Q} operation it is
+\texttt{0x00000000000000F0}.

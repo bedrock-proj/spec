@@ -1,3 +1,0 @@
-identifier: ILLEGAL_USE
-name: "illegal use"
-definition: "Use of an opcode, effective-address form, selector, or operation that raises the exception named by the defining rule."

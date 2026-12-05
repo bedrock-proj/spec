@@ -1,5 +1,0 @@
-name: INVALID_ADDRESSING_FORM
-description: "No effective-address form of the profile matches the bit string."
-selector: 0x11
-frame_type: isa/event/frame_types/BASIC
-saved_pc: instruction

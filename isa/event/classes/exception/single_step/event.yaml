@@ -1,5 +1,0 @@
-name: SINGLE_STEP
-description: "A trace unit completed while sampled STATUS.TF was set and STATUS.RF clear."
-selector: 0x00
-frame_type: isa/event/frame_types/BASIC
-saved_pc: following

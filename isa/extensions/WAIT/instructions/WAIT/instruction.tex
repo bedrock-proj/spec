@@ -1,0 +1,27 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} reads the value at \texttt{memory} at the selected size and compares
+it with the low bits of the selected size of \texttt{expected}. When the values are equal, it arms the monitor of the
+logical processor at the physical address of the first byte of \texttt{memory}. The logical processor can then block,
+as the \nameref{bedrock-section:memory_model:address-wait-protocol} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/extensions/WAIT/instructions/WAIT} changes no
+register and no memory value.
+
+For example, \texttt{expected} is \texttt{R1}, which holds \texttt{0xFFFFFFFF00000005}, and the first byte of
+\texttt{memory} has the physical address \texttt{0x45000}. When the \texttt{L} value at \texttt{memory} is 5,
+\texttt{WAIT.L} compares \texttt{0x00000005} with 5, arms the monitor at \texttt{0x45000}, and the logical processor can
+block. When the \texttt{L} value is 6, \texttt{WAIT.L} returns without blocking, and the monitor keeps its earlier
+state.
+
+\BedrockSemanticsItem{Memory Accesses}
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} reads \texttt{memory} with one load that has the ordering of
+\BedrockRef{isa/memory_order#ACQUIRE}. Later memory operations of the same logical processor are ordered after the
+load. The load uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. The load does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} raises no event of its own. The load raises the events of the checks
+that the \nameref{bedrock-chapter:address_translation} chapter gives for the access. When the load raises an event,
+\BedrockRef{isa/extensions/WAIT/instructions/WAIT} arms no monitor and changes no state.

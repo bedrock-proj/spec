@@ -26,20 +26,20 @@ build-backend = "hatchling.build"
 packages = [
     "engine/bedrock",
     "isa/engine/bedrock",
-    "isa/extensions/cfi/engine/bedrock",
-    "isa/extensions/fp/engine/bedrock",
-    "isa/extensions/fptransa/engine/bedrock",
-    "isa/extensions/vector/engine/bedrock",
+    "isa/extensions/CFI/engine/bedrock",
+    "isa/extensions/FP/engine/bedrock",
+    "isa/extensions/FPTRANSA/engine/bedrock",
+    "isa/extensions/VECTOR/engine/bedrock",
     "elf/engine/bedrock",
     "c/abi/engine/bedrock",
 ]
 dev-mode-dirs = [
     "engine",
     "isa/engine",
-    "isa/extensions/cfi/engine",
-    "isa/extensions/fp/engine",
-    "isa/extensions/fptransa/engine",
-    "isa/extensions/vector/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
     "elf/engine",
     "c/abi/engine",
 ]
@@ -48,20 +48,20 @@ dev-mode-dirs = [
 testpaths = [
     "engine/tests",
     "isa/engine/tests",
-    "isa/extensions/cfi/engine/tests",
-    "isa/extensions/fp/engine/tests",
-    "isa/extensions/fptransa/engine/tests",
-    "isa/extensions/vector/engine/tests",
+    "isa/extensions/CFI/engine/tests",
+    "isa/extensions/FP/engine/tests",
+    "isa/extensions/FPTRANSA/engine/tests",
+    "isa/extensions/VECTOR/engine/tests",
     "elf/engine/tests",
 ]
 python_files = ["*.py"]
 pythonpath = [
     "engine",
     "isa/engine",
-    "isa/extensions/cfi/engine",
-    "isa/extensions/fp/engine",
-    "isa/extensions/fptransa/engine",
-    "isa/extensions/vector/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
     "elf/engine",
     "c/abi/engine",
 ]
@@ -74,10 +74,10 @@ markers = [
 extraPaths = [
     "engine",
     "isa/engine",
-    "isa/extensions/cfi/engine",
-    "isa/extensions/fp/engine",
-    "isa/extensions/fptransa/engine",
-    "isa/extensions/vector/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
     "elf/engine",
     "c/abi/engine",
 ]
@@ -99,10 +99,10 @@ plugins = ["pydantic.mypy"]
 mypy_path = [
     "engine",
     "isa/engine",
-    "isa/extensions/cfi/engine",
-    "isa/extensions/fp/engine",
-    "isa/extensions/fptransa/engine",
-    "isa/extensions/vector/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
     "elf/engine",
     "c/abi/engine",
 ]

@@ -1,0 +1,9 @@
+indices: 1
+description: "Cache-maintenance properties."
+layout:
+  pattern: "________________________________________________GGGGGGGGGGGGGGGG"
+  fields:
+    - name: MAINTENANCE_GRANULE_BYTES
+      letter: G
+      kind: number
+      description: 'Cache-maintenance granule of one block, in bytes.'

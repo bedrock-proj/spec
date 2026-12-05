@@ -1,4 +1,0 @@
-name: INSTRET
-description: Counts architectural instructions that commit successfully.
-prose: [semantics]
-availability: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS/INSTRET#PRESENT

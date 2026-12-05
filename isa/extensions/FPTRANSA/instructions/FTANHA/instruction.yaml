@@ -1,0 +1,59 @@
+title: "Approximate Floating-Point Hyperbolic Tangent"
+description: Approximates hyperbolic tangent for finite values and signed infinity.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    UF: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 10
+  reference: '$\tanh(x)$'
+  notation: '\tanh({x})'
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - "Infinite source: the result is one with the sign of the source."
+    - "Zero source: the result is the source."
+  anchors:
+    - source: '+0'
+      result: '+0'
+    - source: '-0'
+      result: '-0'
+    - source: '+inf'
+      result: '+1'
+    - source: '-inf'
+      result: '-1'
+  properties:
+    - symmetry: odd
+    - monotonic: nondecreasing
+    - range: '[-1, 1]'
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100111z0101110ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FTANHA.{size} {src}, {dst}"

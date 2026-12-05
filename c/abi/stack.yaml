@@ -1,6 +1,4 @@
-identifier: STACK
-name: "C stack"
-description: "The stack word, and the place of the first stack argument at the entry of a callee."
-pointer: isa/registers/SPECIAL/SP
-word: isa/SIZE#Q
+alignment: 16
+argument_slot: 16
 first_argument: 16
+red_zone: 0

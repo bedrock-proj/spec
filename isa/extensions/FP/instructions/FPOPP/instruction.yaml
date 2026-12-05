@@ -1,0 +1,27 @@
+title: "Floating-Point Pop Register Pair"
+description: Pops one floating-point register pair selected by an inline pair index.
+repeat: rep
+implicit:
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: read
+    record: isa/stack_records/PAIR
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  dst: 'The pair of F registers that receives the popped record.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0101iii"
+    fields:
+      i:
+        name: dst
+        kind: register_pair
+        group: isa/extensions/FP/registers/FLOAT
+        width: isa/size#Q
+    syntax: "FPOPP {dst}"

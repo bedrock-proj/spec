@@ -1,0 +1,26 @@
+title: "Write Floating-Point Flags"
+description: Writes the accrued floating-point exception flags from an Rn register.
+fflags:
+  write:
+    NV: copied
+    DZ: copied
+    OF: copied
+    UF: copied
+    NX: copied
+implicit:
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The general register whose low bits WRFFLAGS writes to FFLAGS.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101001011ssss"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#W
+    syntax: "WRFFLAGS {src}"

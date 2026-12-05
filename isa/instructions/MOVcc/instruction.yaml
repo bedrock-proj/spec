@@ -1,0 +1,83 @@
+title: "Move Conditional"
+description: Copies source to destination only when the encoded condition is true.
+repeat: rep
+flags:
+  read:
+    condition: cc
+operands:
+  cc: 'The condition that selects whether MOVcc copies.'
+  src: 'The value that MOVcc copies when the condition is true.'
+  dst: 'The location that receives the value when the condition is true.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111100010001zz011ccccsssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "MOV{cc}.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111100010001zz010ccccddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "MOV{cc}.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111101000101zzccccssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "MOV{cc}.{size} {src}, {dst}"

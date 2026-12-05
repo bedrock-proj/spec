@@ -1,0 +1,219 @@
+title: "Subtract"
+description: Subtracts the source operand from the destination operand.
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that SUB subtracts from $\mathtt{dst}$.'
+  dst: 'The minuend, and the location that receives the difference.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0001111"
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+      src:
+        kind: value
+        value: 8
+      dst:
+        kind: register
+        register: isa/registers/SPECIAL/SP
+        width: size
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "00010zssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "100101iiiiiiii"
+    fields:
+      i:
+        name: src
+        kind: immediate
+        signed: false
+        width: size
+        allowed:
+          start: 0x1
+          end: 0xff
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+      dst:
+        kind: register
+        register: isa/registers/SPECIAL/SP
+        width: size
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "111011110000001000"
+        bytes:
+          src: 2
+      - encoding: "111011110000001001"
+        bytes:
+          src: 4
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+      dst:
+        kind: register
+        register: isa/registers/SPECIAL/SP
+        width: size
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "00010zzsssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "01010zzddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110110000000001zzeeeeeee"
+        bytes:
+          src: 1
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110110000000010zzeeeeeee"
+        bytes:
+          src: 2
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+        allowed: [W, L, Q]
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111101100000000110zeeeeeee"
+        bytes:
+          src: 4
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: true
+        width: size
+    syntax: "SUB.{size} {src}, {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101001111eeeeeee"
+        bytes:
+          src: 8
+    fields:
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    payload:
+      src:
+        kind: immediate
+        signed: false
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+    syntax: "SUB.{size} {src}, {dst}"

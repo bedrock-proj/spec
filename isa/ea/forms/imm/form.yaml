@@ -1,8 +1,0 @@
-name: IMM
-title: "Integer Immediate"
-kind: immediate
-description: Immediate value.
-fields:
-  d: {name: size, kind: size, table: isa/SIZE#SIZE_BWLQ}
-variants:
-  - {encoding: "00111dd"}

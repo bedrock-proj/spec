@@ -1,0 +1,28 @@
+title: "Set Conditional"
+description: Writes one or zero to the destination according to the encoded condition.
+repeat: repcc
+repcc_observes: dst
+flags:
+  read:
+    condition: cc
+operands:
+  cc: 'The condition that SETcc tests.'
+  dst: 'The register that receives 1 when the condition is true and 0 when it is false.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "100000ccccrrrr"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "SET{cc} {dst}"

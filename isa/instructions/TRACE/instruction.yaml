@@ -1,0 +1,15 @@
+title: "Trace Stream Marker"
+description: Records a marker and instruction boundary in the implementation trace stream.
+operands:
+  marker: 'The 16-bit marker that TRACE appends to the trace stream.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "111011110000001010"
+        bytes:
+          marker: 2
+    payload:
+      marker:
+        kind: immediate
+        signed: false
+    syntax: "TRACE {marker}"

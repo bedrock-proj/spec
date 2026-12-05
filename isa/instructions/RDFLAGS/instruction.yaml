@@ -1,0 +1,17 @@
+title: "Read Flags"
+description: Reads FLAGS into an Rn register.
+flags:
+  read: [Z, N, C, V]
+operands:
+  dst: 'The register that receives the value of FLAGS.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101000011dddd"
+    fields:
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "RDFLAGS {dst}"

@@ -1,5 +1,4 @@
-name: __lttf2
-kind: binary128
-operation: "Less"
-signature: "long(_Float128, _Float128)"
-replaces: {operator: less, types: [_Float128]}
+description: "Less"
+operator: less
+returns: "long"
+parameters: ["_Float128", "_Float128"]

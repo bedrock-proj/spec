@@ -1,0 +1,10 @@
+Each predicate covers the instructions that its Meaning gives. While a predicate is 0, an instruction form that requires
+it raises \BedrockRef{isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}. The
+\nameref{bedrock-section:encoding:decode-results} section of the
+\nameref{bedrock-chapter:encoding} chapter gives the order of this check.
+
+For example, the result \texttt{0x0000000000000003} has
+\BedrockRef{isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#BF}
+and \BedrockRef{isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#CRC} set and the other predicates clear.
+\BedrockRef{isa/instructions/CRC32} is then available, and \BedrockRef{isa/instructions/BIC} raises
+\BedrockRef{isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}.

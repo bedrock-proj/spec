@@ -1,9 +1,0 @@
-name: R_BEDROCK_SIZE32
-number: 46
-description: "Size of the symbol in a 32-bit data word."
-calculation: "symbol_size + addend"
-bits: 32
-overflow: check
-notation: size32
-places:
-  - data

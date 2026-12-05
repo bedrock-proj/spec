@@ -1,8 +1,0 @@
-name: REVISIONS
-index: 2
-description: "Architecture and implementation revisions."
-prose: [semantics]
-layout: "________________________________IIIIIIIIIIIIIIIIAAAAAAAAAAAAAAAA"
-fields:
-  A: {name: ARCHITECTURE_REVISION, kind: number, description: "Unsigned 16-bit revision of the base ISA definition selected by ARCHITECTURE_ID."}
-  I: {name: IMPLEMENTATION_REVISION, kind: number, description: 'Unsigned revision that the vendor assigns. Software compares it only when VENDOR_ID and IMPLEMENTATION_ID match.'}

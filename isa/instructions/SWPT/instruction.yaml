@@ -1,0 +1,23 @@
+title: "Switch Page Table"
+description: Atomically installs PTCR and clears ASCR as a page-table switch.
+privilege: supervisor
+implicit:
+  ptcr:
+    kind: register
+    register: isa/control_registers/PTCR
+  ascr:
+    kind: register
+    register: isa/control_registers/ASCR
+operands:
+  src: 'The new value of $\mathtt{PTCR}$.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101001001pppp"
+    fields:
+      p:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "SWPT {src}"

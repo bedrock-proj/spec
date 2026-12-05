@@ -1,7 +1,0 @@
-name: R_BEDROCK_COPY
-number: 37
-description: "Copy of the symbol's data from the shared object that defines it."
-calculation: "copy(symbol, symbol_size)"
-bits: variable
-places:
-  - data

@@ -1,0 +1,21 @@
+title: "Write Flags"
+description: Writes FLAGS from an Rn register.
+flags:
+  write:
+    Z: copied
+    N: copied
+    C: copied
+    V: copied
+operands:
+  src: 'The value that WRFLAGS writes to FLAGS.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101001100ssss"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#W
+    syntax: "WRFLAGS {src}"

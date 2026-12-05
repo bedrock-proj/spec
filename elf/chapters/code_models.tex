@@ -1,0 +1,22 @@
+\section{Code Models}\label{bedrock-chapter:code_models}
+
+A code model gives the placement that assemblers, linkers and compilers may assume when they choose address
+materialization, displacements, the GOT, the PLT and relocations. The 32-bit displacement forms and the 32-bit direct
+transfer forms of Bedrock are signed. A direct 32-bit relative reference reaches from $-2$~GiB through
+$+2$~GiB$\,-\,1$ from its base. In the low, small, medium and high models, when code names a symbol in a 32-bit
+payload, it adds to the symbol only a constant from $-2^{24}$ through $2^{24}-1$. A link places each symbol that such
+code names so that the symbol plus each of these constants is in the range of the field of every reference to the
+symbol. The table gives the placement and the default access of each model.
+
+\begin{BedrockReferenceTable}{Code Models}{L{0.65in}L{2.45in}L{2.30in}}{\textbf{Model} & \textbf{Placement} & \textbf{Default Access}}
+  \texttt{low} & A static image whose named code and data are at addresses from \texttt{0x00000000} through \texttt{0x7effffff}. & Signed 32-bit payloads hold absolute data addresses and direct transfer targets.\\
+  \texttt{small} & Referenced code, data, GOT and PLT are in one signed 32-bit relative window. & PC-relative access, and the GOT and the PLT for preemptible symbols.\\
+  \texttt{medium} & Code, GOT and PLT share one signed 32-bit window, and data may be at any address. & Direct code access, and 64-bit data addresses from the GOT.\\
+  \texttt{high} & A static image at high addresses whose internal references are in a signed 32-bit window. & Image-base or PC-relative access, with full-width forms where they are needed.\\
+  \texttt{large} & Code and data may be at any 64-bit address. & Code builds full 64-bit addresses and transfers control through them.\\
+\end{BedrockReferenceTable}
+
+\BedrockFragment{elf/code_models}{details}
+
+Code of the small, medium and high models reaches a weak symbol that it does not define through the GOT slot of the
+symbol.

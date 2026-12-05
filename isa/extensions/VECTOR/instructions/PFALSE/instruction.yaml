@@ -1,0 +1,21 @@
+title: "Predicate Clear"
+description: Writes 0 to every bit of the predicate register.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  vector_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  dst: 'The predicate register that PFALSE clears.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111101001110000000001pppp"
+    fields:
+      p:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+    syntax: "PFALSE {dst}"

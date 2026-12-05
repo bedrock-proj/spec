@@ -1,7 +1,0 @@
-name: VENDOR_NAME
-index: {start: 3, end: 10}
-description: "64-byte vendor name, eight UTF-8 bytes per index in increasing index order."
-prose: [semantics]
-layout: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
-fields:
-  B: {name: BYTES, kind: number, description: 'Eight bytes of the name.'}

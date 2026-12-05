@@ -1,0 +1,28 @@
+title: "Bit Clear"
+description: Clears destination bits selected by the source operand.
+repeat: repcc
+repcc_observes: dst
+required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#BIC
+operands:
+  src: 'The mask of the bits that BIC clears in $\mathtt{dst}$.'
+  dst: 'The value whose bits BIC clears, and the location that receives the result.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000101010011zz000000ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "BIC.{size} {src}, {dst}"

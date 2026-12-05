@@ -1,0 +1,13 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/CPUID} reads \texttt{query} as a query selector and writes the 64-bit result of the query
+to \texttt{query}. The \nameref{bedrock-section:cpuid:query-model} section of the \nameref{bedrock-chapter:cpuid}
+chapter gives the result of each selector.
+
+For example, \texttt{query} holds \texttt{0x0000000000000002}. The selector names class \texttt{0x00000000}, leaf
+\texttt{0x0000} and index \texttt{0x0002}, so \BedrockRef{isa/instructions/CPUID} writes the
+\BedrockRef{isa/cpuid/classes/BASE/IDENTITY/REVISIONS} result to \texttt{query}. On an implementation that
+recognizes only the classes of this specification, a \texttt{query} of \texttt{0x0000000300000000} names class
+\texttt{0x00000003}, and \BedrockRef{isa/instructions/CPUID} writes 0 to \texttt{query}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/CPUID} raises no event of its own.

@@ -1,6 +1,6 @@
-- fp
-- fptransa
-- vector
-- vectorfp
-- wait
-- cfi
+- FP
+- FPTRANSA
+- VECTOR
+- VECTORFP
+- WAIT
+- CFI

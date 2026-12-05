@@ -1,0 +1,17 @@
+title: "Invalidate Data Cache"
+description: Invalidates one data-cache maintenance block.
+privilege: supervisor
+operands:
+  address: 'A byte of the cache-maintenance block that INVDCACHE operates on. INVDCACHE uses only its address.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101000100eeeeeee"
+    fields:
+      e:
+        name: address
+        kind: ea
+        profile: isa/EA
+        role: address
+        width: isa/size#Q
+    syntax: "INVDCACHE {address}"

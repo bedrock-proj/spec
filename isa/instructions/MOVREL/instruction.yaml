@@ -1,0 +1,28 @@
+title: "Move Release"
+description: Stores to memory with release ordering.
+required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#MOVACQREL
+operands:
+  src: 'The value that MOVREL stores.'
+  memory: 'The location that receives the value.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000101010001zz000sssseeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: memory
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "MOVREL.{size} {src}, {memory}"

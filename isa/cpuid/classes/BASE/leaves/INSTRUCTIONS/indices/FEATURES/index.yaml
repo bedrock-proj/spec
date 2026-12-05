@@ -1,0 +1,45 @@
+indices: 1
+description: "Optional base-instruction groups."
+layout:
+  pattern: "______________________________________________________JIHGFEDCBA"
+  fields:
+    - name: BF
+      letter: A
+      kind: predicate
+      description: "Bit-field extract and insert instructions."
+    - name: CRC
+      letter: B
+      kind: predicate
+      description: "CRC-32 instructions."
+    - name: CMPXCHGP
+      letter: C
+      kind: predicate
+      description: "Paired compare-and-exchange instruction."
+    - name: ATOMIC
+      letter: D
+      kind: predicate
+      description: "Atomic read-modify-write instructions."
+    - name: LDSTP
+      letter: E
+      kind: predicate
+      description: "Paired load and store instructions."
+    - name: MADDSUB
+      letter: F
+      kind: predicate
+      description: "Multiply-add and multiply-subtract instructions."
+    - name: MOVACQREL
+      letter: G
+      kind: predicate
+      description: "Acquire and release move instructions."
+    - name: BIC
+      letter: H
+      kind: predicate
+      description: "Bit-clear instruction."
+    - name: REVBIT
+      letter: I
+      kind: predicate
+      description: "Bit-reversal instruction."
+    - name: SPECFENCE
+      letter: J
+      kind: predicate
+      description: "Speculation fence instruction."

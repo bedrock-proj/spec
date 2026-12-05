@@ -1,0 +1,17 @@
+title: "Write Back Data Cache"
+description: Writes back one data-cache maintenance block.
+privilege: supervisor
+operands:
+  address: 'A byte of the cache-maintenance block that WRBKDCACHE operates on.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101010001eeeeeee"
+    fields:
+      e:
+        name: address
+        kind: ea
+        profile: isa/EA
+        role: address
+        width: isa/size#Q
+    syntax: "WRBKDCACHE {address}"

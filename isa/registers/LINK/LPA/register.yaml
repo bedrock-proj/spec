@@ -1,0 +1,10 @@
+description: Resident-link authentication state.
+layout:
+  pattern: "APPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"
+  fields:
+    - name: A
+      letter: A
+      description: A resident continuation is active.
+    - name: PA
+      letter: P
+      description: Opaque pointer-authentication field. The CFI extension defines its meaning.

@@ -1,0 +1,60 @@
+title: "Approximate Floating-Point e To x"
+description: 'Approximates $e^x$ for finite values and signed infinity.'
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 12
+  reference: '$e^x$'
+  notation: 'e^{{x}}'
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - 'Positive infinity: the result is $+\infty$.'
+    - "Negative infinity: the result is positive zero."
+    - "Zero source: the result is positive one."
+  anchors:
+    - source: '+0'
+      result: '+1'
+    - source: '-0'
+      result: '+1'
+    - source: '+inf'
+      result: '+inf'
+    - source: '-inf'
+      result: '+0'
+  properties:
+    - monotonic: nondecreasing
+    - range: '[0, +inf)'
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100111z0100010ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: src
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FETOXA.{size} {src}, {dst}"

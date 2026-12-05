@@ -1,0 +1,20 @@
+title: "Write Status"
+description: Writes the STATUS register from an Rn register.
+privilege: supervisor
+implicit:
+  status:
+    kind: register
+    register: isa/registers/STATE/STATUS
+operands:
+  src: 'The new value of $\mathtt{STATUS}$.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101010010ssss"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#W
+    syntax: "WRSTATUS {src}"

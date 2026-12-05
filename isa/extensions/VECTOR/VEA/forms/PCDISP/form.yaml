@@ -1,0 +1,13 @@
+title: "Program-Counter Displaced Memory"
+kind: memory
+description: Address of the current instruction plus a displacement.
+fields:
+  d:
+    name: size
+    kind: size
+    table: isa/size#SIZE_BWLQ
+address:
+  base:
+    register: isa/registers/SPECIAL/PC
+variants:
+  - encoding: "00101dd"

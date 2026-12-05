@@ -1,11 +1,12 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{bedrock-reference}[2026/12/04 Bedrock reference document style]
 
-% Public aggregate package. Implementations live in the fourteen concept modules below.
+% Public aggregate package. Implementations live in the concept modules below.
 % Load longtable and CTAN caption before bedrock-reference/caption so LaTeX resolves the CTAN package cleanly.
 \RequirePackage{longtable}
 \RequirePackage{caption}
 \RequirePackage{bedrock-reference/document}
+\RequirePackage{bedrock-reference/glossary}
 \RequirePackage{bedrock-reference/declaration}
 \expandafter\let\expandafter\bedrock@saved@caption@ver\csname ver@caption.sty\endcsname
 \expandafter\let\csname ver@caption.sty\endcsname\relax

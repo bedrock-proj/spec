@@ -1,8 +1,0 @@
-name: R_BEDROCK_SUB32
-number: 60
-description: "Subtracts an address from a 32-bit label difference."
-calculation: "field - symbol - addend"
-bits: 32
-overflow: wrap
-places:
-  - data

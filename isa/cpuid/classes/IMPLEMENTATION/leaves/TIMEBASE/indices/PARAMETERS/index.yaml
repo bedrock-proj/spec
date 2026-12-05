@@ -1,0 +1,9 @@
+indices: 1
+description: "Timebase rate."
+layout:
+  pattern: "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  fields:
+    - name: TICKS_PER_SECOND
+      letter: T
+      kind: number
+      description: 'Rate of the architectural timebase, in ticks per second. It is an exact nonzero integer.'

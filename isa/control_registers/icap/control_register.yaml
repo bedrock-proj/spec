@@ -1,9 +1,0 @@
-name: ICAP
-description: "Implemented interrupt-identity capability."
-prose: [semantics]
-selector: 0x0300
-access: read_only
-layout: "________________________________________MMMMMMMMMMMMMMMMMMMMMMMM"
-fields:
-  M: {name: MAX_ID, description: "Highest implemented interrupt identity."}
-reset: {warm: implementation, cold: implementation}

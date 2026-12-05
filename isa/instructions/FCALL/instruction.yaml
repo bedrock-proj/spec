@@ -1,0 +1,52 @@
+title: "Fast Call"
+description: Installs a resident continuation and transfers control without a store of a return record.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  lpc:
+    kind: register
+    register: isa/registers/LINK/LPC
+  lpa:
+    kind: register
+    register: isa/registers/LINK/LPA
+operands:
+  target: 'The address that FCALL calls.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "100000100100010000"
+        bytes:
+          target: 2
+      - encoding: "100000100100010001"
+        bytes:
+          target: 4
+    payload:
+      target:
+        kind: relative_target
+    syntax: "FCALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10000010001eeeeeee"
+    fields:
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "FCALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "10000010010000rrrr"
+    fields:
+      r:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "FCALL {target}"

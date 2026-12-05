@@ -1,8 +1,0 @@
-name: BASEPOSTINC
-title: "Default-Segment Base with Autoupdate"
-kind: extended
-description: "Register base with postincrement in the default data segment, DS."
-encoding: "1bbbb100"
-fields:
-  b: {name: base, group: isa/registers/GENERAL}
-address: {base: {field: b, update: post_inc}}

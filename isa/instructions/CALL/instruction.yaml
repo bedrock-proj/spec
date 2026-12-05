@@ -1,0 +1,53 @@
+title: "Call"
+description: Pushes the continuation PC and transfers control to the target.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  lpa:
+    kind: register
+    register: isa/registers/LINK/LPA
+  stack:
+    kind: stack
+    access: write
+    record: isa/stack_records/NEAR_RETURN
+operands:
+  target: 'Gives the address that CALL calls.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "111011110000000010"
+        bytes:
+          target: 2
+      - encoding: "111011110000000011"
+        bytes:
+          target: 4
+    payload:
+      target:
+        kind: relative_target
+    syntax: "CALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101000010eeeeeee"
+    fields:
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "CALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101000010rrrr"
+    fields:
+      r:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "CALL {target}"

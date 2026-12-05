@@ -1,0 +1,46 @@
+title: "Predicate Memory Move"
+description: Copies a packed predicate value between a predicate register and memory.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+operands:
+  src: 'The predicate value that PMOV copies.'
+  dst: 'The location that receives the predicate value.'
+forms:
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "1111111000000011000000000000000ppppeeeeeee"
+    fields:
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: dst
+        excluded: [isa/EA/IMM]
+      p:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "PMOV {src}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "1111111000000011000000000000001ppppeeeeeee"
+    fields:
+      p:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: src
+        excluded: [isa/EA/IMM]
+    syntax: "PMOV {src}, {dst}"

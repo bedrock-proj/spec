@@ -1,5 +1,4 @@
-name: __unordtf2
-kind: binary128
-operation: "Unordered"
-signature: "long(_Float128, _Float128)"
-replaces: {operator: unordered, types: [_Float128]}
+description: "Unordered"
+operator: unordered
+returns: "long"
+parameters: ["_Float128", "_Float128"]

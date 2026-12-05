@@ -1,9 +1,0 @@
-name: SEGBASEPREDEC
-title: "Explicit-Segment Base with Autoupdate"
-kind: extended
-description: "Explicit segment with a predecremented register base."
-encoding: "1sss1000bbbb0001"
-fields:
-  s: {name: segment, group: isa/registers/SEGMENT}
-  b: {name: base, group: isa/registers/GENERAL}
-address: {segment: s, base: {field: b, update: pre_dec}}

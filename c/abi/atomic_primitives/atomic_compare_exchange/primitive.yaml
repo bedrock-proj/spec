@@ -1,3 +1,0 @@
-name: atomic_compare_exchange
-description: "One compare-and-exchange with the joined order of success and failure."
-lowering: {mnemonic: isa/instructions/CMPXCHG}

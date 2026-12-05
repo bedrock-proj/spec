@@ -1,0 +1,22 @@
+title: "Restore Control-Flow Integrity Supervisor State"
+description: Atomically restores the complete CFI supervisor-state record.
+privilege: supervisor
+implicit:
+  memory:
+    kind: memory
+    address: record
+    access: read
+    record: isa/extensions/CFI/state_records/SUPERVISOR
+operands:
+  record: 'The general register that holds the address of the record.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "0111000010rrrr"
+    fields:
+      r:
+        name: record
+        kind: register
+        group: isa/registers/GENERAL
+        role: address
+    syntax: "CFISRESTORE {record}"

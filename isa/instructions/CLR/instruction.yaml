@@ -1,0 +1,51 @@
+title: "Clear"
+description: Writes zero to the selected-width destination.
+repeat: repcc
+repcc_observes: dst
+operands:
+  dst: 'The location that CLR writes 0 to.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "111rrrr"
+    fields:
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+    syntax: "CLR.{size} {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "1011000000rrrr"
+    fields:
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "CLR.{size} {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11100zz0111eeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "CLR.{size} {dst}"

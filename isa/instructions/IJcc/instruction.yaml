@@ -1,0 +1,72 @@
+title: "Increment And Jump Conditional"
+description: Adds 1 to the index and transfers control when the new index differs from the bound and the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+operands:
+  cc: 'The condition that IJcc tests in addition to the index.'
+  index: 'The index that IJcc increments.'
+  bound: 'The value that IJcc compares with the incremented index.'
+  target: 'The address that IJcc transfers control to.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000100110cccciiiibbbbeeeeeee"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          - 0x0
+          - start: 0x2
+            end: 0xf
+      i:
+        name: index
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      b:
+        name: bound
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+    syntax: "IJ{cc} {index}, {bound}, {target}"
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111000000100000cccciiiibbbbeeee"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          - 0x0
+          - start: 0x2
+            end: 0xf
+      i:
+        name: index
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      b:
+        name: bound
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      e:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "IJ{cc} {index}, {bound}, {target}"

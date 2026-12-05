@@ -1,0 +1,22 @@
+title: "Read Performance Counter"
+description: Reads the 64-bit performance counter that a constant counter ID selects.
+operands:
+  counter_id: 'The counter ID of the performance counter that RDPMC reads.'
+  dst: 'Receives the 64-bit value of the counter.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101000101dddd"
+        bytes:
+          counter_id: 2
+    fields:
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    payload:
+      counter_id:
+        kind: cpuid_index
+        leaf: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS
+    syntax: "RDPMC {counter_id}, {dst}"

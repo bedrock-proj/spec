@@ -1,8 +1,0 @@
-name: DTRSEL
-description: "Runtime debug-trigger slot and bank selector."
-prose: [semantics]
-selector: 0x0400
-layout: "______________________________________________BBSSSSSSSSSSSSSSSS"
-fields:
-  B: {name: BANK, description: "Selects the word of the slot that DTRDATA reads and writes (the bank of a TRIGGER_SLOT word)."}
-  S: {name: SLOT, description: "Selects a trigger slot."}

@@ -1,0 +1,23 @@
+title: "Vector Element Count"
+description: Writes the element count for the selected element size.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+operands:
+  dst: 'The general register that receives the element count.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11111010011000zz000001rrrr"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "VECNT.{size} {dst}"

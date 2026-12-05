@@ -1,0 +1,42 @@
+title: "Push"
+description: Pushes one Rn register value, SREG value, or the current CS value onto the stack.
+repeat: repcc
+repcc_observes: src
+implicit:
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: write
+    record: isa/stack_records/VALUE
+operands:
+  src: 'The register whose value PUSH writes to stack memory.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0001101"
+    fixed:
+      src:
+        kind: register
+        register: isa/registers/SEGMENT/CS
+    syntax: "PUSH {src}"
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "011rrrr"
+    fields:
+      r:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "PUSH {src}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "10111000001sss"
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/SEGMENT
+    syntax: "PUSH {src}"

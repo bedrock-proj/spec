@@ -1,0 +1,32 @@
+title: "Move User To User"
+description: Copies from user-domain memory to user-domain memory.
+privilege: supervisor
+repeat: repcc
+repcc_observes: dst
+operands:
+  src: 'The value that MOVUU copies.'
+  dst: 'The location that receives the copy.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111000111zzsssssssddddddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      s:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+      d:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "MOVUU.{size} {src}, {dst}"

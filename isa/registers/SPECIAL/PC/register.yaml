@@ -1,0 +1,3 @@
+description: Program counter.
+role: program_counter
+reset: isa/control_registers/BOOTPC

@@ -1,0 +1,10 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/RDTIME} reads the 64-bit invariant timebase of the executing
+\gls{LOGICAL_PROCESSOR} once and writes that value to \texttt{dst}. User mode and supervisor mode read
+the same timebase. \BedrockRef{isa/instructions/RDTIME} makes no memory access and does not order memory accesses.
+
+For example, the timebase holds \texttt{0x00000123456789AB}. \BedrockRef{isa/instructions/RDTIME} writes
+\texttt{0x00000123456789AB} to \texttt{dst} in user mode and in supervisor mode.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/RDTIME} raises no event of its own.

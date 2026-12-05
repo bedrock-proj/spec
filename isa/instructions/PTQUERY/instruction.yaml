@@ -1,0 +1,65 @@
+title: "Page Table Query"
+description: Reads the selected raw page-table descriptor without changing translation state.
+privilege: supervisor
+flags:
+  write:
+    Z: computed
+    N: zero
+    C: zero
+    V: zero
+implicit:
+  ptcr:
+    kind: register
+    register: isa/control_registers/PTCR
+operands:
+  pt_level: 'The page-table level of the descriptor that PTQUERY reads.'
+  src: 'The linear address that selects the walk: the value of a register or an immediate, or the linear address of a memory byte. PTQUERY does not read the byte.'
+  dst: 'The register that receives the raw descriptor, or 0.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111101101100iiiddddeeeeeee"
+    fields:
+      i:
+        name: pt_level
+        kind: immediate
+        signed: false
+        value: enumeration
+        allowed:
+          start: 1
+          end: 4
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: address
+        width: isa/size#B
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "PTQUERY {pt_level}, {src}, {dst}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111101100111000iiissssdddd"
+    fields:
+      i:
+        name: pt_level
+        kind: immediate
+        signed: false
+        value: enumeration
+        allowed:
+          start: 1
+          end: 4
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "PTQUERY {pt_level}, {src}, {dst}"

@@ -1,0 +1,21 @@
+title: "Vector Clear"
+description: Writes 0 to every bit of the destination vector register.
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  vector_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  dst: 'The vector register that VCLR clears.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111110100110100000000vvvvv"
+    fields:
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+    syntax: "VCLR {dst}"

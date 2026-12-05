@@ -1,0 +1,94 @@
+title: "Vector Floating-Point Truncate to Integral"
+description: Rounds each active floating-point element toward zero to an integral value in the same format.
+fflags:
+  write:
+    NV: accrued
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFTRUNC reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form VFTRUNC $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFTRUNC reads.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11111010000110zz1ppppvvvvv"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFTRUNC.{size} {govern}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "11111110000000100100zz1011ppppvvvvveeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      e:
+        name: src
+        kind: ea
+        profile: isa/extensions/VECTOR/VEA
+        role: value
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFTRUNC.{size} {govern}, {src}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "11111110000000100100zz1100ppppvvvvveeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/extensions/VECTOR/VEA
+        role: value
+        width: size
+    syntax: "VFTRUNC.{size} {govern}, {src}, {dst}"

@@ -1,0 +1,46 @@
+title: "Compare And Jump Conditional"
+description: Compares two Rn registers and branches on the selected condition without writing FLAGS.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+operands:
+  cc: 'The condition that CMPJcc tests on the result of the comparison.'
+  rhs: 'The value that CMPJcc subtracts from $\mathtt{lhs}$.'
+  lhs: 'The value that CMPJcc compares with $\mathtt{rhs}$.'
+  target: 'The displacement of the address that CMPJcc transfers control to when the condition is true.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111101000000zzccccssssdddd"
+        bytes:
+          target: 1
+      - encoding: "111101000001zzccccssssdddd"
+        bytes:
+          target: 2
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      s:
+        name: rhs
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      d:
+        name: lhs
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    payload:
+      target:
+        kind: relative_target
+    syntax: "CMPJ{cc}.{size} {rhs}, {lhs}, {target}"

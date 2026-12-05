@@ -1,0 +1,52 @@
+title: "Long Call"
+description: Pushes a long return record and atomically transfers control to a new CS:PC pair.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  cs:
+    kind: register
+    register: isa/registers/SEGMENT/CS
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  lpa:
+    kind: register
+    register: isa/registers/LINK/LPA
+  stack:
+    kind: stack
+    access: write
+    record: isa/stack_records/LONG_RETURN
+operands:
+  segment: 'The register that holds the new value of CS.'
+  target: 'The offset that LCALL calls in the new code segment.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "111100111000010rrrreeeeeee"
+    fields:
+      r:
+        name: segment
+        kind: register
+        group: isa/registers/GENERAL
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+    syntax: "LCALL {segment}, {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "1100000001ssssdddd"
+    fields:
+      s:
+        name: segment
+        kind: register
+        group: isa/registers/GENERAL
+      d:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "LCALL {segment}, {target}"

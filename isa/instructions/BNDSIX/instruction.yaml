@@ -1,0 +1,64 @@
+title: "Signed Bounds Check Inclusive-Exclusive"
+description: Checks whether a signed value is in the inclusive-exclusive interval [lo, hi).
+repeat: repcc
+repcc_observes: computed
+flags:
+  write:
+    Z: zero
+    N: zero
+    C: zero
+    V: computed
+operands:
+  lo: 'The inclusive lower bound of the interval.'
+  hi: 'The exclusive upper bound of the interval.'
+  value: 'The value that BNDSIX checks against the interval.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111100010000zz001llllhhhheeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      l:
+        name: lo
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      h:
+        name: hi
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      e:
+        name: value
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+    syntax: "BNDSIX.{size} {lo}, {value}, {hi}"
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111100000000zz000001llllvvvvhhhh"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      l:
+        name: lo
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      v:
+        name: value
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      h:
+        name: hi
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "BNDSIX.{size} {lo}, {value}, {hi}"

@@ -1,0 +1,11 @@
+description: "Indirect interrupt-file bank and word selector."
+selector: 0x0303
+layout:
+  pattern: "____________________________________________BBWWWWWWWWWWWWWWWWWW"
+  fields:
+    - name: BANK
+      letter: B
+      description: View of the selected word through IDATA.
+    - name: WORD
+      letter: W
+      description: Selected 64-identity word.

@@ -1,0 +1,95 @@
+title: "Vector Floating-Point Integral Value"
+description: Rounds each active floating-point element to an integral value in the same format using FSTATUS.RM.
+fflags:
+  write:
+    NV: accrued
+    NX: accrued
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFINT reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form VFINT $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFINT reads.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: tbd
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFINT.{size} {govern}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: tbd
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      e:
+        name: src
+        kind: ea
+        profile: isa/extensions/VECTOR/VEA
+        role: value
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFINT.{size} {govern}, {src}, {dst}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: tbd
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      e:
+        name: dst
+        kind: ea
+        profile: isa/extensions/VECTOR/VEA
+        role: value
+        width: size
+    syntax: "VFINT.{size} {govern}, {src}, {dst}"

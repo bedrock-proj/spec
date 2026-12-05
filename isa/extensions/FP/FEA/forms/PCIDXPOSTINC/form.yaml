@@ -1,0 +1,15 @@
+title: "Program-Counter Indexed"
+kind: memory
+description: "Current instruction address and postincremented scaled index."
+variants:
+  - encoding: "100010110000iiii"
+fields:
+  i:
+    name: index
+    group: isa/registers/GENERAL
+address:
+  base:
+    register: isa/registers/SPECIAL/PC
+  index:
+    field: i
+    update: post_inc

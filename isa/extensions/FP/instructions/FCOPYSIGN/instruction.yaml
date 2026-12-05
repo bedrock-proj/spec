@@ -1,0 +1,36 @@
+title: "Floating-Point Copy Sign"
+description: Combines a magnitude source with the sign bit of a separate floating-point source.
+repeat: rep
+implicit:
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  sign: 'The value whose sign bit FCOPYSIGN uses.'
+  magnitude: 'The value whose bits other than the sign bit FCOPYSIGN uses.'
+  dst: 'Receives the combined value.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100110z100ssssmmmmdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: sign
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      m:
+        name: magnitude
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: dst
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FCOPYSIGN.{size} {sign}, {magnitude}, {dst}"

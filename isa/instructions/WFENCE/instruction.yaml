@@ -1,0 +1,7 @@
+title: "Write Fence"
+description: Orders earlier writes before later writes.
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0001011"
+    syntax: "WFENCE"

@@ -1,0 +1,37 @@
+title: "Negate"
+description: Writes the selected-width two's-complement negation of the destination.
+repeat: repcc
+repcc_observes: dst
+operands:
+  dst: 'The value that NEG negates, and the location of the result.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "10100z0010rrrr"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_LQ
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    syntax: "NEG.{size} {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11100zz1011eeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    syntax: "NEG.{size} {dst}"

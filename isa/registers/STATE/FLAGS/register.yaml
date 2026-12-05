@@ -1,0 +1,17 @@
+description: Integer condition flags.
+role: flags
+layout:
+  pattern: "____________ZNCV"
+  fields:
+    - name: Z
+      letter: Z
+      description: Result value is zero.
+    - name: N
+      letter: N
+      description: Most significant result bit at the operand size.
+    - name: C
+      letter: C
+      description: Unsigned carry out for addition or unsigned borrow for subtraction.
+    - name: V
+      letter: V
+      description: Signed overflow or an explicitly reported exceptional condition.

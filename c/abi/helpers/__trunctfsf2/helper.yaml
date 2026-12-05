@@ -1,5 +1,4 @@
-name: __trunctfsf2
-kind: binary128
-operation: "Binary128 to binary32"
-signature: "float(_Float128)"
-replaces: {operator: convert, types: [_Float128, float]}
+description: "Binary128 to binary32"
+operator: convert
+returns: "float"
+parameters: ["_Float128"]

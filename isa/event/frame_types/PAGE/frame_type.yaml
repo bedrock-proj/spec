@@ -1,0 +1,3 @@
+code: 2
+description: "Error code with effective- and linear-address context."
+payload_slots: [isa/event/frame#ERROR_CODE, isa/event/frame#FAULT_EA, isa/event/frame#FAULT_LINEAR]

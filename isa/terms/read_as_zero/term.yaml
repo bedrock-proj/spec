@@ -1,3 +1,0 @@
-identifier: READ_AS_ZERO
-name: "read-as-zero"
-definition: "A rule under which reads return zero while the field remains reserved."

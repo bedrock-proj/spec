@@ -1,3 +1,0 @@
-identifier: ADDRESSABLE_BY_VALUE_ARGUMENT
-name: "addressable by-value argument"
-definition: "A by-value aggregate argument that the caller passes as the address of a copy that the caller owns."

@@ -1,0 +1,29 @@
+indices: 1
+description: "Optional-extension availability bits."
+layout:
+  pattern: "__________________________________________________________CWEVPF"
+  fields:
+    - name: FP
+      letter: F
+      kind: predicate
+      description: "Floating-point extension."
+    - name: FPTRANSA
+      letter: P
+      kind: predicate
+      description: "Approximate floating-point transcendental extension."
+    - name: VECTOR
+      letter: V
+      kind: predicate
+      description: "Scalable-vector extension."
+    - name: VECTORFP
+      letter: E
+      kind: predicate
+      description: "Scalable-vector floating-point extension."
+    - name: WAIT
+      letter: W
+      kind: predicate
+      description: "Address-wait extension."
+    - name: CFI
+      letter: C
+      kind: predicate
+      description: "Control-flow integrity extension."

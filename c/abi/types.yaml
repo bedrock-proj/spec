@@ -1,0 +1,109 @@
+types:
+  - name: "_Bool"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 1
+    align: 1
+  - name: "char"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 1
+    align: 1
+  - name: "signed char"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 1
+    align: 1
+  - name: "unsigned char"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 1
+    align: 1
+  - name: "short"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 2
+    align: 2
+  - name: "unsigned short"
+    aliases: [char16_t]
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 2
+    align: 2
+  - name: "int"
+    aliases: [wchar_t]
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 4
+    align: 4
+  - name: "unsigned int"
+    aliases: [wint_t, char32_t]
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 4
+    align: 4
+  - name: "long"
+    aliases: [ptrdiff_t, intmax_t]
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 8
+    align: 8
+  - name: "unsigned long"
+    aliases: [size_t, uintmax_t]
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 8
+    align: 8
+  - name: "long long"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 8
+    align: 8
+  - name: "unsigned long long"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 8
+    align: 8
+  - name: "__int128"
+    return_class: c/abi/registers/return#GENERAL_PAIR
+    bytes: 16
+    align: 16
+  - name: "unsigned __int128"
+    return_class: c/abi/registers/return#GENERAL_PAIR
+    bytes: 16
+    align: 16
+  - name: "any-type *"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 8
+    align: 8
+  - name: "any-type (*)()"
+    return_class: c/abi/registers/return#GENERAL
+    bytes: 8
+    align: 8
+  - name: "_Float16"
+    return_class: c/abi/registers/return#FLOAT
+    bytes: 2
+    align: 2
+  - name: "__bf16"
+    return_class: c/abi/registers/return#FLOAT
+    bytes: 2
+    align: 2
+  - name: "float"
+    return_class: c/abi/registers/return#FLOAT
+    bytes: 4
+    align: 4
+  - name: "double"
+    return_class: c/abi/registers/return#FLOAT
+    bytes: 8
+    align: 8
+  - name: "long double"
+    return_class: c/abi/registers/return#FLOAT
+    bytes: 8
+    align: 8
+  - name: "_Float128"
+    return_class: c/abi/registers/return#GENERAL_PAIR
+    bytes: 16
+    align: 16
+  - name: "float _Complex"
+    return_class: c/abi/registers/return#FLOAT_PAIR
+    bytes: 8
+    align: 4
+  - name: "double _Complex"
+    return_class: c/abi/registers/return#FLOAT_PAIR
+    bytes: 16
+    align: 8
+  - name: "long double _Complex"
+    return_class: c/abi/registers/return#FLOAT_PAIR
+    bytes: 16
+    align: 8
+  - name: "max_align_t"
+    bytes: 16
+    align: 16

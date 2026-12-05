@@ -1,0 +1,2 @@
+description: Counts implementation cycles.
+availability: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS/CYCLE#PRESENT

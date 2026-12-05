@@ -1,0 +1,47 @@
+title: "Vector Floating-Point Convert to Unsigned Quadword"
+description: Converts active floating-point elements to unsigned quadwords.
+fflags:
+  write:
+    NV: accrued
+    NX: accrued
+implicit:
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+  vector_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The vector register whose floating-point values VFCVTUQ converts.'
+  dst: 'The vector register that receives the unsigned integers.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111101111010101zz1ppppvvvvvwwwww"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_HSD
+      p:
+        name: govern
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      v:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      w:
+        name: dst
+        kind: register
+        group: isa/extensions/VECTOR/registers/VECTOR
+        width: isa/size#Q
+    syntax: "VFCVTUQ.{size} {govern}, {src}, {dst}"

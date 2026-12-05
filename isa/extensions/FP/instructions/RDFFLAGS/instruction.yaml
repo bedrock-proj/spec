@@ -1,0 +1,17 @@
+title: "Read Floating-Point Flags"
+description: Reads the accrued floating-point exception flags into an Rn register.
+fflags:
+  read: [NV, DZ, OF, UF, NX]
+operands:
+  dst: 'The general register that receives the value of FFLAGS.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101001111dddd"
+    fields:
+      d:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "RDFFLAGS {dst}"

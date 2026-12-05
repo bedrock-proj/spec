@@ -1,4 +1,0 @@
-identifier: RELOCATION_NAMING
-name: "relocation naming"
-description: "The prefix of the name of each relocation type. The notation of a relocation is the rest of its name in lowercase."
-prefix: R_BEDROCK_

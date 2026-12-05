@@ -1,4 +1,0 @@
-name: "R{n}"
-array: {n: {start: 0, end: 15}}
-description: "General-purpose register {n}."
-encoding: "{n}"

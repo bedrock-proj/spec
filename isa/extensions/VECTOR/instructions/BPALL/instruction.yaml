@@ -1,0 +1,51 @@
+title: "Branch on All Significant Predicate Positions"
+description: Branches when every significant position for the selected size is set.
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  vstatus:
+    kind: register
+    register: isa/registers/STATE/VSTATUS
+operands:
+  src: 'The predicate whose predicate elements BPALL tests.'
+  target: 'The address that BPALL transfers control to.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11111010011100zz000101pppp"
+        bytes:
+          target: 4
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      p:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+    payload:
+      target:
+        kind: relative_target
+    syntax: "BPALL.{size} {src}, {target}"
+  - opcode_space: isa/opcode_space#XXLONG
+    variants:
+      - encoding: "11111110000000110000zz000000100ppppeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      p:
+        name: src
+        kind: register
+        group: isa/extensions/VECTOR/registers/PREDICATE
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+        excluded: [isa/EA/IMM]
+    syntax: "BPALL.{size} {src}, {target}"

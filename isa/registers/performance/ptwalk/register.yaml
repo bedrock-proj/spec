@@ -1,4 +1,0 @@
-name: PTWALK
-description: Counts hardware page walks.
-prose: [semantics]
-availability: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS/PTWALK#PRESENT

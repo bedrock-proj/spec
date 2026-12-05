@@ -1,0 +1,17 @@
+title: "Prefetch"
+description: Hints that the program reads the byte at the effective address soon.
+repeat: rep
+operands:
+  src: 'The byte that PREFETCH names for the hint. PREFETCH uses only its address.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101001000eeeeeee"
+    fields:
+      e:
+        name: src
+        kind: ea
+        profile: isa/EA
+        role: address
+        width: isa/size#B
+    syntax: "PREFETCH {src}"

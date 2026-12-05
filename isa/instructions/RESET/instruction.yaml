@@ -1,0 +1,21 @@
+title: "Reset"
+description: Performs a warm reset, which preserves BOOTPC and BOOTCFG.
+privilege: supervisor
+flags:
+  write:
+    Z: zero
+    N: zero
+    C: zero
+    V: zero
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+  bootpc:
+    kind: register
+    register: isa/control_registers/BOOTPC
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "10111000000001"
+    syntax: "RESET"

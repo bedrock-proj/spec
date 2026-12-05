@@ -1,0 +1,21 @@
+\subsection{FEA Profile}\label{bedrock-section:effective_address:fea-profile}\BedrockFragment{isa/extensions/FP/FEA}{anchor}%
+
+An EA operand that names the profile \BedrockRef{isa/extensions/FP/FEA} uses the forms of that profile. They give memory
+operands, the \BedrockRef{isa/extensions/FP/FEA/EXT} escapes, the extended descriptors and a floating-point
+immediate. \BedrockRef{isa/extensions/FP/FEA} has no form with the encoding of these forms of \BedrockRef{isa/EA}:
+\BedrockFragment{isa/extensions/FP/FEA}{unused}
+A compact value of one of these forms has no form in \BedrockRef{isa/extensions/FP/FEA} unless the floating-point
+immediate of \BedrockRef{isa/extensions/FP/FEA} takes it.
+
+The \texttt{immsf} payload is 32 bits and holds the exact IEEE 754 binary32 interchange encoding. The \texttt{immdf}
+payload is 64 bits and holds the exact binary64 interchange encoding. An \texttt{S} or \texttt{D} instruction can take
+either payload. The payload format is the source format. The size suffix of the instruction is the operation format.
+When the two formats differ, operand evaluation converts the immediate to the operation format before the operation of
+the instruction. The conversion uses the architectural IEEE 754 environment and the rounding mode in
+\BedrockRef{isa/registers/STATE/FSTATUS#RM}.
+
+The floating-point exception causes of the conversion join the causes of the operation. The processor tests and commits
+them together, by the rules of the \nameref{bedrock-section:data_formats:exception-causes} section of the
+\nameref{bedrock-chapter:data_formats} chapter.
+
+\BedrockFragment{isa/extensions/FP/FEA}{forms}

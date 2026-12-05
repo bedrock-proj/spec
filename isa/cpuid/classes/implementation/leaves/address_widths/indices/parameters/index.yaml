@@ -1,7 +1,0 @@
-name: PARAMETERS
-index: 1
-description: "Physical-address width."
-prose: [semantics]
-layout: "__________________________________________________________PPPPPP"
-fields:
-  P: {name: PABITS, kind: number, range: {start: 32, end: 56}, description: 'Physical-address width in bits. A physical address is representable only when it is less than $2^{\mathrm{PABITS}}$.'}

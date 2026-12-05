@@ -1,0 +1,65 @@
+title: "Floating-Point Compare"
+description: Compares two floating-point operands and writes their relation to integer condition flags.
+repeat: rep
+flags:
+  write:
+    Z: computed
+    N: computed
+    C: computed
+    V: computed
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  lhs: 'The value that FCMP compares.'
+  rhs: 'The value that FCMP compares $\mathtt{lhs}$ with.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "101000z111ssssdddd"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      s:
+        name: rhs
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      d:
+        name: lhs
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FCMP.{size} {rhs}, {lhs}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "1111100100z0111ddddeeeeeee"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      e:
+        name: rhs
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+      d:
+        name: lhs
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FCMP.{size} {rhs}, {lhs}"

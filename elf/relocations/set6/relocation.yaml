@@ -1,8 +1,0 @@
-name: R_BEDROCK_SET6
-number: 63
-description: "Sets a 6-bit label difference to an address."
-calculation: "symbol + addend"
-bits: 6
-overflow: wrap
-places:
-  - data

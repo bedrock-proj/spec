@@ -1,3 +1,0 @@
-identifier: SCALABLE_VALUE
-name: "scalable value"
-definition: "A vector or predicate value whose size the selected VLEN sets. This ABI gives the binary interface of such a value. The compiler extension that has the value gives the spelling of its type."

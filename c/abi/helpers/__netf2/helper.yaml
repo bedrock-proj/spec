@@ -1,5 +1,4 @@
-name: __netf2
-kind: binary128
-operation: "Not equal"
-signature: "long(_Float128, _Float128)"
-replaces: {operator: not_equal, types: [_Float128]}
+description: "Not equal"
+operator: not_equal
+returns: "long"
+parameters: ["_Float128", "_Float128"]

@@ -1,0 +1,97 @@
+title: "Reverse Bytes"
+description: Reverses byte order within the selected operand width and writes the result.
+repeat: repcc
+repcc_observes: dst
+operands:
+  dst: 'The value whose bytes REVBYTE reverses, and the location of the result.'
+forms:
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "1011000001rrrr"
+    fields:
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "REVBYTE.{size} {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "1011000010rrrr"
+    fields:
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "REVBYTE.{size} {dst}"
+  - opcode_space: isa/opcode_space#SHORT
+    variants:
+      - encoding: "1011000011rrrr"
+    fields:
+      r:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+    syntax: "REVBYTE.{size} {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101001011eeeeeee"
+    fields:
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#W
+    syntax: "REVBYTE.{size} {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101001100eeeeeee"
+    fields:
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#L
+    syntax: "REVBYTE.{size} {dst}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101001101eeeeeee"
+    fields:
+      e:
+        name: dst
+        kind: ea
+        profile: isa/EA
+        role: value
+        width: size
+        excluded: [isa/EA/IMM]
+    fixed:
+      size:
+        kind: size
+        size: isa/size#Q
+    syntax: "REVBYTE.{size} {dst}"

@@ -1,0 +1,49 @@
+conditions:
+  - name: F
+    value: 0b0000
+    description: "Never true."
+  - name: GT
+    value: 0b0001
+    description: "Greater than (IEEE 754 compareSignalingGreater)."
+  - name: EQ
+    value: 0b0010
+    description: "Equal (IEEE 754 compareQuietEqual)."
+  - name: GE
+    value: 0b0011
+    description: "Greater than or equal (IEEE 754 compareSignalingGreaterEqual)."
+  - name: LT
+    value: 0b0100
+    description: "Less than (IEEE 754 compareSignalingLess)."
+  - name: LG
+    value: 0b0101
+    description: "Less than or greater than."
+  - name: LE
+    value: 0b0110
+    description: "Less than or equal (IEEE 754 compareSignalingLessEqual)."
+  - name: OR
+    value: 0b0111
+    description: "Ordered (IEEE 754 compareQuietOrdered)."
+  - name: UN
+    value: 0b1000
+    description: "Unordered (IEEE 754 compareQuietUnordered)."
+  - name: UGT
+    value: 0b1001
+    description: "Unordered or greater than (IEEE 754 compareSignalingGreaterUnordered)."
+  - name: UEQ
+    value: 0b1010
+    description: "Unordered or equal."
+  - name: UGE
+    value: 0b1011
+    description: "Unordered, greater than or equal (IEEE 754 compareSignalingNotLess)."
+  - name: ULT
+    value: 0b1100
+    description: "Unordered or less than (IEEE 754 compareSignalingLessUnordered)."
+  - name: NE
+    value: 0b1101
+    description: "Not equal (IEEE 754 compareQuietNotEqual)."
+  - name: ULE
+    value: 0b1110
+    description: "Unordered, less than or equal (IEEE 754 compareSignalingNotGreater)."
+  - name: T
+    value: 0b1111
+    description: "Always true."

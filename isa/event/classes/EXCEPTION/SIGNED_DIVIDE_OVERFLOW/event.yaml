@@ -1,0 +1,4 @@
+description: "A signed integer division had a quotient that does not fit the operation size."
+selector: 0x05
+frame_type: isa/event/frame_types/BASIC
+saved_pc: current

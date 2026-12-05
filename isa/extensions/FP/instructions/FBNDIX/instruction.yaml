@@ -1,0 +1,102 @@
+title: "Floating-Point Bounds Check Inclusive-Exclusive"
+description: Checks whether a floating-point value is in the inclusive-exclusive interval [lo, hi).
+repeat: rep
+flags:
+  write:
+    Z: zero
+    N: zero
+    C: zero
+    V: computed
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  lo: 'The low bound of the interval.'
+  value: 'The value that FBNDIX checks.'
+  hi: 'The high bound of the interval.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111001100101000001zllllvvvvhhhh"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      l:
+        name: lo
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      v:
+        name: value
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      h:
+        name: hi
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FBNDIX.{size} {lo}, {value}, {hi}"
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111001100100001zllllhhhhvvvvvvv"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      l:
+        name: lo
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      h:
+        name: hi
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      v:
+        name: value
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+    syntax: "FBNDIX.{size} {lo}, {value}, {hi}"
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "111111001100001zvvvvlllllllhhhhhhh"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/extensions/FP/size#SIZE_SD
+      v:
+        name: value
+        kind: register
+        group: isa/extensions/FP/registers/FLOAT
+        width: size
+      l:
+        name: lo
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+      h:
+        name: hi
+        kind: ea
+        profile: isa/extensions/FP/FEA
+        role: value
+        width: size
+    syntax: "FBNDIX.{size} {lo}, {value}, {hi}"

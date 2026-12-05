@@ -1,0 +1,32 @@
+title: "Extract From Register Pair"
+description: Extracts a selected-width value from a concatenated pair of Rn registers.
+repeat: repcc
+repcc_observes: dst
+operands:
+  high: 'The high half of the $2n$-bit value that EXTRACT shifts.'
+  dst: 'The low half of that value, and the location that receives the result.'
+  count: 'The number of bits that EXTRACT shifts the $2n$-bit value right by.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRALONG
+    variants:
+      - encoding: "11111100000001zz000hhhhlllliiiiiii"
+    fields:
+      z:
+        name: size
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      h:
+        name: high
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      l:
+        name: dst
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      i:
+        name: count
+        kind: immediate
+        signed: false
+    syntax: "EXTRACT.{size} {count}, {high}, {dst}"

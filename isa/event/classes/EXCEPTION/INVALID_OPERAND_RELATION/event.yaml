@@ -1,0 +1,4 @@
+description: "Operands the encoding requires to differ name the same state, or an FPTRANSA instruction executes while its accuracy contract is not present."
+selector: 0x16
+frame_type: isa/event/frame_types/BASIC
+saved_pc: current

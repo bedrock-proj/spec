@@ -1,0 +1,22 @@
+title: "Write Control Register"
+description: Writes a privileged control register from an Rn register.
+privilege: supervisor
+operands:
+  src: 'The value that WRCR writes.'
+  dst: 'The selector of the control register that WRCR writes.'
+forms:
+  - opcode_space: isa/opcode_space#MEDIUM
+    variants:
+      - encoding: "11101101010001ssss"
+        bytes:
+          dst: 2
+    fields:
+      s:
+        name: src
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    payload:
+      dst:
+        kind: control_register
+    syntax: "WRCR {src}, {dst}"

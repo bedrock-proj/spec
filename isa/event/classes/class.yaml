@@ -1,3 +1,3 @@
-- exception
-- interrupt
-- nmi
+- EXCEPTION
+- INTERRUPT
+- NMI

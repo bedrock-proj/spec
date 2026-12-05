@@ -1,0 +1,44 @@
+primitives:
+  - name: atomic_load
+    description: "An aligned load with the sequence of its C order."
+    lowering:
+      pattern: ordered_access
+      instruction: isa/instructions/MOV
+    alternatives:
+      - pattern: ordered_access
+        instruction: isa/instructions/MOVACQ
+  - name: atomic_store
+    description: "An aligned store with the sequence of its C order."
+    lowering:
+      pattern: ordered_access
+      instruction: isa/instructions/MOV
+    alternatives:
+      - pattern: ordered_access
+        instruction: isa/instructions/MOVREL
+  - name: atomic_compare_exchange
+    description: "One compare-and-exchange with the joined order of success and failure."
+    lowering:
+      instruction: isa/instructions/CMPXCHG
+  - name: atomic_exchange
+    description: "A loop of compare-and-exchange, or one exchange where the instruction exists."
+    lowering:
+      pattern: cas_loop
+      instruction: isa/instructions/CMPXCHG
+    alternatives:
+      - instruction: isa/instructions/FETCHXCHG
+rmw:
+  - name: atomic_fetch_add
+    description: "Adds the operand into the object atomically and returns the old value."
+    instruction: isa/instructions/FETCHADD
+  - name: atomic_fetch_sub
+    description: "Subtracts the operand into the object atomically and returns the old value."
+    instruction: isa/instructions/FETCHSUB
+  - name: atomic_fetch_and
+    description: "ANDs the operand into the object atomically and returns the old value."
+    instruction: isa/instructions/FETCHAND
+  - name: atomic_fetch_or
+    description: "ORs the operand into the object atomically and returns the old value."
+    instruction: isa/instructions/FETCHOR
+  - name: atomic_fetch_xor
+    description: "XORs the operand into the object atomically and returns the old value."
+    instruction: isa/instructions/FETCHXOR

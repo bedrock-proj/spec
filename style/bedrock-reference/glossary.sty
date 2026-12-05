@@ -1,0 +1,25 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bedrock-reference/glossary}[2026/12/05 Bedrock reference glossary style]
+
+\RequirePackage{needspace}
+\RequirePackage{hyperref}
+\RequirePackage[nonumberlist,section=none]{glossaries}
+
+\newglossarystyle{bedrock}{%
+  \renewenvironment{theglossary}{\par}{\par}%
+  \renewcommand*{\glossaryheader}{}%
+  \renewcommand*{\glsgroupheading}[1]{}%
+  \renewcommand*{\glsgroupskip}{}%
+  \renewcommand*{\glossentry}[2]{%
+    \par\Needspace{2\baselineskip}\noindent
+    \glstarget{##1}{\textbf{\glossentryname{##1}}}\enspace\glossentrydesc{##1}\par}%
+  \renewcommand*{\subglossentry}[3]{\glossentry{##2}{##3}}}
+\setglossarystyle{bedrock}
+
+\newcommand{\BedrockTerms}[1]{\bedrock@make@glossaries\loadglsentries{#1}}
+\newcommand{\bedrock@make@glossaries}{\makenoidxglossaries\global\let\bedrock@make@glossaries\relax}
+\@onlypreamble\BedrockTerms
+
+\newcommand{\BedrockGlossary}{\glsaddall\printnoidxglossary[sort=nocase]}
+
+\endinput

@@ -1,0 +1,18 @@
+indices: 1
+description: "Vendor, architecture and implementation identifiers."
+layout:
+  pattern: "VVVVVVVVVVVVVVVVAAAAAAAAAAAAAAAAIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII"
+  fields:
+    - name: IMPLEMENTATION_ID
+      letter: I
+      kind: number
+      description: "Microarchitecture number that the vendor of VENDOR_ID assigns."
+    - name: ARCHITECTURE_ID
+      letter: A
+      kind: number
+      value: 0
+      description: "Base ISA definition that the processor implements."
+    - name: VENDOR_ID
+      letter: V
+      kind: number
+      description: "JEDEC JEP106 manufacturer code of the vendor."

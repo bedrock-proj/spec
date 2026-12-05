@@ -1,0 +1,13 @@
+indices: 2
+description: "Page-table formats that PTCR.TT can select."
+layout:
+  pattern: "____________________________________________________________CB__"
+  fields:
+    - name: LA45
+      letter: B
+      kind: predicate
+      description: "PTCR.TT accepts LA45."
+    - name: LA56
+      letter: C
+      kind: predicate
+      description: "PTCR.TT accepts LA56."

@@ -1,0 +1,3 @@
+value: 0x02
+description: Non-maskable interrupt. The event source supplies the selector.
+frame_type: isa/event/frame_types/BASIC

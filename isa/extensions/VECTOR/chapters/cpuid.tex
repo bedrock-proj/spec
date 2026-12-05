@@ -1,0 +1,8 @@
+\subsection{VECTOR Discovery}\label{bedrock-section:cpuid:vector-discovery}
+
+After software checks \BedrockRef{isa/cpuid/classes/EXTENSION/DIRECTORY/FEATURES#VECTOR}, it reads MAX\_VLEN
+from this leaf. VLEN is at most MAX\_VLEN. MAX\_VLEN sets the width of each vector register, the size of each predicate
+register and the size of the vector user state record. VLEN sets the number of elements for an element width. This leaf
+does not show that \BedrockRef{isa/extensions/VECTORFP}, or any other extension that uses vector state, is available.
+
+\BedrockFragment{isa/extensions/VECTOR}{discovery}

@@ -1,3 +1,0 @@
-name: CFI
-description: Control-flow integrity instructions.
-availability: isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#CFI

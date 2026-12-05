@@ -1,0 +1,61 @@
+title: "Decrement And Jump Conditional"
+description: Subtracts 1 from the counter and transfers control when the new counter is not 0 and the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  pc:
+    kind: register
+    register: isa/registers/SPECIAL/PC
+operands:
+  cc: 'The condition that DJcc tests in addition to the counter.'
+  counter: 'The counter that DJcc decrements.'
+  target: 'The address that DJcc transfers control to.'
+forms:
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110110100ccccrrrreeeeeee"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          - 0x0
+          - start: 0x2
+            end: 0xf
+      r:
+        name: counter
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      e:
+        name: target
+        kind: ea
+        profile: isa/EA
+        role: control_target
+        width: isa/size#Q
+    syntax: "DJ{cc} {counter}, {target}"
+  - opcode_space: isa/opcode_space#LONG
+    variants:
+      - encoding: "11110100010000ccccrrrreeee"
+    fields:
+      c:
+        name: cc
+        kind: table
+        table: isa/condition_code
+        allowed:
+          - 0x0
+          - start: 0x2
+            end: 0xf
+      r:
+        name: counter
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+      e:
+        name: target
+        kind: register
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "DJ{cc} {counter}, {target}"

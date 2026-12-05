@@ -1,5 +1,4 @@
-name: __gttf2
-kind: binary128
-operation: "Greater"
-signature: "long(_Float128, _Float128)"
-replaces: {operator: greater, types: [_Float128]}
+description: "Greater"
+operator: greater
+returns: "long"
+parameters: ["_Float128", "_Float128"]

@@ -1,0 +1,24 @@
+title: "Pop Register Pair"
+description: Pops one Rn register pair selected by an inline pair index.
+repeat: rep
+implicit:
+  sp:
+    kind: register
+    register: isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: read
+    record: isa/stack_records/PAIR
+operands:
+  dst: 'The register pair that receives the values that POPP reads from stack memory.'
+forms:
+  - opcode_space: isa/opcode_space#EXTRASHORT
+    variants:
+      - encoding: "0011iii"
+    fields:
+      i:
+        name: dst
+        kind: register_pair
+        group: isa/registers/GENERAL
+        width: isa/size#Q
+    syntax: "POPP {dst}"
