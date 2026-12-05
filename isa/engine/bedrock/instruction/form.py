@@ -201,6 +201,8 @@ class InstructionForm(BaseModel):
             if operand.name in by_name:
                 raise ValueError(f"duplicate operand name {operand.name!r} inside instruction form")
             by_name[operand.name] = operand
+        for operand in by_name.values():
+            operand.bind_in_form(by_name)
         seen_syntax: set[str] = set()
         for name in self.syntax_order:
             if name in seen_syntax:
@@ -357,7 +359,6 @@ class InstructionForm(BaseModel):
                     key_spaces[space.path].add(pat, instruction_path)
 
         for op in operands.values():
-            op.check_in_form(operands, where)
             if isinstance(op, WidthMixin) and isinstance(op.width, str):
                 ref_op = operands.get(op.width)
                 if not isinstance(ref_op, (SizeOperand, FixedSizeOperand, RegisterOperand)):

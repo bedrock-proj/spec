@@ -126,8 +126,8 @@ class Operand(BaseModel):
         """Return restricted integer values for this encoding field, or `None` when unconstrained."""
         return None
 
-    def check_in_form(self, operands: Mapping[str, Operand], where: str) -> None:
-        """Validate inter-operand relationships inside an `InstructionForm`; subclasses override."""
+    def bind_in_form(self, operands: Mapping[str, Operand]) -> None:
+        """Bind the names of sibling operands in the same `InstructionForm`; subclasses naming siblings override."""
         return None
 
     def operand_width(self, size_bits: int | None) -> int | WidthRule | None:

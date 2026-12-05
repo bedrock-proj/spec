@@ -7,7 +7,6 @@ from pathlib import Path as FsPath
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.error import LoadError
 from bedrock.declaration.path import Path
 from bedrock.ea.profile import Profile
 from bedrock.instruction import Instruction
@@ -70,5 +69,5 @@ def test_vector_address_operand_rejects_invalid_combinations() -> None:
     bad = AddressOperand.model_validate(
         {"name": "addr", "kind": "address", "base": "missing_base", "width": "isa/SIZE#Q"}
     )
-    with pytest.raises(LoadError, match="must reference a RegisterOperand"):
-        bad.check_in_form({}, "test.vgather")
+    with pytest.raises(ValueError, match="must reference a RegisterOperand"):
+        bad.bind_in_form({})

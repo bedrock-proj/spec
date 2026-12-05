@@ -13,7 +13,7 @@ from pathlib import Path as FsPath
 import pytest
 
 from bedrock.assembler import Assembler
-from bedrock.specification import load_isa
+from bedrock.specification import load_isa, read_isa
 
 SPEC_ROOT = FsPath(__file__).resolve().parents[5]
 
@@ -104,3 +104,9 @@ def test_restriction_on_a_part_of_the_address_holds_for_the_address(tmp_path: Fs
     assert assembler.assemble("VGATHER.B P1, P2, [R1 + V3], V4").data == UNSCALED_B
     with pytest.raises(ValueError, match="no encoding takes it"):
         assembler.assemble("VGATHER.B P1, P2, [R1 + V3], V3")
+
+
+def test_address_names_its_parts_without_the_whole_spec_checks() -> None:
+    # The assembler command reads the spec without running the checks of the whole ISA.
+    assembler = Assembler(read_isa(SPEC_ROOT, include_extensions=True))
+    assert assembler.assemble("VGATHER.B P1, P2, [R1 + V3], V4").data == UNSCALED_B

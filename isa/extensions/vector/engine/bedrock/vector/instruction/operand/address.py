@@ -8,7 +8,6 @@ from typing import Literal, Self
 
 from pydantic import model_validator
 
-from bedrock.declaration.error import LoadError
 from bedrock.declaration.reference import LocalName
 from bedrock.instruction.operand import AddressingMixin, Operand, Place, Width, WidthMixin
 from bedrock.instruction.operand.register import RegisterOperand
@@ -44,20 +43,20 @@ class AddressOperand(Operand, WidthMixin, AddressingMixin):
         """All operand slots referenced by this gather/scatter address."""
         return tuple(slot for slot in (self.base, self.stride, self.index, self.displacement) if slot is not None)
 
-    def check_in_form(self, operands: Mapping[str, Operand], where: str) -> None:
+    def bind_in_form(self, operands: Mapping[str, Operand]) -> None:
         """Bind `base`/`stride`/`index` to `RegisterOperand`s and `displacement` to `DisplacementOperand`."""
         for slot in (self.base, self.stride, self.index):
             if slot is None:
                 continue
             target = operands.get(slot.name)
             if not isinstance(target, RegisterOperand):
-                raise LoadError(f"{where}: address slot {slot.name!r} must reference a RegisterOperand")
+                raise ValueError(f"{self.name}: address slot {slot.name!r} must reference a RegisterOperand")
             slot.bind(target)
         if self.displacement is not None:
             disp = operands.get(self.displacement.name)
             if not isinstance(disp, DisplacementOperand):
-                raise LoadError(
-                    f"{where}: address displacement {self.displacement.name!r} must reference a DisplacementOperand"
+                raise ValueError(
+                    f"{self.name}: address displacement {self.displacement.name!r} must reference a DisplacementOperand"
                 )
             self.displacement.bind(disp)
 
