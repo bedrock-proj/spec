@@ -290,8 +290,7 @@ class InstructionForm(BaseModel):
 
     def variant_bit_rows(self, variant: Variant) -> tuple[tuple[int, tuple[tuple[ByteSegment, ...], ...]], ...]:
         """Return 8-byte diagram chunks `(first_byte, bytes)` of this variant's opcode-space encoding."""
-        space = self.opcode_space.target
-        return byte_rows(space.framing.bits + variant.encoding.bits)
+        return byte_rows(self.record(variant).header.bits)
 
     def own_requirements(
         self,

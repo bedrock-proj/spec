@@ -125,7 +125,7 @@ class _Bit:
 
 def _header(encoding: InstructionRecord, values: Mapping[str, int]) -> list[_Bit]:
     bits: list[_Bit] = []
-    for position, bit in enumerate(encoding.space.framing.bits + encoding.encoding.bits):
+    for position, bit in enumerate(encoding.header.bits):
         found = next((f for f in encoding.fields if f.site.start <= position < f.site.start + f.site.bits), None)
         if found is None:
             bits.append(_Bit(bit if bit in "01" else "?"))

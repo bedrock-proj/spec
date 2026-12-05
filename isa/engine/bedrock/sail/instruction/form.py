@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from bedrock.declaration.key import Pattern
 from bedrock.instruction import Instruction
 from bedrock.instruction.form import InstructionForm
 from bedrock.sail.cpuid.field.predicate import function
@@ -68,7 +67,7 @@ def form_sail(isa: Isa, unit: Unit, instruction: Instruction, index: int, form: 
         ),
     )
     record = form.record(variant)
-    pattern = Pattern(record.space.framing.bits + record.encoding.bits)
+    pattern = record.header
     mask, value = pattern.fixed_mask_and_value()
     name = identifier(instruction.identity)
     return FormSail(

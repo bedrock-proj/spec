@@ -211,6 +211,11 @@ class InstructionRecord:
     fields: tuple[RecordField, ...]
     payloads: tuple[RecordPayload, ...]
 
+    @property
+    def header(self) -> Pattern:
+        """The header bits of the record: the framing of its space, then the variant's encoding."""
+        return Pattern(self.space.framing.bits + self.encoding.bits)
+
     @classmethod
     def of(
         cls,
