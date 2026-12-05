@@ -16,12 +16,12 @@ class MemberNode[M: MemberMixin](Node):
         self.content = content
 
     @classmethod
-    def add_members(cls, parent: Node, value: object, owners: Mapping[tuple[str, ...], Node] = {}) -> None:  # noqa: B006
+    def add_members(cls, parent: Node, value: object, owners: Mapping[tuple[str, ...], Node] | None = None) -> None:
         """Add a node for each named part of `value` under the nearest named part that holds it, or under `parent`.
 
         A member belongs to the owner that `owners` gives for its name chain, or else to the owner of what holds it.
         """
-        cls._add(parent, value, owners, ())
+        cls._add(parent, value, owners or {}, ())
 
     @classmethod
     def _add(cls, parent: Node, value: object, owners: Mapping[tuple[str, ...], Node], chain: tuple[str, ...]) -> None:
