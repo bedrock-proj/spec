@@ -7,4 +7,4 @@ overflow: check
 notation: imm32s
 places:
   - {operand: immediate}
-  - {form: isa/EA/IMM}
+  - {form: isa/ea/EA/IMM}

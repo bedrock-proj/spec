@@ -7,5 +7,5 @@ overflow: check
 notation: tls_offset32s
 places:
   - {operand: immediate}
-  - {form: isa/EA/IMM}
-  - {form: isa/EA/EXT}
+  - {form: isa/ea/EA/IMM}
+  - {form: isa/ea/EA/EXT}

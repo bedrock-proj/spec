@@ -48,7 +48,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/extensions/FP/FEA
+        profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
       d:
@@ -73,8 +73,8 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/extensions/FP/FEA
+        profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
-        excluded: [isa/extensions/FP/FEA/IMM]
+        excluded: [isa/extensions/FP/ea/FEA/IMM]
     syntax: "FTRUNC.{size} {src}, {dst}"

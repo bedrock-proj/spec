@@ -13,7 +13,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
       d:

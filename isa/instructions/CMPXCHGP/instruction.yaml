@@ -37,8 +37,8 @@ forms:
       e:
         name: memory
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: expected
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "CMPXCHGP/{order} {expected}, {desired}, {memory}"

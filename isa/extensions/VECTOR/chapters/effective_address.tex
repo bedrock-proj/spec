@@ -1,21 +1,21 @@
-\subsection{VEA Profile}\label{bedrock-section:effective_address:vea-profile}\BedrockFragment{isa/extensions/VECTOR/VEA}{anchor}%
+\subsection{VEA Profile}\label{bedrock-section:effective_address:vea-profile}\BedrockFragment{isa/extensions/VECTOR/ea/VEA}{anchor}%
 
-An EA operand that names the profile \BedrockRef{isa/extensions/VECTOR/VEA} uses the forms of that profile. They give
-memory operands, the \BedrockRef{isa/extensions/VECTOR/VEA/EXT} escapes and the extended descriptors. The compact
-values and descriptors of these forms of \BedrockRef{isa/EA} have no form in \BedrockRef{isa/extensions/VECTOR/VEA}:
-\BedrockFragment{isa/extensions/VECTOR/VEA}{unused}
+An EA operand that names the profile \BedrockRef{isa/extensions/VECTOR/ea/VEA} uses the forms of that profile. They give
+memory operands, the \BedrockRef{isa/extensions/VECTOR/ea/VEA/EXT} escapes and the extended descriptors. The compact
+values and descriptors of these forms of \BedrockRef{isa/ea/EA} have no form in \BedrockRef{isa/extensions/VECTOR/ea/VEA}:
+\BedrockFragment{isa/extensions/VECTOR/ea/VEA}{unused}
 
-The effective address of a \BedrockRef{isa/extensions/VECTOR/VEA} memory form is the anchor address of the operand. Let
+The effective address of a \BedrockRef{isa/extensions/VECTOR/ea/VEA} memory form is the anchor address of the operand. Let
 $E$ be the element size of the instruction in bytes. Element $n$ accesses the address $\mathit{anchor} + nE$, modulo
 $2^{64}$. \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and
-\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} do not use \BedrockRef{isa/extensions/VECTOR/VEA}. The
+\BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} do not use \BedrockRef{isa/extensions/VECTOR/ea/VEA}. The
 \nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section gives their addresses.
 
-Predicate activity does not change the autoupdate amounts of \BedrockRef{isa/extensions/VECTOR/VEA}.
+Predicate activity does not change the autoupdate amounts of \BedrockRef{isa/extensions/VECTOR/ea/VEA}.
 
-Each section gives one autoupdate form of \BedrockRef{isa/extensions/VECTOR/VEA}, with its Update line and its
+Each section gives one autoupdate form of \BedrockRef{isa/extensions/VECTOR/ea/VEA}, with its Update line and its
 generation figure.
-\BedrockFragment{isa/extensions/VECTOR/VEA}{updates}
+\BedrockFragment{isa/extensions/VECTOR/ea/VEA}{updates}
 
 \subsubsection{Gather and Scatter Addresses}\label{bedrock-section:effective_address:gather-and-scatter-addresses}
 

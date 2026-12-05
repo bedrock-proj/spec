@@ -42,10 +42,10 @@ forms:
       e:
         name: target
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: control_target
         width: isa/size#Q
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "PCALL {target}"
   - opcode_space: isa/opcode_space#MEDIUM
     variants:

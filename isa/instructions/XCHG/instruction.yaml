@@ -40,10 +40,10 @@ forms:
       e:
         name: second
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "XCHG.{size} {first}, {second}"
   - opcode_space: isa/opcode_space#LONG
     variants:
@@ -56,10 +56,10 @@ forms:
       e:
         name: first
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
       d:
         name: second
         kind: register

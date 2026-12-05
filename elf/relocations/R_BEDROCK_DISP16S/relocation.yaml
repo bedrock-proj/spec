@@ -6,6 +6,6 @@ signed: true
 overflow: check
 notation: disp16s
 places:
-  - {form: isa/EA/GPRDISP}
-  - {form: isa/EA/SPDISP}
-  - {form: isa/EA/EXT}
+  - {form: isa/ea/EA/GPRDISP}
+  - {form: isa/ea/EA/SPDISP}
+  - {form: isa/ea/EA/EXT}

@@ -17,8 +17,8 @@ forms:
       e:
         name: memory
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: src
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "STP {src}, {memory}"

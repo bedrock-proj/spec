@@ -30,8 +30,8 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "ABS.{size} {dst}"

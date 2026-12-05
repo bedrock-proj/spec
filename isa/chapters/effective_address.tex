@@ -1,11 +1,11 @@
-\section{Effective Addresses}\label{bedrock-chapter:effective_address}\BedrockFragment{isa/EA}{anchor}%
+\section{Effective Addresses}\label{bedrock-chapter:effective_address}\BedrockFragment{isa/ea/EA}{anchor}%
 
 \subsection{Profiles and Operands}\label{bedrock-section:effective_address:profiles-and-operands}
 
 An EA operand of an instruction is a 7-bit compact field in the opcode space. The operand names an effective-address
 profile, and the profile gives the meaning of each value of the compact field. A compact value selects an EA form. A
 form gives a memory address, an immediate or an escape to an extended descriptor. The base ISA declares the profile
-\BedrockRef{isa/EA}.
+\BedrockRef{isa/ea/EA}.
 
 An extension can add a profile. An instruction of an extension names only a profile of the base ISA, of that
 extension or of an extension that it depends on.
@@ -49,7 +49,7 @@ it uses it. Any other payload is unsigned unless the instruction states otherwis
 \subsection{Compact Encodings}\label{bedrock-section:effective_address:compact-encodings}
 
 The table lists each compact encoding of the base profile. The Values column gives the compact values that the
-encoding covers, in hexadecimal. The Form column links to the section of the form. An \BedrockRef{isa/EA/EXT} row gives
+encoding covers, in hexadecimal. The Form column links to the section of the form. An \BedrockRef{isa/ea/EA/EXT} row gives
 the descriptor length and the displacement that the value selects. Its link goes to the
 \nameref{bedrock-section:effective_address:extended-descriptors} section.
 
@@ -63,11 +63,11 @@ In every compact encoding with a payload, the field \texttt{d} in bits 1 through
 than 64 bits is signed. When a form takes only some values of \texttt{d}, its Values column gives only the compact
 values that it takes. For example, the compact value \texttt{0x4D} is \texttt{1rrrrdd} with \texttt{rrrr} =
 \texttt{0011} and \texttt{dd} = \texttt{01}, so it selects \texttt{[R3 + disp16s]} with a 2-byte payload.
-\BedrockFragment{isa/EA}{compact}
+\BedrockFragment{isa/ea/EA}{compact}
 
 \subsection{Extended Descriptors}\label{bedrock-section:effective_address:extended-descriptors}
 
-An \BedrockRef{isa/EA/EXT} compact value selects an extended form. The \BedrockRef{isa/EA/EXT} value gives the length of
+An \BedrockRef{isa/ea/EA/EXT} compact value selects an extended form. The \BedrockRef{isa/ea/EA/EXT} value gives the length of
 the descriptor, 1 or 2 bytes. It also gives the width of the displacement, or no displacement. The processor matches the
 descriptor only against the extended forms of that length. The descriptor follows the opcode space as a payload, and the
 displacement follows every descriptor of the instruction.
@@ -76,9 +76,9 @@ The table lists each extended descriptor of the base profile and the section of 
 the bits of byte 0 and then of byte 1, each from bit 7 to bit 0. A letter marks a bit of a field: \texttt{s} for the
 segment, \texttt{b} for the base and \texttt{i} for the index. A descriptor value that is not in the table has no form.
 In a notation, \texttt{0} is a zero base. \texttt{++} after a register marks a postincrement, and \texttt{-{}-} before a
-register marks a predecrement. \texttt{displacement} is the displacement that the \BedrockRef{isa/EA/EXT} value selects,
+register marks a predecrement. \texttt{displacement} is the displacement that the \BedrockRef{isa/ea/EA/EXT} value selects,
 or 0 when it selects no displacement.
-\BedrockFragment{isa/EA}{descriptors}
+\BedrockFragment{isa/ea/EA}{descriptors}
 
 \subsection{Address Calculation}\label{bedrock-section:effective_address:address-calculation}
 
@@ -124,4 +124,4 @@ Each section gives one form of the base profile: its notation, its encoding, its
 autoupdate and its generation figure. A generation figure reads from top to bottom. A BASE UPDATE or INDEX UPDATE row
 is the autoupdate of the register row above it. In a postincrement figure, the next term takes its value from the
 register row. In a predecrement figure, it takes its value from the UPDATE row.
-\BedrockFragment{isa/EA}{forms}
+\BedrockFragment{isa/ea/EA}{forms}

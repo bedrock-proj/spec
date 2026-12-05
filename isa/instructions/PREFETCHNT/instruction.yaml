@@ -11,7 +11,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: address
         width: isa/size#B
     syntax: "PREFETCHNT {src}"

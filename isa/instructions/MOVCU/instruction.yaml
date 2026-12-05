@@ -18,16 +18,16 @@ forms:
       s:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
       d:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "MOVCU.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
     variants:
@@ -45,8 +45,8 @@ forms:
       d:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "MOVCU.{size} {src}, {dst}"

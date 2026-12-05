@@ -38,10 +38,10 @@ forms:
       e:
         name: target
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: control_target
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "JMP.{size} {target}"
   - opcode_space: isa/opcode_space#MEDIUM
     variants:

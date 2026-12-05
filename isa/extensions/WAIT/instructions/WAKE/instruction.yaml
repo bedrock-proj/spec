@@ -10,8 +10,8 @@ forms:
       e:
         name: address
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: address
         width: isa/size#Q
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "WAKE {address}"

@@ -41,10 +41,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "XOR.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
     variants:
@@ -57,7 +57,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
       d:
@@ -79,10 +79,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     payload:
       src:
         kind: immediate
@@ -103,10 +103,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     payload:
       src:
         kind: immediate
@@ -126,10 +126,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     payload:
       src:
         kind: immediate
@@ -145,10 +145,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     payload:
       src:
         kind: immediate

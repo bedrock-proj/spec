@@ -70,7 +70,7 @@ forms:
       v:
         name: value
         kind: ea
-        profile: isa/extensions/FP/FEA
+        profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
     syntax: "FBNDIX.{size} {lo}, {value}, {hi}"
@@ -90,13 +90,13 @@ forms:
       l:
         name: lo
         kind: ea
-        profile: isa/extensions/FP/FEA
+        profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
       h:
         name: hi
         kind: ea
-        profile: isa/extensions/FP/FEA
+        profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
     syntax: "FBNDIX.{size} {lo}, {value}, {hi}"

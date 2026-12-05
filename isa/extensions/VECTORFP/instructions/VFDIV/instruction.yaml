@@ -69,7 +69,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/extensions/VECTOR/VEA
+        profile: isa/extensions/VECTOR/ea/VEA
         role: value
         width: size
     implicit:
@@ -97,7 +97,7 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/extensions/VECTOR/VEA
+        profile: isa/extensions/VECTOR/ea/VEA
         role: value
         width: size
     syntax: "VFDIV.{size} {govern}, {src}, {dst}"

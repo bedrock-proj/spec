@@ -52,7 +52,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/extensions/VECTOR/VEA
+        profile: isa/extensions/VECTOR/ea/VEA
         role: value
         width: size
     syntax: "VREDMINS.{size} {govern}, {src}, {dst}"

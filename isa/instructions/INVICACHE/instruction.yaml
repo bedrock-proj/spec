@@ -11,7 +11,7 @@ forms:
       e:
         name: address
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: address
         width: isa/size#Q
     syntax: "INVICACHE {address}"

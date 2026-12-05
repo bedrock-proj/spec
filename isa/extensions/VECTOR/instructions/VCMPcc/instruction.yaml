@@ -83,7 +83,7 @@ forms:
       e:
         name: rhs
         kind: ea
-        profile: isa/extensions/VECTOR/VEA
+        profile: isa/extensions/VECTOR/ea/VEA
         role: value
         width: size
     syntax: "VCMP{cc}.{size} {govern}, {lhs}, {rhs}, {dst}"

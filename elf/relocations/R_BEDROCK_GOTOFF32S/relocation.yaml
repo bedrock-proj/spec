@@ -6,8 +6,8 @@ signed: true
 overflow: check
 notation: gotoff32s
 places:
-  - {form: isa/EA/GPRDISP}
-  - {form: isa/EA/EXT}
+  - {form: isa/ea/EA/GPRDISP}
+  - {form: isa/ea/EA/EXT}
   - {operand: immediate}
-  - {form: isa/EA/IMM}
+  - {form: isa/ea/EA/IMM}
   - data

@@ -18,10 +18,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: isa/size#L
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     fixed:
       size:
         kind: size
@@ -39,10 +39,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: isa/size#L
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     fixed:
       size:
         kind: size
@@ -59,14 +59,14 @@ forms:
       s:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
       d:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: isa/size#L
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "EXTSL.{size} {src}, {dst}"

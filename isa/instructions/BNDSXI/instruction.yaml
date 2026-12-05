@@ -34,7 +34,7 @@ forms:
       e:
         name: value
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
     syntax: "BNDSXI.{size} {lo}, {value}, {hi}"

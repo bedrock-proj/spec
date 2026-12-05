@@ -30,7 +30,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/extensions/FP/FEA
+        profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
       d:

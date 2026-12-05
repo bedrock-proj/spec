@@ -15,10 +15,10 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: dst
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
       p:
         name: dst
         kind: register
@@ -39,8 +39,8 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: src
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "PMOV {src}, {dst}"

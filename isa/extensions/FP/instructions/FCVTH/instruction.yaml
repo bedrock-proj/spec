@@ -92,7 +92,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
     syntax: "FCVTH.{size} {src}, {dst}"
@@ -112,10 +112,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "FCVTH.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
     variants:
@@ -133,10 +133,10 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/extensions/FP/FEA
+        profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
-        excluded: [isa/extensions/FP/FEA/IMM]
+        excluded: [isa/extensions/FP/ea/FEA/IMM]
     syntax: "FCVTH.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
     variants:
@@ -154,8 +154,8 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/extensions/FP/FEA
+        profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
-        excluded: [isa/extensions/FP/FEA/IMM]
+        excluded: [isa/extensions/FP/ea/FEA/IMM]
     syntax: "FCVTH.{size} {src}, {dst}"

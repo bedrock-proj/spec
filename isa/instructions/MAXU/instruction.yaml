@@ -17,7 +17,7 @@ forms:
       e:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
       d:
@@ -42,10 +42,10 @@ forms:
       e:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "MAXU.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
     variants:

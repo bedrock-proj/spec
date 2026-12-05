@@ -18,17 +18,17 @@ forms:
       s:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
       d:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "MOVUC.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
     variants:
@@ -65,10 +65,10 @@ forms:
       d:
         name: dst
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
     syntax: "MOVUC.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
     variants:
@@ -81,10 +81,10 @@ forms:
       s:
         name: src
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
       d:
         name: dst
         kind: register

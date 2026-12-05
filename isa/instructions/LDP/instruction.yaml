@@ -12,10 +12,10 @@ forms:
       e:
         name: memory
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: dst
-        excluded: [isa/EA/IMM]
+        excluded: [isa/ea/EA/IMM]
       d:
         name: dst
         kind: register_pair

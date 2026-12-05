@@ -6,5 +6,5 @@ signed: true
 overflow: check
 notation: pcrel16s
 places:
-  - {form: isa/EA/PCDISP}
+  - {form: isa/ea/EA/PCDISP}
   - data

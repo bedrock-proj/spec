@@ -47,7 +47,7 @@ forms:
       e:
         name: lhs
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
     syntax: "CMP.{size} {rhs}, {lhs}"
@@ -62,7 +62,7 @@ forms:
       e:
         name: rhs
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
       d:
@@ -82,13 +82,13 @@ forms:
       s:
         name: rhs
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
       d:
         name: lhs
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: value
         width: size
     syntax: "CMP.{size} {rhs}, {lhs}"

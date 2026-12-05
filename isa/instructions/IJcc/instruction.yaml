@@ -38,7 +38,7 @@ forms:
       e:
         name: target
         kind: ea
-        profile: isa/EA
+        profile: isa/ea/EA
         role: control_target
         width: isa/size#Q
     syntax: "IJ{cc} {index}, {bound}, {target}"
