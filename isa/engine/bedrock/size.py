@@ -108,9 +108,7 @@ def _parse_tables_payload(data: object, size_model: type[Size]) -> object:
     if "name" not in updated:
         updated["name"] = "size"
     updated["sizes"] = _build_collection_from_mapping(data.get("sizes"), kind_cls=size_model, section="sizes")
-    updated["sets"] = _build_collection_from_mapping(
-        data.get("sets"), kind_cls=SizeSet, section="sets", as_rows=True
-    )
+    updated["sets"] = _build_collection_from_mapping(data.get("sets"), kind_cls=SizeSet, section="sets", as_rows=True)
     return updated
 
 

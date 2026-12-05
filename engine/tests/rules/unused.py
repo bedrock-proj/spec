@@ -158,9 +158,7 @@ def _collect_python_exemptions(
 def test_no_unused_code_in_engine() -> None:
     portions = _portion_paths()
     template_names = _template_names(portions)
-    ext_mro_attrs, ext_decorated, pydantic_fields, enum_members, dynamic_exports = _collect_python_exemptions(
-        portions
-    )
+    ext_mro_attrs, ext_decorated, pydantic_fields, enum_members, dynamic_exports = _collect_python_exemptions(portions)
     ignored = {item for items in TEMPORARY_DISABLED_BY_AREA.values() for item in items}
 
     detector = Vulture()

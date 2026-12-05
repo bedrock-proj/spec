@@ -83,9 +83,7 @@ class TemplateResolver:
 
         if not matches:
             searched = ", ".join(str(path) for _, path in candidates) or "<none>"
-            raise TemplateError(
-                f"no macro {macro_name!r} for {target_type.__qualname__} (searched: {searched})"
-            )
+            raise TemplateError(f"no macro {macro_name!r} for {target_type.__qualname__} (searched: {searched})")
         if len(matches) > 1:
             conflicts = ", ".join(str(path) for path, _ in matches)
             raise TemplateError(

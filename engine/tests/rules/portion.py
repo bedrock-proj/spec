@@ -28,9 +28,7 @@ def _extensions_with_engine() -> list[str]:
     assert isinstance(listing, list)
     declared = [str(name) for name in listing]
 
-    actual_with_engine = {
-        path.parent.name for path in (SPEC_ROOT / "isa/extensions").glob("*/engine") if path.is_dir()
-    }
+    actual_with_engine = {path.parent.name for path in (SPEC_ROOT / "isa/extensions").glob("*/engine") if path.is_dir()}
     undeclared = sorted(actual_with_engine - set(declared))
     assert not undeclared, f"extensions with engine/ missing from extension.yaml: {undeclared}"
     return sorted(ext for ext in declared if (SPEC_ROOT / "isa/extensions" / ext / "engine").is_dir())
@@ -58,9 +56,7 @@ def test_portion_lists_match_declarations() -> None:
     assert data["tool"]["pyright"]["extraPaths"] == expected_portions
     assert data["tool"]["mypy"]["mypy_path"] == expected_portions
 
-    disabled_testpaths = {
-        path for paths in TEMPORARY_MISSING_TESTPATHS_BY_AREA.values() for path in paths
-    }
+    disabled_testpaths = {path for paths in TEMPORARY_MISSING_TESTPATHS_BY_AREA.values() for path in paths}
     expected_testpaths = [
         f"{portion}/tests" for portion in expected_portions if f"{portion}/tests" not in disabled_testpaths
     ]
@@ -68,9 +64,7 @@ def test_portion_lists_match_declarations() -> None:
 
     contracts = data["tool"]["importlinter"]["contracts"]
     top_layers = next(
-        contract
-        for contract in contracts
-        if contract["type"] == "layers" and contract.get("containers") == ["bedrock"]
+        contract for contract in contracts if contract["type"] == "layers" and contract.get("containers") == ["bedrock"]
     )
     assert top_layers["exhaustive"] is True
     assert sorted(top_layers["exhaustive_ignores"]) == extensions

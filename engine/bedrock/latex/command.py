@@ -69,9 +69,7 @@ def select_chapters(
         for index, chapter in enumerate(chapters):
             parent = chapter.file.parent
             rel_parent = (
-                parent.relative_to(root).as_posix()
-                if root is not None and parent.is_relative_to(root)
-                else None
+                parent.relative_to(root).as_posix() if root is not None and parent.is_relative_to(root) else None
             )
             if name == chapter.slug or name == parent.as_posix() or (rel_parent is not None and name == rel_parent):
                 matches.append(index)

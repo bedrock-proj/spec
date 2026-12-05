@@ -41,9 +41,7 @@ def escape_text(value: str) -> Markup:
 def escape_tex_text(value: TexText) -> Markup:
     """Escape a `TexText` string outside `$...$` inline math spans and return `Markup`."""
     parts = _INLINE_MATH_RE.split(str(value))
-    escaped = "".join(
-        part if index % 2 == 1 else _ENCODER.unicode_to_latex(part) for index, part in enumerate(parts)
-    )
+    escaped = "".join(part if index % 2 == 1 else _ENCODER.unicode_to_latex(part) for index, part in enumerate(parts))
     return Markup(escaped)
 
 

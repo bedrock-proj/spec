@@ -110,11 +110,7 @@ TEMPORARY_DISABLED_BY_AREA: dict[str, tuple[str, ...]] = {
 def _extension_names() -> list[str]:
     listing = YAML(typ="safe").load(SPEC_ROOT / "isa/extensions/extension.yaml")
     assert isinstance(listing, list)
-    return [
-        str(ext)
-        for ext in listing
-        if (SPEC_ROOT / "isa/extensions" / str(ext) / "engine").is_dir()
-    ]
+    return [str(ext) for ext in listing if (SPEC_ROOT / "isa/extensions" / str(ext) / "engine").is_dir()]
 
 
 def _consumer_roots() -> list[tuple[Path, list[Path]]]:
