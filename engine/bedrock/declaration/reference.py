@@ -103,7 +103,12 @@ class Ref[T]:
 
         def _validate(value: Any) -> Ref[Any]:
             if isinstance(value, Ref):
-                return cls(value.path, expected_type=expected or value._expected_type)
+                if value.resolved:
+                    _check_expected_type(expected, value.target, str(value.path))
+                    return value
+                if expected is None or value._expected_type == expected:
+                    return value
+                return cls(value.path, expected_type=expected)
             try:
                 parsed = Path.parse(value)
             except LoadError as error:
@@ -157,7 +162,12 @@ class LocalName[T]:
 
         def _validate(value: Any) -> LocalName[Any]:
             if isinstance(value, LocalName):
-                return cls(value.name, expected_type=expected or value._expected_type)
+                if value.bound:
+                    _check_expected_type(expected, value.target, f"local name {value.name!r}")
+                    return value
+                if expected is None or value._expected_type == expected:
+                    return value
+                return cls(value.name, expected_type=expected)
             if not isinstance(value, str) or not value:
                 raise ValueError("local name must be a non-empty string")
             return cls(value, expected_type=expected)

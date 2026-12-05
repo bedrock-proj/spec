@@ -42,3 +42,14 @@ def test_ref_and_local_name_resolution_and_type_checking() -> None:
     holder.local.bind(target)
     assert holder.ref.resolved and holder.ref.target is target
     assert holder.local.bound and holder.local.target is target
+
+
+def test_a_resolved_reference_stays_resolved_in_another_declaration() -> None:
+    # D2: after resolution no consumer sees an unresolved reference, also when a model takes the reference over.
+    target = _Target()
+    holder = _Holder.model_validate({"ref": "isa/ITEM", "local": "BIT"})
+    holder.ref.resolve(target)
+    holder.local.bind(target)
+    taken = _Holder(ref=holder.ref, local=holder.local)
+    assert taken.ref.target is target
+    assert taken.local.target is target
