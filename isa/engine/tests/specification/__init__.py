@@ -13,7 +13,8 @@ from bedrock.declaration.path import Path
 from bedrock.instruction import Instruction
 from bedrock.register.group import RegisterGroup
 from bedrock.role import Role
-from bedrock.specification import load_isa
+from bedrock.specification import Isa, load_isa
+from bedrock.value_table import ValueTable
 
 SPEC_ROOT = FsPath(__file__).resolve().parents[4]
 
@@ -450,3 +451,10 @@ def test_specification_rejects_visibility_violation_and_opcode_collision(tmp_pat
     )
     with pytest.raises(LoadError, match="overlaps"):
         load_isa(tmp_path, include_extensions=True)
+
+
+def test_a_unit_holds_no_declaration_for_the_field_index(isa_spec: Isa) -> None:
+    # The field index names the declaration that holds an owner. CONDITION_CODE in the base unit has none, and so
+    # FLOAT_CONDITION, which sits in the FP unit the same way, has none either.
+    for path in ("isa/CONDITION_CODE", "isa/extensions/FP/FLOAT_CONDITION"):
+        assert isa_spec.entity_holder(isa_spec.require(Path.parse(path), ValueTable)) is None

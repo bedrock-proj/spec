@@ -438,11 +438,11 @@ class Isa(Spec):
         return added
 
     def entity_holder(self, owner: Entity) -> Entity | None:
-        """Nearest enclosing registered declaration with a source file other than `base_unit`."""
+        """The nearest declaration with a source file that encloses `owner`, other than a unit."""
         cur: Path | None = owner.path.parent
         while cur is not None:
             candidate = self.get(cur)
-            if candidate is not None and candidate.source_file and candidate is not self.base_unit:
+            if candidate is not None and candidate.source_file and not isinstance(candidate, Unit):
                 return candidate
             cur = cur.parent if cur.segments else None
         return None

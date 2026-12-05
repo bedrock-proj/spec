@@ -25,11 +25,11 @@ class TableEnum:
 
 
 def _table_name(isa: Isa, table: ValueTable[Any]) -> str:
-    """The name of `table`, after the name of the declaration that holds it when a declaration other than a unit
-    holds it (the field values of a control register, say).
+    """The name of `table`, after the name of the declaration that holds it, if any (the field values of a control
+    register, say).
     """
     holder = isa.entity_holder(table)
-    return table.identity if holder is None or isinstance(holder, Unit) else f"{holder.identity}_{table.identity}"
+    return table.identity if holder is None else f"{holder.identity}_{table.identity}"
 
 
 def type_name(isa: Isa, table: ValueTable[Any]) -> str:
