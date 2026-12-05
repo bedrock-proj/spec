@@ -45,7 +45,14 @@ dev-mode-dirs = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["engine/tests", "isa/engine/tests"]
+testpaths = [
+    "engine/tests",
+    "isa/engine/tests",
+    "isa/extensions/cfi/engine/tests",
+    "isa/extensions/fp/engine/tests",
+    "isa/extensions/fptransa/engine/tests",
+    "isa/extensions/vector/engine/tests",
+]
 python_files = ["*.py"]
 pythonpath = [
     "engine",
@@ -57,7 +64,7 @@ pythonpath = [
     "elf/engine",
     "c/abi/engine",
 ]
-addopts = "-n auto -m 'not llvm'"
+addopts = "--import-mode=importlib -n auto -m 'not llvm'"
 markers = [
     "llvm: needs the LLVM build that BEDROCK_LLVM_BUILD names; run with -m llvm",
 ]
