@@ -143,7 +143,14 @@ def _merge_named(element: object, base: object, overlay: object, at: _At) -> obj
 
 def _listed(entries: dict[object, object], at: _At) -> list[object]:
     """The entries of a `MemberMap` as the members it reads them as, each with its key as its name."""
-    return [{"name": key, **_mapping(value, at.into_member(str(key)))} for key, value in entries.items()]
+    return [_named_entry(key, value, at.into_member(str(key))) for key, value in entries.items()]
+
+
+def _named_entry(key: object, value: object, at: _At) -> dict[str, object]:
+    entry = _mapping(value, at)
+    if "name" in entry:
+        raise at.error("the key names its member, so the member may not have a name of its own")
+    return {"name": key, **entry}
 
 
 def _without_name(member: object, at: _At) -> dict[str, object]:
@@ -185,9 +192,17 @@ def _merge_union(union: object, base: object, overlay: object, at: _At) -> objec
         chosen = TypeAdapter[object](union).validate_python(base)
     except ValueError as error:
         raise at.error(f"the base value does not validate: {error}") from error
-    if isinstance(chosen, BaseModel):
-        return _merge_model(type(chosen), base, overlay, at)
-    return _same(base, overlay, at)
+    for arm in get_args(union):
+        if _validates_as(arm, base, type(chosen)):
+            return _merge(arm, base, overlay, at)
+    raise at.error(f"no type of {union} reads the base as {type(chosen).__name__}")
+
+
+def _validates_as(arm: object, base: object, kind: type) -> bool:
+    try:
+        return type(TypeAdapter[object](arm).validate_python(base)) is kind
+    except ValueError:
+        return False
 
 
 def _same(base: object, overlay: object, at: _At) -> object:

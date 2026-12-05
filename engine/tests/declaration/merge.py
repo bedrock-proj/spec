@@ -75,6 +75,12 @@ class Table(BaseModel):
     sets: MemberMap[Entry]
 
 
+class OptionalFields(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    fields: list[Field] | None = None
+
+
 class Places(BaseModel):
     model_config = CONTENT_CONFIG
 
@@ -177,6 +183,23 @@ def test_member_map_entries_are_matched_by_key() -> None:
 def test_key_written_by_its_alias_merges_by_its_field() -> None:
     overlay = {"slots": [{"name": "SAVED_PC", "register": "isa/registers/SPECIAL/PC"}]}
     assert merge_documents(Frame, _frame(), overlay).document == _frame()
+
+
+def test_member_map_entry_with_a_name_of_its_own_is_rejected() -> None:
+    base = {"sets": {"LOW": {"name": "X", "values": "0..3"}}}
+    overlay = {"sets": {"LOW": {"values": "0..3"}}}
+    with pytest.raises(ValueError, match="sets.LOW: .*name of its own"):
+        merge_documents(Table, base, overlay)
+
+
+def test_union_merges_as_the_arm_its_base_validates_as_even_when_that_is_no_model() -> None:
+    base = {"fields": [{"name": "EVENT_CODE", "letter": "E", "description": "Code."}]}
+    overlay = {"fields": [{"name": "SAVED_LANDING_PENDING", "letter": "L", "description": "State."}]}
+    result = merge_documents(OptionalFields, base, overlay)
+    fields = OptionalFields.model_validate(result.document).fields
+    assert fields is not None
+    assert [field.name for field in fields] == ["EVENT_CODE", "SAVED_LANDING_PENDING"]
+    assert result.added == (("SAVED_LANDING_PENDING",),)
 
 
 def test_unequal_plain_values_are_rejected() -> None:
