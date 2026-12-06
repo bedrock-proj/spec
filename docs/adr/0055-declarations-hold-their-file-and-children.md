@@ -42,6 +42,8 @@ Where a child type differs per module, the declaration is an open frame with the
 
 Decided by the user; the builder's calls are listed above.
 
+After the final review, the builder recommended and the user decided, on 2026-12-06 ("ㄱㄱ"), two changes. The list of names has no parent of its own: `GenericItemCollectionDeclaration` is a `DirectoryDeclaration` that holds `names` and `items`, because the parent had one child and no code used it. A declaration is named by its context (the package its file is in), its file name and its supertype suffix, so `RegisterExtensionDirectoryDeclaration` and `ModuleExtensionDeclaration` are in `register.extension_directory` and `module.extension`.
+
 ## Options considered
 
 Who knows where a file is (the user chose B):
@@ -96,6 +98,6 @@ Where the children are held (the user chose B):
   - The FP and VECTOR extension `module.py` files are in `.jscpd.json` `ignore`. Their runs of child fields match as text, but 4 of the 7 types differ, and a shared parent would group them by shape.
   - `bedrock.declaration.main` imports `DirectoryDeclaration` under `TYPE_CHECKING`, to break the import cycle with `bedrock.declaration.directory`.
   - A child field is written `Annotated[ChildT, Child("leaves")]`, and an optional one `Annotated[ChildT | None, Child(".", optional=True)]`, with the mark `Child` in `bedrock.declaration.child`.
-  - The open frame of the list files is `GenericItemCollectionDeclaration[ItemT]` in `bedrock.declaration.item_collection`, a `DirectoryDeclaration` that holds `names` and `items` itself, with no parent for the list of names, because it would have one child and no code would use it; the base `extensions` list is `ExtensionCollectionDeclaration`, which closes `GenericItemCollectionDeclaration[ExtensionDeclaration]`.
+  - The open frame of the list files is `GenericItemCollectionDeclaration[ItemT]` in `bedrock.declaration.item_collection`; the base `extensions` list is `ExtensionCollectionDeclaration`, which closes `GenericItemCollectionDeclaration[ExtensionDeclaration]`.
   - `bedrock.declaration.item_collection` keeps a private `_Item` mark beside `GenericItemCollectionDeclaration`.
   - The open frames of the control register and event class lists are bound by `DirectoryDeclaration`, because their items share no open frame.
