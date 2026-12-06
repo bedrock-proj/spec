@@ -32,4 +32,4 @@ A check function run after loading (C) was left out for the reasons 0033 gives: 
 
 - The design, plan and implementation of step 2 follow this record.
 - The context use is not shown in pydantic's documentation; a pydantic version change may break it.
-- Proposed with this, not yet decided: the EA letter rule "every variant's letters are fields, and every field letter appears in some variant", which the `EXT` form needs.
+- The EA letter rule was decided in 0043.

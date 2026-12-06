@@ -46,3 +46,10 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0040 | [The YAML key `register` is the field `register_`](0040-register-key-alias.md) | Accepted |
 | 0041 | [Layout fields: the linear address field is its own record, and the frame has no bound](0041-layout-field-records.md) | Accepted |
 | 0042 | [Same-file names are checked by their type and the validation context](0042-same-file-names-by-type-and-context.md) | Accepted |
+| 0043 | [EA variants encode every field of their form; `EXT` is split](0043-ea-variants-encode-every-field.md) | Accepted |
+| 0044 | [Every root operand is used, recorded in the validation context](0044-every-root-operand-is-used.md) | Accepted |
+| 0045 | [Layout and EA form letters and names do not repeat](0045-layout-and-ea-letters-and-names-do-not-repeat.md) | Accepted |
+| 0046 | [Names in a list collection do not repeat](0046-list-collection-names-do-not-repeat.md) | Accepted |
+| 0047 | [The layout field type parameter has a Protocol bound and a default](0047-layout-field-parameter-bound-and-default.md) | Accepted |
+| 0048 | [Declaration string types share one parent](0048-declaration-strings-share-one-parent.md) | Accepted |
+| 0049 | [A union with an operand name chooses its branch by the value's shape](0049-operand-name-unions-choose-by-shape.md) | Accepted |
