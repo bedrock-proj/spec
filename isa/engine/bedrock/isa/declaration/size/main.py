@@ -1,8 +1,9 @@
 """`size.yaml`: a module's sizes and the size tables that encode them."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Generic, TypeVar
 
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.isa.declaration.size.operand import GenericOperandSizeDeclaration, OperandSizeDeclaration
 
@@ -12,7 +13,7 @@ SizeT = TypeVar("SizeT", bound=GenericOperandSizeDeclaration[object], covariant=
 class GenericSizeDeclaration(Declaration, Generic[SizeT]):  # noqa: UP046
     """The sizes, and each size table: the field value that encodes each size it names."""
 
-    sizes: Sequence[SizeT]
+    sizes: ListCollection[SizeT]
     sets: Mapping[str, Mapping[str, int]] = {}
 
 

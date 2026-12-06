@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
@@ -20,4 +21,4 @@ class CTypeDeclaration(Declaration):
 class CTypesDeclaration(Declaration):
     """The C types."""
 
-    types: Sequence[CTypeDeclaration]
+    types: ListCollection[CTypeDeclaration]

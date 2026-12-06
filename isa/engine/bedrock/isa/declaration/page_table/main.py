@@ -1,8 +1,9 @@
 """`page_table.yaml`: the paging formats, the linear address they translate and the descriptors of a walk."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 
 from bedrock.declaration.layout.main import BitLayoutDeclaration
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.page_table.descriptor import PageTableDescriptorDeclaration
@@ -25,5 +26,5 @@ class PageTableDeclaration(Declaration):
 
     root: SpecificationReferenceDeclaration
     linear_address: BitLayoutDeclaration[PageTableLinearAddressBitLayoutFieldDeclaration]
-    formats: Sequence[PageTableFormatDeclaration]
+    formats: ListCollection[PageTableFormatDeclaration]
     descriptors: Mapping[str, PageTableDescriptorDeclaration]

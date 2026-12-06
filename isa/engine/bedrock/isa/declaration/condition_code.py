@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.named_value import NamedValueDeclaration
 
@@ -15,4 +16,4 @@ class ConditionCodeNamedValueDeclaration(NamedValueDeclaration):
 class ConditionCodeDeclaration(Declaration):
     """The condition codes, each a value with its name."""
 
-    conditions: Sequence[ConditionCodeNamedValueDeclaration]
+    conditions: ListCollection[ConditionCodeNamedValueDeclaration]

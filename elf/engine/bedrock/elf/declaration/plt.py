@@ -6,6 +6,7 @@ from typing import Self
 from pydantic import model_validator
 
 from bedrock.declaration.assembly_string import AssemblyString
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
@@ -23,7 +24,7 @@ class PltDeclaration(Declaration):
 
     bytes: int
     align: int
-    forms: Sequence[PltFormDeclaration]
+    forms: ListCollection[PltFormDeclaration]
     padding: AssemblyString
 
     @model_validator(mode="after")

@@ -24,4 +24,9 @@ class Declaration(BaseModel):
 # `register` (ABCMeta.register) is therefore `register_` with the alias `register`.
 def load[DeclarationT: Declaration](declaration: type[DeclarationT], path: Path) -> DeclarationT:
     """Read the YAML file at `path` as `declaration`."""
-    return declaration.model_validate(_read_yaml(path))
+    return validate(declaration, _read_yaml(path))
+
+
+def validate[DeclarationT: Declaration](declaration: type[DeclarationT], data: object) -> DeclarationT:
+    """Validate `data` as `declaration`, with a context of its own that the checks of one file share."""
+    return declaration.model_validate(data, context={})

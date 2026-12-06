@@ -1,10 +1,9 @@
 """`trigger_slot.yaml`: the words of a debug trigger slot."""
 
-from collections.abc import Sequence
-
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration
 from bedrock.declaration.layout.main import BitLayoutDeclaration
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 
 
@@ -20,4 +19,4 @@ class TriggerSlotWordDeclaration(Declaration):
 class TriggerSlotDeclaration(Declaration):
     """The words every trigger slot has."""
 
-    words: Sequence[TriggerSlotWordDeclaration]
+    words: ListCollection[TriggerSlotWordDeclaration]

@@ -6,6 +6,7 @@ from typing import Annotated, Generic, Literal, TypeVar
 from pydantic import Field
 
 from bedrock.declaration.latex_string import LatexString
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.alias import InstructionAliasDeclaration
@@ -38,7 +39,7 @@ class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
     repcc_observes: Annotated[Literal["computed"] | str | None, Field(union_mode="left_to_right")] = None
     privilege: Literal["supervisor"] | None = None
     required_cpuid: SpecificationReferenceDeclaration | None = None
-    aliases: Sequence[InstructionAliasDeclaration] = ()
+    aliases: ListCollection[InstructionAliasDeclaration] = ()
     flags: InstructionFlagsDeclaration | None = None
     operands: Mapping[str, LatexString] = {}
     implicit: Mapping[str, InstructionImplicitDeclaration] = {}

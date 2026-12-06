@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from typing import Generic, Literal, TypeVar
 
 from bedrock.declaration.latex_string import LatexString
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
@@ -38,5 +39,5 @@ class AtomicReadModifyWriteDeclaration(Declaration):
 class AtomicsDeclaration(Declaration):
     """The atomic primitives and the read-modify-write operations."""
 
-    primitives: Sequence[AtomicPrimitiveDeclaration]
-    rmw: Sequence[AtomicReadModifyWriteDeclaration]
+    primitives: ListCollection[AtomicPrimitiveDeclaration]
+    rmw: ListCollection[AtomicReadModifyWriteDeclaration]

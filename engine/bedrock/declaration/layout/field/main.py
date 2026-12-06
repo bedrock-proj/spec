@@ -1,10 +1,10 @@
 """A field of a layout: the bits its letter marks in the pattern, and what they hold."""
 
-from collections.abc import Sequence
 from typing import Generic, Never, TypeVar
 
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.layout.field.letter import BitLayoutFieldLetter
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.named_value import NamedValueDeclaration
 from bedrock.declaration.range import InclusiveRangeDeclaration
@@ -28,7 +28,7 @@ class GenericBitLayoutFieldDeclaration(Declaration, Generic[KindT]):  # noqa: UP
     letter: BitLayoutFieldLetter
     description: LatexString
     kind: KindT | None = None
-    values: Sequence[NamedValueDeclaration] = ()
+    values: ListCollection[NamedValueDeclaration] = ()
     allowed: ScalarSetDeclaration[int] | None = None
     value: int | None = None
     tbd: bool = False

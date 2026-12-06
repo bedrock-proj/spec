@@ -1,9 +1,9 @@
 """`properties.yaml`: the processor-specific GNU program properties."""
 
-from collections.abc import Sequence
 from typing import Literal
 
 from bedrock.declaration.latex_string import LatexString
+from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.named_value import NamedValueDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
@@ -26,13 +26,13 @@ class ProgramPropertyDeclaration(Declaration):
     type: int
     description: LatexString
     merge: Literal["and", "equal", "or", "or_and"]
-    bits: Sequence[ProgramPropertyBitDeclaration] = ()
+    bits: ListCollection[ProgramPropertyBitDeclaration] = ()
     bits_of: str | None = None
-    values: Sequence[NamedValueDeclaration] = ()
+    values: ListCollection[NamedValueDeclaration] = ()
 
 
 class ProgramPropertiesDeclaration(Declaration):
     """The size of a property's data and the properties."""
 
     data: SpecificationReferenceDeclaration
-    properties: Sequence[ProgramPropertyDeclaration]
+    properties: ListCollection[ProgramPropertyDeclaration]
