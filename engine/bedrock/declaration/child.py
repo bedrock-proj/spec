@@ -41,7 +41,7 @@ def read_child(
     """
     reading = DeclarationReading.of(info)
     if reading is None:
-        raise PydanticCustomError("declaration_child_without_directory", "no directory to read children from")
+        raise ValueError("no directory to read children from")
     reading = reading.below(directory)
     if optional and declaration.FILE is not None and not (reading.directory / declaration.FILE).exists():
         return None
@@ -74,7 +74,7 @@ class Child:
 
         def read(value: object, info: ValidationInfo) -> object:
             if value is not NOT_WRITTEN:
-                raise PydanticCustomError("declaration_child_written", "a child is read from its own file")
+                raise ValueError("a child is read from its own file")
             return read_child(child(), info, self.directory, self.optional)
 
         return core_schema.with_default_schema(

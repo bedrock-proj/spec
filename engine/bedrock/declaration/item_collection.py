@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from typing import Annotated, Generic, TypeVar, cast
 
 from pydantic import GetCoreSchemaHandler, ValidationInfo, model_validator
-from pydantic_core import CoreSchema, PydanticCustomError, core_schema
+from pydantic_core import CoreSchema, core_schema
 
 from bedrock.declaration.child import child_type, read_child
 from bedrock.declaration.directory import DirectoryDeclaration
@@ -26,7 +26,7 @@ class _Item:
             # The collection's before-validator writes each name as its own value.
             name = cast(str, value)
             if name in {"", ".", ".."} or "/" in name:
-                raise PydanticCustomError("declaration_item_name", "an item name is one plain path part")
+                raise ValueError("an item name is one plain path part")
             return read_child(item(), info, name, False)
 
         return core_schema.with_info_before_validator_function(read, handler(source))

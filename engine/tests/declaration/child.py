@@ -150,16 +150,22 @@ def test_reports_every_broken_file(tmp_path: Path) -> None:
     assert _notes(caught.value) == [str(tmp_path / "a/leaf.yaml"), str(tmp_path / "b/c/leaf.yaml")]
 
 
-def test_keeps_a_custom_error_beside_a_dropped_child_failure(tmp_path: Path) -> None:
-    _write(tmp_path / "tree.yaml", "first: {x: 1}\n")
-    _write(tmp_path / "b/leaf.yaml", "x: two\n")
+def _own_lines(directory: Path, second: str) -> list[tuple[str, tuple[int | str, ...], str]]:
+    # The lines of `tree.yaml`'s own error, which writes its child `first` as a key, with `b/leaf.yaml` as `second`.
+    _write(directory / "tree.yaml", "first: {x: 1}\n")
+    _write(directory / "b/leaf.yaml", second)
     with pytest.raises(DeclarationLoadError) as caught:
-        load(_FiledTree, tmp_path)
-    assert _notes(caught.value) == [str(tmp_path / "b/leaf.yaml"), str(tmp_path / "tree.yaml")]
-    _, own = caught.value.exceptions
+        load(_FiledTree, directory)
+    *_, own = caught.value.exceptions
     assert isinstance(own, ValidationError)
-    ((loc, message),) = [(line["loc"], line["msg"]) for line in own.errors()]
-    assert (loc, message) == (("first",), "a child is read from its own file")
+    assert own.__notes__ == [str(directory / "tree.yaml")]
+    return [(line["type"], line["loc"], line["msg"]) for line in own.errors()]
+
+
+def test_an_error_keeps_its_type_beside_a_dropped_child_failure(tmp_path: Path) -> None:
+    alone = _own_lines(tmp_path / "alone", "x: 2\n")
+    beside = _own_lines(tmp_path / "beside", "x: two\n")
+    assert alone == beside == [("value_error", ("first",), "Value error, a child is read from its own file")]
 
 
 def test_reports_a_file_that_is_not_yaml(tmp_path: Path) -> None:

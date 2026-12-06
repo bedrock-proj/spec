@@ -63,7 +63,7 @@ def test_rejects_a_name_that_is_not_one_path_part(tmp_path: Path) -> None:
     (error,) = caught.value.exceptions
     assert isinstance(error, ValidationError)
     assert [line["loc"] for line in error.errors()] == [("items", name) for name in ("", ".", "..", "A/B")]
-    assert {line["type"] for line in error.errors()} == {"declaration_item_name"}
+    assert {line["msg"] for line in error.errors()} == {"Value error, an item name is one plain path part"}
 
 
 def test_rejects_a_name_written_twice(tmp_path: Path) -> None:

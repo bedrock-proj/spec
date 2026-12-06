@@ -2,11 +2,10 @@
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, cast, get_args
+from typing import TYPE_CHECKING, cast
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 from pydantic_core import ErrorDetails, InitErrorDetails, PydanticCustomError
-from pydantic_core.core_schema import ErrorType
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
@@ -18,9 +17,6 @@ from bedrock.declaration.reference_text import SpecificationReferenceText
 # their type parameters' bounds, which Python evaluates only when asked.
 if TYPE_CHECKING:
     from bedrock.declaration.directory import DirectoryDeclaration
-
-# The error types pydantic knows, which it rebuilds from a type and a context.
-_PYDANTIC_ERROR_TYPES = frozenset(get_args(ErrorType))
 
 
 def read_yaml(path: Path) -> object:
@@ -121,12 +117,11 @@ def _collect(error: ValidationError, place: Path, reading: DeclarationReading) -
     reading.errors.append(own)
 
 
+# Rebuilt from its type and context, a line keeps its type. Every line that comes here has one of pydantic's types: a
+# field or model check raises `ValueError` (`value_error`), and the one custom type a field raises, `CHILD_FAILED`, is
+# dropped before. pydantic takes a custom error's type and template only as literals, so a custom type could not be
+# rebuilt as itself. The custom errors of a file that is missing or not YAML are that file's only line, never rebuilt.
 def _detail(line: ErrorDetails) -> InitErrorDetails:
-    # A pydantic error is rebuilt from its type and context. Another keeps its rendered message, as pydantic takes the
-    # type and template of a custom error only as literals.
-    if line["type"] not in _PYDANTIC_ERROR_TYPES:
-        failure = PydanticCustomError("declaration_error", "{message}", {"message": line["msg"]})
-        return {"type": failure, "loc": line["loc"], "input": line["input"]}
     detail: InitErrorDetails = {"type": line["type"], "loc": line["loc"], "input": line["input"]}
     if "ctx" in line:
         detail["ctx"] = line["ctx"]
