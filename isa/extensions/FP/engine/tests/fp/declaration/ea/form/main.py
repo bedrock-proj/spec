@@ -14,7 +14,7 @@ FILES = item_files((FP / "ea").glob("*/*/form.yaml"))
 
 
 def test_forms_of_the_floating_point_profile() -> None:
-    assert len(FILES) == 25
+    assert len(FILES) == 26
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)

@@ -7,7 +7,7 @@ overflow: check
 notation: gotoff32s
 places:
   - {form: isa/ea/EA/GPRDISP}
-  - {form: isa/ea/EA/EXT}
+  - {form: isa/ea/EA/EXTDISP}
   - {operand: immediate}
   - {form: isa/ea/EA/IMM}
   - data

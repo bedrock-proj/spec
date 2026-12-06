@@ -7,5 +7,5 @@ notation: disp64
 places:
   - {form: isa/ea/EA/GPRDISP}
   - {form: isa/ea/EA/SPDISP}
-  - {form: isa/ea/EA/EXT}
+  - {form: isa/ea/EA/EXTDISP}
   - {form: isa/ea/EA/ABS}
