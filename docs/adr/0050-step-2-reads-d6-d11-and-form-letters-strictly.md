@@ -18,7 +18,7 @@ Step 2 checks instruction forms and aliases at load (0035, 0042). Three of its c
 - An instruction form's field letters differ, in the form's after-validator, as the inventory's application check writes it.
 - A `tbd` form skips only the comparison of its encoding letters with its field letters; its operand checks and duplicate checks apply, since D6 speaks only of letters.
 
-Builder's call.
+Proposed by the builder; confirmed by the user.
 
 ## Options considered
 
@@ -26,4 +26,4 @@ Not recorded.
 
 ## Consequences
 
-- The design lists these as the builder's own judgment, not yet confirmed by the user.
+- The user confirmed all three readings on 2026-12-06.

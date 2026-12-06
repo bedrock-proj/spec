@@ -6,6 +6,7 @@ from typing import Generic, Literal, Self, TypeVar
 from pydantic import model_validator
 
 from bedrock.declaration.latex_string import LatexString
+from bedrock.declaration.list_collection import repeated_items
 from bedrock.declaration.main import Declaration
 from bedrock.isa.declaration.ea.form.address.main import EaFormAddressDeclaration
 from bedrock.isa.declaration.ea.form.field import EaFormFieldDeclaration
@@ -33,7 +34,7 @@ class GenericEaFormDeclaration(Declaration, Generic[KindT]):  # noqa: UP046
     @model_validator(mode="after")
     def _letters_match(self) -> Self:
         letters = [field.letter for field in self.fields]
-        repeated = sorted({letter for letter in letters if letter in letters[letters.index(letter) + 1 :]})
+        repeated = repeated_items(letters)
         if repeated:
             raise ValueError(f"field letters written twice in a form: {repeated}")
         for index, variant in enumerate(self.variants):

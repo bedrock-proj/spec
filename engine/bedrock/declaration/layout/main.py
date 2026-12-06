@@ -7,6 +7,7 @@ from pydantic import Discriminator, Tag, model_validator
 
 from bedrock.declaration.bit_string import BitString
 from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration
+from bedrock.declaration.list_collection import repeated_items
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
@@ -38,13 +39,18 @@ class GenericBitLayoutPatternDeclaration(Declaration, Generic[FieldT]):  # noqa:
     @model_validator(mode="after")
     def _check_letters_and_names(self) -> Self:
         letters = [field.letter for field in self.fields]
-        names = [field.name for field in self.fields]
-        if len(set(letters)) != len(letters):
-            raise ValueError("two fields have the same letter")
-        if len(set(names)) != len(names):
-            raise ValueError("two fields have the same name")
-        if {char for char in self.pattern if char not in "01_"} != set(letters):
-            raise ValueError("the letters of the pattern and of the fields differ")
+        repeated_letters = repeated_items(letters)
+        if repeated_letters:
+            raise ValueError(f"field letters written twice in a layout: {repeated_letters}")
+        repeated_names = repeated_items(field.name for field in self.fields)
+        if repeated_names:
+            raise ValueError(f"field names written twice in a layout: {repeated_names}")
+        marked = {char for char in self.pattern if char not in "01_"}
+        if marked != set(letters):
+            raise ValueError(
+                f"pattern letters with no field: {sorted(marked - set(letters))}; "
+                f"field letters not in the pattern: {sorted(set(letters) - marked)}"
+            )
         return self
 
 

@@ -1,9 +1,6 @@
-from typing import cast
-
 import pytest
-from pydantic import ValidationError
 
-from bedrock.declaration.main import Declaration, validate
+from bedrock.declaration.main import Declaration
 from bedrock.isa.declaration.condition_code import ConditionCodeDeclaration
 from bedrock.isa.declaration.control_register import ControlRegisterDeclaration
 from bedrock.isa.declaration.event.frame.main import ProcessorEventFrameDeclaration
@@ -12,7 +9,7 @@ from bedrock.isa.declaration.memory_order import MemoryOrderDeclaration
 from bedrock.isa.declaration.page_table.main import PageTableDeclaration
 from bedrock.isa.declaration.size.main import SizeDeclaration
 from bedrock.isa.declaration.trigger_slot import TriggerSlotDeclaration
-from tests.specification import ISA, at, read_yaml, replaced
+from tests.specification import ISA, assert_rejects_a_repeated_name
 
 ROOT = ISA
 
@@ -35,9 +32,4 @@ PLACES: list[tuple[type[Declaration], str, tuple[str | int, ...]]] = [
 def test_a_list_collection_place_rejects_a_repeated_name(
     declaration: type[Declaration], file: str, path: tuple[str | int, ...]
 ) -> None:
-    data = read_yaml(ROOT / file)
-    items = cast(list[object], at(data, path))
-    with pytest.raises(ValidationError) as caught:
-        validate(declaration, replaced(data, path, [*items, items[0]]))
-    # A layout is a union of a pattern and a reference, and pydantic puts the tag of the branch in the location.
-    assert tuple(step for step in caught.value.errors()[0]["loc"] if step != "pattern") == path
+    assert_rejects_a_repeated_name(declaration, ROOT, file, path)

@@ -79,20 +79,24 @@ def _field(name: str, letter: str) -> dict[str, str]:
 
 
 def test_rejects_a_pattern_letter_without_a_field() -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(
+        ValidationError, match=r"pattern letters with no field: \['B'\]; field letters not in the pattern: \[\]"
+    ):
         LAYOUT.validate_python({"pattern": "AB", "fields": [_field("A", "A")]})
 
 
 def test_rejects_a_field_letter_not_in_the_pattern() -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(
+        ValidationError, match=r"pattern letters with no field: \[\]; field letters not in the pattern: \['B'\]"
+    ):
         LAYOUT.validate_python({"pattern": "A", "fields": [_field("A", "A"), _field("B", "B")]})
 
 
 def test_rejects_a_repeated_letter() -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match=r"field letters written twice in a layout: \['A'\]"):
         LAYOUT.validate_python({"pattern": "AA", "fields": [_field("X", "A"), _field("Y", "A")]})
 
 
 def test_rejects_a_repeated_field_name() -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match=r"field names written twice in a layout: \['X'\]"):
         LAYOUT.validate_python({"pattern": "AB", "fields": [_field("X", "A"), _field("X", "B")]})

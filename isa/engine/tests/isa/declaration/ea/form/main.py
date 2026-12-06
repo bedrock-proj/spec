@@ -85,6 +85,8 @@ def test_rejects_a_repeated_field_letter() -> None:
         validate(EaFormDeclaration, replaced(_gprdisp(), ("fields", 1, "letter"), "r"))
 
 
-def test_rejects_an_address_field_that_is_not_a_letter_of_the_form() -> None:
-    with pytest.raises(ValidationError, match=r"address base field 'x' is not a field letter of the form"):
-        validate(EaFormDeclaration, replaced(_gprdisp(), ("address", "base", "field"), "x"))
+@pytest.mark.parametrize("term", ["base", "index", "segment"])
+def test_rejects_an_address_field_that_is_not_a_letter_of_the_form(term: str) -> None:
+    data = replaced(_gprdisp(), ("address", term), {"field": "x"})
+    with pytest.raises(ValidationError, match=rf"address {term} field 'x' is not a field letter of the form"):
+        validate(EaFormDeclaration, data)

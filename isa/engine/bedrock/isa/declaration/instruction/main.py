@@ -15,6 +15,7 @@ from bedrock.isa.declaration.instruction.form.fixed import GenericInstructionFor
 from bedrock.isa.declaration.instruction.form.main import GenericInstructionFormDeclaration, InstructionFormDeclaration
 from bedrock.isa.declaration.instruction.form.payload import GenericInstructionFormPayloadOperandDeclaration
 from bedrock.isa.declaration.instruction.implicit import InstructionImplicitDeclaration
+from bedrock.isa.declaration.instruction.operand_key import InstructionOperandKey
 from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName
 from bedrock.isa.declaration.instruction.operand_scope import InstructionOperandScope
 
@@ -60,7 +61,7 @@ class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
     required_cpuid: SpecificationReferenceDeclaration | None = None
     aliases: ListCollection[InstructionAliasDeclaration] = ()
     flags: InstructionFlagsDeclaration | None = None
-    operands: Mapping[str, LatexString] = {}
+    operands: Mapping[InstructionOperandKey, LatexString] = {}
     implicit: Mapping[str, InstructionImplicitDeclaration] = {}
     forms: Sequence[FormT]
 
@@ -84,14 +85,12 @@ class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
         return self
 
     @model_validator(mode="after")
-    def _reserved_word_and_alias_tables(self) -> Self:
-        if "computed" in self.operands:
-            raise ValueError("`computed` is a reserved word, not an operand name")
+    def _aliases_set_table_fields(self) -> Self:
         for alias in self.aliases:
-            for form in self.forms:
+            for index, form in enumerate(self.forms):
                 if not any(field.operand == alias.operand and field.kind == "table" for field in form.fields):
                     raise ValueError(
-                        f"alias {alias.name!r} sets {alias.operand!r}, which is not a table field in every form"
+                        f"alias {alias.name!r} sets {alias.operand!r}, which is not a table field in form {index}"
                     )
         return self
 

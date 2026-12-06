@@ -54,3 +54,5 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0048 | [Declaration string types share one parent](0048-declaration-strings-share-one-parent.md) | Accepted |
 | 0049 | [A union with an operand name chooses its branch by the value's shape](0049-operand-name-unions-choose-by-shape.md) | Accepted |
 | 0050 | [Step 2 reads D6, D11 and the form letters strictly](0050-step-2-reads-d6-d11-and-form-letters-strictly.md) | Accepted |
+| 0051 | [The `operands` key is a type that rejects `computed`](0051-the-operands-key-is-a-type-that-rejects-computed.md) | Accepted |
+| 0052 | [One helper finds repeated items, on `collections.Counter`](0052-one-helper-finds-repeated-items.md) | Accepted |

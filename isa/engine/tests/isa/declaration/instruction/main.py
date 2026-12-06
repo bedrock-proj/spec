@@ -1,3 +1,4 @@
+from copy import deepcopy
 from pathlib import Path
 from typing import cast
 
@@ -163,12 +164,31 @@ def test_a_root_that_is_not_an_instruction_is_a_validation_error(data: object) -
 def test_rejects_computed_as_an_operand_name() -> None:
     add = _read("instructions/ADD")
     data = replaced(add, ("operands",), {**cast(dict[str, object], add["operands"]), "computed": "c"})
-    data = replaced(data, ("forms", 1, "syntax"), "ADD.{size} {src}, {dst} {computed}")
-    with pytest.raises(ValidationError, match=r"`computed` is a reserved word, not an operand name"):
+    with pytest.raises(ValidationError, match=r"`computed` is a reserved word, not an operand name") as caught:
         validate(InstructionDeclaration, data)
+    assert caught.value.errors()[0]["loc"][-3:] == ("operands", "computed", "[key]")
+
+
+def test_rejects_computed_as_an_operand_name_when_repcc_observes_the_word() -> None:
+    cmp = _read("instructions/CMP")
+    assert cmp["repcc_observes"] == "computed"
+    data = replaced(cmp, ("operands",), {**cast(dict[str, object], cmp["operands"]), "computed": "c"})
+    with pytest.raises(ValidationError, match=r"`computed` is a reserved word, not an operand name") as caught:
+        validate(InstructionDeclaration, data)
+    assert "that no place names" not in str(caught.value)
 
 
 def test_rejects_an_alias_of_a_non_table_operand() -> None:
     data = replaced(_read("instructions/REPcc"), ("aliases", 0, "operand"), "counter")
-    with pytest.raises(ValidationError, match=r"alias 'REP' sets 'counter', which is not a table field in every form"):
+    with pytest.raises(ValidationError, match=r"alias 'REP' sets 'counter', which is not a table field in form 0"):
         validate(InstructionDeclaration, data)
+
+
+def test_an_alias_is_checked_in_every_form() -> None:
+    repcc = _read("instructions/REPcc")
+    forms = cast(list[dict[str, object]], repcc["forms"])
+    two = replaced(repcc, ("forms",), [forms[0], deepcopy(forms[0])])
+    validate(InstructionDeclaration, two)
+    broken = replaced(two, ("forms", 1, "fields", 0, "kind"), "immediate")
+    with pytest.raises(ValidationError, match=r"alias 'REP' sets 'cc', which is not a table field in form 1"):
+        validate(InstructionDeclaration, broken)

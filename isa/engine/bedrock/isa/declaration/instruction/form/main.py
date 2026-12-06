@@ -6,6 +6,7 @@ from typing import Generic, Self, TypeVar
 from pydantic import model_validator
 
 from bedrock.declaration.bit_string import BitString
+from bedrock.declaration.list_collection import repeated_items
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.form.field import InstructionFormFieldDeclaration
@@ -58,11 +59,11 @@ class GenericInstructionFormDeclaration(Declaration, Generic[FixedT, PayloadT]):
             *(fixed.operand for fixed in self.fixed),
             *(payload.operand for payload in self.payload),
         ]
-        twice = sorted({operand for operand in operands if operands.count(operand) > 1})
+        twice = repeated_items(operands)
         if twice:
             raise ValueError(f"operands written twice in a form: {twice}")
         letters = [field.letter for field in self.fields]
-        repeated = sorted({letter for letter in letters if letters.count(letter) > 1})
+        repeated = repeated_items(letters)
         if repeated:
             raise ValueError(f"field letters written twice in a form: {repeated}")
         if self.encoding is not None:

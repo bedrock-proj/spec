@@ -34,7 +34,7 @@ def test_rejects_a_per_format_layout() -> None:
 def test_linear_address_layout_is_checked() -> None:
     data = read_mapping(ISA / "page_table.yaml")
     pattern = cast(str, at(data, ("linear_address", "pattern")))
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match=r"pattern letters with no field: \['z'\]"):
         validate(PageTableDeclaration, replaced(data, ("linear_address", "pattern"), pattern + "z"))
 
 

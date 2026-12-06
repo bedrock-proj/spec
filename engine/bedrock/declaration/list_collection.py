@@ -1,6 +1,7 @@
 """A list whose items each have a name, and no name is written twice."""
 
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Iterable, Sequence
 from typing import Annotated, Protocol
 
 from pydantic import AfterValidator
@@ -13,9 +14,13 @@ class Named(Protocol):
     def name(self) -> str: ...
 
 
+def repeated_items(items: Iterable[str]) -> list[str]:
+    """The strings that `items` holds more than once, each once, sorted."""
+    return sorted(item for item, count in Counter(items).items() if count > 1)
+
+
 def _distinct[ItemT: Named](items: Sequence[ItemT]) -> Sequence[ItemT]:
-    names = [item.name for item in items]
-    repeated = sorted({name for name in names if names.count(name) > 1})
+    repeated = repeated_items(item.name for item in items)
     if repeated:
         raise ValueError(f"names written twice: {repeated}")
     return items

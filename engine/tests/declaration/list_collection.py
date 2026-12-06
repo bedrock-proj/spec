@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.list_collection import ListCollection
+from bedrock.declaration.list_collection import ListCollection, repeated_items
 from bedrock.declaration.main import Declaration, validate
 
 
@@ -25,3 +25,8 @@ def test_names_every_repeated_name_sorted() -> None:
 
 def test_keeps_the_order() -> None:
     assert [i.name for i in validate(_Items, {"items": [{"name": "b"}, {"name": "a"}]}).items] == ["b", "a"]
+
+
+def test_repeated_items_are_each_named_once_and_sorted() -> None:
+    assert repeated_items(["b", "a", "b", "c", "a", "b"]) == ["a", "b"]
+    assert repeated_items(["a", "b"]) == []

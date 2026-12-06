@@ -201,3 +201,14 @@ def test_tbd_form_skips_the_letter_match() -> None:
     form = _form(tbd=True, fields=[field])
     del form["encoding"]
     validate(InstructionFormDeclaration, form)
+
+
+def test_tbd_form_still_rejects_a_repeated_letter() -> None:
+    fields = [
+        {"operand": "x", "letter": "a", "kind": "immediate"},
+        {"operand": "y", "letter": "a", "kind": "immediate"},
+    ]
+    form = _form(tbd=True, fields=fields)
+    del form["encoding"]
+    with pytest.raises(ValidationError, match=r"field letters written twice in a form: \['a'\]"):
+        validate(InstructionFormDeclaration, form)
