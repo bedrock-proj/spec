@@ -2,10 +2,11 @@
   "path": [
     "engine/bedrock",
     "isa/engine/bedrock",
-    "isa/extensions/cfi/engine/bedrock",
-    "isa/extensions/fp/engine/bedrock",
-    "isa/extensions/fptransa/engine/bedrock",
-    "isa/extensions/vector/engine/bedrock",
+    "isa/extensions/CFI/engine/bedrock",
+    "isa/extensions/FP/engine/bedrock",
+    "isa/extensions/FPTRANSA/engine/bedrock",
+    "isa/extensions/VECTOR/engine/bedrock",
+    "isa/extensions/VECTORFP/engine/bedrock",
     "elf/engine/bedrock",
     "c/abi/engine/bedrock",
     "style"
