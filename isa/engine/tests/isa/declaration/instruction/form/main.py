@@ -166,3 +166,38 @@ def test_a_relation_names_operands(instruction: str, path: tuple[str | int, ...]
     with pytest.raises(ValidationError, match="not an operand of the instruction: 'nope'") as caught:
         validate(InstructionDeclaration, data)
     assert [error["loc"] for error in caught.value.errors()] == [path]
+
+
+def _add() -> dict[str, object]:
+    return read_mapping(ISA / "instructions/ADD/instruction.yaml")
+
+
+def test_rejects_an_operand_twice_in_a_form() -> None:
+    data = replaced(_add(), ("forms", 0, "fixed", 1, "operand"), "size")
+    with pytest.raises(ValidationError, match=r"operands written twice in a form: \['size'\]"):
+        validate(InstructionDeclaration, data)
+
+
+def test_rejects_a_letter_twice_in_a_form() -> None:
+    data = replaced(_add(), ("forms", 1, "fields", 1, "letter"), "z")
+    with pytest.raises(ValidationError, match=r"field letters written twice in a form: \['z'\]"):
+        validate(InstructionDeclaration, data)
+
+
+def test_rejects_an_encoding_letter_without_a_field() -> None:
+    data = replaced(_add(), ("forms", 1, "encoding"), "00001zssssdddx")
+    with pytest.raises(ValidationError, match=r"encoding letters with no field: \['x'\]"):
+        validate(InstructionDeclaration, data)
+
+
+def test_rejects_a_field_letter_not_in_the_encoding() -> None:
+    data = replaced(_add(), ("forms", 1, "encoding"), "00001zssss0000")
+    with pytest.raises(ValidationError, match=r"field letters not in the encoding: \['d'\]"):
+        validate(InstructionDeclaration, data)
+
+
+def test_tbd_form_skips_the_letter_match() -> None:
+    field = {"operand": "x", "letter": "a", "kind": "immediate"}
+    form = _form(tbd=True, fields=[field])
+    del form["encoding"]
+    validate(InstructionFormDeclaration, form)

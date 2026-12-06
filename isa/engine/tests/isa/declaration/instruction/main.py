@@ -158,3 +158,17 @@ def test_operands_not_a_mapping_closes_an_earlier_scope() -> None:
 def test_a_root_that_is_not_an_instruction_is_a_validation_error(data: object) -> None:
     with pytest.raises(ValidationError):
         validate(InstructionDeclaration, data)
+
+
+def test_rejects_computed_as_an_operand_name() -> None:
+    add = _read("instructions/ADD")
+    data = replaced(add, ("operands",), {**cast(dict[str, object], add["operands"]), "computed": "c"})
+    data = replaced(data, ("forms", 1, "syntax"), "ADD.{size} {src}, {dst} {computed}")
+    with pytest.raises(ValidationError, match=r"`computed` is a reserved word, not an operand name"):
+        validate(InstructionDeclaration, data)
+
+
+def test_rejects_an_alias_of_a_non_table_operand() -> None:
+    data = replaced(_read("instructions/REPcc"), ("aliases", 0, "operand"), "counter")
+    with pytest.raises(ValidationError, match=r"alias 'REP' sets 'counter', which is not a table field in every form"):
+        validate(InstructionDeclaration, data)

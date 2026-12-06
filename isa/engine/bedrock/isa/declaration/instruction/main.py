@@ -83,6 +83,18 @@ class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
             raise ValueError(f"operands that no place names: {sorted(unused)}")
         return self
 
+    @model_validator(mode="after")
+    def _reserved_word_and_alias_tables(self) -> Self:
+        if "computed" in self.operands:
+            raise ValueError("`computed` is a reserved word, not an operand name")
+        for alias in self.aliases:
+            for form in self.forms:
+                if not any(field.operand == alias.operand and field.kind == "table" for field in form.fields):
+                    raise ValueError(
+                        f"alias {alias.name!r} sets {alias.operand!r}, which is not a table field in every form"
+                    )
+        return self
+
 
 class InstructionDeclaration(GenericInstructionDeclaration[InstructionFormDeclaration]):
     """An instruction of a module that adds no instruction keys or words (the base module, CFI, WAIT)."""

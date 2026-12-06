@@ -51,6 +51,28 @@ class GenericInstructionFormDeclaration(Declaration, Generic[FixedT, PayloadT]):
             raise ValueError("a form has `encoding` exactly when it is not `tbd`")
         return self
 
+    @model_validator(mode="after")
+    def _operands_and_letters_match(self) -> Self:
+        operands = [
+            *(field.operand for field in self.fields),
+            *(fixed.operand for fixed in self.fixed),
+            *(payload.operand for payload in self.payload),
+        ]
+        twice = sorted({operand for operand in operands if operands.count(operand) > 1})
+        if twice:
+            raise ValueError(f"operands written twice in a form: {twice}")
+        letters = [field.letter for field in self.fields]
+        repeated = sorted({letter for letter in letters if letters.count(letter) > 1})
+        if repeated:
+            raise ValueError(f"field letters written twice in a form: {repeated}")
+        if self.encoding is not None:
+            marked = {bit for bit in self.encoding if bit not in "01_"}
+            if marked - set(letters):
+                raise ValueError(f"encoding letters with no field: {sorted(marked - set(letters))}")
+            if set(letters) - marked:
+                raise ValueError(f"field letters not in the encoding: {sorted(set(letters) - marked)}")
+        return self
+
 
 class InstructionFormDeclaration(
     GenericInstructionFormDeclaration[InstructionFormFixedOperandDeclaration, InstructionFormPayloadOperandDeclaration]
