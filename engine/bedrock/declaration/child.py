@@ -42,6 +42,10 @@ def _branches(members: tuple[object, ...]) -> dict[Hashable, type[DirectoryDecla
         branches[tags[0]] = _declaration(get_args(member)[0])
     if len({branch.FILE for branch in branches.values()}) != 1:
         raise TypeError("the branches of a child union have the same FILE")
+    # The field's union takes the child read by its class, which agrees with the branch chosen by the data only when no
+    # branch is an instance of another's class.
+    if any(one is not other and issubclass(one, other) for one in branches.values() for other in branches.values()):
+        raise TypeError("no branch of a child union is a subclass of another")
     return branches
 
 

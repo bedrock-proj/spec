@@ -93,11 +93,12 @@ Where the children are held (the user chose B):
 - Checks that need another file (references, `flags`, `table`, C types, D13, merging an extension) are still the next step (0035). The node tree is step 3.
 - A directory that no list names is not reported.
 - `ExtensionDeclaration` keeps `description` and `depends` and has no children. The import contracts in `tools/` read every `extension.yaml` with it.
+- A child of one of several types, a tagged union, is read as 0057 describes.
 - The builder made these calls while building, and the user confirmed them on 2026-12-06 after the final review:
   - The event's own `error_code.yaml` child is named `own_error_code`, because `error_code` is already the YAML key for a `!ref`.
   - The FP and VECTOR extension `module.py` files are in `.jscpd.json` `ignore`. Their runs of child fields match as text, but 4 of the 7 types differ, and a shared parent would group them by shape.
   - `bedrock.declaration.main` imports `DirectoryDeclaration` under `TYPE_CHECKING`, to break the import cycle with `bedrock.declaration.directory`.
-  - A child field is written `Annotated[ChildT, Child("leaves")]`, and an optional one `Annotated[ChildT | None, Child(".", optional=True)]`, with the mark `Child` in `bedrock.declaration.child`. A child of one of several types is a tagged union with a discriminator (0057).
+  - A child field is written `Annotated[ChildT, Child("leaves")]`, and an optional one `Annotated[ChildT | None, Child(".", optional=True)]`, with the mark `Child` in `bedrock.declaration.child`.
   - The open frame of the list files is `GenericItemCollectionDeclaration[ItemT]` in `bedrock.declaration.item_collection`; the base `extensions` list is `ExtensionCollectionDeclaration`, which closes `GenericItemCollectionDeclaration[ExtensionDeclaration]`.
   - `bedrock.declaration.item_collection` keeps a private `_Item` mark beside `GenericItemCollectionDeclaration`.
   - The open frames of the control register and event class lists are bound by `DirectoryDeclaration`, because their items share no open frame.

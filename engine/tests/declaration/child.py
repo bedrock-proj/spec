@@ -287,3 +287,18 @@ def test_rejects_an_untagged_union_branch() -> None:
 def test_rejects_a_union_child_without_a_discriminator() -> None:
     with pytest.raises(TypeError, match="discriminated by a function"):
         TypeAdapter(Annotated[Annotated[_Leaf, Tag("x")] | Annotated[_OtherLeaf, Tag("y")], Child("a")])
+
+
+class _SubLeaf(_Leaf):
+    pass
+
+
+def test_rejects_a_union_branch_that_is_a_subclass_of_another() -> None:
+    with pytest.raises(TypeError, match="subclass of another"):
+        TypeAdapter(
+            Annotated[
+                Annotated[_Leaf, Tag("x")] | Annotated[_SubLeaf, Tag("y")],
+                Discriminator(KeyDiscriminator({"y": _SubLeaf}, default="x")),
+                Child("a"),
+            ]
+        )

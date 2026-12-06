@@ -6,7 +6,7 @@ Source: Engine structure design §7; conversation of 2026-12-06 (session a37913f
 
 ## Context
 
-Some extension files add to a base item instead of declaring one: `isa/extensions/CFI/control_registers/UINFO/control_register.yaml` has only `layout`, and `isa/extensions/CFI/event/frame.yaml` only a slot layout. Read as the base type, they lack required keys. CFI `state_records/SUPERVISOR` and FP and VECTOR `state_records/USER` share a base name but have every key, so they are records of their own.
+Some extension files add to a base item instead of declaring one: `isa/extensions/CFI/control_registers/UINFO/control_register.yaml` has only `augments` and `layout`, and `isa/extensions/CFI/event/frame.yaml` only a slot's `name`, `augments` and layout. Read as the base type, they lack required keys. CFI `state_records/SUPERVISOR` and FP and VECTOR `state_records/USER` share a base name but have every key, so they are records of their own.
 
 ## Decision
 
