@@ -10,7 +10,7 @@ A declaration is the AST of one file, as a compiler's AST is what it reads from 
 
 The first design of the node tree put a node layer above the declarations. It followed the directories and derived locations from names: a field name as the file name, and a directory name without its `s` as the list file name. It took the presence of a file for its kind. The user rejected locations and kinds judged by names or by a file's presence (0054).
 
-Three directories have no file of their own: `isa/`, `elf/` and `c/abi/`. Some files exist in some directories only: an extension register group's `group.yaml` (new groups only), an event's `error_code.yaml` (2 events), an event class's `event.yaml` (not in `INTERRUPT` and `NMI`) and a CPUID leaf's `index.yaml` (not in `IMPLEMENTATION/DIRECTORY`). Each extension's `extension.yaml` was already read with the base type `ExtensionDeclaration`. The YAML is frozen.
+The three top directories, `isa/`, `elf/` and `c/abi/`, have no file of their own. Some files exist in some directories only: an extension register group's `group.yaml` (new groups only), an event's `error_code.yaml` (2 events), an event class's `event.yaml` (not in `INTERRUPT` and `NMI`) and a CPUID leaf's `index.yaml` (not in `IMPLEMENTATION/DIRECTORY`). Each extension's `extension.yaml` was already read with the base type `ExtensionDeclaration`. The YAML is frozen.
 
 ## Decision
 
@@ -18,12 +18,12 @@ The user decided:
 
 - A declaration is the AST of one file. It has its own file, or none. A declaration with no file holds only children: `isa/`, `elf/`, `c/abi/`, `isa/event/`, `isa/registers/`, an extension's directory and others.
 - The same file name can be different types in different directories: `isa/registers/GENERAL/register.yaml` is a list, `isa/registers/GENERAL/R{n}/register.yaml` a register. The child field above it says which.
-- A child is a field. Its type is the child's declaration type; its mark gives the child's directory, relative to the parent's (`.` for the same one); the file is the child type's own file. A child is required, `Annotated[ChildT, Child("leaves")]`, or optional, `Annotated[ChildT | None, Child(".", optional=True)]`.
+- A child is a field. Its type is the child's declaration type, `X` when the child is required and `X | None` when it is optional. A mark on the field gives the child's directory, relative to the parent's (`.` for the same one). The file is the child type's own file.
 - An optional child whose file is absent is `None`. A required child whose file is absent is an error. A child field takes no key in its parent's file; a YAML key for it is an error.
-- Each kind of list file is one class, a closing of the open frame `GenericItemCollectionDeclaration[ItemT]` with its own file. Each name in the list is an item, read at `<name>/` from the item type's file. The names come from the list's data.
+- A list file holds its items: each name in the list is an item, read at `<name>/` from the item type's file. The names come from the list's data. Each kind of list file is one class, which closes one open frame with its item type.
 - Locations and kinds come only from the types. Nothing is derived from a name or from whether a file exists.
 - Reading starts at nine places: the base module (`isa/`), what each of the six extensions adds in its directory (`isa/extensions/<name>/`, without its `extension.yaml`), the ELF ABI (`elf/`) and the C ABI (`c/abi/`). Together they read each of the 877 YAML files once.
-- The base `extensions` list, `isa/extensions/extension.yaml`, is a `GenericItemCollectionDeclaration[ExtensionDeclaration]`. It reads each `isa/extensions/<name>/extension.yaml` as an item. The base never reads what an extension adds; code that uses both imports the extension's package. The user made this change on 2026-12-06 while designing step 3.
+- The base `extensions` list, `isa/extensions/extension.yaml`, holds each `isa/extensions/<name>/extension.yaml` as an item, read with the base type `ExtensionDeclaration`. The base never reads what an extension adds; code that uses both imports the extension's package. The user made this change on 2026-12-06 while designing step 3.
 - An extension with an engine has its own declaration type. WAIT has no engine; it uses the base's `ExtensionModuleDeclaration`, whose only child is `instructions/` of the base type.
 - Every file that fails is collected, and all are reported at once.
 - A file's same-file name checks (0042) use that file's context only.
@@ -40,7 +40,7 @@ The builder's calls, which the user approved with the design:
 
 Where a child type differs per module, the declaration is an open frame with the child type as its parameter, closed per module: the rule of 0033, which the user decided.
 
-Decided by the user, with the builder's calls above, which the user approved with the design.
+Decided as the two lists say.
 
 ## Options considered
 
@@ -95,5 +95,7 @@ Where the children are held (the user chose B):
   - The event's own `error_code.yaml` child is named `own_error_code`, because `error_code` is already the YAML key for a `!ref`.
   - The FP and VECTOR extension `module.py` files are in `.jscpd.json` `ignore`. Their runs of child fields match as text, but 4 of the 7 types differ, and a shared parent would group them by shape.
   - `bedrock.declaration.main` imports `DirectoryDeclaration` under `TYPE_CHECKING`, to break the import cycle with `bedrock.declaration.directory`.
+  - A child field is written `Annotated[ChildT, Child("leaves")]`, and an optional one `Annotated[ChildT | None, Child(".", optional=True)]`, with the mark `Child` in `bedrock.declaration.child`.
+  - The open frame of the list files is `GenericItemCollectionDeclaration[ItemT]` in `bedrock.declaration.item_collection`; the base `extensions` list is `GenericItemCollectionDeclaration[ExtensionDeclaration]`.
   - `bedrock.declaration.item_collection` keeps a private `_Item` mark beside `GenericItemCollectionDeclaration`.
   - The open frames of the control register and event class lists are bound by `DirectoryDeclaration`, because their items share no open frame.
