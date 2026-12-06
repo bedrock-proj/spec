@@ -1,10 +1,8 @@
-from collections import Counter
-
 import pytest
 
 from bedrock.declaration.main import load
 from bedrock.fp.declaration.module import ModuleDeclaration
-from tests.specification import ISA, files_read
+from tests.specification import ISA, extension_files, files_read
 
 FP = ISA / "extensions/FP"
 
@@ -20,4 +18,4 @@ def test_reads_fp() -> None:
 
 
 def test_reads_every_fp_file(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert files_read(monkeypatch, ModuleDeclaration, FP) == Counter(FP.rglob("*.yaml"))
+    assert files_read(monkeypatch, ModuleDeclaration, FP) == extension_files(FP)

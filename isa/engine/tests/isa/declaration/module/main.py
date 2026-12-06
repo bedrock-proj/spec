@@ -21,6 +21,9 @@ def test_reads_the_base_module() -> None:
     assert events.items["EXECUTION_BREAKPOINT"].own_error_code is not None
     assert module.cpuid.items["IMPLEMENTATION"].leaves.items["DIRECTORY"].indices is None
     assert module.extensions.names == ["FP", "FPTRANSA", "VECTOR", "VECTORFP", "WAIT", "CFI"]
+    assert module.extensions.items["FP"].depends == ()
+    depends = module.extensions.items["FPTRANSA"].depends
+    assert [reference.path for reference in depends] == [("extensions", "FP")]
 
 
 def test_reads_every_base_file(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -31,7 +34,7 @@ def test_reads_every_base_file(monkeypatch: pytest.MonkeyPatch) -> None:
         path
         for path in ISA.rglob("*.yaml")
         if engine not in path.parents and (path.parent == extensions or extensions not in path.parents)
-    }
+    } | set(extensions.glob("*/extension.yaml"))
     assert paths == Counter(expected)
 
 

@@ -44,6 +44,17 @@ def files_read(
     return paths
 
 
+def extension_files(directory: Path) -> Counter[Path]:
+    """The YAML files that an extension's declaration reads at its directory `directory`: every one there outside its
+    `engine/`, but its `extension.yaml`, which the base module's list of extensions reads."""
+    engine = directory / "engine"
+    return Counter(
+        path
+        for path in directory.rglob("*.yaml")
+        if engine not in path.parents and path != directory / "extension.yaml"
+    )
+
+
 def item_files(paths: Iterable[Path]) -> list[Path]:
     """`paths` in order, without the list files: a list file names the items of a directory, and its root is a list."""
     return sorted(path for path in paths if not isinstance(read_yaml(path), list))

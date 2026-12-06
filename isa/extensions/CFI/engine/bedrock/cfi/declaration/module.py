@@ -1,4 +1,4 @@
-"""`isa/extensions/CFI/`: the CFI module."""
+"""`isa/extensions/CFI/`: what CFI adds there."""
 
 from typing import Annotated
 
@@ -7,7 +7,6 @@ from bedrock.cfi.declaration.event.extension_directory import ExtensionProcessor
 from bedrock.cfi.declaration.landing import ControlTransferLandingDeclaration
 from bedrock.declaration.child import Child
 from bedrock.declaration.directory import DirectoryDeclaration
-from bedrock.isa.declaration.extension import ExtensionDeclaration
 from bedrock.isa.declaration.instruction.collection import InstructionCollectionDeclaration
 from bedrock.isa.declaration.register.extension_directory import ExtensionRegisterDirectoryDeclaration
 from bedrock.isa.declaration.stack_record.collection import StackRecordCollectionDeclaration
@@ -15,11 +14,11 @@ from bedrock.isa.declaration.state_record.collection import StateRecordCollectio
 
 
 class ModuleDeclaration(DirectoryDeclaration):
-    """The CFI module: every file under `isa/extensions/CFI/`."""
+    """What CFI adds in its directory: every file under `isa/extensions/CFI/` but `extension.yaml`, which is read
+    from the base module's list of extensions."""
 
     FILE = None
 
-    extension: Annotated[ExtensionDeclaration, Child(".")]
     landing: Annotated[ControlTransferLandingDeclaration, Child(".")]
     control_registers: Annotated[ControlRegisterFragmentCollectionDeclaration, Child("control_registers")]
     event: Annotated[ExtensionProcessorEventDirectoryDeclaration, Child("event")]

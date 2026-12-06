@@ -1,4 +1,4 @@
-"""`isa/extensions/FP/`: the FP module."""
+"""`isa/extensions/FP/`: what FP adds there."""
 
 from typing import Annotated
 
@@ -11,16 +11,15 @@ from bedrock.fp.declaration.register.extension_directory import ExtensionRegiste
 from bedrock.fp.declaration.size.main import SizeDeclaration
 from bedrock.isa.declaration.cpuid.index_collection import CpuidIndexCollectionDeclaration
 from bedrock.isa.declaration.event.extension_directory import ExtensionProcessorEventDirectoryDeclaration
-from bedrock.isa.declaration.extension import ExtensionDeclaration
 from bedrock.isa.declaration.state_record.collection import StateRecordCollectionDeclaration
 
 
 class ModuleDeclaration(DirectoryDeclaration):
-    """The FP module: every file under `isa/extensions/FP/`."""
+    """What FP adds in its directory: every file under `isa/extensions/FP/` but `extension.yaml`, which is read
+    from the base module's list of extensions."""
 
     FILE = None
 
-    extension: Annotated[ExtensionDeclaration, Child(".")]
     float_condition: Annotated[FloatConditionDeclaration, Child(".")]
     size: Annotated[SizeDeclaration, Child(".")]
     cpuid: Annotated[CpuidIndexCollectionDeclaration, Child("cpuid")]

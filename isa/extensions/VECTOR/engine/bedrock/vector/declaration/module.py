@@ -1,4 +1,4 @@
-"""`isa/extensions/VECTOR/`: the VECTOR module."""
+"""`isa/extensions/VECTOR/`: what VECTOR adds there."""
 
 from typing import Annotated
 
@@ -7,7 +7,6 @@ from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.isa.declaration.cpuid.index_collection import CpuidIndexCollectionDeclaration
 from bedrock.isa.declaration.ea.profile_collection import EaProfileCollectionDeclaration
 from bedrock.isa.declaration.event.extension_directory import ExtensionProcessorEventDirectoryDeclaration
-from bedrock.isa.declaration.extension import ExtensionDeclaration
 from bedrock.isa.declaration.register.extension_directory import ExtensionRegisterDirectoryDeclaration
 from bedrock.isa.declaration.state_record.collection import StateRecordCollectionDeclaration
 from bedrock.vector.declaration.instruction.collection import InstructionCollectionDeclaration
@@ -15,11 +14,11 @@ from bedrock.vector.declaration.size.main import SizeDeclaration
 
 
 class ModuleDeclaration(DirectoryDeclaration):
-    """The VECTOR module: every file under `isa/extensions/VECTOR/`."""
+    """What VECTOR adds in its directory: every file under `isa/extensions/VECTOR/` but `extension.yaml`, which is read
+    from the base module's list of extensions."""
 
     FILE = None
 
-    extension: Annotated[ExtensionDeclaration, Child(".")]
     size: Annotated[SizeDeclaration, Child(".")]
     cpuid: Annotated[CpuidIndexCollectionDeclaration, Child("cpuid")]
     ea: Annotated[EaProfileCollectionDeclaration, Child("ea")]

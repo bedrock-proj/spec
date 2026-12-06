@@ -1,12 +1,10 @@
-from collections import Counter
-
 import pytest
 
 from bedrock.cfi.declaration.control_register_fragment import ControlRegisterFragmentDeclaration
 from bedrock.cfi.declaration.event.frame_fragment import ProcessorEventFrameFragmentDeclaration
 from bedrock.cfi.declaration.module import ModuleDeclaration
 from bedrock.declaration.main import load
-from tests.specification import ISA, files_read
+from tests.specification import ISA, extension_files, files_read
 
 CFI = ISA / "extensions/CFI"
 
@@ -22,4 +20,4 @@ def test_reads_cfi() -> None:
 
 
 def test_reads_every_cfi_file(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert files_read(monkeypatch, ModuleDeclaration, CFI) == Counter(CFI.rglob("*.yaml"))
+    assert files_read(monkeypatch, ModuleDeclaration, CFI) == extension_files(CFI)

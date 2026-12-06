@@ -1,10 +1,8 @@
-from collections import Counter
-
 import pytest
 
 from bedrock.declaration.main import load
 from bedrock.isa.declaration.module.extension import ExtensionModuleDeclaration
-from tests.specification import ISA, files_read
+from tests.specification import ISA, extension_files, files_read
 
 WAIT = ISA / "extensions/WAIT"
 
@@ -15,4 +13,4 @@ def test_reads_wait() -> None:
 
 
 def test_reads_every_wait_file(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert files_read(monkeypatch, ExtensionModuleDeclaration, WAIT) == Counter(WAIT.rglob("*.yaml"))
+    assert files_read(monkeypatch, ExtensionModuleDeclaration, WAIT) == extension_files(WAIT)

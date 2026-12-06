@@ -1,9 +1,10 @@
 """`extension.yaml` in `extensions/`: the list of extensions."""
 
-from bedrock.declaration.directory_collection import DirectoryCollectionDeclaration
+from bedrock.declaration.item_collection import GenericItemCollectionDeclaration
+from bedrock.isa.declaration.extension import ExtensionDeclaration
 
 
-class ExtensionCollectionDeclaration(DirectoryCollectionDeclaration):
-    """The names of the extensions. An extension is read from its own root, not from this list."""
+class ExtensionCollectionDeclaration(GenericItemCollectionDeclaration[ExtensionDeclaration]):
+    """The extensions, each read from the `extension.yaml` in its directory."""
 
     FILE = "extension.yaml"
