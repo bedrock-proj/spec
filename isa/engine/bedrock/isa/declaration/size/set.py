@@ -16,5 +16,6 @@ class SizeSetDeclaration(Declaration):
     @model_validator(mode="before")
     @classmethod
     def _wrap(cls, data: object) -> object:
-        # YAML writes the mapping itself.
+        # YAML writes the mapping itself, so every mapping is taken as the encodings and wrapped: build a set from the
+        # mapping (`SizeSetDeclaration.model_validate({...})`), as YAML does, not by keyword (`encodings={...}` fails).
         return {"encodings": cast(object, data)} if isinstance(data, Mapping) else data

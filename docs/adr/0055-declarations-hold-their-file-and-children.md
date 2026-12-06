@@ -87,7 +87,7 @@ Where the children are held (the user chose B):
 
 ## Consequences
 
-- `engine/tests/specification_tree.py` reads from the nine starting points and checks that each of the 877 YAML files is read exactly once.
+- `tools/tests/specification_tree.py` reads from the nine starting points and checks that each of the 877 YAML files is read exactly once.
 - Checks that need another file (references, `flags`, `table`, C types, D13, merging an extension) are still the next step (0035). The node tree is step 3.
 - A directory that no list names is not reported.
 - `ExtensionDeclaration` keeps `description` and `depends` and has no children. The import contracts in `tools/` read every `extension.yaml` with it.
@@ -96,6 +96,6 @@ Where the children are held (the user chose B):
   - The FP and VECTOR extension `module.py` files are in `.jscpd.json` `ignore`. Their runs of child fields match as text, but 4 of the 7 types differ, and a shared parent would group them by shape.
   - `bedrock.declaration.main` imports `DirectoryDeclaration` under `TYPE_CHECKING`, to break the import cycle with `bedrock.declaration.directory`.
   - A child field is written `Annotated[ChildT, Child("leaves")]`, and an optional one `Annotated[ChildT | None, Child(".", optional=True)]`, with the mark `Child` in `bedrock.declaration.child`.
-  - The open frame of the list files is `GenericItemCollectionDeclaration[ItemT]` in `bedrock.declaration.item_collection`; the base `extensions` list is `GenericItemCollectionDeclaration[ExtensionDeclaration]`.
+  - The open frame of the list files is `GenericItemCollectionDeclaration[ItemT]` in `bedrock.declaration.item_collection`; the base `extensions` list is `ExtensionCollectionDeclaration`, which closes `GenericItemCollectionDeclaration[ExtensionDeclaration]`.
   - `bedrock.declaration.item_collection` keeps a private `_Item` mark beside `GenericItemCollectionDeclaration`.
   - The open frames of the control register and event class lists are bound by `DirectoryDeclaration`, because their items share no open frame.

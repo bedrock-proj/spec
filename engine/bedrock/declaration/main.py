@@ -34,8 +34,9 @@ class Declaration(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
 
-# A function rather than a method: a model then has no name of its own besides pydantic's `model_*`, so a YAML key
-# (C ABI `memory_order` has `load`) can be a field. The exception is a name of the model's metaclass: pydantic looks a
+# A function rather than a method: `load` then takes none of a model's names, so a YAML key (C ABI `memory_order` has
+# `load`) can be a field. A model's names are pydantic's `model_*`, and a `DirectoryDeclaration` adds `FILE`,
+# `references` and `hold`. The exception is a name of the model's metaclass: pydantic looks a
 # field's default up on the class, finds the metaclass attribute, and takes it as the default. A field for the key
 # `register` (ABCMeta.register) is therefore `register_` with the alias `register`.
 def load[DeclarationT: DirectoryDeclaration](declaration: type[DeclarationT], directory: Path) -> DeclarationT:

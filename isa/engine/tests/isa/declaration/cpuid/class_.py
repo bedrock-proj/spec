@@ -20,5 +20,10 @@ def test_every_cpuid_class_reads(path: Path) -> None:
 
 
 def test_rejects_an_event_class() -> None:
-    with pytest.raises(DeclarationLoadError):
+    with pytest.raises(DeclarationLoadError) as raised:
         load(CpuidClassDeclaration, ISA / "event/NMI")
+    # `isa/event/NMI` has no `leaf.yaml`, so the class file itself must be among the errors.
+    class_errors = [
+        error for error in raised.value.exceptions if any(note.endswith("class.yaml") for note in error.__notes__)
+    ]
+    assert any("extra_forbidden" in str(error) for error in class_errors)
