@@ -1,13 +1,16 @@
+from collections import Counter
 from pathlib import Path
 from typing import Annotated, Generic, TypeVar
 
 import pytest
-from pydantic import TypeAdapter, ValidationError
+from pydantic import Discriminator, Tag, TypeAdapter, ValidationError
 
 from bedrock.declaration.child import Child
 from bedrock.declaration.directory import DirectoryDeclaration
+from bedrock.declaration.key_discriminator import KeyDiscriminator
 from bedrock.declaration.load_error import DeclarationLoadError
 from bedrock.declaration.main import load, validate
+from tests.specification import files_read
 
 
 class _Leaf(DirectoryDeclaration):
@@ -53,6 +56,32 @@ class _FiledTree(DirectoryDeclaration):
 
     first: Annotated[_Leaf, Child("a")]
     second: Annotated[_Leaf, Child("b")]
+
+
+class _OtherLeaf(DirectoryDeclaration):
+    FILE = "leaf.yaml"
+
+    y: int
+
+
+class _UnionParent(DirectoryDeclaration):
+    FILE = None
+
+    leaf: Annotated[
+        Annotated[_Leaf, Tag("x")] | Annotated[_OtherLeaf, Tag("y")],
+        Discriminator(KeyDiscriminator({"y": _OtherLeaf}, default="x")),
+        Child("a"),
+    ]
+
+
+class _ExactUnionParent(DirectoryDeclaration):
+    FILE = None
+
+    leaf: Annotated[
+        Annotated[_Leaf, Tag("x")] | Annotated[_OtherLeaf, Tag("y")],
+        Discriminator(KeyDiscriminator({"x": _Leaf, "y": _OtherLeaf})),
+        Child("a"),
+    ]
 
 
 ChildT = TypeVar("ChildT", bound=DirectoryDeclaration, covariant=True)
@@ -204,3 +233,57 @@ def test_validate_raises_its_own_error_when_every_child_reads(tmp_path: Path) ->
     _write(tmp_path / "c/leaf.yaml", "x: 1\n")
     with pytest.raises(ValidationError):
         validate(_Middle, {"y": "two"}, tmp_path)
+
+
+def test_a_union_child_takes_the_branch_its_key_marks(tmp_path: Path) -> None:
+    _write(tmp_path / "x/a/leaf.yaml", "x: 1\n")
+    _write(tmp_path / "y/a/leaf.yaml", "y: 2\n")
+    leaf = load(_UnionParent, tmp_path / "x").leaf
+    assert type(leaf) is _Leaf and leaf.x == 1
+    other = load(_UnionParent, tmp_path / "y").leaf
+    assert type(other) is _OtherLeaf and other.y == 2
+
+
+def test_a_union_child_reads_its_file_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write(tmp_path / "a/leaf.yaml", "y: 2\n")
+    assert files_read(monkeypatch, _UnionParent, tmp_path) == Counter([tmp_path / "a/leaf.yaml"])
+
+
+def test_a_union_child_that_no_branch_takes_is_its_file_error(tmp_path: Path) -> None:
+    _write(tmp_path / "a/leaf.yaml", "x: 1\ny: 2\n")
+    with pytest.raises(DeclarationLoadError) as caught:
+        load(_ExactUnionParent, tmp_path)
+    (error,) = caught.value.exceptions
+    assert "the file is none of the declarations it can be" in str(error)
+    assert _notes(caught.value) == [str(tmp_path / "a/leaf.yaml")]
+
+
+def test_a_broken_union_child_is_reported_with_its_branch_errors(tmp_path: Path) -> None:
+    _write(tmp_path / "a/leaf.yaml", "y: two\n")
+    with pytest.raises(DeclarationLoadError) as caught:
+        load(_UnionParent, tmp_path)
+    (error,) = caught.value.exceptions
+    assert isinstance(error, ValidationError)
+    assert [line["loc"] for line in error.errors()] == [("y",)]
+    assert _notes(caught.value) == [str(tmp_path / "a/leaf.yaml")]
+
+
+def test_rejects_union_branches_with_different_files() -> None:
+    with pytest.raises(TypeError, match="have the same FILE"):
+        TypeAdapter(
+            Annotated[
+                Annotated[_Leaf, Tag("x")] | Annotated[_Middle, Tag("y")],
+                Discriminator(KeyDiscriminator({"y": _Middle}, default="x")),
+                Child("a"),
+            ]
+        )
+
+
+def test_rejects_an_untagged_union_branch() -> None:
+    with pytest.raises(TypeError, match="Annotated\\[ChildT, Tag"):
+        TypeAdapter(Annotated[_Leaf | _OtherLeaf, Child("a")])
+
+
+def test_rejects_a_union_child_without_a_discriminator() -> None:
+    with pytest.raises(TypeError, match="discriminated by a function"):
+        TypeAdapter(Annotated[Annotated[_Leaf, Tag("x")] | Annotated[_OtherLeaf, Tag("y")], Child("a")])

@@ -8,7 +8,8 @@ from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.register.group import RegisterGroupDeclaration
 from tests.specification import ISA, read_mapping
 
-FILES = sorted(ISA.rglob("group.yaml"))
+# A group directory of an extension that adds to a base group has a `group.yaml` that writes `augments`.
+FILES = sorted(path for path in ISA.rglob("group.yaml") if "augments" not in read_mapping(path))
 
 
 def test_groups_of_every_module() -> None:

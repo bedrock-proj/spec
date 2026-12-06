@@ -1,5 +1,6 @@
 slots:
   - name: FRAME_CONTROL
+    augments: !ref isa/event/frame#FRAME_CONTROL
     layout:
       pattern: "__________________________________________________L_____________"
       fields:

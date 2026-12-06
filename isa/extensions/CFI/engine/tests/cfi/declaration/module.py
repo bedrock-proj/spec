@@ -4,6 +4,8 @@ from bedrock.cfi.declaration.control_register_fragment import ControlRegisterFra
 from bedrock.cfi.declaration.event.frame_fragment import ProcessorEventFrameFragmentDeclaration
 from bedrock.cfi.declaration.module import ModuleDeclaration
 from bedrock.declaration.main import load
+from bedrock.isa.declaration.register.group import RegisterGroupDeclaration
+from bedrock.isa.declaration.register.group_augments import RegisterGroupAugmentsDeclaration
 from tests.specification import ISA, extension_files, files_read
 
 CFI = ISA / "extensions/CFI"
@@ -14,8 +16,8 @@ def test_reads_cfi() -> None:
     assert type(module.event.frame) is ProcessorEventFrameFragmentDeclaration
     assert type(module.control_registers.items["UINFO"]) is ControlRegisterFragmentDeclaration
     groups = module.registers.groups.items
-    assert groups["HIDDEN"].group is None
-    assert groups["LINK_KEY"].group is not None
+    assert type(groups["HIDDEN"].group) is RegisterGroupAugmentsDeclaration
+    assert type(groups["LINK_KEY"].group) is RegisterGroupDeclaration
     assert len(module.instructions.items) == 8
 
 

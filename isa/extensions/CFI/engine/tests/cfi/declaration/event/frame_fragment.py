@@ -10,6 +10,7 @@ from tests.specification import ISA
 def test_frame_fragment_reads() -> None:
     (slot,) = load(ProcessorEventFrameFragmentDeclaration, ISA / "extensions/CFI/event").slots
     assert slot.name == "FRAME_CONTROL"
+    assert (slot.augments.path, slot.augments.members) == (("event", "frame"), ("FRAME_CONTROL",))
     assert isinstance(slot.layout, GenericBitLayoutPatternDeclaration)
     assert [field.name for field in slot.layout.fields] == ["SAVED_LANDING_PENDING"]
 

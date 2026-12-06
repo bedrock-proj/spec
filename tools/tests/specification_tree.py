@@ -52,7 +52,7 @@ def test_the_starting_points_read_every_file() -> None:
         for path in directory.rglob("*.yaml")
         if not any(engine in path.parents for engine in engines)
     ]
-    assert len(every) == 877
+    assert len(every) == 885
     assert paths == Counter(every)
 
 
@@ -112,4 +112,4 @@ def test_each_file_holds_the_references_written_in_it() -> None:
             written = 0 if read.FILE is None else _tagged(read_yaml(place / read.FILE))
             assert len(read.references) == written, place
             total += written
-    assert total == 4709
+    assert total == 4719

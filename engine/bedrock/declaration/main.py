@@ -86,10 +86,23 @@ def read_declaration[DeclarationT: DirectoryDeclaration](
 
     When it fails, its own errors, noted with its path, join the reading's errors, and its `ValidationError` is raised.
     """
-    path = reading.directory if declaration.FILE is None else reading.directory / declaration.FILE
+    return read_chosen_declaration(declaration.FILE, lambda _: declaration, reading)
+
+
+def read_chosen_declaration[DeclarationT: DirectoryDeclaration](
+    file: str | None, choose: Callable[[object], type[DeclarationT] | None], reading: DeclarationReading
+) -> DeclarationT:
+    """Read at the reading's directory the declaration that `choose` gives for the data of `file` there, or of `{}`
+    when `file` is `None`, as `read_declaration` reads it. The file is read once. Data for which `choose` gives none
+    fails as the file's error."""
+    path = reading.directory if file is None else reading.directory / file
     references: list[SpecificationReferenceDeclaration] = []
     try:
-        data: object = {} if declaration.FILE is None else _read_file(path)
+        data: object = {} if file is None else _read_file(path)
+        declaration = choose(data)
+        if declaration is None:
+            failure = PydanticCustomError("declaration_choice", "the file is none of the declarations it can be")
+            raise ValidationError.from_exception_data(str(path), [{"type": failure, "loc": (), "input": data}])
         result = declaration.model_validate(data, context=reading.context(references))
     except ValidationError as error:
         _collect(error, path, reading)
@@ -135,7 +148,8 @@ def _collect(error: ValidationError, place: Path, reading: DeclarationReading) -
 # Rebuilt from its type and context, a line keeps its type. Every line that comes here has one of pydantic's types: a
 # field or model check raises `ValueError` (`value_error`), and the one custom type a field raises, `CHILD_FAILED`, is
 # dropped before. pydantic takes a custom error's type and template only as literals, so a custom type could not be
-# rebuilt as itself. The custom errors of a file that is missing or not YAML are that file's only line, never rebuilt.
+# rebuilt as itself. The custom errors of a file that is missing, not YAML or none of the declarations it can be are
+# that file's only line, never rebuilt.
 def _detail(line: ErrorDetails) -> InitErrorDetails:
     detail: InitErrorDetails = {"type": line["type"], "loc": line["loc"], "input": line["input"]}
     if "ctx" in line:

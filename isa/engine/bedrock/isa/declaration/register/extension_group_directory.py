@@ -1,15 +1,19 @@
-"""A register group directory of an extension: `group.yaml` when the group is new, and the registers listed beside
-it."""
+"""A register group directory of an extension: `group.yaml`, the group itself or the base group it adds to, and the
+registers listed beside it."""
 
 from typing import Annotated, Generic, TypeVar
 
+from pydantic import Discriminator, Tag
+
 from bedrock.declaration.child import Child
 from bedrock.declaration.directory import DirectoryDeclaration
+from bedrock.declaration.key_discriminator import KeyDiscriminator
 from bedrock.isa.declaration.register.collection import (
     GenericRegisterCollectionDeclaration,
     RegisterCollectionDeclaration,
 )
 from bedrock.isa.declaration.register.group import RegisterGroupDeclaration
+from bedrock.isa.declaration.register.group_augments import RegisterGroupAugmentsDeclaration
 from bedrock.isa.declaration.register.main import GenericRegisterDeclaration
 
 RegisterCollectionT = TypeVar(
@@ -21,12 +25,17 @@ RegisterCollectionT = TypeVar(
 
 # A module closes this frame with its register list.
 class GenericRegisterExtensionGroupDirectoryDeclaration(DirectoryDeclaration, Generic[RegisterCollectionT]):  # noqa: UP046
-    """A register group an extension adds registers to. `group` is the group itself, written only for a group the
-    extension adds; a base group's directory has none."""
+    """A register group an extension adds registers to. `group` is the group itself for a group the extension adds,
+    and the base group it adds to otherwise, told apart by the key `augments`."""
 
     FILE = None
 
-    group: Annotated[RegisterGroupDeclaration | None, Child(".", optional=True)]
+    group: Annotated[
+        Annotated[RegisterGroupDeclaration, Tag("group")]
+        | Annotated[RegisterGroupAugmentsDeclaration, Tag("augments")],
+        Discriminator(KeyDiscriminator({"augments": RegisterGroupAugmentsDeclaration}, default="group")),
+        Child("."),
+    ]
     registers: Annotated[RegisterCollectionT, Child(".")]
 
 

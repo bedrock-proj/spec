@@ -1,3 +1,4 @@
+augments: !ref isa/control_registers/UINFO
 layout:
   pattern: "_______________________________L________________________________"
   fields:

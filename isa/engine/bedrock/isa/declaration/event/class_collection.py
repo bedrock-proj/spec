@@ -9,7 +9,7 @@ from bedrock.isa.declaration.event.class_ import ProcessorEventClassDeclaration
 ClassT = TypeVar("ClassT", bound=DirectoryDeclaration, covariant=True)
 
 
-# A module closes this frame with its item type: an extension's items are directories without `class.yaml`.
+# A module closes this frame with its item type: an extension's items are the base classes it adds events to.
 class GenericProcessorEventClassCollectionDeclaration(
     GenericItemCollectionDeclaration[ClassT],
     Generic[ClassT],  # noqa: UP046
