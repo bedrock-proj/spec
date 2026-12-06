@@ -2,9 +2,6 @@
 
 from typing import Self
 
-from pydantic import GetCoreSchemaHandler
-from pydantic_core import CoreSchema, core_schema
-
 # pylatexenc ships no types; this file and latex_string.py are the places the engine calls it.
 from pylatexenc.latexwalker import (  # pyright: ignore[reportMissingTypeStubs]
     LatexMathNode,
@@ -12,16 +9,14 @@ from pylatexenc.latexwalker import (  # pyright: ignore[reportMissingTypeStubs]
     LatexWalkerParseError,
 )
 
+from bedrock.declaration.string import DeclarationString
 
-class LatexMathString(str):
+
+class LatexMathString(DeclarationString):
     """The source of one LaTeX math formula, without `$`. Reading it checks that it is one formula and that its groups
     close."""
 
     __slots__ = ()
-
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source: object, handler: GetCoreSchemaHandler) -> CoreSchema:
-        return core_schema.no_info_after_validator_function(cls._parse, core_schema.str_schema())
 
     @classmethod
     def _parse(cls, text: str) -> Self:
