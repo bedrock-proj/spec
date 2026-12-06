@@ -7,4 +7,5 @@ def test_extensions_with_an_engine_and_their_packages() -> None:
         "FP": "bedrock.fp",
         "FPTRANSA": "bedrock.fptransa",
         "VECTOR": "bedrock.vector",
+        "VECTORFP": "bedrock.vectorfp",
     }

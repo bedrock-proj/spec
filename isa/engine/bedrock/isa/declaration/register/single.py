@@ -1,17 +1,13 @@
 """One register of a register group, as opposed to numbered registers."""
 
-from typing import Generic, Literal, TypeVar
+from typing import Generic, TypeVar
 
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.layout.main import BitLayoutDeclaration
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.register.reset import RegisterResetDeclaration
-
-# The roles the base module gives a register. A module that adds a role closes the frame with a wider union.
-type RegisterRole = Literal[
-    "code_segment", "data_segment", "flags", "program_counter", "stack_pointer", "stack_segment"
-]
+from bedrock.isa.declaration.register.role import RegisterRole
 
 RoleT = TypeVar("RoleT", covariant=True)
 

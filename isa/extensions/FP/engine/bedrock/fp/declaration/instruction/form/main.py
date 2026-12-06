@@ -46,4 +46,4 @@ type _Payload = Annotated[
 
 
 class InstructionFormDeclaration(GenericInstructionFormDeclaration[_Fixed, _Payload]):
-    """A form of FP, or of a module that builds on FP."""
+    """A form of FP."""

@@ -20,6 +20,7 @@ from bedrock.isa.declaration.instruction.form.field.relative_target import (
 )
 from bedrock.isa.declaration.instruction.form.field.size import InstructionFormSizeFieldDeclaration
 from bedrock.isa.declaration.instruction.form.field.table import InstructionFormTableFieldDeclaration
+from bedrock.isa.declaration.instruction.form.fixed.main import InstructionFormFixedOperandDeclaration
 from bedrock.isa.declaration.instruction.form.fixed.next_instruction import (
     InstructionFormNextInstructionFixedOperandDeclaration,
 )
@@ -36,6 +37,7 @@ from bedrock.isa.declaration.instruction.form.payload.cpuid_index import (
 from bedrock.isa.declaration.instruction.form.payload.immediate import (
     InstructionFormImmediatePayloadOperandDeclaration,
 )
+from bedrock.isa.declaration.instruction.form.payload.main import InstructionFormPayloadOperandDeclaration
 from bedrock.isa.declaration.instruction.form.payload.relative_target import (
     InstructionFormRelativeTargetPayloadOperandDeclaration,
 )
@@ -69,8 +71,8 @@ type _Payload = Annotated[
     Field(discriminator="kind"),
 ]
 
-FixedT = TypeVar("FixedT", covariant=True)
-PayloadT = TypeVar("PayloadT", covariant=True)
+FixedT = TypeVar("FixedT", bound=InstructionFormFixedOperandDeclaration, covariant=True)
+PayloadT = TypeVar("PayloadT", bound=InstructionFormPayloadOperandDeclaration, covariant=True)
 
 
 # A module adds a fixed kind (VECTOR `address`) or a payload kind (FP `float_constant`) by closing this frame with the

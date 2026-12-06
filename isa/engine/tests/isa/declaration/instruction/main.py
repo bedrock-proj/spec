@@ -12,8 +12,7 @@ from bedrock.isa.declaration.instruction.implicit.stack import InstructionImplic
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
 from tests.specification import ISA
 
-# FP and the modules that build on it (FPTRANSA, VECTORFP) read their instructions with FP's type, and VECTOR with its
-# own.
+# FP, FPTRANSA, VECTOR and VECTORFP read their instructions with their own types.
 FILES = sorted(
     path
     for path in ISA.glob("**/instructions/*/instruction.yaml")

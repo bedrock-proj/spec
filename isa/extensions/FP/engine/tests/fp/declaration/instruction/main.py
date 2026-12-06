@@ -12,10 +12,7 @@ from tests.specification import ISA
 
 FP = ISA / "extensions/FP"
 
-# VECTORFP builds on FP and adds no instruction keys of its own, so FP's type reads its instructions too.
-FILES = sorted(
-    [*FP.glob("instructions/*/instruction.yaml"), *(FP.parent / "VECTORFP").glob("instructions/*/instruction.yaml")]
-)
+FILES = sorted(FP.glob("instructions/*/instruction.yaml"))
 
 
 def _minimal(**keys: object) -> dict[str, object]:
@@ -23,11 +20,11 @@ def _minimal(**keys: object) -> dict[str, object]:
     return {"title": "t", "description": "d", "forms": [form], **keys}
 
 
-def test_instructions_of_fp_and_vectorfp() -> None:
-    assert len(FILES) == 87
+def test_instructions_of_fp() -> None:
+    assert len(FILES) == 50
 
 
-@pytest.mark.parametrize("path", FILES, ids=lambda path: f"{path.parents[2].name}/{path.parent.name}")
+@pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_instruction_reads(path: Path) -> None:
     load(InstructionDeclaration, path)
 

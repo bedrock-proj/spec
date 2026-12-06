@@ -2,7 +2,8 @@
 
 from typing import Literal
 
-from bedrock.isa.declaration.register.single import GenericSingleRegisterDeclaration, RegisterRole
+from bedrock.isa.declaration.register.role import RegisterRole
+from bedrock.isa.declaration.register.single import GenericSingleRegisterDeclaration
 
 
 class SingleRegisterDeclaration(GenericSingleRegisterDeclaration[RegisterRole | Literal["fflags"]]):

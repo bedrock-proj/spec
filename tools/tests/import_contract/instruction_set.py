@@ -7,7 +7,15 @@ from bedrock.import_contract.instruction_set import InstructionSetForbiddenContr
 # `lint-imports` sets up import-linter's settings (its timer among them) before it checks a contract.
 configure()
 
-PACKAGES = ["bedrock.isa", "bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.elf"]
+PACKAGES = [
+    "bedrock.isa",
+    "bedrock.cfi",
+    "bedrock.fp",
+    "bedrock.fptransa",
+    "bedrock.vector",
+    "bedrock.vectorfp",
+    "bedrock.elf",
+]
 SESSION: dict[str, object] = {"root_packages": ["bedrock"]}
 
 
@@ -20,7 +28,9 @@ def _kept(importer: str, imported: str) -> bool:
     return contract.check(graph, verbose=False).kept
 
 
-@pytest.mark.parametrize("importer", ["bedrock.isa", "bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector"])
+@pytest.mark.parametrize(
+    "importer", ["bedrock.isa", "bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.vectorfp"]
+)
 def test_every_instruction_set_package_is_a_source(importer: str) -> None:
     assert not _kept(importer, "bedrock.elf")
 

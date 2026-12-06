@@ -7,7 +7,7 @@ from bedrock.import_contract.extension import ExtensionImportContract
 # `lint-imports` sets up import-linter's settings (its timer among them) before it checks a contract.
 configure()
 
-PACKAGES = ["bedrock.isa", "bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
+PACKAGES = ["bedrock.isa", "bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector", "bedrock.vectorfp"]
 
 
 def _graph(*imports: tuple[str, str]) -> ImportGraph:
@@ -28,6 +28,10 @@ def test_keeps_imports_the_depends_allow() -> None:
     assert _kept(("bedrock.fp", "bedrock.isa"), ("bedrock.fptransa", "bedrock.fp"))
 
 
+def test_keeps_imports_of_every_module_in_the_depends() -> None:
+    assert _kept(("bedrock.vectorfp", "bedrock.fp"), ("bedrock.vectorfp", "bedrock.vector"))
+
+
 @pytest.mark.parametrize(
     "imports",
     [
@@ -35,6 +39,7 @@ def test_keeps_imports_the_depends_allow() -> None:
         [("bedrock.fp", "bedrock.vector")],
         [("bedrock.fp", "bedrock.fptransa")],
         [("bedrock.fptransa", "bedrock.cfi")],
+        [("bedrock.vectorfp", "bedrock.fptransa")],
         # Through a module it may import, FPTRANSA still must not reach VECTOR.
         [("bedrock.fptransa", "bedrock.fp"), ("bedrock.fp", "bedrock.vector")],
     ],
