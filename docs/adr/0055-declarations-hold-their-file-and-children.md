@@ -90,7 +90,7 @@ Where the children are held (the user chose B):
 ## Consequences
 
 - `tools/tests/specification_tree.py` reads from the nine starting points and checks that each of the 885 YAML files is read exactly once.
-- Checks that need another file (references, `flags`, `table`, C types, D13, merging an extension) are still the next step (0035). The node tree is step 3.
+- Checks that need another file (references, `flags`, `table`, C types, D13, merging an extension) are the node tree, step 3 (0058).
 - A directory that no list names is not reported.
 - `ExtensionDeclaration` keeps `description` and `depends` and has no children. The import contracts in `tools/` read every `extension.yaml` with it.
 - A child of one of several types, a tagged union, is read as 0057 describes.

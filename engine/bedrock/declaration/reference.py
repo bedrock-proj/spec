@@ -42,6 +42,13 @@ class SpecificationReferenceDeclaration(Declaration):
             "members": tuple(members.split(".")) if members else (),
         }
 
+    @property
+    def text(self) -> str:
+        """The reference as YAML writes it after `!ref`."""
+        path = "".join(f"/{part}" for part in self.path)
+        members = f"#{'.'.join(self.members)}" if self.members else ""
+        return f"{self.spec}{path}{members}"
+
     @model_validator(mode="after")
     def _hold(self, info: ValidationInfo) -> Self:
         # The file's declaration takes the list when its file is validated.

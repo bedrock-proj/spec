@@ -28,4 +28,4 @@ Decided by the user, who accepted the builder's recommendations: option A, and t
 
 ## Consequences
 
-- Merging a fragment into its base item reads two files and belongs to a later step (0035).
+- The node tree joins a fragment to its base item, which reads two files (0058).

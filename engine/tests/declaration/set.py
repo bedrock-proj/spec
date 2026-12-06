@@ -68,3 +68,22 @@ def test_references_are_parsed() -> None:
 def test_integer_set_rejects(value: object) -> None:
     with pytest.raises(ValidationError):
         ScalarSetDeclaration[int].model_validate(value)
+
+
+DOMAIN = ["A", "B", "C", "D"]
+
+
+@pytest.mark.parametrize(
+    ("value", "chosen", "missing"),
+    [
+        (["C", "A"], ["A", "C"], []),
+        ({"start": "B", "end": "C"}, ["B", "C"], []),
+        ({"start": "C"}, ["C", "D"], []),
+        ([["D"], "A"], ["A", "D"], []),
+        (["A", "X"], ["A"], ["X"]),
+        ({"start": "B", "end": "X"}, [], ["X"]),
+        ({"start": "C", "end": "B"}, [], ["C"]),
+    ],
+)
+def test_chosen_names_members_of_a_domain_in_its_order(value: object, chosen: list[str], missing: list[str]) -> None:
+    assert ScalarSetDeclaration[str].model_validate(value).chosen(DOMAIN) == (chosen, missing)

@@ -1,5 +1,6 @@
 """A set of scalars: a scalar, a range, a list of scalars, or a list of all three."""
 
+from collections.abc import Sequence
 from typing import Annotated, cast
 
 from pydantic import Strict, model_validator
@@ -34,3 +35,26 @@ class ScalarSetDeclaration[ScalarT](Declaration):
             else:
                 members["values"].append(item)
         return members
+
+    def chosen(self, domain: Sequence[ScalarT]) -> tuple[list[ScalarT], list[ScalarT]]:
+        """The members of `domain` this set names, in `domain`'s order, and the scalars it names that `domain` lacks. A
+        range runs in `domain`'s order from `start` to `end`, or to the last member without `end`."""
+        chosen: set[ScalarT] = set()
+        missing: list[ScalarT] = [value for value in self.values if value not in domain]
+        chosen.update(value for value in self.values if value in domain)
+        for range_ in self.ranges:
+            ends = [range_.start] if range_.end is None else [range_.start, range_.end]
+            absent = [end for end in ends if end not in domain]
+            if absent:
+                missing.extend(absent)
+                continue
+            first = domain.index(range_.start)
+            last = len(domain) - 1 if range_.end is None else domain.index(range_.end)
+            if last < first:
+                missing.append(range_.start)
+            chosen.update(domain[first : last + 1])
+        for inner in self.sets:
+            members, absent = inner.chosen(domain)
+            chosen.update(members)
+            missing.extend(absent)
+        return [member for member in domain if member in chosen], missing

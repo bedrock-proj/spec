@@ -46,3 +46,10 @@ def test_rejects_a_string_that_is_not_a_reference(text: str) -> None:
 def test_rejects_a_reference_written_as_plain_text() -> None:
     with pytest.raises(ValidationError, match=r"a reference is written `!ref <path>`, not as plain text: 'isa/size#Q'"):
         SpecificationReferenceDeclaration.model_validate("isa/size#Q")
+
+
+@pytest.mark.parametrize(
+    "text", ["isa/registers/GENERAL/R0", "isa/size#SIZE_BWLQ", "c/abi/registers/return#CLASS", "elf"]
+)
+def test_text_is_the_reference_as_written(text: str) -> None:
+    assert SpecificationReferenceDeclaration.model_validate(TaggedSpecificationReference(text)).text == text

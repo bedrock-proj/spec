@@ -146,6 +146,14 @@ source_modules = ["bedrock.declaration"]
 forbidden_modules = ["bedrock.*"]
 
 [[tool.importlinter.contracts]]
+name = "The common node types know no specification or module"
+type = "forbidden"
+source_modules = ["bedrock.node"]
+# Every package under `bedrock` but the common declaration types, which a node holds.
+forbidden_modules = ["bedrock.*"]
+ignore_imports = ["bedrock.node.** -> bedrock.declaration.**"]
+
+[[tool.importlinter.contracts]]
 name = "A module imports only the extensions its extension.yaml depends on"
 type = "extension_depends"
 

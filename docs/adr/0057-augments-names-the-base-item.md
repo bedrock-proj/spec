@@ -40,5 +40,5 @@ The builder made these calls while building, and they are listed here for the us
 ## Consequences
 
 - Reading starts at the same nine places (0055) and reads 885 YAML files, each once. The declarations hold 4,719 references (0056).
-- The node tree resolves each `augments` reference to find the base item to add to (step 3).
+- The node tree resolves each `augments` reference, seen from the base module, to find the base item to add to (0058).
 - Reading a union child depends on the shape of the tagged-union schema that pydantic 2.12 builds for a callable discriminator. A pydantic version change may break it; the tests of `Child` would fail.

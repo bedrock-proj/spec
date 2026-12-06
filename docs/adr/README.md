@@ -59,3 +59,4 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0055 | [Declarations hold their file and their children](0055-declarations-hold-their-file-and-children.md) | Accepted |
 | 0056 | [A file's declaration holds the references written in its file](0056-a-file-declaration-holds-its-references.md) | Accepted |
 | 0057 | [An extension's addition to a base item names it with `augments`](0057-augments-names-the-base-item.md) | Accepted |
+| 0058 | [The node tree joins the modules and checks what crosses files](0058-the-node-tree-joins-the-modules-and-checks-across-files.md) | Accepted |

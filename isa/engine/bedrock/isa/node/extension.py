@@ -1,0 +1,43 @@
+"""An extension as a node: its item in the base module's list, joined to what it adds in its directory."""
+
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from bedrock.declaration.main import Declaration
+from bedrock.isa.declaration.extension import ExtensionDeclaration
+from bedrock.isa.node.extension_addition import ExtensionAdditionNode
+from bedrock.node.failure import NodeFailure
+from bedrock.node.file import NodeFile
+from bedrock.node.main import Node
+from bedrock.node.reference import NodeReference
+
+if TYPE_CHECKING:
+    from bedrock.node.tree import SpecificationTree
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ExtensionNode(Node):
+    """`isa/extensions/<X>`: `declaration` is the extension's `extension.yaml`, read from the base module's list, and
+    `addition` what the extension adds in its directory, whose children are this node's."""
+
+    declaration: ExtensionDeclaration
+    addition: ExtensionAdditionNode
+
+    def children(self) -> Mapping[str, Node]:
+        return self.addition.children()
+
+    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+        return self.addition.member(names, tree)
+
+    def files(self) -> Iterator[NodeFile]:
+        yield self.file(self.declaration)
+        yield from self.addition.files()
+
+    def references(self) -> Iterator[NodeReference]:
+        for depended in self.declaration.depends:
+            yield NodeReference(depended, nodes=(ExtensionNode,))
+        yield from self.addition.references()
+
+    def check(self, tree: "SpecificationTree") -> Iterator[NodeFailure]:
+        return self.addition.check(tree)
