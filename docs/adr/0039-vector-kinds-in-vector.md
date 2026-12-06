@@ -10,7 +10,7 @@ The design gave the fixed `kind: address` branch and the payload `kind: displace
 
 ## Decision
 
-The two branches move to VECTOR. The base form's open frame takes `FixedT` as well as `PayloadT`; VECTOR has closed form and instruction classes; `displacement` leaves FP's payload union. VECTOR instructions are read with VECTOR's types; VECTORFP was to keep being read with FP's types.
+The two branches move to VECTOR. The base form's open frame takes `FixedT` as well as `PayloadT`; VECTOR has closed form and instruction classes; `displacement` leaves FP's payload union. VECTOR instructions are read with VECTOR's types. The fixed and payload `kind` are type parameters of one record each (0033), and VECTORFP closes the open frames itself with both FP's and VECTOR's words.
 
 Decided by the user (A).
 
@@ -27,4 +27,4 @@ A B option, a VECTORFP engine merging FP and VECTOR by mixins, was dropped becau
 
 ## Consequences
 
-- Amended by 0033: the branches stay VECTOR's (design §6), but the fixed and payload `kind` became type parameters of one record each (commit 439120d92), and VECTORFP closes the open frames itself with both FP's and VECTOR's words rather than being read with FP's types.
+- The base module's types reject VECTOR's fixed `address` and payload `displacement`.

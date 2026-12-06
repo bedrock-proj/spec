@@ -1,4 +1,4 @@
-# 0049. A union with an operand name chooses its branch by the value's shape
+# 0049. A union with an operand name chooses its branch with a discriminator
 
 Status: Accepted
 Date: 2026-12-06
@@ -10,7 +10,7 @@ Three places hold an operand name (0042) as one branch of a union: form field `w
 
 ## Decision
 
-Each of the three unions has a callable `Discriminator` that chooses one branch by the shape of the value, and a `Tag` on each branch. A wrong name gives one error, at the place followed by a short tag (`('forms', 1, 'fields', 1, 'width', 'name')`), and the name branch stays `InstructionOperandName`.
+Each of the three unions has a callable `Discriminator` that chooses one branch, and a `Tag` on each branch: `width` by the `!ref` tag (0053), `repcc_observes` and `flags.read` by the shape of the value. A wrong name gives one error, at the place followed by a short tag (`('forms', 1, 'fields', 1, 'width', 'name')`), and the name branch stays `InstructionOperandName`.
 
 Decided by the user (C).
 
@@ -26,4 +26,4 @@ Decided by the user (C).
 ## Consequences
 
 - A branch that is not chosen is not tried, so it cannot add a name to the used names (0044).
-- Amended by 0053: `width` chooses its branch by the `!ref` tag, and its name branch adds the name grammar before the operand check; "by the shape of the value" no longer holds for `width`.
+- `width`'s name branch checks the name grammar (0053) before the operand.

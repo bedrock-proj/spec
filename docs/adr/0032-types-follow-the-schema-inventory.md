@@ -6,7 +6,7 @@ Source: Engine structure design (failure criteria, §2, §3); conversation of 20
 
 ## Context
 
-The schema inventory (0002) gives, for every kind of YAML file, every place and its type. The engine's types are written by hand and read by agents and type checkers, so the path of a file and the name of a type should say what they are.
+The schema inventory gives, for every kind of YAML file, every place and its type. The engine's types are written by hand and read by agents and type checkers, so the path of a file and the name of a type should say what they are.
 
 ## Decision
 

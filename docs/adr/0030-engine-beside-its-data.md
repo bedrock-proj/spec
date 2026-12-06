@@ -53,4 +53,3 @@ The user then chose the lower-cased directory name.
 ## Consequences
 
 - import-linter contracts can name module packages (0031).
-- The loader picks an extension's root node type by the directory-name-to-package rule (0036).

@@ -5,7 +5,6 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | Number | Title | Status |
 |---|---|---|
 | 0001 | [Record decisions in ADRs](0001-record-decisions-in-adrs.md) | Accepted |
-| 0002 | [The schema, not YAML tags, types the values](0002-schema-types-yaml-values.md) | Superseded by 0053 |
 | 0003 | [D1: An instruction form has one encoding](0003-d1-instruction-form-has-one-encoding.md) | Accepted |
 | 0004 | [D2: `width: size` follows the form's size operand](0004-d2-size-width-follows-size-operand.md) | Accepted |
 | 0005 | [D3: `variants[].bytes` sets the byte count of the payload item of the same key](0005-d3-variant-bytes-size-payload.md) | Accepted |
@@ -39,12 +38,11 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0033 | [Extensions close open frames, only where they widen a place](0033-extensions-close-open-frames.md) | Accepted |
 | 0034 | [Fragment files have fragment types](0034-fragment-types.md) | Accepted |
 | 0035 | [Loading a file checks it and the names inside it](0035-load-one-file-and-its-names.md) | Accepted |
-| 0036 | [A parent node's type knows its children's class](0036-parent-node-knows-child-class.md) | Accepted |
 | 0037 | [One `KeyDiscriminator` chooses a branch by its key](0037-key-discriminator.md) | Accepted |
 | 0038 | [The C ABI memory order types are named for C lowering](0038-c-abi-memory-order-type-names.md) | Accepted |
 | 0039 | [VECTOR's fixed `address` and payload `displacement` move to VECTOR](0039-vector-kinds-in-vector.md) | Accepted |
 | 0040 | [The YAML key `register` is the field `register_`](0040-register-key-alias.md) | Accepted |
-| 0041 | [Layout fields: the linear address field is its own record, and the frame has no bound](0041-layout-field-records.md) | Accepted |
+| 0041 | [Layout fields: the linear address field is its own record](0041-layout-field-records.md) | Accepted |
 | 0042 | [Same-file names are checked by their type and the validation context](0042-same-file-names-by-type-and-context.md) | Accepted |
 | 0043 | [EA variants encode every field of their form; `EXT` is split](0043-ea-variants-encode-every-field.md) | Accepted |
 | 0044 | [Every root operand is used, recorded in the validation context](0044-every-root-operand-is-used.md) | Accepted |
@@ -52,7 +50,7 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0046 | [Names in a list collection do not repeat](0046-list-collection-names-do-not-repeat.md) | Accepted |
 | 0047 | [The layout field type parameter has a Protocol bound and a default](0047-layout-field-parameter-bound-and-default.md) | Accepted |
 | 0048 | [Declaration string types share one parent](0048-declaration-strings-share-one-parent.md) | Accepted |
-| 0049 | [A union with an operand name chooses its branch by the value's shape](0049-operand-name-unions-choose-by-shape.md) | Accepted |
+| 0049 | [A union with an operand name chooses its branch with a discriminator](0049-operand-name-unions-choose-by-shape.md) | Accepted |
 | 0050 | [Step 2 reads D6, D11 and the form letters strictly](0050-step-2-reads-d6-d11-and-form-letters-strictly.md) | Accepted |
 | 0051 | [The `operands` key is a type that rejects `computed`](0051-the-operands-key-is-a-type-that-rejects-computed.md) | Accepted |
 | 0052 | [One helper finds repeated items, on `collections.Counter`](0052-one-helper-finds-repeated-items.md) | Accepted |

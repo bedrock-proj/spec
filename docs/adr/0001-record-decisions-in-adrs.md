@@ -12,9 +12,9 @@ The next steps (same-file name checks, the node tree and loader) bring decisions
 
 ## Decision
 
-Record each decision as an Architecture Decision Record in `docs/adr/NNNN-<kebab-title>.md`, in English, committed. `docs/adr/README.md` lists them. The decisions made so far are written backwards from their records (0002–0042).
+Record each decision as an Architecture Decision Record in `docs/adr/NNNN-<kebab-title>.md`, in English, committed. `docs/adr/README.md` lists them. The decisions made so far are written backwards from their records (0003–0042).
 
-Each record has a Status (`Accepted` or `Superseded by NNNN`), a Date, a Source, and the sections Context, Decision, Options considered and Consequences. Options considered lists only options found in the records, each with its costs on the same criteria; where none was recorded it says so. Decision ends by saying who decided.
+Each record has a Status (`Accepted`), a Date, a Source, and the sections Context, Decision, Options considered and Consequences. Options considered lists only options found in the records, each with its costs on the same criteria; where none was recorded it says so. Decision ends by saying who decided.
 
 The working documents stay working documents and are not committed.
 
@@ -25,10 +25,10 @@ Decided by the user. The location, the language and the format are the builder's
 | Criterion | ADRs in the repository | One project design document in the repository | As now: working documents and code comments |
 |---|---|---|---|
 | Reasons kept in the repository | For each decision, with its alternatives and costs | Yes, but each rewrite buries the earlier reasoning in git history | No |
-| When a decision changes | A new ADR; the old one is marked superseded | The document is rewritten | The working document is rewritten |
+| When a decision changes | A new ADR; the record it replaces is deleted | The document is rewritten | The working document is rewritten |
 | Added work | About a page per decision, one directory | Keeping one document in step with the code | None |
 
 ## Consequences
 
 - Decisions that were never written with their alternatives say `Not recorded.` under Options considered rather than reconstructing them.
-- A changed decision gets a new ADR; the old one stays, with its status changed.
+- A changed decision gets a new ADR. A record it replaces is deleted; a record it changes in part is edited to state only what holds. No record keeps a decision marked as wrong or replaced.

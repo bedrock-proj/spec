@@ -1,4 +1,4 @@
-# 0041. Layout fields: the linear address field is its own record, and the frame has no bound
+# 0041. Layout fields: the linear address field is its own record
 
 Status: Accepted
 Date: 2026-12-06
@@ -14,20 +14,13 @@ Instruction and EA form fields are written in the YAML as layout field lists (D5
 
 - The common layout field's `description` is required again, and a layout's `fields` is required; every layout in the data has them.
 - The linear address field is a record of its own, `PageTableLinearAddressBitLayoutFieldDeclaration {name, letter, kind: index | offset | sign}`.
-- The layout frame's field parameter `FieldT` is covariant with no bound; the frame reads none of the field's keys.
+- The layout frame's field parameter `FieldT` is covariant; its bound is 0047.
 - The common layout field's `kind` stays optional: one open frame `GenericBitLayoutFieldDeclaration[KindT]` with `kind: KindT | None = None`, closed with `Never` where there is no `kind`.
 - Instruction form fields and EA form fields are records of their own (`InstructionFormFieldDeclaration`, `EaFormFieldDeclaration`), not children of the layout field.
 
-Decided by the user: no bound, and `kind` optional (both the builder's recommendations). Form and EA fields as their own records is the builder's call.
+Decided by the user: `kind` optional (the builder's recommendation). Form and EA fields as their own records is the builder's call.
 
 ## Options considered
-
-The bound:
-
-| Criterion | No bound | A `{name, letter}` base class |
-|---|---|---|
-| Classes | None added | One added; the common field and the linear address field inherit it, and it is the bound |
-| Cost | A wrong argument such as `BitLayoutDeclaration[int]` passes type checking | The only code using the base is the bound |
 
 The context `kind`:
 
@@ -39,6 +32,4 @@ The context `kind`:
 
 ## Consequences
 
-- This replaces D22's first engine change, which split the common field into a name-and-letter type and a described subtype (0024).
 - Tests check that a layout without fields and a field without a description are rejected, and that a linear address field rejects a description and requires `kind`.
-- Amended by 0047: the layout frame's field type parameter now has a Protocol bound (`name`, `letter`) and a default; the "no bound" above no longer holds.

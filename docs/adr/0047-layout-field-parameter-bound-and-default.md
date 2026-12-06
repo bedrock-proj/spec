@@ -6,7 +6,7 @@ Source: Design "2단계: 같은 파일 안 이름 확인" (working document); co
 
 ## Context
 
-The layout check (0045) reads each field's `letter` and `name`, so the layout frame `GenericBitLayoutPatternDeclaration[FieldT]` needs a field type parameter that mypy knows has them. 0041 gave the parameter no bound, since the frame then read none of the field's keys. The page table's linear address field (D22) is a record of its own (0041) but also has `letter` and `name`.
+The layout check (0045) reads each field's `letter` and `name`, so the layout frame `GenericBitLayoutPatternDeclaration[FieldT]` needs a field type parameter that mypy knows has them. The parameter had no bound, since the frame then read none of the field's keys. The page table's linear address field (D22) is a record of its own (0041) but also has `letter` and `name`.
 
 pydantic 2.12.5 raises `PydanticSchemaGenerationError` at class definition when a generic model's TypeVar has only a Protocol bound (reproduced). The list collection type (`type ListCollection[ItemT: Named] = Annotated[…]`, 0046) does not have this problem.
 
@@ -25,4 +25,4 @@ Decided by the user (마).
 
 ## Consequences
 
-- Amends 0041: the frame's field parameter has a bound, and the frame reads `letter` and `name`. A wrong argument such as `GenericBitLayoutPatternDeclaration[int]` now fails type checking.
+- The frame reads `letter` and `name`. A wrong argument such as `GenericBitLayoutPatternDeclaration[int]` now fails type checking.

@@ -6,7 +6,7 @@ Source: Design "참조에 `!ref` 태그 붙이기" (working document); final rev
 
 ## Context
 
-0002 kept the YAML free of tags: the engine's schema says which values are references, and where a place takes a reference or something else, the engine tells them apart by the value's shape. The final review of step 2 found the shape test wrong at form field `width`: it took a string with `/` as a reference, but the reference grammar also accepts `isa#Q`, which has none. Reading a file alone still did not tell a reference from a name.
+The YAML had no tags: the engine's schema said which values are references, and where a place took a reference or something else, the engine told them apart by the value's shape. The final review of step 2 found the shape test wrong at form field `width`: it took a string with `/` as a reference, but the reference grammar also accepts `isa#Q`, which has none. Reading a file alone still did not tell a reference from a name.
 
 ## Decision
 
@@ -59,7 +59,6 @@ The name branches of `width` and `excluded`:
 
 ## Consequences
 
-- Supersedes 0002. The YAML freeze was lifted for this change only and holds again after it.
-- Amends 0049: `width` chooses its branch by the tag, not by the value's shape.
+- The YAML freeze was lifted for this change only and holds again after it.
 - `tests.specification` reads YAML through the engine's `read_yaml`, so the tag is registered in one place.
 - The name grammar applies only to `width` and `excluded`; other name places are unchanged.

@@ -10,7 +10,7 @@ An instruction form held a list of `variants`, each with its own bit string, sha
 
 ## Decision
 
-An instruction form has no variants: one form, one encoding. Each variant of the 13 forms becomes a form of its own. EA forms keep their variants (EXT stays one form, U-084).
+An instruction form has no variants: one form, one encoding. Each variant of the 13 forms becomes a form of its own. EA forms keep their variants.
 
 Decided by the user, who first suggested dropping variants altogether and then limited it to instruction forms.
 
@@ -26,5 +26,4 @@ Decided by the user, who first suggested dropping variants altogether and then l
 ## Consequences
 
 - Applied to the YAML on 2026-12-06: instruction forms went from 778 to 793 (with D4–D8, 456 files changed in all). A comparison of the YAML before and after, normalized by two independent pieces of code, found no difference; PyYAML (YAML 1.1) and ruamel (YAML 1.2) read the same values from every changed file.
-- An EA form's field may be used by only some of its variants; the letter check for EA forms is per form, not per variant (0042).
-- Amended by 0043: EXT is split into EXT and EXTDISP, and each EA variant encodes every field of its form; the line above no longer holds.
+- How EA variants use the fields of their form is 0043.

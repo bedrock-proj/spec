@@ -6,7 +6,7 @@ Source: Engine structure design (goals, constraints, failure criteria); conversa
 
 ## Context
 
-The engine reads one YAML declaration file as the types the schema inventory gives (0002, 0032). The tools already in the project were pydantic 2.12 (a dependency: `extra="forbid"` rejects unknown keys, `Literal` fits fixed words, a callable `Discriminator` tells branches apart by shape, `RootModel` fits list collections), ruamel.yaml 0.18 (YAML 1.2, line and column on each node), lark 1.3.1 and hatchling. The user set that types must stand up for static checking: when the types are not right the code falls apart, agents' code above all. The design counts it as failure when mypy strict (with the pydantic plugin) or pyright strict cannot see a model's fields; assembling classes at run time (registered unions, `create_model`) is such a failure.
+The engine reads one YAML declaration file as the types the schema inventory gives (0032). The tools already in the project were pydantic 2.12 (a dependency: `extra="forbid"` rejects unknown keys, `Literal` fits fixed words, a callable `Discriminator` tells branches apart by shape, `RootModel` fits list collections), ruamel.yaml 0.18 (YAML 1.2, line and column on each node), lark 1.3.1 and hatchling. The user set that types must stand up for static checking: when the types are not right the code falls apart, agents' code above all. The design counts it as failure when mypy strict (with the pydantic plugin) or pyright strict cannot see a model's fields; assembling classes at run time (registered unions, `create_model`) is such a failure.
 
 ## Decision
 
@@ -20,6 +20,6 @@ Not recorded.
 
 ## Consequences
 
-- The schema's "a model rejects keys it does not name" from 0002 is `extra="forbid"`.
+- A model rejects keys it does not name: `extra="forbid"`.
 - A YAML key named like an attribute of the model's metaclass needs an alias (0040).
 - How extensions widen these classes without assembling them at run time is 0033.

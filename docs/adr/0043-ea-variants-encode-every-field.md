@@ -23,7 +23,7 @@ Every variant of an EA form encodes exactly the form's field letters (rule A), a
 
 Each list file names `EXTDISP` right after `EXT`. The 10 relocations that named `isa/ea/EA/EXT` name `isa/ea/EA/EXTDISP`. The 6 TeX references to `EXT`, in the effective address chapters of the base, FP and VECTOR, add a reference to `EXTDISP`.
 
-This partly reverses U-084 (EXT as one form), D1's "EXT stays one form" and the line in 0003's Consequences. A check by the builder found this after the choice; the builder told the user, who kept E. The user approved the titles, descriptions and TeX wording.
+This partly reverses U-084 (EXT as one form) and D1's "EXT stays one form". A check by the builder found this after the choice; the builder told the user, who kept E. The user approved the titles, descriptions and TeX wording.
 
 Decided by the user (E with rule A, then 가). The builder first proposed B; the user rejected it because a letter dropped from a variant passes silently, and the builder then laid out B, D and E.
 

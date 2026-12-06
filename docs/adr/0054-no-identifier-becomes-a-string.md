@@ -35,4 +35,4 @@ Decided by the user (B).
 
 - pydantic reading a field name as a YAML key is pydantic's own behaviour and is not checked.
 - The checker matches names, not types: any attribute called `model_fields` is rejected.
-- Still open: the extension directory name to package rule (0030, 0036, `bedrock.import_contract.package`) turns a string into a package name with plain string code, which the checker does not see.
+- Still open: `bedrock.import_contract.package` in `tools/` finds an extension's package from its directory with plain string code, which the checker does not see.

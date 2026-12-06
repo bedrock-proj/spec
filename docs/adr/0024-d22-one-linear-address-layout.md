@@ -33,5 +33,5 @@ D, after C was set aside: the widest linear address as one common layout and `ro
 ## Consequences
 
 - Applied to the YAML on 2026-12-06. Both parsers read the same values; `descriptors` is unchanged; in each format, the layout with the levels above the root put into SIGN is bit for bit the old `va_layout`, and `root_level` is the old first level.
-- The engine first split the common layout field into a name-and-letter type and a described subtype for this; that is replaced by 0041, where the linear address field is a record of its own.
+- The linear address field is a record of its own (0041).
 - Checking that `root_level` names an index field is a same-file check (0042).
