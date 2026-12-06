@@ -5,12 +5,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-import bedrock.declaration.main
 from bedrock.declaration.load_error import DeclarationLoadError
 from bedrock.declaration.main import load
 from bedrock.isa.declaration.instruction.collection import InstructionCollectionDeclaration
 from bedrock.isa.declaration.module.main import ModuleDeclaration
-from tests.specification import ISA
+from tests.specification import ISA, files_read
 
 
 def test_reads_the_base_module() -> None:
@@ -25,15 +24,7 @@ def test_reads_the_base_module() -> None:
 
 
 def test_reads_every_base_file(monkeypatch: pytest.MonkeyPatch) -> None:
-    read = bedrock.declaration.main.read_yaml
-    paths: list[Path] = []
-
-    def recorded(path: Path) -> object:
-        paths.append(path)
-        return read(path)
-
-    monkeypatch.setattr(bedrock.declaration.main, "read_yaml", recorded)
-    load(ModuleDeclaration, ISA)
+    paths = files_read(monkeypatch, ModuleDeclaration, ISA)
     engine = ISA / "engine"
     extensions = ISA / "extensions"
     expected = {
@@ -41,7 +32,7 @@ def test_reads_every_base_file(monkeypatch: pytest.MonkeyPatch) -> None:
         for path in ISA.rglob("*.yaml")
         if engine not in path.parents and (path.parent == extensions or extensions not in path.parents)
     }
-    assert Counter(paths) == Counter(expected)
+    assert paths == Counter(expected)
 
 
 def _instructions(directory: Path) -> None:

@@ -4,6 +4,7 @@ Every engine root's `tests` directory is part of one `tests` namespace package, 
 `tests.specification`.
 """
 
+from collections import Counter
 from collections.abc import Iterable
 from copy import deepcopy
 from pathlib import Path
@@ -12,7 +13,9 @@ from typing import cast
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import Declaration, read_yaml, validate
+import bedrock.declaration.main
+from bedrock.declaration.directory import DirectoryDeclaration
+from bedrock.declaration.main import Declaration, load, read_yaml, validate
 
 SPECIFICATION = Path(__file__).resolve().parents[2]
 ISA = SPECIFICATION / "isa"
@@ -23,6 +26,22 @@ C_ABI = SPECIFICATION / "c/abi"
 def read_mapping(path: Path) -> dict[str, object]:
     """The YAML file at `path`, whose root is a mapping, as plain data."""
     return cast(dict[str, object], read_yaml(path))
+
+
+def files_read(
+    monkeypatch: pytest.MonkeyPatch, declaration: type[DirectoryDeclaration], directory: Path
+) -> Counter[Path]:
+    """The files that loading `declaration` at `directory` reads, each with the number of times it is read."""
+    read = bedrock.declaration.main.read_yaml
+    paths: Counter[Path] = Counter()
+
+    def recorded(path: Path) -> object:
+        paths[path] += 1
+        return read(path)
+
+    monkeypatch.setattr(bedrock.declaration.main, "read_yaml", recorded)
+    load(declaration, directory)
+    return paths
 
 
 def item_files(paths: Iterable[Path]) -> list[Path]:

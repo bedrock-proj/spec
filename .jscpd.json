@@ -21,6 +21,8 @@
   "ignore": [
     "**/__pycache__/**",
     "c/abi/engine/bedrock/c_abi/preservation.py",
-    "c/abi/engine/bedrock/c_abi/returns.py"
+    "c/abi/engine/bedrock/c_abi/returns.py",
+    "isa/extensions/FP/engine/bedrock/fp/declaration/module.py",
+    "isa/extensions/VECTOR/engine/bedrock/vector/declaration/module.py"
   ]
 }
