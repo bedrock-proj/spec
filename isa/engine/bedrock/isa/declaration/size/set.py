@@ -16,8 +16,5 @@ class SizeSetDeclaration(Declaration):
     @model_validator(mode="before")
     @classmethod
     def _wrap(cls, data: object) -> object:
-        # YAML writes the mapping itself; keyword construction hands over `encodings`.
-        if not isinstance(data, Mapping):
-            return data
-        mapping = cast(Mapping[object, object], data)
-        return mapping if set(mapping) == {"encodings"} else {"encodings": mapping}
+        # YAML writes the mapping itself.
+        return {"encodings": cast(object, data)} if isinstance(data, Mapping) else data
