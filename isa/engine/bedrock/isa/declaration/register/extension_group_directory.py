@@ -20,7 +20,7 @@ RegisterCollectionT = TypeVar(
 
 
 # A module closes this frame with its register list.
-class GenericExtensionRegisterGroupDirectoryDeclaration(DirectoryDeclaration, Generic[RegisterCollectionT]):  # noqa: UP046
+class GenericRegisterExtensionGroupDirectoryDeclaration(DirectoryDeclaration, Generic[RegisterCollectionT]):  # noqa: UP046
     """A register group an extension adds registers to. `group` is the group itself, written only for a group the
     extension adds; a base group's directory has none."""
 
@@ -30,7 +30,7 @@ class GenericExtensionRegisterGroupDirectoryDeclaration(DirectoryDeclaration, Ge
     registers: Annotated[RegisterCollectionT, Child(".")]
 
 
-class ExtensionRegisterGroupDirectoryDeclaration(
-    GenericExtensionRegisterGroupDirectoryDeclaration[RegisterCollectionDeclaration]
+class RegisterExtensionGroupDirectoryDeclaration(
+    GenericRegisterExtensionGroupDirectoryDeclaration[RegisterCollectionDeclaration]
 ):
     """A register group of an extension that adds no register roles (CFI, VECTOR)."""

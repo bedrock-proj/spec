@@ -10,7 +10,7 @@ Some extension files add to a base item instead of declaring one: `isa/extension
 
 ## Decision
 
-An extension file that adds to a base item is read with a type of its own for fragments, named with `Fragment` and with a matching file name (`ControlRegisterFragmentDeclaration` in `cfi/declaration/control_register_fragment.py`, `ProcessorEventFrameFragmentDeclaration` in `cfi/declaration/event/frame_fragment.py`). CFI's `control_registers` list and CFI's `event/` declaration know statically that the child is a fragment (0055). These two files are the only fragments. The extensions' event class directories (`isa/extensions/{CFI,FP,VECTOR}/event/EXCEPTION/`) add events to the base `EXCEPTION` class and have no `class.yaml`; each is the base's file-less `ExtensionProcessorEventClassDirectoryDeclaration`, which holds only the list of the events it adds (0055).
+An extension file that adds to a base item is read with a type of its own for fragments, named with `Fragment` and with a matching file name (`ControlRegisterFragmentDeclaration` in `cfi/declaration/control_register_fragment.py`, `ProcessorEventFrameFragmentDeclaration` in `cfi/declaration/event/frame_fragment.py`). CFI's `control_registers` list and CFI's `event/` declaration know statically that the child is a fragment (0055). These two files are the only fragments. The extensions' event class directories (`isa/extensions/{CFI,FP,VECTOR}/event/EXCEPTION/`) add events to the base `EXCEPTION` class and have no `class.yaml`; each is the base's file-less `ProcessorEventExtensionClassDirectoryDeclaration`, which holds only the list of the events it adds (0055).
 
 Required keys are the keys that every base file of that kind has; the builder extracts the list from the data and shows it to the user.
 

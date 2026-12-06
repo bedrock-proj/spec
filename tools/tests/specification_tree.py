@@ -33,7 +33,7 @@ STARTING_POINTS: list[tuple[type[DirectoryDeclaration], Path]] = [
     (bedrock.fptransa.declaration.module.ModuleDeclaration, EXTENSIONS / "FPTRANSA"),
     (bedrock.vector.declaration.module.ModuleDeclaration, EXTENSIONS / "VECTOR"),
     (bedrock.vectorfp.declaration.module.ModuleDeclaration, EXTENSIONS / "VECTORFP"),
-    (bedrock.isa.declaration.module.extension.ExtensionModuleDeclaration, EXTENSIONS / "WAIT"),
+    (bedrock.isa.declaration.module.extension.ModuleExtensionDeclaration, EXTENSIONS / "WAIT"),
     (bedrock.elf.declaration.specification.SpecificationDeclaration, ELF),
     (bedrock.c_abi.declaration.specification.SpecificationDeclaration, C_ABI),
 ]

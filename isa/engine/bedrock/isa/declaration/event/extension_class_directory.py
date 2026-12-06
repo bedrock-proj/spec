@@ -7,7 +7,7 @@ from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.isa.declaration.event.collection import ProcessorEventCollectionDeclaration
 
 
-class ExtensionProcessorEventClassDirectoryDeclaration(DirectoryDeclaration):
+class ProcessorEventExtensionClassDirectoryDeclaration(DirectoryDeclaration):
     """The events an extension adds to a base event class, listed in the class's directory."""
 
     FILE = None

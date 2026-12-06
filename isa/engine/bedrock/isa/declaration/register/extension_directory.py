@@ -4,13 +4,13 @@ from typing import Annotated
 
 from bedrock.declaration.child import Child
 from bedrock.declaration.directory import DirectoryDeclaration
-from bedrock.isa.declaration.register.extension_group_collection import ExtensionRegisterGroupCollectionDeclaration
+from bedrock.isa.declaration.register.extension_group_collection import RegisterExtensionGroupCollectionDeclaration
 
 
-class ExtensionRegisterDirectoryDeclaration(DirectoryDeclaration):
+class RegisterExtensionDirectoryDeclaration(DirectoryDeclaration):
     """The register groups of an extension that adds no register roles or formats (CFI, VECTOR), with their
     registers."""
 
     FILE = None
 
-    groups: Annotated[ExtensionRegisterGroupCollectionDeclaration, Child(".")]
+    groups: Annotated[RegisterExtensionGroupCollectionDeclaration, Child(".")]
