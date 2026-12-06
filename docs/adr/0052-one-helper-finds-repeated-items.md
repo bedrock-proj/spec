@@ -25,3 +25,4 @@ Decided by the user.
 ## Consequences
 
 - The helper takes strings, which is what every caller passes, so that `sorted` accepts them.
+- A fifth place, the list file's `_distinct` in `bedrock.declaration.directory_collection` (`count`), was missed at first; it uses the helper too.

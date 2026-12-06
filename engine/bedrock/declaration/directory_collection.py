@@ -5,6 +5,7 @@ from typing import Self, cast
 
 from pydantic import model_validator
 
+from bedrock.declaration.list_collection import repeated_items
 from bedrock.declaration.main import Declaration
 
 
@@ -21,7 +22,7 @@ class DirectoryCollectionDeclaration(Declaration):
 
     @model_validator(mode="after")
     def _distinct(self) -> Self:
-        repeated = sorted({name for name in self.names if self.names.count(name) > 1})
+        repeated = repeated_items(self.names)
         if repeated:
             raise ValueError(f"names written twice: {repeated}")
         return self
