@@ -13,7 +13,7 @@ import bedrock.isa.declaration.module.main
 import bedrock.vector.declaration.module
 import bedrock.vectorfp.declaration.module
 from bedrock.declaration.directory import DirectoryDeclaration
-from tests.specification import C_ABI, ELF, ISA, SPECIFICATION, files_read
+from tests.specification import C_ABI, ELF, ISA, files_read
 
 EXTENSIONS = ISA / "extensions"
 
@@ -36,11 +36,13 @@ def test_the_starting_points_read_every_file() -> None:
     for declaration, directory in STARTING_POINTS:
         with pytest.MonkeyPatch.context() as monkeypatch:
             paths += files_read(monkeypatch, declaration, directory)
+    # Every module and ABI keeps its engine in `engine/` of its directory, as `extension_files` takes it.
+    engines = [directory / "engine" for _, directory in STARTING_POINTS]
     every = [
         path
         for directory in (ISA, ELF, C_ABI)
         for path in directory.rglob("*.yaml")
-        if "engine" not in path.relative_to(SPECIFICATION).parts
+        if not any(engine in path.parents for engine in engines)
     ]
     assert len(every) == 877
     assert paths == Counter(every)

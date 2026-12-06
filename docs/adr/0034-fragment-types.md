@@ -10,7 +10,7 @@ Some extension files add to a base item instead of declaring one: `isa/extension
 
 ## Decision
 
-An extension file that adds to a base item is read with a type of its own for fragments, named with `Fragment` and with a matching file name (`ControlRegisterFragmentDeclaration` in `cfi/declaration/control_register_fragment.py`, `ProcessorEventFrameFragmentDeclaration` in `cfi/declaration/event/frame_fragment.py`). CFI's `control_registers` collection and CFI's root node know statically that the child is a fragment. The extensions' event class directories (`isa/extensions/{CFI,FP,VECTOR}/event/EXCEPTION/`), which add events to the base `EXCEPTION` class without a `class.yaml`, are fragment nodes too.
+An extension file that adds to a base item is read with a type of its own for fragments, named with `Fragment` and with a matching file name (`ControlRegisterFragmentDeclaration` in `cfi/declaration/control_register_fragment.py`, `ProcessorEventFrameFragmentDeclaration` in `cfi/declaration/event/frame_fragment.py`). CFI's `control_registers` list and CFI's `event/` declaration know statically that the child is a fragment (0055). These two files are the only fragments. The extensions' event class directories (`isa/extensions/{CFI,FP,VECTOR}/event/EXCEPTION/`) add events to the base `EXCEPTION` class and have no `class.yaml`; each is the base's file-less `ExtensionProcessorEventClassDirectoryDeclaration`, which holds only the list of the events it adds (0055).
 
 Required keys are the keys that every base file of that kind has; the builder extracts the list from the data and shows it to the user.
 
@@ -20,7 +20,7 @@ Decided by the user, who accepted the builder's recommendations: option A, and t
 
 | Criterion | A. A type for fragments | B. Every field optional | C. Mark fragments in the YAML |
 |---|---|---|---|
-| Parent node knows statically | Yes: CFI's `control_registers` and root say the child is a fragment | Yes, but the type is loose | Yes |
+| Parent declaration knows statically | Yes: CFI's `control_registers` and `event/` say the child is a fragment | Yes, but the type is loose | Yes |
 | Required keys | Kept | Missed in base files too | Kept |
 | Cost | Two fragment types | Loses strictness | Reopens the freeze |
 
