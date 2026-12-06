@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.isa.declaration.event.class_ import ProcessorEventClassDeclaration
 from tests.specification import ISA, item_files
 
@@ -27,4 +27,4 @@ def test_frame_type_is_optional() -> None:
 
 def test_rejects_a_cpuid_key() -> None:
     with pytest.raises(ValidationError):
-        ProcessorEventClassDeclaration.model_validate({"value": 0, "description": "d", "leaf": 0})
+        validate(ProcessorEventClassDeclaration, {"value": 0, "description": "d", "leaf": 0}, ISA / "event/NMI")

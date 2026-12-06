@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.isa.declaration.event.main import ProcessorEventDeclaration
 from tests.specification import ISA, item_files, read_mapping
 
@@ -32,4 +32,4 @@ def test_frame_type_is_a_reference() -> None:
 def test_rejects_a_saved_pc_it_does_not_know() -> None:
     data = read_mapping(ISA / "event/EXCEPTION/ALIGNMENT_FAULT/event.yaml")
     with pytest.raises(ValidationError):
-        ProcessorEventDeclaration.model_validate({**data, "saved_pc": "previous"})
+        validate(ProcessorEventDeclaration, {**data, "saved_pc": "previous"}, ISA / "event/EXCEPTION/ALIGNMENT_FAULT")

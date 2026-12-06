@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.isa.declaration.cpuid.leaf import CpuidLeafDeclaration
 from tests.specification import ISA, item_files, read_mapping
 
@@ -22,4 +22,4 @@ def test_every_leaf_reads(path: Path) -> None:
 def test_rejects_a_string_leaf() -> None:
     data = read_mapping(FILES[0])
     with pytest.raises(ValidationError):
-        CpuidLeafDeclaration.model_validate({**data, "leaf": "0"})
+        validate(CpuidLeafDeclaration, {**data, "leaf": "0"}, FILES[0].parent)
