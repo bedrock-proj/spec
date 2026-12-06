@@ -22,7 +22,7 @@ class KeyDiscriminator:
     # pydantic names the discriminator by `__name__` when it builds the union's validator.
     @property
     def __name__(self) -> str:
-        return f"{type(self).__name__}({', '.join(self._marks)})"
+        return f"KeyDiscriminator({', '.join(self._marks)})"
 
     def __call__(self, value: object) -> str | None:
         if isinstance(value, Mapping):

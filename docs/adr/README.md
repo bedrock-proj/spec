@@ -57,3 +57,4 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0051 | [The `operands` key is a type that rejects `computed`](0051-the-operands-key-is-a-type-that-rejects-computed.md) | Accepted |
 | 0052 | [One helper finds repeated items, on `collections.Counter`](0052-one-helper-finds-repeated-items.md) | Accepted |
 | 0053 | [References carry a `!ref` tag](0053-references-carry-a-ref-tag.md) | Accepted |
+| 0054 | [No identifier becomes a string, checked by a test in `tools/`](0054-no-identifier-becomes-a-string.md) | Accepted |
