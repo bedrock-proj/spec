@@ -21,7 +21,7 @@ Only adding the rule or leaving it out was considered.
 | Criterion | Add | Leave out |
 |---|---|---|
 | Two items of one name | Rejected at the list | Pass; a reference cannot tell which |
-| Cost | One shared annotated type on every list collection place; it does the job the list file's duplicate check (`DirectoryCollectionDeclaration`) does | None |
+| Cost | One shared annotated type on every list collection place; it does the job the list file's duplicate check (`GenericItemCollectionDeclaration`) does | None |
 
 ## Consequences
 

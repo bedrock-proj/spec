@@ -6,7 +6,8 @@ from pydantic import ValidationError
 from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.item_collection import GenericItemCollectionDeclaration
 from bedrock.declaration.load_error import DeclarationLoadError
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, read_yaml, validate
+from tests.specification import SPECIFICATION
 
 
 class _Leaf(DirectoryDeclaration):
@@ -80,3 +81,41 @@ def test_rejects_items_written_as_a_key(tmp_path: Path) -> None:
     _write(tmp_path / "A/leaf.yaml", "x: 1\n")
     with pytest.raises(DeclarationLoadError):
         load(_LeafCollection, tmp_path)
+
+
+def test_rejects_a_mapping_item(tmp_path: Path) -> None:
+    _write(tmp_path / "leaf_list.yaml", "[{name: A}]\n")
+    with pytest.raises(DeclarationLoadError):
+        load(_LeafCollection, tmp_path)
+
+
+class _Bare(DirectoryDeclaration):
+    FILE = None
+
+
+class _BareCollection(GenericItemCollectionDeclaration[_Bare]):
+    FILE = "bare_list.yaml"
+
+
+# Every YAML file whose root is a list is a list file.
+FILES = sorted(
+    path
+    for root in ("isa", "elf", "c/abi")
+    for path in (SPECIFICATION / root).rglob("*.yaml")
+    if "engine" not in path.relative_to(SPECIFICATION).parts and isinstance(read_yaml(path), list)
+)
+
+
+def test_list_files() -> None:
+    assert len(FILES) == 73
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(SPECIFICATION)))
+def test_every_list_file_reads(path: Path) -> None:
+    validate(_BareCollection, read_yaml(path), path.parent)
+
+
+def test_keeps_the_order_of_a_list_file() -> None:
+    path = SPECIFICATION / "isa/instructions/instruction.yaml"
+    names = validate(_BareCollection, read_yaml(path), path.parent).names
+    assert names[:3] == ["ABS", "ADC", "ADD"]
