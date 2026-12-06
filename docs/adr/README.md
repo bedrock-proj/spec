@@ -57,3 +57,4 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0053 | [References carry a `!ref` tag](0053-references-carry-a-ref-tag.md) | Accepted |
 | 0054 | [No identifier becomes a string, checked by a test in `tools/`](0054-no-identifier-becomes-a-string.md) | Accepted |
 | 0055 | [Declarations hold their file and their children](0055-declarations-hold-their-file-and-children.md) | Accepted |
+| 0056 | [A file's declaration holds the references written in its file](0056-a-file-declaration-holds-its-references.md) | Accepted |

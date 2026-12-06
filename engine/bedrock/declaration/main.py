@@ -17,6 +17,7 @@ from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 # their type parameters' bounds, which Python evaluates only when asked.
 if TYPE_CHECKING:
     from bedrock.declaration.directory import DirectoryDeclaration
+    from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
 
 def read_yaml(path: Path) -> object:
@@ -48,7 +49,8 @@ def validate[DeclarationT: Declaration](
 ) -> DeclarationT:
     """Validate `data` as `declaration`, with a context of its own that the checks of one file share.
 
-    Its children are read from `directory`. When one fails, raise a `DeclarationLoadError` with the errors of every
+    Its children are read from `directory`, and a `DirectoryDeclaration` holds the references validated in `data`.
+    Without `directory` it holds none. When a child fails, raise a `DeclarationLoadError` with the errors of every
     file that failed, and those of `data` noted with `directory`.
     """
     if directory is None:
@@ -56,13 +58,21 @@ def validate[DeclarationT: Declaration](
     place = directory
 
     def validated(reading: DeclarationReading) -> DeclarationT:
+        references: list[SpecificationReferenceDeclaration] = []
         try:
-            return declaration.model_validate(data, context=reading.context())
+            result = declaration.model_validate(data, context=reading.context(references))
         except ValidationError as error:
             # Without a failed child, the error is the data's alone, and is raised as it is.
             if reading.errors:
                 _collect(error, place, reading)
             raise
+        # Only a `DirectoryDeclaration` holds the references of its data. Its module imports this one, so it is
+        # imported when `validate` runs.
+        from bedrock.declaration.directory import DirectoryDeclaration
+
+        if isinstance(result, DirectoryDeclaration):
+            result.hold(references)
+        return result
 
     return _read_below(directory, validated)
 
@@ -71,16 +81,20 @@ def read_declaration[DeclarationT: DirectoryDeclaration](
     declaration: type[DeclarationT], reading: DeclarationReading
 ) -> DeclarationT:
     """Read `declaration` at the reading's directory: its file there, or `{}` when it has none, and every child below.
+    The declaration holds the references validated in its file.
 
     When it fails, its own errors, noted with its path, join the reading's errors, and its `ValidationError` is raised.
     """
     path = reading.directory if declaration.FILE is None else reading.directory / declaration.FILE
+    references: list[SpecificationReferenceDeclaration] = []
     try:
         data: object = {} if declaration.FILE is None else _read_file(path)
-        return declaration.model_validate(data, context=reading.context())
+        result = declaration.model_validate(data, context=reading.context(references))
     except ValidationError as error:
         _collect(error, path, reading)
         raise
+    result.hold(references)
+    return result
 
 
 def _read_below[ResultT](directory: Path, read: Callable[[DeclarationReading], ResultT]) -> ResultT:

@@ -1,11 +1,12 @@
 """A path into the declaration tree, written in YAML as a string with the `!ref` tag."""
 
 import re
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import ValidationInfo, model_validator
 
 from bedrock.declaration.main import Declaration
+from bedrock.declaration.reading import DeclarationReading
 from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 
 _PATTERN = re.compile(
@@ -16,7 +17,8 @@ _PATTERN = re.compile(
 class SpecificationReferenceDeclaration(Declaration):
     """`<spec>/<path>#<member>.<member>`. The path names a directory or a `<path>.yaml` file; members are optional.
 
-    Parsing does not look the target up.
+    Parsing does not look the target up. In a file that a reading validates, the reference adds itself to the file's
+    list of references.
     """
 
     spec: Literal["isa", "elf", "c/abi"]
@@ -39,3 +41,11 @@ class SpecificationReferenceDeclaration(Declaration):
             "path": tuple(match["path"].split("/")[1:]),
             "members": tuple(members.split(".")) if members else (),
         }
+
+    @model_validator(mode="after")
+    def _hold(self, info: ValidationInfo) -> Self:
+        # The file's declaration takes the list when its file is validated.
+        references = DeclarationReading.references(info)
+        if references is not None:
+            references.append(self)
+        return self
