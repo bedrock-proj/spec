@@ -4,9 +4,9 @@ from collections.abc import Mapping
 from typing import Annotated, Generic, TypeVar, cast
 
 from pydantic import GetCoreSchemaHandler, ValidationInfo, model_validator
-from pydantic_core import CoreSchema, core_schema
+from pydantic_core import CoreSchema, PydanticCustomError, core_schema
 
-from bedrock.declaration.child import read_child
+from bedrock.declaration.child import child_type, read_child
 from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.directory_collection import DirectoryCollectionDeclaration
 
@@ -20,9 +20,14 @@ def _writes_items(data: object) -> bool:
 class _Item:
     # The mark of an item: its value is its name, and the item is read at `<name>/` from `ItemT.FILE`.
     def __get_pydantic_core_schema__(self, source: object, handler: GetCoreSchemaHandler) -> CoreSchema:
-        def read(name: object, info: ValidationInfo) -> object:
+        item = child_type(source)
+
+        def read(value: object, info: ValidationInfo) -> object:
             # The collection's before-validator writes each name as its own value.
-            return read_child(source, info, cast(str, name), False)
+            name = cast(str, value)
+            if name in {"", ".", ".."} or "/" in name:
+                raise PydanticCustomError("declaration_item_name", "an item name is one plain path part")
+            return read_child(item(), info, name, False)
 
         return core_schema.with_info_before_validator_function(read, handler(source))
 

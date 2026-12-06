@@ -1,10 +1,12 @@
 """The base of every model that reads a part of a declaration file, and the reading of declaration files."""
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, ValidationError
-from pydantic_core import InitErrorDetails, PydanticCustomError
+from pydantic_core import ErrorDetails, InitErrorDetails, PydanticCustomError
+from pydantic_core.core_schema import ErrorType
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
@@ -16,6 +18,9 @@ from bedrock.declaration.reference_text import SpecificationReferenceText
 # their type parameters' bounds, which Python evaluates only when asked.
 if TYPE_CHECKING:
     from bedrock.declaration.directory import DirectoryDeclaration
+
+# The error types pydantic knows, which it rebuilds from a type and a context.
+_PYDANTIC_ERROR_TYPES = frozenset(get_args(ErrorType))
 
 
 def read_yaml(path: Path) -> object:
@@ -39,11 +44,7 @@ class Declaration(BaseModel):
 def load[DeclarationT: DirectoryDeclaration](declaration: type[DeclarationT], directory: Path) -> DeclarationT:
     """Read `declaration` at `directory`: its file there and every child below. When any file fails, raise a
     `DeclarationLoadError` with the errors of every file that failed."""
-    reading = DeclarationReading(directory, [])
-    try:
-        return read_declaration(declaration, reading)
-    except ValidationError:
-        raise DeclarationLoadError(f"declaration files under {directory} fail", reading.errors) from None
+    return _read_below(directory, lambda reading: read_declaration(declaration, reading))
 
 
 def validate[DeclarationT: Declaration](
@@ -56,14 +57,18 @@ def validate[DeclarationT: Declaration](
     """
     if directory is None:
         return declaration.model_validate(data, context={})
-    reading = DeclarationReading(directory, [])
-    try:
-        return declaration.model_validate(data, context=reading.context())
-    except ValidationError as error:
-        if not reading.errors:
+    place = directory
+
+    def validated(reading: DeclarationReading) -> DeclarationT:
+        try:
+            return declaration.model_validate(data, context=reading.context())
+        except ValidationError as error:
+            # Without a failed child, the error is the data's alone, and is raised as it is.
+            if reading.errors:
+                _collect(error, place, reading)
             raise
-        _collect(error, directory, reading)
-        raise DeclarationLoadError(f"declaration files under {directory} fail", reading.errors) from None
+
+    return _read_below(directory, validated)
 
 
 def read_declaration[DeclarationT: DirectoryDeclaration](
@@ -82,13 +87,26 @@ def read_declaration[DeclarationT: DirectoryDeclaration](
         raise
 
 
+def _read_below[ResultT](directory: Path, read: Callable[[DeclarationReading], ResultT]) -> ResultT:
+    # `read` validates at `directory` with a new reading. Once any file has failed, the files' errors are raised as one.
+    reading = DeclarationReading(directory, [])
+    try:
+        return read(reading)
+    except ValidationError:
+        if not reading.errors:
+            raise
+        raise DeclarationLoadError(f"declaration files under {directory} fail", reading.errors) from None
+
+
 def _read_file(path: Path) -> object:
-    # A file that is not YAML fails as a file that does not validate, so that it is reported with the others.
+    # A file that is absent or not YAML fails as a file that does not validate, so that it is reported with the others.
     try:
         return read_yaml(path)
+    except FileNotFoundError:
+        failure = PydanticCustomError("declaration_file_missing", "no file {path}", {"path": str(path)})
     except YAMLError as error:
         failure = PydanticCustomError("declaration_yaml", "{error}", {"error": str(error)})
-        raise ValidationError.from_exception_data(str(path), [{"type": failure, "loc": (), "input": None}]) from None
+    raise ValidationError.from_exception_data(str(path), [{"type": failure, "loc": (), "input": None}])
 
 
 def _collect(error: ValidationError, place: Path, reading: DeclarationReading) -> None:
@@ -98,15 +116,18 @@ def _collect(error: ValidationError, place: Path, reading: DeclarationReading) -
         return
     own = error
     if len(lines) < error.error_count():
-        # pydantic asks for literal templates; these are the messages it has already rendered, formatted no further.
-        details: list[InitErrorDetails] = [
-            {
-                "type": PydanticCustomError(line["type"], line["msg"]),  # pyright: ignore[reportArgumentType]
-                "loc": line["loc"],
-                "input": line["input"],
-            }
-            for line in lines
-        ]
-        own = ValidationError.from_exception_data(error.title, details)
+        own = ValidationError.from_exception_data(error.title, [_detail(line) for line in lines])
     own.add_note(str(place))
     reading.errors.append(own)
+
+
+def _detail(line: ErrorDetails) -> InitErrorDetails:
+    # A pydantic error is rebuilt from its type and context. Another keeps its rendered message, as pydantic takes the
+    # type and template of a custom error only as literals.
+    if line["type"] not in _PYDANTIC_ERROR_TYPES:
+        failure = PydanticCustomError("declaration_error", "{message}", {"message": line["msg"]})
+        return {"type": failure, "loc": line["loc"], "input": line["input"]}
+    detail: InitErrorDetails = {"type": line["type"], "loc": line["loc"], "input": line["input"]}
+    if "ctx" in line:
+        detail["ctx"] = line["ctx"]
+    return detail

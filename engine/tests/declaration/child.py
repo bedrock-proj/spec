@@ -1,8 +1,8 @@
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Generic, TypeVar
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from bedrock.declaration.child import Child
 from bedrock.declaration.directory import DirectoryDeclaration
@@ -48,6 +48,27 @@ class _Tree(DirectoryDeclaration):
     second: Annotated[_Middle, Child("b")]
 
 
+class _FiledTree(DirectoryDeclaration):
+    FILE = "tree.yaml"
+
+    first: Annotated[_Leaf, Child("a")]
+    second: Annotated[_Leaf, Child("b")]
+
+
+ChildT = TypeVar("ChildT", bound=DirectoryDeclaration, covariant=True)
+
+
+class _GenericHolder(DirectoryDeclaration, Generic[ChildT]):  # noqa: UP046
+    FILE = None
+
+    required: Annotated[ChildT, Child("a")]
+    optional: Annotated[ChildT | None, Child("b", optional=True)]
+
+
+class _Holder(_GenericHolder[_Leaf]):
+    pass
+
+
 def _write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
@@ -70,7 +91,38 @@ def test_an_absent_required_child_is_an_error_naming_its_path(tmp_path: Path) ->
     with pytest.raises(DeclarationLoadError) as caught:
         load(_Parent, tmp_path)
     (error,) = caught.value.exceptions
-    assert "a/leaf.yaml" in f"{error} {error.__notes__}"
+    assert f"no file {tmp_path / 'a/leaf.yaml'}" in str(error)
+    assert _notes(caught.value) == [str(tmp_path / "a/leaf.yaml")]
+
+
+def test_an_absent_root_file_is_an_error_naming_its_path(tmp_path: Path) -> None:
+    with pytest.raises(DeclarationLoadError) as caught:
+        load(_Leaf, tmp_path)
+    (error,) = caught.value.exceptions
+    assert f"no file {tmp_path / 'leaf.yaml'}" in str(error)
+    assert _notes(caught.value) == [str(tmp_path / "leaf.yaml")]
+
+
+def test_reads_the_children_of_a_closed_open_frame(tmp_path: Path) -> None:
+    _write(tmp_path / "a/leaf.yaml", "x: 1\n")
+    holder = load(_Holder, tmp_path)
+    assert holder.required.x == 1
+    assert holder.optional is None
+
+
+def test_rejects_an_optional_mark_on_a_child_that_is_not_optional() -> None:
+    with pytest.raises(TypeError, match="optional child is written"):
+        TypeAdapter(Annotated[_Leaf, Child("a", optional=True)])
+
+
+def test_rejects_an_optional_child_without_the_optional_mark() -> None:
+    with pytest.raises(TypeError, match="is marked `optional=True`"):
+        TypeAdapter(Annotated[_Leaf | None, Child("a")])
+
+
+def test_rejects_a_child_that_is_not_a_directory_declaration() -> None:
+    with pytest.raises(TypeError, match="a child is a DirectoryDeclaration"):
+        TypeAdapter(Annotated[int, Child("a")])
 
 
 def test_a_broken_optional_child_is_reported(tmp_path: Path) -> None:
@@ -98,6 +150,18 @@ def test_reports_every_broken_file(tmp_path: Path) -> None:
     assert _notes(caught.value) == [str(tmp_path / "a/leaf.yaml"), str(tmp_path / "b/c/leaf.yaml")]
 
 
+def test_keeps_a_custom_error_beside_a_dropped_child_failure(tmp_path: Path) -> None:
+    _write(tmp_path / "tree.yaml", "first: {x: 1}\n")
+    _write(tmp_path / "b/leaf.yaml", "x: two\n")
+    with pytest.raises(DeclarationLoadError) as caught:
+        load(_FiledTree, tmp_path)
+    assert _notes(caught.value) == [str(tmp_path / "b/leaf.yaml"), str(tmp_path / "tree.yaml")]
+    _, own = caught.value.exceptions
+    assert isinstance(own, ValidationError)
+    ((loc, message),) = [(line["loc"], line["msg"]) for line in own.errors()]
+    assert (loc, message) == (("first",), "a child is read from its own file")
+
+
 def test_reports_a_file_that_is_not_yaml(tmp_path: Path) -> None:
     _write(tmp_path / "a/leaf.yaml", "x: [1\n")
     _write(tmp_path / "b/middle.yaml", "y: 2\n")
@@ -108,8 +172,10 @@ def test_reports_a_file_that_is_not_yaml(tmp_path: Path) -> None:
 
 
 def test_a_child_without_a_directory_is_an_error() -> None:
-    with pytest.raises(ValidationError, match="no directory to read children from"):
+    with pytest.raises(ValidationError, match="no directory to read children from") as caught:
         validate(_Parent, {})
+    # The input of a child field is its default, which reads the same in every report.
+    assert "input_value=Ellipsis" in str(caught.value)
 
 
 def test_validate_reads_children_from_its_directory(tmp_path: Path) -> None:
