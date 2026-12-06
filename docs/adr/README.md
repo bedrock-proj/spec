@@ -24,3 +24,11 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0018 | [D16: Assembly statements have an assembly code type](0018-d16-assembly-code-type.md) | Accepted |
 | 0019 | [D17: plt forms are a list with a property-bit selector](0019-d17-plt-forms-list-collection.md) | Accepted |
 | 0020 | [D18: One sentence describes every `size` operand](0020-d18-one-size-operand-description.md) | Accepted |
+| 0021 | [D19: An extension lists the extensions it depends on](0021-d19-extensions-declare-depends.md) | Accepted |
+| 0022 | [D20: No collection directories between items](0022-d20-no-collection-directories-between-items.md) | Accepted |
+| 0023 | [D21: `unavailable` marks an operation a memory order cannot do](0023-d21-unavailable-memory-order-word.md) | Accepted |
+| 0024 | [D22: The page table writes the linear address once](0024-d22-one-linear-address-layout.md) | Accepted |
+| 0025 | [D23: `max_align_t` returns INDIRECT](0025-d23-max-align-t-return-class.md) | Accepted |
+| 0026 | [D24: `allowed` names table entries](0026-d24-allowed-names-table-entries.md) | Accepted |
+| 0027 | [D25: A table field takes only values in its table](0027-d25-table-fields-take-only-table-values.md) | Accepted |
+| 0028 | [D26: Accuracy contract values are LaTeX math](0028-d26-accuracy-contract-latex.md) | Accepted |
