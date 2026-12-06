@@ -31,7 +31,7 @@ The user was shown three ways for `load` to give the references, A to C, and rej
 
 - Step 3 takes a file's references when it builds that file's node. A reference's file is the declaration that holds it; its place inside the file is not recorded.
 - A reference validated in a union branch that pydantic then discards would be held although the declaration does not keep it. `engine/tests/specification_tree.py` checks, for every file the nine starting points read, that its declaration holds exactly the reference objects in its own data, by identity, and as many as the file's `!ref` values: 4,709 in all.
-- pydantic's `==` compares private attributes. A declaration loaded from a file with references is not equal to the same data validated without a directory.
+- pydantic's `==` compares private attributes. A declaration read by `load`, or by `validate` at a directory, has taken its references, even none, and is not equal to the same data validated without a directory, which has taken none.
 - The builder made these calls while building, and the user has not confirmed them yet:
   - `validate` with a directory hands the list to the declaration it validated when that is a `DirectoryDeclaration`; without a directory nothing is held.
   - `references` gives the references in the order they were validated.

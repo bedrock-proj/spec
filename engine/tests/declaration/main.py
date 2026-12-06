@@ -26,5 +26,6 @@ def test_validate_passes_a_fresh_context() -> None:
 
 
 def test_load_reads_the_file_its_type_names() -> None:
-    expected = validate(TriggerSlotDeclaration, read_yaml(ISA / "trigger_slot.yaml"))
+    # Validated at the directory, the expected declaration holds its file's references, as the loaded one does.
+    expected = validate(TriggerSlotDeclaration, read_yaml(ISA / "trigger_slot.yaml"), ISA)
     assert load(TriggerSlotDeclaration, ISA) == expected
