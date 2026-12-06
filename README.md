@@ -10,15 +10,17 @@ The table lists what each directory holds.
 |---|---|
 | `isa/` | The base instruction set: its declarations and prose |
 | `isa/extensions/` | One directory for each extension, with the same kinds of files as the base |
-| `engine/` | The engine core, which loads declarations and checks their keys and references without knowledge of the ISA, and the tests in `engine/tests/` |
-| `engine/bedrock/generator/` | The document writer and the LaTeX build, without knowledge of the ISA |
-| `isa/engine/` | The ISA engine, which loads the base and the extensions and generates the TableGen records and the reference manual |
-| `isa/extensions/*/engine/` | The parts of the ISA engine that an extension adds |
+| `engine/` | The common declaration types (`bedrock.declaration`), which know no specification or module |
+| `isa/engine/` | The ISA engine (`bedrock.isa`), which reads the declaration files of the base |
+| `isa/extensions/*/engine/` | The types an extension adds to the ISA engine (`bedrock.<extension name in lower case>`). An extension that adds none has no engine directory |
 | `elf/` | The ELF ABI: its declarations and prose |
-| `elf/engine/` | The ELF ABI engine, which loads the ELF ABI on top of the ISA and builds its document |
+| `elf/engine/` | The ELF ABI engine (`bedrock.elf`), which reads the declaration files of the ELF ABI |
 | `c/abi/` | The C ABI: its declarations, prose and example assembly |
-| `c/abi/engine/` | The C ABI engine, which loads the C ABI on top of the ELF ABI and builds its document |
+| `c/abi/engine/` | The C ABI engine (`bedrock.c_abi`), which reads the declaration files of the C ABI |
+| `tools/` | The checks of the engine's own code (`bedrock.import_contract`), which are not part of the installed engine |
 | `style/` | The LaTeX style of the reference manual |
+
+Each engine directory and `tools/` keep their tests in `tests/`, under the path of the package they test.
 
 ## Requirements
 

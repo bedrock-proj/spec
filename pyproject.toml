@@ -42,6 +42,7 @@ dev-mode-dirs = [
     "isa/extensions/VECTOR/engine",
     "elf/engine",
     "c/abi/engine",
+    "tools",
 ]
 
 [tool.pytest.ini_options]
@@ -54,6 +55,7 @@ testpaths = [
     "isa/extensions/VECTOR/engine/tests",
     "elf/engine/tests",
     "c/abi/engine/tests",
+    "tools/tests",
 ]
 python_files = ["*.py"]
 pythonpath = [
@@ -65,6 +67,7 @@ pythonpath = [
     "isa/extensions/VECTOR/engine",
     "elf/engine",
     "c/abi/engine",
+    "tools",
 ]
 addopts = "--import-mode=importlib -n auto -m 'not llvm'"
 markers = [
@@ -72,6 +75,7 @@ markers = [
 ]
 
 [tool.pyright]
+typeCheckingMode = "strict"
 extraPaths = [
     "engine",
     "isa/engine",
@@ -81,6 +85,7 @@ extraPaths = [
     "isa/extensions/VECTOR/engine",
     "elf/engine",
     "c/abi/engine",
+    "tools",
 ]
 
 [tool.ruff]
@@ -94,7 +99,7 @@ select = ["E", "W", "F", "I", "UP", "B", "PGH003", "TID251"]
 "typing.Any".msg = "Give the type, or a type parameter, instead of Any."
 
 [tool.ruff.lint.isort]
-known-first-party = ["bedrock"]
+known-first-party = ["bedrock", "tests"]
 
 [tool.mypy]
 python_version = "3.13"
@@ -109,6 +114,7 @@ mypy_path = [
     "isa/extensions/VECTOR/engine",
     "elf/engine",
     "c/abi/engine",
+    "tools",
 ]
 explicit_package_bases = true
 enable_error_code = ["ignore-without-code"]
@@ -118,203 +124,32 @@ untyped_calls_exclude = ["pylatexenc", "vulture"]
 module = ["pylatexenc", "pylatexenc.*", "vulture", "vulture.*"]
 follow_untyped_imports = true
 
-# Temporary baseline disable — Area 5.12 (C ABI)
-[[tool.mypy.overrides]]
-module = [
-    "bedrock.c_abi.call_relocation",
-    "bedrock.c_abi.data_model",
-    "bedrock.c_abi.document.tables",
-    "bedrock.c_abi.memory_order",
-    "bedrock.c_abi.preservation",
-    "bedrock.c_abi.returns",
-    "bedrock.c_abi.stack",
-]
-ignore_errors = true
-
-# Temporary baseline disable — Legacy engine/tests (removed as each Phase 5 area rewrites its tests)
-[[tool.mypy.overrides]]
-module = [
-    # Area 5.12 (C ABI)
-    "tests.test_c_abi_atomics",
-    "tests.test_c_abi_call_relocations",
-    "tests.test_c_abi_data_model",
-    "tests.test_c_abi_document",
-    "tests.test_c_abi_examples_llvm",
-    "tests.test_c_abi_helpers",
-    "tests.test_c_abi_preservation",
-    "tests.test_c_abi_returns",
-    "tests.test_c_abi_stack",
-]
-ignore_errors = true
-
+# A contract can name only packages that exist. Add each extension package to the lists below when it appears.
 [tool.importlinter]
 root_package = "bedrock"
 contract_types = [
-    "extension_dependencies: bedrock.import_contract.ExtensionDependenciesContract",
+    "extension_depends: bedrock.import_contract.extension.ExtensionImportContract",
+    "instruction_set_forbidden: bedrock.import_contract.instruction_set.InstructionSetForbiddenContract",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Top-level bedrock layers are exhaustive and acyclic downwards"
-type = "layers"
-containers = ["bedrock"]
-exhaustive = true
-exhaustive_ignores = ["cfi", "fp", "fptransa", "vector"]
-layers = [
-    "c_abi",
-    "elf",
-    "document | tablegen | sail | assembler | import_contract",
-    "specification",
-    "control_register : cpuid : debug : ea : event : instruction : layout : opcode_space : page_table : record : register : reset : role : size : unit : value_table",
-    "latex",
-    "chapter | term",
-    "declaration | template",
-]
-
-[[tool.importlinter.contracts]]
-name = "ELF ABI internal layers are exhaustive (document above model)"
-type = "layers"
-containers = ["bedrock.elf"]
-exhaustive = true
-layers = [
-    "document",
-    "specification",
-    "code_models : got : plt : tls",
-    "record : statement",
-    "dwarf : entry : header : properties : relocation : section_flags : segment_permissions",
-    "words",
-]
-
-[[tool.importlinter.contracts]]
-name = "C ABI internal layers are exhaustive (document above model)"
-type = "layers"
-containers = ["bedrock.c_abi"]
-exhaustive = true
-layers = [
-    "document",
-    "abi : atomic : call_relocation : data_model : helper : kinds : memory_order : preservation : returns : stack",
-]
-
-[[tool.importlinter.contracts]]
-name = "The ISA and extension models do not know consumers or the common generator"
+name = "The common declaration types know no specification or module"
 type = "forbidden"
-source_modules = [
-    "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.layout", "bedrock.opcode_space", "bedrock.page_table",
-    "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
-    "bedrock.specification", "bedrock.unit", "bedrock.value_table",
-    "bedrock.cfi.extension", "bedrock.cfi.landing",
-    "bedrock.fp.ea", "bedrock.fp.extension", "bedrock.fp.instruction", "bedrock.fp.size", "bedrock.fp.value_table",
-    "bedrock.fptransa.accuracy", "bedrock.fptransa.extension",
-    "bedrock.vector.ea", "bedrock.vector.extension", "bedrock.vector.instruction",
-    "bedrock.vector.max_vlen", "bedrock.vector.register",
-]
-forbidden_modules = [
-    "bedrock.assembler", "bedrock.document", "bedrock.latex", "bedrock.template", "bedrock.tablegen", "bedrock.sail",
-    "bedrock.fp.assembler",
-    "bedrock.vector.assembler", "bedrock.vector.tablegen",
-]
+source_modules = ["bedrock.declaration"]
+# Every package under `bedrock`; import-linter skips `bedrock.declaration` itself, which the wildcard also matches.
+forbidden_modules = ["bedrock.*"]
 
 [[tool.importlinter.contracts]]
-name = "The C ABI model does not know the ELF document, ISA document/TableGen, or the common generator"
-type = "forbidden"
-source_modules = [
-    "bedrock.c_abi.abi", "bedrock.c_abi.atomic", "bedrock.c_abi.call_relocation", "bedrock.c_abi.data_model",
-    "bedrock.c_abi.helper", "bedrock.c_abi.kinds", "bedrock.c_abi.memory_order", "bedrock.c_abi.preservation",
-    "bedrock.c_abi.returns", "bedrock.c_abi.stack",
-]
-forbidden_modules = [
-    "bedrock.elf.document", "bedrock.document", "bedrock.tablegen", "bedrock.sail", "bedrock.latex", "bedrock.template",
-]
+name = "A module imports only the extensions its extension.yaml depends on"
+type = "extension_depends"
 
 [[tool.importlinter.contracts]]
-name = "The C ABI model does not directly import the ISA assembler"
-type = "forbidden"
-source_modules = [
-    "bedrock.c_abi.abi", "bedrock.c_abi.atomic", "bedrock.c_abi.call_relocation", "bedrock.c_abi.data_model",
-    "bedrock.c_abi.helper", "bedrock.c_abi.kinds", "bedrock.c_abi.memory_order", "bedrock.c_abi.preservation",
-    "bedrock.c_abi.returns", "bedrock.c_abi.stack",
-]
-forbidden_modules = ["bedrock.assembler"]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "The ELF ABI model does not know ISA document, TableGen, or the common generator"
-type = "forbidden"
-source_modules = [
-    "bedrock.elf.code_models", "bedrock.elf.dwarf", "bedrock.elf.entry", "bedrock.elf.got", "bedrock.elf.header",
-    "bedrock.elf.plt", "bedrock.elf.properties", "bedrock.elf.record", "bedrock.elf.relocation",
-    "bedrock.elf.section_flags", "bedrock.elf.segment_permissions", "bedrock.elf.specification",
-    "bedrock.elf.statement", "bedrock.elf.tls", "bedrock.elf.words",
-]
-forbidden_modules = ["bedrock.document", "bedrock.tablegen", "bedrock.sail", "bedrock.latex", "bedrock.template"]
-
-[[tool.importlinter.contracts]]
-name = "Only the document generators use the common generator"
-type = "forbidden"
-source_modules = [
-    "bedrock.tablegen", "bedrock.sail", "bedrock.assembler", "bedrock.import_contract",
-    "bedrock.fp.assembler", "bedrock.vector.assembler", "bedrock.vector.tablegen",
-]
-forbidden_modules = ["bedrock.latex"]
-
-[[tool.importlinter.contracts]]
-name = "Models, chapter, term, assembler, and import_contract do not use templates"
-type = "forbidden"
-source_modules = [
-    "bedrock.chapter", "bedrock.term",
-    "bedrock.assembler", "bedrock.import_contract", "bedrock.fp.assembler", "bedrock.vector.assembler",
-]
-forbidden_modules = ["bedrock.template"]
-
-[[tool.importlinter.contracts]]
-name = "No engine module imports import_contract"
-type = "forbidden"
-source_modules = [
-    "bedrock.c_abi", "bedrock.elf", "bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
-]
-forbidden_modules = ["bedrock.import_contract"]
-
-[[tool.importlinter.contracts]]
-name = "The base engine does not know an extension's engine"
-type = "forbidden"
-source_modules = [
-    "bedrock.declaration", "bedrock.chapter", "bedrock.term", "bedrock.template", "bedrock.latex",
-    "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.layout", "bedrock.opcode_space", "bedrock.page_table",
-    "bedrock.record", "bedrock.register", "bedrock.reset", "bedrock.role", "bedrock.size",
-    "bedrock.specification", "bedrock.unit", "bedrock.value_table",
-    "bedrock.document", "bedrock.tablegen", "bedrock.sail", "bedrock.assembler", "bedrock.import_contract",
-]
-forbidden_modules = ["bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
-
-[[tool.importlinter.contracts]]
-name = "Extensions do not know the ELF ABI or C ABI"
-type = "forbidden"
-source_modules = ["bedrock.cfi", "bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
+name = "The instruction set knows no object file format or C ABI"
+type = "instruction_set_forbidden"
 forbidden_modules = ["bedrock.elf", "bedrock.c_abi"]
 
 [[tool.importlinter.contracts]]
-name = "The ISA consumers do not know each other"
-type = "independence"
-modules = ["bedrock.assembler", "bedrock.document", "bedrock.tablegen", "bedrock.sail"]
-
-[[tool.importlinter.contracts]]
-name = "An extension's TableGen piece knows no other consumer"
+name = "The object file format knows no C ABI"
 type = "forbidden"
-source_modules = ["bedrock.vector.tablegen"]
-forbidden_modules = ["bedrock.assembler", "bedrock.document", "bedrock.sail"]
-
-[[tool.importlinter.contracts]]
-name = "An extension's assembler piece knows no other consumer"
-type = "forbidden"
-source_modules = ["bedrock.fp.assembler", "bedrock.vector.assembler"]
-forbidden_modules = ["bedrock.document", "bedrock.sail", "bedrock.tablegen"]
-
-[[tool.importlinter.contracts]]
-name = "No package imports its siblings in a cycle"
-type = "acyclic_siblings"
-ancestors = ["bedrock"]
-
-[[tool.importlinter.contracts]]
-name = "Extensions only import extensions listed in depends"
-type = "extension_dependencies"
+source_modules = ["bedrock.elf"]
+forbidden_modules = ["bedrock.c_abi"]

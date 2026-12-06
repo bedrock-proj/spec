@@ -1,0 +1,26 @@
+import pytest
+from pydantic import ValidationError
+
+from bedrock.declaration.main import load
+from bedrock.isa.declaration.page_table.main import PageTableDeclaration, PageTableFormatDeclaration
+from tests.specification import ISA
+
+
+def test_page_table_reads() -> None:
+    table = load(PageTableDeclaration, ISA / "page_table.yaml")
+    assert table.root.members == ("ROOT_PAGE",)
+    assert [(format_.name, format_.root_level) for format_ in table.formats] == [("LA45", "L3"), ("LA56", "L4")]
+    assert sorted(table.descriptors) == ["LEAF", "TABLE"]
+
+
+def test_index_fields_are_the_levels_in_pattern_order() -> None:
+    fields = load(PageTableDeclaration, ISA / "page_table.yaml").linear_address.fields
+    assert [field.name for field in fields if field.kind == "index"] == ["L4", "L3", "L2", "L1"]
+    assert (fields[0].kind, fields[-1].kind) == ("sign", "offset")
+
+
+def test_rejects_a_per_format_layout() -> None:
+    with pytest.raises(ValidationError):
+        PageTableFormatDeclaration.model_validate(
+            {"name": "LA45", "selector": "isa/control_registers/PTCR#TT.LA45", "root_level": "L3", "va_layout": {}}
+        )
