@@ -1,6 +1,0 @@
-name: ATOMIC_MEMORY_WATCHPOINT
-description: "An atomic-access watchpoint matched before the access took effect."
-selector: 0x09
-frame_type: isa/event/frame_types/PAGE
-saved_pc: instruction
-error_code: isa/event/error_codes/MEMORY_WATCHPOINT_ERROR_CODE

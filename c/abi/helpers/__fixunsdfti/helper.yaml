@@ -1,5 +1,4 @@
-name: __fixunsdfti
-kind: conversion
-operation: "Binary64 to unsigned"
-signature: "u128(double)"
-replaces: {operator: convert, types: [double, u128]}
+description: "Binary64 to unsigned"
+operator: convert
+returns: "unsigned __int128"
+parameters: ["double"]

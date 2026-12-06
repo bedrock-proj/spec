@@ -1,0 +1,145 @@
+root: !ref isa/control_registers/PTCR#ROOT_PAGE
+linear_address:
+  pattern: "ssssssssdddddddddddcccccccccccbbbbbbbbbbbaaaaaaaaaoooooooooooooo"
+  fields:
+    - name: SIGN
+      letter: s
+      kind: sign
+    - name: L4
+      letter: d
+      kind: index
+    - name: L3
+      letter: c
+      kind: index
+    - name: L2
+      letter: b
+      kind: index
+    - name: L1
+      letter: a
+      kind: index
+    - name: OFFSET
+      letter: o
+      kind: offset
+formats:
+  - name: LA45
+    selector: !ref isa/control_registers/PTCR#TT.LA45
+    root_level: L3
+  - name: LA56
+    selector: !ref isa/control_registers/PTCR#TT.LA56
+    root_level: L4
+descriptors:
+  LEAF:
+    title: "leaf descriptor"
+    description: "Leaf descriptor (PTE.P=1, PTE.T=0): ends the walk at a byte-addressed page."
+    layout:
+      pattern: "________FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFCCWW_DAGUMMMTP"
+      fields:
+        - name: SW
+          letter: W
+          description: Software-defined; ignored by hardware.
+        - name: PFN
+          letter: F
+          description: Mapped physical frame number. The leaf base is PFN shifted left by 14.
+        - name: CP
+          letter: C
+          description: Cache policy of byte-addressed normal memory.
+          values:
+            - name: WRITE_BACK
+              value: 0
+              description: "Write-back cacheable: reads, fetches and stores may keep coherent cache copies."
+            - name: UNCACHED
+              value: 1
+              description: "Coherent uncached: accesses enter coherence without retaining a cache copy."
+            - name: WRITE_THROUGH
+              value: 2
+              description: "Coherent write-through: only clean coherent cache copies are retained."
+            - name: WRITE_COMBINING
+              value: 3
+              description: "Coherent write-combining: adjacent byte writes may combine before entering coherence."
+        - name: D
+          letter: D
+          description: Exact dirty state, set when a store or atomic update through the leaf commits.
+        - name: A
+          letter: A
+          description: Accessed state.
+        - name: G
+          letter: G
+          description: Global translation.
+        - name: U
+          letter: U
+          description: User-domain permission.
+        - name: AM
+          letter: M
+          description: Permission and normal or MMIO access class.
+          values:
+            - name: R
+              value: 0b000
+              description: Read; normal class.
+            - name: W
+              value: 0b001
+              description: Write; normal class.
+            - name: X
+              value: 0b010
+              description: Execute; normal class.
+            - name: RW
+              value: 0b011
+              description: Read and write; normal class.
+            - name: RX
+              value: 0b100
+              description: Read and execute; normal class.
+            - name: MMIO_R
+              value: 0b101
+              description: Read; MMIO class.
+            - name: MMIO_W
+              value: 0b110
+              description: Write; MMIO class.
+            - name: MMIO_RW
+              value: 0b111
+              description: Read and write; MMIO class.
+        - name: T
+          letter: T
+          description: Layout selector. Zero selects the leaf layout.
+        - name: P
+          letter: P
+          description: Present.
+    selector:
+      field: T
+      value: 0
+    frame: PFN
+  TABLE:
+    title: "table-pointer descriptor"
+    description: "Table-pointer descriptor (PTE.P=1, PTE.T=1): continues the walk into the next table object."
+    layout:
+      pattern: "________NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNSS__A_UXWRTP"
+      fields:
+        - name: SW
+          letter: S
+          description: Software-defined; ignored by hardware.
+        - name: NEXT_TABLE
+          letter: N
+          description: Physical base address of the next table object.
+        - name: A
+          letter: A
+          description: Accessed state.
+        - name: U
+          letter: U
+          description: Subtree maximum user-domain permission.
+        - name: X
+          letter: X
+          description: Subtree maximum execute permission.
+        - name: W
+          letter: W
+          description: Subtree maximum write permission.
+        - name: R
+          letter: R
+          description: Subtree maximum read permission.
+        - name: T
+          letter: T
+          description: Layout selector. One selects the table-pointer layout.
+        - name: P
+          letter: P
+          description: Present.
+    selector:
+      field: T
+      value: 1
+    next_table: NEXT_TABLE

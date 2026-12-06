@@ -1,0 +1,13 @@
+title: "Stack-Pointer Displaced Memory"
+kind: memory
+description: Stack pointer plus a displacement.
+fields:
+  - name: size
+    letter: d
+    kind: size
+    table: !ref isa/size#SIZE_BWLQ
+address:
+  base:
+    register: !ref isa/registers/SPECIAL/SP
+variants:
+  - encoding: "00100dd"

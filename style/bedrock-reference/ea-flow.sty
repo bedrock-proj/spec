@@ -1,8 +1,11 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesFile{bedrock-reference/ea-flow.sty}[2026/11/18 Bedrock reference EA generation figures]
+\ProvidesPackage{bedrock-reference/ea-flow}[2026/12/04 Bedrock EA calculation flow diagram]
 
-% A generation figure stacks its terms with relative placement; the template names the nodes and their order.
-\usetikzlibrary{positioning}
+\RequirePackage{needspace}
+\RequirePackage{tikz}
+\RequirePackage{bedrock-reference/caption}
+\RequirePackage{bedrock-reference/diagram}
+
 \tikzset{
   bedrockFlowWord/.style={bedrockFlowNode,minimum width=2.0in,minimum height=0.20in,font=\scriptsize},
   bedrockFlowBits/.style={
@@ -13,22 +16,193 @@
   bedrockFlowTarget/.style={bedrockFlowMemory,minimum width=2.0in,minimum height=0.20in,font=\scriptsize},
   bedrockFlowLabel/.style={anchor=east,font=\scriptsize},
 }
-% #1 caption, #2 height to keep on the page, #3 the figure.
-\NewDocumentEnvironment{BedrockGenerationFlow}{m m +b}{%
-  \par\Needspace{#2}%
-  \begin{center}\vspace{2pt}%
-  \begin{tikzpicture}[node distance=0.15in and 0.25in]#3\end{tikzpicture}%
-  \BedrockCaption{#1}%
-  \end{center}%
-}{}
-% Row labels right-aligned left of the figure, each on the level of its node: {node/label, ...}.
-\newcommand{\BedrockFlowRowLabels}[1]{%
-  \coordinate (BedrockFlowLeft) at (current bounding box.west);%
-  \foreach \BedrockFlowNodeName/\BedrockFlowNodeLabel in {#1}
-    \node[bedrockFlowLabel] at ([xshift=-0.15in]BedrockFlowLeft |- \BedrockFlowNodeName) {\BedrockFlowNodeLabel};}
-% A register that an autoupdate changes: arrows from register node #1 down to operation #2 and back up.
-\newcommand{\BedrockFlowFeedback}[2]{%
-  \draw[bedrockFlowArrow] ([xshift=-0.07in]#1.south -| #2) -- ([xshift=-0.07in]#2.north);%
-  \draw[bedrockFlowArrow] ([xshift=0.07in]#2.north) -- ([xshift=0.07in]#1.south -| #2);}
+
+\ExplSyntaxOn
+\tl_new:N \l_bedrock_ea_caption_tl
+\tl_new:N \l_bedrock_ea_start_label_tl
+\tl_new:N \l_bedrock_ea_start_text_tl
+\tl_new:N \l_bedrock_ea_start_update_tl
+\tl_new:N \l_bedrock_ea_start_sign_tl
+\tl_new:N \l_bedrock_ea_start_amount_tl
+\tl_new:N \l_bedrock_ea_disp_label_tl
+\tl_new:N \l_bedrock_ea_disp_text_tl
+\tl_new:N \l_bedrock_ea_index_label_tl
+\tl_new:N \l_bedrock_ea_index_text_tl
+\tl_new:N \l_bedrock_ea_index_update_tl
+\tl_new:N \l_bedrock_ea_index_sign_tl
+\tl_new:N \l_bedrock_ea_index_amount_tl
+\tl_new:N \l_bedrock_ea_scale_label_tl
+\tl_new:N \l_bedrock_ea_scale_text_tl
+\tl_new:N \l_bedrock_ea_result_label_tl
+\tl_new:N \l_bedrock_ea_result_text_tl
+\bool_new:N \l_bedrock_ea_memory_bool
+\int_new:N \l_bedrock_ea_rows_int
+\tl_new:N \l_bedrock_ea_main_node_tl
+\tl_new:N \l_bedrock_ea_place_node_tl
+\fp_new:N \l_bedrock_ea_shift_fp
+\tl_new:N \l_bedrock_ea_val_node_tl
+\clist_new:N \l_bedrock_ea_labels_clist
+
+\keys_define:nn { bedrock/ea-flow }
+  {
+    caption             .tl_set:N = \l_bedrock_ea_caption_tl,
+    start-label         .tl_set:N = \l_bedrock_ea_start_label_tl,
+    start-text          .tl_set:N = \l_bedrock_ea_start_text_tl,
+    start-update        .tl_set:N = \l_bedrock_ea_start_update_tl,
+    start-update        .initial:n = none,
+    start-sign          .tl_set:N = \l_bedrock_ea_start_sign_tl,
+    start-amount        .tl_set:N = \l_bedrock_ea_start_amount_tl,
+    displacement-label  .tl_set:N = \l_bedrock_ea_disp_label_tl,
+    displacement-text   .tl_set:N = \l_bedrock_ea_disp_text_tl,
+    index-label         .tl_set:N = \l_bedrock_ea_index_label_tl,
+    index-text          .tl_set:N = \l_bedrock_ea_index_text_tl,
+    index-update        .tl_set:N = \l_bedrock_ea_index_update_tl,
+    index-update        .initial:n = none,
+    index-sign          .tl_set:N = \l_bedrock_ea_index_sign_tl,
+    index-amount        .tl_set:N = \l_bedrock_ea_index_amount_tl,
+    scale-label         .tl_set:N = \l_bedrock_ea_scale_label_tl,
+    scale-text          .tl_set:N = \l_bedrock_ea_scale_text_tl,
+    result-label        .tl_set:N = \l_bedrock_ea_result_label_tl,
+    result-text         .tl_set:N = \l_bedrock_ea_result_text_tl,
+    memory              .bool_set:N = \l_bedrock_ea_memory_bool,
+    memory              .initial:n = true,
+  }
+
+\cs_new_protected:Nn \__bedrock_ea_draw_update:nnnnnn
+  {
+    \str_if_eq:nnTF {#6} { post }
+      { \node[bedrockFlowOp, below=of~#1, xshift=-0.65in] (#2) {#4}; }
+      { \node[bedrockFlowOp, below=of~#1] (#2) {#4}; }
+    \node[bedrockFlowAux, left=of~#2] (#3) {#5};
+    \draw[bedrockFlowArrow] ([xshift=-0.07in]#1.south~-|~#2) -- ([xshift=-0.07in]#2.north);
+    \draw[bedrockFlowArrow] ([xshift=0.07in]#2.north) -- ([xshift=0.07in]#1.south~-|~#2);
+    \draw[bedrockFlowArrow] (#3) -- (#2);
+  }
+
+\NewDocumentCommand{\BedrockEaFlow}{m}
+  {
+    \group_begin:
+    \keys_set:nn { bedrock/ea-flow } { #1 }
+
+    \int_set:Nn \l_bedrock_ea_rows_int { 2 }
+    \str_if_eq:VnF \l_bedrock_ea_start_update_tl { none } { \int_incr:N \l_bedrock_ea_rows_int }
+    \tl_if_empty:NF \l_bedrock_ea_disp_text_tl { \int_incr:N \l_bedrock_ea_rows_int }
+    \tl_if_empty:NF \l_bedrock_ea_index_text_tl
+      {
+        \int_add:Nn \l_bedrock_ea_rows_int { 2 }
+        \str_if_eq:VnF \l_bedrock_ea_index_update_tl { none } { \int_incr:N \l_bedrock_ea_rows_int }
+      }
+    \bool_if:NT \l_bedrock_ea_memory_bool { \int_incr:N \l_bedrock_ea_rows_int }
+
+    \par\Needspace{\fp_to_decimal:n { \l_bedrock_ea_rows_int * 0.37 + 0.70 }in}%
+    \begin{center}\vspace{2pt}%
+    \begin{tikzpicture}[node~distance=0.15in~and~0.25in]
+      \clist_clear:N \l_bedrock_ea_labels_clist
+      \clist_put_right:Nx \l_bedrock_ea_labels_clist { s / \exp_not:V \l_bedrock_ea_start_label_tl }
+
+      \node[bedrockFlowWord, bedrockFlowBits] (s) { \l_bedrock_ea_start_text_tl };
+      \tl_set:Nn \l_bedrock_ea_main_node_tl { s }
+      \tl_set:Nn \l_bedrock_ea_place_node_tl { s }
+      \fp_set:Nn \l_bedrock_ea_shift_fp { 0 }
+
+      \str_if_eq:VnF \l_bedrock_ea_start_update_tl { none }
+        {
+          \__bedrock_ea_draw_update:nnnnnn
+            { s } { bu } { ba }
+            { \l_bedrock_ea_start_sign_tl }
+            { \l_bedrock_ea_start_amount_tl }
+            { \l_bedrock_ea_start_update_tl }
+          \clist_put_right:Nn \l_bedrock_ea_labels_clist { bu / BASE~UPDATE }
+          \str_if_eq:VnTF \l_bedrock_ea_start_update_tl { post }
+            { \fp_set:Nn \l_bedrock_ea_shift_fp { 0.65 } }
+            { \tl_set:Nn \l_bedrock_ea_main_node_tl { bu } }
+          \tl_set:Nn \l_bedrock_ea_place_node_tl { bu }
+        }
+
+      \tl_if_empty:NF \l_bedrock_ea_disp_text_tl
+        {
+          \node[bedrockFlowOp, below=of~\l_bedrock_ea_place_node_tl,
+            xshift=\fp_to_decimal:n { \l_bedrock_ea_shift_fp }in] (d) {+};
+          \node[bedrockFlowAux, left=of~d] (da) { \l_bedrock_ea_disp_text_tl };
+          \draw[bedrockFlowArrow] (\l_bedrock_ea_main_node_tl) -- (d);
+          \draw[bedrockFlowArrow] (da) -- (d);
+          \tl_set:Nn \l_bedrock_ea_main_node_tl { d }
+          \tl_set:Nn \l_bedrock_ea_place_node_tl { d }
+          \fp_set:Nn \l_bedrock_ea_shift_fp { 0 }
+          \clist_put_right:Nx \l_bedrock_ea_labels_clist { d / \exp_not:V \l_bedrock_ea_disp_label_tl }
+        }
+
+      \tl_if_empty:NF \l_bedrock_ea_index_text_tl
+        {
+          \node[bedrockFlowWord, bedrockFlowBits, below=of~\l_bedrock_ea_place_node_tl,
+            xshift=\fp_to_decimal:n { \l_bedrock_ea_shift_fp - 1.6 }in] (i) { \l_bedrock_ea_index_text_tl };
+          \clist_put_right:Nx \l_bedrock_ea_labels_clist { i / \exp_not:V \l_bedrock_ea_index_label_tl }
+          \tl_set:Nn \l_bedrock_ea_val_node_tl { i }
+          \str_if_eq:VnTF \l_bedrock_ea_index_update_tl { none }
+            {
+              \node[bedrockFlowOp, below=of~i] (m) {$\times$};
+            }
+            {
+              \__bedrock_ea_draw_update:nnnnnn
+                { i } { iu } { ia }
+                { \l_bedrock_ea_index_sign_tl }
+                { \l_bedrock_ea_index_amount_tl }
+                { \l_bedrock_ea_index_update_tl }
+              \clist_put_right:Nn \l_bedrock_ea_labels_clist { iu / INDEX~UPDATE }
+              \str_if_eq:VnTF \l_bedrock_ea_index_update_tl { post }
+                {
+                  \node[bedrockFlowOp, below=of~iu, xshift=0.65in] (m) {$\times$};
+                }
+                {
+                  \tl_set:Nn \l_bedrock_ea_val_node_tl { iu }
+                  \node[bedrockFlowOp, below=of~iu] (m) {$\times$};
+                }
+            }
+          \node[bedrockFlowAux, left=of~m] (ma) { \l_bedrock_ea_scale_text_tl };
+          \str_if_eq:VnTF \l_bedrock_ea_val_node_tl { i }
+            { \draw[bedrockFlowArrow] (i.south~-|~m) -- (m); }
+            { \draw[bedrockFlowArrow] (\l_bedrock_ea_val_node_tl) -- (m); }
+          \draw[bedrockFlowArrow] (ma) -- (m);
+          \node[bedrockFlowOp] (j) at (\l_bedrock_ea_main_node_tl |- m) {+};
+          \draw[bedrockFlowArrow] (\l_bedrock_ea_main_node_tl) -- (j);
+          \draw[bedrockFlowArrow] (m) -- (j);
+          \tl_set:Nn \l_bedrock_ea_main_node_tl { j }
+          \tl_set:Nn \l_bedrock_ea_place_node_tl { j }
+          \fp_set:Nn \l_bedrock_ea_shift_fp { 0 }
+          \clist_put_right:Nx \l_bedrock_ea_labels_clist { m / \exp_not:V \l_bedrock_ea_scale_label_tl }
+        }
+
+      \bool_if:NTF \l_bedrock_ea_memory_bool
+        {
+          \node[bedrockFlowWord, bedrockFlowBits, below=of~\l_bedrock_ea_place_node_tl,
+            xshift=\fp_to_decimal:n { \l_bedrock_ea_shift_fp }in] (r) { \l_bedrock_ea_result_text_tl };
+          \draw[bedrockFlowArrow] (\l_bedrock_ea_main_node_tl) -- (r);
+          \clist_put_right:Nx \l_bedrock_ea_labels_clist { r / \exp_not:V \l_bedrock_ea_result_label_tl }
+          \node[bedrockFlowTarget, below=of~r] (mem) {OPERAND};
+          \draw[bedrockFlowArrow] (r) -- node[right,font=\scriptsize] {POINTS~TO} (mem);
+          \clist_put_right:Nn \l_bedrock_ea_labels_clist { mem / MEMORY }
+        }
+        {
+          \node[bedrockFlowWord, below=of~\l_bedrock_ea_place_node_tl,
+            xshift=\fp_to_decimal:n { \l_bedrock_ea_shift_fp }in] (r) { \l_bedrock_ea_result_text_tl };
+          \draw[bedrockFlowArrow] (\l_bedrock_ea_main_node_tl) -- (r);
+          \clist_put_right:Nx \l_bedrock_ea_labels_clist { r / \exp_not:V \l_bedrock_ea_result_label_tl }
+        }
+
+      \coordinate (BedrockFlowLeft) at (current~bounding~box.west);
+      \clist_map_inline:Nn \l_bedrock_ea_labels_clist
+        { \__bedrock_ea_place_row_label:w ##1 \q_stop }
+    \end{tikzpicture}%
+    \tl_if_empty:NF \l_bedrock_ea_caption_tl
+      { \BedrockCaption { \l_bedrock_ea_caption_tl } }%
+    \end{center}%
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__bedrock_ea_place_row_label:w #1 / #2 \q_stop
+  {
+    \node[bedrockFlowLabel] at ([xshift=-0.15in]BedrockFlowLeft~|-~#1) {#2};
+  }
+\ExplSyntaxOff
 
 \endinput

@@ -1,6 +1,0 @@
-name: DEADLINE_CONTROL
-description: "The armed bit and the interrupt identity of the deadline timer."
-layout: "_______________________________________IIIIIIIIIIIIIIIIIIIIIIIIA"
-fields:
-  A: {name: ARMED, description: "The deadline timer is armed."}
-  I: {name: IDENTITY, description: "The interrupt identity that expiry posts."}

@@ -1,5 +1,0 @@
-name: atomic_exchange
-description: "A loop of compare-and-exchange, or one exchange where the instruction exists."
-lowering: {pattern: cas_loop, uses: isa/instructions/CMPXCHG}
-alternatives:
-  - {mnemonic: isa/instructions/FETCHXCHG}

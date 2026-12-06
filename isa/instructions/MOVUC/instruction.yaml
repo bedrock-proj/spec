@@ -1,0 +1,90 @@
+title: "Move User To Current"
+description: Copies from user-domain memory to a current-domain destination.
+privilege: supervisor
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  src: 'The value that MOVUC copies.'
+  dst: 'The location that receives the copy.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111000110zzsssssssddddddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+      - operand: dst
+        letter: d
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "MOVUC.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "10010zz001ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MOVUC.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001110zz001ssssddddddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "MOVUC.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001010zz001ddddsssssss"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MOVUC.{size} {src}, {dst}"

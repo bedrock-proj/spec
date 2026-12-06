@@ -1,6 +1,0 @@
-identifier: LINK
-name: "resident-link state"
-description: Resident-link state of the L architectural-state family.
-prose: [semantics]
-width: 64
-encoded: false

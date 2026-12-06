@@ -1,0 +1,28 @@
+title: "First Set Predicate Element"
+description: Writes the index of the first predicate element that is 1 for the selected size.
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size: 'The operation size.'
+  src: 'The predicate that PFIRST scans.'
+  dst: 'The general register that receives the index.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "11111010010100zz10rrrrpppp"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+      - operand: src
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    syntax: "PFIRST.{size} {src}, {dst}"

@@ -1,7 +1,0 @@
-name: ACCURACY
-index: 2
-description: "Timebase rate accuracy."
-prose: [semantics]
-layout: "________________________________EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
-fields:
-  E: {name: MAX_RATE_ERROR_PPB, kind: number, description: 'Upper bound of the relative error of the timebase rate, in parts per billion. Zero means that the implementation does not report a bound.'}

@@ -1,0 +1,15 @@
+number: 20
+description: "Call target in a 16-bit displacement."
+calculation: "symbol + addend - place"
+bits: 16
+signed: true
+overflow: check
+notation: call16s
+places:
+  - operand: relative_target
+    instructions:
+      - !ref isa/instructions/CALL
+      - !ref isa/instructions/CALLcc
+      - !ref isa/instructions/FCALL
+      - !ref isa/extensions/CFI/instructions/PCALL
+      - !ref isa/extensions/CFI/instructions/FPCALL

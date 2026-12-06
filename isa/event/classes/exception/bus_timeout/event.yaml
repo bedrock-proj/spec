@@ -1,6 +1,0 @@
-name: BUS_TIMEOUT
-description: "The access timed out."
-selector: 0x72
-frame_type: isa/event/frame_types/AUXILIARY
-saved_pc: instruction
-error_code: isa/event/error_codes/BUS_FAILURE_ERROR_CODE

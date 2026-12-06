@@ -1,0 +1,6 @@
+title: "floating-point registers"
+description: Floating-point registers F0 through F15.
+width: 64
+notation:
+  single: Fn
+  pair: FPAIRn

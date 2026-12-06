@@ -1,0 +1,92 @@
+title: "Vector Floating-Point Floor"
+description: Rounds each active floating-point element downward to an integral value in the same format.
+fflags:
+  write:
+    NV: accrued
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFFLOOR reads, in the forms that have it.'
+  dst: 'The location that receives the results, and in the form VFFLOOR $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VFFLOOR reads.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "11111010000111zz0ppppvvvvv"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: dst
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFFLOOR.{size} {govern}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    encoding: "11111110000000100100zz1101ppppvvvvveeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: dst
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/VECTOR/ea/VEA
+        role: value
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFFLOOR.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    encoding: "11111110000000100100zz1110ppppvvvvveeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: src
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/VECTOR/ea/VEA
+        role: value
+        width: size
+    syntax: "VFFLOOR.{size} {govern}, {src}, {dst}"

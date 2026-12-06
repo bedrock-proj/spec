@@ -1,0 +1,13 @@
+title: "Absolute Memory"
+kind: memory
+description: Absolute address in the default data segment, DS.
+role: absolute
+fields:
+  - name: size
+    letter: d
+    kind: size
+    table: !ref isa/size#SIZE_BWLQ
+    allowed: [L, Q]
+address: {}
+variants:
+  - encoding: "00110dd"

@@ -1,0 +1,71 @@
+title: "Test And Jump Conditional"
+description: Tests two Rn registers and branches on the selected condition without writing FLAGS.
+implicit:
+  pc:
+    kind: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  size: 'The operation size.'
+  cc: 'The condition that TESTJcc tests on the result of the bitwise AND.'
+  rhs: 'The second value of the bitwise AND.'
+  lhs: 'The first value of the bitwise AND.'
+  target: 'The displacement of the address that TESTJcc transfers control to when the condition is true.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111101000010zzccccssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+        allowed:
+          start: EQ
+          end: GT
+      - operand: rhs
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: lhs
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 1
+    syntax: "TESTJ{cc}.{size} {rhs}, {lhs}, {target}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111101000011zzccccssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+        allowed:
+          start: EQ
+          end: GT
+      - operand: rhs
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: lhs
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 2
+    syntax: "TESTJ{cc}.{size} {rhs}, {lhs}, {target}"

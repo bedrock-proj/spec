@@ -1,7 +1,0 @@
-\texttt{fp\_round\_integral(source)} rounds \texttt{source} to an integral value in the direction of
-\BedrockRef{isa/registers/STATE/FSTATUS#RM}. A finite result keeps the sign of \texttt{source}. A source that rounds to
-zero gives a zero of its sign. An infinity or a zero gives itself. A NaN gives the NaN that the rules of the
-\nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter select.
-A signaling NaN generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. A result that is not equal to \texttt{source}
-generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. \texttt{fp\_round\_integral} also returns the causes that the
-operation generates.

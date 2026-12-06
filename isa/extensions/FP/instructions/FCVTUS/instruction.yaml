@@ -1,0 +1,94 @@
+title: "Convert Unsigned and Single Precision"
+description: Converts between S and unsigned B/W/L/Q integers.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The value that FCVTUS converts.'
+  dst: 'Receives the converted value.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111101110101000zzssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "FCVTUS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111101110101001zzssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+    syntax: "FCVTUS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111101100110zzddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+    syntax: "FCVTUS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111101100111zzsssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "FCVTUS.{size} {src}, {dst}"

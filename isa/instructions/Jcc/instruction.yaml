@@ -1,0 +1,100 @@
+title: "Jump Conditional"
+description: Transfers control when the condition is true.
+flags:
+  read:
+    condition: cc
+implicit:
+  pc:
+    kind: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  size: 'The operation size.'
+  cc: 'The condition that selects whether Jcc transfers control.'
+  target: 'The address that Jcc transfers control to when the condition is true.'
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "11cccciiiiiiii"
+    fields:
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+        allowed:
+          start: EQ
+          end: GT
+      - operand: target
+        letter: i
+        kind: relative_target
+    syntax: "J{cc} {target}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101110000010cccc"
+    fields:
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+        allowed:
+          start: EQ
+          end: GT
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 2
+    syntax: "J{cc} {target}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101110000011cccc"
+    fields:
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+        allowed:
+          start: EQ
+          end: GT
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 4
+    syntax: "J{cc} {target}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "11110110001001zcccceeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+        allowed:
+          start: EQ
+          end: GT
+      - operand: target
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: control_target
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "J{cc}.{size} {target}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "11110110011000001zccccrrrr"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+        allowed:
+          start: EQ
+          end: GT
+      - operand: target
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "J{cc}.{size} {target}"

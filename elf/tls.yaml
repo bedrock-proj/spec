@@ -1,12 +1,11 @@
-identifier: TLS
-name: "TLS relocation families"
-description: "The relocations of each thread-local storage model."
 models:
   - name: "local-exec"
-    relocations: [elf/relocations/R_BEDROCK_TLS_OFFSET32S, elf/relocations/R_BEDROCK_TLS_OFFSET64]
+    relocations:
+      - !ref elf/relocations/R_BEDROCK_TLS_OFFSET32S
+      - !ref elf/relocations/R_BEDROCK_TLS_OFFSET64
   - name: "TLSDESC"
     relocations:
-      - elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S
-      - elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL64
-      - elf/relocations/R_BEDROCK_TLSDESC_CALL
-      - elf/relocations/R_BEDROCK_TLSDESC
+      - !ref elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S
+      - !ref elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL64
+      - !ref elf/relocations/R_BEDROCK_TLSDESC_CALL
+      - !ref elf/relocations/R_BEDROCK_TLSDESC

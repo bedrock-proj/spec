@@ -1,0 +1,4 @@
+description: "The instruction bytes end before the encoding is complete."
+selector: 0x15
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: current

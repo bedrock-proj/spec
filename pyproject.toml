@@ -2,11 +2,17 @@
 name = "bedrock-spec-engine"
 version = "0.0.0"
 requires-python = ">=3.13"
-dependencies = ["pydantic>=2.12", "ruamel.yaml>=0.18", "jinja2>=3.1"]
+dependencies = [
+    "pydantic>=2.12,<2.13",
+    "ruamel.yaml>=0.18,<0.19",
+    "jinja2>=3.1,<3.2",
+    "lark==1.3.1",
+    "pylatexenc==2.11",
+]
 
 [dependency-groups]
-test = ["pytest>=8.4", "pytest-xdist>=3.8"]
-lint = ["ruff>=0.17", "import-linter>=2.17"]
+test = ["pytest==9.2.0", "pytest-xdist==3.8.0", "vulture==2.16"]
+lint = ["ruff==0.17.6", "import-linter==2.17", "mypy==2.4.1", "jscpd==5.4.3"]
 refactor = ["rope>=1.16", "libcst>=1.9", "pyright>=1.1.414"]
 
 [build-system]
@@ -20,51 +26,71 @@ build-backend = "hatchling.build"
 packages = [
     "engine/bedrock",
     "isa/engine/bedrock",
-    "generator/bedrock",
-    "isa/extensions/fp/engine/bedrock",
-    "isa/extensions/fptransa/engine/bedrock",
-    "isa/extensions/vector/engine/bedrock",
+    "isa/extensions/CFI/engine/bedrock",
+    "isa/extensions/FP/engine/bedrock",
+    "isa/extensions/FPTRANSA/engine/bedrock",
+    "isa/extensions/VECTOR/engine/bedrock",
+    "isa/extensions/VECTORFP/engine/bedrock",
     "elf/engine/bedrock",
     "c/abi/engine/bedrock",
 ]
 dev-mode-dirs = [
     "engine",
     "isa/engine",
-    "generator",
-    "isa/extensions/fp/engine",
-    "isa/extensions/fptransa/engine",
-    "isa/extensions/vector/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
+    "isa/extensions/VECTORFP/engine",
     "elf/engine",
     "c/abi/engine",
+    "tools",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["engine/tests"]
+testpaths = [
+    "engine/tests",
+    "isa/engine/tests",
+    "isa/extensions/CFI/engine/tests",
+    "isa/extensions/FP/engine/tests",
+    "isa/extensions/FPTRANSA/engine/tests",
+    "isa/extensions/VECTOR/engine/tests",
+    "isa/extensions/VECTORFP/engine/tests",
+    "elf/engine/tests",
+    "c/abi/engine/tests",
+    "tools/tests",
+]
+python_files = ["*.py"]
 pythonpath = [
     "engine",
     "isa/engine",
-    "generator",
-    "isa/extensions/fp/engine",
-    "isa/extensions/fptransa/engine",
-    "isa/extensions/vector/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
+    "isa/extensions/VECTORFP/engine",
     "elf/engine",
     "c/abi/engine",
+    "tools",
 ]
-addopts = "-n auto -m 'not llvm'"
+addopts = "--import-mode=importlib -n auto -m 'not llvm'"
 markers = [
     "llvm: needs the LLVM build that BEDROCK_LLVM_BUILD names; run with -m llvm",
 ]
 
 [tool.pyright]
+typeCheckingMode = "strict"
 extraPaths = [
     "engine",
     "isa/engine",
-    "generator",
-    "isa/extensions/fp/engine",
-    "isa/extensions/fptransa/engine",
-    "isa/extensions/vector/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
+    "isa/extensions/VECTORFP/engine",
     "elf/engine",
     "c/abi/engine",
+    "tools",
 ]
 
 [tool.ruff]
@@ -72,97 +98,64 @@ line-length = 120
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "UP", "B"]
+select = ["E", "W", "F", "I", "UP", "B", "PGH003", "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "Give the type, or a type parameter, instead of Any."
 
 [tool.ruff.lint.isort]
-known-first-party = ["bedrock"]
+known-first-party = ["bedrock", "tests"]
 
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = [
+    "engine",
+    "isa/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
+    "isa/extensions/VECTORFP/engine",
+    "elf/engine",
+    "c/abi/engine",
+    "tools",
+]
+explicit_package_bases = true
+enable_error_code = ["ignore-without-code"]
+untyped_calls_exclude = ["pylatexenc", "vulture"]
+
+[[tool.mypy.overrides]]
+module = ["pylatexenc", "pylatexenc.*", "vulture", "vulture.*"]
+follow_untyped_imports = true
+
+# A contract can name only packages that exist. Add each extension package to the lists below when it appears.
 [tool.importlinter]
 root_package = "bedrock"
-
-[[tool.importlinter.contracts]]
-name = "The engine does not know the ISA"
-type = "forbidden"
-source_modules = [
-    "bedrock.attachment", "bedrock.bit_field", "bedrock.bit_fields", "bedrock.bits", "bedrock.collection",
-    "bedrock.entity", "bedrock.errors", "bedrock.format", "bedrock.has_name", "bedrock.key", "bedrock.layout",
-    "bedrock.loader", "bedrock.local_name", "bedrock.ref", "bedrock.schema_extension", "bedrock.slot", "bedrock.spec",
-    "bedrock.value_set", "bedrock.value_table",
-]
-forbidden_modules = [
-    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
-    "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.variant", "bedrock.fp", "bedrock.fptransa", "bedrock.vector",
-    "bedrock.document", "bedrock.tablegen", "bedrock.generator", "bedrock.elf", "bedrock.c_abi",
+contract_types = [
+    "extension_depends: bedrock.import_contract.extension.ExtensionImportContract",
+    "instruction_set_forbidden: bedrock.import_contract.instruction_set.InstructionSetForbiddenContract",
 ]
 
 [[tool.importlinter.contracts]]
-name = "The ISA engine does not know an extension's engine"
+name = "The common declaration types know no specification or module"
 type = "forbidden"
-source_modules = [
-    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
-    "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.variant",
-]
-forbidden_modules = ["bedrock.fp", "bedrock.fptransa", "bedrock.vector"]
+source_modules = ["bedrock.declaration"]
+# Every package under `bedrock`; import-linter skips `bedrock.declaration` itself, which the wildcard also matches.
+forbidden_modules = ["bedrock.*"]
 
 [[tool.importlinter.contracts]]
-name = "The ISA engine does not know the document and TableGen generators"
-type = "forbidden"
-source_modules = [
-    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
-    "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.variant",
-]
-forbidden_modules = ["bedrock.document", "bedrock.tablegen", "bedrock.generator"]
+name = "A module imports only the extensions its extension.yaml depends on"
+type = "extension_depends"
 
 [[tool.importlinter.contracts]]
-name = "The common generator does not know the ISA"
-type = "forbidden"
-source_modules = ["bedrock.generator"]
-forbidden_modules = [
-    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
-    "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
-    "bedrock.fptransa", "bedrock.vector", "bedrock.elf", "bedrock.c_abi",
-]
+name = "The instruction set knows no object file format or C ABI"
+type = "instruction_set_forbidden"
+forbidden_modules = ["bedrock.elf", "bedrock.c_abi"]
 
 [[tool.importlinter.contracts]]
-name = "The ISA does not know the ELF ABI"
+name = "The object file format knows no C ABI"
 type = "forbidden"
-source_modules = [
-    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
-    "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
-    "bedrock.fptransa", "bedrock.vector",
-]
-forbidden_modules = ["bedrock.elf"]
-
-[[tool.importlinter.contracts]]
-name = "The ISA and the ELF ABI do not know the C ABI"
-type = "forbidden"
-source_modules = [
-    "bedrock.base", "bedrock.control_register", "bedrock.cpuid", "bedrock.debug", "bedrock.ea", "bedrock.event",
-    "bedrock.instruction", "bedrock.isa", "bedrock.opcode_space", "bedrock.operand_table", "bedrock.page_table",
-    "bedrock.register", "bedrock.reset", "bedrock.sail", "bedrock.size", "bedrock.slot_record", "bedrock.stack_record",
-    "bedrock.state_record", "bedrock.statement", "bedrock.table_values", "bedrock.term", "bedrock.unit",
-    "bedrock.value_constraint", "bedrock.variant", "bedrock.document", "bedrock.tablegen", "bedrock.fp",
-    "bedrock.fptransa", "bedrock.vector", "bedrock.elf",
-]
+source_modules = ["bedrock.elf"]
 forbidden_modules = ["bedrock.c_abi"]
-
-[[tool.importlinter.contracts]]
-name = "The TableGen generator does not know the document generator"
-type = "forbidden"
-source_modules = ["bedrock.tablegen"]
-forbidden_modules = ["bedrock.document", "bedrock.generator"]

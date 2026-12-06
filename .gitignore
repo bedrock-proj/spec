@@ -1,5 +1,13 @@
 build/
 .DS_Store
 __pycache__/
-sail_smt_cache
 .venv/
+sail_smt_cache
+
+# Vim swap files (github/gitignore Global/Vim.gitignore)
+[._]*.s[a-v][a-z]
+!*.svg
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]

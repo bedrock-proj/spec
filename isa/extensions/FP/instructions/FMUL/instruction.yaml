@@ -1,0 +1,58 @@
+title: "Floating-Point Multiply"
+description: Multiplies the destination value by the source.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The value that FMUL multiplies $\mathtt{dst}$ by.'
+  dst: 'The first operand, and the register that receives the product.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "101110z100ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FMUL.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111100101z1100ddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/FP/ea/FEA
+        role: value
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FMUL.{size} {src}, {dst}"

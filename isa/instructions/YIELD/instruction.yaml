@@ -1,0 +1,6 @@
+title: "Yield"
+description: Hints that the current logical processor may be deprioritized.
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
+    encoding: "0001001"
+    syntax: "YIELD"

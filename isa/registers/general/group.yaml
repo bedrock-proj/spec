@@ -1,7 +1,0 @@
-identifier: GENERAL
-name: "general-purpose registers"
-description: General-purpose registers R0 through R15.
-width: 64
-encoded: true
-notation: Rn
-pair_notation: PAIRn

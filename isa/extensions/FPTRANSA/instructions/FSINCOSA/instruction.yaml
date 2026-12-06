@@ -1,0 +1,63 @@
+title: "Approximate Floating-Point Sine And Cosine"
+description: 'Atomically writes paired sine and cosine approximations over the reduced interval $[-\pi/4, \pi/4]$.'
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    UF: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 4
+  reference: 'paired $\sin(x)$ and $\cos(x)$ in radians'
+  notation: ['\sin({x})', '\cos({x})']
+  domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
+  special_values:
+    - 'Infinite source or source magnitude above $\pi/4$: both results are the default NaN.'
+    - "Zero source: the sine result preserves the source zero and the cosine result is positive one."
+  anchors:
+    - source: '+0'
+      result: ['+0', '+1']
+    - source: '-0'
+      result: ['-0', '+1']
+  properties: []
+  notes:
+    - "the ULP bound applies independently to both results"
+    - "the results may differ from the results of separate FSINA and FCOSA executions"
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The source value $x$ of the two reference functions.'
+  sin: 'Receives the approximation of the sine.'
+  cos: 'Receives the approximation of the cosine.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111100111z001ssssddddcccc"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: sin
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: cos
+        letter: c
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FSINCOSA.{size} {src}, {sin}, {cos}"
+    overlaps:
+      - operands: [sin, cos]

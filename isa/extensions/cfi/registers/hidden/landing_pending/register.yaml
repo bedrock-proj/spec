@@ -1,2 +1,0 @@
-name: LANDING_PENDING
-description: "The next instruction fetch does the CFI landing check. A taken indirect control transfer sets it while the CFI key is nonzero. The landing check of that fetch clears it."

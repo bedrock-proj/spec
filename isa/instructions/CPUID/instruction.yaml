@@ -1,0 +1,14 @@
+title: "CPU Identification"
+description: Reads a query selector from a register and writes the result of the query to that register.
+operands:
+  query: 'The query selector, and the register that receives the 64-bit result of the query.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101101000000rrrr"
+    fields:
+      - operand: query
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "CPUID {query}"

@@ -1,0 +1,5 @@
+description: "A present page-table entry is structurally invalid."
+selector: 0x22
+frame_type: !ref isa/event/frame_types/PAGE
+saved_pc: current
+error_code: !ref isa/event/error_codes/PAGE

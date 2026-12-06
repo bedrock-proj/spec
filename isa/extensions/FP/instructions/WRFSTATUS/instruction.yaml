@@ -1,0 +1,21 @@
+title: "Write Floating-Point Status"
+description: Writes the FPU status/control register from an Rn register.
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  src: 'The general register whose low bits WRFSTATUS writes to FSTATUS.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101101001101ssss"
+    fields:
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#W
+    syntax: "WRFSTATUS {src}"

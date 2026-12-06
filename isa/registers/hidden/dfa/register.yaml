@@ -1,2 +1,0 @@
-name: DFA
-description: "Current double-fault state. The commit of an EVENT_DELIVERY_FAILURE entry sets it. A delivery failure while it is set enters shutdown."

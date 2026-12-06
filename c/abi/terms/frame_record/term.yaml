@@ -1,3 +1,0 @@
-identifier: FRAME_RECORD
-name: "frame record"
-definition: "The two words at the address in the frame pointer: the frame pointer of the caller, then the return PC of the frame."

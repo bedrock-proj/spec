@@ -1,0 +1,26 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Code Style Test}
+\newcommand{\BedrockRunningTitle}{CODE TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Code Style Test}{}{}
+\BedrockFrontMatter
+\section{Code Blocks and Listings}
+
+Inline code with straight hyphens \BedrockCodeInline{--option ---flag "quoted"}.
+
+\begin{BedrockCode}
+\BedrockCodeLine{int sum(int *p, int n);}
+\BedrockCodeLine[1]{return p[0] + n;}
+\end{BedrockCode}
+
+\begin{BedrockListing}[Example Assembly Listing]
+scalar_leaf:
+    ADD.Q R0, R1 -- double hyphen stays literal
+    RET
+\end{BedrockListing}
+
+\begin{BedrockCodeList}
+\texttt{ADD}, \texttt{SUB}, \texttt{MUL}, \texttt{DIV}
+\end{BedrockCodeList}
+\end{document}

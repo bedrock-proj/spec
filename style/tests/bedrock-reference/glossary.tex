@@ -1,0 +1,14 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Glossary Style Test}
+\newcommand{\BedrockRunningTitle}{GLOSSARY TEST}
+\usepackage{bedrock-reference}
+\BedrockTerms{tests/bedrock-reference/glossary/terms}
+\begin{document}
+\BedrockMakeTitlePage{Glossary Style Test}{}{}
+\BedrockFrontMatter*
+\section{Terminology}
+
+A reference to the \gls{beta} links to its entry.
+
+\BedrockGlossary
+\end{document}

@@ -1,8 +1,0 @@
-name: R_BEDROCK_SUB8
-number: 58
-description: "Subtracts an address from an 8-bit label difference."
-calculation: "field - symbol - addend"
-bits: 8
-overflow: wrap
-places:
-  - data

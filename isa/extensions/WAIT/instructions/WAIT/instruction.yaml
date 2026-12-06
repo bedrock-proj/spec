@@ -1,0 +1,27 @@
+title: "Wait On Address"
+description: Waits while a memory value equals the expected register value.
+operands:
+  size: 'The operation size.'
+  expected: 'The value that WAIT compares with memory.'
+  memory: 'The location whose value WAIT reads and whose address identifies the monitor.'
+forms:
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    encoding: "11111110010000000000000000000zzxxxxeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: expected
+        letter: x
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: memory
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "WAIT.{size} {expected}, {memory}"

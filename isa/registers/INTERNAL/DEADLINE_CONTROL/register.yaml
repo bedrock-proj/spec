@@ -1,0 +1,10 @@
+description: "The armed bit and the interrupt identity of the deadline timer."
+layout:
+  pattern: "_______________________________________IIIIIIIIIIIIIIIIIIIIIIIIA"
+  fields:
+    - name: ARMED
+      letter: A
+      description: The deadline timer is armed.
+    - name: IDENTITY
+      letter: I
+      description: The interrupt identity that expiry posts.

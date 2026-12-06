@@ -1,0 +1,16 @@
+number: 31
+description: "PLT entry of the symbol as a call target in a 16-bit displacement."
+calculation: "plt(symbol) + addend - place"
+bits: 16
+signed: true
+overflow: check
+notation: plt16s
+places:
+  - operand: relative_target
+    instructions:
+      - !ref isa/instructions/CALL
+      - !ref isa/instructions/CALLcc
+      - !ref isa/instructions/FCALL
+      - !ref isa/extensions/CFI/instructions/PCALL
+      - !ref isa/extensions/CFI/instructions/FPCALL
+      - !ref isa/instructions/JMP

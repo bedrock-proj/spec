@@ -1,0 +1,141 @@
+\section{Instruction Execution}\label{bedrock-chapter:instruction_execution}
+
+\subsection{Operands}\label{bedrock-section:instruction_execution:operands}
+
+An operand of an instruction is state that the instruction reads or writes. An operand is one of three kinds:
+\begin{itemize}
+\item An explicit operand has an encoding field or a payload. The assembler syntax writes it.
+\item A fixed operand has no encoding field and no payload. The assembler syntax writes it.
+\item An implicit operand has no encoding field, no payload and no place in the assembler syntax.
+\end{itemize}
+For example, the syntax \texttt{PUSH CS} names \BedrockRef{isa/registers/SEGMENT/CS} as a fixed operand of
+\BedrockRef{isa/instructions/PUSH}, and every form of \BedrockRef{isa/instructions/PUSH} has
+\BedrockRef{isa/registers/SPECIAL/SP} as an implicit
+operand.
+
+An implicit operand is a register, a control register or memory. Implicit memory is the stack memory at
+\BedrockRef{isa/registers/SEGMENT/SS}:\BedrockRef{isa/registers/SPECIAL/SP}, or the memory at the address that an
+address operand of the instruction holds. A record gives the layout of implicit memory.
+
+An implicit operand is state that the instruction can access. The description of the instruction gives each path on
+which the instruction does not access it. For example, \BedrockRef{isa/instructions/CALLcc} with a false condition does
+not write stack memory.
+
+These accesses are not implicit operands:
+\begin{itemize}
+\item The access to \BedrockRef{isa/registers/STATE/FLAGS}. The \BedrockRef{isa/registers/STATE/FLAGS} block of the
+instruction page gives it, as the \nameref{bedrock-chapter:flags} chapter describes.
+\item The access to \BedrockRef{isa/registers/STATE/FFLAGS}. The \BedrockRef{isa/registers/STATE/FFLAGS} block of
+the instruction page gives it, as the
+\nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter
+describes.
+\item The segment register and the \BedrockRef{isa/registers/SPECIAL/PC} term of an EA operand. The
+\nameref{bedrock-chapter:effective_address} chapter gives them.
+\item The read of \BedrockRef{isa/registers/STATE/STATUS#PM} for the privilege check. The
+\nameref{bedrock-chapter:privileged_execution} chapter
+gives it.
+\item The state that a record holds. The description of the instruction gives how the instruction uses that state.
+\item The advance of \BedrockRef{isa/registers/SPECIAL/PC} to the next instruction.
+\end{itemize}
+
+\subsection{Exception Order}\label{bedrock-section:instruction_execution:exception-order}
+
+When an instruction has more than one exception, the processor raises the first in this order:
+\begin{enumerate}
+\item An event of the decode checks, in the order of the \nameref{bedrock-section:encoding:decode-results} section of
+the \nameref{bedrock-chapter:encoding} chapter.
+\item \BedrockRef{isa/event/EXCEPTION/PRIVILEGE_VIOLATION}.
+\item An event of the checks of the operands that the instruction description gives.
+\item The evaluation of the condition of an instruction with a condition. A false condition stops the instruction, and
+the instruction makes no access of a later step.
+\item An event of the checks of a memory access. The failure list in the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of
+the \nameref{bedrock-chapter:address_translation} chapter gives their order.
+\item A trigger event, as the \nameref{bedrock-chapter:debug} chapter gives.
+\item A bus event of a memory access.
+\end{enumerate}
+The description of each instruction gives where its other exceptions come in this order.
+
+An instruction accesses its explicit and fixed operands in the order in which it declares them, unless its
+description gives another order. When the source and the destination are both memory, the instruction reads the whole
+source before it accesses the destination. A fault of the source comes before a fault of the destination. The
+description of an instruction gives the order of its accesses to implicit operands.
+
+\subsection{Control Transfers}\label{bedrock-section:instruction_execution:control-transfers}
+
+A control transfer writes \BedrockRef{isa/registers/SPECIAL/PC}. A long control transfer also writes
+\BedrockRef{isa/registers/SEGMENT/CS}. The control transfer does not check the new
+\BedrockRef{isa/registers/SPECIAL/PC}. The fetch of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}
+checks the new \BedrockRef{isa/registers/SPECIAL/PC} with the checks of every instruction fetch. The
+\nameref{bedrock-chapter:address_translation} chapter gives these checks. A fault of the fetch is the first result in
+the \nameref{bedrock-section:encoding:decode-results} section of the \nameref{bedrock-chapter:encoding} chapter.
+
+A fault of that fetch is an exception of the instruction at the new \BedrockRef{isa/registers/SPECIAL/PC}. Its saved
+\BedrockRef{isa/registers/SPECIAL/PC} is the new \BedrockRef{isa/registers/SPECIAL/PC}. The control transfer commits
+before the fetch, and its writes stay after a fault of the fetch.
+
+For example, when \BedrockRef{isa/instructions/CALL} transfers control to an address in a page that is not present,
+\BedrockRef{isa/instructions/CALL} writes the continuation \BedrockRef{isa/registers/SPECIAL/PC} to stack memory, decrements
+\BedrockRef{isa/registers/SPECIAL/SP} by 8 and writes the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the
+new \BedrockRef{isa/registers/SPECIAL/PC} raises \BedrockRef{isa/event/EXCEPTION/PAGE_NOT_PRESENT} with the new
+\BedrockRef{isa/registers/SPECIAL/PC} as its saved \BedrockRef{isa/registers/SPECIAL/PC}. The continuation
+\BedrockRef{isa/registers/SPECIAL/PC} is at the address in \BedrockRef{isa/registers/SPECIAL/SP} when the handler
+starts.
+
+\subsection{Stack Memory}\label{bedrock-section:instruction_execution:stack-memory}
+
+Stack memory is the memory at the address in \BedrockRef{isa/registers/SPECIAL/SP} in the segment that
+\BedrockRef{isa/registers/SEGMENT/SS} selects. An instruction takes the values of \BedrockRef{isa/registers/SEGMENT/SS}
+and \BedrockRef{isa/registers/SPECIAL/SP} once, before its first access to stack memory. All of its accesses to stack
+memory use these values, also when the instruction writes \BedrockRef{isa/registers/SEGMENT/SS} or
+\BedrockRef{isa/registers/SPECIAL/SP}.
+
+A stack record gives the layout of the stack memory that an instruction accesses. Each slot of a stack record is 64
+bits. The first slot is at the lowest address. When an instruction writes a record of $N$ bytes, the record occupies
+the addresses from $\mathrm{SP} - N$ to $\mathrm{SP} - 1$. When an instruction reads a record of $N$ bytes, the record
+occupies the addresses from \BedrockRef{isa/registers/SPECIAL/SP} to $\mathrm{SP} + N - 1$.
+
+An instruction that accesses a stack record checks every byte of the record before it writes memory or a register. An instruction that reads a
+record reads all of it and checks each destination before it writes a register. The writes to stack memory, to
+\BedrockRef{isa/registers/SPECIAL/SP} and to the other operands commit together. A fault before the commit changes none
+of them.
+
+When an instruction that accesses a stack record commits, \BedrockRef{isa/registers/SPECIAL/SP} has a new value:
+\begin{itemize}
+\item After a write of a record of $N$ bytes, \BedrockRef{isa/registers/SPECIAL/SP} holds its value before the
+instruction minus $N$.
+\item After a read of a record of $N$ bytes, \BedrockRef{isa/registers/SPECIAL/SP} holds its value before the
+instruction plus $N$.
+\end{itemize}
+These instructions change \BedrockRef{isa/registers/SPECIAL/SP} by another rule, and their descriptions give it:
+\begin{itemize}
+\item \BedrockRef{isa/instructions/FCALL} and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} decrement
+\BedrockRef{isa/registers/SPECIAL/SP} and do not access stack memory.
+\item \BedrockRef{isa/instructions/RET} and \BedrockRef{isa/extensions/CFI/instructions/PRET} increment
+\BedrockRef{isa/registers/SPECIAL/SP} and do not access stack memory when a resident link is active.
+\item \BedrockRef{isa/instructions/ERET} reads an event frame and restores \BedrockRef{isa/registers/SPECIAL/SP} from
+it. The \nameref{bedrock-chapter:events} chapter gives the event frame.
+\end{itemize}
+
+The processor does not check the alignment of \BedrockRef{isa/registers/SPECIAL/SP}. A slot that is not naturally
+aligned is an ordinary unaligned access, as the \nameref{bedrock-section:data_formats:alignment} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives.
+
+The table gives each stack record. The Slots column gives the slots from the lowest address.
+\BedrockFragment{isa/stack_records}{stack_records}
+
+The next table gives each instruction that reads or writes a stack record. The Range column gives the addresses of the
+record. The Slots column gives the address of each slot. \BedrockRef{isa/registers/SPECIAL/SP} in the table is the value
+before the instruction.
+\BedrockFragment{isa/instructions}{stack_accesses}
+
+For example, when \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x1000} and \BedrockRef{isa/instructions/PUSHP}
+writes the pair (\BedrockRef{isa/registers/GENERAL/R2}, \BedrockRef{isa/registers/GENERAL/R3}),
+\BedrockRef{isa/instructions/PUSHP} writes \BedrockRef{isa/registers/GENERAL/R3} to \texttt{0x0FF0} and
+\BedrockRef{isa/registers/GENERAL/R2} to \texttt{0x0FF8}. When \BedrockRef{isa/instructions/PUSHP} commits,
+\BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x0FF0}.
+
+\subsection{Instructions with Two Memory Operands}\label{bedrock-section:instruction_execution:instructions-with-two-memory-operands}
+
+An instruction form with two EA operands can access two memory operands. These instructions have such a form:
+\BedrockFragment{isa/instructions}{memory_pairs}

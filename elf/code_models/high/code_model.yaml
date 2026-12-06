@@ -1,0 +1,7 @@
+relocations:
+  - !ref elf/relocations/R_BEDROCK_BRDISP32S
+  - !ref elf/relocations/R_BEDROCK_CALL32S
+  - !ref elf/relocations/R_BEDROCK_GOTPCREL32S
+  - !ref elf/relocations/R_BEDROCK_IMAGE_REL32S
+  - !ref elf/relocations/R_BEDROCK_ABS64
+  - !ref elf/relocations/R_BEDROCK_DISP64

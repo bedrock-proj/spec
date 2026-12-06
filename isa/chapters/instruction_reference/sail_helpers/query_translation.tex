@@ -1,7 +1,0 @@
-\texttt{query\_translation(linear)} is the current translation of \texttt{linear}. It is the physical address when the
-translation succeeds and \texttt{None} when it fails. With paging enabled, it checks that \texttt{linear} is canonical,
-then it walks the page table as the \nameref{bedrock-section:address_translation:paging} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives, without the permission checks. With paging disabled, the
-translation succeeds when \texttt{linear} is less than
-$2^{\mathrm{PABITS}}$ for \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}. It reads no
-translated byte, and it changes no descriptor and no TLB entry.

@@ -1,0 +1,15 @@
+\BedrockSemanticsItem{Effect}
+When the implementation trace stream is enabled, \BedrockRef{isa/instructions/TRACE} appends \texttt{marker} and the
+address of \BedrockRef{isa/instructions/TRACE} to that stream. Otherwise \BedrockRef{isa/instructions/TRACE} does
+nothing. The trace stream is not \gls{ARCHITECTURAL_STATE}. \BedrockRef{isa/instructions/TRACE}
+changes no register, flag or memory value. \BedrockRef{isa/registers/STATE/STATUS#RF} does not suppress the marker. The
+trace stream of \BedrockRef{isa/instructions/TRACE} is different from the trace that
+\BedrockRef{isa/registers/STATE/STATUS#TF} enables and from the \BedrockRef{isa/event/EXCEPTION/SINGLE_STEP}
+event.
+
+For example, \BedrockRef{isa/instructions/TRACE} with the \texttt{marker} \texttt{0x00A5} is at \texttt{0x3000}. When
+the implementation trace stream is enabled, \BedrockRef{isa/instructions/TRACE} appends \texttt{0x00A5} and
+\texttt{0x3000} to the stream.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/TRACE} raises no event of its own.

@@ -1,0 +1,23 @@
+title: "Return"
+description: Returns to LPC when LPA.A is 1 or to a popped return PC when LPA.A is 0, and advances SP.
+implicit:
+  pc:
+    kind: register
+    register: !ref isa/registers/SPECIAL/PC
+  sp:
+    kind: register
+    register: !ref isa/registers/SPECIAL/SP
+  lpc:
+    kind: register
+    register: !ref isa/registers/LINK/LPC
+  lpa:
+    kind: register
+    register: !ref isa/registers/LINK/LPA
+  stack:
+    kind: stack
+    access: read
+    record: !ref isa/stack_records/NEAR_RETURN
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
+    encoding: "0000010"
+    syntax: "RET"

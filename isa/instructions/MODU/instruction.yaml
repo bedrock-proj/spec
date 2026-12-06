@@ -1,0 +1,46 @@
+title: "Unsigned Modulo"
+description: Writes the remainder of the unsigned division of the destination by the source.
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  src: 'The divisor.'
+  dst: 'The dividend, and the location that receives the remainder.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001011zz100ddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MODU.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "10011zz100ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MODU.{size} {src}, {dst}"

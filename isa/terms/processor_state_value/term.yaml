@@ -1,3 +1,0 @@
-identifier: PROCESSOR_STATE_VALUE
-name: "processor-state value"
-definition: "An aggregate representation of multiple architectural-state components, such as a reset-state table."

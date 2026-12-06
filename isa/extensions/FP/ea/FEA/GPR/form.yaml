@@ -1,0 +1,12 @@
+title: "Register Memory"
+kind: memory
+description: Register base.
+fields:
+  - name: base
+    letter: r
+    group: !ref isa/registers/GENERAL
+address:
+  base:
+    field: r
+variants:
+  - encoding: "000rrrr"

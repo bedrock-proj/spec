@@ -1,0 +1,66 @@
+title: "Exchange"
+description: Exchanges two operand values at the selected size and commits both writes together.
+repeat: rep
+operands:
+  size: 'The operation size.'
+  first: 'One of the two values that XCHG exchanges.'
+  second: 'The other of the two values that XCHG exchanges.'
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "01000zssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: first
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: second
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "XCHG.{size} {first}, {second}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001111zz011sssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: first
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: second
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "XCHG.{size} {first}, {second}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001000zz001ddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: first
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+      - operand: second
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "XCHG.{size} {first}, {second}"

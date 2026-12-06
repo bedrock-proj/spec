@@ -1,5 +1,0 @@
-name: INTERRUPT
-value: 0x01
-description: Maskable interrupt. The selector is the posted interrupt identity.
-selector_policy: identity
-frame_type: isa/event/frame_types/BASIC

@@ -1,0 +1,16 @@
+title: "Synchronize Caches"
+description: Synchronizes one cache-maintenance block for local instruction fetch.
+privilege: supervisor
+operands:
+  address: 'A byte of the cache-maintenance block that SYNCCACHE operates on.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101010000eeeeeee"
+    fields:
+      - operand: address
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: address
+        width: !ref isa/size#Q
+    syntax: "SYNCCACHE {address}"

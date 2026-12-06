@@ -1,0 +1,5 @@
+description: "Delivery failed validating the frame storage range."
+selector: 0x7A
+frame_type: !ref isa/event/frame_types/AUXILIARY
+saved_pc: failed
+error_code: !ref isa/event/error_codes/DELIVERY_FAILURE

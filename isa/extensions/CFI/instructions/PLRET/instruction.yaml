@@ -1,0 +1,29 @@
+title: "Protected Long Return"
+description: Authenticates a long-return record and restores CS:PC.
+implicit:
+  pc:
+    kind: register
+    register: !ref isa/registers/SPECIAL/PC
+  cs:
+    kind: register
+    register: !ref isa/registers/SEGMENT/CS
+  sp:
+    kind: register
+    register: !ref isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: read
+    record: !ref isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN
+  lpa:
+    kind: register
+    register: !ref isa/registers/LINK/LPA
+  lkl:
+    kind: register
+    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKL
+  lkh:
+    kind: register
+    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKH
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "01110000000010"
+    syntax: "PLRET"

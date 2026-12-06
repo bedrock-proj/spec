@@ -1,4 +1,0 @@
-\texttt{prefetch(locality, location)} is a hint that the program reads the byte at \texttt{location} soon. With
-\texttt{PREFETCH\_TEMPORAL} the program uses the data again, and with \texttt{PREFETCH\_NON\_TEMPORAL} it uses the data
-once. The implementation can fetch the data into its caches, or it can ignore the hint. The hint makes no access. It
-makes no check of the address, raises no event and changes no register or memory value.

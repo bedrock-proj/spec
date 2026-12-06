@@ -1,0 +1,26 @@
+title: "Vector Element Indices"
+description: Writes each element index to its destination element.
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+  vector_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  dst: 'The vector register that receives the indices.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "11111010011010zz00001vvvvv"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: dst
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    syntax: "VINDEX.{size} {dst}"

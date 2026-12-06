@@ -1,0 +1,4 @@
+description: "Code segment."
+role: code_segment
+layout: !ref isa/registers/formats/SEGMENT
+reset: 0x3FFE

@@ -1,6 +1,0 @@
-name: LPA
-description: Resident-link authentication state.
-layout: "APPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"
-fields:
-  A: {name: A, description: "A resident continuation is active."}
-  P: {name: PA, description: "Opaque pointer-authentication field. The CFI extension defines its meaning."}

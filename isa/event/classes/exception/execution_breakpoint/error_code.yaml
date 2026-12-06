@@ -1,6 +1,0 @@
-identifier: EXECUTION_BREAKPOINT_ERROR_CODE
-name: "execution breakpoint error code"
-description: "The execution trigger that matched."
-layout: "________________________________________________SSSSSSSSSSSSSSSS"
-fields:
-  S: {name: TRIGGER_SLOT, description: "Zero-based trigger-slot number."}

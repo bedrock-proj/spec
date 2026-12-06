@@ -1,4 +1,0 @@
-name: FPTRANSA
-description: Approximate floating-point transcendental instructions.
-depends: [isa/extensions/FP]
-availability: isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#FPTRANSA

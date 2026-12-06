@@ -1,0 +1,17 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Declaration Style Test}
+\newcommand{\BedrockRunningTitle}{DECLARATION TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Declaration Style Test}{}{}
+\BedrockFrontMatter*
+\section{Anchors and Links}
+Defining target \BedrockAnchor{decl:PTCR}PTCR and subfield \BedrockAnchor{decl:PTCR:TT}PTCR.TT\BedrockTBD.
+
+Link in prose: \BedrockDeclLink{decl:event:PAGE_NOT_PRESENT}{page-not-present exception}.
+Architectural code link: \BedrockDeclCodeLink{decl:PTCR:TT}{PTCR.TT}.
+Unlinked architectural code: \BedrockDeclCode{EXTERNAL\_REGISTER\_NAME}.
+Architectural range (en dash between monospace endpoints): \BedrockDeclRange{R0}{R15} and \BedrockDeclRange{0}{15}.
+
+Second target: \BedrockAnchor{decl:event:PAGE_NOT_PRESENT}PAGE\_NOT\_PRESENT.
+\end{document}

@@ -1,0 +1,20 @@
+title: "floating-point exception error code"
+description: "The enabled floating-point conditions the operation raised."
+layout:
+  pattern: "___________________________________________________________IZOUX"
+  fields:
+    - name: NV
+      letter: I
+      description: "Invalid operation."
+    - name: DZ
+      letter: Z
+      description: "Division by zero."
+    - name: OF
+      letter: O
+      description: "Overflow."
+    - name: UF
+      letter: U
+      description: "Underflow."
+    - name: NX
+      letter: X
+      description: "Inexact."

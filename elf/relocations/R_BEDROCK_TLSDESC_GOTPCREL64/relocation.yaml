@@ -1,0 +1,9 @@
+number: 42
+description: "PC-relative address of the TLS descriptor in a 64-bit displacement."
+calculation: "tlsdesc(symbol) + addend - place"
+bits: 64
+signed: true
+overflow: wrap
+notation: tlsdesc_gotpcrel64
+places:
+  - {form: !ref isa/ea/EA/PCDISP}

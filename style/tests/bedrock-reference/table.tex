@@ -1,0 +1,107 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Table Style Test}
+\newcommand{\BedrockRunningTitle}{TABLE TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Table Style Test}{}{}
+\BedrockFrontMatter*
+\section{Fields and Tables}
+
+\BedrockField{Field}{A label and its text on one row.}
+\BedrockBlockField{Block field}{A label whose text wraps cleanly onto multiple lines beside the label column across the full text width.}
+
+\begin{BedrockFieldTable}{UINFO Fields}
+  \BedrockReservedRow{63..32}
+  \BedrockFieldRow{tbl:UINFO:EVENT_CODE}{EVENT\_CODE}{31..0}{code for the outer event and its payload shape}
+\end{BedrockFieldTable}
+
+\begin{BedrockValueTable}{PTCR.TT Values}
+  \BedrockValueRow{tbl:PTCR:TT:LA45}{0}{LA45}{Three-level paging.}
+  \BedrockValueRow{tbl:PTCR:TT:LA56}{1}{LA56}{Four-level paging.}
+\end{BedrockValueTable}
+
+\begin{BedrockSelectorTable}{Control-Register Selectors}{Register}
+  \BedrockSelectorRow{tbl:CR:PTCR}{0x0000}{PTCR}{read/write}{\texttt{0}}{Page-table root register.}
+  \BedrockSelectorRow{tbl:CR:ICAP}{0x0300}{ICAP}{read-only}{impl value}{Interrupt capability.}
+\end{BedrockSelectorTable}
+
+\begin{BedrockExtensionTable}{Architecture Units}
+  \BedrockExtensionRow{FP}{\texttt{BASE}}{\texttt{CPUID\_FP}}{Floating-point unit.}
+\end{BedrockExtensionTable}
+
+\begin{BedrockFieldIndexTable}{Field Index}
+  \BedrockFieldIndexRow{\BedrockDeclCodeLink{tbl:UINFO:EVENT_CODE}{EVENT\_CODE}}{\BedrockDeclCode{UINFO}}{\texttt{EVENT\_CODE}}
+\end{BedrockFieldIndexTable}
+
+\begin{BedrockSummaryTable}{Instruction Summary}
+  \BedrockSummaryRow{ADD}{Integer addition.}
+\end{BedrockSummaryTable}
+
+\begin{BedrockEncodedRegisterTable}{General-Purpose Registers}
+  \BedrockEncodedRegisterRow{\BedrockAnchor{tbl:reg:R0}\BedrockAnchor{tbl:reg:R1}}{\BedrockDeclRange{R0}{R15}}{\BedrockDeclRange{0}{15}}{\texttt{0}}{General-purpose register.}
+\end{BedrockEncodedRegisterTable}
+
+\begin{BedrockRegisterTable}{Special Registers}
+  \BedrockRegisterRow{\BedrockAnchor{tbl:reg:PC}}{\texttt{PC}}{from \texttt{BOOTPC}}{Program counter.}
+\end{BedrockRegisterTable}
+
+\begin{BedrockLeafTable}{CPUID Directory}
+  \BedrockLeafRow{0x00000002}{0x0002}{\texttt{PERFORMANCE}}{0x0000--0x0003}{Performance counters.}
+\end{BedrockLeafTable}
+
+\begin{BedrockIndexTable}{CPUID Indexes}
+  \BedrockIndexRow{tbl:cpuid:HEADER}{0x0000}{HEADER}{Discovery header.}
+\end{BedrockIndexTable}
+
+\begin{BedrockReferenceTable}{}{L{1.40in}L{4.45in}}{\textbf{Column} & \textbf{Uncaptioned Reference Table}}
+  \BedrockAnchor{tbl:uncap:row}first & uncaptioned table row rendered with longtable*\\
+  second & plain row\\
+\end{BedrockReferenceTable}
+
+\begin{BedrockValueTable}{Values Across a Page Break}
+  \BedrockValueRow{v:1}{1}{VAL\_1}{Multi-page row 1 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:2}{2}{VAL\_2}{Multi-page row 2 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:3}{3}{VAL\_3}{Multi-page row 3 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:4}{4}{VAL\_4}{Multi-page row 4 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:5}{5}{VAL\_5}{Multi-page row 5 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:6}{6}{VAL\_6}{Multi-page row 6 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:7}{7}{VAL\_7}{Multi-page row 7 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:8}{8}{VAL\_8}{Multi-page row 8 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:9}{9}{VAL\_9}{Multi-page row 9 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:10}{10}{VAL\_10}{Multi-page row 10 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:11}{11}{VAL\_11}{Multi-page row 11 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:12}{12}{VAL\_12}{Multi-page row 12 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:13}{13}{VAL\_13}{Multi-page row 13 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:14}{14}{VAL\_14}{Multi-page row 14 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:15}{15}{VAL\_15}{Multi-page row 15 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:16}{16}{VAL\_16}{Multi-page row 16 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:17}{17}{VAL\_17}{Multi-page row 17 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:18}{18}{VAL\_18}{Multi-page row 18 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:19}{19}{VAL\_19}{Multi-page row 19 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:20}{20}{VAL\_20}{Multi-page row 20 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:21}{21}{VAL\_21}{Multi-page row 21 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:22}{22}{VAL\_22}{Multi-page row 22 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:23}{23}{VAL\_23}{Multi-page row 23 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:24}{24}{VAL\_24}{Multi-page row 24 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:25}{25}{VAL\_25}{Multi-page row 25 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:26}{26}{VAL\_26}{Multi-page row 26 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:27}{27}{VAL\_27}{Multi-page row 27 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:28}{28}{VAL\_28}{Multi-page row 28 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:29}{29}{VAL\_29}{Multi-page row 29 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:30}{30}{VAL\_30}{Multi-page row 30 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:31}{31}{VAL\_31}{Multi-page row 31 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:32}{32}{VAL\_32}{Multi-page row 32 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:33}{33}{VAL\_33}{Multi-page row 33 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:34}{34}{VAL\_34}{Multi-page row 34 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:35}{35}{VAL\_35}{Multi-page row 35 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:36}{36}{VAL\_36}{Multi-page row 36 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:37}{37}{VAL\_37}{Multi-page row 37 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:38}{38}{VAL\_38}{Multi-page row 38 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:39}{39}{VAL\_39}{Multi-page row 39 wrapping across lines to exercise repeated table headers.}
+  \BedrockValueRow{v:40}{40}{VAL\_40}{Multi-page row 40 wrapping across lines to exercise repeated table headers.}
+\end{BedrockValueTable}
+\BedrockPropertyBits{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_AND}
+
+\BedrockPropertyValues{GNU\_PROPERTY\_BEDROCK\_CONTINUATION}
+
+\end{document}

@@ -1,0 +1,3 @@
+value: 0x01
+description: Maskable interrupt. The selector is the posted interrupt identity.
+frame_type: !ref isa/event/frame_types/BASIC

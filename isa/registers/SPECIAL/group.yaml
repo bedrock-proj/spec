@@ -1,0 +1,3 @@
+title: "special registers"
+description: Registers outside every operand namespace that forms name directly.
+width: 64

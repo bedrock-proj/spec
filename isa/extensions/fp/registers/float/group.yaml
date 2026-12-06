@@ -1,8 +1,0 @@
-identifier: FLOAT
-name: "floating-point registers"
-description: Floating-point registers F0 through F15.
-prose: [semantics]
-width: 64
-encoded: true
-notation: Fn
-pair_notation: FPAIRn

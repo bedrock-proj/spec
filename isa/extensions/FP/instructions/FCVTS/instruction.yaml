@@ -1,0 +1,215 @@
+title: "Convert to Single Precision"
+description: Converts between S and signed B/W/L/Q integer or H/D floating-point representations.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The value that FCVTS converts.'
+  dst: 'Receives the converted value.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111110111001001000ssssdddd"
+    fields:
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+    fixed:
+      - operand: size
+        kind: size
+        size: !ref isa/extensions/FP/size#H
+    syntax: "FCVTS.{size} {src}, {dst}"
+    required_cpuid: !ref isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111110111001001001ssssdddd"
+    fields:
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+    fixed:
+      - operand: size
+        kind: size
+        size: !ref isa/extensions/FP/size#D
+    syntax: "FCVTS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111101110010000zzssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "FCVTS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111101110010001zzssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+    syntax: "FCVTS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111101100000zzddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+    syntax: "FCVTS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111101100001zzsssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "FCVTS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111110110110000ddddeeeeeee"
+    fields:
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/FP/ea/FEA
+        role: value
+        width: size
+        excluded: [!ref isa/extensions/FP/ea/FEA/IMM]
+    fixed:
+      - operand: size
+        kind: size
+        size: !ref isa/extensions/FP/size#H
+    syntax: "FCVTS.{size} {src}, {dst}"
+    required_cpuid: !ref isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111110110110001ddddeeeeeee"
+    fields:
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/FP/ea/FEA
+        role: value
+        width: size
+        excluded: [!ref isa/extensions/FP/ea/FEA/IMM]
+    fixed:
+      - operand: size
+        kind: size
+        size: !ref isa/extensions/FP/size#D
+    syntax: "FCVTS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111110110110100sssseeeeeee"
+    fields:
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/FP/ea/FEA
+        role: value
+        width: size
+        excluded: [!ref isa/extensions/FP/ea/FEA/IMM]
+    fixed:
+      - operand: size
+        kind: size
+        size: !ref isa/extensions/FP/size#H
+    syntax: "FCVTS.{size} {src}, {dst}"
+    required_cpuid: !ref isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111110110110101sssseeeeeee"
+    fields:
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/extensions/FP/size#S
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/FP/ea/FEA
+        role: value
+        width: size
+        excluded: [!ref isa/extensions/FP/ea/FEA/IMM]
+    fixed:
+      - operand: size
+        kind: size
+        size: !ref isa/extensions/FP/size#D
+    syntax: "FCVTS.{size} {src}, {dst}"

@@ -1,4 +1,0 @@
-name: ERROR
-code: 1
-description: "The event's error code."
-payload_slots: [isa/event/FRAME#ERROR_CODE]

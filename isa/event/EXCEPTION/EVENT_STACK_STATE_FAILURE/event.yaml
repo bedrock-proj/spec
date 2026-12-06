@@ -1,0 +1,5 @@
+description: "Delivery failed establishing the selected stack."
+selector: 0x79
+frame_type: !ref isa/event/frame_types/AUXILIARY
+saved_pc: failed
+error_code: !ref isa/event/error_codes/DELIVERY_FAILURE

@@ -1,4 +1,0 @@
-name: SS
-description: "Stack segment."
-encoding: 1
-format: isa/registers/formats/SEGMENT

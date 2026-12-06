@@ -1,0 +1,17 @@
+sizes:
+  - name: H
+    title: Half
+    bytes: 2
+    format: binary16
+  - name: S
+    title: Single
+    bytes: 4
+    format: binary32
+  - name: D
+    title: Double
+    bytes: 8
+    format: binary64
+sets:
+  SIZE_SD: {S: 0, D: 1}
+  SIZE_HSD: {H: 1, S: 2, D: 3}
+  SIZE_TZZ_HSD: {H: 5, S: 6, D: 7}

@@ -1,5 +1,0 @@
-name: PRIVILEGE_VIOLATION
-description: "A supervisor-only operation was attempted in user mode."
-selector: 0x02
-frame_type: isa/event/frame_types/BASIC
-saved_pc: instruction

@@ -1,5 +1,0 @@
-name: EXPLICIT_ILLEGAL_INSTRUCTION
-description: "An instruction defined to raise this event executed."
-selector: 0x14
-frame_type: isa/event/frame_types/BASIC
-saved_pc: instruction

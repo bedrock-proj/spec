@@ -1,0 +1,36 @@
+title: "Decrement"
+description: Subtracts 1 from the destination operand.
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  dst: 'The value that DEC decrements, and the location of the result.'
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "10100z0001rrrr"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "DEC.{size} {dst}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11100zz1000eeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "DEC.{size} {dst}"

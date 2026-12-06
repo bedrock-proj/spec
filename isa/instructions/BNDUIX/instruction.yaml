@@ -1,0 +1,63 @@
+title: "Unsigned Bounds Check Inclusive-Exclusive"
+description: Checks whether an unsigned value is in the inclusive-exclusive interval [lo, hi).
+repeat: repcc
+repcc_observes: computed
+flags:
+  write:
+    Z: zero
+    N: zero
+    C: zero
+    V: computed
+operands:
+  size: 'The operation size.'
+  lo: 'The inclusive lower bound of the interval.'
+  hi: 'The exclusive upper bound of the interval.'
+  value: 'The value that BNDUIX checks against the interval.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111100010000zz101llllhhhheeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: lo
+        letter: l
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: hi
+        letter: h
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: value
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+    syntax: "BNDUIX.{size} {lo}, {value}, {hi}"
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111100000000zz000101llllvvvvhhhh"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: lo
+        letter: l
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: value
+        letter: v
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: hi
+        letter: h
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "BNDUIX.{size} {lo}, {value}, {hi}"

@@ -1,0 +1,4 @@
+description: "No instruction encoding matches the bit string."
+selector: 0x10
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: current

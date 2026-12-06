@@ -1,0 +1,41 @@
+\newglossaryentry{OBJECT_POINTER}{
+  name={object pointer},
+  description={A 64-bit pre-segment virtual address of a C object, or of the address one past the end of an object.}}
+
+\newglossaryentry{FUNCTION_POINTER}{
+  name={function pointer},
+  description={The 64-bit near-call entry address of a C function.}}
+
+\newglossaryentry{VOLATILE_REGISTER}{
+  name={volatile register},
+  description={A register that a callee can change. A caller that needs its value after a call saves the value before
+    the call.}}
+
+\newglossaryentry{PRESERVED_REGISTER}{
+  name={preserved register},
+  description={A register that a callee keeps. A callee that changes it restores the value from the entry before the
+    callee returns.}}
+
+\newglossaryentry{SRET_BUFFER}{
+  name={sret buffer},
+  description={Storage that the caller allocates for a result that the return registers do not hold. The caller passes
+    its address, and the callee writes the result there.}}
+
+\newglossaryentry{ADDRESSABLE_BY_VALUE_ARGUMENT}{
+  name={addressable by-value argument},
+  description={A by-value aggregate argument that the caller passes as the address of a copy that the caller owns.}}
+
+\newglossaryentry{SCALABLE_VALUE}{
+  name={scalable value},
+  description={A vector or predicate value whose size the selected \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} sets.
+    This ABI gives the binary interface of such a value. The compiler extension that has the value gives the spelling of
+    its type.}}
+
+\newglossaryentry{COMPOUND_SCALABLE_VALUE}{
+  name={compound scalable value},
+  description={An aggregate that has at least one scalable value as a member.}}
+
+\newglossaryentry{FRAME_RECORD}{
+  name={frame record},
+  description={The two words at the address in the frame pointer: the frame pointer of the caller, then the return PC of
+    the frame.}}

@@ -1,0 +1,53 @@
+title: "Floating-Point Test"
+description: Compares a floating-point source with positive zero and writes integer condition flags.
+repeat: rep
+flags:
+  write:
+    Z: computed
+    N: computed
+    C: computed
+    V: computed
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The value that FTEST compares with positive zero.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111101100000000000zeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/FP/ea/FEA
+        role: value
+        width: size
+    syntax: "FTEST.{size} {src}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101100100z01ssss"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FTEST.{size} {src}"

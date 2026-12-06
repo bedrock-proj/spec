@@ -1,0 +1,31 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/SAVE} writes the \BedrockRef{isa/state_records/USER} at the offset that \texttt{record}
+holds. Each slot of the record receives the value that the \nameref{bedrock-section:state_records:record-access} section
+of the \nameref{bedrock-chapter:state_records} chapter gives for it. \BedrockRef{isa/instructions/SAVE} does not change
+the registers that it saves.
+
+For example, \texttt{R1} holds \texttt{0x2000}, and \BedrockRef{isa/registers/STATE/FLAGS} holds \texttt{0x000A}.
+\BedrockRef{isa/instructions/SAVE} with the \texttt{record} \texttt{R1} writes the record at \texttt{0x2000}. The slot
+of \texttt{R1} holds \texttt{0x0000000000002000}, and the slot of \texttt{FLAGS} holds \texttt{0x000000000000000A}.
+
+\BedrockSemanticsItem{Memory Accesses}
+\BedrockRef{isa/instructions/SAVE} writes the record as the \nameref{bedrock-section:state_records:record-access}
+section of the \nameref{bedrock-chapter:state_records} chapter gives. That section gives the segment and the alignment
+of the record. It also gives the check of every byte of the record before \BedrockRef{isa/instructions/SAVE} writes a
+byte. The store has no memory order of its own.
+
+\BedrockRef{isa/instructions/SAVE} writes the whole record with one store. The
+\nameref{bedrock-chapter:state_records} chapter gives the size of the record. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free, and the
+\nameref{bedrock-chapter:memory_model} chapter orders it with other accesses. In MMIO, a record of a size other than 1,
+2, 4 or 8 bytes raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+
+\BedrockSemanticsItem{Events}
+A record address that is not a multiple of the alignment of the record raises
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT} comes
+after the other checks of the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. The writes also raise the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/instructions/SAVE} raises an event, it
+writes no byte of the record.

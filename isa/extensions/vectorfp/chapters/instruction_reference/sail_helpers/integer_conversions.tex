@@ -1,8 +1,0 @@
-\texttt{integer\_conversions(width, source\_width, is\_signed, active, sources, destinations)} returns the containers of
-\texttt{destinations}. In each container that \texttt{active} selects, the low \texttt{width} bits become the integer in
-the low \texttt{source\_width} bits of the corresponding container of \texttt{sources}, converted to the floating-point
-format of \texttt{width} and rounded once. The integer is signed when \texttt{is\_signed} is true and unsigned
-otherwise. The other bits of the container keep their values. An exact zero result is positive zero.
-\texttt{integer\_conversions} also returns the causes of the selected containers joined, as the
-\nameref{bedrock-section:data_formats:vector-floating-point-elements} section of the
-\nameref{bedrock-chapter:data_formats} chapter gives.

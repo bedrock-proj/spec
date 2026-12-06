@@ -1,0 +1,66 @@
+title: "Shift Right"
+description: Logical-right-shifts the destination by the count modulo its selected width without changing FLAGS.
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  src: 'The shift count.'
+  dst: 'The value that SHR shifts, and the location of the result.'
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "01001zssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "SHR.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001111zz001sssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "SHR.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111010110zz0iiiiiieeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: i
+        kind: immediate
+        signed: false
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "SHR.{size} {src}, {dst}"

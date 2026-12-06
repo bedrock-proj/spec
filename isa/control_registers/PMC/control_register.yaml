@@ -1,0 +1,8 @@
+description: "Performance-monitor enable."
+selector: 0x1100
+layout:
+  pattern: "_______________________________________________________________E"
+  fields:
+    - name: EN
+      letter: E
+      description: Enable performance-counter increments when set.

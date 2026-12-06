@@ -1,0 +1,11 @@
+title: "Cancel Deadline Timer"
+description: Atomically disarms the current deadline timer.
+privilege: supervisor
+implicit:
+  deadline_control:
+    kind: register
+    register: !ref isa/registers/INTERNAL/DEADLINE_CONTROL
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "10111000000010"
+    syntax: "TCANCEL"

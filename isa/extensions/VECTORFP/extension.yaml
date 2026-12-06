@@ -1,0 +1,4 @@
+description: Scalable-vector floating-point instructions.
+depends:
+  - !ref isa/extensions/FP
+  - !ref isa/extensions/VECTOR

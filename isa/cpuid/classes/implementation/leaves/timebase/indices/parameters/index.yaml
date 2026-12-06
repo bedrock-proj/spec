@@ -1,7 +1,0 @@
-name: PARAMETERS
-index: 1
-description: "Timebase rate."
-prose: [semantics]
-layout: "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
-fields:
-  T: {name: TICKS_PER_SECOND, kind: number, description: 'Rate of the architectural timebase, in ticks per second. It is an exact nonzero integer.'}

@@ -1,0 +1,4 @@
+description: "A control transfer or return is not permitted in the current state."
+selector: 0x43
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: current

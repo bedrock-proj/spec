@@ -1,5 +1,0 @@
-name: RETURN_AUTHENTICATION_FAILURE
-description: "A protected return failed to authenticate its continuation."
-selector: 0x45
-frame_type: isa/event/frame_types/BASIC
-saved_pc: instruction

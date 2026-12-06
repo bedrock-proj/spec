@@ -1,0 +1,69 @@
+title: "Vector Floating-Point Add Reduction"
+description: Reduces active floating-point elements to one scalar sum.
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VFREDADD combines.'
+  dst: 'The F register that receives the result.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111101111110110zz00pppprrrrvvvvv"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: src
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    syntax: "VFREDADD.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    encoding: "11111110000000101110zz01000pppprrrreeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/VECTOR/ea/VEA
+        role: value
+        width: size
+    syntax: "VFREDADD.{size} {govern}, {src}, {dst}"

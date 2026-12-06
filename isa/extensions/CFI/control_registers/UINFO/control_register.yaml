@@ -1,0 +1,6 @@
+layout:
+  pattern: "_______________________________L________________________________"
+  fields:
+    - name: SAVED_LANDING_PENDING
+      letter: L
+      description: LANDING_PENDING state of the outer user-origin context.

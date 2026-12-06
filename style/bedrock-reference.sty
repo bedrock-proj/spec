@@ -1,19 +1,27 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{bedrock-reference}[2026/11/17 Bedrock reference document style]
+\ProvidesPackage{bedrock-reference}[2026/12/04 Bedrock reference document style]
 
-% Public aggregate package. Command implementations live in the family-specific modules below.
-\RequirePackage{bedrock-reference/base}
-\RequirePackage{bedrock-reference/captions}
-\RequirePackage{bedrock-reference/fields-and-tables}
-\RequirePackage{bedrock-reference/tikz-diagrams}
-\RequirePackage{bedrock-reference/bit-diagram}
-\RequirePackage{bedrock-reference/format-diagram}
-\RequirePackage{bedrock-reference/byte-order-diagram}
-\RequirePackage{bedrock-reference/stack-frame-diagram}
-\RequirePackage{bedrock-reference/memory-record-diagram}
-\RequirePackage{bedrock-reference/ea-flow}
-\RequirePackage{bedrock-reference/abi-layers-diagram}
-\RequirePackage{bedrock-reference/instruction}
+% Public aggregate package. Implementations live in the concept modules below.
+% Load longtable and CTAN caption before bedrock-reference/caption so LaTeX resolves the CTAN package cleanly.
+\RequirePackage{longtable}
+\RequirePackage{caption}
 \RequirePackage{bedrock-reference/document}
+\RequirePackage{bedrock-reference/glossary}
+\RequirePackage{bedrock-reference/declaration}
+\expandafter\let\expandafter\bedrock@saved@caption@ver\csname ver@caption.sty\endcsname
+\expandafter\let\csname ver@caption.sty\endcsname\relax
+\RequirePackage{bedrock-reference/caption}
+\expandafter\let\csname ver@caption.sty\endcsname\bedrock@saved@caption@ver
+\RequirePackage{bedrock-reference/table}
+\RequirePackage{bedrock-reference/code}
+\RequirePackage{bedrock-reference/diagram}
+\RequirePackage{bedrock-reference/layout}
+\RequirePackage{bedrock-reference/byte-order}
+\RequirePackage{bedrock-reference/record}
+\RequirePackage{bedrock-reference/ea-flow}
+\RequirePackage{bedrock-reference/page-table}
+\RequirePackage{bedrock-reference/abi-layers}
+\RequirePackage{bedrock-reference/instruction}
+\RequirePackage{bedrock-reference/relocation}
 
 \endinput

@@ -1,0 +1,55 @@
+title: "Vector Floating-Point Fused Negative Multiply-Add"
+description: Performs fused negative multiply-add on corresponding active floating-point elements.
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+  vector_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  govern: 'The governing predicate. It selects the active elements.'
+  lhs: 'The first factor of each element.'
+  rhs: 'The second factor of each element.'
+  dst: 'The subtrahend of each element, and the vector register that receives the results.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "111111011101zz0ppppvvvvvwwwwwyyyyy"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: lhs
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      - operand: rhs
+        letter: w
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      - operand: dst
+        letter: y
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    syntax: "VFNMADD.{size} {govern}, {lhs}, {rhs}, {dst}"

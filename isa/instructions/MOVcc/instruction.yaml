@@ -1,0 +1,81 @@
+title: "Move Conditional"
+description: Copies source to destination only when the encoded condition is true.
+repeat: rep
+flags:
+  read:
+    condition: cc
+operands:
+  size: 'The operation size.'
+  cc: 'The condition that selects whether MOVcc copies.'
+  src: 'The value that MOVcc copies when the condition is true.'
+  dst: 'The location that receives the value when the condition is true.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111100010001zz011ccccsssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "MOV{cc}.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111100010001zz010ccccddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MOV{cc}.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111101000101zzccccssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: !ref isa/condition_code
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MOV{cc}.{size} {src}, {dst}"

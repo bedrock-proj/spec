@@ -1,0 +1,87 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bedrock-reference/diagram}[2026/12/04 Bedrock shared TikZ palette and prose flow diagrams]
+
+\RequirePackage{needspace}
+\RequirePackage{tikz}
+\RequirePackage{bedrock-reference/caption}
+
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning,shapes.geometric}
+
+\tikzset{
+  bedrockFlowNode/.style={draw=RuleGray,fill=BedrockVariableFill,line width=0.35pt},
+  bedrockFlowOperation/.style={draw=RuleGray,fill=BedrockFixedFill,line width=0.60pt},
+  bedrockFlowMemory/.style={draw=RuleGray,fill=BedrockHeaderFill,line width=0.35pt},
+  bedrockFlowArrow/.style={-{Latex[length=2.0mm,width=1.5mm]},draw=RuleGray,line width=0.35pt},
+  bedrockLayoutHeader/.style={draw=RuleGray,fill=BedrockFixedFill,line width=0.45pt},
+  bedrockLayoutSlot/.style={draw=RuleGray,fill=BedrockVariableFill,line width=0.35pt},
+  bedrockLayoutOptional/.style={draw=RuleGray,fill=BedrockHeaderFill,line width=0.35pt},
+  bedrockLayoutReserved/.style={draw=RuleGray,fill=BedrockReservedFill,densely dashed,line width=0.35pt},
+  bedrockLayoutExtension/.style={draw=RuleGray,fill=BedrockVariableFill,dashed,line width=0.45pt},
+  bedrockTranslationStage/.style={bedrockFlowNode,minimum width=1.05in,minimum height=0.30in,font=\scriptsize,align=center},
+  bedrockRepeatStep/.style={bedrockFlowNode,minimum width=1.75in,minimum height=0.28in,font=\scriptsize,align=center},
+  bedrockRepeatTest/.style={bedrockFlowOperation,diamond,aspect=2.6,inner sep=1pt,font=\scriptsize,align=center},
+  bedrockRepeatEvent/.style={bedrockFlowArrow,dashed}
+}
+
+\newcommand{\BedrockRenderDiagram}[5]{%
+  \begingroup
+  \Needspace{#1}%
+  \begin{center}\vspace{3pt}%
+  \begin{tikzpicture}[x=#2,y=#3,every node/.style={font=\scriptsize}]%
+  #4%
+  \end{tikzpicture}%
+  #5%
+  \end{center}%
+  \endgroup}
+
+\NewDocumentEnvironment{BedrockDiagram}{m m m m +b}{%
+  \BedrockRenderDiagram{#1}{#2}{#3}{#5}{\BedrockCaption{#4}}%
+}{}
+
+\NewDocumentEnvironment{BedrockListedDiagram}{m m m m +b}{%
+  \BedrockRenderDiagram{#1}{#2}{#3}{#5}{\BedrockFigureCaption{#4}}%
+}{}
+
+\NewDocumentCommand{\BedrockAddressTranslationDiagram}{O{Address Translation Stages}}{%
+  \begin{BedrockListedDiagram}{1.6in}{1in}{1in}{#1}
+    \node[bedrockFlowMemory,minimum width=0.95in,minimum height=0.30in,font=\scriptsize] (ea) {effective address};
+    \node[bedrockTranslationStage, right=0.35in of ea] (segment) {segment\\pre-translation};
+    \node[bedrockFlowMemory,minimum width=0.95in,minimum height=0.30in,font=\scriptsize, right=0.35in of segment] (linear)
+      {linear address};
+    \node[bedrockTranslationStage, right=0.35in of linear] (paging) {paging};
+    \node[bedrockFlowMemory,minimum width=0.95in,minimum height=0.30in,font=\scriptsize, below=0.45in of paging] (physical)
+      {physical address};
+    \draw[bedrockFlowArrow] (ea) -- (segment);
+    \draw[bedrockFlowArrow] (segment) -- (linear);
+    \draw[bedrockFlowArrow] (linear) -- node[above,font=\scriptsize] {\texttt{PE} = 1} (paging);
+    \draw[bedrockFlowArrow] (paging) -- (physical);
+    \draw[bedrockFlowArrow] (linear) |- node[pos=0.25,left,font=\scriptsize] {\texttt{PE} = 0} (physical);
+  \end{BedrockListedDiagram}}
+
+\NewDocumentCommand{\BedrockRepeatStepsDiagram}{O{Steps of a Repeat}}{%
+  \begin{BedrockListedDiagram}{3.4in}{1in}{1in}{#1}
+    \node[bedrockFlowMemory,minimum width=1.75in,minimum height=0.28in,font=\scriptsize] (start)
+      {\texttt{REP} or \texttt{REPcc} at address $A$};
+    \node[bedrockRepeatStep, below=0.22in of start] (check) {fetch, decode and check the body};
+    \node[bedrockRepeatTest, below=0.22in of check] (zero) {counter = 0?};
+    \node[bedrockRepeatStep, below=0.30in of zero] (body) {iteration: execute the body};
+    \node[bedrockRepeatStep, below=0.22in of body] (commit) {commit the body, counter $-$ 1,\\test the condition};
+    \node[bedrockRepeatTest, below=0.22in of commit] (more) {counter $\neq$ 0 and\\condition true?};
+    \node[bedrockFlowMemory,minimum width=1.75in,minimum height=0.28in,font=\scriptsize, below=0.30in of more] (done)
+      {\texttt{PC} $\leftarrow$ instruction after the body};
+    \node[bedrockRepeatStep, right=0.70in of body] (entry) {event entry:\\saved \texttt{PC} $= A$, repeat ends};
+    \draw[bedrockFlowArrow] (start) -- (check);
+    \draw[bedrockFlowArrow] (check) -- (zero);
+    \draw[bedrockFlowArrow] (zero) -- node[right] {no} (body);
+    \draw[bedrockFlowArrow] (body) -- (commit);
+    \draw[bedrockFlowArrow] (commit) -- (more);
+    \draw[bedrockFlowArrow] (more) -- node[right] {no} (done);
+    \draw[bedrockFlowArrow] (more.west) -- ++(-0.40,0) node[above left] {yes} |- (body.west);
+    \draw[bedrockFlowArrow] (zero.west) -- ++(-0.80,0) node[above left] {yes} |- (done.west);
+    \draw[bedrockRepeatEvent] (check.east) -| (entry.north);
+    \draw[bedrockRepeatEvent] (body.east) -- (entry.west);
+    \draw[bedrockRepeatEvent] (more.east) -| (entry.south);
+    \draw[bedrockRepeatEvent] (entry.east) -- ++(0.25,0) |- node[pos=0.75,above] {\texttt{ERET}} (start.east);
+  \end{BedrockListedDiagram}}
+
+\endinput

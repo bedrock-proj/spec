@@ -1,6 +1,0 @@
-\texttt{maintain\_cache(op, location)} performs the cache-maintenance operation \texttt{op} on one block. The block is
-the cache-maintenance block of the byte at \texttt{location}, as the
-\nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of the \nameref{bedrock-chapter:memory_model}
-chapter gives. Before the operation, it makes the checks of a one-byte access at \texttt{location} without an alignment
-check. The access is a store for \texttt{CACHE\_INVALIDATE\_DATA} and a load for the other operations. A failed check
-raises its event, and the operation does not occur. It does not read or write the bytes of the block.

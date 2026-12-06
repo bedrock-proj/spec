@@ -1,4 +1,0 @@
-name: EXS
-description: "Architectural event-entry context-segment value."
-selector: 0x0113
-format: isa/registers/formats/SEGMENT

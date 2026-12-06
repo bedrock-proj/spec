@@ -1,0 +1,78 @@
+title: "Floating-Point Floor"
+description: Rounds a floating-point source to an integral value of the selected format toward negative infinity.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The value that FFLOOR rounds.'
+  dst: 'Receives the integral value.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "101010z111ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FFLOOR.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111100100z1111ddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/FP/ea/FEA
+        role: value
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FFLOOR.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111100100z1010sssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/FP/ea/FEA
+        role: value
+        width: size
+        excluded: [!ref isa/extensions/FP/ea/FEA/IMM]
+    syntax: "FFLOOR.{size} {src}, {dst}"

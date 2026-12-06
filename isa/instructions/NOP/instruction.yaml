@@ -1,0 +1,6 @@
+title: "No Operation"
+description: Changes no architectural state except PC.
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
+    encoding: "0000001"
+    syntax: "NOP"

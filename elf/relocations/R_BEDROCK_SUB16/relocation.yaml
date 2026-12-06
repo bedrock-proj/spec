@@ -1,0 +1,7 @@
+number: 59
+description: "Subtracts an address from a 16-bit label difference."
+calculation: "field - symbol - addend"
+bits: 16
+overflow: wrap
+places:
+  - data

@@ -1,0 +1,3 @@
+description: Approximate floating-point transcendental instructions.
+depends:
+  - !ref isa/extensions/FP

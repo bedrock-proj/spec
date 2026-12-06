@@ -1,0 +1,55 @@
+title: "Approximate Floating-Point Tangent"
+description: 'Approximates tangent in radians over the reduced interval $[-\pi/4, \pi/4]$.'
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    UF: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 3
+  reference: '$\tan(x)$ in radians'
+  notation: '\tan({x})'
+  domain: 'finite $x$ with $|x| \le \pi/4$ after DAZ'
+  special_values:
+    - 'Infinite source or source magnitude above $\pi/4$: the result is the default NaN.'
+    - "Zero source: the result is the source."
+  anchors:
+    - source: '+0'
+      result: '+0'
+    - source: '-0'
+      result: '-0'
+  properties:
+    - symmetry: odd
+    - monotonic: nondecreasing
+    - range: '[-1, 1]'
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111100111z0101101ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FTANA.{size} {src}, {dst}"

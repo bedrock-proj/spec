@@ -1,8 +1,0 @@
-name: ASCR
-description: "Address-space identifier control."
-prose: [semantics]
-selector: 0x0001
-layout: "________________________________AAAAAAAAAAAAAAAA_______________E"
-fields:
-  A: {name: ASID, description: "Current address-space identifier."}
-  E: {name: AE, description: "Address-space identifier matching enable."}

@@ -1,5 +1,4 @@
-name: __umodti3
-kind: int128
-operation: "Unsigned remainder"
-signature: "u128(u128, u128)"
-replaces: {operator: remainder, types: [u128]}
+description: "Unsigned remainder"
+operator: remainder
+returns: "unsigned __int128"
+parameters: ["unsigned __int128", "unsigned __int128"]

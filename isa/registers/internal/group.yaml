@@ -1,5 +1,0 @@
-identifier: INTERNAL
-name: "internal state"
-description: 64-bit architectural state that no instruction names and no state record holds.
-width: 64
-encoded: false

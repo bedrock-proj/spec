@@ -1,0 +1,1 @@
+description: "Vector state is modified. A committed Vn or Pn write, or a VRESTORE with any presence bit set, sets it. A VRESTORE with an all-clear bitmap clears it."

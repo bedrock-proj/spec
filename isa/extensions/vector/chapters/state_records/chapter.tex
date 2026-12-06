@@ -1,8 +1,0 @@
-\subsection{Vector User-State Record}\label{bedrock-section:state_records:vector-user-state-record}
-
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAVE} writes this record and
-\BedrockRef{isa/extensions/VECTOR/instructions/VRESTORE} reads it. The size of the record depends on MAX\_VLEN, which
-\BedrockRef{isa/extensions/VECTOR/cpuid/indices/PARAMETERS#MAX_VLEN_LOG2_QUADWORDS} gives.
-\BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED} records whether the vector state is modified.
-
-\BedrockFragment{isa/extensions/VECTOR/state_records/USER}{record}

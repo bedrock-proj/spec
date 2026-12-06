@@ -1,5 +1,4 @@
-name: __floatsitf
-kind: binary128
-operation: "Signed 32-bit to binary128"
-signature: "_Float128(int)"
-replaces: {operator: convert, types: [int, _Float128]}
+description: "Signed 32-bit to binary128"
+operator: convert
+returns: "_Float128"
+parameters: ["int"]

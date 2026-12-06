@@ -1,8 +1,0 @@
-name: SOURCE
-rows:
-  - {value: 0, name: UNKNOWN, description: "Unknown source."}
-  - {value: 1, name: CORE, description: "Core."}
-  - {value: 2, name: CACHE, description: "Cache."}
-  - {value: 3, name: TRANSLATION, description: "Translation."}
-  - {value: 4, name: MEMORY, description: "Memory."}
-  - {value: 5, name: INTERCONNECT, description: "Interconnect."}

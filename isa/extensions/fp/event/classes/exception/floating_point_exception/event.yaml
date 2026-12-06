@@ -1,6 +1,0 @@
-name: FLOATING_POINT_EXCEPTION
-description: "One or more enabled floating-point conditions occurred."
-selector: 0x60
-frame_type: isa/event/frame_types/ERROR
-saved_pc: instruction
-error_code: own

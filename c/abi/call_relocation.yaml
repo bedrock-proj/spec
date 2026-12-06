@@ -1,9 +1,7 @@
-identifier: CALL_RELOCATION
-name: "C call relocations"
-description: "The relocation that records the linkage path of each form of a C call."
+instruction: !ref isa/instructions/CALL
 forms:
-  direct: elf/relocations/R_BEDROCK_CALL32S
-  direct_short: elf/relocations/R_BEDROCK_CALL16S
-  plt: elf/relocations/R_BEDROCK_PLT32S
-  plt_short: elf/relocations/R_BEDROCK_PLT16S
-  plt_address: elf/relocations/R_BEDROCK_PLT64
+  direct: !ref elf/relocations/R_BEDROCK_CALL32S
+  direct_short: !ref elf/relocations/R_BEDROCK_CALL16S
+  plt: !ref elf/relocations/R_BEDROCK_PLT32S
+  plt_short: !ref elf/relocations/R_BEDROCK_PLT16S
+  plt_address: !ref elf/relocations/R_BEDROCK_PLT64

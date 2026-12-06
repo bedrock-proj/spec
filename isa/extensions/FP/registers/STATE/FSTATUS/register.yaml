@@ -1,0 +1,44 @@
+description: Floating-point exception enables, rounding mode, and NaN and subnormal handling modes.
+layout:
+  pattern: "______DAFRRIZOUX"
+  fields:
+    - name: DN
+      letter: D
+      description: Produce the architectural default NaN.
+    - name: DAZ
+      letter: A
+      description: Treat subnormal inputs as signed zero.
+    - name: FTZ
+      letter: F
+      description: Flush tiny results to signed zero.
+    - name: RM
+      letter: R
+      description: Rounding mode.
+      values:
+        - name: NEAREST_EVEN
+          value: 0
+          description: Round to nearest, ties to even.
+        - name: TOWARD_ZERO
+          value: 1
+          description: Round toward zero.
+        - name: TOWARD_NEGATIVE
+          value: 2
+          description: Round toward negative infinity.
+        - name: TOWARD_POSITIVE
+          value: 3
+          description: Round toward positive infinity.
+    - name: NV_EN
+      letter: I
+      description: Invalid operation exception enable.
+    - name: DZ_EN
+      letter: Z
+      description: Divide-by-zero exception enable.
+    - name: OF_EN
+      letter: O
+      description: Overflow exception enable.
+    - name: UF_EN
+      letter: U
+      description: Underflow exception enable.
+    - name: NX_EN
+      letter: X
+      description: Inexact exception enable.

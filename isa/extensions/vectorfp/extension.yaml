@@ -1,4 +1,0 @@
-name: VECTORFP
-description: Scalable-vector floating-point instructions.
-depends: [isa/extensions/VECTOR, isa/extensions/FP]
-availability: isa/cpuid/classes/EXTENSION/EXTENSION_DIRECTORY/FEATURES#VECTORFP

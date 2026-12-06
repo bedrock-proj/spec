@@ -1,0 +1,34 @@
+title: "Multiply Add"
+description: Adds the low product of two sources to the destination.
+repeat: repcc
+repcc_observes: dst
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#MADDSUB
+operands:
+  size: 'The operation size.'
+  lhs: 'The multiplicand.'
+  rhs: 'The multiplier.'
+  dst: 'The addend, and the location that receives the sum.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "111111000101010100zz00llllrrrrdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: lhs
+        letter: l
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: rhs
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MADD.{size} {lhs}, {rhs}, {dst}"

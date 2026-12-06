@@ -1,0 +1,59 @@
+title: "Jump"
+description: Transfers control to the target address.
+implicit:
+  pc:
+    kind: register
+    register: !ref isa/registers/SPECIAL/PC
+operands:
+  size: 'The operation size.'
+  target: 'The address that JMP transfers control to.'
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "100100iiiiiiii"
+    fields:
+      - operand: target
+        letter: i
+        kind: relative_target
+    syntax: "JMP {target}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "111011110000000110"
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 2
+    syntax: "JMP {target}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "111011110000000111"
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 4
+    syntax: "JMP {target}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "111001z1010eeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: target
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: control_target
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "JMP.{size} {target}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101100001z10rrrr"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: target
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "JMP.{size} {target}"

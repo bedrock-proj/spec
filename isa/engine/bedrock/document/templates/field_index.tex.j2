@@ -1,5 +1,0 @@
-\begin{BedrockFieldIndexTable}{Field Index}
-<% for name, part_of, fields in rows %>
-  \BedrockFieldIndexRow{<< name >>}{<% if part_of %><< part_of >><% else %>none<% endif %>}{<% for field in fields %>\BedrockLink{<< field.path|label >>}{\BedrockBreakableName{<< field.name|tex >>}}<% if not loop.last %>, <% endif %><% endfor %>}
-<% endfor %>
-\end{BedrockFieldIndexTable}

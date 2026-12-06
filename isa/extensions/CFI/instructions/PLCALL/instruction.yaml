@@ -1,0 +1,56 @@
+title: "Protected Long Call"
+description: Writes a protected long return record to the stack and transfers control to a new CS:PC.
+implicit:
+  pc:
+    kind: register
+    register: !ref isa/registers/SPECIAL/PC
+  cs:
+    kind: register
+    register: !ref isa/registers/SEGMENT/CS
+  sp:
+    kind: register
+    register: !ref isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: write
+    record: !ref isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN
+  lpa:
+    kind: register
+    register: !ref isa/registers/LINK/LPA
+  lkl:
+    kind: register
+    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKL
+  lkh:
+    kind: register
+    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKH
+operands:
+  segment: 'The general register whose whole value is the new CS value.'
+  target: 'The offset of the address that PLCALL calls.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111100100000010rrrreeeeeee"
+    fields:
+      - operand: segment
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+      - operand: target
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: control_target
+        width: !ref isa/size#Q
+    syntax: "PLCALL {segment}, {target}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "1000001010ssssdddd"
+    fields:
+      - operand: segment
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+      - operand: target
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "PLCALL {segment}, {target}"

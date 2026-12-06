@@ -1,8 +1,16 @@
-identifier: MEMORY_ORDER
-name: "memory order"
-rows:
-  - {value: 0, name: RELAXED, description: "Atomicity only. No ordering is imposed on unrelated memory operations."}
-  - {value: 1, name: ACQUIRE, description: "Later memory operations by the same logical processor are ordered after the atomic operation."}
-  - {value: 2, name: RELEASE, description: "Earlier memory operations by the same logical processor are ordered before the atomic operation."}
-  - {value: 3, name: ACQREL, description: "Applies both acquire and release ordering."}
-  - {value: 4, name: SEQCST, description: "Applies acquire-release ordering and participates in the single global sequentially consistent order."}
+orders:
+  - name: RELAXED
+    value: 0
+    description: "Atomicity only. No ordering is imposed on unrelated memory operations."
+  - name: ACQUIRE
+    value: 1
+    description: "Later memory operations by the same logical processor are ordered after the atomic operation."
+  - name: RELEASE
+    value: 2
+    description: "Earlier memory operations by the same logical processor are ordered before the atomic operation."
+  - name: ACQREL
+    value: 3
+    description: "Applies both acquire and release ordering."
+  - name: SEQCST
+    value: 4
+    description: "Applies acquire-release ordering and participates in the single global sequentially consistent order."

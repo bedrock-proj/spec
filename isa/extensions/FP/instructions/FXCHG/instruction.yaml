@@ -1,0 +1,25 @@
+title: "Floating-Point Exchange"
+description: Exchanges the complete 64-bit values of two floating-point registers.
+repeat: rep
+implicit:
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  first: 'One of the two F registers that FXCHG exchanges.'
+  second: 'The other of the two F registers that FXCHG exchanges.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "1010100000llllrrrr"
+    fields:
+      - operand: first
+        letter: l
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/size#Q
+      - operand: second
+        letter: r
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/size#Q
+    syntax: "FXCHG {first}, {second}"

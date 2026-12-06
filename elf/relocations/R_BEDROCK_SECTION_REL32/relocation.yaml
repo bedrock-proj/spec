@@ -1,0 +1,8 @@
+number: 22
+description: "Offset from the start of the defining section in a 32-bit data word."
+calculation: "symbol + addend - section_base"
+bits: 32
+overflow: check
+notation: section_rel32
+places:
+  - data

@@ -1,0 +1,29 @@
+title: "Invalidate TLB Page"
+description: Invalidates the TLB mappings that contain a linear address.
+privilege: supervisor
+implicit:
+  ascr:
+    kind: register
+    register: !ref isa/control_registers/ASCR
+operands:
+  address: 'The linear address of the page whose translations INVPAGE invalidates: the value of a register or an immediate, or the linear address of a memory byte. INVPAGE does not read the byte.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101000110eeeeeee"
+    fields:
+      - operand: address
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: address
+        width: !ref isa/size#Q
+    syntax: "INVPAGE {address}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101101000110rrrr"
+    fields:
+      - operand: address
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "INVPAGE {address}"

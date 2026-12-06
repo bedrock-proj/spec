@@ -1,0 +1,11 @@
+number: 9
+description: "Absolute address in an 8-bit EA payload."
+calculation: "symbol + addend"
+bits: 8
+signed: true
+overflow: check
+notation: disp8s
+places:
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/SPDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}

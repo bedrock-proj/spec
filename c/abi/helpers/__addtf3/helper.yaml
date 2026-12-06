@@ -1,5 +1,4 @@
-name: __addtf3
-kind: binary128
-operation: "Add"
-signature: "_Float128(_Float128, _Float128)"
-replaces: {operator: add, types: [_Float128]}
+description: "Add"
+operator: add
+returns: "_Float128"
+parameters: ["_Float128", "_Float128"]

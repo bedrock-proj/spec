@@ -1,0 +1,158 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bedrock-reference/table}[2026/12/04 Bedrock reference tables, blocks, and term lists]
+
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{etoolbox}
+\RequirePackage{longtable}
+\RequirePackage{needspace}
+\RequirePackage{tabularx}
+\RequirePackage[table]{xcolor}
+\RequirePackage{bedrock-reference/caption}
+\RequirePackage{bedrock-reference/declaration}
+
+% longtable 2025-10-13 v4.24 appends \vss (infinite negative glue) inside \LT@output,
+% which emits "ignored error: Infinite glue shrinkage found in box being split" across page breaks.
+% Replace \vss with \vfil in both branches when available so multi-page tables build cleanly.
+\patchcmd{\LT@output}{\copy\LT@foot\vss}{\copy\LT@foot\vfil}{}{}
+\patchcmd{\LT@output}{\copy\LT@foot\vss}{\copy\LT@foot\vfil}{}{}
+
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.12}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newif\ifBedrockUnbreakable
+
+% Label-and-text rows outside tables (consistent 5.91in linewidth).
+\newcommand{\BedrockField}[2]{%
+  \par\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.46in}X@{}}%
+  \textbf{#1} & #2%
+  \end{tabularx}\par\vspace{2pt}}
+
+\newcommand{\BedrockBlockField}[2]{%
+  \par\Needspace{0.45in}%
+  \begin{description}[style=multiline,leftmargin=1.46in,labelwidth=1.32in,labelsep=0.14in,%
+    topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt]%
+  \item[\textbf{#1}] \raggedright #2%
+  \end{description}\vspace{2pt}}
+
+\newcommand{\BedrockTableSettings}{%
+  \footnotesize
+  \setlength{\aboverulesep}{0pt}%
+  \setlength{\belowrulesep}{0pt}%
+  \setlength{\extrarowheight}{1.2pt}}
+
+% Captioned tables use longtable with internal \caption{...}\\ (for lwarp-longtable);
+% uncaptioned tables use longtable* (or tabular when \ifBedrockUnbreakable is true).
+\NewDocumentEnvironment{BedrockReferenceTable}{m m m}{%
+  \par
+  \def\BedrockTableHasCaption{0}%
+  \if\relax\detokenize{#1}\relax\else\def\BedrockTableHasCaption{1}\fi
+  \ifBedrockUnbreakable\else\Needspace{0.9in}\fi
+  \begingroup\BedrockTableSettings
+  \ifBedrockUnbreakable
+    \ifnum\BedrockTableHasCaption=1\relax\captionof{table}{#1}\par\vspace{2pt}\fi
+    \noindent\begin{tabular}{@{}#2@{}}\toprule\rowcolor{BedrockHeaderFill}#3\\\midrule
+  \else
+    \setlength{\LTpre}{2pt}\setlength{\LTpost}{2pt}%
+    \ifnum\BedrockTableHasCaption=1\relax
+      \begin{longtable}{@{}#2@{}}%
+      \caption{#1}\\%
+      \toprule\rowcolor{BedrockHeaderFill}#3\\\midrule\endfirsthead
+      \toprule\rowcolor{BedrockHeaderFill}#3\\\midrule\endhead
+    \else
+      \begin{longtable*}{@{}#2@{}}%
+      \toprule\rowcolor{BedrockHeaderFill}#3\\\midrule\endhead
+    \fi
+  \fi
+}{%
+  \bottomrule
+  \ifBedrockUnbreakable
+    \end{tabular}\par
+  \else
+    \ifnum\BedrockTableHasCaption=1\relax
+      \end{longtable}%
+    \else
+      \end{longtable*}%
+    \fi
+  \fi
+  \endgroup}
+
+% Column widths sum with (n-1)*4pt tabcolsep to match textwidth (5.91in):
+%   2 cols -> 5.854in, 3 cols -> 5.799in, 4 cols -> 5.743in, 5 cols -> 5.688in.
+\NewDocumentEnvironment{BedrockFieldTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.15in}L{0.75in}L{3.90in}}%
+    {\textbf{Field} & \textbf{Bits} & \textbf{Meaning}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockFieldRow}[4]{\BedrockAnchor{#1}\BedrockBreakableName{#2} & \texttt{#3} & #4\\}
+\newcommand{\BedrockReservedRow}[2][must be zero]{\BedrockAnchor{}reserved & \texttt{#2} & #1\\}
+
+\NewDocumentEnvironment{BedrockValueTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{0.75in}L{1.25in}L{3.80in}}%
+    {\textbf{Value} & \textbf{Name} & \textbf{Meaning}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockValueRow}[4]{\BedrockAnchor{#1}\texttt{#2} & \BedrockBreakableName{#3} & #4\\}
+
+\NewDocumentEnvironment{BedrockSelectorTable}{m m}{%
+  \begin{BedrockReferenceTable}{#1}{L{0.80in}L{0.95in}L{0.78in}L{1.00in}L{2.15in}}%
+    {\textbf{Selector} & \textbf{#2} & \textbf{Access} & \textbf{Reset} & \textbf{Use}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockSelectorRow}[6]{\BedrockAnchor{#1}\texttt{#2} & \BedrockBreakableName{#3} & #4 & #5 & #6\\}
+
+\NewDocumentEnvironment{BedrockExtensionTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{0.90in}L{1.30in}L{1.35in}L{2.17in}}%
+    {\textbf{Name} & \textbf{Depends On} & \textbf{Availability} & \textbf{Description}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockExtensionRow}[4]{\texttt{#1} & #2 & #3 & #4\\}
+
+\NewDocumentEnvironment{BedrockFieldIndexTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.65in}L{1.55in}L{2.60in}}%
+    {\textbf{Name} & \textbf{Part Of} & \textbf{Fields}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockFieldIndexRow}[3]{#1 & #2 & #3\\}
+
+\NewDocumentEnvironment{BedrockSummaryTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.25in}L{4.60in}}%
+    {\textbf{Mnemonic} & \textbf{Summary}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockSummaryRow}[2]{\texttt{#1} & #2\\}
+
+\NewDocumentEnvironment{BedrockRegisterTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.65in}L{1.15in}L{3.00in}}%
+    {\textbf{Register} & \textbf{Reset} & \textbf{Description}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockRegisterRow}[4]{#1#2 & #3 & #4\\}
+
+\NewDocumentEnvironment{BedrockEncodedRegisterTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.15in}L{0.80in}L{1.10in}L{2.69in}}%
+    {\textbf{Register} & \textbf{Encoding} & \textbf{Reset} & \textbf{Description}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockEncodedRegisterRow}[5]{#1#2 & #3 & #4 & #5\\}
+
+\NewDocumentEnvironment{BedrockLeafTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{0.85in}L{0.55in}L{1.75in}L{1.04in}L{1.48in}}%
+    {\textbf{Class} & \textbf{Leaf} & \textbf{Name} & \textbf{Indexes} & \textbf{Summary}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockLeafRow}[5]{\texttt{#1} & \texttt{#2} & #3 & \texttt{#4} & #5\\}
+
+\NewDocumentEnvironment{BedrockIndexTable}{m}{%
+  \begin{BedrockReferenceTable}{#1}{L{1.30in}L{1.65in}L{2.85in}}%
+    {\textbf{Index} & \textbf{Query} & \textbf{Contents}}%
+}{%
+  \end{BedrockReferenceTable}}
+\newcommand{\BedrockIndexRow}[4]{\BedrockAnchor{#1}\texttt{#2} & \BedrockBreakableName{#3} & #4\\}
+
+\newcommand{\BedrockPropertyBits}[1]{The table gives the bits of \texttt{#1}.}
+\newcommand{\BedrockPropertyValues}[1]{The table gives the values of \texttt{#1}.}
+
+\endinput

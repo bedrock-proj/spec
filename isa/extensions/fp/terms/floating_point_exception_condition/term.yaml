@@ -1,3 +1,0 @@
-identifier: FLOATING_POINT_EXCEPTION_CONDITION
-name: "floating-point exception condition"
-definition: "One of the IEEE 754 conditions NV, DZ, OF, UF and NX. An enabled condition raises the FLOATING_POINT_EXCEPTION architectural event before the instruction commits the effects suppressed by that event."

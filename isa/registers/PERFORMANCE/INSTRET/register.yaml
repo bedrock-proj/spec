@@ -1,0 +1,2 @@
+description: Counts architectural instructions that commit successfully.
+availability: !ref isa/cpuid/IMPLEMENTATION/PERFORMANCE_COUNTERS/INSTRET#PRESENT

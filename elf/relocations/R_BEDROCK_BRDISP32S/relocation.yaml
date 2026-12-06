@@ -1,0 +1,15 @@
+number: 19
+description: "Branch target in a 32-bit displacement."
+calculation: "symbol + addend - place"
+bits: 32
+signed: true
+overflow: check
+notation: brdisp32s
+places:
+  - operand: relative_target
+    instructions:
+      - !ref isa/instructions/JMP
+      - !ref isa/instructions/Jcc
+      - !ref isa/extensions/VECTOR/instructions/BPANY
+      - !ref isa/extensions/VECTOR/instructions/BPALL
+      - !ref isa/extensions/VECTOR/instructions/BPNONE

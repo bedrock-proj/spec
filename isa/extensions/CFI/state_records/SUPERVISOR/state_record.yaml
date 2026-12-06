@@ -1,0 +1,6 @@
+title: "CFI supervisor-state record"
+description: "CFI supervisor-state record: CFISSAVE writes it and CFISRESTORE replaces LKL and LKH together from it."
+align: 8
+slots:
+  - registers: !ref isa/extensions/CFI/registers/LINK_KEY/LKL
+  - registers: !ref isa/extensions/CFI/registers/LINK_KEY/LKH

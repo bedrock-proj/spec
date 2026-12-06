@@ -1,0 +1,100 @@
+title: "Vector Floating-Point Subtract"
+description: Subtracts corresponding active floating-point vector elements.
+fflags:
+  write:
+    NV: accrued
+    OF: accrued
+    UF: accrued
+    NX: accrued
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The second operand of each element.'
+  dst: 'The first operand of each element, and the location that receives the results.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    tbd: true
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: src
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      - operand: dst
+        letter: w
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFSUB.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    tbd: true
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: dst
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/VECTOR/ea/VEA
+        role: value
+        width: size
+    implicit:
+      vector_state_modified:
+        kind: register
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    syntax: "VFSUB.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    tbd: true
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: src
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/VECTOR/ea/VEA
+        role: value
+        width: size
+    syntax: "VFSUB.{size} {govern}, {src}, {dst}"

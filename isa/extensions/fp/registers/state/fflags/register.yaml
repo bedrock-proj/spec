@@ -1,9 +1,0 @@
-name: FFLAGS
-description: Accrued IEEE 754 floating-point exception flags.
-layout: "___________IZOUX"
-fields:
-  I: {name: NV, description: Accrued invalid operation.}
-  Z: {name: DZ, description: Accrued divide by zero.}
-  O: {name: OF, description: Accrued overflow.}
-  U: {name: UF, description: Accrued underflow.}
-  X: {name: NX, description: Accrued inexact.}

@@ -1,4 +1,0 @@
-name: FSP
-description: "Fault and exception stack top."
-prose: [semantics]
-selector: 0x0221

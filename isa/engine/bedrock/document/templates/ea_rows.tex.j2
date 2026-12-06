@@ -1,4 +1,0 @@
-<# Notation in code type: -{}- keeps the two hyphens of a predecrement apart. #>
-<% macro code(text) %>\texttt{<< text|tex|replace("--", "-{}-") >>}<% endmacro %>
-<# The heading of a form's section, as a link to that section. #>
-<% macro form_link(form, heading) %>\BedrockLink{<< form.path|label >>}{<< heading|tex >>}<% endmacro %>

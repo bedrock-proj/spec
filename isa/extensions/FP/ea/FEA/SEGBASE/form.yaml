@@ -1,0 +1,17 @@
+title: "Explicit Segment with Base"
+kind: memory
+description: "Explicit segment with a register base."
+variants:
+  - encoding: "0sssbbbb"
+fields:
+  - name: segment
+    letter: s
+    group: !ref isa/registers/SEGMENT
+  - name: base
+    letter: b
+    group: !ref isa/registers/GENERAL
+address:
+  segment:
+    field: s
+  base:
+    field: b

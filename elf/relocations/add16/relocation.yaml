@@ -1,8 +1,0 @@
-name: R_BEDROCK_ADD16
-number: 55
-description: "Adds an address to a 16-bit label difference."
-calculation: "field + symbol + addend"
-bits: 16
-overflow: wrap
-places:
-  - data

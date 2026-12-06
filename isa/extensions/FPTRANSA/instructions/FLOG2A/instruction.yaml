@@ -1,0 +1,60 @@
+title: "Approximate Floating-Point Log Base 2"
+description: Approximates base-2 logarithm for positive values, with zero as the divide-by-zero boundary.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    DZ: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 18
+  reference: '$\log_2(x)$'
+  notation: '\log_2({x})'
+  domain: "positive finite values and positive infinity after DAZ; signed zero is the DZ boundary"
+  special_values:
+    - 'Zero source: the result is $-\infty$.'
+    - "Negative source: the result is the default NaN."
+    - 'Positive infinity: the result is $+\infty$.'
+    - "Unit source: the result is positive zero."
+  anchors:
+    - source: '+1'
+      result: '+0'
+    - source: '+0'
+      result: '-\infty'
+    - source: '-0'
+      result: '-\infty'
+    - source: '+\infty'
+      result: '+\infty'
+  properties:
+    - monotonic: nondecreasing
+      over: '(0, +\infty)'
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111100111z0100101ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FLOG2A.{size} {src}, {dst}"

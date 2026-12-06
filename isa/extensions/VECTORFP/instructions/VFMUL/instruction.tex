@@ -1,0 +1,73 @@
+\BedrockFlagCause{FFLAGS}{NV}{An operand of an active element is a signaling NaN, or the element multiplies $0$ by $\infty$.}
+\BedrockFlagCause{FFLAGS}{OF}{The rounded result of an active element overflows the format.}
+\BedrockFlagCause{FFLAGS}{UF}{The rounded result of an active element is tiny and inexact, or it is tiny while $\mathtt{FSTATUS.UF\_EN}$ is 1, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.}
+\BedrockFlagCause{FFLAGS}{NX}{The numeric result of an active element is not equal to its exact result.}
+
+\BedrockSemanticsItem{Effect}
+For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} reads the element of \texttt{dst} and
+the element of \texttt{src} with the same index. It multiplies the element of \texttt{dst} by the element of
+\texttt{src} and writes the rounded product to the element of \texttt{dst}.
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} reads both operands before it writes \texttt{dst}. When
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and
+raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate
+register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The element size is \texttt{size}. The element count depends on the VLEN that
+\BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the \nameref{bedrock-section:data_formats:vector-elements}
+section of the \nameref{bedrock-chapter:data_formats} chapter gives. The governing bits of \texttt{govern} select the
+active elements. An inactive element follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
+the \nameref{bedrock-chapter:data_formats} chapter, with the element of \texttt{dst} first in operand order. The causes
+and the special results of an element are those of \BedrockRef{isa/extensions/FP/instructions/FMUL}. The sign of a
+product is the exclusive OR of the signs of the two elements, also for a zero or an infinite product. The product of a
+zero and an infinity gives the default NaN. \BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} joins the causes of
+all active elements into one set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
+\nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
+
+For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
+are active, and element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are $-0$ (\texttt{0x80000000}), $2^{100}$
+(\texttt{0x71800000}) and $+0$ (\texttt{0x00000000}). The elements of \texttt{src} with the same indices are 5
+(\texttt{0x40A00000}), $2^{100}$ and $+\infty$ (\texttt{0x7F800000}). The product $2^{200}$ of element 1 overflows. When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN},
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} gives $-0$, $+\infty$ with
+\BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}, and the default NaN
+\texttt{0x7FC00000} with \BedrockRef{isa/registers/STATE/FFLAGS#NV}. The joined set is
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}, \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN},
+\BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} writes the three results and sets
+\BedrockRef{isa/registers/STATE/FFLAGS#NV}, \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. Element 3 of \texttt{dst} keeps its value. When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.TOWARD_ZERO}, element 1 gives
+the largest finite value \texttt{0x7F7FFFFF}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one load of its active elements and
+then one store of the results to the same elements. The \nameref{bedrock-section:data_formats:vector-data-in-memory}
+section gives the address of each element and the checks of each access. The load and the store of \texttt{dst} are two
+accesses, not an atomic read-modify-write operation as the \nameref{bedrock-section:memory_model:atomic-operations}
+section of the \nameref{bedrock-chapter:memory_model} chapter defines it. The accesses use the segment that the
+\nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects.
+
+A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. The
+\nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives which bytes of an access are tear-free. The accesses have no memory
+order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} raises
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
+A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
+for each element that the operand accesses. A memory operand with an active element in MMIO raises
+\BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} accesses memory, as the
+\nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFMUL} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit.

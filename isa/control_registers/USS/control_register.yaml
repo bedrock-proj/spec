@@ -1,0 +1,3 @@
+description: "User-return stack-segment value."
+selector: 0x010C
+layout: !ref isa/registers/formats/SEGMENT

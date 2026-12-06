@@ -1,0 +1,67 @@
+\newglossaryentry{opcode}{
+  name={opcode},
+  description={The value that selects an instruction operation.}}
+
+\newglossaryentry{LOGICAL_PROCESSOR}{
+  name={logical processor},
+  description={An architecturally independent execution context that owns its architectural state and remains the
+    architectural execution subject.}}
+
+\newglossaryentry{thread}{
+  name={thread},
+  description={A software execution context that may execute on a logical processor.}}
+
+\newglossaryentry{ARCHITECTURAL_STATE}{
+  name={architectural state},
+  description={Programmer-visible current state.}}
+
+\newglossaryentry{PROCESSOR_STATE_VALUE}{
+  name={processor-state value},
+  description={An aggregate representation of multiple architectural-state components, such as a reset-state table.}}
+
+\newglossaryentry{PROCESSOR_STATE}{
+  name={processor state},
+  description={The complete architectural state set of a logical processor.}}
+
+\newglossaryentry{INSTRUCTION_ADDRESS}{
+  name={instruction address},
+  description={The numeric address of an instruction.}}
+
+\newglossaryentry{continuation}{
+  name={continuation},
+  description={A saved or selected resumption point.}}
+
+\newglossaryentry{reserved}{
+  name={reserved},
+  description={A classification meaning that software must not depend on the field's value or behavior.}}
+
+\newglossaryentry{MUST_BE_ZERO}{
+  name={must be zero},
+  description={A requirement that software write zero.}}
+
+\newglossaryentry{READ_AS_ZERO}{
+  name={read-as-zero},
+  description={A rule under which reads return zero while the field remains reserved.}}
+
+\newglossaryentry{ignored}{
+  name={ignored},
+  description={A rule under which hardware accepts the field without using it for the current operation.}}
+
+\newglossaryentry{preserved}{
+  name={preserved},
+  description={A requirement that software retain the previous value when rewriting the containing object.}}
+
+\newglossaryentry{SOFTWARE_DEFINED_STATE}{
+  name={software-defined state},
+  description={State reserved for software use. Hardware interpretation is limited to behavior explicitly defined by the
+    containing structure.}}
+
+\newglossaryentry{IMPLEMENTATION_DEFINED_BEHAVIOR}{
+  name={implementation-defined behavior},
+  description={Behavior selected by the implementation and published through CPUID, platform documentation, or
+    firmware.}}
+
+\newglossaryentry{ILLEGAL_USE}{
+  name={illegal use},
+  description={Use of an opcode, effective-address form, selector, or operation that raises the exception named by the
+    defining rule.}}

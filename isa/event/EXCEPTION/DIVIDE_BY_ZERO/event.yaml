@@ -1,0 +1,4 @@
+description: "An integer division had a zero divisor."
+selector: 0x04
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: current

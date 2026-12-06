@@ -1,0 +1,52 @@
+title: "machine-check error code"
+description: "Machine-check source, severity and continuation."
+layout:
+  pattern: "_____________________________________ELF____________R_VVSSSSSSSS"
+  fields:
+    - name: EVENT_AUX_VALID
+      letter: E
+      description: EVENT_AUX holds an implementation-defined syndrome.
+    - name: FAULT_LINEAR_VALID
+      letter: L
+      description: FAULT_LINEAR was produced.
+    - name: FAULT_EA_VALID
+      letter: F
+      description: FAULT_EA was produced.
+    - name: RETRY_SAFE
+      letter: R
+      description: Retry at the precise boundary cannot duplicate an external effect.
+    - name: SEVERITY
+      letter: V
+      description: How severe the machine check is.
+      values:
+        - name: CORRECTED
+          value: 0
+          description: Corrected. The event is a trap that saves the following instruction.
+        - name: RECOVERABLE
+          value: 1
+          description: Recoverable under the valid continuation combinations.
+        - name: FATAL
+          value: 2
+          description: Fatal. The saved state is for diagnosis only.
+    - name: SOURCE
+      letter: S
+      description: Where the machine check was detected.
+      values:
+        - name: UNKNOWN
+          value: 0
+          description: Unknown source.
+        - name: CORE
+          value: 1
+          description: Core.
+        - name: CACHE
+          value: 2
+          description: Cache.
+        - name: TRANSLATION
+          value: 3
+          description: Translation.
+        - name: MEMORY
+          value: 4
+          description: Memory.
+        - name: INTERCONNECT
+          value: 5
+          description: Interconnect.

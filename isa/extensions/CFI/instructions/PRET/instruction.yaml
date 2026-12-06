@@ -1,0 +1,29 @@
+title: "Protected Return"
+description: Authenticates and consumes a near continuation.
+implicit:
+  pc:
+    kind: register
+    register: !ref isa/registers/SPECIAL/PC
+  sp:
+    kind: register
+    register: !ref isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: read
+    record: !ref isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN
+  lpc:
+    kind: register
+    register: !ref isa/registers/LINK/LPC
+  lpa:
+    kind: register
+    register: !ref isa/registers/LINK/LPA
+  lkl:
+    kind: register
+    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKL
+  lkh:
+    kind: register
+    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKH
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "01110000000001"
+    syntax: "PRET"

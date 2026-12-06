@@ -1,0 +1,22 @@
+title: "Explicit-Segment Indexed"
+kind: memory
+description: "Explicit segment, register base and scaled index."
+variants:
+  - encoding: "1sss0010bbbbiiii"
+fields:
+  - name: segment
+    letter: s
+    group: !ref isa/registers/SEGMENT
+  - name: base
+    letter: b
+    group: !ref isa/registers/GENERAL
+  - name: index
+    letter: i
+    group: !ref isa/registers/GENERAL
+address:
+  segment:
+    field: s
+  base:
+    field: b
+  index:
+    field: i

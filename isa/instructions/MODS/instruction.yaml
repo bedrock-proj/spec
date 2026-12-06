@@ -1,0 +1,46 @@
+title: "Signed Modulo"
+description: Writes the remainder of the signed division of the destination by the source, with the quotient rounded toward zero.
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  src: 'The divisor.'
+  dst: 'The dividend, and the location that receives the remainder.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001011zz011ddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MODS.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "10011zz011ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MODS.{size} {src}, {dst}"

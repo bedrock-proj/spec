@@ -1,19 +1,57 @@
-identifier: CONDITION_CODE
-name: "condition code"
-rows:
-  - {value: 0b0000, name: T, description: "Always true."}
-  - {value: 0b0001, name: F, description: "Always false."}
-  - {value: 0b0010, name: EQ, aliases: [Z], description: "Equal: FLAGS.Z is set."}
-  - {value: 0b0011, name: NE, aliases: [NZ], description: "Not equal: FLAGS.Z is clear."}
-  - {value: 0b0100, name: ULT, aliases: [C], description: "Unsigned lower: FLAGS.C is set."}
-  - {value: 0b0101, name: UGE, aliases: [NC], description: "Unsigned higher or same: FLAGS.C is clear."}
-  - {value: 0b0110, name: MI, aliases: [N], description: "Minus: FLAGS.N is set."}
-  - {value: 0b0111, name: PL, aliases: [NN], description: "Plus: FLAGS.N is clear."}
-  - {value: 0b1000, name: VS, aliases: [V], description: "Overflow: FLAGS.V is set."}
-  - {value: 0b1001, name: VC, aliases: [NV], description: "No overflow: FLAGS.V is clear."}
-  - {value: 0b1010, name: ULE, description: "Unsigned lower or same: FLAGS.C is set or FLAGS.Z is set."}
-  - {value: 0b1011, name: UGT, description: "Unsigned higher: FLAGS.C is clear and FLAGS.Z is clear."}
-  - {value: 0b1100, name: LT, description: "Signed less than: FLAGS.N differs from FLAGS.V."}
-  - {value: 0b1101, name: GE, description: "Signed greater than or equal: FLAGS.N equals FLAGS.V."}
-  - {value: 0b1110, name: LE, description: "Signed less than or equal: FLAGS.Z is set, or FLAGS.N differs from FLAGS.V."}
-  - {value: 0b1111, name: GT, description: "Signed greater than: FLAGS.Z is clear and FLAGS.N equals FLAGS.V."}
+conditions:
+  - name: T
+    value: 0b0000
+    description: "Always true."
+  - name: F
+    value: 0b0001
+    description: "Always false."
+  - name: EQ
+    value: 0b0010
+    aliases: [Z]
+    description: "Equal: FLAGS.Z is set."
+  - name: NE
+    value: 0b0011
+    aliases: [NZ]
+    description: "Not equal: FLAGS.Z is clear."
+  - name: ULT
+    value: 0b0100
+    aliases: [C]
+    description: "Unsigned lower: FLAGS.C is set."
+  - name: UGE
+    value: 0b0101
+    aliases: [NC]
+    description: "Unsigned higher or same: FLAGS.C is clear."
+  - name: MI
+    value: 0b0110
+    aliases: [N]
+    description: "Minus: FLAGS.N is set."
+  - name: PL
+    value: 0b0111
+    aliases: [NN]
+    description: "Plus: FLAGS.N is clear."
+  - name: VS
+    value: 0b1000
+    aliases: [V]
+    description: "Overflow: FLAGS.V is set."
+  - name: VC
+    value: 0b1001
+    aliases: [NV]
+    description: "No overflow: FLAGS.V is clear."
+  - name: ULE
+    value: 0b1010
+    description: "Unsigned lower or same: FLAGS.C is set or FLAGS.Z is set."
+  - name: UGT
+    value: 0b1011
+    description: "Unsigned higher: FLAGS.C is clear and FLAGS.Z is clear."
+  - name: LT
+    value: 0b1100
+    description: "Signed less than: FLAGS.N differs from FLAGS.V."
+  - name: GE
+    value: 0b1101
+    description: "Signed greater than or equal: FLAGS.N equals FLAGS.V."
+  - name: LE
+    value: 0b1110
+    description: "Signed less than or equal: FLAGS.Z is set, or FLAGS.N differs from FLAGS.V."
+  - name: GT
+    value: 0b1111
+    description: "Signed greater than: FLAGS.Z is clear and FLAGS.N equals FLAGS.V."

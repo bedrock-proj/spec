@@ -1,0 +1,11 @@
+number: 12
+description: "Absolute address in a 64-bit EA payload."
+calculation: "symbol + addend"
+bits: 64
+overflow: wrap
+notation: disp64
+places:
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/SPDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}
+  - {form: !ref isa/ea/EA/ABS}

@@ -1,0 +1,3 @@
+instructions:
+  - !ref isa/instructions/BKPT
+  - !ref isa/extensions/CFI/instructions/CFILAND

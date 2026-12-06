@@ -1,0 +1,32 @@
+title: "Vector Floating-Point Duplicate"
+description: Broadcasts a floating-point scalar register to every vector element.
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+  vector_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The F register whose value VFDUP writes to every element.'
+  dst: 'The vector register that receives the elements.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "11111010010010zz1rrrrvvvvv"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: src
+        letter: r
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    syntax: "VFDUP.{size} {src}, {dst}"

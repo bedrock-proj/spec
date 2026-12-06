@@ -1,0 +1,26 @@
+title: "Restore Base User State"
+description: Restores the base user-state record.
+flags:
+  write:
+    Z: copied
+    N: copied
+    C: copied
+    V: copied
+implicit:
+  memory:
+    kind: memory
+    address: record
+    access: read
+    record: !ref isa/state_records/USER
+operands:
+  record: 'Holds the offset of the record in the segment that $\mathtt{DS}$ selects.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101101011001rrrr"
+    fields:
+      - operand: record
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        role: address
+    syntax: "RESTORE {record}"

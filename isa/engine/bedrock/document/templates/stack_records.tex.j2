@@ -1,5 +1,0 @@
-\begin{BedrockReferenceTable}{Stack Records}{L{1.70in}L{3.70in}}{\textbf{Record} & \textbf{Slots}}
-<% for record in records %>
-  << (record.name[:1]|upper ~ record.name[1:])|tex >> & <% for slot in record.slots %>\texttt{<< slot.name|tex >>}: <% if slot.description is defined %><< slot.description|tex >><% else %>The value of \BedrockLink{<< slot.target.path|label >>}{\texttt{<< slot.target.get().name|tex >>}}.<% endif %><% if not loop.last %>\newline <% endif %><% endfor %>\\
-<% endfor %>
-\end{BedrockReferenceTable}

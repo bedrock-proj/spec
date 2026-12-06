@@ -1,0 +1,26 @@
+{
+  "path": [
+    "engine/bedrock",
+    "isa/engine/bedrock",
+    "isa/extensions/CFI/engine/bedrock",
+    "isa/extensions/FP/engine/bedrock",
+    "isa/extensions/FPTRANSA/engine/bedrock",
+    "isa/extensions/VECTOR/engine/bedrock",
+    "isa/extensions/VECTORFP/engine/bedrock",
+    "elf/engine/bedrock",
+    "c/abi/engine/bedrock",
+    "style"
+  ],
+  "formatsExts": {
+    "python": ["py"],
+    "jinja2": ["j2"],
+    "latex": ["sty"]
+  },
+  "exitCode": 1,
+  "failOnEmpty": true,
+  "ignore": [
+    "**/__pycache__/**",
+    "c/abi/engine/bedrock/c_abi/preservation.py",
+    "c/abi/engine/bedrock/c_abi/returns.py"
+  ]
+}

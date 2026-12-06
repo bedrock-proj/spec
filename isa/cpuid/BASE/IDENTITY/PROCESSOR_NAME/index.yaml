@@ -1,0 +1,9 @@
+indices: {start: 11, end: 18}
+description: "64-byte processor name, eight UTF-8 bytes per index in increasing index order."
+layout:
+  pattern: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  fields:
+    - name: BYTES
+      letter: B
+      kind: number
+      description: 'Eight bytes of the name.'

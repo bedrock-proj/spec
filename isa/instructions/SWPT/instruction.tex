@@ -1,0 +1,26 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/SWPT} takes these steps in order:
+\begin{enumerate}
+\item It writes \texttt{src} to \BedrockRef{isa/control_registers/PTCR} with the checks and the TLB change of a
+\BedrockRef{isa/instructions/WRCR} to \texttt{PTCR}.
+\item It writes 0 to \BedrockRef{isa/control_registers/ASCR} with the checks and the TLB change of a
+\BedrockRef{isa/instructions/WRCR} to \texttt{ASCR}.
+\item It invalidates each TLB entry of the executing \gls{LOGICAL_PROCESSOR} that is not global and
+that belongs to the untagged context, as the \nameref{bedrock-section:address_translation:tlbs} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. It also discards those translation results that are in
+progress.
+\end{enumerate}
+These changes form one page-table switch.
+
+For example, \texttt{src} holds \texttt{0x0000000000400005}. In that value,
+\BedrockRef{isa/control_registers/PTCR#ROOT_PAGE} is \texttt{0x100}, \BedrockRef{isa/control_registers/PTCR#TT} is
+\BedrockRef{isa/control_registers/PTCR#TT.LA45} and \BedrockRef{isa/control_registers/PTCR#PE} is 1. When
+\BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} reports \texttt{LA45},
+\BedrockRef{isa/instructions/SWPT} writes \texttt{0x0000000000400005} to \texttt{PTCR} and 0 to
+\BedrockRef{isa/control_registers/ASCR}. \texttt{ASCR} holds 0 also when it held \texttt{0x0000000000070001} before
+\BedrockRef{isa/instructions/SWPT}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/SWPT} raises the event of a failed check of the \texttt{PTCR} write, as the description of
+\BedrockRef{isa/control_registers/PTCR} gives. In that case it changes neither \texttt{PTCR}, \texttt{ASCR} nor a TLB
+entry.

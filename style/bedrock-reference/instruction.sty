@@ -1,40 +1,70 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesFile{bedrock-reference/instruction.sty}[2026/11/17 Bedrock reference instruction commands]
+\ProvidesPackage{bedrock-reference/instruction}[2026/12/04 Bedrock instruction entries, Sail operation, and flag blocks]
+
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{listings}
+\RequirePackage{needspace}
+\RequirePackage{tabularx}
+\RequirePackage{xcolor}
+\RequirePackage{bedrock-reference/code}
+\RequirePackage{bedrock-reference/declaration}
+\RequirePackage{bedrock-reference/table}
+
+% Each Instructions section in the Instruction Reference chapter starts on a new page.
+\newcommand{\BedrockInstructionGroupSection}[2]{%
+  \clearpage
+  \subsection{#1}\label{#2}}
 
 \newcommand{\BedrockInstructionHeader}[3]{%
-  \phantomsection#3%
-  \Needspace{1.3in}
+  \BedrockAnchor{#3}%
+  \Needspace{1.3in}%
   \noindent\begin{tabularx}{\linewidth}{@{}l>{\centering\arraybackslash}X r@{}}%
   {\Large\bfseries #1} & {\bfseries #2} & {\Large\bfseries #1}\\%
-  \end{tabularx}
-  \vspace{4pt}\hrule height 0.45pt\vspace{9pt}}
-% An instruction entry starts on a new page, so each entry is found by its header at the top of a page. What comes
-% after an entry starts on a new page.
+  \end{tabularx}%
+  \par\vspace{4pt}{\color{RuleGray}\rule{\linewidth}{0.45pt}}\par\vspace{9pt}}
+
 \newenvironment{BedrockInstruction}[3]{%
   \clearpage
-  \BedrockInstructionHeader{#1}{#2}{\label{#3}}%
+  \BedrockInstructionHeader{#1}{#2}{#3}%
 }{%
   \par\clearpage}
+
 \newcommand{\BedrockInstructionField}[2]{\BedrockBlockField{#1:}{#2}}
-% One form of an entry: its syntax, encoding diagrams, operand table and restrictions on one page. The block
-% moves to the next page whole when it does not fit.
+
 \newenvironment{BedrockInstructionForm}{%
   \par\vspace{4pt}\noindent\begin{minipage}{\linewidth}%
   \setlength{\parskip}{4pt}\BedrockUnbreakabletrue
 }{%
   \end{minipage}\par\vspace{4pt}}
-\newcommand{\BedrockInstructionStatus}[2]{\BedrockBlockField{#1:}{#2}}
-\newcommand{\BedrockInstructionLead}[1]{\par\Needspace{0.42in}{\large #1\par}\vspace{3pt}}
-\newcommand{\BedrockInstructionDescription}[1]{\par #1\par}
-\newcommand{\BedrockInstructionMetadata}[4]{%
-  \par\small\textcolor{BedrockMuted}{#1\enspace\textperiodcentered\enspace#2\enspace\textperiodcentered\enspace#3\enspace\textperiodcentered\enspace#4}\normalsize\par\vspace{3pt}}
-\newenvironment{BedrockOperation}{\par\Needspace{0.72in}\textbf{Operation}\par\begin{BedrockCode}}{\end{BedrockCode}\par}
-\newenvironment{BedrockSyntax}{\par\Needspace{0.60in}\textbf{Assembler Syntax}\par\begin{BedrockCode}}{\end{BedrockCode}\par}
-\newenvironment{BedrockStatusStrip}{\par\Needspace{0.50in}\begingroup\small\noindent}{\par\endgroup\vspace{2pt}}
-\newcommand{\BedrockStatusItem}[2]{\textbf{#1}\enspace#2\qquad}
-% The effect of an instruction on a flags register, as a field: #1 the register; #2 the number of flags; #3 the flag
-% names and #4 their marks, each separated by &; #5 the legend line, of \BedrockFlagLegendItem; #6 the lines below it,
-% a BedrockFlagLines environment or nothing.
+
+\newenvironment{BedrockSyntax}{%
+  \par\Needspace{0.60in}\textbf{Assembler Syntax}\par\begin{BedrockCode}%
+}{%
+  \end{BedrockCode}\par}
+
+% Sail Operation block with escapeinside delimiters so helper names link to Sail Helpers.
+\lstdefinestyle{bedrockSailStyle}{
+  style=bedrockCodeStyle,
+  escapeinside={(*@}{@*)}
+}
+
+\lstnewenvironment{BedrockOperation}{%
+  \subsubsection*{Operation}%
+  \lstset{style=bedrockSailStyle}%
+}{}
+
+% Sail helper entry (anchor, display name, val/type signature) plus optional body.
+\newenvironment{BedrockSailEntry}[3]{%
+  \par\Needspace{0.65in}%
+  \BedrockAnchor{#1}%
+  \BedrockBreakableName{#2}\par
+  \begin{BedrockCode}\BedrockCodeLine{#3}\end{BedrockCode}%
+}{%
+  \par\vspace{2pt}}
+
+% FLAGS / FFLAGS effect block with marks table, legend, and per-flag rule list.
 \NewDocumentCommand{\BedrockFlagBlock}{m m m m m m}{%
   \BedrockBlockField{#1:}{%
     \begin{tabular}[t]{@{}*{#2}{>{\centering\arraybackslash}p{0.30in}}@{}}
@@ -43,73 +73,61 @@
     \end{tabular}\par\vspace{2pt}
     {\small #5\par}%
     #6}}
-% #1 a mark and #2 what it means.
+
 \newcommand{\BedrockFlagLegendItem}[2]{\texttt{#1}\enspace#2\quad}
-% The lines below a legend: \BedrockFlagLine for each, #1 a flag and #2 its line.
+
 \newenvironment{BedrockFlagLines}{%
   \begin{description}[style=sameline,leftmargin=0.50in,labelwidth=0.40in,labelsep=0.10in,font=\normalfont,%
-    topsep=1pt,partopsep=0pt,itemsep=0pt,parsep=0pt]}{%
+    topsep=1pt,partopsep=0pt,itemsep=0pt,parsep=0pt]%
+}{%
   \end{description}}
+
 \newcommand{\BedrockFlagLine}[2]{\item[\texttt{#1}] #2}
-\newenvironment{BedrockEAProfile}{\par\Needspace{1.1in}\begingroup\small\raggedright}{\par\endgroup}
-\newcommand{\BedrockEAProfileTitle}[1]{%
-  \par\Needspace{0.48in}{\large\bfseries #1\par}\vspace{4pt}}
-\newcommand{\BedrockEAProfileLine}[2]{\par\hangindent=1.08in\hangafter=1\textbf{#1:}\enspace#2\par}
-\newcommand{\BedrockEAProfileSyntax}[1]{\par\noindent\mbox{\texttt{#1}}\par}
-\newcommand{\BedrockSummaryMnemonic}[2]{\hyperref[#1]{\texttt{#2}}}
-\newenvironment{BedrockInstructionFormat}{%
-  \par\Needspace{1.55in}%
-  \noindent\textbf{Instruction Format:}\par
-}{%
-  \par}
-\newenvironment{BedrockInstructionForms}{%
-  \par
-}{%
-  \par}
-% The heading of the forms, at the top of the first form's block, so that it stays on the page of that form.
+
+% Q3: wording (such as "Not affected.") comes from declarations (words.yaml), not hardcoded here.
+\newcommand{\BedrockFlagUnaffected}[2]{\BedrockInstructionField{#1}{#2}}
+
 \newcommand{\BedrockInstructionFormsHeading}{%
   {\normalsize\bfseries Encodings:\par}\vspace{6pt}}
-\newcommand{\BedrockInstructionFormatHeading}{%
-  \par\Needspace{1.25in}%
-  {\normalsize\bfseries Instruction Format:\par}\vspace{3pt}}
+
 \newcommand{\BedrockInstructionRestrictionsHeading}{%
   \par\Needspace{0.70in}%
   {\normalsize\bfseries Restrictions:\par}\vspace{3pt}}
+
 \newcommand{\BedrockInstructionRestrictionRow}[2]{%
   \par\Needspace{0.36in}%
-  \begingroup\leftskip=0.24in%
-  \noindent\textbf{#1}:\enspace#2\par\endgroup\vspace{2pt}}
-% #1 operand, #2 allows or excludes, #3 the values or forms.
-\newcommand{\BedrockInstructionConstraint}[3]{%
-  \BedrockInstructionRestrictionRow{Operand constraint}{%
-    \texttt{#1} #2 \texttt{#3}.}}
-% #1 and #2 the operands that must name different state, #3 the event an encoding naming the same state raises.
-\newcommand{\BedrockInstructionOverlap}[3]{%
-  \BedrockInstructionRestrictionRow{Operand overlap}{%
-    \texttt{#1} and \texttt{#2} name different state; an encoding where they name the same state raises
-    \texttt{#3}.}}
-% #1 and #2 the operands whose encoded values must add to less than the operation size in bits, #3 the event an
-% encoding whose sum is not less raises.
-\newcommand{\BedrockInstructionSum}[3]{%
-  \BedrockInstructionRestrictionRow{Operand sum}{%
-    \texttt{#1} + \texttt{#2} is less than the operation size in bits; an encoding where it is not raises
-    \texttt{#3}.}}
+  \begin{itemize}[leftmargin=0.24in,label={},nosep,topsep=1pt,partopsep=0pt]
+  \item \textbf{#1}:\enspace #2
+  \end{itemize}\par\vspace{2pt}}
+
 \newcommand{\BedrockInstructionDescriptionHeading}[1]{%
   \par\Needspace{0.80in}%
-  \subsection*{#1}}
-% #1 an item of Detailed Semantics: Effect, Elements, Floating-Point Behavior, Memory Accesses or Events.
-\newcommand{\BedrockSemanticsItem}[1]{%
-  \par\Needspace{0.70in}\vspace{4pt}%
-  {\normalsize\bfseries #1\par}\vspace{3pt}}
-% Code: every space is one character wide, also after punctuation.
-\newenvironment{BedrockCode}{\par\begingroup\small\ttfamily\frenchspacing\raggedright\setlength{\parskip}{0pt}}{\par\endgroup}
-\newcommand{\BedrockCodeLine}[1]{\noindent #1\par}
-% An entry of the Sail Helpers section: #1 its link label (empty for a helper type) and #2 its name. Its declaration
-% follows in a BedrockCode block.
-\newcommand{\BedrockSailEntry}[2]{%
-  \par\Needspace{0.60in}\vspace{4pt}\noindent\BedrockAnchor{#1}\textbf{\texttt{#2}}\par}
-\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcolumntype{Z}{>{\raggedright\arraybackslash\ttfamily\footnotesize}X}
+  \subsubsection*{#1}}
 
+\newcommand{\BedrockSemanticsItem}[1]{%
+  \par\Needspace{0.70in}%
+  \subsubsection*{#1}}
+
+\newcommand{\BedrockFlagsNotAffected}{Not affected.}
+\newcommand{\BedrockFlagEffectSymbol}[1]{%
+  \@ifundefined{bedrock@flag@symbol@#1}%
+    {\PackageError{bedrock-reference/instruction}{Unknown flag effect `#1'}{}}%
+    {\@nameuse{bedrock@flag@symbol@#1}}}
+\newcommand{\BedrockFlagEffectMeaning}[1]{%
+  \@ifundefined{bedrock@flag@meaning@#1}%
+    {\PackageError{bedrock-reference/instruction}{Unknown flag effect `#1'}{}}%
+    {\@nameuse{bedrock@flag@meaning@#1}}}
+\@namedef{bedrock@flag@symbol@zero}{0}
+\@namedef{bedrock@flag@meaning@zero}{writes 0}
+\@namedef{bedrock@flag@symbol@one}{1}
+\@namedef{bedrock@flag@meaning@one}{writes 1}
+\@namedef{bedrock@flag@symbol@unchanged}{-}
+\@namedef{bedrock@flag@meaning@unchanged}{unchanged}
+\@namedef{bedrock@flag@symbol@accrued}{+}
+\@namedef{bedrock@flag@meaning@accrued}{set to 1 when the cause its line below gives occurs; otherwise unchanged}
+\@namedef{bedrock@flag@symbol@computed}{*}
+\@namedef{bedrock@flag@meaning@computed}{writes the value its line below gives}
+\@namedef{bedrock@flag@symbol@copied}{=}
+\@namedef{bedrock@flag@meaning@copied}{writes the field of the same name of the value its line below gives}
 
 \endinput

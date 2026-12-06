@@ -1,0 +1,33 @@
+title: "Atomic Fetch Exchange"
+description: Atomically exchanges a register with memory and returns the old memory value.
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#ATOMIC
+operands:
+  size: 'The operation size.'
+  order: 'The memory order of the operation.'
+  value: 'The value that FETCHXCHG stores, and the register that receives the old value at $\mathtt{memory}$.'
+  memory: 'The location that FETCHXCHG reads and replaces.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111100010010zz0101ooosssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: order
+        letter: o
+        kind: table
+        table: !ref isa/memory_order
+      - operand: value
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: memory
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "FETCHXCHG.{size}/{order} {value}, {memory}"

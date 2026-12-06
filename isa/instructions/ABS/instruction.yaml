@@ -1,0 +1,36 @@
+title: "Absolute Value"
+description: Replaces the destination with its selected-width two's-complement absolute value.
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  dst: 'The value whose absolute value ABS computes, and the location of the result.'
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "10100z0100rrrr"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "ABS.{size} {dst}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11100zz0000eeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "ABS.{size} {dst}"

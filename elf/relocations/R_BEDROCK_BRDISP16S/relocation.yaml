@@ -1,0 +1,14 @@
+number: 18
+description: "Branch target in a 16-bit displacement."
+calculation: "symbol + addend - place"
+bits: 16
+signed: true
+overflow: check
+notation: brdisp16s
+places:
+  - operand: relative_target
+    instructions:
+      - !ref isa/instructions/JMP
+      - !ref isa/instructions/Jcc
+      - !ref isa/instructions/CMPJcc
+      - !ref isa/instructions/TESTJcc

@@ -1,0 +1,70 @@
+title: "Bit Test"
+description: Tests the selected bit of the value without writing it, sets Z when the bit is clear, and clears NCV.
+repeat: repcc
+repcc_observes: computed
+flags:
+  write:
+    Z: computed
+    N: zero
+    C: zero
+    V: zero
+operands:
+  bit: 'The bit index. Its low six bits select the bit of $\mathtt{value}$ that BTEST tests.'
+  value: 'The Q value that holds the selected bit.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111100110000011bbbbeeeeeee"
+    fields:
+      - operand: bit
+        letter: b
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+      - operand: value
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: !ref isa/size#Q
+    syntax: "BTEST {bit}, {value}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111011100011iiiiiieeeeeee"
+    fields:
+      - operand: bit
+        letter: i
+        kind: immediate
+        signed: false
+      - operand: value
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: !ref isa/size#Q
+    syntax: "BTEST {bit}, {value}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "1000000011bbbbeeee"
+    fields:
+      - operand: bit
+        letter: b
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+      - operand: value
+        letter: e
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "BTEST {bit}, {value}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111011001101011eeeeiiiiii"
+    fields:
+      - operand: bit
+        letter: i
+        kind: immediate
+        signed: false
+      - operand: value
+        letter: e
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "BTEST {bit}, {value}"

@@ -1,0 +1,8 @@
+title: "Extended-Descriptor Escape"
+kind: escape
+description: Extended descriptor bytes follow.
+variants:
+  - encoding: "0110100"
+    descriptor_bytes: 1
+  - encoding: "0111100"
+    descriptor_bytes: 2

@@ -1,5 +1,4 @@
-name: __extendsftf2
-kind: binary128
-operation: "Binary32 to binary128"
-signature: "_Float128(float)"
-replaces: {operator: convert, types: [float, _Float128]}
+description: "Binary32 to binary128"
+operator: convert
+returns: "_Float128"
+parameters: ["float"]

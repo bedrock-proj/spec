@@ -1,0 +1,303 @@
+\section{Memory Model}\label{bedrock-chapter:memory_model}
+
+The memory model gives the value that each load, instruction fetch and atomic operation reads. It also gives the order
+in which the logical processors observe memory accesses. It applies to an access after address translation, at the
+physical address of each byte that the access covers.
+
+A device that reads or writes memory observes the accesses of the logical processors under the same rules as a logical
+processor. The rules of this chapter do not order a signal that a device gives outside memory, such as an interrupt.
+
+A memory read event is a read of one or more bytes that an access makes. A memory write event is a write of one or more
+bytes that an access makes. An access makes one or more events.
+
+The examples of this chapter use the locations \texttt{x}, \texttt{y} and \texttt{z}. Each location is 8 naturally
+aligned bytes of normal memory. The locations do not overlap. Each location holds 0 when the example starts. Each
+load and store of an example accesses all 8 bytes of one location.
+
+\subsection{Coherence and Write Atomicity}\label{bedrock-section:memory_model:coherence-and-write-atomicity}
+
+Normal memory is coherent. For each byte, the writes to that byte are in one coherence order, and every logical
+processor observes the writes to that byte in that order. The writes of one logical processor to one byte enter the
+coherence order in program order. A store that writes the value that a byte already holds is a write to that byte like
+any other write.
+
+Normal-memory writes are multi-copy atomic. When a memory write event becomes observable to a logical processor other
+than the writer, it becomes observable to every other logical processor at the same point. Before that point, the writer
+can read its own write.
+
+For example, logical processor 0 stores 1 to \texttt{x}, and logical processor 1 stores 1 to \texttt{y}. Logical
+processor 2 loads \texttt{x}, executes \BedrockRef{isa/instructions/RFENCE} and loads \texttt{y}. Logical processor 3
+loads \texttt{y}, executes \BedrockRef{isa/instructions/RFENCE} and loads \texttt{x}. Logical processor 2 cannot get 1
+from \texttt{x} and 0 from \texttt{y} while logical processor 3 gets 1 from \texttt{y} and 0 from \texttt{x}.
+
+Every memory write event becomes observable to every logical processor after a finite time.
+
+Accesses to different locations have weak ordering. Except where a rule of this chapter orders them, the processor can
+perform them, and the logical processors can observe them, in an order that is not program order. Coherence and
+multi-copy atomicity do not order accesses to different locations.
+
+For example, logical processor 0 stores 1 to \texttt{x} and then loads \texttt{y}. Logical processor 1 stores 1 to
+\texttt{y} and then loads \texttt{x}. Both loads can return 0.
+
+\subsection{Load Values}\label{bedrock-section:memory_model:load-values}
+
+Each byte that a load returns comes from one of these sources:
+\begin{itemize}
+\item The initial value of the physical byte.
+\item A store to the byte.
+\item An atomic read-modify-write operation that writes the byte.
+\end{itemize}
+A load does not take a value from a write that depends on the value that the load returns.
+
+For each byte, a load returns the value of the latest write in the coherence order of the byte among these writes:
+\begin{itemize}
+\item The writes to the byte that are observable to every logical processor when the load takes its value.
+\item The stores to the byte by the same logical processor that come before the load in program order.
+\end{itemize}
+A store that comes after the load in program order never supplies the load.
+
+For example, logical processor 0 stores 1 to \texttt{x} and then loads \texttt{x}. The load does not return 0. It
+returns 1, or a value that another logical processor stored to \texttt{x} after that store in the coherence order of
+\texttt{x}.
+
+In a second example, logical processor 0 stores 1 to \texttt{x}, loads \texttt{x}, executes
+\BedrockRef{isa/instructions/RFENCE} and loads \texttt{y}. Logical processor 1 stores 1 to \texttt{y}, loads \texttt{y},
+executes \BedrockRef{isa/instructions/RFENCE} and loads \texttt{x}. Each logical processor can get 1 from its own
+location and 0 from the other location. Each first load takes the store of the same logical processor before that store
+is observable to the other logical processor.
+
+The processor can read normal memory speculatively, and it can read a byte more than once for one load. The value that
+each load returns follows the rules of this section. The processor does not write normal memory speculatively.
+
+\subsection{Preserved Program Order}\label{bedrock-section:memory_model:preserved-program-order}
+
+A dependency passes from an instruction that writes a register to a later instruction that reads that register, when no
+instruction between them writes that register. \BedrockRef{isa/registers/STATE/FLAGS} counts as a register for this
+rule. Each instruction passes a dependency from every register that it reads to every register that it writes. The
+exception is a register that an instruction loads from memory. That register receives no dependency from the other
+registers of the instruction.
+
+A later instruction depends on a load when a chain of such dependencies leads from the load to the later instruction. A
+dependency passes only through registers. It exists even when the value of the later instruction does not change with
+the loaded value.
+
+A later access has one of these dependencies on a load:
+\begin{description}
+\item[Address dependency] The access depends on the load through a register that it uses to compute its effective
+address.
+\item[Data dependency] The access is a store, and it depends on the load through a register that gives the stored value.
+\item[Control dependency] The access is a store, and a decision depends on the load. The decision is a conditional or
+computed control transfer after the load and before the store, or the condition of the store. The governing predicate of
+a vector store is a condition of the store.
+\end{description}
+
+The processor keeps the program order of these pairs of accesses:
+\begin{itemize}
+\item A read or a write before a later write, when the byte ranges of the two accesses overlap.
+\item A load before a later access that has an address dependency on the load.
+\item A load before a later store that has a data dependency on the load.
+\item A load before a later store that has a control dependency on the load.
+\end{itemize}
+A control dependency does not order a later load. To order a load after an earlier load, software uses a fence.
+
+For example, logical processor 0 stores 1 to \texttt{y}, executes \BedrockRef{isa/instructions/WFENCE} and stores the
+address of \texttt{y} to \texttt{x}. Logical processor 1 loads \texttt{x} and then loads from the loaded address, with
+no fence between the loads. When the first load returns the address of \texttt{y}, the second load returns 1. The
+address dependency stays when logical processor 1 computes the address of \texttt{z} as the address of \texttt{z} plus
+the \BedrockRef{isa/instructions/XOR} of the loaded value with itself. The load of \texttt{z} then comes after the load
+of \texttt{x}, although the \BedrockRef{isa/instructions/XOR} result is always 0.
+
+In a second example, logical processor 1 loads \texttt{x} and then executes \BedrockRef{isa/instructions/Jcc} on a
+condition of the loaded value. Both results of the \BedrockRef{isa/instructions/Jcc} continue at the same instruction,
+which stores 1 to \texttt{y}. The store has a control dependency on the load, and the processor keeps the load before
+the store. When that instruction loads \texttt{y} instead, the processor can perform the load of \texttt{y} before the
+load of \texttt{x}.
+
+Two loads of one byte from one logical processor, with no write by that logical processor to the byte between them, do
+not observe the coherence order of the byte moving backward. The later load takes the same write as the earlier load or
+a later write in the coherence order.
+
+For example, logical processor 0 stores 1 to \texttt{x} and then stores 2 to \texttt{x}. Logical processor 1 loads
+\texttt{x} twice. The first load cannot return 2 while the second load returns 1.
+
+The program-order rules of this section apply to each byte of an access separately.
+
+\subsection{Cache Policies}\label{bedrock-section:memory_model:cache-policies}
+
+\BedrockRef{isa/page_table#LEAF.CP} of a leaf selects the cache policy of an access to normal memory. Every policy
+uses the same coherence order, multi-copy atomicity, access atomicity, atomic operations and fences. A policy changes
+only how caches keep copies of the bytes and how stores combine. The policies are:
+\begin{description}
+\item[\BedrockRef{isa/page_table#LEAF.CP.WRITE_BACK}] A read or an instruction fetch can put a coherent copy into a cache. A
+store can complete into a coherent dirty copy in a cache. Caches can keep clean copies and dirty copies.
+\item[\BedrockRef{isa/page_table#LEAF.CP.UNCACHED}] A read or an instruction fetch enters coherence and does not keep a copy.
+A store enters coherence before it completes and does not keep a copy. Caches keep no copy.
+\item[\BedrockRef{isa/page_table#LEAF.CP.WRITE_THROUGH}] A read or an instruction fetch can put a clean coherent copy into a
+cache. A store enters coherence before it completes and does not keep a dirty copy. Caches keep only clean copies.
+\item[\BedrockRef{isa/page_table#LEAF.CP.WRITE_COMBINING}] A read or an instruction fetch enters coherence and does not keep
+a copy. A store can combine with adjacent byte writes before it enters coherence. The combined stores keep each byte
+write and the program order of the writes to each byte. Caches keep no copy.
+\end{description}
+
+Two mappings of one physical byte with different \BedrockRef{isa/page_table#LEAF.CP} values use the same coherence
+order of that byte. A load, an instruction fetch or an atomic operation through either mapping observes the same
+physical value under the ordering rules.
+
+These instructions complete the pending \BedrockRef{isa/page_table#LEAF.CP.WRITE_COMBINING} stores:
+\begin{itemize}
+\item \BedrockRef{isa/instructions/WFENCE} and \BedrockRef{isa/instructions/AFENCE} complete every earlier pending
+store.
+\item \BedrockRef{isa/instructions/WRBKDCACHE}, \BedrockRef{isa/instructions/FLSHDCACHE} and
+\BedrockRef{isa/instructions/SYNCCACHE} complete the pending stores to their block before their cache operation.
+\end{itemize}
+
+\subsection{Access Atomicity and Alignment}\label{bedrock-section:memory_model:access-atomicity-and-alignment}
+
+The \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives
+natural alignment and the accesses that must be naturally
+aligned.
+
+A load or a store to normal memory is tear-free when all of its bytes lie in one access-atomicity granule.
+\BedrockRef{isa/cpuid/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} gives the size of a
+granule. A tear-free load reads its bytes from one memory event. A tear-free store makes one memory write event.
+
+A load to normal memory that is not tear-free can read its bytes from more than one write. A store to normal memory that
+is not tear-free can enter coherence as more than one part. Each part is coherent and multi-copy atomic. The parts of
+one access have no order among themselves. Each part keeps the order that the rules of this chapter give the access with
+the other accesses. When a byte of a scalar store would raise a synchronous fault, the store writes no byte.
+
+For example, when \BedrockRef{isa/cpuid/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} is
+16, a 4-byte load at \texttt{0x1006} lies in the granule \texttt{0x1000} through \texttt{0x100F} and is tear-free. A 4-byte
+load at \texttt{0x100E} covers bytes \texttt{0x100E} through \texttt{0x1011}. It can return bytes \texttt{0x100E} and
+\texttt{0x100F} from one write and bytes \texttt{0x1010} and \texttt{0x1011} from another write.
+
+\subsection{Cache-Maintenance Blocks}\label{bedrock-section:memory_model:cache-maintenance-blocks}
+
+A cache-maintenance block is a range of physical addresses. Its size $G$ is the value that
+\BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports. A
+cache-maintenance instruction computes and translates its effective address, and it does not read memory at that
+address. For the physical address $A$ of the result, it operates on the block from $\lfloor A / G \rfloor G$ through
+$\lfloor A / G \rfloor G + G - 1$. The size $G$ divides the size of every leaf. The block lies in one page. Before
+the cache operation, the processor makes the checks of a one-byte access at the effective address, without the
+alignment check. The access is a store for \BedrockRef{isa/instructions/INVDCACHE} and a load for the other
+cache-maintenance instructions. A fault leaves the block unchanged.
+
+The descriptions of \BedrockRef{isa/instructions/FLSHDCACHE}, \BedrockRef{isa/instructions/INVDCACHE},
+\BedrockRef{isa/instructions/WRBKDCACHE}, \BedrockRef{isa/instructions/INVICACHE} and
+\BedrockRef{isa/instructions/SYNCCACHE} give the cache operation of each instruction.
+
+The program-order rules and the fences of this chapter order a cache-maintenance instruction as a write to every byte of
+its block. A cache-maintenance instruction does not supply a value to a load.
+
+A store to bytes that a logical processor later fetches as instructions is an ordinary data store. After a
+synchronization sequence, instruction fetch observes such a store. Before the sequence completes, instruction fetch can
+observe the store or not. To execute changed bytes on other logical processors, software uses this sequence:
+\begin{enumerate}
+\item The publisher stores the changed bytes.
+\item The publisher executes \BedrockRef{isa/instructions/SYNCCACHE} for each block that holds changed bytes.
+\item The publisher writes a flag with release ordering.
+\item Each receiving logical processor reads the flag with acquire ordering.
+\item Each receiving logical processor executes \BedrockRef{isa/instructions/INVICACHE} for each block that holds
+changed bytes.
+\item Each receiving logical processor branches to the changed bytes.
+\end{enumerate}
+To execute changed bytes on the logical processor that stored them, software executes
+\BedrockRef{isa/instructions/SYNCCACHE} for each block that holds changed bytes and then branches to the changed bytes.
+Both sequences apply at every \BedrockRef{isa/page_table#LEAF.CP} value of the mappings of the changed bytes.
+
+\subsection{Atomic Operations}\label{bedrock-section:memory_model:atomic-operations}
+
+An atomic read-modify-write operation makes its memory read, its memory write and its register result as one operation.
+Each atomic operation writes memory, except a \BedrockRef{isa/instructions/CMPXCHG} or
+\BedrockRef{isa/instructions/CMPXCHGP} whose comparison fails. The write is a memory write event also when it writes the
+value that the read took. For each byte that the operation covers, no other write to that byte comes between the write
+that the read takes and the write of the operation in the coherence order of the byte.
+These instructions are atomic read-modify-write operations:
+\BedrockFragment{isa/memory_order}{atomics}
+
+Each of these instructions has a memory-order operand. The operand selects the ordering of the operation with the other
+memory operations of the same logical processor. A code that the table does not give is reserved.
+\BedrockFragment{isa/memory_order}{orders}
+
+An atomic write with \BedrockRef{isa/memory_order#RELEASE} or a stronger order starts a release sequence. The sequence
+continues through each atomic read-modify-write operation that writes the same location and directly follows it in
+coherence order. It ends before the first write to the location that is not such an operation. When an operation with
+\BedrockRef{isa/memory_order#ACQUIRE} or a stronger order takes its value from a member of the sequence, the effects
+ordered before the start of the sequence are ordered before the effects ordered after that operation.
+
+For example, logical processor 0 stores 1 to \texttt{y} and then executes \BedrockRef{isa/instructions/FETCHADD} with
+\BedrockRef{isa/memory_order#RELEASE}, which adds 1 to \texttt{x}. Logical processor 1 executes
+\BedrockRef{isa/instructions/FETCHADD} with \BedrockRef{isa/memory_order#RELAXED}, which adds 1 to \texttt{x}. Logical
+processor 2 executes \BedrockRef{isa/instructions/FETCHADD} with \BedrockRef{isa/memory_order#ACQUIRE}, which adds 0 to
+\texttt{x}, and then loads \texttt{y}. The operation of logical processor 1 directly follows the operation of logical
+processor 0 in the coherence order of \texttt{x}. When logical processor 2 reads 2 from \texttt{x}, its load of
+\texttt{y} returns 1.
+
+The description of \BedrockRef{isa/instructions/CMPXCHG} gives the memory event and the ordering of a comparison that
+fails.
+
+No rule of this chapter makes a \BedrockRef{isa/instructions/CMPXCHG} on a location succeed after a number of attempts.
+A \BedrockRef{isa/instructions/CMPXCHG} can fail on each attempt while other logical processors write the location.
+
+\subsection{Fences}\label{bedrock-section:memory_model:fences}
+
+A fence orders memory accesses of the logical processor that executes it. For each pair of access kinds that the table
+marks ordered, the fence orders every earlier access of the first kind before every later access of the second kind. A
+pair that the table does not mark keeps the weak ordering of this chapter.
+\begin{BedrockReferenceTable}{Access Pairs That a Fence Orders}{L{1.00in}L{1.00in}L{1.00in}L{1.00in}L{1.00in}}{\textbf{Fence} & \textbf{Read to Read} & \textbf{Read to Write} & \textbf{Write to Read} & \textbf{Write to Write}}
+  \BedrockRef{isa/instructions/RFENCE} & ordered & -- & -- & --\\
+  \BedrockRef{isa/instructions/WFENCE} & -- & -- & -- & ordered\\
+  \BedrockRef{isa/instructions/AFENCE} & ordered & ordered & ordered & ordered\\
+\end{BedrockReferenceTable}
+
+For example, logical processor 0 stores 1 to \texttt{y}, executes \BedrockRef{isa/instructions/WFENCE} and stores 1 to
+\texttt{x}. Logical processor 1 loads \texttt{x}, executes \BedrockRef{isa/instructions/RFENCE} and loads \texttt{y}.
+When logical processor 1 loads 1 from \texttt{x}, its load of \texttt{y} returns 1.
+
+\BedrockRef{isa/instructions/AFENCE} is cumulative. The memory effects that the logical processor observed before the
+\BedrockRef{isa/instructions/AFENCE} become observable to every logical processor before the effects that the
+\BedrockRef{isa/instructions/AFENCE} orders after it. These memory effects include the effects that the logical processor observed
+from another logical processor.
+
+For example, logical processor 0 stores 1 to \texttt{x}. Logical processor 1 loads \texttt{x}, executes
+\BedrockRef{isa/instructions/AFENCE} and stores 1 to \texttt{y}. Logical processor 2 loads \texttt{y}, executes
+\BedrockRef{isa/instructions/RFENCE} and loads \texttt{x}. When logical processor 1 gets 1 from \texttt{x} and logical
+processor 2 gets 1 from \texttt{y}, logical processor 2 gets 1 from \texttt{x}.
+
+\subsection{Global Sequentially Consistent Order}\label{bedrock-section:memory_model:global-sequentially-consistent-order}
+
+Every \BedrockRef{isa/instructions/AFENCE} and every atomic operation with \BedrockRef{isa/memory_order#SEQCST} are in
+one global total order. This order agrees with the order that each logical processor keeps between its accesses and with
+the coherence order of each location.
+
+A tear-free scalar load or store is also in the global order when it is the only memory access between two
+\BedrockRef{isa/instructions/AFENCE} operations. The sequence \BedrockRef{isa/instructions/AFENCE}, access,
+\BedrockRef{isa/instructions/AFENCE} is a sequentially consistent scalar load or store.
+
+For example, logical processor 0 stores 1 to \texttt{x}, executes \BedrockRef{isa/instructions/AFENCE} and loads
+\texttt{y}. Logical processor 1 stores 1 to \texttt{y}, executes \BedrockRef{isa/instructions/AFENCE} and loads
+\texttt{x}. At least one of the two loads returns 1.
+
+Software can add \BedrockRef{isa/instructions/AFENCE} to an acquire or a release operation. The sequence keeps every
+ordering that each of its operations gives.
+
+\subsection{Event Entry and Return}\label{bedrock-section:memory_model:event-entry-and-return}
+
+Event entry and \BedrockRef{isa/instructions/ERET} each order memory accesses as an \BedrockRef{isa/instructions/AFENCE}
+at the same point of program order does.
+
+\subsection{MMIO Ordering}\label{bedrock-section:memory_model:mmio-ordering}
+
+An MMIO load returns the value that the device gives. The coherence rules, the load-value rules and the atomic rules of
+this chapter do not apply to MMIO.
+
+The processor does not perform an MMIO access speculatively. The MMIO accesses of one logical processor are observed in
+program order among themselves. Normal-memory accesses and MMIO accesses have weak ordering between them.
+\BedrockRef{isa/instructions/AFENCE}, event entry and \BedrockRef{isa/instructions/ERET} order the earlier accesses of
+either class before the later accesses of either class. No other fence and no memory order orders a normal-memory access
+with an MMIO access.
+
+For example, a logical processor stores a descriptor to normal memory, executes \BedrockRef{isa/instructions/AFENCE} and
+stores to an MMIO register of a device. When the device reads the descriptor after it receives the MMIO store, it reads
+the stored descriptor. With \BedrockRef{isa/instructions/WFENCE} in place of \BedrockRef{isa/instructions/AFENCE}, the
+device can read the old descriptor.

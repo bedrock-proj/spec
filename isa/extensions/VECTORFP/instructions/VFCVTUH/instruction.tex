@@ -1,0 +1,41 @@
+\BedrockFlagCause{FFLAGS}{OF}{The rounded H result of an active source element overflows H.}
+\BedrockFlagCause{FFLAGS}{NX}{The rounded H result of an active source element is not equal to the integer.}
+
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUH} converts each active source value to the \texttt{H} format.
+The suffix \texttt{L} or \texttt{Q} selects an unsigned integer source of that size. Each element is a container of the
+larger of the source size and 16 bits, as the \nameref{bedrock-section:data_formats:width-changing-elements} section of
+the \nameref{bedrock-chapter:data_formats} chapter gives. For each active container,
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUH} reads the source value from the low bytes of the source size
+of the container of \texttt{src}. It writes the \texttt{H} result to the low 16 bits of the container of \texttt{dst}
+with the same index. The other bits of that container keep their values. When
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUH} sets a flag in \BedrockRef{isa/registers/STATE/FFLAGS} and
+raises no event, it writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate
+register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
+
+\BedrockSemanticsItem{Elements}
+The container count depends on the VLEN that \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects, as the
+\nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
+gives. The governing bits of \texttt{govern} for the container size select the active containers. An inactive container
+follows the rules of the \nameref{bedrock-section:data_formats:predicates} section.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+Each active conversion follows the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
+\nameref{bedrock-chapter:data_formats} chapter. \BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUH} joins the
+causes of all active elements into one set and tests the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as
+the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
+
+For example, when VLEN is 128, \texttt{VFCVTUH.L} has four 32-bit containers. \texttt{govern} has bits 0 and 4 set.
+Containers 0 and 1 of \texttt{src} hold the unsigned integers 65519 (\texttt{0x0000FFEF}) and 65520
+(\texttt{0x0000FFF0}). Containers 0 and 1 of \texttt{dst} hold \texttt{0x12345678}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}, 65519 rounds to
+65504 (\texttt{0x7BFF}) and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The value 65520 is halfway between
+65504 and $2^{16}$, and it rounds to $2^{16}$. The value $2^{16}$ is greater than the largest finite \texttt{H} value.
+The result is $+\infty$ (\texttt{0x7C00}) with \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, containers 0 and 1 of \texttt{dst} then hold \texttt{0x12347BFF}
+and \texttt{0x12347C00}.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/VECTORFP/instructions/VFCVTUH} raises
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.

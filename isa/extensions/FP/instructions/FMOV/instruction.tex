@@ -1,0 +1,56 @@
+\BedrockFlagCause{FFLAGS}{NV}{The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NV}$.}
+\BedrockFlagCause{FFLAGS}{OF}{The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{OF}$.}
+\BedrockFlagCause{FFLAGS}{UF}{The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{UF}$.}
+\BedrockFlagCause{FFLAGS}{NX}{The conversion of an $\mathtt{FEA}$ immediate source to the operation format generates $\mathtt{NX}$.}
+
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/FP/instructions/FMOV} reads \texttt{src} in the format that \texttt{size} selects. The
+\nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives the bits of an F register and the bytes of memory that hold a value
+of the format. \BedrockRef{isa/extensions/FP/instructions/FMOV} writes \texttt{src} unchanged to \texttt{dst}. An F
+register \texttt{dst} receives the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for
+the format, with 0 in the bits above them. A write of an F register sets
+\BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate \texttt{src} is a floating-point immediate of the
+\nameref{bedrock-section:effective_address:fea-profile} section of the \nameref{bedrock-chapter:effective_address}
+chapter. That section gives the conversion of the immediate to the format that \texttt{size} selects and the causes of
+the conversion.
+
+For example, when a memory \texttt{src} holds the \texttt{S} value 2.5 (\texttt{0x40200000}), \texttt{FMOV.S} with an F
+register \texttt{dst} writes 2.5 to \texttt{dst}. \texttt{dst} then holds \texttt{0x0000000040200000}.
+
+\BedrockSemanticsItem{Floating-Point Behavior}
+\BedrockRef{isa/extensions/FP/instructions/FMOV} defines its result bit by bit from \texttt{src}. It does not apply the
+steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
+\nameref{bedrock-chapter:data_formats} chapter. A NaN keeps its payload and its kind. A subnormal value stays subnormal
+when \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1. Only the conversion of an immediate \texttt{src} can generate a
+cause.
+
+For example, when \texttt{src} holds the \texttt{S} signaling NaN \texttt{0x7F800001}, \texttt{FMOV.S} writes
+\texttt{0x7F800001} and generates no \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \texttt{FMOV.S} with the subnormal \texttt{src} value
+\texttt{0x00000001} writes \texttt{0x00000001}.
+
+\BedrockSemanticsItem{Memory Accesses}
+A memory \texttt{src} is one load, and a memory \texttt{dst} is one store. The access covers the bytes of the format
+that \texttt{size} selects, in the byte order that the
+\nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory} section of the
+\nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment
+that the \nameref{bedrock-section:effective_address:address-calculation} section of the
+\nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of
+\BedrockRef{isa/extensions/FP/instructions/FMOV} does not have to be naturally aligned, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its
+own.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/extensions/FP/instructions/FMOV} raises
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
+to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
+of the \nameref{bedrock-chapter:data_formats} chapter gives. A memory operand raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
+\BedrockRef{isa/extensions/FP/instructions/FMOV} changes neither \texttt{dst} nor
+\BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
+before the commit. 

@@ -1,0 +1,10 @@
+number: 15
+description: "PC-relative address in a 32-bit displacement or data word."
+calculation: "symbol + addend - place"
+bits: 32
+signed: true
+overflow: check
+notation: pcrel32s
+places:
+  - {form: !ref isa/ea/EA/PCDISP}
+  - data

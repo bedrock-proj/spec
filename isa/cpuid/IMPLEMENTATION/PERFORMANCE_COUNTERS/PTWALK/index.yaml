@@ -1,0 +1,9 @@
+indices: 3
+description: "Presence of the PTWALK counter."
+layout:
+  pattern: "_______________________________________________________________P"
+  fields:
+    - name: PRESENT
+      letter: P
+      kind: predicate
+      description: "The counter ID is available to RDPMC."

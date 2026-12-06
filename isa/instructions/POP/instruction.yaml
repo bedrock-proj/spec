@@ -1,0 +1,32 @@
+title: "Pop"
+description: Pops one 64-bit stack value into an Rn or SREG destination.
+repeat: repcc
+repcc_observes: dst
+implicit:
+  sp:
+    kind: register
+    register: !ref isa/registers/SPECIAL/SP
+  stack:
+    kind: stack
+    access: read
+    record: !ref isa/stack_records/VALUE
+operands:
+  dst: 'The register that receives the value that POP reads from stack memory.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
+    encoding: "100rrrr"
+    fields:
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "POP {dst}"
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "10111000010sss"
+    fields:
+      - operand: dst
+        letter: s
+        kind: register
+        group: !ref isa/registers/SEGMENT
+    syntax: "POP {dst}"

@@ -1,0 +1,8 @@
+title: "execution breakpoint error code"
+description: "The execution trigger that matched."
+layout:
+  pattern: "________________________________________________SSSSSSSSSSSSSSSS"
+  fields:
+    - name: TRIGGER_SLOT
+      letter: S
+      description: "Zero-based trigger-slot number."

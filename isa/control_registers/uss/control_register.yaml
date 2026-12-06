@@ -1,4 +1,0 @@
-name: USS
-description: "User-return stack-segment value."
-selector: 0x010C
-format: isa/registers/formats/SEGMENT

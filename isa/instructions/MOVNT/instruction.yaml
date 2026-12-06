@@ -1,0 +1,29 @@
+title: "Move Non-Temporal"
+description: Stores an Rn register value to memory with a non-temporal access hint.
+repeat: repcc
+repcc_observes: src
+operands:
+  size: 'The operation size.'
+  src: 'The value that MOVNT stores.'
+  dst: 'The location that receives the value.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001110zz100sssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "MOVNT.{size} {src}, {dst}"

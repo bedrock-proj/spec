@@ -1,0 +1,18 @@
+title: "base supervisor-state record"
+description: "Base supervisor-state record: SSAVE writes it and SRESTORE replaces STATUS and DFA from it."
+align: 8
+slots:
+  - name: SUPERVISOR_STATE
+    layout:
+      pattern: "_______________________________________________DSSSSSSSSSSSSSSSS"
+      fields:
+        - name: DFA
+          letter: D
+          kind: value
+          state: !ref isa/registers/HIDDEN/DFA
+          description: "Current double-fault state."
+        - name: STATUS
+          letter: S
+          kind: value
+          state: !ref isa/registers/STATE/STATUS
+          description: "Processor status."

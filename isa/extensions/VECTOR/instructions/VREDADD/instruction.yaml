@@ -1,0 +1,57 @@
+title: "Vector Add Reduction"
+description: Reduces active integer elements to one scalar sum.
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size: 'The operation size.'
+  govern: 'The governing predicate. It selects the active elements.'
+  src: 'The elements that VREDADD combines.'
+  dst: 'The general register that receives the result.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111101111110100zz00pppprrrrvvvvv"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: src
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "VREDADD.{size} {govern}, {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#XXLONG
+    encoding: "11111110000000101110zz00000pppprrrreeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: govern
+        letter: p
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/extensions/VECTOR/ea/VEA
+        role: value
+        width: size
+    syntax: "VREDADD.{size} {govern}, {src}, {dst}"

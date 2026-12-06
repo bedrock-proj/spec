@@ -1,4 +1,0 @@
-name: "V{n}"
-array: {n: {start: 0, end: 31}}
-description: "Vector register {n}."
-encoding: "{n}"

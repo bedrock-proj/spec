@@ -1,5 +1,4 @@
-name: __mulsc3
-kind: complex
-operation: "Binary32 multiply"
-signature: "c32(float, float, float, float)"
-replaces: {operator: multiply, types: [c32]}
+description: "Binary32 multiply"
+operator: multiply
+returns: "float _Complex"
+parameters: ["float", "float", "float", "float"]

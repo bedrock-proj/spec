@@ -1,0 +1,64 @@
+title: "bus failure error code"
+description: "Access context of a bus-failure event."
+layout:
+  pattern: "_________________________________RZZZALEOOOOOOOO_VVVTUCC________"
+  fields:
+    - name: RETRY_SAFE
+      letter: R
+      description: Retry cannot duplicate an external effect.
+    - name: EVENT_AUX_VALID
+      letter: A
+      description: EVENT_AUX holds the final byte address of the failed access.
+    - name: FAULT_LINEAR_VALID
+      letter: L
+      description: FAULT_LINEAR was produced.
+    - name: FAULT_EA_VALID
+      letter: E
+      description: FAULT_EA was produced.
+    - name: OPERAND
+      letter: O
+      description: Zero-based place of the explicit operand among the operands of the form, in syntax order. It is 0xff for an implicit access.
+    - name: WALK_LEVEL
+      letter: V
+      description: Zero before or outside a walk. The values 1 through 4 identify the PTE level.
+    - name: ATOMIC
+      letter: T
+      description: The access was an atomic read-modify-write.
+    - name: USER_DOMAIN
+      letter: U
+      description: The access selected the user-domain permission path.
+    - name: ACCESS
+      letter: C
+      description: The kind of access.
+      values:
+        - name: NONE
+          value: 0
+          description: No access.
+        - name: READ
+          value: 1
+          description: Read.
+        - name: WRITE
+          value: 2
+          description: Write. An atomic read-modify-write also reports write.
+        - name: EXECUTE
+          value: 3
+          description: Instruction fetch.
+    - name: ACCESS_SIZE
+      letter: Z
+      description: The architectural transfer width.
+      values:
+        - name: UNAVAILABLE
+          value: 0
+          description: No B, W, L or Q width applies.
+        - name: B
+          value: 1
+          description: Byte.
+        - name: W
+          value: 2
+          description: Word.
+        - name: L
+          value: 3
+          description: Long.
+        - name: Q
+          value: 4
+          description: Quad.

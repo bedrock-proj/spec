@@ -1,6 +1,0 @@
-\texttt{fp\_divide(dividend, divisor)} divides \texttt{dividend} by \texttt{divisor} in the floating-point format of
-their size. It applies the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
-\nameref{bedrock-chapter:data_formats} chapter, with \texttt{dividend} before \texttt{divisor} in operand order. It
-returns the rounded result and the causes that the operation generates. Two zeros or two infinities give the default NaN
-and generate \BedrockRef{isa/registers/STATE/FFLAGS#NV}. A zero divisor and a finite dividend that is not zero give an
-infinity with the sign of the quotient and generate \BedrockRef{isa/registers/STATE/FFLAGS#DZ}.

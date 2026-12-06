@@ -1,0 +1,16 @@
+title: "Flush Data Cache"
+description: Writes back and invalidates one cache-maintenance block.
+privilege: supervisor
+operands:
+  address: 'A byte of the cache-maintenance block that FLSHDCACHE operates on. FLSHDCACHE uses only its address.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101000011eeeeeee"
+    fields:
+      - operand: address
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: address
+        width: !ref isa/size#Q
+    syntax: "FLSHDCACHE {address}"

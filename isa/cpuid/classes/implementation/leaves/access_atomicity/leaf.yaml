@@ -1,4 +1,0 @@
-name: ACCESS_ATOMICITY
-leaf: 4
-description: "The access-atomicity granule."
-prose: [semantics]

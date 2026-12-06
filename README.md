@@ -1,6 +1,6 @@
 # Bedrock ISA specification
 
-This repository holds the specification of the Bedrock instruction set architecture, the Bedrock ELF ABI and the Bedrock C ABI. The ISA specification consists of YAML declarations, a Sail model of the instructions, and the LaTeX prose of the reference manual. The ELF ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA. The C ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA and the ELF ABI. The engine in this repository loads and checks the declarations, generates the Sail model and the TableGen records of the LLVM target, and builds the reference manual, the ELF ABI document and the C ABI document.
+This repository holds the specification of the Bedrock instruction set architecture, the Bedrock ELF ABI and the Bedrock C ABI. The ISA specification consists of YAML declarations and the LaTeX prose of the reference manual. The ELF ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA. The C ABI consists of YAML declarations and LaTeX prose that point at the declarations of the ISA and the ELF ABI. The engine in this repository loads and checks the declarations, generates the TableGen records of the LLVM target, and builds the reference manual, the ELF ABI document and the C ABI document.
 
 ## Layout
 
@@ -8,22 +8,23 @@ The table lists what each directory holds.
 
 | Directory | Contents |
 |---|---|
-| `isa/` | The base instruction set: its declarations, Sail and prose |
+| `isa/` | The base instruction set: its declarations and prose |
 | `isa/extensions/` | One directory for each extension, with the same kinds of files as the base |
-| `engine/` | The engine core, which loads declarations and checks their keys and references without knowledge of the ISA, and the tests in `engine/tests/` |
-| `isa/engine/` | The ISA engine, which loads the base and the extensions and generates the Sail model, the TableGen records and the reference manual |
-| `isa/extensions/*/engine/` | The parts of the ISA engine that an extension adds |
+| `engine/` | The common declaration types (`bedrock.declaration`), which know no specification or module |
+| `isa/engine/` | The ISA engine (`bedrock.isa`), which reads the declaration files of the base |
+| `isa/extensions/*/engine/` | The types an extension adds to the ISA engine (`bedrock.<extension name in lower case>`). An extension that adds none has no engine directory |
 | `elf/` | The ELF ABI: its declarations and prose |
-| `elf/engine/` | The ELF ABI engine, which loads the ELF ABI on top of the ISA and builds its document |
+| `elf/engine/` | The ELF ABI engine (`bedrock.elf`), which reads the declaration files of the ELF ABI |
 | `c/abi/` | The C ABI: its declarations, prose and example assembly |
-| `c/abi/engine/` | The C ABI engine, which loads the C ABI on top of the ELF ABI and builds its document |
-| `generator/` | The document writer and the LaTeX build, without knowledge of the ISA |
+| `c/abi/engine/` | The C ABI engine (`bedrock.c_abi`), which reads the declaration files of the C ABI |
+| `tools/` | The checks of the engine's own code (`bedrock.import_contract`), which are not part of the installed engine |
 | `style/` | The LaTeX style of the reference manual |
+
+Each engine directory and `tools/` keep their tests in `tests/`, under the path of the package they test.
 
 ## Requirements
 
 - Python 3.13 or later
-- Sail 0.20.2 and Z3 on `PATH`, for the Sail model, the tests and the reference manual
 - `latexmk` and `pdflatex`, for the reference manual
 - CMake, Ninja and a C++ compiler, for the checks of the LLVM target
 
@@ -111,7 +112,7 @@ python3 -m bedrock.statement . "ADD.Q 8, SP" "LEN 8, ADD.Q 8, SP"
 
 For an operand that takes a target address, the command measures the distance from the instruction address. The instruction address is 0 unless `--address` gives it. A symbol in an expression gives a value that the assembler does not know.
 
-The `--ties` option lists each line that more than one shortest encoding takes. The load of the specification fails on the same lines. The command reads the declarations without the load checks, so it also runs when the load fails.
+The `--ties` option lists each line that more than one shortest encoding takes. The engine tests fail on the same lines. The command reads the declarations without the load checks, so it also runs when the load fails.
 
 ```bash
 python3 -m bedrock.statement . --ties
@@ -159,7 +160,7 @@ The lit tests of the target assemble and disassemble instructions with `llvm-mc`
 ../llvm-project/build/bin/llvm-lit ../llvm-project/llvm/test/MC/Bedrock ../llvm-project/llvm/test/MC/Disassembler/Bedrock
 ```
 
-The tests with the `llvm` marker compare the decoder of the Sail model with the disassembler of the build that `BEDROCK_LLVM_BUILD` names. A run without `-m llvm` leaves them out. A run with `-m llvm` fails when `BEDROCK_LLVM_BUILD` is not set.
+The tests with the `llvm` marker run `llvm-tblgen` and `llvm-mc` of the build that `BEDROCK_LLVM_BUILD` names. A run without `-m llvm` leaves them out. A run with `-m llvm` fails when `BEDROCK_LLVM_BUILD` is not set.
 
 ```bash
 BEDROCK_LLVM_BUILD=../llvm-project/build python3 -m pytest -m llvm

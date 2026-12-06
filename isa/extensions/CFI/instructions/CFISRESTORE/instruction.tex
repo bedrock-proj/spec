@@ -1,0 +1,40 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE} reads the
+\BedrockRef{isa/extensions/CFI/state_records/SUPERVISOR} at the address that \texttt{record} holds. It replaces
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} with
+the slots of the record in one commit. A key of 0 is valid and disables CFI.
+
+For example, \texttt{record} holds \texttt{0x6000}. The \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} slot of
+the record at \texttt{0x6000} holds 0, and its \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} slot holds 1.
+\BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE} writes 0 to
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and 1 to
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}, and the key
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is not
+zero. When both slots hold 0, \BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE} writes 0 to
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and to
+\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}, and CFI is disabled.
+
+\BedrockSemanticsItem{Memory Accesses}
+\BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE} reads the record in the segment \texttt{DS} at the address that
+\texttt{record} holds before the first access, as the
+\nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
+gives. The address must be a multiple of the alignment of the record.
+\BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE} makes all of its checks before it
+changes state. The record is one load of 16 bytes.
+The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
+\nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free. The load has no memory order beyond
+the rules of the \nameref{bedrock-chapter:memory_model} chapter, as the
+\nameref{bedrock-section:state_records:record-access} section gives.
+
+\BedrockSemanticsItem{Events}
+An address that is not a multiple of the alignment of the record raises
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}, after the other checks of the access, in the order that the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. A 16-byte access in MMIO raises
+\BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+\nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
+\nameref{bedrock-chapter:address_translation} chapter gives. The access raises the events of the checks that the
+\nameref{bedrock-chapter:address_translation} chapter gives. \BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE}
+makes no check of the value of the record. When any check raises an event,
+\BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE}
+changes no state.

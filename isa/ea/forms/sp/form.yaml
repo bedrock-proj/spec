@@ -1,7 +1,0 @@
-name: SP
-title: "Stack Pointer Indirect"
-kind: memory
-description: Stack pointer.
-address: {base: {register: isa/registers/SPECIAL/SP}}
-variants:
-  - {encoding: "0011000"}

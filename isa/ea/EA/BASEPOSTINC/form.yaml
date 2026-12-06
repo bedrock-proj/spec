@@ -1,0 +1,13 @@
+title: "Default-Segment Base with Autoupdate"
+kind: memory
+description: "Register base with postincrement in the default data segment, DS."
+variants:
+  - encoding: "1bbbb100"
+fields:
+  - name: base
+    letter: b
+    group: !ref isa/registers/GENERAL
+address:
+  base:
+    field: b
+    update: post_inc

@@ -1,0 +1,66 @@
+title: "Unsigned Maximum"
+description: Writes the unsigned greater of source and destination to the destination.
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  src: 'The value that MAXU compares with $\mathtt{dst}$.'
+  dst: 'The other value of the comparison, and the location that receives the greater value.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001001zz011ddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MAXU.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001101zz011sssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "MAXU.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "10001zz011ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MAXU.{size} {src}, {dst}"

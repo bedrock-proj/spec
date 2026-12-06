@@ -1,0 +1,14 @@
+title: "delivery failure error code"
+description: "Validity of the auxiliary payload of a delivery-failure event."
+layout:
+  pattern: "_____________________________________ELF________________________"
+  fields:
+    - name: EVENT_AUX_VALID
+      letter: E
+      description: "EVENT_AUX[31..0] holds the code of the event whose delivery failed."
+    - name: FAULT_LINEAR_VALID
+      letter: L
+      description: "FAULT_LINEAR was produced."
+    - name: FAULT_EA_VALID
+      letter: F
+      description: "FAULT_EA was produced."

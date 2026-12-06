@@ -1,5 +1,0 @@
-\begin{BedrockSelectorTable}{Control-Register Selector Assignments}{Register}
-<% for register, access, reset in rows %>
-  \BedrockSelectorRow{}{<< "0x%04X"|format(register.selector) >>}{\hyperref[<< register.path|label >>]{<< register.name|tex >><< register|tbd >>}}{<< access >>}{<< reset >>}{<< register.description|tex >>}
-<% endfor %>
-\end{BedrockSelectorTable}

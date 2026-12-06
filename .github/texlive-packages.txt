@@ -5,6 +5,7 @@ amsmath
 bigintcalc
 bitset
 booktabs
+caption
 cm
 cm-super
 colortbl
@@ -34,7 +35,10 @@ kvsetkeys
 l3kernel
 latex
 latexconfig
+listings
 ltxcmds
+luatex
+microtype
 mptopdf
 needspace
 pdfescape
@@ -44,8 +48,10 @@ psnfss
 refcount
 rerunfilecheck
 stringenc
+texlogsieve
 titlesec
 tools
 uniquecounter
+upquote
 url
 xcolor

@@ -1,8 +1,0 @@
-\texttt{fp\_class\_bitmap(value)} returns a 10-bit value with only the bit of the class of \texttt{value} set. The
-fields $S$, $E$ and $T$ of the encoding select the class by the rules of the
-\nameref{bedrock-section:data_formats:value-classes} section of the \nameref{bedrock-chapter:data_formats} chapter,
-without the \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} step. Bits 0 through 7 are negative infinity, negative normal,
-negative subnormal, negative zero, positive zero, positive subnormal, positive normal and positive infinity. Bit 8 is a
-signaling NaN and bit 9 a quiet NaN, of either sign. \texttt{fp\_class\_bitmap} does not apply the steps of the
-\nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
-chapter and generates no cause of its own.

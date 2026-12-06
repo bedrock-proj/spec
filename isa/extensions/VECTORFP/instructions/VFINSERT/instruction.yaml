@@ -1,0 +1,38 @@
+title: "Vector Floating-Point Element Insert"
+description: Replaces one indexed vector element with a floating-point scalar value.
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+  vector_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The F register whose value VFINSERT writes to the element.'
+  index: 'The general register that holds the unsigned index of the element.'
+  dst: 'The vector register that receives the element.'
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111101111110000zz11rrrrssssvvvvv"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_HSD
+      - operand: src
+        letter: r
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: index
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+      - operand: dst
+        letter: v
+        kind: register
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
+        width: size
+    syntax: "VFINSERT.{size} {src}, {index}, {dst}"

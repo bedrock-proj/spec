@@ -1,0 +1,71 @@
+title: "Test"
+description: Computes the bitwise AND of lhs and rhs and updates FLAGS without storing the AND.
+repeat: repcc
+repcc_observes: computed
+flags:
+  write:
+    Z: computed
+    N: computed
+    C: zero
+    V: zero
+operands:
+  size: 'The operation size.'
+  rhs: 'The value that TEST ANDs with $\mathtt{lhs}$.'
+  lhs: 'The value that TEST ANDs with $\mathtt{rhs}$.'
+forms:
+  - opcode_space: !ref isa/opcode_space#SHORT
+    encoding: "00111zssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_LQ
+      - operand: rhs
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: lhs
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "TEST.{size} {rhs}, {lhs}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001111zz010sssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: rhs
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: lhs
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+    syntax: "TEST.{size} {rhs}, {lhs}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "01111zzddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: rhs
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+      - operand: lhs
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "TEST.{size} {rhs}, {lhs}"

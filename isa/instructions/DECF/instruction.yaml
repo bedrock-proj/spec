@@ -1,0 +1,27 @@
+title: "Decrement And Set Flags"
+description: Subtracts 1 from the destination operand and sets the integer flags.
+repeat: repcc
+repcc_observes: dst
+flags:
+  write:
+    Z: computed
+    N: computed
+    C: computed
+    V: computed
+operands:
+  size: 'The operation size.'
+  dst: 'The value that DECF decrements, and the location of the result.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "1110110000zz00rrrr"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "DECF.{size} {dst}"

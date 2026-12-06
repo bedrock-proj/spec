@@ -1,6 +1,0 @@
-name: ACCESS
-rows:
-  - {value: 0, name: NONE, description: "No access."}
-  - {value: 1, name: READ, description: "Read."}
-  - {value: 2, name: WRITE, description: "Write. An atomic read-modify-write also reports write."}
-  - {value: 3, name: EXECUTE, description: "Instruction fetch."}

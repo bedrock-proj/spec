@@ -1,0 +1,8 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/YIELD} tells the implementation that it can deprioritize or deschedule the executing
+\gls{LOGICAL_PROCESSOR}. \BedrockRef{isa/instructions/YIELD} affects only scheduling. Execution
+continues at the next instruction. Memory accesses keep the ordinary ordering rules.
+\BedrockRef{isa/instructions/YIELD} changes no register, flag or memory value.
+
+\BedrockSemanticsItem{Events}
+\BedrockRef{isa/instructions/YIELD} raises no event of its own.

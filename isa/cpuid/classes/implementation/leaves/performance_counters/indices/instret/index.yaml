@@ -1,6 +1,0 @@
-name: INSTRET
-index: 2
-description: "Presence of the INSTRET counter."
-layout: "_______________________________________________________________P"
-fields:
-  P: {name: PRESENT, kind: predicate, description: "The counter ID is available to RDPMC."}

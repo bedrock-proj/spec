@@ -1,0 +1,31 @@
+title: "Virtual To Physical Query"
+description: Queries the current translation of a linear address without changing translation state.
+privilege: supervisor
+flags:
+  write:
+    Z: computed
+    N: zero
+    C: zero
+    V: zero
+implicit:
+  ptcr:
+    kind: register
+    register: !ref isa/control_registers/PTCR
+operands:
+  src: 'The linear address that VTOP translates.'
+  dst: 'Receives the physical address, or 0.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "1100000111vvvvpppp"
+    fields:
+      - operand: src
+        letter: v
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+      - operand: dst
+        letter: p
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "VTOP {src}, {dst}"

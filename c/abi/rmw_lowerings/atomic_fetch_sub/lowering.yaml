@@ -1,3 +1,0 @@
-name: atomic_fetch_sub
-description: "Subtracts the operand into the object atomically and returns the old value."
-lowering: {mnemonic: isa/instructions/FETCHSUB}

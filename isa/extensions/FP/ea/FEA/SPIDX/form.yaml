@@ -1,0 +1,14 @@
+title: "Stack-Pointer Indexed"
+kind: memory
+description: "Stack pointer and scaled index."
+variants:
+  - encoding: "100010100010iiii"
+fields:
+  - name: index
+    letter: i
+    group: !ref isa/registers/GENERAL
+address:
+  base:
+    register: !ref isa/registers/SPECIAL/SP
+  index:
+    field: i

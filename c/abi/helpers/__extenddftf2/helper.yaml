@@ -1,5 +1,4 @@
-name: __extenddftf2
-kind: binary128
-operation: "Binary64 to binary128"
-signature: "_Float128(double)"
-replaces: {operator: convert, types: [double, _Float128]}
+description: "Binary64 to binary128"
+operator: convert
+returns: "_Float128"
+parameters: ["double"]

@@ -1,0 +1,72 @@
+title: "Bit Clear"
+description: Clears the selected bit of the destination, sets Z when the bit was clear, and clears NCV.
+repeat: repcc
+repcc_observes: computed
+flags:
+  write:
+    Z: computed
+    N: zero
+    C: zero
+    V: zero
+operands:
+  bit: 'The bit index. Its low six bits select the bit of $\mathtt{dst}$ that BCLR changes.'
+  dst: 'The Q value that holds the selected bit, and the location of the result.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "111100110000001bbbbeeeeeee"
+    fields:
+      - operand: bit
+        letter: b
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: !ref isa/size#Q
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "BCLR {bit}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111011100001iiiiiieeeeeee"
+    fields:
+      - operand: bit
+        letter: i
+        kind: immediate
+        signed: false
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: !ref isa/size#Q
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "BCLR {bit}, {dst}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "1000000001bbbbeeee"
+    fields:
+      - operand: bit
+        letter: b
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+      - operand: dst
+        letter: e
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "BCLR {bit}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111011001101001eeeeiiiiii"
+    fields:
+      - operand: bit
+        letter: i
+        kind: immediate
+        signed: false
+      - operand: dst
+        letter: e
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    syntax: "BCLR {bit}, {dst}"

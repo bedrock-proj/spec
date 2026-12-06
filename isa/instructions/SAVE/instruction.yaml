@@ -1,0 +1,22 @@
+title: "Save Base User State"
+description: Saves the base user-state record.
+flags:
+  read: [Z, N, C, V]
+implicit:
+  memory:
+    kind: memory
+    address: record
+    access: write
+    record: !ref isa/state_records/USER
+operands:
+  record: 'Holds the offset of the record in the segment that $\mathtt{DS}$ selects.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101101011000rrrr"
+    fields:
+      - operand: record
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        role: address
+    syntax: "SAVE {record}"

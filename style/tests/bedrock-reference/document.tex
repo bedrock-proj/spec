@@ -1,0 +1,19 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Document Style Test}
+\newcommand{\BedrockRunningTitle}{DOCUMENT TEST}
+\usepackage{bedrock-reference}
+\begin{document}
+\BedrockMakeTitlePage{Document Style Test}{Subtitle Line}{Revision 1}
+\BedrockFrontMatter
+\part{Part One}
+\section{Geometry and Headings}
+Paragraph text using the Bedrock page geometry, Helvetica body font, running headers, and footers.
+\begin{itemize}
+\item First item in a ragged-right list.
+\item Second item with a \ref{sec:sub} reference.
+\end{itemize}
+\subsection{Subsection Layout}\label{sec:sub}
+Subsection text.
+\subsubsection{Subsubsection Layout}
+Subsubsection text under part, section, and subsection headings.
+\end{document}

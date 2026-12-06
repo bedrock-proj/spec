@@ -1,0 +1,5 @@
+description: "A machine check was detected at the responsible instruction. The saved state precedes that instruction."
+selector: 0x7D
+frame_type: !ref isa/event/frame_types/AUXILIARY
+saved_pc: current
+error_code: !ref isa/event/error_codes/MACHINE_CHECK

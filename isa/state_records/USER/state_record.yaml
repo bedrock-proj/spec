@@ -1,0 +1,17 @@
+title: "base user-state record"
+description: "Base user-state record: SAVE writes it and RESTORE replaces R0-R15, GS0-GS4, FLAGS, LPC and LPA from it."
+align: 8
+slots:
+  - registers:
+      collection: !ref isa/registers/GENERAL
+      range:
+        start: R0
+        end: R15
+  - registers:
+      collection: !ref isa/registers/SEGMENT
+      range:
+        start: GS0
+        end: GS4
+  - registers: !ref isa/registers/STATE/FLAGS
+  - registers: !ref isa/registers/LINK/LPC
+  - registers: !ref isa/registers/LINK/LPA

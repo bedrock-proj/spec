@@ -1,0 +1,17 @@
+\BedrockSemanticsItem{Effect}
+\BedrockRef{isa/instructions/RDPMC} reads the 64-bit performance counter that \texttt{counter\_id} selects and writes
+its value to \texttt{dst}. The ID of a counter is the index of its presence predicate in the
+\BedrockRef{isa/cpuid/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf. Index 0 of that leaf is the common header of
+the leaf. The ID 0 selects no counter.
+
+For example, the presence predicate of \BedrockRef{isa/registers/PERFORMANCE/INSTRET} is at index 2 of the
+\BedrockRef{isa/cpuid/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf, so the ID of \texttt{INSTRET} is 2.
+\BedrockRef{isa/instructions/RDPMC} with the \texttt{counter\_id} 2 writes the value of \texttt{INSTRET} to
+\texttt{dst}.
+
+\BedrockSemanticsItem{Events}
+When the \BedrockRef{isa/cpuid/IMPLEMENTATION/PERFORMANCE_COUNTERS} leaf reports that the counter of
+\texttt{counter\_id} is not present, \BedrockRef{isa/instructions/RDPMC} raises
+\BedrockRef{isa/event/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}. When \texttt{counter\_id} is not the ID of a
+counter, \BedrockRef{isa/instructions/RDPMC} raises
+\BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}. In both cases \texttt{dst} does not change.

@@ -1,0 +1,23 @@
+title: "Long Return"
+description: Pops a long return record and atomically restores CS:PC.
+implicit:
+  pc:
+    kind: register
+    register: !ref isa/registers/SPECIAL/PC
+  cs:
+    kind: register
+    register: !ref isa/registers/SEGMENT/CS
+  sp:
+    kind: register
+    register: !ref isa/registers/SPECIAL/SP
+  lpa:
+    kind: register
+    register: !ref isa/registers/LINK/LPA
+  stack:
+    kind: stack
+    access: read
+    record: !ref isa/stack_records/LONG_RETURN
+forms:
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
+    encoding: "0000011"
+    syntax: "LRET"

@@ -1,0 +1,54 @@
+title: "Approximate Floating-Point Arc Tangent"
+description: Approximates arctangent in radians for finite values and signed infinity.
+repeat: rep
+fflags:
+  write:
+    NV: accrued
+    UF: accrued
+    NX: accrued
+accuracy_contract:
+  contract_id: 7
+  reference: '$\arctan(x)$ in radians'
+  notation: '\arctan({x})'
+  domain: "all finite values and signed infinity after DAZ"
+  special_values:
+    - "Zero source: the result is the source."
+  anchors:
+    - source: '+0'
+      result: '+0'
+    - source: '-0'
+      result: '-0'
+  properties:
+    - symmetry: odd
+    - monotonic: nondecreasing
+    - range: '[-\pi/2, \pi/2]'
+implicit:
+  fstatus:
+    kind: register
+    register: !ref isa/registers/STATE/FSTATUS
+  fp_state_modified:
+    kind: register
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
+operands:
+  size: 'The operation size.'
+  src: 'The source value $x$ of the reference function.'
+  dst: 'Receives the approximation.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111100111z0101100ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/extensions/FP/size#SIZE_SD
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: size
+    syntax: "FATANA.{size} {src}, {dst}"

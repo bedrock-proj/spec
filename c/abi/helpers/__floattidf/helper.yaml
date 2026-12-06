@@ -1,5 +1,4 @@
-name: __floattidf
-kind: conversion
-operation: "Signed to binary64"
-signature: "double(i128)"
-replaces: {operator: convert, types: [i128, double]}
+description: "Signed to binary64"
+operator: convert
+returns: "double"
+parameters: ["__int128"]

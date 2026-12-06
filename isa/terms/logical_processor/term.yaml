@@ -1,3 +1,0 @@
-identifier: LOGICAL_PROCESSOR
-name: "logical processor"
-definition: "An architecturally independent execution context that owns its architectural state and remains the architectural execution subject."

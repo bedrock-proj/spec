@@ -1,0 +1,73 @@
+title: "Subtract With Borrow"
+description: Subtracts source and C borrow from destination, writes the modular difference, and updates ZNCV.
+repeat: repcc
+repcc_observes: dst
+flags:
+  read: [C]
+  write:
+    Z: computed
+    N: computed
+    C: computed
+    V: computed
+operands:
+  size: 'The operation size.'
+  src: 'The value that SBB subtracts from $\mathtt{dst}$ with the incoming borrow.'
+  dst: 'The minuend, and the location that receives the difference.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "10000zz101ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "SBB.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001100zz101sssseeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+        excluded: [!ref isa/ea/EA/IMM]
+    syntax: "SBB.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001000zz101ddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "SBB.{size} {src}, {dst}"

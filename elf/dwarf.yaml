@@ -1,23 +1,46 @@
-identifier: DWARF
-name: "DWARF register numbers"
-description: "The register number that debugging and unwind information give each register."
-return_address: isa/registers/SPECIAL/PC
+return_address: !ref isa/registers/SPECIAL/PC
 numbers:
-  - {number: 0, registers: {start: isa/registers/GENERAL/R0, end: isa/registers/GENERAL/R15}}
-  - {number: 16, register: isa/registers/SPECIAL/SP}
-  - {number: 17, register: isa/registers/SPECIAL/PC}
-  - {number: 18, registers: {start: isa/registers/STATE/FLAGS, end: isa/registers/STATE/STATUS}}
-  - {number: 20, registers: {start: isa/registers/LINK/LPC, end: isa/registers/LINK/LPA}}
-  - {number: 22, column: event_return_address}
-  - {number: 32, requires: isa/extensions/FP, registers: {start: isa/extensions/FP/registers/FLOAT/F0,
-                             end: isa/extensions/FP/registers/FLOAT/F15}}
-  - {number: 48, registers: {start: isa/registers/SEGMENT/CS, end: isa/registers/SEGMENT/GS4}}
-  - {number: 57, requires: isa/extensions/FP, registers: {start: isa/registers/STATE/FFLAGS,
-                             end: isa/registers/STATE/FSTATUS}}
-  - {number: 59, requires: isa/extensions/VECTOR, register: isa/registers/STATE/VSTATUS}
-  - {number: 64, requires: isa/extensions/VECTOR, registers: {start: isa/extensions/VECTOR/registers/VECTOR/V0,
-                             end: isa/extensions/VECTOR/registers/VECTOR/V31}}
-  - {number: 96, requires: isa/extensions/VECTOR, registers: {start: isa/extensions/VECTOR/registers/PREDICATE/P0,
-                             end: isa/extensions/VECTOR/registers/PREDICATE/P15}}
-  - {number: 3072, vendor_numbers: 1024}
-  - {number: 4096, control_registers: selector}
+  - number: 0
+    registers:
+      collection: !ref isa/registers/GENERAL
+      range: {start: R0, end: R15}
+  - number: 16
+    registers: !ref isa/registers/SPECIAL/SP
+  - number: 17
+    registers: !ref isa/registers/SPECIAL/PC
+  - number: 18
+    registers:
+      collection: !ref isa/registers/STATE
+      range: {start: FLAGS, end: STATUS}
+  - number: 20
+    registers:
+      collection: !ref isa/registers/LINK
+      range: {start: LPC, end: LPA}
+  - number: 22
+    column: event_return_address
+  - number: 32
+    registers:
+      collection: !ref isa/extensions/FP/registers/FLOAT
+      range: {start: F0, end: F15}
+  - number: 48
+    registers:
+      collection: !ref isa/registers/SEGMENT
+      range: {start: CS, end: GS4}
+  - number: 57
+    registers:
+      collection: !ref isa/registers/STATE
+      range: {start: FFLAGS, end: FSTATUS}
+  - number: 59
+    registers: !ref isa/registers/STATE/VSTATUS
+  - number: 64
+    registers:
+      collection: !ref isa/extensions/VECTOR/registers/VECTOR
+      range: {start: V0, end: V31}
+  - number: 96
+    registers:
+      collection: !ref isa/extensions/VECTOR/registers/PREDICATE
+      range: {start: P0, end: P15}
+  - number: 3072
+    vendor_numbers: 1024
+  - number: 4096
+    control_registers: selector

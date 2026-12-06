@@ -1,0 +1,5 @@
+description: "The linear address is not canonical for the paging format."
+selector: 0x23
+frame_type: !ref isa/event/frame_types/PAGE
+saved_pc: current
+error_code: !ref isa/event/error_codes/PAGE

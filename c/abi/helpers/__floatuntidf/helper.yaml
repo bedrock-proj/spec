@@ -1,5 +1,4 @@
-name: __floatuntidf
-kind: conversion
-operation: "Unsigned to binary64"
-signature: "double(u128)"
-replaces: {operator: convert, types: [u128, double]}
+description: "Unsigned to binary64"
+operator: convert
+returns: "double"
+parameters: ["unsigned __int128"]

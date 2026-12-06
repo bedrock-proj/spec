@@ -1,0 +1,29 @@
+title: "Vector Element-Count Add"
+description: Adds a signed immediate multiple of the element count to a general register.
+implicit:
+  vstatus:
+    kind: register
+    register: !ref isa/registers/STATE/VSTATUS
+operands:
+  size: 'The operation size.'
+  src: 'The signed multiplier of the element count.'
+  dst: 'The first addend, and the general register that receives the sum.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "11111010011000zz000010rrrr"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: dst
+        letter: r
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
+    payload:
+      - operand: src
+        kind: immediate
+        bytes: 1
+        signed: true
+    syntax: "VECADD.{size} {src}, {dst}"

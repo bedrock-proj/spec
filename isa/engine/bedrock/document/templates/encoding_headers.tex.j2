@@ -1,6 +1,0 @@
-<% from "bit_diagram.tex.j2" import bit_row %>
-\begin{BedrockBitDiagram}{Instruction Header}
-<% for name, bytes in rows %>
-<< bit_row(name, 0, bytes) >>
-<% endfor %>
-\end{BedrockBitDiagram}

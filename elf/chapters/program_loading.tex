@@ -1,0 +1,80 @@
+\section{Program Loading}\label{bedrock-chapter:program_loading}
+
+A loader builds the memory image of a program from its \texttt{PT\_LOAD} segments, as the System V ABI describes.
+
+\subsection{Loading Rules}\label{bedrock-section:program_loading:loading-rules}
+
+A loader runs an \texttt{ET\_EXEC} image, or an \texttt{ET\_DYN} image whose entry point rule in
+\nameref{bedrock-section:object_format:entry-point-semantics} is for an executable. When the image has a
+\texttt{PT\_INTERP}, the loader starts the interpreter that it names.
+
+In each \texttt{PT\_LOAD}, \texttt{p\_vaddr} and \texttt{p\_offset} have the same remainder modulo \texttt{p\_align}. A
+loader places each segment of an \texttt{ET\_EXEC} image at its \texttt{p\_vaddr}. It places each segment of an
+\texttt{ET\_DYN} image at the load base plus its \texttt{p\_vaddr}. All segments of an \texttt{ET\_DYN} image use one
+load base. The load base is a multiple of the largest \texttt{p\_align} of the image. With pages of the size that the
+image is linked for, no two \texttt{PT\_LOAD} segments of an image cover the same page. A loader does not load an image
+with a \texttt{PT\_LOAD} whose \texttt{p\_align} is below 4096.
+
+The file supplies the first \texttt{p\_filesz} bytes of a segment. Each byte after them, up to \texttt{p\_memsz}, is 0
+in memory. The first zero byte may be at any address. Each object and each section in the segment has the alignment
+that its own header states. A byte of a mapped page that no segment covers has an unspecified value.
+
+\subsection{Page Permissions}\label{bedrock-section:program_loading:page-permissions}
+
+The \texttt{p\_flags} of a \texttt{PT\_LOAD} decide the leaf descriptors of the pages of the segment. The table lists
+every value of \texttt{p\_flags} that a loader accepts and gives the \texttt{AM} value of the leaf for each. Each of
+these leaf descriptors also has \BedrockRef{isa/page_table#LEAF.P} and \BedrockRef{isa/page_table#LEAF.U} set to 1. A
+loader does not load an image with a \texttt{PT\_LOAD} whose \texttt{p\_flags} the table does not list.
+
+\begin{BedrockReferenceTable}{ELF Segment Permission Mapping}{L{2.40in}L{3.00in}}{\textbf{ELF Flags} & \textbf{Leaf AM}}
+  \texttt{PF\_R} & \BedrockRef{isa/page_table#LEAF.AM.R}\\
+  \texttt{PF\_R|PF\_W} & \BedrockRef{isa/page_table#LEAF.AM.RW}\\
+  \texttt{PF\_R|PF\_X} & \BedrockRef{isa/page_table#LEAF.AM.RX}\\
+  \texttt{PF\_X} & \BedrockRef{isa/page_table#LEAF.AM.X}\\
+\end{BedrockReferenceTable}
+
+\subsection{Execution Environment}\label{bedrock-section:program_loading:execution-environment}
+
+Every address that an ELF file holds is a pre-segment virtual address. This applies to \texttt{e\_entry},
+\texttt{p\_vaddr}, symbol values, relocation places and the code and data addresses that a link resolves. Such an
+address keeps its arithmetic and linkage meaning on every path that this document permits. An access through it
+reaches the intended byte of the intended object. The loader maps each linear range that the image uses to its physical pages with
+the \texttt{AM} and \texttt{U} values that \nameref{bedrock-section:program_loading:page-permissions} gives.
+
+At the transfer to the entry point:
+\begin{itemize}
+\item \BedrockRef{isa/registers/SEGMENT/CS} permits the fetch of the instruction at the entry address.
+\item \BedrockRef{isa/registers/SEGMENT/DS} covers every mapped data region of the image.
+\item \BedrockRef{isa/registers/SEGMENT/SS} permits reads and writes of the entry stack.
+\end{itemize}
+These all use pre-segment virtual addresses with the same meaning:
+\begin{itemize}
+\item dynamic linking and calls between modules,
+\item thread-local storage access,
+\item unwinders and debuggers,
+\item code that the program generates at run time,
+\item pointers that modules share.
+\end{itemize}
+
+The functions of an executable image and of its ordinary shared objects share one linkage domain. A function symbol of
+any of them is a near-call entry address. The ordinary dynamic-linking contract covers near calls. A static linker supplies a veneer for a transfer that changes
+\BedrockRef{isa/registers/SEGMENT/CS}, and the veneer is the near-call entry address of that transfer. A veneer keeps
+every register that a call through a PLT entry keeps, except \BedrockRef{isa/registers/SEGMENT/CS}. In an image with
+\texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, each veneer follows
+\nameref{bedrock-section:dynamic_linking:landing-requirements}.
+
+\subsection{Program Entry State}\label{bedrock-section:program_loading:program-entry-state}
+
+The loader applies every relocation of the image and publishes its code before it transfers control to the entry
+point. At that transfer, \BedrockRef{isa/registers/SPECIAL/PC} holds the run-time entry address.
+\BedrockRef{isa/registers/SPECIAL/SP} addresses the entry stack and is a multiple of 16. The entry stack is readable
+and writable. \BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SEGMENT/DS} and
+\BedrockRef{isa/registers/SEGMENT/SS} hold the contexts that
+\nameref{bedrock-section:program_loading:execution-environment} gives. An image with thread-local storage uses
+\BedrockRef{isa/registers/SEGMENT/GS0} as its thread-pointer base.
+
+The loader clears \BedrockRef{isa/registers/STATE/FLAGS}, \BedrockRef{isa/registers/STATE/FFLAGS} and
+\BedrockRef{isa/registers/STATE/FSTATUS}. The value of every other general, floating-point, vector and predicate register
+is unspecified. This entry state is the same for a program in any source language, and code at the entry point sets
+up the run-time environment of its language from it. An external process-entry ABI gives the contents of the entry
+stack and the meaning of the initial arguments.

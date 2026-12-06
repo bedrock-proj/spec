@@ -1,0 +1,23 @@
+\subsection{Vector Floating-Point Elements}\label{bedrock-section:data_formats:vector-floating-point-elements}
+
+An element of a floating-point size holds a value in the format of that size. A vector floating-point instruction does
+its operation on each active element by the rules of the floating-point operations and conversions. Each element has
+its own operands, its own result and its own exception causes. An inactive element generates no cause.
+
+The instruction joins the causes of all active elements into one set. It tests each cause of the set against its enable
+bit in \BedrockRef{isa/registers/STATE/FSTATUS} once:
+\begin{itemize}
+\item If the enable bit of a cause in the set is 1, the instruction raises
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION}. It does not write any destination element or
+\BedrockRef{isa/registers/STATE/FFLAGS}.
+\item Otherwise, the instruction writes all of its destination elements. It sets the flag of each cause in the set in
+\BedrockRef{isa/registers/STATE/FFLAGS}.
+\end{itemize}
+
+For example, an instruction operates on four active \texttt{S} elements. Element 0 generates
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}, and element 2 generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX}. The set of causes of the instruction is
+\BedrockRef{isa/registers/STATE/FFLAGS#OF} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
+\BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} is 1, the instruction raises the event and writes none of the four
+elements. Otherwise, it writes the four elements and sets \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/registers/STATE/FFLAGS#NX} in \BedrockRef{isa/registers/STATE/FFLAGS}.

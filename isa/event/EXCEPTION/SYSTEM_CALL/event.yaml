@@ -1,0 +1,4 @@
+description: "SYSCALL completed."
+selector: 0x03
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: next

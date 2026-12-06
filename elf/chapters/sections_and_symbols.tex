@@ -1,0 +1,90 @@
+\section{Sections and Symbols}\label{bedrock-chapter:sections_and_symbols}
+
+Every standard section type and every standard section flag means what the System V ABI defines.
+
+\subsection{Special Sections}\label{bedrock-section:sections_and_symbols:special-sections}
+
+\texttt{.got} and \texttt{.got.plt} hold the global offset table (GOT). Each of them is an \texttt{SHT\_PROGBITS}
+section with \texttt{SHF\_ALLOC} and \texttt{SHF\_WRITE}. \texttt{.plt} holds the procedure linkage table (PLT). It is
+an \texttt{SHT\_PROGBITS} section with \texttt{SHF\_ALLOC} and \texttt{SHF\_EXECINSTR}. \texttt{.eh\_frame} holds the
+unwind information of \nameref{bedrock-chapter:debugging}. It is an \texttt{SHT\_PROGBITS} section with
+\texttt{SHF\_ALLOC}. \texttt{.note.gnu.property} holds the program properties of
+\nameref{bedrock-section:object_format:program-properties}. It is an \texttt{SHT\_NOTE} section with
+\texttt{SHF\_ALLOC}.
+
+\subsection{Section Flags}\label{bedrock-section:sections_and_symbols:section-flags}
+
+The table gives each section flag that Bedrock defines in the bits of \texttt{SHF\_MASKPROC}, with the content of a
+section that has the flag.
+
+\BedrockFragment{elf/section_flags}{flags}
+
+A section with \texttt{SHF\_BEDROCK\_PURECODE} also has \texttt{SHF\_EXECINSTR}. A static linker sets \texttt{PF\_R} in each
+\texttt{PT\_LOAD} that holds a section without \texttt{SHF\_BEDROCK\_PURECODE}. When every section in a
+\texttt{PT\_LOAD} has \texttt{SHF\_BEDROCK\_PURECODE}, the static linker may give that segment the \texttt{p\_flags} value
+\texttt{PF\_X}.
+
+\subsection{Symbol Model}\label{bedrock-section:sections_and_symbols:symbol-model}
+
+The binding and the type of a symbol are in \texttt{st\_info}, encoded as the System V ABI defines. A Bedrock symbol has
+one of these values in each attribute:
+\begin{itemize}
+\item binding: \texttt{STB\_LOCAL}, \texttt{STB\_GLOBAL}, \texttt{STB\_WEAK}
+\item visibility: \texttt{STV\_DEFAULT}, \texttt{STV\_HIDDEN}, \texttt{STV\_PROTECTED}
+\item type: \texttt{STT\_NOTYPE}, \texttt{STT\_OBJECT}, \texttt{STT\_FUNC}, \texttt{STT\_TLS}, \texttt{STT\_GNU\_IFUNC}, \texttt{STT\_SECTION}, \texttt{STT\_FILE}
+\end{itemize}
+Each value except \texttt{STT\_GNU\_IFUNC} has the meaning that the System V ABI gives it. \texttt{STT\_GNU\_IFUNC} is a value of the GNU
+extensions to the System V ABI, and this chapter gives its meaning. An ifunc symbol is a symbol of the type \texttt{STT\_GNU\_IFUNC}.
+The architecture-specific bits of \texttt{st\_other} are reserved. A producer writes 0 to them.
+
+A global or weak symbol that names a function has the type \texttt{STT\_FUNC} or \texttt{STT\_GNU\_IFUNC}. A global or weak symbol that names an
+object has the type \texttt{STT\_OBJECT} or \texttt{STT\_TLS}. An undefined symbol has the type \texttt{STT\_NOTYPE} or the type of its definition. A static linker
+supplies a PLT entry or a veneer only for a symbol of the type \texttt{STT\_FUNC} or \texttt{STT\_GNU\_IFUNC}.
+
+The value of a function symbol is the address of the instruction where a call to the function starts executing. The
+value of an object symbol is the address of the lowest byte of the object.
+
+\texttt{st\_value} counts bytes. In an \texttt{ET\_REL} file it counts from the start of the section that defines the
+symbol. In a linked file it is the pre-segment virtual address of the symbol. An ordinary function symbol keeps this
+pre-segment address form, and an ordinary object symbol keeps this byte address form.
+
+The value of an ifunc symbol is the address of its resolver. A resolver is a function that returns a near-call entry
+address. The platform ABI gives the arguments of a resolver. In a linked program, each reference to an ifunc symbol
+reaches the address that its resolver returns. The loader calls the resolver when it applies the dynamic relocation of
+the reference.
+
+A weak symbol that the final link and the load leave undefined has the value 0. When the final link of a static image
+leaves a weak function symbol undefined, the static linker may replace each direct call to it with
+\BedrockRef{isa/instructions/NOP} of the length of the call.
+
+An assembler or a static linker may replace a reference to a local symbol with a reference to another symbol of the same
+section. It then changes the addend by the distance between the two symbols. It does so only when all of these
+conditions are true:
+\begin{itemize}
+\item Both symbols have the type \texttt{STT\_FUNC}, or neither has.
+\item The debugging information does not describe the local symbol.
+\item The object does not have to keep exact symbol information for a later tool.
+\item In a section with \texttt{SHF\_MERGE}, the other symbol is the section symbol and the addend of the reference is
+0.
+\end{itemize}
+
+\subsection{Merged Sections}\label{bedrock-section:sections_and_symbols:merged-sections}
+
+In a section with \texttt{SHF\_MERGE}, a static linker may merge equal objects that relocations use. The static linker may also
+remove each object of that section that no relocation uses. A relocation uses an object in these cases:
+\begin{itemize}
+\item It names the section symbol, and its addend gives an address in the object.
+\item It names another symbol of the section. The used object is the object at that symbol, whatever the addend is.
+\end{itemize}
+
+\subsection{Mapping Symbols}\label{bedrock-section:sections_and_symbols:mapping-symbols}
+
+A mapping symbol marks the start of a run of instructions or of a run of data in a section. \texttt{\$x} starts a run
+of instructions, and \texttt{\$d} starts a run of data. Either name may have a suffix that is a period and any string.
+A mapping symbol has the type \texttt{STT\_NOTYPE}, the binding \texttt{STB\_LOCAL} and the size 0. Its value is the address of the first byte of
+its run. A run lasts until the next mapping symbol of the section or until the end of the section.
+
+In a section with \texttt{SHF\_EXECINSTR}, a producer emits \texttt{\$d} before each run of data and \texttt{\$x} before each run of
+instructions that follows data. A section with \texttt{SHF\_EXECINSTR} starts with a run of instructions when its
+first byte has no mapping symbol. A stripped image may have no mapping symbol. For example, a jump table between two
+functions in \texttt{.text} starts with \texttt{\$d}, and the next function starts with \texttt{\$x}.

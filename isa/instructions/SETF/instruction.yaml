@@ -1,0 +1,20 @@
+title: "Set Flags"
+description: Replaces integer FLAGS from an immediate bitmap.
+flags:
+  write:
+    Z: copied
+    N: copied
+    C: copied
+    V: copied
+operands:
+  flags_bitmap: 'The value that SETF writes to FLAGS.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "11101110010001mmmm"
+    fields:
+      - operand: flags_bitmap
+        letter: m
+        kind: immediate
+        signed: false
+        value: bitmap
+    syntax: "SETF {flags_bitmap}"

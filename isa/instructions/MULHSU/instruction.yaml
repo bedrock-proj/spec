@@ -1,0 +1,27 @@
+title: "Signed By Unsigned Multiply High"
+description: Writes the high half of the product of the signed 64-bit destination and the unsigned 64-bit source.
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  src: 'The unsigned multiplier.'
+  dst: 'The signed multiplicand, and the location that receives the high half of the product.'
+forms:
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "1100011100ssssdddd"
+    fields:
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    fixed:
+      - operand: size
+        kind: size
+        size: !ref isa/size#Q
+    syntax: "MULHSU.{size} {src}, {dst}"

@@ -1,0 +1,46 @@
+title: "Multiply Low"
+description: Multiplies the destination by the source and keeps the low half.
+repeat: repcc
+repcc_observes: dst
+operands:
+  size: 'The operation size.'
+  src: 'The multiplier.'
+  dst: 'The multiplicand, and the location that receives the low half of the product.'
+forms:
+  - opcode_space: !ref isa/opcode_space#LONG
+    encoding: "1111001011zz101ddddeeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: e
+        kind: ea
+        profile: !ref isa/ea/EA
+        role: value
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MUL.{size} {src}, {dst}"
+  - opcode_space: !ref isa/opcode_space#MEDIUM
+    encoding: "10011zz101ssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: !ref isa/size#SIZE_BWLQ
+      - operand: src
+        letter: s
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+      - operand: dst
+        letter: d
+        kind: register
+        group: !ref isa/registers/GENERAL
+        width: size
+    syntax: "MUL.{size} {src}, {dst}"

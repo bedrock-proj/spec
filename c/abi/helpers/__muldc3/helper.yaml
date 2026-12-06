@@ -1,5 +1,4 @@
-name: __muldc3
-kind: complex
-operation: "Binary64 multiply"
-signature: "c64(double, double, double, double)"
-replaces: {operator: multiply, types: [c64]}
+description: "Binary64 multiply"
+operator: multiply
+returns: "double _Complex"
+parameters: ["double", "double", "double", "double"]

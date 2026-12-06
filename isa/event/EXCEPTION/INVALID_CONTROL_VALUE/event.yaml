@@ -1,0 +1,4 @@
+description: "A written control value is invalid."
+selector: 0x42
+frame_type: !ref isa/event/frame_types/BASIC
+saved_pc: current

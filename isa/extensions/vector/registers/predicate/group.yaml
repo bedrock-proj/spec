@@ -1,7 +1,0 @@
-identifier: PREDICATE
-name: "predicate registers"
-description: Predicate registers P0 through P15.
-prose: [semantics]
-width: MAX_VLEN/8
-encoded: true
-notation: Pn

@@ -1,0 +1,71 @@
+\section{State Records}\label{bedrock-chapter:state_records}
+
+A state record is a memory record that holds the state of one owner. The owner is the base or an extension. A save
+instruction writes a record from the state of its owner. A restore instruction reads a record and replaces the state of
+its owner. The table gives each record and its instructions.
+\BedrockFragment{isa/state_records}{transfers}
+
+\subsection{Record Access}\label{bedrock-section:state_records:record-access}
+
+A state-record instruction has one address operand, \texttt{[Rn]}. The instruction takes the value of the register
+before its first access. The record is at that address in the segment that \BedrockRef{isa/registers/SEGMENT/DS}
+selects. The address must be a multiple of the alignment of the record, as the
+\nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats}
+chapter gives.
+
+The figure of each record gives its slots from the lowest address. A slot that holds a register holds the register
+value, zero-extended to the slot. A packed slot holds the fields that its layout gives.
+
+A save instruction checks every byte of the record before it writes a byte. It writes 0 to padding and to the reserved
+bits of a packed slot. A save instruction does not change the state of its owner.
+
+A restore instruction reads the record and makes all of its checks before it changes state. It checks that each bit of
+the record that holds no register value is 0. These bits are:
+\begin{itemize}
+\item padding
+\item the bits of a register slot above its register
+\item the reserved bits of the register of a register slot
+\item the reserved bits of a packed slot
+\item the reserved bits of the register that a value field of a packed slot holds
+\end{itemize}
+A bit that is not 0 raises \BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS}. The description of each restore instruction gives its
+other checks. The instruction then replaces the state of its owner in one commit. A fault
+changes no state.
+
+A state-record instruction reads and writes only the state of its owner. Two records of different owners have no
+common commit. Software that saves several owners chooses where it places each record. A state-record instruction
+does not order memory accesses beyond the rules of the \nameref{bedrock-chapter:memory_model} chapter.
+
+\subsection{Presence Bitmap}\label{bedrock-section:state_records:presence-bitmap}
+
+A record can have a presence bitmap. The bitmap is a packed slot whose presence fields have one bit for each slot of
+the record that they name. The field rows of the bitmap give the slots of each bit and the initial value of the
+register of each of those slots.
+
+A set bit means that the slot holds a saved value. A clear bit means that the state of the slot is its initial value,
+and the slot holds no value.
+
+A save instruction can set a bit for state that is initial. It clears a bit only when the state of the slot is initial.
+
+A restore instruction reads the slot of each set bit. For each clear bit, it installs the initial value and does not
+read the slot. The hidden state of the owner records whether the state is modified:
+\begin{itemize}
+\item After a restore with an all-clear bitmap, the state of the owner is not modified.
+\item After a restore with any set bit, the state of the owner is modified. The state of the owner is modified also
+when a saved value is the initial value.
+\end{itemize}
+
+For example, when the floating-point state is initial and \BedrockRef{isa/extensions/FP/instructions/FSAVE} writes a
+record with an all-clear bitmap, \BedrockRef{isa/extensions/FP/instructions/FRESTORE} of that record does not read the
+slots of \texttt{F0} through \texttt{F15}, \BedrockRef{isa/registers/STATE/FFLAGS} and
+\BedrockRef{isa/registers/STATE/FSTATUS}. \BedrockRef{isa/extensions/FP/instructions/FRESTORE} sets each of these
+registers to its initial value. After \BedrockRef{isa/extensions/FP/instructions/FRESTORE}, the floating-point state is
+not modified.
+
+\subsection{Base User-State Record}\label{bedrock-section:state_records:base-user-state-record}
+
+\BedrockFragment{isa/state_records/USER}{record}
+
+\subsection{Base Supervisor-State Record}\label{bedrock-section:state_records:base-supervisor-state-record}
+
+\BedrockFragment{isa/state_records/SUPERVISOR}{record}

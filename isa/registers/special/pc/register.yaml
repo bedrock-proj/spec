@@ -1,3 +1,0 @@
-name: PC
-description: Program counter.
-reset: {warm: {from: isa/control_registers/BOOTPC}, cold: {from: isa/control_registers/BOOTPC}}

@@ -1,5 +1,4 @@
-name: __fixsfti
-kind: conversion
-operation: "Binary32 to signed"
-signature: "i128(float)"
-replaces: {operator: convert, types: [float, i128]}
+description: "Binary32 to signed"
+operator: convert
+returns: "__int128"
+parameters: ["float"]

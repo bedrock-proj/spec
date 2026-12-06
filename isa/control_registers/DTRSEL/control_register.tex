@@ -1,0 +1,6 @@
+\BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/DTRSEL} requires
+\BedrockRef{isa/control_registers/DTRSEL#BANK} to be zero, one or two. Bank value three is reserved. It also requires
+\BedrockRef{isa/control_registers/DTRSEL#SLOT} to be less than
+\BedrockRef{isa/cpuid/IMPLEMENTATION/DEBUG_TRIGGERS/PARAMETERS#SLOT_COUNT}. A write that breaks either
+requirement raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} and does not change
+\BedrockRef{isa/control_registers/DTRSEL}. A successful write replaces the selector in one step.

@@ -1,0 +1,20 @@
+description: Accrued IEEE 754 floating-point exception flags.
+role: fflags
+layout:
+  pattern: "___________IZOUX"
+  fields:
+    - name: NV
+      letter: I
+      description: Accrued invalid operation.
+    - name: DZ
+      letter: Z
+      description: Accrued divide by zero.
+    - name: OF
+      letter: O
+      description: Accrued overflow.
+    - name: UF
+      letter: U
+      description: Accrued underflow.
+    - name: NX
+      letter: X
+      description: Accrued inexact.
