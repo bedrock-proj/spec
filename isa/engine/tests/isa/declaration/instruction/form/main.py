@@ -1,12 +1,12 @@
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.form.main import InstructionFormDeclaration
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
-from tests.specification import ISA
+from tests.specification import ISA, error_places, read_mapping, replaced
 
 
 def _forms(path: str) -> list[InstructionFormDeclaration]:
@@ -122,3 +122,37 @@ def test_overlaps_and_sums_are_one_record() -> None:
     assert (list(total.operands), total.below) == (["lsb", "width"], "size")
     divmods = _forms("instructions/DIVMODS")
     assert any(overlap.operands and overlap.below is None for form in divmods for overlap in form.overlaps)
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        (("forms", 1, "fields", 0, "operand"), "nope"),
+        (("forms", 1, "fields", 1, "width"), "nope"),
+        (("forms", 0, "fixed", 1, "operand"), "nope"),
+        (("forms", 0, "fixed", 2, "width"), "nope"),
+        (("forms", 3, "payload", 0, "operand"), "nope"),
+        (("forms", 3, "payload", 0, "width"), "nope"),
+        (("forms", 1, "syntax"), "ADD.{nope} {src}, {dst}"),
+    ],
+)
+def test_rejects_a_name_that_is_not_an_operand(path: tuple[str | int, ...], value: str) -> None:
+    data = replaced(read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, value)
+    with pytest.raises(ValidationError) as caught:
+        validate(InstructionDeclaration, data)
+    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]
+
+
+@pytest.mark.parametrize(
+    ("instruction", "path"),
+    [
+        ("DIVMODS", ("forms", 0, "overlaps", 0, "operands", 1)),
+        ("BFEXTS", ("forms", 0, "sums", 0, "operands", 0)),
+        ("BFEXTS", ("forms", 0, "sums", 0, "below")),
+    ],
+)
+def test_a_relation_names_operands(instruction: str, path: tuple[str | int, ...]) -> None:
+    data = replaced(read_mapping(ISA / "instructions" / instruction / "instruction.yaml"), path, "nope")
+    with pytest.raises(ValidationError) as caught:
+        validate(InstructionDeclaration, data)
+    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]

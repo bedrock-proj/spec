@@ -4,6 +4,7 @@ from typing import Generic, Literal, TypeVar
 
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
+from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName
 
 KindT = TypeVar("KindT", covariant=True)
 
@@ -16,11 +17,11 @@ class GenericInstructionFormPayloadOperandDeclaration(Declaration, Generic[KindT
     """`operand`, a name in the instruction's root `operands`, in `bytes` bytes after the encoding (D4). `width` names
     the operand that holds its size; `leaf` is the CPUID leaf a `cpuid_index` payload indexes."""
 
-    operand: str
+    operand: InstructionOperandName
     kind: KindT
     bytes: int
     signed: bool = False
-    width: str | None = None
+    width: InstructionOperandName | None = None
     leaf: SpecificationReferenceDeclaration | None = None
 
 

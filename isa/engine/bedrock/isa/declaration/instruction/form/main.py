@@ -6,7 +6,6 @@ from typing import Generic, Self, TypeVar
 from pydantic import model_validator
 
 from bedrock.declaration.bit_string import BitString
-from bedrock.declaration.format_string import FormatString
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.form.field import InstructionFormFieldDeclaration
@@ -19,6 +18,7 @@ from bedrock.isa.declaration.instruction.form.payload import (
     GenericInstructionFormPayloadOperandDeclaration,
     InstructionFormPayloadOperandDeclaration,
 )
+from bedrock.isa.declaration.instruction.form.syntax import InstructionFormSyntax
 from bedrock.isa.declaration.instruction.implicit import InstructionImplicitDeclaration
 
 FixedT = TypeVar("FixedT", bound=GenericInstructionFormFixedOperandDeclaration[object], covariant=True)
@@ -42,7 +42,7 @@ class GenericInstructionFormDeclaration(Declaration, Generic[FixedT, PayloadT]):
     implicit: Mapping[str, InstructionImplicitDeclaration] = {}
     overlaps: Sequence[InstructionFormOperandRelationDeclaration] = ()
     sums: Sequence[InstructionFormOperandRelationDeclaration] = ()
-    syntax: FormatString
+    syntax: InstructionFormSyntax
     required_cpuid: SpecificationReferenceDeclaration | None = None
 
     @model_validator(mode="after")

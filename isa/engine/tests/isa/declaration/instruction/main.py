@@ -1,13 +1,14 @@
 from pathlib import Path
+from typing import cast
 
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.flags.condition import InstructionFlagsConditionDeclaration
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
-from tests.specification import ISA
+from tests.specification import ISA, error_places, read_mapping, replaced
 
 # FP, FPTRANSA, VECTOR and VECTORFP add instruction keys or words, so they read their instructions with their own types.
 FILES = sorted(
@@ -91,3 +92,56 @@ def test_rejects_an_extension_key(keys: dict[str, object]) -> None:
 def test_needs_forms() -> None:
     with pytest.raises(ValidationError):
         InstructionDeclaration.model_validate({"title": "t", "description": "d"})
+
+
+def _read(path: str) -> dict[str, object]:
+    return read_mapping(ISA / path / "instruction.yaml")
+
+
+@pytest.mark.parametrize(
+    ("instruction", "path"),
+    [
+        ("instructions/ADD", ("repcc_observes",)),
+        ("instructions/CALLcc", ("flags", "read", "condition")),
+        ("instructions/REPcc", ("aliases", 0, "operand")),
+    ],
+)
+def test_rejects_a_name_that_is_not_an_operand(instruction: str, path: tuple[str | int, ...]) -> None:
+    data = replaced(_read(instruction), path, "nope")
+    with pytest.raises(ValidationError) as caught:
+        validate(InstructionDeclaration, data)
+    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]
+
+
+def test_repcc_observes_reads_the_reserved_word_before_a_name() -> None:
+    validate(InstructionDeclaration, replaced(_read("instructions/ADD"), ("repcc_observes",), "computed"))
+
+
+def test_rejects_an_unused_operand() -> None:
+    add = _read("instructions/ADD")
+    data = replaced(add, ("operands",), {**cast(dict[str, object], add["operands"]), "extra": "e"})
+    with pytest.raises(ValidationError, match=r"operands no place names: \['extra'\]") as caught:
+        validate(InstructionDeclaration, data)
+    assert [error["loc"] for error in caught.value.errors()] == [()]
+
+
+def test_checks_skip_without_a_context() -> None:
+    data = replaced(_read("instructions/ADD"), ("forms", 1, "fields", 0, "operand"), "nope")
+    InstructionDeclaration.model_validate(data)
+
+
+def test_scopes_do_not_leak() -> None:
+    validate(InstructionDeclaration, _read("instructions/ADD"))
+    validate(InstructionDeclaration, _read("instructions/REPcc"))
+
+
+@pytest.mark.parametrize("operands", [["size"], "size", None])
+def test_operands_not_a_mapping_is_a_validation_error(operands: object) -> None:
+    with pytest.raises(ValidationError):
+        validate(InstructionDeclaration, replaced(_read("instructions/ADD"), ("operands",), operands))
+
+
+@pytest.mark.parametrize("data", [["ADD"], "ADD", {"title": "t", "description": "d"}])
+def test_a_root_that_is_not_an_instruction_is_a_validation_error(data: object) -> None:
+    with pytest.raises(ValidationError):
+        validate(InstructionDeclaration, data)

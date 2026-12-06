@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.vector.declaration.instruction.main import InstructionDeclaration
-from tests.specification import ISA
+from tests.specification import ISA, error_places, read_mapping, replaced
 
 VECTOR = ISA / "extensions/VECTOR"
 FILES = sorted(VECTOR.glob("instructions/*/instruction.yaml"))
@@ -32,3 +32,11 @@ def test_rejects_an_fp_key() -> None:
         InstructionDeclaration.model_validate(
             {"title": "t", "description": "d", "forms": [form], "fflags": {"write": {"OF": "accrued"}}}
         )
+
+
+def test_rejects_a_name_that_is_not_an_operand() -> None:
+    path: tuple[str | int, ...] = ("forms", 0, "fixed", 0, "base")
+    data = replaced(read_mapping(VECTOR / "instructions/VGATHER/instruction.yaml"), path, "nope")
+    with pytest.raises(ValidationError) as caught:
+        validate(InstructionDeclaration, data)
+    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]

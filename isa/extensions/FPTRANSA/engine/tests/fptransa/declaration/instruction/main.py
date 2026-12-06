@@ -3,12 +3,12 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.fptransa.declaration.instruction.accuracy_contract.property import (
     InstructionAccuracyContractPropertyDeclaration,
 )
 from bedrock.fptransa.declaration.instruction.main import InstructionDeclaration
-from tests.specification import ISA
+from tests.specification import ISA, error_places, read_mapping, replaced
 
 FPTRANSA = ISA / "extensions/FPTRANSA"
 FILES = sorted(FPTRANSA.glob("instructions/*/instruction.yaml"))
@@ -50,3 +50,11 @@ def test_needs_an_accuracy_contract() -> None:
     form = {"opcode_space": "isa/opcode_space#SHORT", "encoding": "0", "syntax": "NOP"}
     with pytest.raises(ValidationError):
         InstructionDeclaration.model_validate({"title": "t", "description": "d", "forms": [form]})
+
+
+def test_rejects_a_name_that_is_not_an_operand() -> None:
+    path: tuple[str | int, ...] = ("forms", 0, "fields", 1, "operand")
+    data = replaced(read_mapping(FPTRANSA / "instructions/FETOXA/instruction.yaml"), path, "nope")
+    with pytest.raises(ValidationError) as caught:
+        validate(InstructionDeclaration, data)
+    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]

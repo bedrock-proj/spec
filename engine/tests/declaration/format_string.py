@@ -26,3 +26,8 @@ def test_rejects_a_place_that_is_not_a_bare_name(text: str) -> None:
 def test_rejects_an_unmatched_brace(text: str) -> None:
     with pytest.raises(ValidationError, match="not a format string"):
         _Text.model_validate({"text": text})
+
+
+def test_places_are_the_names_in_order() -> None:
+    syntax = _Text.model_validate({"text": "ADD.{size} {src}, {dst} {{literal}}"}).text
+    assert syntax.places() == ["size", "src", "dst"]

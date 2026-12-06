@@ -6,6 +6,7 @@ from bedrock.isa.declaration.instruction.form.fixed import (
     GenericInstructionFormFixedOperandDeclaration,
     InstructionFormFixedOperandKind,
 )
+from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName
 
 
 class InstructionFormFixedOperandDeclaration(
@@ -14,8 +15,8 @@ class InstructionFormFixedOperandDeclaration(
     """A fixed operand; an `address` operand is the memory address `base`, `index` (`scaled` by the element size),
     `displacement` and `stride` give, each a name in the instruction's root `operands`."""
 
-    base: str | None = None
-    index: str | None = None
-    displacement: str | None = None
-    stride: str | None = None
+    base: InstructionOperandName | None = None
+    index: InstructionOperandName | None = None
+    displacement: InstructionOperandName | None = None
+    stride: InstructionOperandName | None = None
     scaled: bool = False

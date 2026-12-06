@@ -1,6 +1,7 @@
 """Another mnemonic for an instruction with one operand fixed."""
 
 from bedrock.declaration.main import Declaration
+from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName
 
 
 class InstructionAliasDeclaration(Declaration):
@@ -8,5 +9,5 @@ class InstructionAliasDeclaration(Declaration):
     operand's field."""
 
     name: str
-    operand: str
+    operand: InstructionOperandName
     value: str

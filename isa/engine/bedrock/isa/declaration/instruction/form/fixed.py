@@ -6,6 +6,7 @@ from pydantic import Field
 
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
+from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName
 
 KindT = TypeVar("KindT", covariant=True)
 
@@ -18,12 +19,12 @@ class GenericInstructionFormFixedOperandDeclaration(Declaration, Generic[KindT])
     """`operand`, a name in the instruction's root `operands`, fixed to a `register`, a `size`, a `value`, or the
     address of the next instruction. `width` names the operand that holds its size."""
 
-    operand: str
+    operand: InstructionOperandName
     kind: KindT
     register_: SpecificationReferenceDeclaration | None = Field(default=None, alias="register")
     size: SpecificationReferenceDeclaration | None = None
     value: int | None = None
-    width: str | None = None
+    width: InstructionOperandName | None = None
 
 
 class InstructionFormFixedOperandDeclaration(

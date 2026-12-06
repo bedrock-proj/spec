@@ -9,6 +9,7 @@ from bedrock.declaration.layout.field.letter import BitLayoutFieldLetter
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.declaration.set import ScalarSetDeclaration
+from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName
 
 
 # A field is a layout field (D5) whose pattern is the form's `encoding`, but it names an operand where a layout field
@@ -21,14 +22,16 @@ class InstructionFormFieldDeclaration(Declaration):
     `excluded` leaves out registers, or names from `table`.
     """
 
-    operand: str
+    operand: InstructionOperandName
     letter: BitLayoutFieldLetter
     kind: Literal["ea", "immediate", "register", "register_pair", "relative_target", "size", "table"]
     group: SpecificationReferenceDeclaration | None = None
     profile: SpecificationReferenceDeclaration | None = None
     table: SpecificationReferenceDeclaration | None = None
     # A name has no `/`, so it never reads as a reference; trying the reference first keeps `isa/size#Q` a reference.
-    width: Annotated[SpecificationReferenceDeclaration | str | None, Field(union_mode="left_to_right")] = None
+    width: Annotated[
+        SpecificationReferenceDeclaration | InstructionOperandName | None, Field(union_mode="left_to_right")
+    ] = None
     signed: bool = False
     role: Literal["address", "control_target", "value"] | None = None
     value: Literal["bitmap", "enumeration"] | None = None

@@ -16,22 +16,23 @@ class FormatString(DeclarationString):
 
     @classmethod
     def _parse(cls, text: str) -> Self:
-        for name in _places(text):
+        template = cls(text)
+        for name in template.places():
             if not name.isidentifier():
                 raise ValueError(f"not a name place: {{{name}}}")
-        return cls(text)
+        return template
 
-
-def _places(text: str) -> list[str]:
-    try:
-        parsed = list(Formatter().parse(text))
-    except ValueError as error:
-        raise ValueError(f"not a format string: {error}") from error
-    names: list[str] = []
-    for _literal, name, spec, conversion in parsed:
-        if name is None:
-            continue
-        if spec or conversion is not None:
-            raise ValueError(f"a place has a conversion or a format spec: {text!r}")
-        names.append(name)
-    return names
+    def places(self) -> list[str]:
+        """The names of the places, in order."""
+        try:
+            parsed = list(Formatter().parse(self))
+        except ValueError as error:
+            raise ValueError(f"not a format string: {error}") from error
+        names: list[str] = []
+        for _literal, name, spec, conversion in parsed:
+            if name is None:
+                continue
+            if spec or conversion is not None:
+                raise ValueError(f"a place has a conversion or a format spec: {self!r}")
+            names.append(name)
+        return names
