@@ -53,3 +53,4 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0047 | [The layout field type parameter has a Protocol bound and a default](0047-layout-field-parameter-bound-and-default.md) | Accepted |
 | 0048 | [Declaration string types share one parent](0048-declaration-strings-share-one-parent.md) | Accepted |
 | 0049 | [A union with an operand name chooses its branch by the value's shape](0049-operand-name-unions-choose-by-shape.md) | Accepted |
+| 0050 | [Step 2 reads D6, D11 and the form letters strictly](0050-step-2-reads-d6-d11-and-form-letters-strictly.md) | Accepted |

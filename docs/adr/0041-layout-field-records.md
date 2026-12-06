@@ -41,3 +41,4 @@ The context `kind`:
 
 - This replaces D22's first engine change, which split the common field into a name-and-letter type and a described subtype (0024).
 - Tests check that a layout without fields and a field without a description are rejected, and that a linear address field rejects a description and requires `kind`.
+- Amended by 0047: the layout frame's field type parameter now has a Protocol bound (`name`, `letter`) and a default; the "no bound" above no longer holds.

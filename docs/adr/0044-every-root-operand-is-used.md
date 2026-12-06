@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-06
-Source: Design "2단계: 같은 파일 안 이름 확인" (working document); conversation of 2026-12-06 (session 10ca558c); commits ac01f7cf8, 83817f627
+Source: Design "2단계: 같은 파일 안 이름 확인" (working document); conversation of 2026-12-06 (session 10ca558c); commit ac01f7cf8
 
 ## Context
 
@@ -28,4 +28,3 @@ Leaving the rule out, the builder's first suggestion, was dropped as above.
 ## Consequences
 
 - A union branch that is tried and not chosen must not record a name as used; 0049 makes each union with a name branch choose one branch.
-- Builder's call: an alias `operand` (D11) must be a `kind: table` field in every form, since the alias fixes that operand and cannot apply to a form without it. REPcc's is the only alias today, with one form.
