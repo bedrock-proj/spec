@@ -40,3 +40,9 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0034 | [Fragment files have fragment types](0034-fragment-types.md) | Accepted |
 | 0035 | [Loading a file checks it and the names inside it](0035-load-one-file-and-its-names.md) | Accepted |
 | 0036 | [A parent node's type knows its children's class](0036-parent-node-knows-child-class.md) | Accepted |
+| 0037 | [One `KeyDiscriminator` chooses a branch by its key](0037-key-discriminator.md) | Accepted |
+| 0038 | [The C ABI memory order types are named for C lowering](0038-c-abi-memory-order-type-names.md) | Accepted |
+| 0039 | [VECTOR's fixed `address` and payload `displacement` move to VECTOR](0039-vector-kinds-in-vector.md) | Superseded by 0033 |
+| 0040 | [The YAML key `register` is the field `register_`](0040-register-key-alias.md) | Accepted |
+| 0041 | [Layout fields: the linear address field is its own record, and the frame has no bound](0041-layout-field-records.md) | Accepted |
+| 0042 | [Same-file names are checked by their type and the validation context](0042-same-file-names-by-type-and-context.md) | Accepted |
