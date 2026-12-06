@@ -14,7 +14,7 @@ An extension file that adds to a base item is read with a type of its own for fr
 
 Required keys are the keys that every base file of that kind has; the builder extracts the list from the data and shows it to the user.
 
-Decided by the user, who accepted the builder's recommendation (option A). The rule for required keys is the builder's call.
+Decided by the user, who accepted the builder's recommendations: option A, and the rule for required keys.
 
 ## Options considered
 

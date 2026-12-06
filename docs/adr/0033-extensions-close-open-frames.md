@@ -45,5 +45,5 @@ For VECTORFP: A. extend VECTOR's closed class and write `fflags` (takes VECTOR f
 ## Consequences
 
 - The design's §9 list of mismatches was fixed in commit 439120d92; the VECTORFP drift test is commit ab90345cb.
-- The conversation's earlier ADR-1 (VECTOR kinds into VECTOR, 0039) is superseded by this.
+- This amends the conversation's earlier ADR-1 (VECTOR kinds into VECTOR, 0039): the branches stay VECTOR's, while their record shape and VECTORFP's classes change.
 - When FP or VECTOR adds a key or word, VECTORFP must be changed too; the drift test catches a missed one.

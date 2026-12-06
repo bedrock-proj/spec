@@ -1,6 +1,6 @@
 # 0039. VECTOR's fixed `address` and payload `displacement` move to VECTOR
 
-Status: Superseded by 0033
+Status: Accepted
 Date: 2026-12-06
 Source: Conversation of 2026-12-06 (session b32f3130, messages 453–1199, where this was ADR-1)
 
@@ -27,4 +27,4 @@ A B option, a VECTORFP engine merging FP and VECTOR by mixins, was dropped becau
 
 ## Consequences
 
-- Superseded by 0033: the fixed and payload `kind` became type parameters of one record each, and VECTORFP closes the open frames itself with both FP's and VECTOR's words rather than being read with FP's types.
+- Amended by 0033: the branches stay VECTOR's (design §6), but the fixed and payload `kind` became type parameters of one record each (commit 439120d92), and VECTORFP closes the open frames itself with both FP's and VECTOR's words rather than being read with FP's types.
