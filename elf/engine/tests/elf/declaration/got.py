@@ -8,14 +8,14 @@ from tests.specification import ELF
 
 
 def test_got_reads() -> None:
-    got = load(GotDeclaration, ELF / "got.yaml")
+    got = load(GotDeclaration, ELF)
     assert got.align == 8
     assert [slot.name for slot in got.slots] == ["_DYNAMIC", "RESERVED_1", "RESERVED_2"]
     assert len(got.relaxations) == 4
 
 
 def test_relaxations_are_assembly() -> None:
-    relaxation = load(GotDeclaration, ELF / "got.yaml").relaxations[2]
+    relaxation = load(GotDeclaration, ELF).relaxations[2]
     assert isinstance(relaxation.original, AssemblyString)
     assert (relaxation.original, relaxation.relaxed) == ("CALL [PC + function@gotpcrel32s]", "CALL function@call32s")
 

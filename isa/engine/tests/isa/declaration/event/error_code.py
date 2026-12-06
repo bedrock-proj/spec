@@ -16,7 +16,7 @@ def test_error_codes_of_every_module() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_error_code_reads(path: Path) -> None:
-    load(ProcessorEventErrorCodeDeclaration, path)
+    load(ProcessorEventErrorCodeDeclaration, path.parent)
 
 
 def test_rejects_a_missing_layout() -> None:

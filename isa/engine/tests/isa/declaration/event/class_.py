@@ -16,12 +16,12 @@ def test_event_classes() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_event_class_reads(path: Path) -> None:
-    load(ProcessorEventClassDeclaration, path)
+    load(ProcessorEventClassDeclaration, path.parent)
 
 
 def test_frame_type_is_optional() -> None:
-    assert load(ProcessorEventClassDeclaration, ISA / "event/EXCEPTION/class.yaml").frame_type is None
-    frame_type = load(ProcessorEventClassDeclaration, ISA / "event/NMI/class.yaml").frame_type
+    assert load(ProcessorEventClassDeclaration, ISA / "event/EXCEPTION").frame_type is None
+    frame_type = load(ProcessorEventClassDeclaration, ISA / "event/NMI").frame_type
     assert frame_type is not None and frame_type.path == ("event", "frame_types", "BASIC")
 
 

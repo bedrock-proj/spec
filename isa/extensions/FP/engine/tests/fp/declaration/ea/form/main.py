@@ -19,11 +19,11 @@ def test_forms_of_the_floating_point_profile() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_form_reads(path: Path) -> None:
-    load(EaFormDeclaration, path)
+    load(EaFormDeclaration, path.parent)
 
 
 def test_immediate_form_is_floating_point() -> None:
-    form = load(EaFormDeclaration, FP / "ea/FEA/IMM/form.yaml")
+    form = load(EaFormDeclaration, FP / "ea/FEA/IMM")
     assert form.kind == "float_immediate"
     assert form.fields[0].name == "size"
 

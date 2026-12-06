@@ -9,7 +9,7 @@ from tests.specification import ELF
 
 
 def test_dwarf_numbers_are_one_record() -> None:
-    dwarf = load(DwarfDeclaration, ELF / "dwarf.yaml")
+    dwarf = load(DwarfDeclaration, ELF)
     assert dwarf.return_address.path == ("registers", "SPECIAL", "PC")
     numbers = {number.number: number for number in dwarf.numbers}
     assert isinstance(numbers[0].registers, SpecificationMemberSetDeclaration)

@@ -7,7 +7,7 @@ from tests.specification import ELF
 
 
 def test_header_reads() -> None:
-    header = load(ElfHeaderDeclaration, ELF / "header.yaml")
+    header = load(ElfHeaderDeclaration, ELF)
     assert (header.machine.name, header.machine.value, header.flags) == ("EM_BEDROCK", 0xFFB0, 0)
     assert header.identification.EI_OSABI == ["ELFOSABI_NONE", "ELFOSABI_GNU"]
 

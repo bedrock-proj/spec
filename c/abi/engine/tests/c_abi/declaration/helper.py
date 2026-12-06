@@ -16,11 +16,11 @@ def test_helpers() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_helper_reads(path: Path) -> None:
-    load(RuntimeHelperDeclaration, path)
+    load(RuntimeHelperDeclaration, path.parent)
 
 
 def test_helper_reads_its_types() -> None:
-    helper = load(RuntimeHelperDeclaration, C_ABI / "helpers/__eqtf2/helper.yaml")
+    helper = load(RuntimeHelperDeclaration, C_ABI / "helpers/__eqtf2")
     assert (helper.operator, helper.returns, helper.parameters) == ("equal", "long", ["_Float128", "_Float128"])
 
 

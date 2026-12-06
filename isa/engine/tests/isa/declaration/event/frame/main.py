@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
+from bedrock.declaration.load_error import DeclarationLoadError
 from bedrock.declaration.main import load, read_yaml
 from bedrock.isa.declaration.event.frame.main import ProcessorEventFrameDeclaration
 from bedrock.isa.declaration.event.frame.slot.layout import ProcessorEventFrameLayoutSlotDeclaration
@@ -14,13 +15,13 @@ FRAME = ISA / "event/frame.yaml"
 
 
 def test_frame_reads() -> None:
-    frame = load(ProcessorEventFrameDeclaration, FRAME)
+    frame = load(ProcessorEventFrameDeclaration, FRAME.parent)
     assert frame.align == 16
     assert [slot.name for slot in frame.payload_slots][:1] == ["ERROR_CODE"]
 
 
 def test_slot_branches() -> None:
-    slots = load(ProcessorEventFrameDeclaration, FRAME).slots
+    slots = load(ProcessorEventFrameDeclaration, FRAME.parent).slots
     control = slots[0]
     assert isinstance(control, ProcessorEventFrameLayoutSlotDeclaration)
     assert isinstance(control.layout, GenericBitLayoutPatternDeclaration)
@@ -37,8 +38,8 @@ def test_a_register_slot_needs_its_register() -> None:
 
 
 def test_cfi_fragment_is_not_the_frame() -> None:
-    with pytest.raises(ValidationError):
-        load(ProcessorEventFrameDeclaration, ISA / "extensions/CFI/event/frame.yaml")
+    with pytest.raises(DeclarationLoadError):
+        load(ProcessorEventFrameDeclaration, ISA / "extensions/CFI/event")
 
 
 def test_rejects_a_state_record_kind() -> None:

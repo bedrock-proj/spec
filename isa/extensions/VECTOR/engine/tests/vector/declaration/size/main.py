@@ -10,7 +10,7 @@ VECTOR = ISA / "extensions/VECTOR"
 
 
 def test_vector_sizes_read() -> None:
-    size = load(SizeDeclaration, VECTOR / "size.yaml")
+    size = load(SizeDeclaration, VECTOR)
     assert [entry.name for entry in size.sizes] == ["MAX_VLEN", "MAX_PLEN"]
     bytes_ = size.sizes[0].bytes
     assert isinstance(bytes_, OperandSizeBytesDeclaration) and bytes_.unit.members == ("Q",)

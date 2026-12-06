@@ -8,7 +8,7 @@ from tests.specification import C_ABI
 
 
 def test_preservation_reads() -> None:
-    preservation = load(RegisterPreservationDeclaration, C_ABI / "registers/preservation.yaml")
+    preservation = load(RegisterPreservationDeclaration, C_ABI / "registers")
     assert len(preservation.preserved) == 6 and len(preservation.volatile) == 6
     state = preservation.preserved[4]
     assert isinstance(state, SpecificationMemberSetDeclaration) and state.members.values == frozenset(

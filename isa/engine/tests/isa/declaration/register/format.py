@@ -16,9 +16,9 @@ def test_formats_of_every_module() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_format_reads(path: Path) -> None:
-    load(RegisterFormatDeclaration, path)
+    load(RegisterFormatDeclaration, path.parent)
 
 
 def test_segment_layout() -> None:
-    layout = load(RegisterFormatDeclaration, ISA / "registers/formats/SEGMENT/format.yaml").layout
+    layout = load(RegisterFormatDeclaration, ISA / "registers/formats/SEGMENT").layout
     assert isinstance(layout, GenericBitLayoutPatternDeclaration) and len(layout.fields) == 4

@@ -7,7 +7,7 @@ from tests.specification import ELF
 
 
 def test_section_flags_read() -> None:
-    flags = load(SectionFlagsDeclaration, ELF / "section_flags.yaml").flags
+    flags = load(SectionFlagsDeclaration, ELF).flags
     assert [(flag.name, flag.value) for flag in flags] == [("SHF_BEDROCK_PURECODE", 0x20000000)]
 
 

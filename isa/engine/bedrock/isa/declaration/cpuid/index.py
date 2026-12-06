@@ -2,10 +2,10 @@
 
 from typing import Literal
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.layout.field.main import GenericBitLayoutFieldDeclaration
 from bedrock.declaration.layout.main import BitLayoutDeclaration
-from bedrock.declaration.main import Declaration
 from bedrock.declaration.set import ScalarSetDeclaration
 
 
@@ -14,8 +14,10 @@ class CpuidIndexBitLayoutFieldDeclaration(GenericBitLayoutFieldDeclaration[Liter
     description names is present."""
 
 
-class CpuidIndexDeclaration(Declaration):
+class CpuidIndexDeclaration(DirectoryDeclaration):
     """A CPUID index: the indices it covers and the layout of the word they return."""
+
+    FILE = "index.yaml"
 
     description: LatexString
     indices: ScalarSetDeclaration[int]

@@ -16,7 +16,7 @@ def test_code_models() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_code_model_reads(path: Path) -> None:
-    assert load(CodeModelDeclaration, path).relocations
+    assert load(CodeModelDeclaration, path.parent).relocations
 
 
 def test_rejects_a_relocation_name() -> None:

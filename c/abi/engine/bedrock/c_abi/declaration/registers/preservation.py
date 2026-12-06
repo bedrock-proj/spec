@@ -2,12 +2,14 @@
 
 from collections.abc import Sequence
 
-from bedrock.declaration.main import Declaration
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.reference_set.main import SpecificationReferenceSetDeclaration
 
 
-class RegisterPreservationDeclaration(Declaration):
+class RegisterPreservationDeclaration(DirectoryDeclaration):
     """The registers a callee preserves and the ones a call may change."""
+
+    FILE = "preservation.yaml"
 
     preserved: Sequence[SpecificationReferenceSetDeclaration]
     volatile: Sequence[SpecificationReferenceSetDeclaration]

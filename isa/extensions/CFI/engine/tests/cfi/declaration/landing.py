@@ -9,7 +9,7 @@ CFI = ISA / "extensions/CFI"
 
 
 def test_landing_instructions_read() -> None:
-    instructions = load(ControlTransferLandingDeclaration, CFI / "landing.yaml").instructions
+    instructions = load(ControlTransferLandingDeclaration, CFI).instructions
     assert [(reference.spec, reference.path) for reference in instructions] == [
         ("isa", ("instructions", "BKPT")),
         ("isa", ("extensions", "CFI", "instructions", "CFILAND")),

@@ -21,7 +21,7 @@ FILES = sorted(
 
 
 def _load(path: str) -> InstructionDeclaration:
-    return load(InstructionDeclaration, ISA / path / "instruction.yaml")
+    return load(InstructionDeclaration, ISA / path)
 
 
 def _minimal(**keys: object) -> dict[str, object]:
@@ -35,7 +35,7 @@ def test_instructions_of_the_modules_without_their_own_type() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.parent.relative_to(ISA)))
 def test_every_instruction_reads(path: Path) -> None:
-    load(InstructionDeclaration, path)
+    load(InstructionDeclaration, path.parent)
 
 
 def test_operands_are_described_at_the_root() -> None:
@@ -70,7 +70,7 @@ def test_implicit_operands_are_one_record() -> None:
     assert any(
         implicit.kind == "register" and implicit.register_ is not None
         for path in FILES
-        for implicit in load(InstructionDeclaration, path).implicit.values()
+        for implicit in load(InstructionDeclaration, path.parent).implicit.values()
     )
     assert any(implicit.kind == "stack" for implicit in _load("extensions/CFI/instructions/PRET").implicit.values())
 

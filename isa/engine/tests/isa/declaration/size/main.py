@@ -7,7 +7,7 @@ from tests.specification import ISA, read_mapping, replaced
 
 
 def test_sizes_read() -> None:
-    size = load(SizeDeclaration, ISA / "size.yaml")
+    size = load(SizeDeclaration, ISA)
     assert [(entry.name, entry.bytes) for entry in size.sizes] == [("B", 1), ("W", 2), ("L", 4), ("Q", 8)]
     assert size.sets["SIZE_LQ"] == {"L": 0, "Q": 1}
 

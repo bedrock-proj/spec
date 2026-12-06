@@ -7,7 +7,7 @@ from tests.specification import ELF, read_mapping, replaced
 
 
 def test_properties_are_one_record() -> None:
-    properties = load(ProgramPropertiesDeclaration, ELF / "properties.yaml").properties
+    properties = load(ProgramPropertiesDeclaration, ELF).properties
     feature, needed, used, continuation = properties
     assert feature.merge == "and" and feature.bits[0].description is not None and feature.bits[0].extension is None
     assert all(bit.extension is not None for bit in needed.bits)

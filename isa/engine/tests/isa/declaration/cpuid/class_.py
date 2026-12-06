@@ -1,8 +1,8 @@
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
 
+from bedrock.declaration.load_error import DeclarationLoadError
 from bedrock.declaration.main import load
 from bedrock.isa.declaration.cpuid.class_ import CpuidClassDeclaration
 from tests.specification import ISA, item_files
@@ -16,9 +16,9 @@ def test_cpuid_classes() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_cpuid_class_reads(path: Path) -> None:
-    load(CpuidClassDeclaration, path)
+    load(CpuidClassDeclaration, path.parent)
 
 
 def test_rejects_an_event_class() -> None:
-    with pytest.raises(ValidationError):
-        load(CpuidClassDeclaration, ISA / "event/NMI/class.yaml")
+    with pytest.raises(DeclarationLoadError):
+        load(CpuidClassDeclaration, ISA / "event/NMI")

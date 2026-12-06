@@ -1,5 +1,6 @@
 """`trigger_slot.yaml`: the words of a debug trigger slot."""
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration
 from bedrock.declaration.layout.main import BitLayoutDeclaration
@@ -16,7 +17,9 @@ class TriggerSlotWordDeclaration(Declaration):
     layout: BitLayoutDeclaration[BitLayoutFieldDeclaration] | None = None
 
 
-class TriggerSlotDeclaration(Declaration):
+class TriggerSlotDeclaration(DirectoryDeclaration):
     """The words every trigger slot has."""
+
+    FILE = "trigger_slot.yaml"
 
     words: ListCollection[TriggerSlotWordDeclaration]

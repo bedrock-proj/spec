@@ -16,12 +16,12 @@ def test_extensions() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_extension_reads(path: Path) -> None:
-    load(ExtensionDeclaration, path)
+    load(ExtensionDeclaration, path.parent)
 
 
 def test_depends_is_optional() -> None:
-    assert load(ExtensionDeclaration, ISA / "extensions/FP/extension.yaml").depends == ()
-    depends = load(ExtensionDeclaration, ISA / "extensions/VECTORFP/extension.yaml").depends
+    assert load(ExtensionDeclaration, ISA / "extensions/FP").depends == ()
+    depends = load(ExtensionDeclaration, ISA / "extensions/VECTORFP").depends
     assert [reference.path for reference in depends] == [("extensions", "FP"), ("extensions", "VECTOR")]
 
 

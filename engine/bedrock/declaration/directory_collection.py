@@ -5,11 +5,11 @@ from typing import Self, cast
 
 from pydantic import model_validator
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.list_collection import repeated_items
-from bedrock.declaration.main import Declaration
 
 
-class DirectoryCollectionDeclaration(Declaration):
+class DirectoryCollectionDeclaration(DirectoryDeclaration):
     """The names of the item directories, in order. Each name is the item's definition name."""
 
     names: Sequence[str]

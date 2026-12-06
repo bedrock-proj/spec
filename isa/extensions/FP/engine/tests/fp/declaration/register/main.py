@@ -18,15 +18,15 @@ def test_fp_registers() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(FP)))
 def test_every_fp_register_reads(path: Path) -> None:
-    load(RegisterDeclaration, path)
+    load(RegisterDeclaration, path.parent)
 
 
 def test_fflags_role() -> None:
-    assert load(RegisterDeclaration, FP / "registers/STATE/FFLAGS/register.yaml").role == "fflags"
+    assert load(RegisterDeclaration, FP / "registers/STATE/FFLAGS").role == "fflags"
 
 
 def test_float_registers_are_numbered() -> None:
-    assert load(RegisterDeclaration, FP / "registers/FLOAT/F{n}/register.yaml").array is not None
+    assert load(RegisterDeclaration, FP / "registers/FLOAT/F{n}").array is not None
 
 
 def test_base_roles_stay() -> None:

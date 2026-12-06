@@ -3,10 +3,10 @@
 from collections.abc import Mapping
 from typing import Generic, TypeVar
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration
 from bedrock.declaration.layout.main import BitLayoutDeclaration
-from bedrock.declaration.main import Declaration
 from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.register.reset import RegisterResetDeclaration
@@ -16,12 +16,14 @@ RoleT = TypeVar("RoleT", covariant=True)
 
 
 # FP adds the role `fflags` by closing this frame with its words.
-class GenericRegisterDeclaration(Declaration, Generic[RoleT]):  # noqa: UP046
+class GenericRegisterDeclaration(DirectoryDeclaration, Generic[RoleT]):  # noqa: UP046
     """A register whose `role` words a module chooses.
 
     `encoding` is its number in a register operand field. `array` numbers registers by a placeholder (`{n}` in `R{n}`):
     it gives the range of each placeholder, and the register numbered `i` has the encoding `encoding_base + i`.
     """
+
+    FILE = "register.yaml"
 
     description: LatexString
     layout: BitLayoutDeclaration[BitLayoutFieldDeclaration] | None = None

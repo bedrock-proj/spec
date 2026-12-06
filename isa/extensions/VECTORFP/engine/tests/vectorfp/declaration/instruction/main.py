@@ -22,11 +22,11 @@ def test_instructions_of_vectorfp() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_instruction_reads(path: Path) -> None:
-    load(InstructionDeclaration, path)
+    load(InstructionDeclaration, path.parent)
 
 
 def test_fflags_take_the_floating_point_words() -> None:
-    fflags = load(InstructionDeclaration, VECTORFP / "instructions/VFADD/instruction.yaml").fflags
+    fflags = load(InstructionDeclaration, VECTORFP / "instructions/VFADD").fflags
     assert fflags is not None and fflags.write["NV"] == "accrued"
 
 

@@ -17,17 +17,17 @@ def test_groups_of_every_module() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_group_reads(path: Path) -> None:
-    load(RegisterGroupDeclaration, path)
+    load(RegisterGroupDeclaration, path.parent)
 
 
 def test_width_forms() -> None:
-    assert load(RegisterGroupDeclaration, ISA / "registers/GENERAL/group.yaml").width == 64
-    width = load(RegisterGroupDeclaration, ISA / "extensions/VECTOR/registers/VECTOR/group.yaml").width
+    assert load(RegisterGroupDeclaration, ISA / "registers/GENERAL").width == 64
+    width = load(RegisterGroupDeclaration, ISA / "extensions/VECTOR/registers/VECTOR").width
     assert isinstance(width, SpecificationReferenceDeclaration) and width.members == ("MAX_VLEN",)
 
 
 def test_notation() -> None:
-    notation = load(RegisterGroupDeclaration, ISA / "registers/GENERAL/group.yaml").notation
+    notation = load(RegisterGroupDeclaration, ISA / "registers/GENERAL").notation
     assert notation is not None and (notation.single, notation.pair) == ("Rn", "PAIRn")
 
 

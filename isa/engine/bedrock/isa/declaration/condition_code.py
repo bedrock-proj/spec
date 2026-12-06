@@ -2,8 +2,8 @@
 
 from collections.abc import Sequence
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.list_collection import ListCollection
-from bedrock.declaration.main import Declaration
 from bedrock.declaration.named_value import NamedValueDeclaration
 
 
@@ -13,7 +13,9 @@ class ConditionCodeNamedValueDeclaration(NamedValueDeclaration):
     aliases: Sequence[str] = ()
 
 
-class ConditionCodeDeclaration(Declaration):
+class ConditionCodeDeclaration(DirectoryDeclaration):
     """The condition codes, each a value with its name."""
+
+    FILE = "condition_code.yaml"
 
     conditions: ListCollection[ConditionCodeNamedValueDeclaration]

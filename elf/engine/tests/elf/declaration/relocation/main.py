@@ -18,24 +18,24 @@ def test_relocations() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_relocation_reads(path: Path) -> None:
-    load(RelocationDeclaration, path)
+    load(RelocationDeclaration, path.parent)
 
 
 def test_none_has_no_place() -> None:
-    none = load(RelocationDeclaration, ELF / "relocations/R_BEDROCK_NONE/relocation.yaml")
+    none = load(RelocationDeclaration, ELF / "relocations/R_BEDROCK_NONE")
     assert (none.number, none.bits, none.overflow, none.signed, none.places) == (0, 0, None, False, ())
     assert isinstance(none.calculation, RelocationCalculationString)
 
 
 def test_a_place_is_a_word_or_one_record() -> None:
-    places = load(RelocationDeclaration, ELF / "relocations/R_BEDROCK_BRDISP16S/relocation.yaml").places
+    places = load(RelocationDeclaration, ELF / "relocations/R_BEDROCK_BRDISP16S").places
     operand = places[0]
     assert isinstance(operand, RelocationPlaceDeclaration) and operand.operand == "relative_target"
     assert len(operand.instructions) == 4
-    form = load(RelocationDeclaration, ELF / "relocations/R_BEDROCK_DISP16S/relocation.yaml").places[0]
+    form = load(RelocationDeclaration, ELF / "relocations/R_BEDROCK_DISP16S").places[0]
     assert isinstance(form, RelocationPlaceDeclaration) and form.form is not None
     assert form.form.path == ("ea", "EA", "GPRDISP")
-    assert any(place == "data" for path in FILES for place in load(RelocationDeclaration, path).places)
+    assert any(place == "data" for path in FILES for place in load(RelocationDeclaration, path.parent).places)
 
 
 @pytest.mark.parametrize("place", ["code", {"symbol": "isa/instructions/NOP"}, {"operand": "displacement"}])

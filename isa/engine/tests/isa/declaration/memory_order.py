@@ -7,7 +7,7 @@ from tests.specification import ISA
 
 
 def test_memory_orders_read() -> None:
-    orders = load(MemoryOrderDeclaration, ISA / "memory_order.yaml").orders
+    orders = load(MemoryOrderDeclaration, ISA).orders
     assert [order.name for order in orders] == ["RELAXED", "ACQUIRE", "RELEASE", "ACQREL", "SEQCST"]
 
 

@@ -15,10 +15,10 @@ def test_profiles_of_every_module() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_profile_reads(path: Path) -> None:
-    load(EaProfileDeclaration, path)
+    load(EaProfileDeclaration, path.parent)
 
 
 def test_default_event_is_a_reference() -> None:
-    profile = load(EaProfileDeclaration, ISA / "ea/EA/profile.yaml")
+    profile = load(EaProfileDeclaration, ISA / "ea/EA")
     assert profile.compact_bits == 7
     assert profile.default_event.path == ("event", "EXCEPTION", "INVALID_ADDRESSING_FORM")

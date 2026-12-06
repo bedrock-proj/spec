@@ -8,7 +8,7 @@ from tests.specification import C_ABI
 
 
 def test_return_classes_read() -> None:
-    returns = load(RegisterReturnDeclaration, C_ABI / "registers/return.yaml")
+    returns = load(RegisterReturnDeclaration, C_ABI / "registers")
     assert returns.sret_address.path == ("registers", "GENERAL", "R0")
     assert list(returns.classes) == [
         "GENERAL",

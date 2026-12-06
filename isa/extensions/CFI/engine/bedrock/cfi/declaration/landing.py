@@ -2,11 +2,13 @@
 
 from collections.abc import Sequence
 
-from bedrock.declaration.main import Declaration
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
 
-class ControlTransferLandingDeclaration(Declaration):
+class ControlTransferLandingDeclaration(DirectoryDeclaration):
     """The instructions that pass the landing check after an indirect control transfer."""
+
+    FILE = "landing.yaml"
 
     instructions: Sequence[SpecificationReferenceDeclaration]

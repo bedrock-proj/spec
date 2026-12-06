@@ -10,7 +10,7 @@ VECTOR = ISA / "extensions/VECTOR"
 
 
 def _forms(name: str) -> list[InstructionFormDeclaration]:
-    return list(load(InstructionDeclaration, VECTOR / f"instructions/{name}/instruction.yaml").forms)
+    return list(load(InstructionDeclaration, VECTOR / f"instructions/{name}").forms)
 
 
 def test_fixed_address_names_its_terms() -> None:

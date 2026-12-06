@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.declaration.reference_set.main import SpecificationReferenceSetDeclaration
@@ -14,8 +15,10 @@ class RegisterReturnClassDeclaration(Declaration):
     max_bytes: int | None = None
 
 
-class RegisterReturnDeclaration(Declaration):
+class RegisterReturnDeclaration(DirectoryDeclaration):
     """The register that holds the address of a value returned in memory, and the return classes."""
+
+    FILE = "return.yaml"
 
     sret_address: SpecificationReferenceDeclaration
     classes: Mapping[str, RegisterReturnClassDeclaration]

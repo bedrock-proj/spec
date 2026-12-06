@@ -6,11 +6,9 @@ from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
 from bedrock.declaration.main import load
 from tests.specification import ISA
 
-FRAME = ISA / "extensions/CFI/event/frame.yaml"
-
 
 def test_frame_fragment_reads() -> None:
-    (slot,) = load(ProcessorEventFrameFragmentDeclaration, FRAME).slots
+    (slot,) = load(ProcessorEventFrameFragmentDeclaration, ISA / "extensions/CFI/event").slots
     assert slot.name == "FRAME_CONTROL"
     assert isinstance(slot.layout, GenericBitLayoutPatternDeclaration)
     assert [field.name for field in slot.layout.fields] == ["SAVED_LANDING_PENDING"]

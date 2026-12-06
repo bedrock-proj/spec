@@ -7,7 +7,7 @@ from tests.specification import C_ABI
 
 
 def test_c_types_read() -> None:
-    types = {entry.name: entry for entry in load(CTypesDeclaration, C_ABI / "types.yaml").types}
+    types = {entry.name: entry for entry in load(CTypesDeclaration, C_ABI).types}
     assert (types["int"].bytes, types["int"].align, types["int"].aliases) == (4, 4, ["wchar_t"])
     assert types["_Bool"].aliases == ()
     assert types["__int128"].return_class.members == ("GENERAL_PAIR",)

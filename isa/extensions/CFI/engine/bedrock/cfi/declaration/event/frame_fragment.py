@@ -1,5 +1,6 @@
 """`frame.yaml` of CFI under `event/`: the fields CFI gives the slots of the base frame."""
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.layout.main import BitLayoutDeclaration
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
@@ -13,7 +14,9 @@ class ProcessorEventFrameFragmentSlotDeclaration(Declaration):
     layout: BitLayoutDeclaration[ProcessorEventFrameBitLayoutFieldDeclaration]
 
 
-class ProcessorEventFrameFragmentDeclaration(Declaration):
+class ProcessorEventFrameFragmentDeclaration(DirectoryDeclaration):
     """The slots of the base frame whose bits CFI names."""
+
+    FILE = "frame.yaml"
 
     slots: ListCollection[ProcessorEventFrameFragmentSlotDeclaration]

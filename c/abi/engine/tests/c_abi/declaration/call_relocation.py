@@ -7,7 +7,7 @@ from tests.specification import C_ABI
 
 
 def test_call_relocations_read() -> None:
-    call = load(CallRelocationDeclaration, C_ABI / "call_relocation.yaml")
+    call = load(CallRelocationDeclaration, C_ABI)
     assert call.instruction.path == ("instructions", "CALL")
     assert call.forms.plt_address.path == ("relocations", "R_BEDROCK_PLT64")
 

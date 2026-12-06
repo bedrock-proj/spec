@@ -11,14 +11,14 @@ from tests.specification import ISA, at, read_mapping, replaced
 
 
 def test_page_table_reads() -> None:
-    table = load(PageTableDeclaration, ISA / "page_table.yaml")
+    table = load(PageTableDeclaration, ISA)
     assert table.root.members == ("ROOT_PAGE",)
     assert [(format_.name, format_.root_level) for format_ in table.formats] == [("LA45", "L3"), ("LA56", "L4")]
     assert sorted(table.descriptors) == ["LEAF", "TABLE"]
 
 
 def test_index_fields_are_the_levels_in_pattern_order() -> None:
-    layout = load(PageTableDeclaration, ISA / "page_table.yaml").linear_address
+    layout = load(PageTableDeclaration, ISA).linear_address
     assert isinstance(layout, GenericBitLayoutPatternDeclaration)
     fields = layout.fields
     assert [field.name for field in fields if field.kind == "index"] == ["L4", "L3", "L2", "L1"]

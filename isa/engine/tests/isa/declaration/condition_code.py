@@ -7,16 +7,13 @@ from tests.specification import ISA
 
 
 def test_condition_codes_read() -> None:
-    conditions = load(ConditionCodeDeclaration, ISA / "condition_code.yaml").conditions
+    conditions = load(ConditionCodeDeclaration, ISA).conditions
     assert len(conditions) == 16
     assert [condition.value for condition in conditions] == list(range(16))
 
 
 def test_aliases_are_optional() -> None:
-    conditions = {
-        condition.name: condition
-        for condition in load(ConditionCodeDeclaration, ISA / "condition_code.yaml").conditions
-    }
+    conditions = {condition.name: condition for condition in load(ConditionCodeDeclaration, ISA).conditions}
     assert conditions["T"].aliases == ()
     assert conditions["EQ"].aliases == ["Z"]
 

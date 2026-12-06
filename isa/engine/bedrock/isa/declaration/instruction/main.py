@@ -5,9 +5,9 @@ from typing import Annotated, Generic, Literal, Self, TypeVar, cast
 
 from pydantic import Discriminator, Tag, ValidationInfo, model_validator
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.list_collection import ListCollection
-from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.alias import InstructionAliasDeclaration
 from bedrock.isa.declaration.instruction.flags.main import InstructionFlagsDeclaration
@@ -40,11 +40,13 @@ def _observed(value: object) -> str:
 
 
 # A module closes this frame with its form type, and adds the keys its instructions have (FP `fflags`).
-class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
+class GenericInstructionDeclaration(DirectoryDeclaration, Generic[FormT]):  # noqa: UP046
     """An instruction: its operands, by name with their descriptions, and the forms that encode them.
 
     `repcc_observes` names the operand a `repcc` repeat tests, or is `computed`.
     """
+
+    FILE = "instruction.yaml"
 
     title: LatexString
     description: LatexString

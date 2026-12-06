@@ -20,11 +20,11 @@ def test_instructions_of_fptransa() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_instruction_reads(path: Path) -> None:
-    load(InstructionDeclaration, path)
+    load(InstructionDeclaration, path.parent)
 
 
 def test_contract_of_fetoxa() -> None:
-    fetoxa = load(InstructionDeclaration, FPTRANSA / "instructions/FETOXA/instruction.yaml")
+    fetoxa = load(InstructionDeclaration, FPTRANSA / "instructions/FETOXA")
     contract = fetoxa.accuracy_contract
     assert (contract.contract_id, contract.notation) == (12, "e^{{x}}")
     assert [(anchor.source, anchor.result) for anchor in contract.anchors][2] == (r"+\infty", r"+\infty")
@@ -35,7 +35,7 @@ def test_contract_of_fetoxa() -> None:
 
 
 def test_two_results_give_two_notations_and_anchor_results() -> None:
-    contract = load(InstructionDeclaration, FPTRANSA / "instructions/FSINCOSA/instruction.yaml").accuracy_contract
+    contract = load(InstructionDeclaration, FPTRANSA / "instructions/FSINCOSA").accuracy_contract
     assert contract.notation == [r"\sin({x})", r"\cos({x})"]
     assert contract.anchors[0].result == ["+0", "+1"]
 

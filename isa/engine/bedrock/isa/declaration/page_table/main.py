@@ -5,6 +5,7 @@ from typing import Self
 
 from pydantic import model_validator
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.layout.main import BitLayoutDeclaration, GenericBitLayoutPatternDeclaration
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
@@ -24,8 +25,10 @@ class PageTableFormatDeclaration(Declaration):
     root_level: str
 
 
-class PageTableDeclaration(Declaration):
+class PageTableDeclaration(DirectoryDeclaration):
     """The root register field, the linear address of the widest format, the formats and the descriptors."""
+
+    FILE = "page_table.yaml"
 
     root: SpecificationReferenceDeclaration
     linear_address: BitLayoutDeclaration[PageTableLinearAddressBitLayoutFieldDeclaration]

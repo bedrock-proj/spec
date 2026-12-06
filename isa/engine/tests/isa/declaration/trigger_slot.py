@@ -8,12 +8,12 @@ from tests.specification import ISA
 
 
 def test_trigger_slot_words_read() -> None:
-    words = load(TriggerSlotDeclaration, ISA / "trigger_slot.yaml").words
+    words = load(TriggerSlotDeclaration, ISA).words
     assert [(word.name, word.bank) for word in words] == [("CONFIG", 0), ("LOW", 1), ("HIGH", 2)]
 
 
 def test_layout_is_optional() -> None:
-    words = load(TriggerSlotDeclaration, ISA / "trigger_slot.yaml").words
+    words = load(TriggerSlotDeclaration, ISA).words
     layout = words[0].layout
     assert isinstance(layout, GenericBitLayoutPatternDeclaration) and layout.fields[0].name == "VALID"
     assert words[1].layout is None

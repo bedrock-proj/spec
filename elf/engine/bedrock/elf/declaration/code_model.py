@@ -2,11 +2,13 @@
 
 from collections.abc import Sequence
 
-from bedrock.declaration.main import Declaration
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
 
-class CodeModelDeclaration(Declaration):
+class CodeModelDeclaration(DirectoryDeclaration):
     """The relocations code of this model uses."""
+
+    FILE = "code_model.yaml"
 
     relocations: Sequence[SpecificationReferenceDeclaration]

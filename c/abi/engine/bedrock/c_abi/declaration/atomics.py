@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from typing import Generic, Literal, TypeVar
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
@@ -36,8 +37,10 @@ class AtomicReadModifyWriteDeclaration(Declaration):
     instruction: SpecificationReferenceDeclaration
 
 
-class AtomicsDeclaration(Declaration):
+class AtomicsDeclaration(DirectoryDeclaration):
     """The atomic primitives and the read-modify-write operations."""
+
+    FILE = "atomics.yaml"
 
     primitives: ListCollection[AtomicPrimitiveDeclaration]
     rmw: ListCollection[AtomicReadModifyWriteDeclaration]

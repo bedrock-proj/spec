@@ -15,14 +15,14 @@ def test_frame_types() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_frame_type_reads(path: Path) -> None:
-    load(ProcessorEventFrameTypeDeclaration, path)
+    load(ProcessorEventFrameTypeDeclaration, path.parent)
 
 
 def test_payload_slots_keep_their_order() -> None:
-    frame_type = load(ProcessorEventFrameTypeDeclaration, ISA / "event/frame_types/AUXILIARY/frame_type.yaml")
+    frame_type = load(ProcessorEventFrameTypeDeclaration, ISA / "event/frame_types/AUXILIARY")
     members = [slot.members for slot in frame_type.payload_slots]
     assert members == [("ERROR_CODE",), ("FAULT_EA",), ("FAULT_LINEAR",), ("EVENT_AUX",)]
 
 
 def test_basic_has_no_payload_slots() -> None:
-    assert load(ProcessorEventFrameTypeDeclaration, ISA / "event/frame_types/BASIC/frame_type.yaml").payload_slots == ()
+    assert load(ProcessorEventFrameTypeDeclaration, ISA / "event/frame_types/BASIC").payload_slots == ()

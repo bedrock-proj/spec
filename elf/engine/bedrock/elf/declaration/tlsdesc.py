@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 from bedrock.declaration.assembly_string import AssemblyString
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
@@ -24,8 +25,10 @@ class TlsDescriptorCodeSequenceDeclaration(Declaration):
     relaxed: AssemblyString
 
 
-class TlsDescriptorDeclaration(Declaration):
+class TlsDescriptorDeclaration(DirectoryDeclaration):
     """The descriptor's alignment, its slots and the code sequences that use it."""
+
+    FILE = "tlsdesc.yaml"
 
     align: int
     slots: ListCollection[TableSlotDeclaration]

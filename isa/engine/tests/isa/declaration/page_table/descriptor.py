@@ -10,7 +10,7 @@ from tests.specification import ISA, read_mapping, replaced
 
 
 def test_descriptors_read() -> None:
-    descriptors = load(PageTableDeclaration, ISA / "page_table.yaml").descriptors
+    descriptors = load(PageTableDeclaration, ISA).descriptors
     leaf, table = descriptors["LEAF"], descriptors["TABLE"]
     assert (leaf.selector.field, leaf.selector.value, leaf.frame, leaf.next_table) == ("T", 0, "PFN", None)
     assert (table.selector.value, table.frame, table.next_table) == (1, None, "NEXT_TABLE")

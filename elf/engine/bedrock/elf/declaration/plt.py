@@ -6,6 +6,7 @@ from typing import Self
 from pydantic import model_validator
 
 from bedrock.declaration.assembly_string import AssemblyString
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
@@ -19,8 +20,10 @@ class PltFormDeclaration(Declaration):
     instructions: Sequence[AssemblyString]
 
 
-class PltDeclaration(Declaration):
+class PltDeclaration(DirectoryDeclaration):
     """The entry's size and alignment, its forms, and the instruction that fills the rest of an entry."""
+
+    FILE = "plt.yaml"
 
     bytes: int
     align: int

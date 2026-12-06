@@ -22,11 +22,11 @@ def test_state_records_of_every_module() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_state_record_reads(path: Path) -> None:
-    load(StateRecordDeclaration, path)
+    load(StateRecordDeclaration, path.parent)
 
 
 def test_register_slots() -> None:
-    slots = load(StateRecordDeclaration, ISA / "state_records/USER/state_record.yaml").slots
+    slots = load(StateRecordDeclaration, ISA / "state_records/USER").slots
     first, third = slots[0], slots[2]
     assert isinstance(first, StateRecordRegistersSlotDeclaration)
     assert isinstance(first.registers, SpecificationMemberSetDeclaration)
@@ -35,7 +35,7 @@ def test_register_slots() -> None:
 
 
 def _fields(path: str, slot: int) -> list[StateRecordBitLayoutFieldDeclaration]:
-    record = load(StateRecordDeclaration, ISA / path / "state_record.yaml").slots[slot]
+    record = load(StateRecordDeclaration, ISA / path).slots[slot]
     assert isinstance(record, StateRecordLayoutSlotDeclaration)
     assert isinstance(record.layout, GenericBitLayoutPatternDeclaration)
     return list(record.layout.fields)

@@ -15,7 +15,7 @@ def _depends() -> Mapping[str, Sequence[str]]:
     """Each extension's name, mapped to the names of the extensions it depends on."""
     depends: dict[str, Sequence[str]] = {}
     for path in sorted((ISA / "extensions").glob("*/extension.yaml")):
-        extension = load(ExtensionDeclaration, path)
+        extension = load(ExtensionDeclaration, path.parent)
         if any(reference.path[:-1] != ("extensions",) for reference in extension.depends):
             raise ValueError(f"{path}: `depends` names something other than an extension")
         depends[path.parent.name] = [reference.path[-1] for reference in extension.depends]

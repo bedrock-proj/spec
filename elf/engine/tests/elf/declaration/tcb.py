@@ -7,7 +7,7 @@ from tests.specification import ELF
 
 
 def test_tcb_reads() -> None:
-    tcb = load(TcbDeclaration, ELF / "tcb.yaml")
+    tcb = load(TcbDeclaration, ELF)
     assert (tcb.align, [slot.name for slot in tcb.slots]) == (16, ["self", "reserved"])
 
 

@@ -23,18 +23,18 @@ def test_instructions_of_fp() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_instruction_reads(path: Path) -> None:
-    load(InstructionDeclaration, path)
+    load(InstructionDeclaration, path.parent)
 
 
 def test_fflags_take_the_floating_point_words() -> None:
-    fflags = load(InstructionDeclaration, FP / "instructions/FADD/instruction.yaml").fflags
+    fflags = load(InstructionDeclaration, FP / "instructions/FADD").fflags
     assert fflags is not None and set(fflags.write.values()) <= {"accrued", "computed", "copied"}
     with pytest.raises(ValidationError):
         InstructionDeclaration.model_validate(_minimal(fflags={"write": {"OF": "zero"}}))
 
 
 def test_float_constant_payload_gives_each_constant_in_both_sizes() -> None:
-    form = load(InstructionDeclaration, FP / "instructions/FMOVCR/instruction.yaml").forms[0]
+    form = load(InstructionDeclaration, FP / "instructions/FMOVCR").forms[0]
     (payload,) = form.payload
     assert payload.kind == "float_constant"
     one = next(value for value in payload.values if value.name == "ONE")

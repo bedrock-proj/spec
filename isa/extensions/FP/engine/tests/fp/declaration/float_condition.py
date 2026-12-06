@@ -9,7 +9,7 @@ FP = ISA / "extensions/FP"
 
 
 def test_float_conditions_read() -> None:
-    conditions = load(FloatConditionDeclaration, FP / "float_condition.yaml").conditions
+    conditions = load(FloatConditionDeclaration, FP).conditions
     assert len(conditions) == 16
     assert conditions[0].name == "F"
 

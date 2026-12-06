@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.main import Declaration
 
 
@@ -20,8 +21,10 @@ class ElfHeaderIdentificationDeclaration(Declaration):
     EI_OSABI: Sequence[str]
 
 
-class ElfHeaderDeclaration(Declaration):
+class ElfHeaderDeclaration(DirectoryDeclaration):
     """The machine, the flags and the identification bytes."""
+
+    FILE = "header.yaml"
 
     machine: ElfHeaderMachineDeclaration
     flags: int

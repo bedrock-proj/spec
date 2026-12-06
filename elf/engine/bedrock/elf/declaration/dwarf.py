@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from typing import Literal
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.declaration.reference_set.main import SpecificationReferenceSetDeclaration
@@ -19,8 +20,10 @@ class DwarfNumberDeclaration(Declaration):
     vendor_numbers: int | None = None
 
 
-class DwarfDeclaration(Declaration):
+class DwarfDeclaration(DirectoryDeclaration):
     """The register the return address column stands for, and the numbering in order."""
+
+    FILE = "dwarf.yaml"
 
     return_address: SpecificationReferenceDeclaration
     numbers: Sequence[DwarfNumberDeclaration]

@@ -5,15 +5,17 @@ from typing import Generic, Self, TypeVar
 
 from pydantic import model_validator
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.list_collection import ListCollection
-from bedrock.declaration.main import Declaration
 from bedrock.isa.declaration.size.operand import GenericOperandSizeDeclaration, OperandSizeDeclaration
 
 SizeT = TypeVar("SizeT", bound=GenericOperandSizeDeclaration[object], covariant=True)
 
 
-class GenericSizeDeclaration(Declaration, Generic[SizeT]):  # noqa: UP046
+class GenericSizeDeclaration(DirectoryDeclaration, Generic[SizeT]):  # noqa: UP046
     """The sizes, and each size table: the field value that encodes each size it names."""
+
+    FILE = "size.yaml"
 
     sizes: ListCollection[SizeT]
     sets: Mapping[str, Mapping[str, int]] = {}

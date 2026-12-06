@@ -1,6 +1,8 @@
 from pydantic import ValidationInfo, model_validator
 
-from bedrock.declaration.main import Declaration, validate
+from bedrock.declaration.main import Declaration, load, read_yaml, validate
+from bedrock.isa.declaration.trigger_slot import TriggerSlotDeclaration
+from tests.specification import ISA
 
 _seen: list[object] = []
 
@@ -21,3 +23,8 @@ def test_validate_passes_a_fresh_context() -> None:
     assert isinstance(first, dict)
     assert isinstance(second, dict)
     assert first is not second
+
+
+def test_load_reads_the_file_its_type_names() -> None:
+    expected = validate(TriggerSlotDeclaration, read_yaml(ISA / "trigger_slot.yaml"))
+    assert load(TriggerSlotDeclaration, ISA) == expected

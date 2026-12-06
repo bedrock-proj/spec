@@ -8,7 +8,7 @@ from tests.specification import ISA
 
 
 def test_opcode_space_reads() -> None:
-    space = load(OpcodeSpaceDeclaration, ISA / "opcode_space.yaml")
+    space = load(OpcodeSpaceDeclaration, ISA)
     assert space.events.truncated.path == ("event", "EXCEPTION", "TRUNCATED_INSTRUCTION")
     assert {name: (header.header, header.bytes) for name, header in space.spaces.items()} == {
         "EXTRASHORT": ("0", 1),

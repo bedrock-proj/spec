@@ -18,12 +18,12 @@ def test_stack_records_of_every_module() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_stack_record_reads(path: Path) -> None:
-    load(StackRecordDeclaration, path)
+    load(StackRecordDeclaration, path.parent)
 
 
 def test_register_and_named_slots() -> None:
     path = ISA / "extensions/CFI/stack_records/PROTECTED_NEAR_RETURN/stack_record.yaml"
-    register, named = load(StackRecordDeclaration, path).slots
+    register, named = load(StackRecordDeclaration, path.parent).slots
     assert isinstance(register, StackRecordRegisterSlotDeclaration)
     assert register.register_.path == ("registers", "SPECIAL", "PC")
     assert isinstance(named, StackRecordNamedSlotDeclaration) and named.name == "PA"

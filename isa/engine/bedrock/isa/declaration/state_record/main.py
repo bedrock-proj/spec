@@ -2,13 +2,15 @@
 
 from collections.abc import Sequence
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
-from bedrock.declaration.main import Declaration
 from bedrock.isa.declaration.state_record.slot.main import StateRecordSlotDeclaration
 
 
-class StateRecordDeclaration(Declaration):
+class StateRecordDeclaration(DirectoryDeclaration):
     """A state record: its alignment in bytes and its slots in order."""
+
+    FILE = "state_record.yaml"
 
     title: LatexString
     description: LatexString

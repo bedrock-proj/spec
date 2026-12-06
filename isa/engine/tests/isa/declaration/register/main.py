@@ -1,9 +1,9 @@
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
 
 from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
+from bedrock.declaration.load_error import DeclarationLoadError
 from bedrock.declaration.main import load
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.register.main import RegisterDeclaration
@@ -12,7 +12,7 @@ from tests.specification import ISA, item_files
 
 
 def _load(name: str) -> RegisterDeclaration:
-    return load(RegisterDeclaration, ISA / f"{name}/register.yaml")
+    return load(RegisterDeclaration, ISA / name)
 
 
 # FP adds a register role, so it reads its registers with its own type.
@@ -25,11 +25,11 @@ def test_registers_outside_fp() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_register_reads(path: Path) -> None:
-    load(RegisterDeclaration, path)
+    load(RegisterDeclaration, path.parent)
 
 
 def test_numbered_registers_have_an_array() -> None:
-    numbered = [path for path in FILES if load(RegisterDeclaration, path).array is not None]
+    numbered = [path for path in FILES if load(RegisterDeclaration, path.parent).array is not None]
     assert sorted(path.parent.name for path in numbered) == ["GS{n}", "P{n}", "R{n}", "V{n}"]
 
 
@@ -55,5 +55,5 @@ def test_layout_branches() -> None:
 
 
 def test_base_rejects_the_fp_role() -> None:
-    with pytest.raises(ValidationError):
-        load(RegisterDeclaration, ISA / "extensions/FP/registers/STATE/FFLAGS/register.yaml")
+    with pytest.raises(DeclarationLoadError):
+        load(RegisterDeclaration, ISA / "extensions/FP/registers/STATE/FFLAGS")

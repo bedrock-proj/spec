@@ -5,9 +5,9 @@ from typing import Generic, Literal, Self, TypeVar
 
 from pydantic import model_validator
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.list_collection import repeated_items
-from bedrock.declaration.main import Declaration
 from bedrock.isa.declaration.ea.form.address.main import EaFormAddressDeclaration
 from bedrock.isa.declaration.ea.form.field import EaFormFieldDeclaration
 from bedrock.isa.declaration.ea.form.variant import EaFormVariantDeclaration
@@ -19,9 +19,11 @@ type EaFormKind = Literal["escape", "immediate", "memory"]
 
 
 # FP adds `float_immediate` by closing this frame with its words.
-class GenericEaFormDeclaration(Declaration, Generic[KindT]):  # noqa: UP046
+class GenericEaFormDeclaration(DirectoryDeclaration, Generic[KindT]):  # noqa: UP046
     """An EA form whose `kind` words a module chooses: an operand in memory at `address`, an immediate in the payload,
     or an escape. `role: absolute` marks the absolute memory form."""
+
+    FILE = "form.yaml"
 
     title: LatexString
     description: LatexString

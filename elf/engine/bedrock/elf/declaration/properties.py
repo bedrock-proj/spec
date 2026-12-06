@@ -4,6 +4,7 @@ from typing import Literal, Self
 
 from pydantic import model_validator
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
@@ -33,8 +34,10 @@ class ProgramPropertyDeclaration(Declaration):
     values: ListCollection[NamedValueDeclaration] = ()
 
 
-class ProgramPropertiesDeclaration(Declaration):
+class ProgramPropertiesDeclaration(DirectoryDeclaration):
     """The size of a property's data and the properties."""
+
+    FILE = "properties.yaml"
 
     data: SpecificationReferenceDeclaration
     properties: ListCollection[ProgramPropertyDeclaration]

@@ -7,7 +7,7 @@ from tests.specification import ELF
 
 
 def test_tls_descriptor_reads() -> None:
-    descriptor = load(TlsDescriptorDeclaration, ELF / "tlsdesc.yaml")
+    descriptor = load(TlsDescriptorDeclaration, ELF)
     assert (descriptor.align, [slot.name for slot in descriptor.slots]) == (16, ["function", "argument"])
     call = descriptor.sequences[1].call
     assert (call.assembly, call.relocation.path) == ("CALL [R0]", ("relocations", "R_BEDROCK_TLSDESC_CALL"))

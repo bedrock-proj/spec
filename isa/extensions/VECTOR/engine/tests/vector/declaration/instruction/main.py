@@ -17,11 +17,11 @@ def test_instructions_of_vector() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: path.parent.name)
 def test_every_instruction_reads(path: Path) -> None:
-    load(InstructionDeclaration, path)
+    load(InstructionDeclaration, path.parent)
 
 
 def test_implicit_operands_are_one_record() -> None:
-    vsave = load(InstructionDeclaration, VECTOR / "instructions/VSAVE/instruction.yaml").implicit
+    vsave = load(InstructionDeclaration, VECTOR / "instructions/VSAVE").implicit
     assert (vsave["memory"].kind, vsave["memory"].access) == ("memory", "write")
     assert vsave["vector_modified"].kind == "register"
 

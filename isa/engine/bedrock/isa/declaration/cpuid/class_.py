@@ -1,11 +1,13 @@
 """`class.yaml` under `cpuid/`: one CPUID class."""
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
-from bedrock.declaration.main import Declaration
 
 
-class CpuidClassDeclaration(Declaration):
+class CpuidClassDeclaration(DirectoryDeclaration):
     """A CPUID class and its value."""
+
+    FILE = "class.yaml"
 
     value: int
     description: LatexString

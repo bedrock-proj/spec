@@ -8,7 +8,7 @@ from tests.specification import C_ABI
 
 
 def test_memory_orders_read() -> None:
-    orders = load(CMemoryOrdersDeclaration, C_ABI / "memory_order.yaml").orders
+    orders = load(CMemoryOrdersDeclaration, C_ABI).orders
     assert list(orders) == ["relaxed", "consume", "acquire", "release", "acq_rel", "seq_cst"]
     assert orders["relaxed"].load == ["access"] and orders["relaxed"].fence == []
     assert orders["acq_rel"].store == "unavailable"

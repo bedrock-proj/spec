@@ -13,7 +13,7 @@ _SELECTOR = SpecificationReferenceText(
 
 
 def test_plt_reads() -> None:
-    plt = load(PltDeclaration, ELF / "plt.yaml")
+    plt = load(PltDeclaration, ELF)
     assert (plt.bytes, plt.align, plt.padding) == (32, 16, "NOP")
     assert plt.forms[0].selector is None
     selector = plt.forms[1].selector

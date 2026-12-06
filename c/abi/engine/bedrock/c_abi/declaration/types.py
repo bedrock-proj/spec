@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
@@ -18,7 +19,9 @@ class CTypeDeclaration(Declaration):
     return_class: SpecificationReferenceDeclaration
 
 
-class CTypesDeclaration(Declaration):
+class CTypesDeclaration(DirectoryDeclaration):
     """The C types."""
+
+    FILE = "types.yaml"
 
     types: ListCollection[CTypeDeclaration]

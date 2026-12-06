@@ -7,7 +7,7 @@ from tests.specification import C_ABI
 
 
 def test_atomics_read() -> None:
-    atomics = load(AtomicsDeclaration, C_ABI / "atomics.yaml")
+    atomics = load(AtomicsDeclaration, C_ABI)
     primitives = {primitive.name: primitive for primitive in atomics.primitives}
     exchange = primitives["atomic_compare_exchange"]
     assert (exchange.lowering.pattern, exchange.alternatives) == (None, ())

@@ -10,7 +10,7 @@ from tests.specification import ISA, read_mapping, replaced
 
 
 def test_classed_spaces_read() -> None:
-    classed = load(OpcodeSpaceDeclaration, ISA / "opcode_space.yaml").classed
+    classed = load(OpcodeSpaceDeclaration, ISA).classed
     assert (classed.header, classed.length.field, classed.length.base, classed.class_bits) == ("11LLLL", "L", 3, 8)
     assert classed.length.invalid == ScalarSetDeclaration[int](values=frozenset((15,)))
     assert classed.spaces["MEDIUM"].classes == ScalarSetDeclaration[int](
@@ -19,7 +19,7 @@ def test_classed_spaces_read() -> None:
 
 
 def test_custom_is_optional() -> None:
-    spaces = load(OpcodeSpaceDeclaration, ISA / "opcode_space.yaml").classed.spaces
+    spaces = load(OpcodeSpaceDeclaration, ISA).classed.spaces
     assert [name for name, space in spaces.items() if space.custom] == ["CUSTOM"]
 
 

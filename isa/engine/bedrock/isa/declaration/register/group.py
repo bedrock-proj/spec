@@ -1,5 +1,6 @@
 """`group.yaml`: a register group and the width of its registers."""
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
@@ -12,8 +13,10 @@ class RegisterGroupNotationDeclaration(Declaration):
     pair: str | None = None
 
 
-class RegisterGroupDeclaration(Declaration):
+class RegisterGroupDeclaration(DirectoryDeclaration):
     """A register group. Its width is a number of bits or a reference to a size."""
+
+    FILE = "group.yaml"
 
     title: LatexString
     description: LatexString

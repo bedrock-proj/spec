@@ -3,12 +3,14 @@
 from collections.abc import Sequence
 from typing import Literal
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.latex_string import LatexString
-from bedrock.declaration.main import Declaration
 
 
-class RuntimeHelperDeclaration(Declaration):
+class RuntimeHelperDeclaration(DirectoryDeclaration):
     """A helper that compiled code calls for an operation, with its C parameter and return types by name."""
+
+    FILE = "helper.yaml"
 
     description: LatexString
     operator: Literal[

@@ -12,7 +12,7 @@ from tests.specification import ISA, item_files
 FILES = item_files(ISA.rglob("index.yaml"))
 
 
-DESCRIPTORS = ISA / "cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS/index.yaml"
+DESCRIPTORS = ISA / "cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS"
 
 
 def test_indices_of_every_module() -> None:
@@ -21,7 +21,7 @@ def test_indices_of_every_module() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_index_reads(path: Path) -> None:
-    load(CpuidIndexDeclaration, path)
+    load(CpuidIndexDeclaration, path.parent)
 
 
 def test_indices_are_a_set() -> None:
@@ -30,8 +30,8 @@ def test_indices_are_a_set() -> None:
     )
 
 
-def _fields(path: Path) -> dict[str, CpuidIndexBitLayoutFieldDeclaration]:
-    layout = load(CpuidIndexDeclaration, path).layout
+def _fields(directory: Path) -> dict[str, CpuidIndexBitLayoutFieldDeclaration]:
+    layout = load(CpuidIndexDeclaration, directory).layout
     assert isinstance(layout, GenericBitLayoutPatternDeclaration)
     return {field.name: field for field in layout.fields}
 
@@ -46,11 +46,11 @@ def test_a_number_is_restricted_undecided_or_named() -> None:
 
 
 def test_fixed_value() -> None:
-    assert _fields(ISA / "cpuid/BASE/IDENTITY/IDENTITY/index.yaml")["ARCHITECTURE_ID"].value == 0
+    assert _fields(ISA / "cpuid/BASE/IDENTITY/IDENTITY")["ARCHITECTURE_ID"].value == 0
 
 
 def test_predicates() -> None:
-    fields = _fields(ISA / "cpuid/BASE/INSTRUCTIONS/FEATURES/index.yaml")
+    fields = _fields(ISA / "cpuid/BASE/INSTRUCTIONS/FEATURES")
     assert {field.kind for field in fields.values()} == {"predicate"}
 
 

@@ -3,6 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Literal
 
+from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
@@ -22,7 +23,9 @@ class CMemoryOrderLoweringDeclaration(Declaration):
     fence: Sequence[SpecificationReferenceDeclaration]
 
 
-class CMemoryOrdersDeclaration(Declaration):
+class CMemoryOrdersDeclaration(DirectoryDeclaration):
     """The C memory orders by their names in C."""
+
+    FILE = "memory_order.yaml"
 
     orders: Mapping[str, CMemoryOrderLoweringDeclaration]

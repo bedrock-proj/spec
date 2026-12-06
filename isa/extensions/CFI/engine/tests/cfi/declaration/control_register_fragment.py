@@ -6,7 +6,7 @@ from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
 from bedrock.declaration.main import load
 from tests.specification import ISA
 
-UINFO = ISA / "extensions/CFI/control_registers/UINFO/control_register.yaml"
+UINFO = ISA / "extensions/CFI/control_registers/UINFO"
 
 
 def test_uinfo_fragment_reads() -> None:

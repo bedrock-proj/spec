@@ -7,7 +7,7 @@ from tests.specification import C_ABI
 
 
 def test_stack_reads() -> None:
-    stack = load(CallStackDeclaration, C_ABI / "stack.yaml")
+    stack = load(CallStackDeclaration, C_ABI)
     assert (stack.alignment, stack.argument_slot, stack.first_argument, stack.red_zone) == (16, 16, 16, 0)
 
 

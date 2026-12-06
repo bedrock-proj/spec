@@ -12,7 +12,7 @@ from tests.specification import ISA, read_mapping, replaced
 
 
 def _forms(path: str) -> list[InstructionFormDeclaration]:
-    return list(load(InstructionDeclaration, ISA / path / "instruction.yaml").forms)
+    return list(load(InstructionDeclaration, ISA / path).forms)
 
 
 def _form(**keys: object) -> dict[str, object]:

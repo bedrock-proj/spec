@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.directory_collection import DirectoryCollectionDeclaration
-from bedrock.declaration.main import load, read_yaml
+from bedrock.declaration.main import read_yaml, validate
 from tests.specification import SPECIFICATION
 
 # Every YAML file whose root is a list is a list file.
@@ -22,11 +22,13 @@ def test_list_files() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(SPECIFICATION)))
 def test_every_list_file_reads(path: Path) -> None:
-    load(DirectoryCollectionDeclaration, path)
+    validate(DirectoryCollectionDeclaration, read_yaml(path))
 
 
 def test_keeps_the_order() -> None:
-    names = load(DirectoryCollectionDeclaration, SPECIFICATION / "isa/instructions/instruction.yaml").names
+    names = validate(
+        DirectoryCollectionDeclaration, read_yaml(SPECIFICATION / "isa/instructions/instruction.yaml")
+    ).names
     assert names[:3] == ["ABS", "ADC", "ADD"]
 
 

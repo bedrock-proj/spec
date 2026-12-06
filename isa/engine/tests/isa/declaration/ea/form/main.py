@@ -25,11 +25,11 @@ def test_forms_of_the_vector_profile() -> None:
 
 @pytest.mark.parametrize("path", [*FILES, *VECTOR_FILES], ids=lambda path: str(path.parent.relative_to(ISA)))
 def test_every_form_reads(path: Path) -> None:
-    load(EaFormDeclaration, path)
+    load(EaFormDeclaration, path.parent)
 
 
 def _load(name: str) -> EaFormDeclaration:
-    return load(EaFormDeclaration, ISA / f"ea/EA/{name}/form.yaml")
+    return load(EaFormDeclaration, ISA / f"ea/EA/{name}")
 
 
 def test_address_terms_are_one_record() -> None:

@@ -9,7 +9,7 @@ FP = ISA / "extensions/FP"
 
 
 def test_floating_point_sizes_read() -> None:
-    size = load(SizeDeclaration, FP / "size.yaml")
+    size = load(SizeDeclaration, FP)
     assert [(entry.name, entry.format) for entry in size.sizes] == [
         ("H", "binary16"),
         ("S", "binary32"),

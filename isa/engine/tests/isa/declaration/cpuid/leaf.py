@@ -16,7 +16,7 @@ def test_leaves() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda path: str(path.relative_to(ISA)))
 def test_every_leaf_reads(path: Path) -> None:
-    load(CpuidLeafDeclaration, path)
+    load(CpuidLeafDeclaration, path.parent)
 
 
 def test_rejects_a_string_leaf() -> None:
