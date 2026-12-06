@@ -100,3 +100,26 @@ def test_owning_node_is_the_owner_of_what_it_loads(
     fp.load_contents(Placement(directory, None, isa.owner))
     assert {node.owner for node in fp.walk() if node is not fp} == {fp}
     assert len(list(fp.walk())) == 4
+
+
+class _ListingExtension(ElementListMixin, DeclarationNode[Unparsed]):
+    file_name = "extension.yaml"
+    owns_contents = True
+    list_file = "register.yaml"
+    element = _Register
+
+
+def test_owning_node_with_a_list_is_the_owner_of_its_elements(write_files: WriteFiles, isa: GroupNode) -> None:
+    directory = write_files({"register.yaml": "- FLAGS\n", "FLAGS/register.yaml": "encoding: none\n"})
+    fp = _ListingExtension("FP", isa)
+    fp.load_contents(Placement(directory, None, isa.owner))
+    flags = fp.find_child("FLAGS", inner=False)
+    assert isinstance(flags, _Register)
+    assert (flags.owner, flags.sources[0].owner) == (fp, fp)
+
+
+def test_node_given_an_owner_keeps_it() -> None:
+    root = NodeRoot()
+    isa = GroupNode("isa", root)
+    other = GroupNode("other", root)
+    assert DeclarationNode("A", isa, owner=other).owner is other

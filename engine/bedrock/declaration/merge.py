@@ -3,19 +3,24 @@
 The first rule that fits the type applies:
 
 1. A `MergeRule` in the `Annotated` metadata merges the two values.
-2. A model takes the keys of both sides and merges a key on both sides by its field's type.
+2. A model takes the keys of both sides and merges a key on both sides by its field's type. A `RootModel` merges as
+   its `root` field.
 3. A list of named members matches the members by name, merges a matched pair and appends the rest.
    A `MemberMap` matches its entries by key.
 4. A union merges as the type the base value validates as.
-5. Any other value must be the same on both sides.
+5. Any other value must be the same value of the same type on both sides.
+
+The named members that the overlay brings in whole, by an appended member or by a key that only the overlay has, are
+listed in `Merged.added` together with the named members inside them.
 """
 
 import types
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Annotated, Protocol, TypeAliasType, Union, get_args, get_origin, runtime_checkable
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, RootModel, TypeAdapter
+from pydantic.fields import FieldInfo
 
 from bedrock.declaration.member import MemberMixin
 
@@ -61,6 +66,8 @@ def _merge(annotation: object, base: object, overlay: object, at: _At) -> object
     annotation, rule = _unwrap(annotation)
     if rule is not None:
         return _apply(rule, base, overlay, at)
+    if isinstance(annotation, type) and issubclass(annotation, RootModel):
+        return _merge_info(annotation.model_fields["root"], base, overlay, at)
     if isinstance(annotation, type) and issubclass(annotation, BaseModel):
         return _merge_model(annotation, base, overlay, at)
     element = _named_element(annotation)
@@ -71,8 +78,9 @@ def _merge(annotation: object, base: object, overlay: object, at: _At) -> object
     return _same(base, overlay, at)
 
 
-def _unwrap(annotation: object) -> tuple[object, MergeRule | None]:
-    """Expand type aliases and strip `Annotated` down to the first `MergeRule` or the bare type."""
+def _unwrap(annotation: object, *, stop_at_rule: bool = True) -> tuple[object, MergeRule | None]:
+    """Expand type aliases and strip `Annotated` down to the first `MergeRule` or the bare type. Without
+    `stop_at_rule`, strip down to the bare type past any rule."""
     while True:
         origin = get_origin(annotation)
         if isinstance(annotation, TypeAliasType):
@@ -82,7 +90,7 @@ def _unwrap(annotation: object) -> tuple[object, MergeRule | None]:
         elif origin is Annotated:
             inner, *metadata = get_args(annotation)
             rule = _rule_in(metadata)
-            if rule is not None:
+            if rule is not None and stop_at_rule:
                 return annotation, rule
             annotation = inner
         else:
@@ -103,16 +111,23 @@ def _apply(rule: MergeRule, base: object, overlay: object, at: _At) -> object:
 def _merge_model(model: type[BaseModel], base: object, overlay: object, at: _At) -> dict[str, object]:
     base_keys, overlay_keys = _mapping(base, at), _mapping(overlay, at)
     merged = {**base_keys, **overlay_keys}
-    for key in base_keys:
-        if key in overlay_keys:
-            merged[key] = _merge_field(model, key, base_keys[key], overlay_keys[key], at.into_key(key))
+    for key, value in overlay_keys.items():
+        info = _find_field(model, key)
+        if info is None:
+            raise at.into_key(key).error(f"{model.__name__} has no such key")
+        if key in base_keys:
+            merged[key] = _merge_info(info, base_keys[key], value, at.into_key(key))
+        else:
+            _record_added(info.annotation, value, at.into_key(key))
     return merged
 
 
-def _merge_field(model: type[BaseModel], key: str, base: object, overlay: object, at: _At) -> object:
-    info = next((info for name, info in model.model_fields.items() if (info.alias or name) == key), None)
-    if info is None:
-        raise at.error(f"{model.__name__} has no such key")
+def _find_field(model: type[BaseModel], key: str) -> FieldInfo | None:
+    """The field of `model` that `key`, its name or its alias, writes."""
+    return next((info for name, info in model.model_fields.items() if (info.alias or name) == key), None)
+
+
+def _merge_info(info: FieldInfo, base: object, overlay: object, at: _At) -> object:
     rule = _rule_in(info.metadata)
     if rule is not None:
         return _apply(rule, base, overlay, at)
@@ -165,7 +180,7 @@ def _merge_members(element: object, base: list[object], overlay: list[object], a
     ]
     for name, member in overlay_named.items():
         if name not in base_named:
-            at.added.append((*at.names, name))
+            _record_added(element, member, at)
             merged.append(member)
     return merged
 
@@ -189,13 +204,19 @@ def _name_of(member: object, at: _At) -> str:
 
 def _merge_union(union: object, base: object, overlay: object, at: _At) -> object:
     try:
-        chosen = TypeAdapter[object](union).validate_python(base)
+        arm = _choose_arm(union, base)
     except ValueError as error:
-        raise at.error(f"the base value does not validate: {error}") from error
-    for arm in get_args(union):
-        if _validates_as(arm, base, type(chosen)):
-            return _merge(arm, base, overlay, at)
-    raise at.error(f"no type of {union} reads the base as {type(chosen).__name__}")
+        raise at.error(f"the base value: {error}") from error
+    return _merge(arm, base, overlay, at)
+
+
+def _choose_arm(union: object, value: object) -> object:
+    """The type of `union` that reads `value` as the union does. Raise `ValueError` if the union rejects `value`."""
+    chosen = TypeAdapter[object](union).validate_python(value)
+    arm = next((arm for arm in get_args(union) if _validates_as(arm, value, type(chosen))), None)
+    if arm is None:
+        raise ValueError(f"no type of {union} reads it as {type(chosen).__name__}")
+    return arm
 
 
 def _validates_as(arm: object, base: object, kind: type) -> bool:
@@ -206,7 +227,7 @@ def _validates_as(arm: object, base: object, kind: type) -> bool:
 
 
 def _same(base: object, overlay: object, at: _At) -> object:
-    if base != overlay:
+    if type(base) is not type(overlay) or base != overlay:
         raise at.error(f"the base has {base!r}, but the overlay has {overlay!r}")
     return base
 
@@ -215,3 +236,47 @@ def _mapping(value: object, at: _At) -> dict[str, object]:
     if not isinstance(value, dict):
         raise at.error(f"{value!r} is not a mapping")
     return value
+
+
+def _record_added(annotation: object, value: object, at: _At) -> None:
+    """Add to `at.added` each named member in `value`, which the overlay brings in whole, read as `annotation`.
+
+    A part that `annotation` does not read is skipped: validating the merged document reports it."""
+    bare, _ = _unwrap(annotation, stop_at_rule=False)
+    origin, args = get_origin(bare), get_args(bare)
+    if isinstance(bare, type) and issubclass(bare, RootModel):
+        _record_added(bare.model_fields["root"].annotation, value, at)
+    elif isinstance(bare, type) and issubclass(bare, BaseModel):
+        _record_model(bare, value, at)
+    elif origin in (Union, types.UnionType):
+        try:
+            arm = _choose_arm(bare, value)
+        except ValueError:
+            return
+        _record_added(arm, value, at)
+    elif _named_element(bare) is not None and isinstance(value, dict):
+        for key, entry in value.items():
+            if isinstance(entry, dict):
+                _record_added(args[0], {**entry, "name": key}, at)
+    elif origin in (list, tuple, set, frozenset) and isinstance(value, list | tuple):
+        element_types = args if origin is tuple and args[1:] != (Ellipsis,) else (args[0],) * len(value)
+        for element_type, element in zip(element_types, value, strict=False):
+            _record_added(element_type, element, at)
+    elif origin in (dict, Mapping) and isinstance(value, dict):
+        for part in value.values():
+            _record_added(args[1], part, at)
+
+
+def _record_model(model: type[BaseModel], value: object, at: _At) -> None:
+    if not isinstance(value, dict):
+        return
+    if issubclass(model, MemberMixin):
+        name = value.get("name")
+        if not isinstance(name, str):
+            return
+        at.added.append((*at.names, name))
+        at = at.into_member(name)
+    for key, part in value.items():
+        info = _find_field(model, key)
+        if info is not None:
+            _record_added(info.annotation, part, at.into_key(key))

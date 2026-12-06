@@ -6,6 +6,7 @@ from typing import Union, cast, get_args, get_origin
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import CoreSchema, core_schema
 
+from bedrock.declaration.error import NotFound, ReferenceKindError
 from bedrock.declaration.member import MemberMixin
 from bedrock.declaration.path import Path
 from bedrock.declaration.tree.node import Node
@@ -21,13 +22,20 @@ class Reference[T]:
         self._target: object | None = None
 
     def resolve(self, root: Node) -> None:
-        """Find the node that the path names under `root` and keep it, or its member's content, as the target."""
+        """Find the node that the path names under `root` and keep it, or its member's content, as the target.
+
+        Raise `NotFound` if the path names no node, and `ReferenceKindError` if the node is of no kind listed."""
         if self._target is not None:
             raise RuntimeError(f"the reference to {self.path} is resolved already")
-        self._target = self._match(root.find_node(self.path))
+        try:
+            node = root.find_node(self.path)
+        except NotFound as error:
+            raise NotFound(f"the reference to {self.path}: {error}") from error
+        self._target = self._match(node)
 
     @property
     def target(self) -> T:
+        """The node that the path names, or, for a member kind, the member's content. Only after `resolve`."""
         if self._target is None:
             raise RuntimeError(f"the reference to {self.path} is not resolved yet")
         # The target matched one of the kinds, and the kinds are the classes of T.
@@ -39,8 +47,9 @@ class Reference[T]:
                 return node
             if isinstance(node, MemberNode) and isinstance(node.content, kind):
                 return node.content
+        named = type(node.content if isinstance(node, MemberNode) else node).__name__
         names = " or ".join(kind.__name__ for kind in self.kinds)
-        raise TypeError(f"{self.path} names a {type(node).__name__}, not a {names}")
+        raise ReferenceKindError(f"the reference to {self.path}: it names a {named}, not a {names}")
 
     @classmethod
     def __get_pydantic_core_schema__(cls, source: object, handler: GetCoreSchemaHandler) -> CoreSchema:

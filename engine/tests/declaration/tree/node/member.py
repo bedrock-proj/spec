@@ -79,3 +79,15 @@ def test_member_belongs_to_the_owner_its_name_chain_maps_to_and_its_members_inhe
     owners = {str(node.compute_path()): node.owner for node in record.walk()}
     assert owners["isa/REC#TT"] is extension
     assert owners["isa/REC#TT.A"] is extension
+
+
+class Lookup(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    by_key: dict[str, Value]
+
+
+def test_named_value_of_a_mapping_becomes_a_member(isa: GroupNode) -> None:
+    table = DeclarationNode("TABLE", isa)
+    MemberNode.add_members(table, Lookup(by_key={"low": Value(name="LOW", value=0)}))
+    assert paths_under(table) == ["isa/TABLE#LOW"]

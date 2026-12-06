@@ -7,7 +7,7 @@ import sys
 from collections.abc import Iterator
 from typing import ClassVar
 
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from bedrock.declaration.document import read_document
 from bedrock.declaration.range import Range
@@ -36,9 +36,10 @@ class ElementListMixin(Node):
 
     def load_contents(self, placement: Placement) -> None:
         """Add the elements that the directory lists, if it has a list, then what else the directory declares."""
+        placement = self.place_contents(placement)
         listing = self.find_list(placement.directory)
         if listing is not None:
-            for listed in _ELEMENT_NAMES.validate_python(read_document(listing)):
+            for listed in _validate_in(_ELEMENT_NAMES, read_document(listing), listing):
                 self._load_listed(placement, listing, listed)
         super().load_contents(placement)
 
@@ -82,7 +83,7 @@ class ElementListMixin(Node):
             raise ValueError(f"the array {listed!r} has no declaration {file}, so it has no values")
         if not isinstance(document, dict):
             raise ValueError(f"the array {listed!r} needs {file} to be a mapping, but it holds {document!r}")
-        array = _ARRAY.validate_python(document.get("array"))
+        array = _validate_in(_ARRAY, document.get("array"), file, "array")
         shared = {key: value for key, value in document.items() if key != "array"}
         if list(array) != variables:
             raise ValueError(f"{file} has array variables {list(array)}, but its name {listed!r} uses {variables}")
@@ -92,3 +93,12 @@ class ElementListMixin(Node):
         values = [value for run in array[variable].select(_NON_NEGATIVE) for value in run]
         for value in values:
             yield listed.replace(f"{{{variable}}}", str(value)), ArrayIndex(variable, value, values[0]), shared
+
+
+def _validate_in[T](adapter: TypeAdapter[T], value: object, file: pathlib.Path, key: str | None = None) -> T:
+    """`value`, read from `file` (under `key`), validated. The error names where the value came from."""
+    try:
+        return adapter.validate_python(value)
+    except ValidationError as error:
+        place = f"{file}" if key is None else f"the {key!r} key of {file}"
+        raise ValueError(f"{place}: {error}") from error

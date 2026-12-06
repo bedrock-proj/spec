@@ -28,7 +28,7 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
         self.array_index = array_index
         self.sources: list[Source] = []
         """The files that declare this node: its own file first, then the files that extensions add to it."""
-        self._content: C
+        self._content: C | None = None
 
     def __init_subclass__(cls) -> None:
         super().__init_subclass__()
@@ -60,12 +60,15 @@ class DeclarationNode[C: BaseModel = BaseModel](Node):
             document = merged.document
             owners.update((chain, source.owner) for chain in merged.added)
         # content_type is the type argument C of this class, so the parsed model is a C.
-        self._content = cast(C, self.content_type.model_validate(document))
-        MemberNode.add_members(self, self._content, owners)
+        content = cast(C, self.content_type.model_validate(document))
+        self._content = content
+        MemberNode.add_members(self, content, owners)
 
     @property
     def content(self) -> C:
-        """The content that `parse_content` parsed."""
+        """The content that `parse_content` parsed. Reading it before then is an error."""
+        if self._content is None:
+            raise RuntimeError(f"the content of {self.compute_path()} is read before it is parsed")
         return self._content
 
     def resolve_references(self, root: Node) -> None:

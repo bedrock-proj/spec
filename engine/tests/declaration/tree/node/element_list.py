@@ -1,4 +1,5 @@
 import pathlib
+import re
 from collections.abc import Callable
 
 import pytest
@@ -122,7 +123,7 @@ def test_listed_element_without_a_file_is_rejected(write_files: WriteFiles, isa:
 @pytest.mark.parametrize("listing", ["USER\n", "- 7\n"], ids=["not a list", "not a name"])
 def test_malformed_list_file_is_rejected(write_files: WriteFiles, isa: GroupNode, listing: str) -> None:
     directory = write_files({"isa/state_records/state_record.yaml": listing})
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=re.escape(str(directory / "isa/state_records/state_record.yaml"))):
         StateRecords.load_into(Placement(directory / "isa", None, isa.owner), isa)
 
 
@@ -246,11 +247,12 @@ def test_array_element_expands_to_one_element_for_each_value(write_files: WriteF
         pytest.param("array:\n  n:\n    start: 1\n", id="no end"),
         pytest.param("array:\n  m:\n    start: 0\n    end: 4\n", id="other variable"),
         pytest.param("encoding_base: 3\n", id="no array"),
+        pytest.param("array:\n  n: x\n", id="not a set"),
     ],
 )
 def test_malformed_array_is_rejected(write_files: WriteFiles, isa: GroupNode, array: str) -> None:
     directory = write_files(SEGMENT_REGISTERS | {"isa/registers/SEGMENT/GS{n}/register.yaml": array})
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=re.escape(str(directory / "isa/registers/SEGMENT/GS{n}/register.yaml"))):
         RegisterGroups.load_into(Placement(directory / "isa", None, isa.owner), isa)
 
 

@@ -4,6 +4,7 @@ import dataclasses
 from collections.abc import Iterator
 from typing import ClassVar, Protocol, Self
 
+from bedrock.declaration.error import NotFound
 from bedrock.declaration.path import Path
 from bedrock.declaration.tree.placement import Placement
 
@@ -33,7 +34,7 @@ class Node:
         if self.owns_contents or parent is None:
             self.owner = self
         else:
-            self.owner = owner or parent.owner
+            self.owner = owner if owner is not None else parent.owner
         self._children: dict[str, Node] = {}
         if parent is not None:
             parent._adopt(self)
@@ -83,16 +84,19 @@ class Node:
             if named.name == name and named.inner == inner
         ]
         if len(found) != 1:
-            raise LookupError(f"{self.compute_path()} has {len(found)} children named {name!r}")
+            raise NotFound(f"{str(self.compute_path()) or 'the root'} has {len(found)} children named {name!r}")
         return found[0]
 
     def load_contents(self, placement: Placement) -> None:
         """Add what `placement.directory` declares for `list_contents()`. `placement.base` is this node's place in
-        what it adds to. A node that owns its contents is their owner."""
-        if self.owns_contents:
-            placement = dataclasses.replace(placement, owner=self)
+        what it adds to."""
+        placement = self.place_contents(placement)
         for node_class in self.list_contents():
             node_class.load_into(placement, self)
+
+    def place_contents(self, placement: Placement) -> Placement:
+        """The placement of what this node holds: a node that owns its contents is their owner."""
+        return dataclasses.replace(placement, owner=self) if self.owns_contents else placement
 
     @classmethod
     def list_contents(cls) -> tuple[Placeable, ...]:

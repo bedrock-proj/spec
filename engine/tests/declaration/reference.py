@@ -5,6 +5,7 @@ import pytest
 from pydantic import BaseModel
 
 from bedrock.declaration.content import CONTENT_CONFIG
+from bedrock.declaration.error import NotFound, ReferenceKindError
 from bedrock.declaration.member import MemberMixin
 from bedrock.declaration.reference import Reference
 from bedrock.declaration.tree.node import Node
@@ -87,14 +88,14 @@ def test_reference_kind_follows_inheritance(sample_tree: SampleTree) -> None:
 def test_reference_to_a_node_of_another_kind_is_rejected(sample_tree: SampleTree) -> None:
     root, _ = sample_tree
     reference = ToGroup.model_validate({"target": R0}).target
-    with pytest.raises(TypeError, match="GroupNode"):
+    with pytest.raises(ReferenceKindError, match=f"^the reference to {R0}: .*DeclarationNode.*GroupNode"):
         reference.resolve(root)
 
 
 def test_reference_to_a_missing_path_is_rejected(sample_tree: SampleTree) -> None:
     root, _ = sample_tree
     reference = ToDeclaration.model_validate({"target": "isa/registers/GENERAL/R99"}).target
-    with pytest.raises(LookupError):
+    with pytest.raises(NotFound, match="^the reference to isa/registers/GENERAL/R99: .*'R99'"):
         reference.resolve(root)
 
 
@@ -153,3 +154,36 @@ def test_declaration_resolves_every_reference_in_its_content(sample_tree: Sample
     content = instruction.content
     assert [operand.source.target for operand in content.operands] == [nodes[R0], nodes[fflags]]
     assert content.width.target is pabits_content(nodes)
+
+
+class OtherMember(MemberMixin):
+    pass
+
+
+class ToDeclarationOrMember(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    target: Reference[DeclarationNode | MemberMixin]
+
+
+class ToDeclarationOrOtherMember(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    target: Reference[GroupNode | OtherMember]
+
+
+def test_reference_to_a_node_or_a_member_resolves_either(sample_tree: SampleTree) -> None:
+    root, nodes = sample_tree
+    to_node = ToDeclarationOrMember.model_validate({"target": R0}).target
+    to_member = ToDeclarationOrMember.model_validate({"target": PABITS}).target
+    to_node.resolve(root)
+    to_member.resolve(root)
+    assert (to_node.target, to_member.target) == (nodes[R0], pabits_content(nodes))
+
+
+def test_member_of_a_kind_not_listed_is_rejected_by_its_content_class(sample_tree: SampleTree) -> None:
+    root, _ = sample_tree
+    reference = ToDeclarationOrOtherMember.model_validate({"target": PABITS}).target
+    message = f"^the reference to {PABITS}: it names a MemberMixin, not a GroupNode or OtherMember$"
+    with pytest.raises(ReferenceKindError, match=message):
+        reference.resolve(root)

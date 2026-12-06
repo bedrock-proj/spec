@@ -5,10 +5,11 @@ import pydantic
 import pytest
 from pydantic import BaseModel
 
-from bedrock.declaration.content import CONTENT_CONFIG
+from bedrock.declaration.content import CONTENT_CONFIG, Items
 from bedrock.declaration.member import MemberMixin
 from bedrock.declaration.member.map import MemberMap
 from bedrock.declaration.merge import MergeRule, merge_documents
+from bedrock.declaration.set import Set
 
 
 class _Overlay(MergeRule):
@@ -223,3 +224,89 @@ def test_inputs_are_left_unchanged() -> None:
     base_copy, overlay_copy = copy.deepcopy(base), copy.deepcopy(overlay)
     merge_documents(Frame, base, overlay)
     assert (base, overlay) == (base_copy, overlay_copy)
+
+
+class Selection(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    values: Set[int]
+
+
+def test_set_on_both_sides_merges_when_the_values_are_the_same() -> None:
+    document = {"values": [1, {"start": 4, "end": 6}]}
+    assert merge_documents(Selection, document, copy.deepcopy(document)).document == document
+
+
+def test_set_on_both_sides_with_other_values_is_rejected() -> None:
+    with pytest.raises(ValueError, match="values: the base has"):
+        merge_documents(Selection, {"values": [1, 2]}, {"values": [1, 3]})
+
+
+class Extra(MemberMixin):
+    letter: str
+    values: list[Field] = []
+
+
+class Extended(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    description: str
+    extra: list[Extra] = []
+
+
+def test_members_under_a_key_only_the_overlay_has_are_added() -> None:
+    overlay = {"extra": [{"name": "E", "letter": "e", "values": [{"name": "V", "letter": "v", "description": "d"}]}]}
+    result = merge_documents(Extended, {"description": "base"}, overlay)
+    assert result.added == (("E",), ("E", "V"))
+    Extended.model_validate(result.document)
+
+
+class Group(MemberMixin):
+    extra: list[Extra] = []
+
+
+class Groups(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    groups: list[Group]
+
+
+def test_members_under_a_key_only_the_overlay_has_are_added_inside_a_matched_member() -> None:
+    overlay = {"groups": [{"name": "G", "extra": [{"name": "E", "letter": "e"}]}]}
+    assert merge_documents(Groups, {"groups": [{"name": "G"}]}, overlay).added == (("G", "E"),)
+
+
+def test_members_of_an_added_member_map_entry_are_added() -> None:
+    result = merge_documents(Table, {}, {"sets": {"LOW": {"values": "0..3"}}})
+    assert result.added == (("LOW",),)
+
+
+def test_plain_values_of_other_types_are_rejected() -> None:
+    with pytest.raises(ValueError, match="selector"):
+        merge_documents(ControlRegister, {**_uinfo(), "selector": True}, {"selector": 1})
+
+
+@pytest.mark.parametrize(
+    ("base", "overlay"),
+    [
+        pytest.param([{"name": "A", "letter": "a", "description": "d"}] * 2, [], id="base"),
+        pytest.param([], [{"name": "A", "letter": "a", "description": "d"}] * 2, id="overlay"),
+    ],
+)
+def test_two_members_of_one_name_are_rejected(base: list[object], overlay: list[object]) -> None:
+    with pytest.raises(ValueError, match="'A' names two members"):
+        merge_documents(Layout, {"pattern": "____", "fields": base}, {"fields": overlay})
+
+
+class Codes(BaseModel):
+    model_config = CONTENT_CONFIG
+
+    codes: Items[Field]
+
+
+def test_items_of_named_members_merge_by_name() -> None:
+    base = {"codes": [{"name": "A", "letter": "a", "description": "d"}]}
+    overlay = {"codes": [{"name": "A", "letter": "a"}, {"name": "B", "letter": "b", "description": "e"}]}
+    result = merge_documents(Codes, base, overlay)
+    assert [code.name for code in Codes.model_validate(result.document).codes] == ["A", "B"]
+    assert result.added == (("B",),)

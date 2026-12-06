@@ -1,7 +1,9 @@
 import pathlib
+import re
 from collections import Counter
 
 import pytest
+from ruamel.yaml.error import YAMLError
 
 from bedrock.declaration.document import read_document
 from bedrock.declaration.tree.node.collection import CollectionNode
@@ -63,6 +65,13 @@ def test_read_document_gives_the_parsed_yaml(tmp_path: pathlib.Path) -> None:
     file = tmp_path / "a.yaml"
     file.write_text("x: [1, 2]\n", encoding="utf-8")
     assert read_document(file) == {"x": [1, 2]}
+
+
+def test_syntax_error_names_the_file(tmp_path: pathlib.Path) -> None:
+    file = tmp_path / "a.yaml"
+    file.write_text("x: [1\n", encoding="utf-8")
+    with pytest.raises(YAMLError, match=re.escape(f'in "{file}"')):
+        read_document(file)
 
 
 def test_every_file_is_read_once(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:

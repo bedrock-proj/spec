@@ -4,7 +4,7 @@ from collections.abc import Callable
 from typing import ClassVar
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from bedrock.declaration.content import CONTENT_CONFIG
 from bedrock.declaration.error import LoadError
@@ -202,3 +202,122 @@ def test_unresolvable_reference_is_a_resolve_problem(write_files: WriteFiles) ->
     with pytest.raises(LoadError) as raised:
         NodeRoot.load(directory, B)
     assert (raised.value.stage, len(raised.value.problems)) == ("resolve", 1)
+
+
+class Buggy(BaseModel):
+    model_config = CONTENT_CONFIG
+    value: int
+
+    @field_validator("value")
+    @classmethod
+    def _look_up(cls, value: int) -> int:
+        table: dict[str, int] = {}
+        return table["typo"]
+
+
+class BuggyDeclaration(FileDeclarationNode[Buggy]):
+    file_name = "buggy.yaml"
+
+
+class WithBug(GroupNode):
+    directory_name = "a"
+    contents = (BuggyDeclaration,)
+
+
+def test_bug_in_a_model_propagates_unchanged(write_files: WriteFiles) -> None:
+    directory = make_directory(write_files, {"a/buggy.yaml": "value: 1\n"})
+    with pytest.raises(KeyError, match="typo"):
+        NodeRoot.load(directory, WithBug)
+
+
+def test_problem_keeps_the_error_and_its_traceback(write_files: WriteFiles) -> None:
+    directory = make_directory(write_files, {"a/one.yaml": "value: x\n"})
+    with pytest.raises(LoadError) as raised:
+        NodeRoot.load(directory, A)
+    [problem] = raised.value.problems
+    assert isinstance(problem.error, ValueError)
+    assert problem.error.__traceback__ is not None
+    assert raised.value.__cause__ is problem.error
+
+
+def test_error_counts_its_problems_in_words(write_files: WriteFiles) -> None:
+    directory = make_directory(write_files, {"a/one.yaml": "value: x\n"})
+    with pytest.raises(LoadError) as raised:
+        NodeRoot.load(directory, A)
+    assert str(raised.value).splitlines()[0] == "parse found 1 problem"
+    directory = make_directory(write_files, {"a/one.yaml": "value: x\n", "a/two.yaml": "value: y\n"})
+    with pytest.raises(LoadError) as raised:
+        NodeRoot.load(directory, A)
+    assert str(raised.value).splitlines()[0] == "parse found 2 problems"
+
+
+def test_missing_requested_group_is_a_place_problem(write_files: WriteFiles, tmp_path: pathlib.Path) -> None:
+    with pytest.raises(LoadError) as raised:
+        NodeRoot.load(tmp_path / "nowhere", A)
+    [problem] = raised.value.problems
+    assert (raised.value.stage, str(problem.path)) == ("place", "a")
+    assert str(tmp_path / "nowhere" / "a") in problem.message
+
+
+def test_missing_required_group_is_a_place_problem(write_files: WriteFiles) -> None:
+    directory = write_files({"b/user.yaml": "target: a/target\n"})
+    with pytest.raises(LoadError) as raised:
+        NodeRoot.load(directory, B)
+    assert raised.value.stage == "place"
+    assert [str(problem.path) for problem in raised.value.problems] == ["a"]
+
+
+class Failing(FileDeclarationNode[Item]):
+    file_name = "failing.yaml"
+
+    def check(self, root: Node) -> None:
+        raise ValueError(f"value {self.content.value} is not allowed")
+
+
+class WithFailingCheck(GroupNode):
+    directory_name = "a"
+    contents = (Failing,)
+
+
+def test_check_problem_is_a_check_problem(write_files: WriteFiles) -> None:
+    directory = make_directory(write_files, {"a/failing.yaml": "value: 3\n"})
+    with pytest.raises(LoadError, match="value 3 is not allowed") as raised:
+        NodeRoot.load(directory, WithFailingCheck)
+    assert (raised.value.stage, len(raised.value.problems)) == ("check", 1)
+
+
+def test_resolve_problem_stops_before_check(write_files: WriteFiles) -> None:
+    UserDeclaration.read.clear()
+    Checked.checked.clear()
+    directory = make_directory(write_files, {"b/user.yaml": "target: a/missing\n", "a/checked.yaml": "value: 1\n"})
+    with pytest.raises(LoadError):
+        NodeRoot.load(directory, B)
+    assert (UserDeclaration.read, Checked.checked) == ([], [])
+
+
+class Table(BaseModel):
+    model_config = CONTENT_CONFIG
+    targets: dict[str, Reference[Target]]
+
+
+class TableDeclaration(FileDeclarationNode[Table]):
+    file_name = "table.yaml"
+
+
+class WithTable(GroupNode):
+    directory_name = "b"
+    requires = (A,)
+    contents = (TableDeclaration,)
+
+
+def test_reference_in_a_mapping_is_resolved(write_files: WriteFiles) -> None:
+    root = NodeRoot.load(make_directory(write_files, {"b/table.yaml": "targets:\n  first: a/target\n"}), WithTable)
+    table = root.find_node(Path.parse("b/table"))
+    assert isinstance(table, TableDeclaration)
+    assert table.content.targets["first"].target is root.find_node(Path.parse("a/target"))
+
+
+def test_content_before_parsing_names_the_declaration() -> None:
+    one = One("one", GroupNode("a", NodeRoot()))
+    with pytest.raises(RuntimeError, match="a/one"):
+        _ = one.content
