@@ -1,6 +1,10 @@
-"""`register.yaml` in the FP module: a single register, which may hold the FP flags, or numbered registers."""
+"""A register of FP: the base roles and `fflags`."""
 
-from bedrock.fp.declaration.register.single import SingleRegisterDeclaration
+from typing import Literal
+
 from bedrock.isa.declaration.register.main import GenericRegisterDeclaration
+from bedrock.isa.declaration.register.role import RegisterRole
 
-type RegisterDeclaration = GenericRegisterDeclaration[SingleRegisterDeclaration]
+
+class RegisterDeclaration(GenericRegisterDeclaration[RegisterRole | Literal["fflags"]]):
+    """A register of FP. `role: fflags` marks the register whose fields `fflags` names (D10)."""

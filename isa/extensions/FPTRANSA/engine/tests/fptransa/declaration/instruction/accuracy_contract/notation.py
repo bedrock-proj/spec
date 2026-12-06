@@ -2,17 +2,19 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.main import Declaration
-from bedrock.fptransa.declaration.instruction.accuracy_contract.notation import AccuracyContractNotationString
+from bedrock.fptransa.declaration.instruction.accuracy_contract.notation import (
+    InstructionAccuracyContractNotationString,
+)
 
 
 class _Notation(Declaration):
-    notation: AccuracyContractNotationString
+    notation: InstructionAccuracyContractNotationString
 
 
 @pytest.mark.parametrize("text", [r"e^{{x}}", r"\ln(1 + ({x}))", r"\log_{10}({x})"])
 def test_reads_a_formula_with_the_argument(text: str) -> None:
     value = _Notation.model_validate({"notation": text}).notation
-    assert isinstance(value, AccuracyContractNotationString)
+    assert isinstance(value, InstructionAccuracyContractNotationString)
     assert value == text
 
 

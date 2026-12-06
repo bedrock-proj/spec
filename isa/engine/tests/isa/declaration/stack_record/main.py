@@ -25,7 +25,7 @@ def test_register_and_named_slots() -> None:
     path = ISA / "extensions/CFI/stack_records/PROTECTED_NEAR_RETURN/stack_record.yaml"
     register, named = load(StackRecordDeclaration, path).slots
     assert isinstance(register, StackRecordRegisterSlotDeclaration)
-    assert register.register.path == ("registers", "SPECIAL", "PC")
+    assert register.register_.path == ("registers", "SPECIAL", "PC")
     assert isinstance(named, StackRecordNamedSlotDeclaration) and named.name == "PA"
 
 
@@ -37,3 +37,8 @@ def test_register_and_named_slots() -> None:
 def test_rejects_a_slot(slot: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         StackRecordDeclaration.model_validate({"title": "t", "description": "d", "align": 8, "slots": [slot]})
+
+
+def test_a_register_slot_needs_its_register() -> None:
+    with pytest.raises(ValidationError):
+        StackRecordRegisterSlotDeclaration.model_validate({})

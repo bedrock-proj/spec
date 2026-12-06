@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 from bedrock.declaration.latex_string import LatexString
+from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration
 from bedrock.declaration.layout.main import BitLayoutDeclaration
 from bedrock.declaration.main import Declaration
 
@@ -13,7 +14,7 @@ class TriggerSlotWordDeclaration(Declaration):
     name: str
     bank: int
     description: LatexString
-    layout: BitLayoutDeclaration | None = None
+    layout: BitLayoutDeclaration[BitLayoutFieldDeclaration] | None = None
 
 
 class TriggerSlotDeclaration(Declaration):

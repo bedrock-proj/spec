@@ -5,9 +5,9 @@ from typing import Self
 
 from pydantic import model_validator
 
+from bedrock.declaration.assembly_string import AssemblyString
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
-from bedrock.isa.declaration.assembly_string import AssemblyString
 
 
 class PltFormDeclaration(Declaration):

@@ -1,24 +1,17 @@
 from pathlib import Path
 
 import pytest
-from pydantic import TypeAdapter, ValidationError
+from pydantic import ValidationError
 
 from bedrock.declaration.main import load
-from bedrock.fptransa.declaration.instruction.accuracy_contract.property.main import (
-    AccuracyContractPropertyDeclaration,
-)
-from bedrock.fptransa.declaration.instruction.accuracy_contract.property.monotonic import (
-    AccuracyContractMonotonicPropertyDeclaration,
-)
-from bedrock.fptransa.declaration.instruction.accuracy_contract.property.range import (
-    AccuracyContractRangePropertyDeclaration,
+from bedrock.fptransa.declaration.instruction.accuracy_contract.property import (
+    InstructionAccuracyContractPropertyDeclaration,
 )
 from bedrock.fptransa.declaration.instruction.main import InstructionDeclaration
 from tests.specification import ISA
 
 FPTRANSA = ISA / "extensions/FPTRANSA"
 FILES = sorted(FPTRANSA.glob("instructions/*/instruction.yaml"))
-PROPERTY = TypeAdapter[AccuracyContractPropertyDeclaration](AccuracyContractPropertyDeclaration)
 
 
 def test_instructions_of_fptransa() -> None:
@@ -36,8 +29,8 @@ def test_contract_of_fetoxa() -> None:
     assert (contract.contract_id, contract.notation) == (12, "e^{{x}}")
     assert [(anchor.source, anchor.result) for anchor in contract.anchors][2] == (r"+\infty", r"+\infty")
     monotonic, value_range = contract.properties
-    assert isinstance(monotonic, AccuracyContractMonotonicPropertyDeclaration) and monotonic.over is None
-    assert isinstance(value_range, AccuracyContractRangePropertyDeclaration) and value_range.range == r"[0, +\infty)"
+    assert (monotonic.monotonic, monotonic.over) == ("nondecreasing", None)
+    assert value_range.range == r"[0, +\infty)"
     assert fetoxa.fflags is not None
 
 
@@ -47,7 +40,13 @@ def test_two_results_give_two_notations_and_anchor_results() -> None:
     assert contract.anchors[0].result == ["+0", "+1"]
 
 
-@pytest.mark.parametrize("value", [{"symmetry": "odd", "range": "[0, 1]"}, {"over": "[0, 1]"}, {"symmetry": "even?"}])
-def test_a_property_writes_one_known_key(value: dict[str, str]) -> None:
+@pytest.mark.parametrize("value", [{"symmetry": "even?"}, {"monotonic": "up"}, {"range": "$x$"}, {"bound": "[0, 1]"}])
+def test_a_property_takes_the_inventory_keys_and_words(value: dict[str, str]) -> None:
     with pytest.raises(ValidationError):
-        PROPERTY.validate_python(value)
+        InstructionAccuracyContractPropertyDeclaration.model_validate(value)
+
+
+def test_needs_an_accuracy_contract() -> None:
+    form = {"opcode_space": "isa/opcode_space#SHORT", "encoding": "0", "syntax": "NOP"}
+    with pytest.raises(ValidationError):
+        InstructionDeclaration.model_validate({"title": "t", "description": "d", "forms": [form]})

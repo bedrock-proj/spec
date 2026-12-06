@@ -15,3 +15,10 @@ def test_sizes_read() -> None:
 def test_rejects_a_floating_point_format() -> None:
     with pytest.raises(ValidationError):
         SizeDeclaration.model_validate({"sizes": [{"name": "S", "title": "Single", "bytes": 4, "format": "binary32"}]})
+
+
+def test_rejects_the_vector_bytes_branch() -> None:
+    with pytest.raises(ValidationError):
+        SizeDeclaration.model_validate(
+            {"sizes": [{"name": "V", "title": "t", "bytes": {"field": "isa/cpuid#V", "unit": "isa/size#Q"}}]}
+        )

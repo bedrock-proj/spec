@@ -1,15 +1,9 @@
-"""`form.yaml` under FP's `ea/<profile>/`: the base forms and the floating-point immediate form."""
+"""An EA form of FP: the base kinds and `float_immediate`."""
 
-from typing import Annotated
+from typing import Literal
 
-from pydantic import Field
+from bedrock.isa.declaration.ea.form.main import EaFormKind, GenericEaFormDeclaration
 
-from bedrock.fp.declaration.ea.form.float_immediate import EaFloatImmediateFormDeclaration
-from bedrock.isa.declaration.ea.form.escape import EaEscapeFormDeclaration
-from bedrock.isa.declaration.ea.form.immediate import EaImmediateFormDeclaration
-from bedrock.isa.declaration.ea.form.memory import EaMemoryFormDeclaration
 
-type EaFormDeclaration = Annotated[
-    EaMemoryFormDeclaration | EaEscapeFormDeclaration | EaImmediateFormDeclaration | EaFloatImmediateFormDeclaration,
-    Field(discriminator="kind"),
-]
+class EaFormDeclaration(GenericEaFormDeclaration[EaFormKind | Literal["float_immediate"]]):
+    """An EA form of FP; a `float_immediate` payload converts to the operation format."""

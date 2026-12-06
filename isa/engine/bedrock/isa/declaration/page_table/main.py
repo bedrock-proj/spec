@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 
-from bedrock.declaration.layout.main import GenericBitLayoutDeclaration
+from bedrock.declaration.layout.main import BitLayoutDeclaration
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.page_table.descriptor import PageTableDescriptorDeclaration
@@ -24,6 +24,6 @@ class PageTableDeclaration(Declaration):
     """The root register field, the linear address of the widest format, the formats and the descriptors."""
 
     root: SpecificationReferenceDeclaration
-    linear_address: GenericBitLayoutDeclaration[PageTableLinearAddressBitLayoutFieldDeclaration]
+    linear_address: BitLayoutDeclaration[PageTableLinearAddressBitLayoutFieldDeclaration]
     formats: Sequence[PageTableFormatDeclaration]
     descriptors: Mapping[str, PageTableDescriptorDeclaration]

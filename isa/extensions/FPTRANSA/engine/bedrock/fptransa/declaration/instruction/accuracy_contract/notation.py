@@ -7,7 +7,7 @@ from bedrock.declaration.latex_math_string import LatexMathString
 _ARGUMENT = "{x}"
 
 
-class AccuracyContractNotationString(LatexMathString):
+class InstructionAccuracyContractNotationString(LatexMathString):
     """LaTeX math without `$` in which the group `{x}` stands for the argument. `e^{{x}}` is `e` to the group that
     holds `{x}`."""
 

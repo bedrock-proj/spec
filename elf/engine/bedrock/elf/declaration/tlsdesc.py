@@ -2,10 +2,10 @@
 
 from collections.abc import Sequence
 
+from bedrock.declaration.assembly_string import AssemblyString
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.elf.declaration.table_slot import TableSlotDeclaration
-from bedrock.isa.declaration.assembly_string import AssemblyString
 
 
 class TlsDescriptorCallDeclaration(Declaration):

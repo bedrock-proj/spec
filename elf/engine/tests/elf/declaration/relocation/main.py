@@ -1,14 +1,12 @@
 from pathlib import Path
 
 import pytest
-from pydantic import TypeAdapter, ValidationError
+from pydantic import ValidationError
 
 from bedrock.declaration.main import load
 from bedrock.elf.declaration.relocation.calculation_string import RelocationCalculationString
 from bedrock.elf.declaration.relocation.main import RelocationDeclaration
-from bedrock.elf.declaration.relocation.place.form import RelocationFormPlaceDeclaration
-from bedrock.elf.declaration.relocation.place.main import RelocationPlaceDeclaration
-from bedrock.elf.declaration.relocation.place.operand import RelocationOperandPlaceDeclaration
+from bedrock.elf.declaration.relocation.place import RelocationPlaceDeclaration
 from tests.specification import ELF, item_files
 
 FILES = item_files((ELF / "relocations").glob("*/relocation.yaml"))
@@ -29,19 +27,23 @@ def test_none_has_no_place() -> None:
     assert isinstance(none.calculation, RelocationCalculationString)
 
 
-def test_places_read_by_shape() -> None:
+def test_a_place_is_a_word_or_one_record() -> None:
     places = load(RelocationDeclaration, ELF / "relocations/R_BEDROCK_BRDISP16S/relocation.yaml").places
     operand = places[0]
-    assert isinstance(operand, RelocationOperandPlaceDeclaration) and operand.operand == "relative_target"
+    assert isinstance(operand, RelocationPlaceDeclaration) and operand.operand == "relative_target"
     assert len(operand.instructions) == 4
     form = load(RelocationDeclaration, ELF / "relocations/R_BEDROCK_DISP16S/relocation.yaml").places[0]
-    assert isinstance(form, RelocationFormPlaceDeclaration) and form.form.path == ("ea", "EA", "GPRDISP")
+    assert isinstance(form, RelocationPlaceDeclaration) and form.form is not None
+    assert form.form.path == ("ea", "EA", "GPRDISP")
+    assert any(place == "data" for path in FILES for place in load(RelocationDeclaration, path).places)
 
 
 @pytest.mark.parametrize("place", ["code", {"symbol": "isa/instructions/NOP"}, {"operand": "displacement"}])
 def test_rejects_a_place(place: object) -> None:
     with pytest.raises(ValidationError):
-        TypeAdapter[RelocationPlaceDeclaration](RelocationPlaceDeclaration).validate_python(place)
+        RelocationDeclaration.model_validate(
+            {"number": 0, "description": "d", "calculation": "0", "bits": 0, "places": [place]}
+        )
 
 
 def test_rejects_an_unknown_bit_word() -> None:

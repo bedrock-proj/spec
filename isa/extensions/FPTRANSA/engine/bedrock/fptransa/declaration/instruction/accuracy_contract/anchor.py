@@ -6,7 +6,7 @@ from bedrock.declaration.latex_math_string import LatexMathString
 from bedrock.declaration.main import Declaration
 
 
-class AccuracyContractAnchorDeclaration(Declaration):
+class InstructionAccuracyContractAnchorDeclaration(Declaration):
     """For `source`, the instruction gives `result`; an instruction with more than one result gives a list, in the
     order of its notations."""
 

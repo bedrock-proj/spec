@@ -4,9 +4,6 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.main import load
-from bedrock.fp.declaration.instruction.form.payload.float_constant import (
-    InstructionFormFloatConstantPayloadOperandDeclaration,
-)
 from bedrock.fp.declaration.instruction.main import InstructionDeclaration
 from tests.specification import ISA
 
@@ -39,7 +36,7 @@ def test_fflags_take_the_floating_point_words() -> None:
 def test_float_constant_payload_gives_each_constant_in_both_sizes() -> None:
     form = load(InstructionDeclaration, FP / "instructions/FMOVCR/instruction.yaml").forms[0]
     (payload,) = form.payload
-    assert isinstance(payload, InstructionFormFloatConstantPayloadOperandDeclaration)
+    assert payload.kind == "float_constant"
     one = next(value for value in payload.values if value.name == "ONE")
     assert (one.value, one.s, one.d) == (0x02, 0x3F800000, 0x3FF0000000000000)
 
@@ -47,3 +44,15 @@ def test_float_constant_payload_gives_each_constant_in_both_sizes() -> None:
 def test_rejects_an_accuracy_contract() -> None:
     with pytest.raises(ValidationError):
         InstructionDeclaration.model_validate(_minimal(accuracy_contract={}))
+
+
+@pytest.mark.parametrize(
+    "operand",
+    [{"operand": "d", "kind": "displacement", "bytes": 1}, {"operand": "a", "kind": "address"}],
+    ids=["vector_payload_word", "vector_fixed_word"],
+)
+def test_rejects_a_vector_word(operand: dict[str, object]) -> None:
+    key = "payload" if operand["kind"] == "displacement" else "fixed"
+    form = {"opcode_space": "isa/opcode_space#SHORT", "encoding": "0", "syntax": "NOP", key: [operand]}
+    with pytest.raises(ValidationError):
+        InstructionDeclaration.model_validate({"title": "t", "description": "d", "forms": [form]})

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.layout.main import BitLayoutDeclaration
+from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
 from bedrock.declaration.main import load
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.control_register import ControlRegisterDeclaration
@@ -25,9 +25,8 @@ def test_every_base_control_register_reads(path: Path) -> None:
 def test_inline_layout_keeps_enumerators() -> None:
     register = load(ControlRegisterDeclaration, ISA / "control_registers/PTCR/control_register.yaml")
     assert register.selector == 0x0000
-    assert isinstance(register.layout, BitLayoutDeclaration)
-    values = register.layout.fields[1].values
-    assert values is not None and [value.name for value in values] == ["LA45", "LA56"]
+    assert isinstance(register.layout, GenericBitLayoutPatternDeclaration)
+    assert [value.name for value in register.layout.fields[1].values] == ["LA45", "LA56"]
 
 
 def test_layout_reference_is_parsed() -> None:

@@ -1,9 +1,11 @@
+from pydantic import Field
+
 from bedrock.declaration.key_discriminator import KeyDiscriminator
 from bedrock.declaration.main import Declaration
 
 
 class _Register(Declaration):
-    register: str
+    register_: str = Field(alias="register")
 
 
 class _Named(Declaration):

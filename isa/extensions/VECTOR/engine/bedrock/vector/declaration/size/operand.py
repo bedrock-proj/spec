@@ -1,4 +1,4 @@
-"""A vector size: its bytes come from an implementation parameter."""
+"""A size of VECTOR: a fixed number of bytes, or bytes an implementation parameter gives."""
 
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
@@ -12,5 +12,5 @@ class OperandSizeBytesDeclaration(Declaration):
     unit: SpecificationReferenceDeclaration
 
 
-class OperandSizeDeclaration(GenericOperandSizeDeclaration[OperandSizeBytesDeclaration]):
-    """A size an implementation chooses."""
+class OperandSizeDeclaration(GenericOperandSizeDeclaration[int | OperandSizeBytesDeclaration]):
+    """A size of VECTOR."""

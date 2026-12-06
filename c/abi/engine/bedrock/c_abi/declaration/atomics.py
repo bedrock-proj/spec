@@ -1,18 +1,21 @@
 """`atomics.yaml`: how the C atomic operations lower to instructions."""
 
 from collections.abc import Sequence
-from typing import Literal
+from typing import Generic, Literal, TypeVar
 
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
+PatternT = TypeVar("PatternT", covariant=True)
 
-class AtomicLoweringDeclaration(Declaration):
+
+# `lowering` and `alternatives` have one shape and differ in the patterns they take.
+class GenericAtomicLoweringDeclaration(Declaration, Generic[PatternT]):  # noqa: UP046
     """An instruction and the pattern it is used in. Without a pattern, the instruction alone does the operation."""
 
-    pattern: Literal["cas_loop", "ordered_access"] | None = None
     instruction: SpecificationReferenceDeclaration
+    pattern: PatternT | None = None
 
 
 class AtomicPrimitiveDeclaration(Declaration):
@@ -20,8 +23,8 @@ class AtomicPrimitiveDeclaration(Declaration):
 
     name: str
     description: LatexString
-    lowering: AtomicLoweringDeclaration
-    alternatives: Sequence[AtomicLoweringDeclaration] = ()
+    lowering: GenericAtomicLoweringDeclaration[Literal["cas_loop", "ordered_access"]]
+    alternatives: Sequence[GenericAtomicLoweringDeclaration[Literal["ordered_access"]]] = ()
 
 
 class AtomicReadModifyWriteDeclaration(Declaration):

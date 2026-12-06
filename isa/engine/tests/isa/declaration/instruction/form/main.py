@@ -4,32 +4,7 @@ from pydantic import ValidationError
 from bedrock.declaration.main import load
 from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
-from bedrock.isa.declaration.instruction.form.field.immediate import InstructionFormImmediateFieldDeclaration
-from bedrock.isa.declaration.instruction.form.field.register import InstructionFormRegisterFieldDeclaration
-from bedrock.isa.declaration.instruction.form.field.register_pair import (
-    InstructionFormRegisterPairFieldDeclaration,
-)
-from bedrock.isa.declaration.instruction.form.field.size import InstructionFormSizeFieldDeclaration
-from bedrock.isa.declaration.instruction.form.field.table import InstructionFormTableFieldDeclaration
-from bedrock.isa.declaration.instruction.form.fixed.next_instruction import (
-    InstructionFormNextInstructionFixedOperandDeclaration,
-)
-from bedrock.isa.declaration.instruction.form.fixed.register import InstructionFormRegisterFixedOperandDeclaration
-from bedrock.isa.declaration.instruction.form.fixed.size import InstructionFormSizeFixedOperandDeclaration
-from bedrock.isa.declaration.instruction.form.fixed.value import InstructionFormValueFixedOperandDeclaration
 from bedrock.isa.declaration.instruction.form.main import InstructionFormDeclaration
-from bedrock.isa.declaration.instruction.form.payload.control_register import (
-    InstructionFormControlRegisterPayloadOperandDeclaration,
-)
-from bedrock.isa.declaration.instruction.form.payload.cpuid_index import (
-    InstructionFormCpuidIndexPayloadOperandDeclaration,
-)
-from bedrock.isa.declaration.instruction.form.payload.immediate import (
-    InstructionFormImmediatePayloadOperandDeclaration,
-)
-from bedrock.isa.declaration.instruction.form.payload.relative_target import (
-    InstructionFormRelativeTargetPayloadOperandDeclaration,
-)
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
 from tests.specification import ISA
 
@@ -49,38 +24,33 @@ def _ref(text: str) -> SpecificationReferenceDeclaration:
 def test_an_operand_is_a_field_in_one_form_and_fixed_in_another() -> None:
     extrashort, short = _forms("instructions/ADD")[:2]
     size, src, dst = extrashort.fixed
-    assert isinstance(size, InstructionFormSizeFixedOperandDeclaration) and size.size == _ref("isa/size#Q")
-    assert isinstance(src, InstructionFormValueFixedOperandDeclaration) and src.value == 8
-    assert isinstance(dst, InstructionFormRegisterFixedOperandDeclaration) and dst.width == "size"
+    assert (size.kind, size.size) == ("size", _ref("isa/size#Q"))
+    assert (src.kind, src.value, src.register_) == ("value", 8, None)
+    assert (dst.kind, dst.width) == ("register", "size")
     assert [(field.operand, field.letter) for field in short.fields] == [("size", "z"), ("src", "s"), ("dst", "d")]
-    assert isinstance(short.fields[0], InstructionFormSizeFieldDeclaration)
+    assert short.fields[0].kind == "size"
 
 
 def test_width_is_an_operand_name_or_a_size() -> None:
     (field,) = _forms("instructions/PUSHP")[0].fields
-    assert isinstance(field, InstructionFormRegisterPairFieldDeclaration)
-    assert field.width == _ref("isa/size#Q")
+    assert (field.kind, field.width) == ("register_pair", _ref("isa/size#Q"))
     register = _forms("instructions/ADD")[1].fields[1]
-    assert isinstance(register, InstructionFormRegisterFieldDeclaration) and register.width == "size"
+    assert (register.kind, register.width) == ("register", "size")
 
 
 def test_size_allowed_names_a_range_of_the_table() -> None:
-    size = next(
-        field
+    allowed = next(
+        field.allowed
         for form in _forms("instructions/CALLcc")
         for field in form.fields
-        if isinstance(field, InstructionFormTableFieldDeclaration | InstructionFormSizeFieldDeclaration)
-        and field.allowed is not None
+        if field.kind in {"size", "table"} and field.allowed is not None
     )
-    assert size.allowed is not None and size.allowed.ranges == frozenset(
-        (InclusiveRangeDeclaration[str](start="EQ", end="GT"),)
-    )
+    assert allowed.ranges == frozenset((InclusiveRangeDeclaration[str](start="EQ", end="GT"),))
 
 
 def test_immediate_allowed_is_a_set_of_integers() -> None:
     field = _forms("instructions/PTQUERY")[0].fields[0]
-    assert isinstance(field, InstructionFormImmediateFieldDeclaration)
-    assert field.value == "enumeration"
+    assert (field.kind, field.value) == ("immediate", "enumeration")
     assert field.allowed is not None and field.allowed.ranges == frozenset(
         (InclusiveRangeDeclaration[int](start=1, end=4),)
     )
@@ -88,22 +58,27 @@ def test_immediate_allowed_is_a_set_of_integers() -> None:
 
 def test_table_excludes_an_entry() -> None:
     form = _forms("instructions/REPcc")[0]
-    (table,) = [field for field in form.fields if isinstance(field, InstructionFormTableFieldDeclaration)]
+    (table,) = [field for field in form.fields if field.kind == "table"]
     assert table.excluded == ["F"]
-    assert any(isinstance(fixed, InstructionFormNextInstructionFixedOperandDeclaration) for fixed in form.fixed)
+    assert any(fixed.kind == "next_instruction" for fixed in form.fixed)
+
+
+def test_excluded_reads_references_before_names() -> None:
+    excluded = next(field.excluded for form in _forms("instructions/MOV") for field in form.fields if field.excluded)
+    assert all(isinstance(entry, SpecificationReferenceDeclaration) for entry in excluded)
 
 
 @pytest.mark.parametrize(
     ("path", "kind"),
     [
-        ("instructions/RDPMC", InstructionFormCpuidIndexPayloadOperandDeclaration),
-        ("instructions/RDCR", InstructionFormControlRegisterPayloadOperandDeclaration),
-        ("instructions/CALL", InstructionFormRelativeTargetPayloadOperandDeclaration),
-        ("instructions/ADD", InstructionFormImmediatePayloadOperandDeclaration),
+        ("instructions/RDPMC", "cpuid_index"),
+        ("instructions/RDCR", "control_register"),
+        ("instructions/CALL", "relative_target"),
+        ("instructions/ADD", "immediate"),
     ],
 )
-def test_payload_kinds(path: str, kind: type[object]) -> None:
-    assert any(isinstance(payload, kind) for form in _forms(path) for payload in form.payload)
+def test_payload_kinds(path: str, kind: str) -> None:
+    assert any(payload.kind == kind for form in _forms(path) for payload in form.payload)
 
 
 def test_a_tbd_form_has_no_encoding() -> None:
@@ -117,15 +92,21 @@ def test_encoding_exactly_when_not_tbd(keys: dict[str, object]) -> None:
         InstructionFormDeclaration.model_validate(_form(**keys))
 
 
-_EXTENSION_KINDS: list[dict[str, object]] = [
-    {"payload": [{"operand": "c", "kind": "float_constant", "bytes": 1, "values": []}]},
+_EXTENSION_WORDS_AND_KEYS: list[dict[str, object]] = [
+    {"payload": [{"operand": "c", "kind": "float_constant", "bytes": 1}]},
+    {"payload": [{"operand": "c", "kind": "immediate", "bytes": 1, "values": []}]},
     {"payload": [{"operand": "d", "kind": "displacement", "bytes": 1, "signed": True}]},
-    {"fixed": [{"operand": "a", "kind": "address", "width": "isa/size#Q", "base": "b"}]},
+    {"fixed": [{"operand": "a", "kind": "address"}]},
+    {"fixed": [{"operand": "a", "kind": "register", "base": "b"}]},
 ]
 
 
-@pytest.mark.parametrize("keys", _EXTENSION_KINDS, ids=["fp_payload", "vector_payload", "vector_fixed"])
-def test_rejects_an_extension_kind(keys: dict[str, object]) -> None:
+@pytest.mark.parametrize(
+    "keys",
+    _EXTENSION_WORDS_AND_KEYS,
+    ids=["fp_payload_word", "fp_payload_key", "vector_payload_word", "vector_fixed_word", "vector_fixed_key"],
+)
+def test_rejects_an_extension_word_or_key(keys: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         InstructionFormDeclaration.model_validate(_form(**keys))
 
@@ -135,9 +116,9 @@ def test_syntax_places_only_names() -> None:
         InstructionFormDeclaration.model_validate(_form(syntax="NOP {0}"))
 
 
-def test_overlaps_and_sums() -> None:
+def test_overlaps_and_sums_are_one_record() -> None:
     bfexts = _forms("instructions/BFEXTS")
     (total,) = [total for form in bfexts for total in form.sums]
     assert (list(total.operands), total.below) == (["lsb", "width"], "size")
     divmods = _forms("instructions/DIVMODS")
-    assert any(overlap.operands for form in divmods for overlap in form.overlaps)
+    assert any(overlap.operands and overlap.below is None for form in divmods for overlap in form.overlaps)

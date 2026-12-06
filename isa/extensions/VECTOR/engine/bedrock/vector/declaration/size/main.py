@@ -5,4 +5,4 @@ from bedrock.vector.declaration.size.operand import OperandSizeDeclaration
 
 
 class SizeDeclaration(GenericSizeDeclaration[OperandSizeDeclaration]):
-    """VECTOR's sizes. They have no size table."""
+    """VECTOR's sizes."""

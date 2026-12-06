@@ -9,11 +9,11 @@ from bedrock.isa.declaration.instruction.flags.condition import InstructionFlags
 WordT = TypeVar("WordT", covariant=True)
 
 
-# A module whose flags register writes its flags its own ways (FP `fflags`) closes this frame with its words.
+# `flags` and FP `fflags` have one shape and differ in the words that say how a flag is written.
 class GenericInstructionFlagsDeclaration(Declaration, Generic[WordT]):  # noqa: UP046
     """The flags the instruction reads, by name or by its condition operand, and how it writes each flag it writes.
 
-    A name is a field of the register whose role is the flags register.
+    A name is a field of the register whose role is this flags register.
     """
 
     read: Sequence[str] | InstructionFlagsConditionDeclaration = ()

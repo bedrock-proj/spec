@@ -1,8 +1,13 @@
-import pytest
-from pydantic import ValidationError
+from typing import Literal
 
-from bedrock.declaration.layout.field.described import DescribedBitLayoutFieldDeclaration
-from bedrock.declaration.layout.main import BitLayoutDeclaration, GenericBitLayoutDeclaration
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
+from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration, GenericBitLayoutFieldDeclaration
+from bedrock.declaration.layout.main import BitLayoutDeclaration, GenericBitLayoutPatternDeclaration
+from bedrock.declaration.reference import SpecificationReferenceDeclaration
+
+LAYOUT = TypeAdapter[BitLayoutDeclaration[BitLayoutFieldDeclaration]](BitLayoutDeclaration[BitLayoutFieldDeclaration])
 
 PTCR_LIKE = {
     "pattern": "________RRRR__________TTTP",
@@ -18,36 +23,51 @@ PTCR_LIKE = {
 }
 
 
+def _pattern(data: object) -> GenericBitLayoutPatternDeclaration[BitLayoutFieldDeclaration]:
+    layout = LAYOUT.validate_python(data)
+    assert isinstance(layout, GenericBitLayoutPatternDeclaration)
+    return layout
+
+
 def test_layout_reads_fields_and_enumerators() -> None:
-    layout = BitLayoutDeclaration.model_validate(PTCR_LIKE)
+    layout = _pattern(PTCR_LIKE)
     assert [field.letter for field in layout.fields] == ["R", "T"]
-    values = layout.fields[1].values
-    assert values is not None and values[0].value == 2
+    assert layout.fields[1].values[0].value == 2
 
 
-def test_layout_without_fields() -> None:
-    assert BitLayoutDeclaration.model_validate({"pattern": "0000"}).fields == ()
+def test_rejects_a_layout_without_fields() -> None:
+    with pytest.raises(ValidationError):
+        LAYOUT.validate_python({"pattern": "0000"})
+
+
+def test_layout_is_a_reference_to_a_format() -> None:
+    assert LAYOUT.validate_python("isa/registers/formats/SEGMENT") == SpecificationReferenceDeclaration.model_validate(
+        "isa/registers/formats/SEGMENT"
+    )
 
 
 @pytest.mark.parametrize("pattern", ["", "01-1", "0 1"])
 def test_pattern_takes_only_bits_underscores_and_letters(pattern: str) -> None:
     with pytest.raises(ValidationError):
-        BitLayoutDeclaration.model_validate({"pattern": pattern})
+        LAYOUT.validate_python({"pattern": pattern, "fields": []})
 
 
-def test_common_field_rejects_a_context_key() -> None:
+def test_field_without_kind_words_rejects_a_kind() -> None:
     with pytest.raises(ValidationError):
-        BitLayoutDeclaration.model_validate(
+        LAYOUT.validate_python(
             {"pattern": "A", "fields": [{"name": "A", "letter": "A", "description": "d", "kind": "value"}]}
         )
 
 
-class _KindField(DescribedBitLayoutFieldDeclaration):
-    kind: str
-
-
-def test_context_field_keeps_its_own_keys() -> None:
-    layout = GenericBitLayoutDeclaration[_KindField].model_validate(
+def test_field_takes_the_kind_words_of_its_layout() -> None:
+    adapter = TypeAdapter[BitLayoutDeclaration[GenericBitLayoutFieldDeclaration[Literal["value"]]]](
+        BitLayoutDeclaration[GenericBitLayoutFieldDeclaration[Literal["value"]]]
+    )
+    layout = adapter.validate_python(
         {"pattern": "A", "fields": [{"name": "A", "letter": "A", "description": "d", "kind": "value"}]}
     )
-    assert layout.fields[0].kind == "value"
+    assert isinstance(layout, GenericBitLayoutPatternDeclaration) and layout.fields[0].kind == "value"
+    with pytest.raises(ValidationError):
+        adapter.validate_python(
+            {"pattern": "A", "fields": [{"name": "A", "letter": "A", "description": "d", "kind": "presence"}]}
+        )

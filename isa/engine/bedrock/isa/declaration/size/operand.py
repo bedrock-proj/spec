@@ -8,7 +8,8 @@ from bedrock.declaration.main import Declaration
 BytesT = TypeVar("BytesT", covariant=True)
 
 
-# VECTOR gives a size's bytes as an implementation parameter, so a module chooses how `bytes` reads.
+# VECTOR adds the branch `{field, unit}` to `bytes` by closing this frame with its own type; FP adds `format` in its
+# closed class.
 class GenericOperandSizeDeclaration(Declaration, Generic[BytesT]):  # noqa: UP046
     """A size whose `bytes` a module chooses."""
 
@@ -18,4 +19,4 @@ class GenericOperandSizeDeclaration(Declaration, Generic[BytesT]):  # noqa: UP04
 
 
 class OperandSizeDeclaration(GenericOperandSizeDeclaration[int]):
-    """A size of a fixed number of bytes."""
+    """A size of a module that adds no size keys or branches (the base module)."""

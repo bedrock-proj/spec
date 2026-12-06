@@ -16,9 +16,10 @@ def test_index_field_reads() -> None:
     [
         {"level": "L3", "letter": "c"},
         {"name": "L3", "letter": "c", "kind": "level"},
-        {"name": "SIGN", "letter": "s", "kind": "sign", "description": "d"},
+        {"name": "L3", "letter": "c"},
+        {"name": "L3", "letter": "c", "kind": "index", "description": "d"},
     ],
-    ids=["old level form", "unknown kind", "description"],
+    ids=["old level form", "unknown kind", "no kind", "description"],
 )
 def test_rejects(data: dict[str, str]) -> None:
     with pytest.raises(ValidationError):

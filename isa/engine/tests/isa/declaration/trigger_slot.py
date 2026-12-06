@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
 from bedrock.declaration.main import load
 from bedrock.isa.declaration.trigger_slot import TriggerSlotDeclaration, TriggerSlotWordDeclaration
 from tests.specification import ISA
@@ -13,7 +14,8 @@ def test_trigger_slot_words_read() -> None:
 
 def test_layout_is_optional() -> None:
     words = load(TriggerSlotDeclaration, ISA / "trigger_slot.yaml").words
-    assert words[0].layout is not None and words[0].layout.fields[0].name == "VALID"
+    layout = words[0].layout
+    assert isinstance(layout, GenericBitLayoutPatternDeclaration) and layout.fields[0].name == "VALID"
     assert words[1].layout is None
 
 

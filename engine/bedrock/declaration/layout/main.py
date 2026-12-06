@@ -1,25 +1,35 @@
-"""`{pattern, fields}`: a bit pattern and the fields its letters mark."""
+"""A layout: `{pattern, fields}`, or a reference to a register format that has one."""
 
 from collections.abc import Sequence
-from typing import Generic, TypeVar
+from typing import Annotated, Generic, TypeVar
+
+from pydantic import Discriminator, Tag
 
 from bedrock.declaration.bit_string import BitString
-from bedrock.declaration.layout.field.described import DescribedBitLayoutFieldDeclaration
-from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration
 from bedrock.declaration.main import Declaration
+from bedrock.declaration.reference import SpecificationReferenceDeclaration
 
-FieldT = TypeVar("FieldT", bound=BitLayoutFieldDeclaration, covariant=True)
+# No bound: the frame reads no key of its fields, and the page table's linear address field (D22) shares none of the
+# other layouts' field record beyond `name` and `letter`.
+FieldT = TypeVar("FieldT", covariant=True)
 
 
-# An open frame must be covariant so that code taking GenericBitLayoutDeclaration[BitLayoutFieldDeclaration] takes
-# every context's layout. PEP 695 type parameters infer variance, and mypy infers pydantic fields as invariant, so the
-# frame declares its TypeVar.
-class GenericBitLayoutDeclaration(Declaration, Generic[FieldT]):  # noqa: UP046
-    """A layout whose field type a context chooses."""
+# An open frame must be covariant so that code taking a layout of one field type takes a layout of its subtype. PEP 695
+# type parameters infer variance, and mypy infers pydantic fields as invariant, so the frame declares its TypeVar.
+class GenericBitLayoutPatternDeclaration(Declaration, Generic[FieldT]):  # noqa: UP046
+    """A bit pattern and the fields its letters mark, of the field type a layout chooses."""
 
     pattern: BitString
-    fields: Sequence[FieldT] = ()
+    fields: Sequence[FieldT]
 
 
-class BitLayoutDeclaration(GenericBitLayoutDeclaration[DescribedBitLayoutFieldDeclaration]):
-    """A layout whose fields have only the keys of a described field."""
+def _written(value: object) -> str:
+    return "reference" if isinstance(value, (str, SpecificationReferenceDeclaration)) else "pattern"
+
+
+# YAML writes a reference as a string and a pattern as a mapping.
+type BitLayoutDeclaration[LayoutFieldT] = Annotated[
+    Annotated[GenericBitLayoutPatternDeclaration[LayoutFieldT], Tag("pattern")]
+    | Annotated[SpecificationReferenceDeclaration, Tag("reference")],
+    Discriminator(_written),
+]

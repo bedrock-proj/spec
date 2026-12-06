@@ -3,14 +3,14 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
 from bedrock.declaration.main import load
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.declaration.reference_set.member_set import SpecificationMemberSetDeclaration
-from bedrock.isa.declaration.state_record.field.presence import StateRecordPresenceBitLayoutFieldDeclaration
+from bedrock.isa.declaration.state_record.field import StateRecordBitLayoutFieldDeclaration
 from bedrock.isa.declaration.state_record.main import StateRecordDeclaration
 from bedrock.isa.declaration.state_record.slot.layout import StateRecordLayoutSlotDeclaration
 from bedrock.isa.declaration.state_record.slot.registers import StateRecordRegistersSlotDeclaration
-from bedrock.isa.declaration.state_value_field import StateValueBitLayoutFieldDeclaration
 from tests.specification import ISA, item_files
 
 FILES = item_files(ISA.rglob("state_record.yaml"))
@@ -27,7 +27,6 @@ def test_every_state_record_reads(path: Path) -> None:
 
 def test_register_slots() -> None:
     slots = load(StateRecordDeclaration, ISA / "state_records/USER/state_record.yaml").slots
-    assert all(isinstance(slot, StateRecordRegistersSlotDeclaration) for slot in slots)
     first, third = slots[0], slots[2]
     assert isinstance(first, StateRecordRegistersSlotDeclaration)
     assert isinstance(first.registers, SpecificationMemberSetDeclaration)
@@ -35,37 +34,28 @@ def test_register_slots() -> None:
     assert isinstance(third.registers, SpecificationReferenceDeclaration)
 
 
+def _fields(path: str, slot: int) -> list[StateRecordBitLayoutFieldDeclaration]:
+    record = load(StateRecordDeclaration, ISA / path / "state_record.yaml").slots[slot]
+    assert isinstance(record, StateRecordLayoutSlotDeclaration)
+    assert isinstance(record.layout, GenericBitLayoutPatternDeclaration)
+    return list(record.layout.fields)
+
+
 def test_value_and_presence_fields() -> None:
-    record = load(StateRecordDeclaration, ISA / "extensions/VECTOR/state_records/USER/state_record.yaml")
-    presence, status = record.slots[0], record.slots[1]
-    assert isinstance(presence, StateRecordLayoutSlotDeclaration)
-    assert isinstance(status, StateRecordLayoutSlotDeclaration)
-    vector = presence.layout.fields[0]
-    assert isinstance(vector, StateRecordPresenceBitLayoutFieldDeclaration) and vector.initial == 0
-    assert isinstance(status.layout.fields[0], StateValueBitLayoutFieldDeclaration)
+    vector = _fields("extensions/VECTOR/state_records/USER", 0)[0]
+    assert (vector.kind, vector.initial) == ("presence", 0)
+    status = _fields("extensions/VECTOR/state_records/USER", 1)[0]
+    assert status.kind == "value" and status.state is not None
 
 
 def test_presence_names_one_slot() -> None:
-    record = load(StateRecordDeclaration, ISA / "extensions/FP/state_records/USER/state_record.yaml")
-    slot = record.slots[-1]
-    assert isinstance(slot, StateRecordLayoutSlotDeclaration)
-    assert [
-        field.slots for field in slot.layout.fields if isinstance(field, StateRecordPresenceBitLayoutFieldDeclaration)
-    ][1:] == ["FFLAGS", "FSTATUS"]
+    fields = _fields("extensions/FP/state_records/USER", -1)
+    assert [field.slots for field in fields if field.kind == "presence"][1:] == ["FFLAGS", "FSTATUS"]
 
 
-@pytest.mark.parametrize(
-    "field",
-    [
-        {"kind": "presence", "slots": "A"},
-        {"kind": "presence", "slots": "A", "initial": 0, "state": "isa/registers/STATE/FLAGS"},
-        {"kind": "value"},
-        {"kind": "frame_type"},
-    ],
-    ids=["presence_without_initial", "presence_with_state", "value_without_state", "frame_kind"],
-)
-def test_rejects_a_field(field: dict[str, object]) -> None:
-    layout = {"pattern": "A", "fields": [{"name": "A", "letter": "A", "description": "d", **field}]}
+@pytest.mark.parametrize("kind", ["frame_type", "number"])
+def test_rejects_a_kind_of_another_layout(kind: str) -> None:
+    layout = {"pattern": "A", "fields": [{"name": "A", "letter": "A", "description": "d", "kind": kind}]}
     record = {"title": "t", "description": "d", "align": 8, "slots": [{"name": "S", "layout": layout}]}
     with pytest.raises(ValidationError):
         StateRecordDeclaration.model_validate(record)

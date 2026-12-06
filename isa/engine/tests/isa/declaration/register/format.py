@@ -1,11 +1,11 @@
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
 
+from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
 from bedrock.declaration.main import load
 from bedrock.isa.declaration.register.format import RegisterFormatDeclaration
-from tests.specification import ISA, item_files, read_mapping
+from tests.specification import ISA, item_files
 
 FILES = item_files(ISA.rglob("format.yaml"))
 
@@ -20,11 +20,5 @@ def test_every_format_reads(path: Path) -> None:
 
 
 def test_segment_layout() -> None:
-    format_ = load(RegisterFormatDeclaration, ISA / "registers/formats/SEGMENT/format.yaml")
-    assert len(format_.layout.fields) == 4
-
-
-def test_rejects_a_layout_reference() -> None:
-    data = read_mapping(ISA / "registers/formats/SEGMENT/format.yaml")
-    with pytest.raises(ValidationError):
-        RegisterFormatDeclaration.model_validate({**data, "layout": "isa/registers/formats/SEGMENT"})
+    layout = load(RegisterFormatDeclaration, ISA / "registers/formats/SEGMENT/format.yaml").layout
+    assert isinstance(layout, GenericBitLayoutPatternDeclaration) and len(layout.fields) == 4

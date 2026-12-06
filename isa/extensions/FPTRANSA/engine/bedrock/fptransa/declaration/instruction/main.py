@@ -1,10 +1,10 @@
-"""`instruction.yaml` of FPTRANSA: the FP keys and the accuracy contract."""
+"""An instruction of FPTRANSA: an FP instruction with its accuracy contract."""
 
 from bedrock.fp.declaration.instruction.main import InstructionDeclaration as FpInstructionDeclaration
-from bedrock.fptransa.declaration.instruction.accuracy_contract.main import AccuracyContractDeclaration
+from bedrock.fptransa.declaration.instruction.accuracy_contract.main import InstructionAccuracyContractDeclaration
 
 
 class InstructionDeclaration(FpInstructionDeclaration):
-    """An approximate transcendental instruction."""
+    """An instruction of FPTRANSA."""
 
-    accuracy_contract: AccuracyContractDeclaration
+    accuracy_contract: InstructionAccuracyContractDeclaration

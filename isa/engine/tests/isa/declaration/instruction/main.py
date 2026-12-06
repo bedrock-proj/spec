@@ -6,13 +6,10 @@ from pydantic import ValidationError
 from bedrock.declaration.main import load
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.flags.condition import InstructionFlagsConditionDeclaration
-from bedrock.isa.declaration.instruction.implicit.memory import InstructionImplicitMemoryDeclaration
-from bedrock.isa.declaration.instruction.implicit.register import InstructionImplicitRegisterDeclaration
-from bedrock.isa.declaration.instruction.implicit.stack import InstructionImplicitStackDeclaration
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
 from tests.specification import ISA
 
-# FP, FPTRANSA, VECTOR and VECTORFP read their instructions with their own types.
+# FP, FPTRANSA, VECTOR and VECTORFP add instruction keys or words, so they read their instructions with their own types.
 FILES = sorted(
     path
     for path in ISA.glob("**/instructions/*/instruction.yaml")
@@ -64,18 +61,15 @@ def test_alias_fixes_an_operand() -> None:
     assert (alias.name, alias.operand, alias.value) == ("REP", "cc", "T")
 
 
-def test_implicit_operands_by_kind() -> None:
+def test_implicit_operands_are_one_record() -> None:
     memory = _load("instructions/SAVE").implicit["memory"]
-    assert isinstance(memory, InstructionImplicitMemoryDeclaration) and memory.access == "write"
+    assert (memory.kind, memory.access, memory.register_) == ("memory", "write", None)
     assert any(
-        isinstance(implicit, InstructionImplicitRegisterDeclaration)
+        implicit.kind == "register" and implicit.register_ is not None
         for path in FILES
         for implicit in load(InstructionDeclaration, path).implicit.values()
     )
-    assert any(
-        isinstance(implicit, InstructionImplicitStackDeclaration)
-        for implicit in _load("extensions/CFI/instructions/PRET").implicit.values()
-    )
+    assert any(implicit.kind == "stack" for implicit in _load("extensions/CFI/instructions/PRET").implicit.values())
 
 
 def test_required_cpuid_is_a_reference() -> None:
@@ -84,9 +78,14 @@ def test_required_cpuid_is_a_reference() -> None:
     )
 
 
-def test_rejects_an_fp_key() -> None:
+@pytest.mark.parametrize(
+    "keys",
+    [{"fflags": {"write": {"OF": "accrued"}}}, {"accuracy_contract": {}}],
+    ids=["fp", "fptransa"],
+)
+def test_rejects_an_extension_key(keys: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
-        InstructionDeclaration.model_validate(_minimal(fflags={"write": {"OF": "accrued"}}))
+        InstructionDeclaration.model_validate(_minimal(**keys))
 
 
 def test_needs_forms() -> None:

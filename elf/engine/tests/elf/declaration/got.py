@@ -1,9 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
+from bedrock.declaration.assembly_string import AssemblyString
 from bedrock.declaration.main import load
 from bedrock.elf.declaration.got import GotDeclaration, GotRelaxationDeclaration
-from bedrock.isa.declaration.assembly_string import AssemblyString
 from tests.specification import ELF
 
 

@@ -4,8 +4,6 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.main import load
-from bedrock.isa.declaration.instruction.implicit.memory import InstructionImplicitMemoryDeclaration
-from bedrock.isa.declaration.instruction.implicit.register import InstructionImplicitRegisterDeclaration
 from bedrock.vector.declaration.instruction.main import InstructionDeclaration
 from tests.specification import ISA
 
@@ -22,11 +20,10 @@ def test_every_instruction_reads(path: Path) -> None:
     load(InstructionDeclaration, path)
 
 
-def test_implicit_operands_by_kind() -> None:
+def test_implicit_operands_are_one_record() -> None:
     vsave = load(InstructionDeclaration, VECTOR / "instructions/VSAVE/instruction.yaml").implicit
-    memory = vsave["memory"]
-    assert isinstance(memory, InstructionImplicitMemoryDeclaration) and memory.access == "write"
-    assert isinstance(vsave["vector_modified"], InstructionImplicitRegisterDeclaration)
+    assert (vsave["memory"].kind, vsave["memory"].access) == ("memory", "write")
+    assert vsave["vector_modified"].kind == "register"
 
 
 def test_rejects_an_fp_key() -> None:

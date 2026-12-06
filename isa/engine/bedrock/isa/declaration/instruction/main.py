@@ -10,15 +10,15 @@ from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.alias import InstructionAliasDeclaration
 from bedrock.isa.declaration.instruction.flags.main import InstructionFlagsDeclaration
-from bedrock.isa.declaration.instruction.form.fixed.main import InstructionFormFixedOperandDeclaration
+from bedrock.isa.declaration.instruction.form.fixed import GenericInstructionFormFixedOperandDeclaration
 from bedrock.isa.declaration.instruction.form.main import GenericInstructionFormDeclaration, InstructionFormDeclaration
-from bedrock.isa.declaration.instruction.form.payload.main import InstructionFormPayloadOperandDeclaration
-from bedrock.isa.declaration.instruction.implicit.main import InstructionImplicitDeclaration
+from bedrock.isa.declaration.instruction.form.payload import GenericInstructionFormPayloadOperandDeclaration
+from bedrock.isa.declaration.instruction.implicit import InstructionImplicitDeclaration
 
 FormT = TypeVar(
     "FormT",
     bound=GenericInstructionFormDeclaration[
-        InstructionFormFixedOperandDeclaration, InstructionFormPayloadOperandDeclaration
+        GenericInstructionFormFixedOperandDeclaration[object], GenericInstructionFormPayloadOperandDeclaration[object]
     ],
     covariant=True,
 )
@@ -34,16 +34,16 @@ class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
     title: LatexString
     description: LatexString
     repeat: Literal["rep", "repcc"] | None = None
-    # `computed` is a reserved word, never an operand name; trying it first keeps it the word.
+    # `computed` is a reserved word, never an operand name (D9); trying it first keeps it the word.
     repcc_observes: Annotated[Literal["computed"] | str | None, Field(union_mode="left_to_right")] = None
     privilege: Literal["supervisor"] | None = None
     required_cpuid: SpecificationReferenceDeclaration | None = None
     aliases: Sequence[InstructionAliasDeclaration] = ()
     flags: InstructionFlagsDeclaration | None = None
-    implicit: Mapping[str, InstructionImplicitDeclaration] = {}
     operands: Mapping[str, LatexString] = {}
+    implicit: Mapping[str, InstructionImplicitDeclaration] = {}
     forms: Sequence[FormT]
 
 
 class InstructionDeclaration(GenericInstructionDeclaration[InstructionFormDeclaration]):
-    """An instruction of the base module, or of a module that adds no instruction keys."""
+    """An instruction of a module that adds no instruction keys or words (the base module, CFI, WAIT)."""

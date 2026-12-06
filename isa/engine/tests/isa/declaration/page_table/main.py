@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
 from bedrock.declaration.main import load
 from bedrock.isa.declaration.page_table.main import PageTableDeclaration, PageTableFormatDeclaration
 from tests.specification import ISA
@@ -14,7 +15,9 @@ def test_page_table_reads() -> None:
 
 
 def test_index_fields_are_the_levels_in_pattern_order() -> None:
-    fields = load(PageTableDeclaration, ISA / "page_table.yaml").linear_address.fields
+    layout = load(PageTableDeclaration, ISA / "page_table.yaml").linear_address
+    assert isinstance(layout, GenericBitLayoutPatternDeclaration)
+    fields = layout.fields
     assert [field.name for field in fields if field.kind == "index"] == ["L4", "L3", "L2", "L1"]
     assert (fields[0].kind, fields[-1].kind) == ("sign", "offset")
 
