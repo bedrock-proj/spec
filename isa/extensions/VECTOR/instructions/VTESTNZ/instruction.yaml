@@ -8,61 +8,60 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   lhs: 'The first operand of the AND that VTESTNZ tests.'
   rhs: 'The second operand of the AND that VTESTNZ tests.'
   dst: 'The predicate register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111011000zz01ppppqqqqvvvvvwwwww"
+    encoding: "111111011000zz01ppppqqqqvvvvvwwwww"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      q:
-        name: dst
+      - operand: dst
+        letter: q
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: lhs
+      - operand: lhs
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      w:
-        name: rhs
+      - operand: rhs
+        letter: w
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
     syntax: "VTESTNZ.{size} {govern}, {lhs}, {rhs}, {dst}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110000000101001zzppppqqqqvvvvveeeeeee"
+    encoding: "11111110000000101001zzppppqqqqvvvvveeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      q:
-        name: dst
+      - operand: dst
+        letter: q
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: lhs
+      - operand: lhs
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      e:
-        name: rhs
+      - operand: rhs
+        letter: e
         kind: ea
         profile: isa/extensions/VECTOR/ea/VEA
         role: value

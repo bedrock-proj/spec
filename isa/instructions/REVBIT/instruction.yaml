@@ -4,18 +4,18 @@ repeat: repcc
 repcc_observes: dst
 required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#REVBIT
 operands:
+  size: 'The operation size.'
   dst: 'The value whose bits REVBIT reverses, and the location of the result.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111000101010110zz0000000000dddd"
+    encoding: "111111000101010110zz0000000000dddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size

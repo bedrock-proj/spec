@@ -5,12 +5,10 @@ operands:
   asid: 'The 16-bit ASID whose translations INVASID invalidates.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "111011110000000100"
-        bytes:
-          asid: 2
+    encoding: "111011110000000100"
     payload:
-      asid:
+      - operand: asid
         kind: immediate
+        bytes: 2
         signed: false
     syntax: "INVASID {asid}"

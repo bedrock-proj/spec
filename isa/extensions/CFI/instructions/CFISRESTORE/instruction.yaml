@@ -11,11 +11,10 @@ operands:
   record: 'The general register that holds the address of the record.'
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "0111000010rrrr"
+    encoding: "0111000010rrrr"
     fields:
-      r:
-        name: record
+      - operand: record
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         role: address

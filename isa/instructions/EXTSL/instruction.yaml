@@ -3,67 +3,65 @@ description: Sign-extends the selected source width to a longword EA destination
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The value that EXTSL extends.'
   dst: 'The location that receives the extended value.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100110100111sssseeeeeee"
+    encoding: "111100110100111sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#L
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTSL.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100110101111sssseeeeeee"
+    encoding: "111100110101111sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#L
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#W
     syntax: "EXTSL.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11110000010zsssssssddddddd"
+    encoding: "11110000010zsssssssddddddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BW
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value

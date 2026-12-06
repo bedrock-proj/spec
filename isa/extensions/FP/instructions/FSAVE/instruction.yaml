@@ -15,11 +15,10 @@ operands:
   record: 'The register that holds the address of the record.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101011100rrrr"
+    encoding: "11101101011100rrrr"
     fields:
-      r:
-        name: record
+      - operand: record
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         role: address

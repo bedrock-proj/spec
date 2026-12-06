@@ -8,18 +8,18 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   dst: 'The vector register that receives the indices.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11111010011010zz00001vvvvv"
+    encoding: "11111010011010zz00001vvvvv"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size

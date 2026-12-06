@@ -13,82 +13,79 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The value that FCVTUS converts.'
   dst: 'Receives the converted value.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101110101000zzssssdddd"
+    encoding: "1111101110101000zzssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "FCVTUS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101110101001zzssssdddd"
+    encoding: "1111101110101001zzssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
     syntax: "FCVTUS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101100110zzddddeeeeeee"
+    encoding: "1111101100110zzddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
     syntax: "FCVTUS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101100111zzsssseeeeeee"
+    encoding: "1111101100111zzsssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value

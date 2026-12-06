@@ -6,18 +6,17 @@ operands:
   dst: 'The register pair that receives the value.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111000101010111000000dddeeeeeee"
+    encoding: "111111000101010111000000dddeeeeeee"
     fields:
-      e:
-        name: memory
+      - operand: memory
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: dst
         excluded: [isa/ea/EA/IMM]
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register_pair
         group: isa/registers/GENERAL
         width: isa/size#Q

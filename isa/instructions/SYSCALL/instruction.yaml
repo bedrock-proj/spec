@@ -6,6 +6,5 @@ implicit:
     register: isa/registers/STATE/STATUS
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0000101"
+    encoding: "0000101"
     syntax: "SYSCALL"

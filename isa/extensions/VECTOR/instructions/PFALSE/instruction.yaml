@@ -11,11 +11,10 @@ operands:
   dst: 'The predicate register that PFALSE clears.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101001110000000001pppp"
+    encoding: "1111101001110000000001pppp"
     fields:
-      p:
-        name: dst
+      - operand: dst
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
     syntax: "PFALSE {dst}"

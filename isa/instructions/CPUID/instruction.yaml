@@ -4,11 +4,10 @@ operands:
   query: 'The query selector, and the register that receives the 64-bit result of the query.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101000000rrrr"
+    encoding: "11101101000000rrrr"
     fields:
-      r:
-        name: query
+      - operand: query
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

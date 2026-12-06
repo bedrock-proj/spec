@@ -1,9 +1,12 @@
 bytes: 32
 align: 16
 forms:
-  default:
-    - "JMP.Q [PC + function@gotpcrel64]"
-  CFI:
-    - "CFILAND"
-    - "JMP.Q [PC + function@gotpcrel64]"
+  - name: default
+    instructions:
+      - "JMP.Q [PC + function@gotpcrel64]"
+  - name: CFI
+    selector: elf/properties#GNU_PROPERTY_BEDROCK_FEATURE_1_AND.GNU_PROPERTY_BEDROCK_FEATURE_1_CFI
+    instructions:
+      - "CFILAND"
+      - "JMP.Q [PC + function@gotpcrel64]"
 padding: "NOP"

@@ -16,11 +16,10 @@ operands:
   dst: 'The pair of F registers that receives the popped record.'
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0101iii"
+    encoding: "0101iii"
     fields:
-      i:
-        name: dst
+      - operand: dst
+        letter: i
         kind: register_pair
         group: isa/extensions/FP/registers/FLOAT
         width: isa/size#Q

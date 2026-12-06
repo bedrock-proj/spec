@@ -21,44 +21,43 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   lhs: 'The value that FCMP compares.'
   rhs: 'The value that FCMP compares $\mathtt{lhs}$ with.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "101000z111ssssdddd"
+    encoding: "101000z111ssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: rhs
+      - operand: rhs
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: lhs
+      - operand: lhs
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
     syntax: "FCMP.{size} {rhs}, {lhs}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111100100z0111ddddeeeeeee"
+    encoding: "1111100100z0111ddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      e:
-        name: rhs
+      - operand: rhs
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
-      d:
-        name: lhs
+      - operand: lhs
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size

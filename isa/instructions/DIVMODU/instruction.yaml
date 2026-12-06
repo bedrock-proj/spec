@@ -3,30 +3,30 @@ description: Divides the unsigned dividend in the quotient register by the sourc
 repeat: repcc
 repcc_observes: quotient
 operands:
+  size: 'The operation size.'
   src: 'The divisor.'
   quotient: 'The dividend, and the location that receives the quotient.'
   remainder: 'The location that receives the remainder.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111100010001zz001qqqqrrrreeeeeee"
+    encoding: "11111100010001zz001qqqqrrrreeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      q:
-        name: quotient
+      - operand: quotient
+        letter: q
         kind: register
         group: isa/registers/GENERAL
         width: size
-      r:
-        name: remainder
+      - operand: remainder
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
@@ -35,25 +35,24 @@ forms:
     overlaps:
       - operands: [quotient, remainder]
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111100000000zz001001eeeeqqqqrrrr"
+    encoding: "11111100000000zz001001eeeeqqqqrrrr"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: register
         group: isa/registers/GENERAL
         width: size
-      q:
-        name: quotient
+      - operand: quotient
+        letter: q
         kind: register
         group: isa/registers/GENERAL
         width: size
-      r:
-        name: remainder
+      - operand: remainder
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: size

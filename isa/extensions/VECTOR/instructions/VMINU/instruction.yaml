@@ -5,29 +5,29 @@ implicit:
     kind: register
     register: isa/registers/STATE/VSTATUS
 operands:
+  size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The second operand of each element.'
   dst: 'The first operand of each element, and the location that receives the results.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111101111000101zz0ppppvvvvvwwwww"
+    encoding: "11111101111000101zz0ppppvvvvvwwwww"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      w:
-        name: dst
+      - operand: dst
+        letter: w
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
@@ -37,24 +37,23 @@ forms:
         register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "VMINU.{size} {govern}, {src}, {dst}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110000000100001zz0001ppppvvvvveeeeeee"
+    encoding: "11111110000000100001zz0001ppppvvvvveeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/VECTOR/ea/VEA
         role: value
@@ -65,24 +64,23 @@ forms:
         register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "VMINU.{size} {govern}, {src}, {dst}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110000000100001zz0010ppppvvvvveeeeeee"
+    encoding: "11111110000000100001zz0010ppppvvvvveeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/extensions/VECTOR/ea/VEA
         role: value

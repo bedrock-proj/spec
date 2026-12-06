@@ -5,52 +5,51 @@ implicit:
     kind: register
     register: isa/registers/STATE/VSTATUS
 operands:
+  size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The elements that VREDMINS combines.'
   dst: 'The general register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111101111110100zz01pppprrrrvvvvv"
+    encoding: "11111101111110100zz01pppprrrrvvvvv"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      r:
-        name: dst
+      - operand: dst
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     syntax: "VREDMINS.{size} {govern}, {src}, {dst}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110000000101110zz00001pppprrrreeeeeee"
+    encoding: "11111110000000101110zz00001pppprrrreeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      r:
-        name: dst
+      - operand: dst
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/VECTOR/ea/VEA
         role: value

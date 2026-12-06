@@ -13,11 +13,10 @@ operands:
   dst: 'The register pair that receives the values that POPP reads from stack memory.'
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0011iii"
+    encoding: "0011iii"
     fields:
-      i:
-        name: dst
+      - operand: dst
+        letter: i
         kind: register_pair
         group: isa/registers/GENERAL
         width: isa/size#Q

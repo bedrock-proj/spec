@@ -8,61 +8,70 @@ implicit:
     kind: register
     register: isa/registers/SPECIAL/PC
 operands:
+  size: 'The operation size.'
   cc: 'The condition that selects whether Jcc transfers control.'
   target: 'The address that Jcc transfers control to when the condition is true.'
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "11cccciiiiiiii"
+    encoding: "11cccciiiiiiii"
     fields:
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           start: 0x2
           end: 0xf
-      i:
-        name: target
+      - operand: target
+        letter: i
         kind: relative_target
     syntax: "J{cc} {target}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101110000010cccc"
-        bytes:
-          target: 2
-      - encoding: "11101110000011cccc"
-        bytes:
-          target: 4
+    encoding: "11101110000010cccc"
     fields:
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           start: 0x2
           end: 0xf
     payload:
-      target:
+      - operand: target
         kind: relative_target
+        bytes: 2
     syntax: "J{cc} {target}"
-  - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11110110001001zcccceeeeeee"
+  - opcode_space: isa/opcode_space#MEDIUM
+    encoding: "11101110000011cccc"
     fields:
-      z:
-        name: size
-        kind: size
-        table: isa/size#SIZE_LQ
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           start: 0x2
           end: 0xf
-      e:
-        name: target
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 4
+    syntax: "J{cc} {target}"
+  - opcode_space: isa/opcode_space#LONG
+    encoding: "11110110001001zcccceeeeeee"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: isa/size#SIZE_LQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      - operand: target
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: control_target
@@ -70,22 +79,21 @@ forms:
         excluded: [isa/ea/EA/IMM]
     syntax: "J{cc}.{size} {target}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11110110011000001zccccrrrr"
+    encoding: "11110110011000001zccccrrrr"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_LQ
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           start: 0x2
           end: 0xf
-      r:
-        name: target
+      - operand: target
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: size

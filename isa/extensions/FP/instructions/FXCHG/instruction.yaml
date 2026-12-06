@@ -10,16 +10,15 @@ operands:
   second: 'The other of the two F registers that FXCHG exchanges.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1010100000llllrrrr"
+    encoding: "1010100000llllrrrr"
     fields:
-      l:
-        name: first
+      - operand: first
+        letter: l
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/size#Q
-      r:
-        name: second
+      - operand: second
+        letter: r
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/size#Q

@@ -15,44 +15,43 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The second value that FMIN compares.'
   dst: 'The first value that FMIN compares, and the register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "101110z001ssssdddd"
+    encoding: "101110z001ssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
     syntax: "FMIN.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111100101z1001ddddeeeeeee"
+    encoding: "1111100101z1001ddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size

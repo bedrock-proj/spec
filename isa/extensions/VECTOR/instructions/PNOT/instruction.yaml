@@ -11,11 +11,10 @@ operands:
   dst: 'The predicate that PNOT complements, and the predicate register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101001110000000010pppp"
+    encoding: "1111101001110000000010pppp"
     fields:
-      p:
-        name: dst
+      - operand: dst
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
     syntax: "PNOT {dst}"

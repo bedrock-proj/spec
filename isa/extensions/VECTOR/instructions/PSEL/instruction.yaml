@@ -13,19 +13,18 @@ operands:
   dst: 'The bits that PSEL keeps where $\mathtt{control}$ is 0, and the predicate register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "1111110111111100000000ppppqqqqhhhh"
+    encoding: "1111110111111100000000ppppqqqqhhhh"
     fields:
-      p:
-        name: control
+      - operand: control
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      q:
-        name: src
+      - operand: src
+        letter: q
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      h:
-        name: dst
+      - operand: dst
+        letter: h
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
     syntax: "PSEL {control}, {src}, {dst}"

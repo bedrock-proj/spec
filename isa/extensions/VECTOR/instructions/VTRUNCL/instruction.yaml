@@ -8,30 +8,30 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The vector register whose elements VTRUNCL truncates.'
   dst: 'The vector register that receives the truncated values.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111101111010000zz1ppppvvvvvwwwww"
+    encoding: "11111101111010000zz1ppppvvvvvwwwww"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
         allowed: Q
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      w:
-        name: dst
+      - operand: dst
+        letter: w
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: isa/size#L

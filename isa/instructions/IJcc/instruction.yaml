@@ -14,58 +14,56 @@ operands:
   target: 'The address that IJcc transfers control to.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111000100110cccciiiibbbbeeeeeee"
+    encoding: "111111000100110cccciiiibbbbeeeeeee"
     fields:
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           - 0x0
           - start: 0x2
             end: 0xf
-      i:
-        name: index
+      - operand: index
+        letter: i
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      b:
-        name: bound
+      - operand: bound
+        letter: b
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      e:
-        name: target
+      - operand: target
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: control_target
         width: isa/size#Q
     syntax: "IJ{cc} {index}, {bound}, {target}"
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111000000100000cccciiiibbbbeeee"
+    encoding: "111111000000100000cccciiiibbbbeeee"
     fields:
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           - 0x0
           - start: 0x2
             end: 0xf
-      i:
-        name: index
+      - operand: index
+        letter: i
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      b:
-        name: bound
+      - operand: bound
+        letter: b
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      e:
-        name: target
+      - operand: target
+        letter: e
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

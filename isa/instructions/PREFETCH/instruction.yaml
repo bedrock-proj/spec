@@ -5,11 +5,10 @@ operands:
   src: 'The byte that PREFETCH names for the hint. PREFETCH uses only its address.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101001000eeeeeee"
+    encoding: "11101001000eeeeeee"
     fields:
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: address

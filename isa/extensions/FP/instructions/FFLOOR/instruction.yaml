@@ -15,63 +15,61 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The value that FFLOOR rounds.'
   dst: 'Receives the integral value.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "101010z111ssssdddd"
+    encoding: "101010z111ssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
     syntax: "FFLOOR.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111100100z1111ddddeeeeeee"
+    encoding: "1111100100z1111ddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
     syntax: "FFLOOR.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111100100z1010sssseeeeeee"
+    encoding: "1111100100z1010sssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value

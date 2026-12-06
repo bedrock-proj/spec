@@ -15,11 +15,10 @@ operands:
   src: 'The general register whose low bits WRFFLAGS writes to FFLAGS.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101001011ssss"
+    encoding: "11101101001011ssss"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#W

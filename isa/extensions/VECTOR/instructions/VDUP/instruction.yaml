@@ -8,109 +8,101 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The value that VDUP writes to every element.'
   dst: 'The vector register that receives the elements.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11111010010010zz0rrrrvvvvv"
+    encoding: "11111010010010zz0rrrrvvvvv"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      r:
-        name: src
+      - operand: src
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: size
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
     syntax: "VDUP.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110100110100000010vvvvv"
-        bytes:
-          src: 1
+    encoding: "111110100110100000010vvvvv"
     fields:
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
     payload:
-      src:
+      - operand: src
         kind: immediate
+        bytes: 1
         signed: false
         width: size
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "VDUP.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110100110100100010vvvvv"
-        bytes:
-          src: 2
+    encoding: "111110100110100100010vvvvv"
     fields:
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
     payload:
-      src:
+      - operand: src
         kind: immediate
+        bytes: 2
         signed: false
         width: size
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#W
     syntax: "VDUP.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110100110101000010vvvvv"
-        bytes:
-          src: 4
+    encoding: "111110100110101000010vvvvv"
     fields:
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
     payload:
-      src:
+      - operand: src
         kind: immediate
+        bytes: 4
         signed: false
         width: size
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#L
     syntax: "VDUP.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110100110101100010vvvvv"
-        bytes:
-          src: 8
+    encoding: "111110100110101100010vvvvv"
     fields:
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
     payload:
-      src:
+      - operand: src
         kind: immediate
+        bytes: 8
         signed: false
         width: size
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#Q
     syntax: "VDUP.{size} {src}, {dst}"

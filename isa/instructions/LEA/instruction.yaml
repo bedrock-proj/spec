@@ -3,44 +3,43 @@ description: Computes the source effective address without reading memory and wr
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The effective address whose offset LEA writes, or the register that LEA copies.'
   dst: 'The register that receives the offset or the value.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "00111zzddddeeeeeee"
+    encoding: "00111zzddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: address
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "LEA.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "10011zz010ssssdddd"
+    encoding: "10011zz010ssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size

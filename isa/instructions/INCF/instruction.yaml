@@ -9,18 +9,18 @@ flags:
     C: computed
     V: computed
 operands:
+  size: 'The operation size.'
   dst: 'The value that INCF increments, and the location of the result.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1110110000zz01rrrr"
+    encoding: "1110110000zz01rrrr"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      r:
-        name: dst
+      - operand: dst
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: size

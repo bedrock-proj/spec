@@ -2,11 +2,11 @@ title: "Register Displaced Memory"
 kind: memory
 description: Register base plus a displacement.
 fields:
-  r:
-    name: base
+  - name: base
+    letter: r
     group: isa/registers/GENERAL
-  d:
-    name: size
+  - name: size
+    letter: d
     kind: size
     table: isa/size#SIZE_BWLQ
 address:

@@ -21,33 +21,32 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The value that FTEST compares with positive zero.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111101100000000000zeeeeeee"
+    encoding: "111101100000000000zeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
     syntax: "FTEST.{size} {src}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101100100z01ssss"
+    encoding: "11101100100z01ssss"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size

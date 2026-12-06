@@ -19,6 +19,5 @@ implicit:
     record: isa/stack_records/LONG_RETURN
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0000011"
+    encoding: "0000011"
     syntax: "LRET"

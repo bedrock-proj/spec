@@ -2,8 +2,8 @@ title: "Floating-Point Immediate"
 kind: float_immediate
 description: Floating-point immediate. Either format is valid for an S or D instruction and converts to the operation format.
 fields:
-  d:
-    name: size
+  - name: size
+    letter: d
     kind: size
     table: isa/extensions/FP/size#SIZE_HSD
     allowed: [S, D]

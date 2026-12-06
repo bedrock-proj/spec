@@ -3,6 +3,5 @@ description: Invalidates all TLB entries.
 privilege: supervisor
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "111011110000000101"
+    encoding: "111011110000000101"
     syntax: "INVTLB"

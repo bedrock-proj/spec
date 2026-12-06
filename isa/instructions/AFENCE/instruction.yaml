@@ -2,6 +2,5 @@ title: "Address Fence"
 description: Orders prior memory operations before later memory operations.
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0001100"
+    encoding: "0001100"
     syntax: "AFENCE"

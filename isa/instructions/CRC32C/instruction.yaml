@@ -4,25 +4,25 @@ repeat: repcc
 repcc_observes: dst
 required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#CRC
 operands:
+  size: 'The operation size.'
   src: 'The data that CRC32C consumes.'
   dst: 'The accumulator in its low 32 bits, and the location that receives the new accumulator.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111000101011010zz000ddddeeeeeee"
+    encoding: "111111000101011010zz000ddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#L

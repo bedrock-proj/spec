@@ -3,252 +3,241 @@ description: Sign-extends the selected source width to a quadword destination.
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The value that EXTSQ extends.'
   dst: 'The location that receives the extended value.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1000100110ssssdddd"
+    encoding: "1000100110ssssdddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1000101110ssssdddd"
+    encoding: "1000101110ssssdddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#W
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "100010ssssdddd"
+    encoding: "100010ssssdddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#L
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100110000110sssseeeeeee"
+    encoding: "111100110000110sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#Q
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1101100ddddeeeeeee"
+    encoding: "1101100ddddeeeeeee"
     fields:
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100110001110sssseeeeeee"
+    encoding: "111100110001110sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#Q
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#W
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1101101ddddeeeeeee"
+    encoding: "1101101ddddeeeeeee"
     fields:
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#W
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100110010110sssseeeeeee"
+    encoding: "111100110010110sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#Q
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#L
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1101110ddddeeeeeee"
+    encoding: "1101110ddddeeeeeee"
     fields:
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#L
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100000110sssssssddddddd"
+    encoding: "111100000110sssssssddddddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#Q
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100000111sssssssddddddd"
+    encoding: "111100000111sssssssddddddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#Q
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#W
     syntax: "EXTSQ.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100001000sssssssddddddd"
+    encoding: "111100001000sssssssddddddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#Q
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#L
     syntax: "EXTSQ.{size} {src}, {dst}"

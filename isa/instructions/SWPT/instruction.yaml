@@ -12,11 +12,10 @@ operands:
   src: 'The new value of $\mathtt{PTCR}$.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101001001pppp"
+    encoding: "11101101001001pppp"
     fields:
-      p:
-        name: src
+      - operand: src
+        letter: p
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

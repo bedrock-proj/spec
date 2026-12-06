@@ -4,8 +4,8 @@ description: "Register base with postincrement in the default data segment, DS."
 variants:
   - encoding: "1bbbb100"
 fields:
-  b:
-    name: base
+  - name: base
+    letter: b
     group: isa/registers/GENERAL
 address:
   base:

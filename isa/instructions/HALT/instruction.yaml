@@ -13,6 +13,5 @@ implicit:
     register: isa/control_registers/ITOP
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "10111000000000"
+    encoding: "10111000000000"
     syntax: "HALT"

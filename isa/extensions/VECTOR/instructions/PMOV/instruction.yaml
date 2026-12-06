@@ -9,18 +9,17 @@ operands:
   dst: 'The location that receives the predicate value.'
 forms:
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "1111111000000011000000000000000ppppeeeeeee"
+    encoding: "1111111000000011000000000000000ppppeeeeeee"
     fields:
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: dst
         excluded: [isa/ea/EA/IMM]
-      p:
-        name: dst
+      - operand: dst
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
     implicit:
@@ -29,15 +28,14 @@ forms:
         register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "PMOV {src}, {dst}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "1111111000000011000000000000001ppppeeeeeee"
+    encoding: "1111111000000011000000000000001ppppeeeeeee"
     fields:
-      p:
-        name: src
+      - operand: src
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value

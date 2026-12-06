@@ -5,27 +5,27 @@ implicit:
     kind: register
     register: isa/registers/STATE/VSTATUS
 operands:
+  size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The elements that VREVBYTE reads, in the forms that have it.'
   dst: 'The location that receives the results, and in the form VREVBYTE $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VREVBYTE reads.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11111010000101zz0ppppvvvvv"
+    encoding: "11111010000101zz0ppppvvvvv"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
         allowed:
           start: 0x1
           end: 0x3
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
@@ -35,27 +35,26 @@ forms:
         register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "VREVBYTE.{size} {govern}, {dst}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110000000100100zz0101ppppvvvvveeeeeee"
+    encoding: "11111110000000100100zz0101ppppvvvvveeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
         allowed:
           start: 0x1
           end: 0x3
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/VECTOR/ea/VEA
         role: value
@@ -66,27 +65,26 @@ forms:
         register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "VREVBYTE.{size} {govern}, {src}, {dst}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110000000100100zz0110ppppvvvvveeeeeee"
+    encoding: "11111110000000100100zz0110ppppvvvvveeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
         allowed:
           start: 0x1
           end: 0x3
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/extensions/VECTOR/ea/VEA
         role: value

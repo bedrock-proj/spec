@@ -8,11 +8,10 @@ operands:
   dst: 'Receives the value of the timebase.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101001000dddd"
+    encoding: "11101101001000dddd"
     fields:
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

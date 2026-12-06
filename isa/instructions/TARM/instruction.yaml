@@ -19,16 +19,15 @@ operands:
   identity: 'The interrupt identity that the timer posts.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1100000100ddddiiii"
+    encoding: "1100000100ddddiiii"
     fields:
-      d:
-        name: deadline
+      - operand: deadline
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      i:
-        name: identity
+      - operand: identity
+        letter: i
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

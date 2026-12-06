@@ -3,32 +3,31 @@ description: Writes the selected-width bitwise complement of the destination.
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   dst: 'The value that NOT complements, and the location of the result.'
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "10100z0101rrrr"
+    encoding: "10100z0101rrrr"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_LQ
-      r:
-        name: dst
+      - operand: dst
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "NOT.{size} {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11100zz1100eeeeeee"
+    encoding: "11100zz1100eeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value

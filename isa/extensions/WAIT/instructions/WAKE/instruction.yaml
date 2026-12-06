@@ -4,11 +4,10 @@ operands:
   address: 'The location whose physical address selects the monitors that WAKE disarms. WAKE uses only its address.'
 forms:
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110010001000000000000000000000eeeeeee"
+    encoding: "11111110010001000000000000000000000eeeeeee"
     fields:
-      e:
-        name: address
+      - operand: address
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: address

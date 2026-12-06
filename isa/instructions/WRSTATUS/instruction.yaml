@@ -9,11 +9,10 @@ operands:
   src: 'The new value of $\mathtt{STATUS}$.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101010010ssss"
+    encoding: "11101101010010ssss"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#W

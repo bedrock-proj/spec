@@ -4,11 +4,11 @@ description: "Explicit segment with a register base."
 variants:
   - encoding: "0sssbbbb"
 fields:
-  s:
-    name: segment
+  - name: segment
+    letter: s
     group: isa/registers/SEGMENT
-  b:
-    name: base
+  - name: base
+    letter: b
     group: isa/registers/GENERAL
 address:
   segment:

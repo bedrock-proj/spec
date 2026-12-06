@@ -3,44 +3,43 @@ description: Writes the remainder of the signed division of the destination by t
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The divisor.'
   dst: 'The dividend, and the location that receives the remainder.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111001011zz011ddddeeeeeee"
+    encoding: "1111001011zz011ddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "MODS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "10011zz011ssssdddd"
+    encoding: "10011zz011ssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size

@@ -3,44 +3,43 @@ description: Writes the signed greater of source and destination to the destinat
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The value that MAXS compares with $\mathtt{dst}$.'
   dst: 'The other value of the comparison, and the location that receives the greater value.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111001001zz010ddddeeeeeee"
+    encoding: "1111001001zz010ddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "MAXS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111001101zz010sssseeeeeee"
+    encoding: "1111001101zz010sssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
@@ -48,20 +47,19 @@ forms:
         excluded: [isa/ea/EA/IMM]
     syntax: "MAXS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "10001zz010ssssdddd"
+    encoding: "10001zz010ssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size

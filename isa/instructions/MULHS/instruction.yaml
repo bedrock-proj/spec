@@ -3,25 +3,25 @@ description: Writes the high half of the signed product of the 64-bit destinatio
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The multiplier.'
   dst: 'The multiplicand, and the location that receives the high half of the product.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1100011011ssssdddd"
+    encoding: "1100011011ssssdddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#Q
     syntax: "MULHS.{size} {src}, {dst}"

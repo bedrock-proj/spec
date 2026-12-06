@@ -7,6 +7,5 @@ implicit:
     register: isa/registers/INTERNAL/DEADLINE_CONTROL
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "10111000000010"
+    encoding: "10111000000010"
     syntax: "TCANCEL"

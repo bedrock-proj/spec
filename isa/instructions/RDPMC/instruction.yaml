@@ -5,18 +5,16 @@ operands:
   dst: 'Receives the 64-bit value of the counter.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101000101dddd"
-        bytes:
-          counter_id: 2
+    encoding: "11101101000101dddd"
     fields:
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     payload:
-      counter_id:
+      - operand: counter_id
         kind: cpuid_index
+        bytes: 2
         leaf: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS
     syntax: "RDPMC {counter_id}, {dst}"

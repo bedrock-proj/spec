@@ -13,61 +13,57 @@ operands:
   value: 'The Q value that holds the selected bit.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100110000011bbbbeeeeeee"
+    encoding: "111100110000011bbbbeeeeeee"
     fields:
-      b:
-        name: bit
+      - operand: bit
+        letter: b
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      e:
-        name: value
+      - operand: value
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#Q
     syntax: "BTEST {bit}, {value}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111011100011iiiiiieeeeeee"
+    encoding: "1111011100011iiiiiieeeeeee"
     fields:
-      i:
-        name: bit
+      - operand: bit
+        letter: i
         kind: immediate
         signed: false
-      e:
-        name: value
+      - operand: value
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#Q
     syntax: "BTEST {bit}, {value}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1000000011bbbbeeee"
+    encoding: "1000000011bbbbeeee"
     fields:
-      b:
-        name: bit
+      - operand: bit
+        letter: b
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      e:
-        name: value
+      - operand: value
+        letter: e
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     syntax: "BTEST {bit}, {value}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111011001101011eeeeiiiiii"
+    encoding: "1111011001101011eeeeiiiiii"
     fields:
-      i:
-        name: bit
+      - operand: bit
+        letter: i
         kind: immediate
         signed: false
-      e:
-        name: value
+      - operand: value
+        letter: e
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

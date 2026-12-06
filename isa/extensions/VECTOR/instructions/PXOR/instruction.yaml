@@ -12,15 +12,14 @@ operands:
   dst: 'The first operand, and the predicate register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110100101100010ppppqqqq"
+    encoding: "111110100101100010ppppqqqq"
     fields:
-      p:
-        name: src
+      - operand: src
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      q:
-        name: dst
+      - operand: dst
+        letter: q
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
     syntax: "PXOR {src}, {dst}"

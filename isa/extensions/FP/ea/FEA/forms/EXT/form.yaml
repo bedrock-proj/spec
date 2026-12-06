@@ -2,8 +2,8 @@ title: "Extended-Descriptor Escape"
 kind: escape
 description: Extended descriptor bytes follow, then the displacement this encoding selects.
 fields:
-  d:
-    name: size
+  - name: size
+    letter: d
     kind: size
     table: isa/size#SIZE_BWLQ
 variants:

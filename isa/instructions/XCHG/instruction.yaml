@@ -2,43 +2,42 @@ title: "Exchange"
 description: Exchanges two operand values at the selected size and commits both writes together.
 repeat: rep
 operands:
+  size: 'The operation size.'
   first: 'One of the two values that XCHG exchanges.'
   second: 'The other of the two values that XCHG exchanges.'
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "01000zssssdddd"
+    encoding: "01000zssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_LQ
-      s:
-        name: first
+      - operand: first
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: second
+      - operand: second
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "XCHG.{size} {first}, {second}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111001111zz011sssseeeeeee"
+    encoding: "1111001111zz011sssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: first
+      - operand: first
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: second
+      - operand: second
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
@@ -46,22 +45,21 @@ forms:
         excluded: [isa/ea/EA/IMM]
     syntax: "XCHG.{size} {first}, {second}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111001000zz001ddddeeeeeee"
+    encoding: "1111001000zz001ddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: first
+      - operand: first
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
         excluded: [isa/ea/EA/IMM]
-      d:
-        name: second
+      - operand: second
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size

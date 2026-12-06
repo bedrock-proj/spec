@@ -4,25 +4,25 @@ privilege: supervisor
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The value that MOVCU copies.'
   dst: 'The location that receives the copy.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111000101zzsssssssddddddd"
+    encoding: "1111000101zzsssssssddddddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value
@@ -30,20 +30,19 @@ forms:
         excluded: [isa/ea/EA/IMM]
     syntax: "MOVCU.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111001110zz000ssssddddddd"
+    encoding: "1111001110zz000ssssddddddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value

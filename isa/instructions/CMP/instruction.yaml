@@ -9,84 +9,81 @@ flags:
     C: computed
     V: computed
 operands:
+  size: 'The operation size.'
   rhs: 'The value that CMP subtracts from $\mathtt{lhs}$.'
   lhs: 'The value that CMP subtracts $\mathtt{rhs}$ from.'
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "00011zssssdddd"
+    encoding: "00011zssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_LQ
-      s:
-        name: rhs
+      - operand: rhs
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: lhs
+      - operand: lhs
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "CMP.{size} {rhs}, {lhs}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "00011zzsssseeeeeee"
+    encoding: "00011zzsssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: rhs
+      - operand: rhs
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: lhs
+      - operand: lhs
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
     syntax: "CMP.{size} {rhs}, {lhs}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "01011zzddddeeeeeee"
+    encoding: "01011zzddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: rhs
+      - operand: rhs
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: lhs
+      - operand: lhs
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "CMP.{size} {rhs}, {lhs}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111000000zzsssssssddddddd"
+    encoding: "1111000000zzsssssssddddddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: rhs
+      - operand: rhs
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: lhs
+      - operand: lhs
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value

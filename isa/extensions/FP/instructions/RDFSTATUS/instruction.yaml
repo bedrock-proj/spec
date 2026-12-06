@@ -8,11 +8,10 @@ operands:
   dst: 'The general register that receives the value of FSTATUS.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101000100dddd"
+    encoding: "11101101000100dddd"
     fields:
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

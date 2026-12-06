@@ -8,6 +8,7 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   cc: 'The condition that VCMPcc tests on the result of each comparison.'
   govern: 'The governing predicate. It selects the active elements.'
   lhs: 'The elements that VCMPcc compares with the elements of $\mathtt{rhs}$.'
@@ -15,15 +16,14 @@ operands:
   dst: 'The predicate register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: tbd
+    tbd: true
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
@@ -31,35 +31,34 @@ forms:
             end: 0x5
           - start: 0xa
             end: 0xf
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      q:
-        name: dst
+      - operand: dst
+        letter: q
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: lhs
+      - operand: lhs
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      w:
-        name: rhs
+      - operand: rhs
+        letter: w
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
     syntax: "VCMP{cc}.{size} {govern}, {lhs}, {rhs}, {dst}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: tbd
+    tbd: true
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
@@ -67,21 +66,21 @@ forms:
             end: 0x5
           - start: 0xa
             end: 0xf
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      q:
-        name: dst
+      - operand: dst
+        letter: q
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: lhs
+      - operand: lhs
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      e:
-        name: rhs
+      - operand: rhs
+        letter: e
         kind: ea
         profile: isa/extensions/VECTOR/ea/VEA
         role: value

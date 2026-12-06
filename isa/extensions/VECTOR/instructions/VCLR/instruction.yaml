@@ -11,11 +11,10 @@ operands:
   dst: 'The vector register that VCLR clears.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110100110100000000vvvvv"
+    encoding: "111110100110100000000vvvvv"
     fields:
-      v:
-        name: dst
+      - operand: dst
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
     syntax: "VCLR {dst}"

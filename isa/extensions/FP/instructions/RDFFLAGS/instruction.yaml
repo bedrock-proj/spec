@@ -6,11 +6,10 @@ operands:
   dst: 'The general register that receives the value of FFLAGS.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101001111dddd"
+    encoding: "11101101001111dddd"
     fields:
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

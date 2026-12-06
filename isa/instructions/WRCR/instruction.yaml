@@ -6,17 +6,15 @@ operands:
   dst: 'The selector of the control register that WRCR writes.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101010001ssss"
-        bytes:
-          dst: 2
+    encoding: "11101101010001ssss"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     payload:
-      dst:
+      - operand: dst
         kind: control_register
+        bytes: 2
     syntax: "WRCR {src}, {dst}"

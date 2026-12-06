@@ -12,29 +12,26 @@ operands:
   target: 'The address that BPANY transfers control to.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101001110000000011pppp"
-        bytes:
-          target: 4
+    encoding: "1111101001110000000011pppp"
     fields:
-      p:
-        name: src
+      - operand: src
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
     payload:
-      target:
+      - operand: target
         kind: relative_target
+        bytes: 4
     syntax: "BPANY {src}, {target}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "1111111000000011000000000000010ppppeeeeeee"
+    encoding: "1111111000000011000000000000010ppppeeeeeee"
     fields:
-      p:
-        name: src
+      - operand: src
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      e:
-        name: target
+      - operand: target
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: control_target

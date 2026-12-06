@@ -14,29 +14,26 @@ operands:
   src: 'The register whose value PUSH writes to stack memory.'
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0001101"
+    encoding: "0001101"
     fixed:
-      src:
+      - operand: src
         kind: register
         register: isa/registers/SEGMENT/CS
     syntax: "PUSH {src}"
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "011rrrr"
+    encoding: "011rrrr"
     fields:
-      r:
-        name: src
+      - operand: src
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     syntax: "PUSH {src}"
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "10111000001sss"
+    encoding: "10111000001sss"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/SEGMENT
     syntax: "PUSH {src}"

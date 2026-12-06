@@ -12,11 +12,10 @@ operands:
   record: 'Holds the offset of the record in the segment that $\mathtt{DS}$ selects.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101011000rrrr"
+    encoding: "11101101011000rrrr"
     fields:
-      r:
-        name: record
+      - operand: record
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         role: address

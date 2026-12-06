@@ -15,121 +15,116 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The value that FCVTS converts.'
   dst: 'Receives the converted value.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110111001001000ssssdddd"
+    encoding: "111110111001001000ssssdddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/extensions/FP/size#H
     syntax: "FCVTS.{size} {src}, {dst}"
     required_cpuid: isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110111001001001ssssdddd"
+    encoding: "111110111001001001ssssdddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/extensions/FP/size#D
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101110010000zzssssdddd"
+    encoding: "1111101110010000zzssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101110010001zzssssdddd"
+    encoding: "1111101110010001zzssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101100000zzddddeeeeeee"
+    encoding: "1111101100000zzddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111101100001zzsssseeeeeee"
+    encoding: "1111101100001zzsssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
@@ -137,88 +132,84 @@ forms:
         excluded: [isa/ea/EA/IMM]
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110110110000ddddeeeeeee"
+    encoding: "111110110110000ddddeeeeeee"
     fields:
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
         excluded: [isa/extensions/FP/ea/FEA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/extensions/FP/size#H
     syntax: "FCVTS.{size} {src}, {dst}"
     required_cpuid: isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110110110001ddddeeeeeee"
+    encoding: "111110110110001ddddeeeeeee"
     fields:
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
         excluded: [isa/extensions/FP/ea/FEA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/extensions/FP/size#D
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110110110100sssseeeeeee"
+    encoding: "111110110110100sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
         excluded: [isa/extensions/FP/ea/FEA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/extensions/FP/size#H
     syntax: "FCVTS.{size} {src}, {dst}"
     required_cpuid: isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111110110110101sssseeeeeee"
+    encoding: "111110110110101sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: isa/extensions/FP/size#S
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
         excluded: [isa/extensions/FP/ea/FEA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/extensions/FP/size#D
     syntax: "FCVTS.{size} {src}, {dst}"

@@ -8,41 +8,39 @@ implicit:
     kind: register
     register: isa/registers/STATE/VSTATUS
 operands:
+  size: 'The operation size.'
   src: 'The predicate whose predicate elements BPALL tests.'
   target: 'The address that BPALL transfers control to.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11111010011100zz000101pppp"
-        bytes:
-          target: 4
+    encoding: "11111010011100zz000101pppp"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: src
+      - operand: src
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
     payload:
-      target:
+      - operand: target
         kind: relative_target
+        bytes: 4
     syntax: "BPALL.{size} {src}, {target}"
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110000000110000zz000000100ppppeeeeeee"
+    encoding: "11111110000000110000zz000000100ppppeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: src
+      - operand: src
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      e:
-        name: target
+      - operand: target
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: control_target

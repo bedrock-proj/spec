@@ -8,24 +8,24 @@ fflags:
     UF: accrued
     NX: accrued
 operands:
+  size: 'The operation size.'
   src: 'The value that FNEG negates.'
   dst: 'Receives the result.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "101110z101ssssdddd"
+    encoding: "101110z101ssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
@@ -35,21 +35,20 @@ forms:
         register: isa/registers/HIDDEN/FP_STATE_MODIFIED
     syntax: "FNEG.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111100101z1101ddddeeeeeee"
+    encoding: "1111100101z1101ddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      e:
-        name: src
+      - operand: src
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
@@ -59,20 +58,19 @@ forms:
         register: isa/registers/HIDDEN/FP_STATE_MODIFIED
     syntax: "FNEG.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111100101z0100sssseeeeeee"
+    encoding: "1111100101z0100sssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value

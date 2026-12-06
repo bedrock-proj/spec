@@ -2,8 +2,8 @@ title: "Stack-Pointer Displaced Memory"
 kind: memory
 description: Stack pointer plus a displacement.
 fields:
-  d:
-    name: size
+  - name: size
+    letter: d
     kind: size
     table: isa/size#SIZE_BWLQ
 address:

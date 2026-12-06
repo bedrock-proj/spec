@@ -6,30 +6,30 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   sign: 'The value whose sign bit FCOPYSIGN uses.'
   magnitude: 'The value whose bits other than the sign bit FCOPYSIGN uses.'
   dst: 'Receives the combined value.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111100110z100ssssmmmmdddd"
+    encoding: "1111100110z100ssssmmmmdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: sign
+      - operand: sign
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      m:
-        name: magnitude
+      - operand: magnitude
+        letter: m
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size

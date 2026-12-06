@@ -2,6 +2,5 @@ title: "Control-Flow Integrity Landing Pad"
 description: Marks a valid destination for an enforced indirect control transfer.
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0000110"
+    encoding: "0000110"
     syntax: "CFILAND"

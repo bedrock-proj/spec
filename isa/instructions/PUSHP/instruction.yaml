@@ -13,11 +13,10 @@ operands:
   src: 'The register pair that PUSHP writes to stack memory.'
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0010iii"
+    encoding: "0010iii"
     fields:
-      i:
-        name: src
+      - operand: src
+        letter: i
         kind: register_pair
         group: isa/registers/GENERAL
         width: isa/size#Q

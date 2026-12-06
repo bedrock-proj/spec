@@ -3,49 +3,48 @@ description: Zero-extends a byte source to a word EA destination.
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The value that EXTZW extends.'
   dst: 'The location that receives the extended value.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100110100001sssseeeeeee"
+    encoding: "111100110100001sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#W
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTZW.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100001111sssssssddddddd"
+    encoding: "111100001111sssssssddddddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#W
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTZW.{size} {src}, {dst}"

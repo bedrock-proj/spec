@@ -10,11 +10,10 @@ operands:
   flags_bitmap: 'The value that SETF writes to FLAGS.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101110010001mmmm"
+    encoding: "11101110010001mmmm"
     fields:
-      m:
-        name: flags_bitmap
+      - operand: flags_bitmap
+        letter: m
         kind: immediate
         signed: false
         value: bitmap

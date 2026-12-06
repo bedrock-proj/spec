@@ -8,35 +8,35 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The second part of the sequence that VSLICE reads.'
   count: 'The unsigned start position in the sequence.'
   dst: 'The first part of the sequence, and the vector register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111011010zzppppvvvvvwwwwwiiiiii"
+    encoding: "111111011010zzppppvvvvvwwwwwiiiiii"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      w:
-        name: dst
+      - operand: dst
+        letter: w
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      i:
-        name: count
+      - operand: count
+        letter: i
         kind: immediate
         signed: false
     syntax: "VSLICE.{size} {govern}, {src}, {count}, {dst}"

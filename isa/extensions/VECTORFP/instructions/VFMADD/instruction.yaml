@@ -20,35 +20,35 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   lhs: 'The first factor of each element.'
   rhs: 'The second factor of each element.'
   dst: 'The addend of each element, and the vector register that receives the results.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111011100zz0ppppvvvvvwwwwwyyyyy"
+    encoding: "111111011100zz0ppppvvvvvwwwwwyyyyy"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_HSD
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: lhs
+      - operand: lhs
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      w:
-        name: rhs
+      - operand: rhs
+        letter: w
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      y:
-        name: dst
+      - operand: dst
+        letter: y
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size

@@ -14,21 +14,19 @@ operands:
   dst: 'The register that receives the value that POP reads from stack memory.'
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "100rrrr"
+    encoding: "100rrrr"
     fields:
-      r:
-        name: dst
+      - operand: dst
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     syntax: "POP {dst}"
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "10111000010sss"
+    encoding: "10111000010sss"
     fields:
-      s:
-        name: dst
+      - operand: dst
+        letter: s
         kind: register
         group: isa/registers/SEGMENT
     syntax: "POP {dst}"

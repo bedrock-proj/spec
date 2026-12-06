@@ -13,11 +13,10 @@ operands:
   src: 'The pair of F registers that FPUSHP pushes.'
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0100iii"
+    encoding: "0100iii"
     fields:
-      i:
-        name: src
+      - operand: src
+        letter: i
         kind: register_pair
         group: isa/extensions/FP/registers/FLOAT
         width: isa/size#Q

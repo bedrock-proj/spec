@@ -4,8 +4,8 @@ description: "Stack pointer and scaled index."
 variants:
   - encoding: "100010100010iiii"
 fields:
-  i:
-    name: index
+  - name: index
+    letter: i
     group: isa/registers/GENERAL
 address:
   base:

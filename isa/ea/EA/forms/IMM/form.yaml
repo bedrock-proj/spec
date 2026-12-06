@@ -2,8 +2,8 @@ title: "Integer Immediate"
 kind: immediate
 description: Immediate value.
 fields:
-  d:
-    name: size
+  - name: size
+    letter: d
     kind: size
     table: isa/size#SIZE_BWLQ
 variants:

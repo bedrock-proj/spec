@@ -5,11 +5,10 @@ operands:
   address: 'A byte of the cache-maintenance block that INVDCACHE operates on. INVDCACHE uses only its address.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101000100eeeeeee"
+    encoding: "11101000100eeeeeee"
     fields:
-      e:
-        name: address
+      - operand: address
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: address

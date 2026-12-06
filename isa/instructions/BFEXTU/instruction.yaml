@@ -4,34 +4,34 @@ repeat: repcc
 repcc_observes: dst
 required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#BF
 operands:
+  size: 'The operation size.'
   lsb: 'The position of the lowest bit of the bit field.'
   width: 'The width of the bit field minus 1.'
   src: 'The value that holds the bit field.'
   dst: 'Receives the extracted bit field.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111000010zzllllllwwwwwwssssdddd"
+    encoding: "111111000010zzllllllwwwwwwssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      l:
-        name: lsb
+      - operand: lsb
+        letter: l
         kind: immediate
         signed: false
-      w:
-        name: width
+      - operand: width
+        letter: w
         kind: immediate
         signed: false
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size

@@ -25,6 +25,5 @@ implicit:
     register: isa/extensions/CFI/registers/LINK_KEY/LKH
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "01110000000010"
+    encoding: "01110000000010"
     syntax: "PLRET"

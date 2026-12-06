@@ -5,16 +5,15 @@ operands:
   dst: 'The segment register that receives the value.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101111110sssdddd"
+    encoding: "11101111110sssdddd"
     fields:
-      d:
-        name: src
+      - operand: src
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      s:
-        name: dst
+      - operand: dst
+        letter: s
         kind: register
         group: isa/registers/SEGMENT
         width: isa/size#Q

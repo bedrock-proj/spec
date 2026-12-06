@@ -16,6 +16,5 @@ implicit:
     register: isa/control_registers/BOOTPC
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "10111000000001"
+    encoding: "10111000000001"
     syntax: "RESET"

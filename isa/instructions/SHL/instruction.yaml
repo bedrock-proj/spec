@@ -3,43 +3,42 @@ description: Left-shifts the destination by the count modulo its selected width 
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The shift count.'
   dst: 'The value that SHL shifts, and the location of the result.'
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "01010zssssdddd"
+    encoding: "01010zssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_LQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "SHL.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111001111zz000sssseeeeeee"
+    encoding: "1111001111zz000sssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
@@ -47,19 +46,18 @@ forms:
         excluded: [isa/ea/EA/IMM]
     syntax: "SHL.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111010101zz1iiiiiieeeeeee"
+    encoding: "1111010101zz1iiiiiieeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      i:
-        name: src
+      - operand: src
+        letter: i
         kind: immediate
         signed: false
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value

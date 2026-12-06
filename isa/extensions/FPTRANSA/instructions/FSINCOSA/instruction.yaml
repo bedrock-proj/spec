@@ -31,30 +31,30 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The source value $x$ of the two reference functions.'
   sin: 'Receives the approximation of the sine.'
   cos: 'Receives the approximation of the cosine.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111100111z001ssssddddcccc"
+    encoding: "1111100111z001ssssddddcccc"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: sin
+      - operand: sin
+        letter: d
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      c:
-        name: cos
+      - operand: cos
+        letter: c
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size

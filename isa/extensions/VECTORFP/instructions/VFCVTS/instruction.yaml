@@ -20,54 +20,53 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The vector register whose source values VFCVTS converts.'
   dst: 'The vector register that receives the S results.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111101111010001zz0ppppvvvvvwwwww"
+    encoding: "11111101111010001zz0ppppvvvvvwwwww"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_HSD
         allowed: [H, D]
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      w:
-        name: dst
+      - operand: dst
+        letter: w
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: isa/extensions/FP/size#S
     syntax: "VFCVTS.{size} {govern}, {src}, {dst}"
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111101111010010zz0ppppvvvvvwwwww"
+    encoding: "11111101111010010zz0ppppvvvvvwwwww"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
         allowed: [L, Q]
-      p:
-        name: govern
+      - operand: govern
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size
-      w:
-        name: dst
+      - operand: dst
+        letter: w
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: isa/extensions/FP/size#S

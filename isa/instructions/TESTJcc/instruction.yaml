@@ -5,42 +5,67 @@ implicit:
     kind: register
     register: isa/registers/SPECIAL/PC
 operands:
+  size: 'The operation size.'
   cc: 'The condition that TESTJcc tests on the result of the bitwise AND.'
   rhs: 'The second value of the bitwise AND.'
   lhs: 'The first value of the bitwise AND.'
   target: 'The displacement of the address that TESTJcc transfers control to when the condition is true.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111101000010zzccccssssdddd"
-        bytes:
-          target: 1
-      - encoding: "111101000011zzccccssssdddd"
-        bytes:
-          target: 2
+    encoding: "111101000010zzccccssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           start: 0x2
           end: 0xf
-      s:
-        name: rhs
+      - operand: rhs
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: lhs
+      - operand: lhs
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     payload:
-      target:
+      - operand: target
         kind: relative_target
+        bytes: 1
+    syntax: "TESTJ{cc}.{size} {rhs}, {lhs}, {target}"
+  - opcode_space: isa/opcode_space#LONG
+    encoding: "111101000011zzccccssssdddd"
+    fields:
+      - operand: size
+        letter: z
+        kind: size
+        table: isa/size#SIZE_BWLQ
+      - operand: cc
+        letter: c
+        kind: table
+        table: isa/condition_code
+        allowed:
+          start: 0x2
+          end: 0xf
+      - operand: rhs
+        letter: s
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+      - operand: lhs
+        letter: d
+        kind: register
+        group: isa/registers/GENERAL
+        width: size
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 2
     syntax: "TESTJ{cc}.{size} {rhs}, {lhs}, {target}"

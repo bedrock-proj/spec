@@ -4,8 +4,8 @@ description: "Current instruction address and scaled index."
 variants:
   - encoding: "100010110010iiii"
 fields:
-  i:
-    name: index
+  - name: index
+    letter: i
     group: isa/registers/GENERAL
 address:
   base:

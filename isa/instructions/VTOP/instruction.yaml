@@ -16,16 +16,15 @@ operands:
   dst: 'Receives the physical address, or 0.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1100000111vvvvpppp"
+    encoding: "1100000111vvvvpppp"
     fields:
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      p:
-        name: dst
+      - operand: dst
+        letter: p
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

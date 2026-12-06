@@ -11,35 +11,35 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   remaining: 'The general register that holds the unsigned count of elements that remain.'
   offset: 'The general register that holds the unsigned index of the first element of the chunk.'
   predicate: 'The predicate register that receives the predicate of the chunk.'
   target: 'The address that PLOOP transfers control to when no element remains.'
 forms:
   - opcode_space: isa/opcode_space#XXLONG
-    variants:
-      - encoding: "11111110000000101010zz0rrrrssssppppeeeeeee"
+    encoding: "11111110000000101010zz0rrrrssssppppeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      r:
-        name: remaining
+      - operand: remaining
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      s:
-        name: offset
+      - operand: offset
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      p:
-        name: predicate
+      - operand: predicate
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      e:
-        name: target
+      - operand: target
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: control_target

@@ -4,12 +4,10 @@ operands:
   marker: 'The 16-bit marker that TRACE appends to the trace stream.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "111011110000001010"
-        bytes:
-          marker: 2
+    encoding: "111011110000001010"
     payload:
-      marker:
+      - operand: marker
         kind: immediate
+        bytes: 2
         signed: false
     syntax: "TRACE {marker}"

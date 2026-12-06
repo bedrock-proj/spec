@@ -4,26 +4,26 @@ privilege: supervisor
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The value that MOVUU copies.'
   dst: 'The location that receives the copy.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111000111zzsssssssddddddd"
+    encoding: "1111000111zzsssssssddddddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
         excluded: [isa/ea/EA/IMM]
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value

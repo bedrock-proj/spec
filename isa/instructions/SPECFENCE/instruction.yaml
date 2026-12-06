@@ -3,6 +3,5 @@ description: Prevents younger instructions from executing speculatively across t
 required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#SPECFENCE
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "1111110001010100100000000000000000"
+    encoding: "1111110001010100100000000000000000"
     syntax: "SPECFENCE"

@@ -21,80 +21,78 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   lo: 'The low bound of the interval.'
   value: 'The value that FBNDXI checks.'
   hi: 'The high bound of the interval.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111001100101000010zllllvvvvhhhh"
+    encoding: "111111001100101000010zllllvvvvhhhh"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      l:
-        name: lo
+      - operand: lo
+        letter: l
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      v:
-        name: value
+      - operand: value
+        letter: v
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      h:
-        name: hi
+      - operand: hi
+        letter: h
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
     syntax: "FBNDXI.{size} {lo}, {value}, {hi}"
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111001100100010zllllhhhhvvvvvvv"
+    encoding: "111111001100100010zllllhhhhvvvvvvv"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      l:
-        name: lo
+      - operand: lo
+        letter: l
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      h:
-        name: hi
+      - operand: hi
+        letter: h
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      v:
-        name: value
+      - operand: value
+        letter: v
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
     syntax: "FBNDXI.{size} {lo}, {value}, {hi}"
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111001100010zvvvvlllllllhhhhhhh"
+    encoding: "111111001100010zvvvvlllllllhhhhhhh"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      v:
-        name: value
+      - operand: value
+        letter: v
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      l:
-        name: lo
+      - operand: lo
+        letter: l
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value
         width: size
-      h:
-        name: hi
+      - operand: hi
+        letter: h
         kind: ea
         profile: isa/extensions/FP/ea/FEA
         role: value

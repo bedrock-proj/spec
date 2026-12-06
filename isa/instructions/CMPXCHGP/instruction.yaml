@@ -14,28 +14,27 @@ operands:
   memory: 'The 16-byte location that CMPXCHGP reads, compares and conditionally writes.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "111111000101100000oooxxxdddeeeeeee"
+    encoding: "111111000101100000oooxxxdddeeeeeee"
     fields:
-      o:
-        name: order
+      - operand: order
+        letter: o
         kind: table
         table: isa/memory_order
         allowed:
           start: 0x0
           end: 0x4
-      x:
-        name: expected
+      - operand: expected
+        letter: x
         kind: register_pair
         group: isa/registers/GENERAL
         width: isa/size#Q
-      d:
-        name: desired
+      - operand: desired
+        letter: d
         kind: register_pair
         group: isa/registers/GENERAL
         width: isa/size#Q
-      e:
-        name: memory
+      - operand: memory
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value

@@ -9,64 +9,62 @@ flags:
     C: zero
     V: zero
 operands:
+  size: 'The operation size.'
   rhs: 'The value that TEST ANDs with $\mathtt{lhs}$.'
   lhs: 'The value that TEST ANDs with $\mathtt{rhs}$.'
 forms:
   - opcode_space: isa/opcode_space#SHORT
-    variants:
-      - encoding: "00111zssssdddd"
+    encoding: "00111zssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_LQ
-      s:
-        name: rhs
+      - operand: rhs
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      d:
-        name: lhs
+      - operand: lhs
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size
     syntax: "TEST.{size} {rhs}, {lhs}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "1111001111zz010sssseeeeeee"
+    encoding: "1111001111zz010sssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      s:
-        name: rhs
+      - operand: rhs
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: lhs
+      - operand: lhs
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
     syntax: "TEST.{size} {rhs}, {lhs}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "01111zzddddeeeeeee"
+    encoding: "01111zzddddeeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      e:
-        name: rhs
+      - operand: rhs
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: lhs
+      - operand: lhs
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: size

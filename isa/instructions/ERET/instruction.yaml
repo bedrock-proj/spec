@@ -65,6 +65,5 @@ implicit:
     record: isa/event/frame
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0000100"
+    encoding: "0000100"
     syntax: "ERET"

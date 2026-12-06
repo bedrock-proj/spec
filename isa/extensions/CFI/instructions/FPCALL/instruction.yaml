@@ -23,23 +23,24 @@ operands:
   target: 'The address that FPCALL calls.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "100000011110010000"
-        bytes:
-          target: 2
-      - encoding: "100000011110010001"
-        bytes:
-          target: 4
+    encoding: "100000011110010000"
     payload:
-      target:
+      - operand: target
         kind: relative_target
+        bytes: 2
     syntax: "FPCALL {target}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "10000001110eeeeeee"
+    encoding: "100000011110010001"
+    payload:
+      - operand: target
+        kind: relative_target
+        bytes: 4
+    syntax: "FPCALL {target}"
+  - opcode_space: isa/opcode_space#MEDIUM
+    encoding: "10000001110eeeeeee"
     fields:
-      e:
-        name: target
+      - operand: target
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: control_target
@@ -47,11 +48,10 @@ forms:
         excluded: [isa/ea/EA/IMM]
     syntax: "FPCALL {target}"
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "10000001111000rrrr"
+    encoding: "10000001111000rrrr"
     fields:
-      r:
-        name: target
+      - operand: target
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

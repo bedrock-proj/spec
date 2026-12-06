@@ -13,48 +13,46 @@ operands:
   target: 'The address that DJcc transfers control to.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11110110100ccccrrrreeeeeee"
+    encoding: "11110110100ccccrrrreeeeeee"
     fields:
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           - 0x0
           - start: 0x2
             end: 0xf
-      r:
-        name: counter
+      - operand: counter
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      e:
-        name: target
+      - operand: target
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: control_target
         width: isa/size#Q
     syntax: "DJ{cc} {counter}, {target}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11110100010000ccccrrrreeee"
+    encoding: "11110100010000ccccrrrreeee"
     fields:
-      c:
-        name: cc
+      - operand: cc
+        letter: c
         kind: table
         table: isa/condition_code
         allowed:
           - 0x0
           - start: 0x2
             end: 0xf
-      r:
-        name: counter
+      - operand: counter
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      e:
-        name: target
+      - operand: target
+        letter: e
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

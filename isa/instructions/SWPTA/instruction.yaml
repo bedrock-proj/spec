@@ -13,16 +13,15 @@ operands:
   context: 'The ASID of the new address-space context.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "1100000110ppppaaaa"
+    encoding: "1100000110ppppaaaa"
     fields:
-      p:
-        name: page_table
+      - operand: page_table
+        letter: p
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      a:
-        name: context
+      - operand: context
+        letter: a
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#W

@@ -8,30 +8,30 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The vector register that holds the element.'
   index: 'The general register that holds the unsigned index of the element.'
   dst: 'The F register that receives the element.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111101111110000zz10rrrrssssvvvvv"
+    encoding: "11111101111110000zz10rrrrssssvvvvv"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_HSD
-      r:
-        name: index
+      - operand: index
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
-      s:
-        name: dst
+      - operand: dst
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      v:
-        name: src
+      - operand: src
+        letter: v
         kind: register
         group: isa/extensions/VECTOR/registers/VECTOR
         width: size

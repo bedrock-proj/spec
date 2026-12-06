@@ -3,49 +3,48 @@ description: Sign-extends a byte source to a word EA destination.
 repeat: repcc
 repcc_observes: dst
 operands:
+  size: 'The operation size.'
   src: 'The value that EXTSW extends.'
   dst: 'The location that receives the extended value.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100110000111sssseeeeeee"
+    encoding: "111100110000111sssseeeeeee"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: dst
+      - operand: dst
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#W
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTSW.{size} {src}, {dst}"
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "111100001001sssssssddddddd"
+    encoding: "111100001001sssssssddddddd"
     fields:
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: ea
         profile: isa/ea/EA
         role: value
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: ea
         profile: isa/ea/EA
         role: value
         width: isa/size#W
         excluded: [isa/ea/EA/IMM]
     fixed:
-      size:
+      - operand: size
         kind: size
         size: isa/size#B
     syntax: "EXTSW.{size} {src}, {dst}"

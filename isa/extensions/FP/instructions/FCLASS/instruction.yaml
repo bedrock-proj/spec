@@ -2,24 +2,24 @@ title: "Floating-Point Classify"
 description: Classifies an S- or D-format source into a one-hot integer bitmap.
 repeat: rep
 operands:
+  size: 'The operation size.'
   src: 'The value to classify.'
   dst: 'Receives the floating-point class bitmap of $\mathtt{src}$.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11111000111z000000ssssdddd"
+    encoding: "11111000111z000000ssssdddd"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/extensions/FP/size#SIZE_SD
-      s:
-        name: src
+      - operand: src
+        letter: s
         kind: register
         group: isa/extensions/FP/registers/FLOAT
         width: size
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q

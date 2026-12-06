@@ -2,8 +2,8 @@ title: "Program-Counter Displaced Memory"
 kind: memory
 description: Address of the current instruction plus a displacement.
 fields:
-  d:
-    name: size
+  - name: size
+    letter: d
     kind: size
     table: isa/size#SIZE_BWLQ
 address:

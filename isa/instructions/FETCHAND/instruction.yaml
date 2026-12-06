@@ -1,32 +1,32 @@
 title: "Atomic Fetch And"
 description: Atomically ANDs the value with memory and returns the old memory value in the value register.
 operands:
+  size: 'The operation size.'
   order: 'The memory order of the operation.'
   value: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
   memory: 'The location that FETCHAND reads and replaces.'
 forms:
   - opcode_space: isa/opcode_space#EXTRALONG
-    variants:
-      - encoding: "11111100010010zz0001ooosssseeeeeee"
+    encoding: "11111100010010zz0001ooosssseeeeeee"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      o:
-        name: order
+      - operand: order
+        letter: o
         kind: table
         table: isa/memory_order
         allowed:
           start: 0x0
           end: 0x4
-      s:
-        name: value
+      - operand: value
+        letter: s
         kind: register
         group: isa/registers/GENERAL
         width: size
-      e:
-        name: memory
+      - operand: memory
+        letter: e
         kind: ea
         profile: isa/ea/EA
         role: value

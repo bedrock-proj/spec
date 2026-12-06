@@ -6,17 +6,15 @@ operands:
   dst: 'Receives the value of the control register.'
 forms:
   - opcode_space: isa/opcode_space#MEDIUM
-    variants:
-      - encoding: "11101101000001dddd"
-        bytes:
-          src: 2
+    encoding: "11101101000001dddd"
     fields:
-      d:
-        name: dst
+      - operand: dst
+        letter: d
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     payload:
-      src:
+      - operand: src
         kind: control_register
+        bytes: 2
     syntax: "RDCR {src}, {dst}"

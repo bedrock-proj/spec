@@ -8,26 +8,26 @@ implicit:
     kind: register
     register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
+  size: 'The operation size.'
   src: 'The predicate whose predicate elements PPACKHI packs.'
   dst: 'The predicate register that receives the result.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11111010010111zz10ppppqqqq"
+    encoding: "11111010010111zz10ppppqqqq"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
         allowed:
           start: 0x1
           end: 0x3
-      p:
-        name: src
+      - operand: src
+        letter: p
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
-      q:
-        name: dst
+      - operand: dst
+        letter: q
         kind: register
         group: isa/extensions/VECTOR/registers/PREDICATE
     syntax: "PPACKHI.{size} {src}, {dst}"

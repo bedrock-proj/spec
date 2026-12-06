@@ -2,6 +2,5 @@ title: "No Operation"
 description: Changes no architectural state except PC.
 forms:
   - opcode_space: isa/opcode_space#EXTRASHORT
-    variants:
-      - encoding: "0000001"
+    encoding: "0000001"
     syntax: "NOP"

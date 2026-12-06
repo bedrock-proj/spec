@@ -5,26 +5,25 @@ implicit:
     kind: register
     register: isa/registers/STATE/VSTATUS
 operands:
+  size: 'The operation size.'
   src: 'The signed multiplier of the element count.'
   dst: 'The first addend, and the general register that receives the sum.'
 forms:
   - opcode_space: isa/opcode_space#LONG
-    variants:
-      - encoding: "11111010011000zz000010rrrr"
-        bytes:
-          src: 1
+    encoding: "11111010011000zz000010rrrr"
     fields:
-      z:
-        name: size
+      - operand: size
+        letter: z
         kind: size
         table: isa/size#SIZE_BWLQ
-      r:
-        name: dst
+      - operand: dst
+        letter: r
         kind: register
         group: isa/registers/GENERAL
         width: isa/size#Q
     payload:
-      src:
+      - operand: src
         kind: immediate
+        bytes: 1
         signed: true
     syntax: "VECADD.{size} {src}, {dst}"
