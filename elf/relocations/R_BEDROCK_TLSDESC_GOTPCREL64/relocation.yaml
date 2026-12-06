@@ -6,4 +6,4 @@ signed: true
 overflow: wrap
 notation: tlsdesc_gotpcrel64
 places:
-  - {form: isa/ea/EA/PCDISP}
+  - {form: !ref isa/ea/EA/PCDISP}

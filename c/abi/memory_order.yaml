@@ -1,31 +1,31 @@
 orders:
   relaxed:
-    instruction_order: isa/memory_order#RELAXED
+    instruction_order: !ref isa/memory_order#RELAXED
     load: [access]
     store: [access]
     fence: []
   consume:
-    instruction_order: isa/memory_order#ACQUIRE
-    load: [access, isa/instructions/AFENCE]
+    instruction_order: !ref isa/memory_order#ACQUIRE
+    load: [access, !ref isa/instructions/AFENCE]
     store: unavailable
-    fence: [isa/instructions/AFENCE]
+    fence: [!ref isa/instructions/AFENCE]
   acquire:
-    instruction_order: isa/memory_order#ACQUIRE
-    load: [access, isa/instructions/AFENCE]
+    instruction_order: !ref isa/memory_order#ACQUIRE
+    load: [access, !ref isa/instructions/AFENCE]
     store: unavailable
-    fence: [isa/instructions/AFENCE]
+    fence: [!ref isa/instructions/AFENCE]
   release:
-    instruction_order: isa/memory_order#RELEASE
+    instruction_order: !ref isa/memory_order#RELEASE
     load: unavailable
-    store: [isa/instructions/AFENCE, access]
-    fence: [isa/instructions/AFENCE]
+    store: [!ref isa/instructions/AFENCE, access]
+    fence: [!ref isa/instructions/AFENCE]
   acq_rel:
-    instruction_order: isa/memory_order#ACQREL
+    instruction_order: !ref isa/memory_order#ACQREL
     load: unavailable
     store: unavailable
-    fence: [isa/instructions/AFENCE]
+    fence: [!ref isa/instructions/AFENCE]
   seq_cst:
-    instruction_order: isa/memory_order#SEQCST
-    load: [isa/instructions/AFENCE, access, isa/instructions/AFENCE]
-    store: [isa/instructions/AFENCE, access, isa/instructions/AFENCE]
-    fence: [isa/instructions/AFENCE]
+    instruction_order: !ref isa/memory_order#SEQCST
+    load: [!ref isa/instructions/AFENCE, access, !ref isa/instructions/AFENCE]
+    store: [!ref isa/instructions/AFENCE, access, !ref isa/instructions/AFENCE]
+    fence: [!ref isa/instructions/AFENCE]

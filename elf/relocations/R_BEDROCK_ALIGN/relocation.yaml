@@ -3,4 +3,4 @@ description: "Padding that the linker shortens to keep an alignment."
 calculation: "0"
 bits: 0
 places:
-  - {instruction: isa/instructions/NOP}
+  - {instruction: !ref isa/instructions/NOP}

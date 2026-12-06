@@ -8,10 +8,10 @@ sequences:
   - descriptor: "LEA.Q [PC + variable@tlsdesc_gotpcrel32s], R0"
     call:
       assembly: "CALL [R0]"
-      relocation: elf/relocations/R_BEDROCK_TLSDESC_CALL
+      relocation: !ref elf/relocations/R_BEDROCK_TLSDESC_CALL
     relaxed: "MOV.Q variable@tls_offset32s, R0"
   - descriptor: "LEA.Q [PC + variable@tlsdesc_gotpcrel64], R0"
     call:
       assembly: "CALL [R0]"
-      relocation: elf/relocations/R_BEDROCK_TLSDESC_CALL
+      relocation: !ref elf/relocations/R_BEDROCK_TLSDESC_CALL
     relaxed: "MOV.Q variable@tls_offset64, R0"

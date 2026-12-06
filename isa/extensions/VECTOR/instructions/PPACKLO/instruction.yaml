@@ -3,31 +3,31 @@ description: Packs source predicate positions into the lower half of narrower de
 implicit:
   vstatus:
     kind: register
-    register: isa/registers/STATE/VSTATUS
+    register: !ref isa/registers/STATE/VSTATUS
   vector_state_modified:
     kind: register
-    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
   size: 'The operation size.'
   src: 'The predicate whose predicate elements PPACKLO packs.'
   dst: 'The predicate register that receives the result.'
 forms:
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11111010010111zz01ppppqqqq"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
         allowed:
           start: W
           end: Q
       - operand: src
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: q
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
     syntax: "PPACKLO.{size} {src}, {dst}"

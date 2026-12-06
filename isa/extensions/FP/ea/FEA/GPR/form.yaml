@@ -4,7 +4,7 @@ description: Register base.
 fields:
   - name: base
     letter: r
-    group: isa/registers/GENERAL
+    group: !ref isa/registers/GENERAL
 address:
   base:
     field: r

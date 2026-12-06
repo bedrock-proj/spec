@@ -8,53 +8,53 @@ operands:
   quotient: 'The dividend, and the location that receives the quotient.'
   remainder: 'The location that receives the remainder.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100010001zz000qqqqrrrreeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: src
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
       - operand: quotient
         letter: q
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: remainder
         letter: r
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
     syntax: "DIVMODS.{size} {src}, {quotient}, {remainder}"
     overlaps:
       - operands: [quotient, remainder]
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100000000zz001000eeeeqqqqrrrr"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: src
         letter: e
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: quotient
         letter: q
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: remainder
         letter: r
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
     syntax: "DIVMODS.{size} {src}, {quotient}, {remainder}"
     overlaps:

@@ -6,10 +6,15 @@ from typing import cast
 from pydantic import BaseModel, ConfigDict
 from ruamel.yaml import YAML
 
+from bedrock.declaration.reference_text import SpecificationReferenceText
 
-def _read_yaml(path: Path) -> object:
+
+def read_yaml(path: Path) -> object:
+    """The YAML file at `path` as plain data, with `!ref` values as `SpecificationReferenceText`."""
+    yaml = YAML(typ="safe", pure=True)
+    yaml.register_class(SpecificationReferenceText)  # pyright: ignore[reportUnknownMemberType]
     # ruamel.yaml leaves `load` unannotated; this is the one place the engine calls it.
-    return cast(object, YAML(typ="safe", pure=True).load(path))  # pyright: ignore[reportUnknownMemberType]
+    return cast(object, yaml.load(path))  # pyright: ignore[reportUnknownMemberType]
 
 
 class Declaration(BaseModel):
@@ -24,7 +29,7 @@ class Declaration(BaseModel):
 # `register` (ABCMeta.register) is therefore `register_` with the alias `register`.
 def load[DeclarationT: Declaration](declaration: type[DeclarationT], path: Path) -> DeclarationT:
     """Read the YAML file at `path` as `declaration`."""
-    return validate(declaration, _read_yaml(path))
+    return validate(declaration, read_yaml(path))
 
 
 def validate[DeclarationT: Declaration](declaration: type[DeclarationT], data: object) -> DeclarationT:

@@ -7,19 +7,19 @@ implicit:
     kind: memory
     address: record
     access: write
-    record: isa/extensions/FP/state_records/USER
+    record: !ref isa/extensions/FP/state_records/USER
   fp_modified:
     kind: register
-    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
   record: 'The register that holds the address of the record.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101011100rrrr"
     fields:
       - operand: record
         letter: r
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         role: address
     syntax: "FSAVE {record}"

@@ -3,21 +3,21 @@ description: Returns to LPC when LPA.A is 1 or to a popped return PC when LPA.A 
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   sp:
     kind: register
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   lpc:
     kind: register
-    register: isa/registers/LINK/LPC
+    register: !ref isa/registers/LINK/LPC
   lpa:
     kind: register
-    register: isa/registers/LINK/LPA
+    register: !ref isa/registers/LINK/LPA
   stack:
     kind: stack
     access: read
-    record: isa/stack_records/NEAR_RETURN
+    record: !ref isa/stack_records/NEAR_RETURN
 forms:
-  - opcode_space: isa/opcode_space#EXTRASHORT
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0000010"
     syntax: "RET"

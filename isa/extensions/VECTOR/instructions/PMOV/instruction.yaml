@@ -3,42 +3,42 @@ description: Copies a packed predicate value between a predicate register and me
 implicit:
   vstatus:
     kind: register
-    register: isa/registers/STATE/VSTATUS
+    register: !ref isa/registers/STATE/VSTATUS
 operands:
   src: 'The predicate value that PMOV copies.'
   dst: 'The location that receives the predicate value.'
 forms:
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "1111111000000011000000000000000ppppeeeeeee"
     fields:
       - operand: src
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: dst
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
       - operand: dst
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
     implicit:
       vector_state_modified:
         kind: register
-        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "PMOV {src}, {dst}"
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "1111111000000011000000000000001ppppeeeeeee"
     fields:
       - operand: src
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: src
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "PMOV {src}, {dst}"

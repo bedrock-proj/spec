@@ -6,4 +6,4 @@ signed: true
 overflow: check
 notation: got_base_pcrel32s
 places:
-  - {form: isa/ea/EA/PCDISP}
+  - {form: !ref isa/ea/EA/PCDISP}

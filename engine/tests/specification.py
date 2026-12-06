@@ -11,19 +11,13 @@ from typing import cast
 
 import pytest
 from pydantic import ValidationError
-from ruamel.yaml import YAML
 
-from bedrock.declaration.main import Declaration, validate
+from bedrock.declaration.main import Declaration, read_yaml, validate
 
 SPECIFICATION = Path(__file__).resolve().parents[2]
 ISA = SPECIFICATION / "isa"
 ELF = SPECIFICATION / "elf"
 C_ABI = SPECIFICATION / "c/abi"
-
-
-def read_yaml(path: Path) -> object:
-    """The YAML file at `path` as plain data, without a model."""
-    return cast(object, YAML(typ="safe", pure=True).load(path))  # pyright: ignore[reportUnknownMemberType]
 
 
 def read_mapping(path: Path) -> dict[str, object]:

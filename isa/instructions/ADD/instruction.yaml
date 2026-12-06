@@ -7,39 +7,39 @@ operands:
   src: 'The value that ADD adds to $\mathtt{dst}$.'
   dst: 'The first addend, and the location that receives the sum.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRASHORT
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0001110"
     fixed:
       - operand: size
         kind: size
-        size: isa/size#Q
+        size: !ref isa/size#Q
       - operand: src
         kind: value
         value: 8
       - operand: dst
         kind: register
-        register: isa/registers/SPECIAL/SP
+        register: !ref isa/registers/SPECIAL/SP
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#SHORT
+  - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "00001zssssdddd"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_LQ
+        table: !ref isa/size#SIZE_LQ
       - operand: src
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#SHORT
+  - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "100011iiiiiiii"
     fields:
       - operand: src
@@ -50,13 +50,13 @@ forms:
     fixed:
       - operand: size
         kind: size
-        size: isa/size#Q
+        size: !ref isa/size#Q
       - operand: dst
         kind: register
-        register: isa/registers/SPECIAL/SP
+        register: !ref isa/registers/SPECIAL/SP
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "111011110000000000"
     payload:
       - operand: src
@@ -67,13 +67,13 @@ forms:
     fixed:
       - operand: size
         kind: size
-        size: isa/size#Q
+        size: !ref isa/size#Q
       - operand: dst
         kind: register
-        register: isa/registers/SPECIAL/SP
+        register: !ref isa/registers/SPECIAL/SP
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "111011110000000001"
     payload:
       - operand: src
@@ -84,65 +84,65 @@ forms:
     fixed:
       - operand: size
         kind: size
-        size: isa/size#Q
+        size: !ref isa/size#Q
       - operand: dst
         kind: register
-        register: isa/registers/SPECIAL/SP
+        register: !ref isa/registers/SPECIAL/SP
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "00001zzsssseeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: src
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "01001zzddddeeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: src
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11100zz0001eeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     payload:
       - operand: src
         kind: immediate
@@ -150,21 +150,21 @@ forms:
         signed: true
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11100zz0010eeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
         allowed: [W, L, Q]
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     payload:
       - operand: src
         kind: immediate
@@ -172,20 +172,20 @@ forms:
         signed: true
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "111001z0011eeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_LQ
+        table: !ref isa/size#SIZE_LQ
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     payload:
       - operand: src
         kind: immediate
@@ -193,16 +193,16 @@ forms:
         signed: true
         width: size
     syntax: "ADD.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101000000eeeeeee"
     fields:
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     payload:
       - operand: src
         kind: immediate
@@ -212,5 +212,5 @@ forms:
     fixed:
       - operand: size
         kind: size
-        size: isa/size#Q
+        size: !ref isa/size#Q
     syntax: "ADD.{size} {src}, {dst}"

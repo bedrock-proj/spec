@@ -5,9 +5,9 @@ fields:
   - name: size
     letter: d
     kind: size
-    table: isa/size#SIZE_BWLQ
+    table: !ref isa/size#SIZE_BWLQ
 address:
   base:
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
 variants:
   - encoding: "00101dd"

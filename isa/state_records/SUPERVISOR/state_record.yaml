@@ -9,10 +9,10 @@ slots:
         - name: DFA
           letter: D
           kind: value
-          state: isa/registers/HIDDEN/DFA
+          state: !ref isa/registers/HIDDEN/DFA
           description: "Current double-fault state."
         - name: STATUS
           letter: S
           kind: value
-          state: isa/registers/STATE/STATUS
+          state: !ref isa/registers/STATE/STATUS
           description: "Processor status."

@@ -1,2 +1,2 @@
 description: Counts hardware page walks.
-availability: isa/cpuid/IMPLEMENTATION/PERFORMANCE_COUNTERS/PTWALK#PRESENT
+availability: !ref isa/cpuid/IMPLEMENTATION/PERFORMANCE_COUNTERS/PTWALK#PRESENT

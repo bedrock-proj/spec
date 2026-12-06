@@ -2,4 +2,4 @@ title: "near return record"
 description: "The return record of a near call."
 align: 8
 slots:
-  - register: isa/registers/SPECIAL/PC
+  - register: !ref isa/registers/SPECIAL/PC

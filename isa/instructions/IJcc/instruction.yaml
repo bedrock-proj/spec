@@ -6,20 +6,20 @@ flags:
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
 operands:
   cc: 'The condition that IJcc tests in addition to the index.'
   index: 'The index that IJcc increments.'
   bound: 'The value that IJcc compares with the incremented index.'
   target: 'The address that IJcc transfers control to.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000100110cccciiiibbbbeeeeeee"
     fields:
       - operand: cc
         letter: c
         kind: table
-        table: isa/condition_code
+        table: !ref isa/condition_code
         allowed:
           - T
           - start: EQ
@@ -27,27 +27,27 @@ forms:
       - operand: index
         letter: i
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: bound
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: target
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: control_target
-        width: isa/size#Q
+        width: !ref isa/size#Q
     syntax: "IJ{cc} {index}, {bound}, {target}"
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000000100000cccciiiibbbbeeee"
     fields:
       - operand: cc
         letter: c
         kind: table
-        table: isa/condition_code
+        table: !ref isa/condition_code
         allowed:
           - T
           - start: EQ
@@ -55,16 +55,16 @@ forms:
       - operand: index
         letter: i
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: bound
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: target
         letter: e
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "IJ{cc} {index}, {bound}, {target}"

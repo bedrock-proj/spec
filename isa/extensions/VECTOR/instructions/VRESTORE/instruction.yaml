@@ -5,19 +5,19 @@ implicit:
     kind: memory
     address: record
     access: read
-    record: isa/extensions/VECTOR/state_records/USER
+    record: !ref isa/extensions/VECTOR/state_records/USER
   vector_modified:
     kind: register
-    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
   record: 'The general register that holds the address of the record.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101011111rrrr"
     fields:
       - operand: record
         letter: r
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         role: address
     syntax: "VRESTORE {record}"

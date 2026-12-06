@@ -1,5 +1,5 @@
 description: "A field value is outside the values its operand allows, REP or REPcc has a body that it cannot repeat,
   or a vector or predicate instruction that pairs elements has an element count less than 2."
 selector: 0x12
-frame_type: isa/event/frame_types/BASIC
+frame_type: !ref isa/event/frame_types/BASIC
 saved_pc: current

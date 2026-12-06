@@ -1,7 +1,7 @@
 relocations:
-  - elf/relocations/R_BEDROCK_BRDISP32S
-  - elf/relocations/R_BEDROCK_CALL32S
-  - elf/relocations/R_BEDROCK_GOTPCREL32S
-  - elf/relocations/R_BEDROCK_GOT64
-  - elf/relocations/R_BEDROCK_PLT32S
-  - elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S
+  - !ref elf/relocations/R_BEDROCK_BRDISP32S
+  - !ref elf/relocations/R_BEDROCK_CALL32S
+  - !ref elf/relocations/R_BEDROCK_GOTPCREL32S
+  - !ref elf/relocations/R_BEDROCK_GOT64
+  - !ref elf/relocations/R_BEDROCK_PLT32S
+  - !ref elf/relocations/R_BEDROCK_TLSDESC_GOTPCREL32S

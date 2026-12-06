@@ -4,20 +4,20 @@ repeat: rep
 implicit:
   sp:
     kind: register
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   stack:
     kind: stack
     access: write
-    record: isa/stack_records/PAIR
+    record: !ref isa/stack_records/PAIR
 operands:
   src: 'The pair of F registers that FPUSHP pushes.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRASHORT
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0100iii"
     fields:
       - operand: src
         letter: i
         kind: register_pair
-        group: isa/extensions/FP/registers/FLOAT
-        width: isa/size#Q
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/size#Q
     syntax: "FPUSHP {src}"

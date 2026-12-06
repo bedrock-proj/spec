@@ -6,10 +6,10 @@ variants:
 fields:
   - name: index
     letter: i
-    group: isa/registers/GENERAL
+    group: !ref isa/registers/GENERAL
 address:
   base:
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   index:
     field: i
     update: pre_dec

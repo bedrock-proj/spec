@@ -4,31 +4,31 @@ privilege: supervisor
 implicit:
   timebase:
     kind: register
-    register: isa/registers/INTERNAL/TIMEBASE
+    register: !ref isa/registers/INTERNAL/TIMEBASE
   icap:
     kind: register
-    register: isa/control_registers/ICAP
+    register: !ref isa/control_registers/ICAP
   deadline_timer:
     kind: register
-    register: isa/registers/INTERNAL/DEADLINE
+    register: !ref isa/registers/INTERNAL/DEADLINE
   deadline_control:
     kind: register
-    register: isa/registers/INTERNAL/DEADLINE_CONTROL
+    register: !ref isa/registers/INTERNAL/DEADLINE_CONTROL
 operands:
   deadline: 'The absolute timebase value at which the timer expires.'
   identity: 'The interrupt identity that the timer posts.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1100000100ddddiiii"
     fields:
       - operand: deadline
         letter: d
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: identity
         letter: i
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "TARM {deadline}, {identity}"

@@ -2,6 +2,6 @@ title: "protected near return record"
 description: "The authenticated return record of a protected near call."
 align: 8
 slots:
-  - register: isa/registers/SPECIAL/PC
+  - register: !ref isa/registers/SPECIAL/PC
   - name: PA
     description: "The nonzero 63-bit PA of the continuation."

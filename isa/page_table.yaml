@@ -1,4 +1,4 @@
-root: isa/control_registers/PTCR#ROOT_PAGE
+root: !ref isa/control_registers/PTCR#ROOT_PAGE
 linear_address:
   pattern: "ssssssssdddddddddddcccccccccccbbbbbbbbbbbaaaaaaaaaoooooooooooooo"
   fields:
@@ -22,10 +22,10 @@ linear_address:
       kind: offset
 formats:
   - name: LA45
-    selector: isa/control_registers/PTCR#TT.LA45
+    selector: !ref isa/control_registers/PTCR#TT.LA45
     root_level: L3
   - name: LA56
-    selector: isa/control_registers/PTCR#TT.LA56
+    selector: !ref isa/control_registers/PTCR#TT.LA56
     root_level: L4
 descriptors:
   LEAF:

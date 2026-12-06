@@ -1,5 +1,5 @@
 title: "predicate registers"
 description: Predicate registers P0 through P15.
-width: isa/extensions/VECTOR/size#MAX_PLEN
+width: !ref isa/extensions/VECTOR/size#MAX_PLEN
 notation:
   single: Pn

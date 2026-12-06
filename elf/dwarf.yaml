@@ -1,44 +1,44 @@
-return_address: isa/registers/SPECIAL/PC
+return_address: !ref isa/registers/SPECIAL/PC
 numbers:
   - number: 0
     registers:
-      collection: isa/registers/GENERAL
+      collection: !ref isa/registers/GENERAL
       range: {start: R0, end: R15}
   - number: 16
-    registers: isa/registers/SPECIAL/SP
+    registers: !ref isa/registers/SPECIAL/SP
   - number: 17
-    registers: isa/registers/SPECIAL/PC
+    registers: !ref isa/registers/SPECIAL/PC
   - number: 18
     registers:
-      collection: isa/registers/STATE
+      collection: !ref isa/registers/STATE
       range: {start: FLAGS, end: STATUS}
   - number: 20
     registers:
-      collection: isa/registers/LINK
+      collection: !ref isa/registers/LINK
       range: {start: LPC, end: LPA}
   - number: 22
     column: event_return_address
   - number: 32
     registers:
-      collection: isa/extensions/FP/registers/FLOAT
+      collection: !ref isa/extensions/FP/registers/FLOAT
       range: {start: F0, end: F15}
   - number: 48
     registers:
-      collection: isa/registers/SEGMENT
+      collection: !ref isa/registers/SEGMENT
       range: {start: CS, end: GS4}
   - number: 57
     registers:
-      collection: isa/registers/STATE
+      collection: !ref isa/registers/STATE
       range: {start: FFLAGS, end: FSTATUS}
   - number: 59
-    registers: isa/registers/STATE/VSTATUS
+    registers: !ref isa/registers/STATE/VSTATUS
   - number: 64
     registers:
-      collection: isa/extensions/VECTOR/registers/VECTOR
+      collection: !ref isa/extensions/VECTOR/registers/VECTOR
       range: {start: V0, end: V31}
   - number: 96
     registers:
-      collection: isa/extensions/VECTOR/registers/PREDICATE
+      collection: !ref isa/extensions/VECTOR/registers/PREDICATE
       range: {start: P0, end: P15}
   - number: 3072
     vendor_numbers: 1024

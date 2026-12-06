@@ -3,55 +3,55 @@ description: Reduces active integer elements with bitwise AND and writes the sca
 implicit:
   vstatus:
     kind: register
-    register: isa/registers/STATE/VSTATUS
+    register: !ref isa/registers/STATE/VSTATUS
 operands:
   size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   src: 'The elements that VREDAND combines.'
   dst: 'The general register that receives the result.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111101111110101zz01pppprrrrvvvvv"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: src
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: dst
         letter: r
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "VREDAND.{size} {govern}, {src}, {dst}"
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "11111110000000101110zz00101pppprrrreeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: r
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: src
         letter: e
         kind: ea
-        profile: isa/extensions/VECTOR/ea/VEA
+        profile: !ref isa/extensions/VECTOR/ea/VEA
         role: value
         width: size
     syntax: "VREDAND.{size} {govern}, {src}, {dst}"

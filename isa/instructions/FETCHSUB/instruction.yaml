@@ -6,27 +6,27 @@ operands:
   value: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
   memory: 'The location that FETCHSUB reads and replaces.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100010010zz0011ooosssseeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: order
         letter: o
         kind: table
-        table: isa/memory_order
+        table: !ref isa/memory_order
       - operand: value
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: memory
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "FETCHSUB.{size}/{order} {value}, {memory}"

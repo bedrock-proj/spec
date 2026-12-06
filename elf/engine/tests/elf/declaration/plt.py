@@ -2,11 +2,14 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.main import load
+from bedrock.declaration.reference_text import SpecificationReferenceText
 from bedrock.elf.declaration.plt import PltDeclaration
 from tests.specification import ELF
 
 _JUMP = "JMP.Q [PC + function@gotpcrel64]"
-_SELECTOR = "elf/properties#GNU_PROPERTY_BEDROCK_FEATURE_1_AND.GNU_PROPERTY_BEDROCK_FEATURE_1_CFI"
+_SELECTOR = SpecificationReferenceText(
+    "elf/properties#GNU_PROPERTY_BEDROCK_FEATURE_1_AND.GNU_PROPERTY_BEDROCK_FEATURE_1_CFI"
+)
 
 
 def test_plt_reads() -> None:

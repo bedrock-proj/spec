@@ -6,5 +6,5 @@ signed: true
 overflow: wrap
 notation: pcrel64
 places:
-  - {form: isa/ea/EA/PCDISP}
+  - {form: !ref isa/ea/EA/PCDISP}
   - data

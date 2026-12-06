@@ -3,48 +3,48 @@ description: Pushes a long return record and atomically transfers control to a n
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   cs:
     kind: register
-    register: isa/registers/SEGMENT/CS
+    register: !ref isa/registers/SEGMENT/CS
   sp:
     kind: register
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   lpa:
     kind: register
-    register: isa/registers/LINK/LPA
+    register: !ref isa/registers/LINK/LPA
   stack:
     kind: stack
     access: write
-    record: isa/stack_records/LONG_RETURN
+    record: !ref isa/stack_records/LONG_RETURN
 operands:
   segment: 'The register that holds the new value of CS.'
   target: 'The offset that LCALL calls in the new code segment.'
 forms:
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111100111000010rrrreeeeeee"
     fields:
       - operand: segment
         letter: r
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
       - operand: target
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: control_target
-        width: isa/size#Q
+        width: !ref isa/size#Q
     syntax: "LCALL {segment}, {target}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1100000001ssssdddd"
     fields:
       - operand: segment
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
       - operand: target
         letter: d
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "LCALL {segment}, {target}"

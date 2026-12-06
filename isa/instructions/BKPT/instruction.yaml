@@ -1,6 +1,6 @@
 title: "Breakpoint"
 description: Raises the breakpoint exception.
 forms:
-  - opcode_space: isa/opcode_space#EXTRASHORT
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0000111"
     syntax: "BKPT"

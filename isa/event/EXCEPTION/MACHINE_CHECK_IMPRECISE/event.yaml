@@ -1,5 +1,5 @@
 description: "A machine check was detected. The saved state is the state at the delivery boundary."
 selector: 0x7C
-frame_type: isa/event/frame_types/AUXILIARY
+frame_type: !ref isa/event/frame_types/AUXILIARY
 saved_pc: next
-error_code: isa/event/error_codes/MACHINE_CHECK
+error_code: !ref isa/event/error_codes/MACHINE_CHECK

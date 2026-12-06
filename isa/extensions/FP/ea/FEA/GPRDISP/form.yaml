@@ -4,11 +4,11 @@ description: Register base plus a displacement.
 fields:
   - name: base
     letter: r
-    group: isa/registers/GENERAL
+    group: !ref isa/registers/GENERAL
   - name: size
     letter: d
     kind: size
-    table: isa/size#SIZE_BWLQ
+    table: !ref isa/size#SIZE_BWLQ
 address:
   base:
     field: r

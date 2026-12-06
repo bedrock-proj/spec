@@ -8,8 +8,8 @@ notation: call16s
 places:
   - operand: relative_target
     instructions:
-      - isa/instructions/CALL
-      - isa/instructions/CALLcc
-      - isa/instructions/FCALL
-      - isa/extensions/CFI/instructions/PCALL
-      - isa/extensions/CFI/instructions/FPCALL
+      - !ref isa/instructions/CALL
+      - !ref isa/instructions/CALLcc
+      - !ref isa/instructions/FCALL
+      - !ref isa/extensions/CFI/instructions/PCALL
+      - !ref isa/extensions/CFI/instructions/FPCALL

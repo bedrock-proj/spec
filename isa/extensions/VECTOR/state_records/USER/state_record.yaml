@@ -29,15 +29,15 @@ slots:
         - name: VSTATUS
           letter: S
           kind: value
-          state: isa/registers/STATE/VSTATUS
+          state: !ref isa/registers/STATE/VSTATUS
           description: "Vector status."
   - registers:
-      collection: isa/extensions/VECTOR/registers/VECTOR
+      collection: !ref isa/extensions/VECTOR/registers/VECTOR
       range:
         start: V0
         end: V31
   - registers:
-      collection: isa/extensions/VECTOR/registers/PREDICATE
+      collection: !ref isa/extensions/VECTOR/registers/PREDICATE
       range:
         start: P0
         end: P15

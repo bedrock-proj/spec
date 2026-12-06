@@ -3,57 +3,57 @@ description: Writes a protected near return record to the stack and transfers co
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   sp:
     kind: register
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   stack:
     kind: stack
     access: write
-    record: isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN
+    record: !ref isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN
   lpa:
     kind: register
-    register: isa/registers/LINK/LPA
+    register: !ref isa/registers/LINK/LPA
   lkl:
     kind: register
-    register: isa/extensions/CFI/registers/LINK_KEY/LKL
+    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKL
   lkh:
     kind: register
-    register: isa/extensions/CFI/registers/LINK_KEY/LKH
+    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKH
 operands:
   target: 'The address that PCALL calls.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "100000011010010000"
     payload:
       - operand: target
         kind: relative_target
         bytes: 2
     syntax: "PCALL {target}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "100000011010010001"
     payload:
       - operand: target
         kind: relative_target
         bytes: 4
     syntax: "PCALL {target}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "10000001100eeeeeee"
     fields:
       - operand: target
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: control_target
-        width: isa/size#Q
-        excluded: [isa/ea/EA/IMM]
+        width: !ref isa/size#Q
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "PCALL {target}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "10000001101000rrrr"
     fields:
       - operand: target
         letter: r
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "PCALL {target}"

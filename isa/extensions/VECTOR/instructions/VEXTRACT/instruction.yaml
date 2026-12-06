@@ -3,33 +3,33 @@ description: Copies one indexed integer vector element to an integer scalar regi
 implicit:
   vstatus:
     kind: register
-    register: isa/registers/STATE/VSTATUS
+    register: !ref isa/registers/STATE/VSTATUS
 operands:
   size: 'The operation size.'
   src: 'The vector register that holds the element.'
   index: 'The general register that holds the unsigned index of the element.'
   dst: 'The general register that receives the element.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111101111110000zz00rrrrssssvvvvv"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: index
         letter: r
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: dst
         letter: s
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: src
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     syntax: "VEXTRACT.{size} {src}, {index}, {dst}"

@@ -2,7 +2,7 @@ title: "Bit Field Extract Signed"
 description: Extracts a bit field and sign-extends it.
 repeat: repcc
 repcc_observes: dst
-required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BF
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BF
 operands:
   size: 'The operation size.'
   lsb: 'The position of the lowest bit of the bit field.'
@@ -10,13 +10,13 @@ operands:
   src: 'The value that holds the bit field.'
   dst: 'Receives the extracted bit field.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000011zzllllllwwwwwwssssdddd"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: lsb
         letter: l
         kind: immediate
@@ -28,12 +28,12 @@ forms:
       - operand: src
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
     syntax: "BFEXTS.{size} {lsb}, {width}, {src}, {dst}"
     sums:

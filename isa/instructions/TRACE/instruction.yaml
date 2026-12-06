@@ -3,7 +3,7 @@ description: Records a marker and instruction boundary in the implementation tra
 operands:
   marker: 'The 16-bit marker that TRACE appends to the trace stream.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "111011110000001010"
     payload:
       - operand: marker

@@ -10,13 +10,13 @@ flags:
 implicit:
   ptcr:
     kind: register
-    register: isa/control_registers/PTCR
+    register: !ref isa/control_registers/PTCR
 operands:
   pt_level: 'The page-table level of the descriptor that PTQUERY reads.'
   src: 'The linear address that selects the walk: the value of a register or an immediate, or the linear address of a memory byte. PTQUERY does not read the byte.'
   dst: 'The register that receives the raw descriptor, or 0.'
 forms:
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101101100iiiddddeeeeeee"
     fields:
       - operand: pt_level
@@ -30,16 +30,16 @@ forms:
       - operand: src
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: address
-        width: isa/size#B
+        width: !ref isa/size#B
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "PTQUERY {pt_level}, {src}, {dst}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101100111000iiissssdddd"
     fields:
       - operand: pt_level
@@ -53,11 +53,11 @@ forms:
       - operand: src
         letter: s
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "PTQUERY {pt_level}, {src}, {dst}"

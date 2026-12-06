@@ -8,7 +8,7 @@ notation: brdisp8s
 places:
   - operand: relative_target
     instructions:
-      - isa/instructions/JMP
-      - isa/instructions/Jcc
-      - isa/instructions/CMPJcc
-      - isa/instructions/TESTJcc
+      - !ref isa/instructions/JMP
+      - !ref isa/instructions/Jcc
+      - !ref isa/instructions/CMPJcc
+      - !ref isa/instructions/TESTJcc

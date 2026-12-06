@@ -1,4 +1,4 @@
 description: "A supervisor-only operation was attempted in user mode."
 selector: 0x02
-frame_type: isa/event/frame_types/BASIC
+frame_type: !ref isa/event/frame_types/BASIC
 saved_pc: current

@@ -5,7 +5,7 @@ fields:
   - name: size
     letter: d
     kind: size
-    table: isa/extensions/FP/size#SIZE_HSD
+    table: !ref isa/extensions/FP/size#SIZE_HSD
     allowed: [S, D]
 variants:
   - encoding: "00111dd"

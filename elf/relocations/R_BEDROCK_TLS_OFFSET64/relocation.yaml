@@ -7,5 +7,5 @@ overflow: wrap
 notation: tls_offset64
 places:
   - {operand: immediate}
-  - {form: isa/ea/EA/IMM}
-  - {form: isa/ea/EA/EXTDISP}
+  - {form: !ref isa/ea/EA/IMM}
+  - {form: !ref isa/ea/EA/EXTDISP}

@@ -5,14 +5,14 @@ operands:
   src: 'The value that WRCR writes.'
   dst: 'The selector of the control register that WRCR writes.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101010001ssss"
     fields:
       - operand: src
         letter: s
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     payload:
       - operand: dst
         kind: control_register

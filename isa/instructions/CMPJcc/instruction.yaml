@@ -3,7 +3,7 @@ description: Compares two Rn registers and branches on the selected condition wi
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
 operands:
   size: 'The operation size.'
   cc: 'The condition that CMPJcc tests on the result of the comparison.'
@@ -11,58 +11,58 @@ operands:
   lhs: 'The value that CMPJcc compares with $\mathtt{rhs}$.'
   target: 'The displacement of the address that CMPJcc transfers control to when the condition is true.'
 forms:
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101000000zzccccssssdddd"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: cc
         letter: c
         kind: table
-        table: isa/condition_code
+        table: !ref isa/condition_code
         allowed:
           start: EQ
           end: GT
       - operand: rhs
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: lhs
         letter: d
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
     payload:
       - operand: target
         kind: relative_target
         bytes: 1
     syntax: "CMPJ{cc}.{size} {rhs}, {lhs}, {target}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101000001zzccccssssdddd"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: cc
         letter: c
         kind: table
-        table: isa/condition_code
+        table: !ref isa/condition_code
         allowed:
           start: EQ
           end: GT
       - operand: rhs
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: lhs
         letter: d
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
     payload:
       - operand: target

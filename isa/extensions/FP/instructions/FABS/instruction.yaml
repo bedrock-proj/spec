@@ -12,68 +12,68 @@ operands:
   src: 'The value that FABS takes the magnitude of.'
   dst: 'Receives the result.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "101000z000ssssdddd"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/extensions/FP/size#SIZE_SD
       - operand: src
         letter: s
         kind: register
-        group: isa/extensions/FP/registers/FLOAT
+        group: !ref isa/extensions/FP/registers/FLOAT
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/extensions/FP/registers/FLOAT
+        group: !ref isa/extensions/FP/registers/FLOAT
         width: size
     implicit:
       fp_state_modified:
         kind: register
-        register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+        register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
     syntax: "FABS.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111100100z0000ddddeeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/extensions/FP/size#SIZE_SD
       - operand: src
         letter: e
         kind: ea
-        profile: isa/extensions/FP/ea/FEA
+        profile: !ref isa/extensions/FP/ea/FEA
         role: value
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/extensions/FP/registers/FLOAT
+        group: !ref isa/extensions/FP/registers/FLOAT
         width: size
     implicit:
       fp_state_modified:
         kind: register
-        register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+        register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
     syntax: "FABS.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111100100z1000sssseeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/extensions/FP/size#SIZE_SD
       - operand: src
         letter: s
         kind: register
-        group: isa/extensions/FP/registers/FLOAT
+        group: !ref isa/extensions/FP/registers/FLOAT
         width: size
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/extensions/FP/ea/FEA
+        profile: !ref isa/extensions/FP/ea/FEA
         role: value
         width: size
-        excluded: [isa/extensions/FP/ea/FEA/IMM]
+        excluded: [!ref isa/extensions/FP/ea/FEA/IMM]
     syntax: "FABS.{size} {src}, {dst}"

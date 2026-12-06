@@ -6,28 +6,28 @@ flags:
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   sp:
     kind: register
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   lpa:
     kind: register
-    register: isa/registers/LINK/LPA
+    register: !ref isa/registers/LINK/LPA
   stack:
     kind: stack
     access: write
-    record: isa/stack_records/NEAR_RETURN
+    record: !ref isa/stack_records/NEAR_RETURN
 operands:
   cc: 'The condition that selects whether CALLcc calls.'
   target: 'Gives the address that CALLcc calls when the condition is true.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101110000000cccc"
     fields:
       - operand: cc
         letter: c
         kind: table
-        table: isa/condition_code
+        table: !ref isa/condition_code
         allowed:
           start: EQ
           end: GT
@@ -36,13 +36,13 @@ forms:
         kind: relative_target
         bytes: 2
     syntax: "CALL{cc} {target}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101110000001cccc"
     fields:
       - operand: cc
         letter: c
         kind: table
-        table: isa/condition_code
+        table: !ref isa/condition_code
         allowed:
           start: EQ
           end: GT
@@ -51,37 +51,37 @@ forms:
         kind: relative_target
         bytes: 4
     syntax: "CALL{cc} {target}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101100010000cccceeeeeee"
     fields:
       - operand: cc
         letter: c
         kind: table
-        table: isa/condition_code
+        table: !ref isa/condition_code
         allowed:
           start: EQ
           end: GT
       - operand: target
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: control_target
-        width: isa/size#Q
-        excluded: [isa/ea/EA/IMM]
+        width: !ref isa/size#Q
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "CALL{cc} {target}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101100110000000ccccrrrr"
     fields:
       - operand: cc
         letter: c
         kind: table
-        table: isa/condition_code
+        table: !ref isa/condition_code
         allowed:
           start: EQ
           end: GT
       - operand: target
         letter: r
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "CALL{cc} {target}"

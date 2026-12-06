@@ -3,16 +3,16 @@ description: Reads the STATUS register into an Rn register.
 implicit:
   status:
     kind: register
-    register: isa/registers/STATE/STATUS
+    register: !ref isa/registers/STATE/STATUS
 operands:
   dst: 'Receives the value of $\mathtt{STATUS}$.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101000111dddd"
     fields:
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "RDSTATUS {dst}"

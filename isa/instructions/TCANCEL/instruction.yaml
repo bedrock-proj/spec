@@ -4,8 +4,8 @@ privilege: supervisor
 implicit:
   deadline_control:
     kind: register
-    register: isa/registers/INTERNAL/DEADLINE_CONTROL
+    register: !ref isa/registers/INTERNAL/DEADLINE_CONTROL
 forms:
-  - opcode_space: isa/opcode_space#SHORT
+  - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "10111000000010"
     syntax: "TCANCEL"

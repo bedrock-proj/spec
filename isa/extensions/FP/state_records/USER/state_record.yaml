@@ -3,12 +3,12 @@ description: "Floating-point user-state record: FSAVE writes it and FRESTORE rep
 align: 64
 slots:
   - registers:
-      collection: isa/extensions/FP/registers/FLOAT
+      collection: !ref isa/extensions/FP/registers/FLOAT
       range:
         start: F0
         end: F15
-  - registers: isa/registers/STATE/FFLAGS
-  - registers: isa/registers/STATE/FSTATUS
+  - registers: !ref isa/registers/STATE/FFLAGS
+  - registers: !ref isa/registers/STATE/FSTATUS
   - name: PRESENCE
     layout:
       pattern: "______________________________________________sfFFFFFFFFFFFFFFFF"

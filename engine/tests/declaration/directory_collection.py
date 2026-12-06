@@ -4,8 +4,8 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.directory_collection import DirectoryCollectionDeclaration
-from bedrock.declaration.main import load
-from tests.specification import SPECIFICATION, read_yaml
+from bedrock.declaration.main import load, read_yaml
+from tests.specification import SPECIFICATION
 
 # Every YAML file whose root is a list is a list file.
 FILES = sorted(

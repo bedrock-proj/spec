@@ -1,4 +1,4 @@
 description: "Code segment."
 role: code_segment
-layout: isa/registers/formats/SEGMENT
+layout: !ref isa/registers/formats/SEGMENT
 reset: 0x3FFE

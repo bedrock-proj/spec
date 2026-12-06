@@ -1,4 +1,4 @@
-data: isa/size#L
+data: !ref isa/size#L
 properties:
   - name: GNU_PROPERTY_BEDROCK_FEATURE_1_AND
     type: 0xc0000000
@@ -15,22 +15,22 @@ properties:
     bits:
       - name: GNU_PROPERTY_BEDROCK_ISA_1_FP
         bit: 0
-        extension: isa/extensions/FP
+        extension: !ref isa/extensions/FP
       - name: GNU_PROPERTY_BEDROCK_ISA_1_FPTRANSA
         bit: 1
-        extension: isa/extensions/FPTRANSA
+        extension: !ref isa/extensions/FPTRANSA
       - name: GNU_PROPERTY_BEDROCK_ISA_1_VECTOR
         bit: 2
-        extension: isa/extensions/VECTOR
+        extension: !ref isa/extensions/VECTOR
       - name: GNU_PROPERTY_BEDROCK_ISA_1_VECTORFP
         bit: 3
-        extension: isa/extensions/VECTORFP
+        extension: !ref isa/extensions/VECTORFP
       - name: GNU_PROPERTY_BEDROCK_ISA_1_WAIT
         bit: 4
-        extension: isa/extensions/WAIT
+        extension: !ref isa/extensions/WAIT
       - name: GNU_PROPERTY_BEDROCK_ISA_1_CFI
         bit: 5
-        extension: isa/extensions/CFI
+        extension: !ref isa/extensions/CFI
   - name: GNU_PROPERTY_BEDROCK_ISA_1_USED
     type: 0xc0000002
     merge: or_and

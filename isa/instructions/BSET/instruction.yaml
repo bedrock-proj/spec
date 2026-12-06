@@ -12,23 +12,23 @@ operands:
   bit: 'The bit index. Its low six bits select the bit of $\mathtt{dst}$ that BSET changes.'
   dst: 'The Q value that holds the selected bit, and the location of the result.'
 forms:
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111100110000010bbbbeeeeeee"
     fields:
       - operand: bit
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
-        width: isa/size#Q
-        excluded: [isa/ea/EA/IMM]
+        width: !ref isa/size#Q
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "BSET {bit}, {dst}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111011100010iiiiiieeeeeee"
     fields:
       - operand: bit
@@ -38,26 +38,26 @@ forms:
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
-        width: isa/size#Q
-        excluded: [isa/ea/EA/IMM]
+        width: !ref isa/size#Q
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "BSET {bit}, {dst}"
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1000000010bbbbeeee"
     fields:
       - operand: bit
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: dst
         letter: e
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "BSET {bit}, {dst}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111011001101010eeeeiiiiii"
     fields:
       - operand: bit
@@ -67,6 +67,6 @@ forms:
       - operand: dst
         letter: e
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "BSET {bit}, {dst}"

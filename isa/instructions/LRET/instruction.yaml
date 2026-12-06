@@ -3,21 +3,21 @@ description: Pops a long return record and atomically restores CS:PC.
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   cs:
     kind: register
-    register: isa/registers/SEGMENT/CS
+    register: !ref isa/registers/SEGMENT/CS
   sp:
     kind: register
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   lpa:
     kind: register
-    register: isa/registers/LINK/LPA
+    register: !ref isa/registers/LINK/LPA
   stack:
     kind: stack
     access: read
-    record: isa/stack_records/LONG_RETURN
+    record: !ref isa/stack_records/LONG_RETURN
 forms:
-  - opcode_space: isa/opcode_space#EXTRASHORT
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0000011"
     syntax: "LRET"

@@ -5,6 +5,6 @@ fields:
   - name: size
     letter: d
     kind: size
-    table: isa/size#SIZE_BWLQ
+    table: !ref isa/size#SIZE_BWLQ
 variants:
   - encoding: "00111dd"

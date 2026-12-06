@@ -4,14 +4,14 @@ privilege: supervisor
 implicit:
   status:
     kind: register
-    register: isa/registers/STATE/STATUS
+    register: !ref isa/registers/STATE/STATUS
   ecr:
     kind: register
-    register: isa/control_registers/ECR
+    register: !ref isa/control_registers/ECR
   itop:
     kind: register
-    register: isa/control_registers/ITOP
+    register: !ref isa/control_registers/ITOP
 forms:
-  - opcode_space: isa/opcode_space#SHORT
+  - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "10111000000000"
     syntax: "HALT"

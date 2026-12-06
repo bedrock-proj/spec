@@ -27,30 +27,30 @@ accuracy_contract:
 implicit:
   fstatus:
     kind: register
-    register: isa/registers/STATE/FSTATUS
+    register: !ref isa/registers/STATE/FSTATUS
   fp_state_modified:
     kind: register
-    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
   size: 'The operation size.'
   src: 'The source value $x$ of the reference function.'
   dst: 'Receives the approximation.'
 forms:
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111100111z0101011ssssdddd"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/extensions/FP/size#SIZE_SD
       - operand: src
         letter: s
         kind: register
-        group: isa/extensions/FP/registers/FLOAT
+        group: !ref isa/extensions/FP/registers/FLOAT
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/extensions/FP/registers/FLOAT
+        group: !ref isa/extensions/FP/registers/FLOAT
         width: size
     syntax: "FASINA.{size} {src}, {dst}"

@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from bedrock.declaration.main import load, validate
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
+from bedrock.declaration.reference_text import SpecificationReferenceText
 from bedrock.isa.declaration.instruction.flags.condition import InstructionFlagsConditionDeclaration
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
 from tests.specification import ISA, read_mapping, replaced
@@ -24,7 +25,7 @@ def _load(path: str) -> InstructionDeclaration:
 
 
 def _minimal(**keys: object) -> dict[str, object]:
-    form = {"opcode_space": "isa/opcode_space#SHORT", "encoding": "0", "syntax": "NOP"}
+    form = {"opcode_space": SpecificationReferenceText("isa/opcode_space#SHORT"), "encoding": "0", "syntax": "NOP"}
     return {"title": "t", "description": "d", "forms": [form], **keys}
 
 
@@ -76,7 +77,7 @@ def test_implicit_operands_are_one_record() -> None:
 
 def test_required_cpuid_is_a_reference() -> None:
     assert _load("instructions/MADD").required_cpuid == SpecificationReferenceDeclaration.model_validate(
-        "isa/cpuid/BASE/INSTRUCTIONS/FEATURES#MADDSUB"
+        SpecificationReferenceText("isa/cpuid/BASE/INSTRUCTIONS/FEATURES#MADDSUB")
     )
 
 

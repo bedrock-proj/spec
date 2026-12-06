@@ -3,18 +3,20 @@
 from collections.abc import Sequence
 from typing import Annotated, Literal
 
-from pydantic import Discriminator, Field, Tag
+from pydantic import AfterValidator, Discriminator, Field, Tag
 
 from bedrock.declaration.layout.field.letter import BitLayoutFieldLetter
 from bedrock.declaration.main import Declaration
+from bedrock.declaration.name import DeclarationName
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
+from bedrock.declaration.reference_text import SpecificationReferenceText
 from bedrock.declaration.set import ScalarSetDeclaration
-from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName
+from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName, name_an_operand
 
 
 def _written(value: object) -> str:
-    written_reference = isinstance(value, str) and "/" in value
-    return "reference" if written_reference or isinstance(value, SpecificationReferenceDeclaration) else "name"
+    written_reference = isinstance(value, (SpecificationReferenceText, SpecificationReferenceDeclaration))
+    return "reference" if written_reference else "name"
 
 
 # A field is a layout field (D5) whose pattern is the form's `encoding`, but it names an operand where a layout field
@@ -33,11 +35,11 @@ class InstructionFormFieldDeclaration(Declaration):
     group: SpecificationReferenceDeclaration | None = None
     profile: SpecificationReferenceDeclaration | None = None
     table: SpecificationReferenceDeclaration | None = None
-    # A reference has a `/` and an operand name has none.
+    # A reference is written with `!ref`; an operand name is a name.
     width: (
         Annotated[
             Annotated[SpecificationReferenceDeclaration, Tag("reference")]
-            | Annotated[InstructionOperandName, Tag("name")],
+            | Annotated[DeclarationName, AfterValidator(name_an_operand), Tag("name")],
             Discriminator(_written),
         ]
         | None
@@ -49,5 +51,5 @@ class InstructionFormFieldDeclaration(Declaration):
         ScalarSetDeclaration[int] | ScalarSetDeclaration[str] | None, Field(union_mode="left_to_right")
     ] = None
     excluded: Annotated[
-        Sequence[SpecificationReferenceDeclaration] | Sequence[str], Field(union_mode="left_to_right")
+        Sequence[SpecificationReferenceDeclaration] | Sequence[DeclarationName], Field(union_mode="left_to_right")
     ] = ()

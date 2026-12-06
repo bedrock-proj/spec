@@ -6,21 +6,21 @@ operands:
   src: 'The value to classify.'
   dst: 'Receives the floating-point class bitmap of $\mathtt{src}$.'
 forms:
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11111000111z000000ssssdddd"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/extensions/FP/size#SIZE_SD
       - operand: src
         letter: s
         kind: register
-        group: isa/extensions/FP/registers/FLOAT
+        group: !ref isa/extensions/FP/registers/FLOAT
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "FCLASS.{size} {src}, {dst}"

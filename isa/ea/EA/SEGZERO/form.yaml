@@ -6,7 +6,7 @@ variants:
 fields:
   - name: segment
     letter: s
-    group: isa/registers/SEGMENT
+    group: !ref isa/registers/SEGMENT
 address:
   segment:
     field: s

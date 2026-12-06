@@ -3,8 +3,8 @@ description: Raises the SYSTEM_CALL architectural event.
 implicit:
   status:
     kind: register
-    register: isa/registers/STATE/STATUS
+    register: !ref isa/registers/STATE/STATUS
 forms:
-  - opcode_space: isa/opcode_space#EXTRASHORT
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0000101"
     syntax: "SYSCALL"

@@ -3,36 +3,36 @@ description: Replaces one indexed vector element with an integer scalar value.
 implicit:
   vstatus:
     kind: register
-    register: isa/registers/STATE/VSTATUS
+    register: !ref isa/registers/STATE/VSTATUS
   vector_state_modified:
     kind: register
-    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
   size: 'The operation size.'
   src: 'The general register whose low bits of the element size VINSERT writes.'
   index: 'The general register that holds the unsigned index of the element.'
   dst: 'The vector register that receives the element.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111101111110000zz01rrrrssssvvvvv"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: src
         letter: r
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: index
         letter: s
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     syntax: "VINSERT.{size} {src}, {index}, {dst}"

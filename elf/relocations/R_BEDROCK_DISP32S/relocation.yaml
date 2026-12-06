@@ -6,7 +6,7 @@ signed: true
 overflow: check
 notation: disp32s
 places:
-  - {form: isa/ea/EA/GPRDISP}
-  - {form: isa/ea/EA/SPDISP}
-  - {form: isa/ea/EA/EXTDISP}
-  - {form: isa/ea/EA/ABS}
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/SPDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}
+  - {form: !ref isa/ea/EA/ABS}

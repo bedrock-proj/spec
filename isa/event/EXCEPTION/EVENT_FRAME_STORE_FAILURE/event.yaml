@@ -1,5 +1,5 @@
 description: "Delivery failed storing the frame."
 selector: 0x7B
-frame_type: isa/event/frame_types/AUXILIARY
+frame_type: !ref isa/event/frame_types/AUXILIARY
 saved_pc: failed
-error_code: isa/event/error_codes/DELIVERY_FAILURE
+error_code: !ref isa/event/error_codes/DELIVERY_FAILURE

@@ -7,51 +7,51 @@ operands:
   src: 'The rotate count.'
   dst: 'The value that ROR rotates, and the location of the result.'
 forms:
-  - opcode_space: isa/opcode_space#SHORT
+  - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "01011zssssdddd"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_LQ
+        table: !ref isa/size#SIZE_LQ
       - operand: src
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
     syntax: "ROR.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111001110zz110sssseeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: src
         letter: s
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         width: size
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "ROR.{size} {src}, {dst}"
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111010100zz1iiiiiieeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: src
         letter: i
         kind: immediate
@@ -59,8 +59,8 @@ forms:
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
-        excluded: [isa/ea/EA/IMM]
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "ROR.{size} {src}, {dst}"

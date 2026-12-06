@@ -10,11 +10,11 @@ flags:
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   bootpc:
     kind: register
-    register: isa/control_registers/BOOTPC
+    register: !ref isa/control_registers/BOOTPC
 forms:
-  - opcode_space: isa/opcode_space#SHORT
+  - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "10111000000001"
     syntax: "RESET"

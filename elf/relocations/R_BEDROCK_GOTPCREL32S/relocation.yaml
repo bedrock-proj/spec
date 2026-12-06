@@ -6,5 +6,5 @@ signed: true
 overflow: check
 notation: gotpcrel32s
 places:
-  - {form: isa/ea/EA/PCDISP}
+  - {form: !ref isa/ea/EA/PCDISP}
   - data

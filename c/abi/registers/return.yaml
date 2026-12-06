@@ -1,23 +1,23 @@
-sret_address: isa/registers/GENERAL/R0
+sret_address: !ref isa/registers/GENERAL/R0
 classes:
   GENERAL:
-    registers: isa/registers/GENERAL/R0
+    registers: !ref isa/registers/GENERAL/R0
   GENERAL_PAIR:
     registers:
-      collection: isa/registers/GENERAL
+      collection: !ref isa/registers/GENERAL
       list: [R0, R1]
   FLOAT:
-    registers: isa/extensions/FP/registers/FLOAT/F0
+    registers: !ref isa/extensions/FP/registers/FLOAT/F0
   FLOAT_PAIR:
     registers:
-      collection: isa/extensions/FP/registers/FLOAT
+      collection: !ref isa/extensions/FP/registers/FLOAT
       list: [F0, F1]
   VECTOR:
-    registers: isa/extensions/VECTOR/registers/VECTOR/V0
+    registers: !ref isa/extensions/VECTOR/registers/VECTOR/V0
   PREDICATE:
-    registers: isa/extensions/VECTOR/registers/PREDICATE/P0
+    registers: !ref isa/extensions/VECTOR/registers/PREDICATE/P0
   INDIRECT:
     registers:
-      collection: isa/registers/GENERAL
+      collection: !ref isa/registers/GENERAL
       list: [R0, R1]
     max_bytes: 16

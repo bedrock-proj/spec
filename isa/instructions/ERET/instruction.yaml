@@ -10,60 +10,60 @@ flags:
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   sp:
     kind: register
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   cs:
     kind: register
-    register: isa/registers/SEGMENT/CS
+    register: !ref isa/registers/SEGMENT/CS
   ds:
     kind: register
-    register: isa/registers/SEGMENT/DS
+    register: !ref isa/registers/SEGMENT/DS
   ss:
     kind: register
-    register: isa/registers/SEGMENT/SS
+    register: !ref isa/registers/SEGMENT/SS
   xs:
     kind: register
-    register: isa/registers/SEGMENT/XS
+    register: !ref isa/registers/SEGMENT/XS
   status:
     kind: register
-    register: isa/registers/STATE/STATUS
+    register: !ref isa/registers/STATE/STATUS
   dfa:
     kind: register
-    register: isa/registers/HIDDEN/DFA
+    register: !ref isa/registers/HIDDEN/DFA
   uctl:
     kind: register
-    register: isa/control_registers/UCTL
+    register: !ref isa/control_registers/UCTL
   uinfo:
     kind: register
-    register: isa/control_registers/UINFO
+    register: !ref isa/control_registers/UINFO
   upc:
     kind: register
-    register: isa/control_registers/UPC
+    register: !ref isa/control_registers/UPC
   usp:
     kind: register
-    register: isa/control_registers/USP
+    register: !ref isa/control_registers/USP
   ucs:
     kind: register
-    register: isa/control_registers/UCS
+    register: !ref isa/control_registers/UCS
   uds:
     kind: register
-    register: isa/control_registers/UDS
+    register: !ref isa/control_registers/UDS
   uss:
     kind: register
-    register: isa/control_registers/USS
+    register: !ref isa/control_registers/USS
   uxs:
     kind: register
-    register: isa/control_registers/UXS
+    register: !ref isa/control_registers/UXS
   ecr:
     kind: register
-    register: isa/control_registers/ECR
+    register: !ref isa/control_registers/ECR
   stack:
     kind: stack
     access: read
-    record: isa/event/frame
+    record: !ref isa/event/frame
 forms:
-  - opcode_space: isa/opcode_space#EXTRASHORT
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0000100"
     syntax: "ERET"

@@ -2,28 +2,28 @@ title: "CRC-32C Update"
 description: Updates a 32-bit CRC-32C accumulator with selected source bytes.
 repeat: repcc
 repcc_observes: dst
-required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#CRC
+required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#CRC
 operands:
   size: 'The operation size.'
   src: 'The data that CRC32C consumes.'
   dst: 'The accumulator in its low 32 bits, and the location that receives the new accumulator.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000101011010zz000ddddeeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: src
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: value
         width: size
       - operand: dst
         letter: d
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#L
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#L
     syntax: "CRC32C.{size} {src}, {dst}"

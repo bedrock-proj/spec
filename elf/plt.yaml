@@ -5,7 +5,7 @@ forms:
     instructions:
       - "JMP.Q [PC + function@gotpcrel64]"
   - name: CFI
-    selector: elf/properties#GNU_PROPERTY_BEDROCK_FEATURE_1_AND.GNU_PROPERTY_BEDROCK_FEATURE_1_CFI
+    selector: !ref elf/properties#GNU_PROPERTY_BEDROCK_FEATURE_1_AND.GNU_PROPERTY_BEDROCK_FEATURE_1_CFI
     instructions:
       - "CFILAND"
       - "JMP.Q [PC + function@gotpcrel64]"

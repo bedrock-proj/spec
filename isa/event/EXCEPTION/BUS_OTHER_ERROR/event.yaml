@@ -1,5 +1,5 @@
 description: "The access failed for another bus reason."
 selector: 0x74
-frame_type: isa/event/frame_types/AUXILIARY
+frame_type: !ref isa/event/frame_types/AUXILIARY
 saved_pc: current
-error_code: isa/event/error_codes/BUS_FAILURE
+error_code: !ref isa/event/error_codes/BUS_FAILURE

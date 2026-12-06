@@ -3,10 +3,10 @@ description: Gathers governed vector elements and records the completed elements
 implicit:
   vstatus:
     kind: register
-    register: isa/registers/STATE/VSTATUS
+    register: !ref isa/registers/STATE/VSTATUS
   vector_state_modified:
     kind: register
-    register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+    register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
   size: 'The operation size.'
   govern: 'The governing predicate. It selects the elements that VGATHER loads.'
@@ -18,35 +18,35 @@ operands:
   disp: 'The displacement that VGATHER adds to the offset of each element.'
   address: 'The address of each element, as the Gather and Scatter Addresses section gives it for the address form.'
 forms:
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010000zz0bbbbppppccccssssvvvvv"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: base
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: stride
         letter: s
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     fixed:
       - operand: address
@@ -57,31 +57,31 @@ forms:
     syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
     overlaps:
       - operands: [govern, completion]
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010001000000ppppccccvvvvvxxxxx"
     fields:
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: index
         letter: x
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     fixed:
       - operand: size
         kind: size
-        size: isa/size#L
+        size: !ref isa/size#L
       - operand: address
         kind: address
         index: index
@@ -90,31 +90,31 @@ forms:
     overlaps:
       - operands: [govern, completion]
       - operands: [address, dst]
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010001000001ppppccccvvvvvxxxxx"
     fields:
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: index
         letter: x
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     fixed:
       - operand: size
         kind: size
-        size: isa/size#Q
+        size: !ref isa/size#Q
       - operand: address
         kind: address
         index: index
@@ -123,35 +123,35 @@ forms:
     overlaps:
       - operands: [govern, completion]
       - operands: [address, dst]
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010010zzbbbbppppccccvvvvvxxxxx"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: base
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: index
         letter: x
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     fixed:
       - operand: address
@@ -163,35 +163,35 @@ forms:
     overlaps:
       - operands: [govern, completion]
       - operands: [address, dst]
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010011zzbbbbppppccccvvvvvxxxxx"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: base
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: index
         letter: x
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     fixed:
       - operand: address
@@ -204,35 +204,35 @@ forms:
     overlaps:
       - operands: [govern, completion]
       - operands: [address, dst]
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010100zzbbbbppppccccvvvvvxxxxx"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: base
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: index
         letter: x
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     payload:
       - operand: disp
@@ -251,35 +251,35 @@ forms:
     overlaps:
       - operands: [govern, completion]
       - operands: [address, dst]
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010101zzbbbbppppccccvvvvvxxxxx"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: base
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: index
         letter: x
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     payload:
       - operand: disp
@@ -298,35 +298,35 @@ forms:
     overlaps:
       - operands: [govern, completion]
       - operands: [address, dst]
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010110zzbbbbppppccccvvvvvxxxxx"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: base
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: index
         letter: x
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     payload:
       - operand: disp
@@ -345,35 +345,35 @@ forms:
     overlaps:
       - operands: [govern, completion]
       - operands: [address, dst]
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010111zzbbbbppppccccvvvvvxxxxx"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: base
         letter: b
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: completion
         letter: c
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: index
         letter: x
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     payload:
       - operand: disp

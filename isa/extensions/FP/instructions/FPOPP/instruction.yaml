@@ -4,23 +4,23 @@ repeat: rep
 implicit:
   sp:
     kind: register
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   stack:
     kind: stack
     access: read
-    record: isa/stack_records/PAIR
+    record: !ref isa/stack_records/PAIR
   fp_state_modified:
     kind: register
-    register: isa/registers/HIDDEN/FP_STATE_MODIFIED
+    register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
   dst: 'The pair of F registers that receives the popped record.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRASHORT
+  - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0101iii"
     fields:
       - operand: dst
         letter: i
         kind: register_pair
-        group: isa/extensions/FP/registers/FLOAT
-        width: isa/size#Q
+        group: !ref isa/extensions/FP/registers/FLOAT
+        width: !ref isa/size#Q
     syntax: "FPOPP {dst}"

@@ -6,6 +6,7 @@ from pydantic import TypeAdapter, ValidationError
 from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration, GenericBitLayoutFieldDeclaration
 from bedrock.declaration.layout.main import BitLayoutDeclaration, GenericBitLayoutPatternDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
+from bedrock.declaration.reference_text import SpecificationReferenceText
 
 LAYOUT = TypeAdapter[BitLayoutDeclaration[BitLayoutFieldDeclaration]](BitLayoutDeclaration[BitLayoutFieldDeclaration])
 
@@ -42,9 +43,9 @@ def test_rejects_a_layout_without_fields() -> None:
 
 
 def test_layout_is_a_reference_to_a_format() -> None:
-    assert LAYOUT.validate_python("isa/registers/formats/SEGMENT") == SpecificationReferenceDeclaration.model_validate(
-        "isa/registers/formats/SEGMENT"
-    )
+    assert LAYOUT.validate_python(
+        SpecificationReferenceText("isa/registers/formats/SEGMENT")
+    ) == SpecificationReferenceDeclaration.model_validate(SpecificationReferenceText("isa/registers/formats/SEGMENT"))
 
 
 @pytest.mark.parametrize("pattern", ["", "01-1", "0 1"])

@@ -1,4 +1,4 @@
 description: "An execution trigger matched before the instruction took effect."
 selector: 0x06
-frame_type: isa/event/frame_types/ERROR
+frame_type: !ref isa/event/frame_types/ERROR
 saved_pc: current

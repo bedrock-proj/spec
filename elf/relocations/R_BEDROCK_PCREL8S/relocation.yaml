@@ -6,4 +6,4 @@ signed: true
 overflow: check
 notation: pcrel8s
 places:
-  - {form: isa/ea/EA/PCDISP}
+  - {form: !ref isa/ea/EA/PCDISP}

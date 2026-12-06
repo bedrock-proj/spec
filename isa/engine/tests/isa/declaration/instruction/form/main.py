@@ -4,6 +4,8 @@ from pydantic import ValidationError
 from bedrock.declaration.main import load, validate
 from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
+from bedrock.declaration.reference_text import SpecificationReferenceText
+from bedrock.isa.declaration.instruction.form.field import InstructionFormFieldDeclaration
 from bedrock.isa.declaration.instruction.form.main import InstructionFormDeclaration
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
 from tests.specification import ISA, read_mapping, replaced
@@ -14,11 +16,16 @@ def _forms(path: str) -> list[InstructionFormDeclaration]:
 
 
 def _form(**keys: object) -> dict[str, object]:
-    return {"opcode_space": "isa/opcode_space#SHORT", "encoding": "0", "syntax": "NOP", **keys}
+    return {
+        "opcode_space": SpecificationReferenceText("isa/opcode_space#SHORT"),
+        "encoding": "0",
+        "syntax": "NOP",
+        **keys,
+    }
 
 
 def _ref(text: str) -> SpecificationReferenceDeclaration:
-    return SpecificationReferenceDeclaration.model_validate(text)
+    return SpecificationReferenceDeclaration.model_validate(SpecificationReferenceText(text))
 
 
 def test_an_operand_is_a_field_in_one_form_and_fixed_in_another() -> None:
@@ -145,9 +152,11 @@ def test_rejects_a_name_that_is_not_an_operand(
     assert [error["loc"] for error in caught.value.errors()] == [loc]
 
 
-def test_width_written_with_a_slash_is_a_reference() -> None:
+def test_a_tagged_width_is_a_reference() -> None:
     path = ("forms", 1, "fields", 1, "width")
-    data = replaced(read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, "isa/size#Q#")
+    data = replaced(
+        read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, SpecificationReferenceText("isa/size#Q#")
+    )
     with pytest.raises(ValidationError, match="not a reference") as caught:
         validate(InstructionDeclaration, data)
     assert [error["loc"] for error in caught.value.errors()] == [(*path, "reference")]
@@ -212,3 +221,20 @@ def test_tbd_form_still_rejects_a_repeated_letter() -> None:
     del form["encoding"]
     with pytest.raises(ValidationError, match=r"field letters written twice in a form: \['a'\]"):
         validate(InstructionFormDeclaration, form)
+
+
+def test_a_tagged_width_without_a_slash_is_a_reference() -> None:
+    path = ("forms", 1, "fields", 1, "width")
+    data = replaced(read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, SpecificationReferenceText("isa#Q"))
+    width = validate(InstructionDeclaration, data).forms[1].fields[1].width
+    assert width == _ref("isa#Q")
+
+
+_FIELD = {"operand": "dst", "letter": "d", "kind": "register"}
+
+
+@pytest.mark.parametrize(("key", "value"), [("width", "isa/size#Q"), ("excluded", ["isa/ea/EA/IMM"])])
+def test_an_untagged_reference_is_not_a_name(key: str, value: object) -> None:
+    # No instruction root, so no operand scope: the name grammar alone rejects it.
+    with pytest.raises(ValidationError, match="String should match pattern"):
+        InstructionFormFieldDeclaration.model_validate({**_FIELD, key: value})

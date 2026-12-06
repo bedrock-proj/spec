@@ -4,11 +4,11 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, read_yaml
 from bedrock.isa.declaration.event.frame.main import ProcessorEventFrameDeclaration
 from bedrock.isa.declaration.event.frame.slot.layout import ProcessorEventFrameLayoutSlotDeclaration
 from bedrock.isa.declaration.event.frame.slot.register import ProcessorEventFrameRegisterSlotDeclaration
-from tests.specification import ISA, read_yaml
+from tests.specification import ISA
 
 FRAME = ISA / "event/frame.yaml"
 

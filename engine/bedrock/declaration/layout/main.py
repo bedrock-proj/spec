@@ -10,6 +10,7 @@ from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration
 from bedrock.declaration.list_collection import repeated_items
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
+from bedrock.declaration.reference_text import SpecificationReferenceText
 
 
 class BitLayoutField(Protocol):
@@ -55,10 +56,12 @@ class GenericBitLayoutPatternDeclaration(Declaration, Generic[FieldT]):  # noqa:
 
 
 def _written(value: object) -> str:
-    return "reference" if isinstance(value, (str, SpecificationReferenceDeclaration)) else "pattern"
+    return (
+        "reference" if isinstance(value, (SpecificationReferenceText, SpecificationReferenceDeclaration)) else "pattern"
+    )
 
 
-# YAML writes a reference as a string and a pattern as a mapping.
+# YAML writes a reference with `!ref` and a pattern as a mapping.
 type BitLayoutDeclaration[LayoutFieldT: BitLayoutField = BitLayoutFieldDeclaration] = Annotated[
     Annotated[GenericBitLayoutPatternDeclaration[LayoutFieldT], Tag("pattern")]
     | Annotated[SpecificationReferenceDeclaration, Tag("reference")],

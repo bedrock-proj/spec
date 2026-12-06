@@ -7,4 +7,4 @@ overflow: check
 notation: imm16s
 places:
   - {operand: immediate}
-  - {form: isa/ea/EA/IMM}
+  - {form: !ref isa/ea/EA/IMM}

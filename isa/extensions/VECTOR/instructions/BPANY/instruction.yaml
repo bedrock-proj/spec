@@ -3,38 +3,38 @@ description: Branches when any bit of the packed predicate value is set.
 implicit:
   pc:
     kind: register
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   vstatus:
     kind: register
-    register: isa/registers/STATE/VSTATUS
+    register: !ref isa/registers/STATE/VSTATUS
 operands:
   src: 'The predicate whose packed predicate value BPANY tests.'
   target: 'The address that BPANY transfers control to.'
 forms:
-  - opcode_space: isa/opcode_space#LONG
+  - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101001110000000011pppp"
     fields:
       - operand: src
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
     payload:
       - operand: target
         kind: relative_target
         bytes: 4
     syntax: "BPANY {src}, {target}"
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "1111111000000011000000000000010ppppeeeeeee"
     fields:
       - operand: src
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: target
         letter: e
         kind: ea
-        profile: isa/ea/EA
+        profile: !ref isa/ea/EA
         role: control_target
-        width: isa/size#Q
-        excluded: [isa/ea/EA/IMM]
+        width: !ref isa/size#Q
+        excluded: [!ref isa/ea/EA/IMM]
     syntax: "BPANY {src}, {target}"

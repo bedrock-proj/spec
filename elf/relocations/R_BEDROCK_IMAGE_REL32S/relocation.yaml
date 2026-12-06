@@ -6,8 +6,8 @@ signed: true
 overflow: check
 notation: image_rel32s
 places:
-  - {form: isa/ea/EA/GPRDISP}
-  - {form: isa/ea/EA/EXTDISP}
+  - {form: !ref isa/ea/EA/GPRDISP}
+  - {form: !ref isa/ea/EA/EXTDISP}
   - {operand: immediate}
-  - {form: isa/ea/EA/IMM}
+  - {form: !ref isa/ea/EA/IMM}
   - data

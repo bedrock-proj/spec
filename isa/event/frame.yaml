@@ -8,17 +8,17 @@ slots:
         - name: STATUS
           letter: S
           kind: value
-          state: isa/registers/STATE/STATUS
+          state: !ref isa/registers/STATE/STATUS
           description: "Saved STATUS value, including EDEPTH and UO."
         - name: FLAGS
           letter: F
           kind: value
-          state: isa/registers/STATE/FLAGS
+          state: !ref isa/registers/STATE/FLAGS
           description: "Saved FLAGS value."
         - name: SAVED_DFA
           letter: D
           kind: value
-          state: isa/registers/HIDDEN/DFA
+          state: !ref isa/registers/HIDDEN/DFA
           description: "Prior delivery-failure-active state."
         - name: FRAME_TYPE
           letter: T
@@ -38,17 +38,17 @@ slots:
           kind: event_code
           description: "Class in bits 31..24, selector in bits 23..0."
   - name: SAVED_PC
-    register: isa/registers/SPECIAL/PC
+    register: !ref isa/registers/SPECIAL/PC
   - name: SAVED_SP
-    register: isa/registers/SPECIAL/SP
+    register: !ref isa/registers/SPECIAL/SP
   - name: SAVED_CS
-    register: isa/registers/SEGMENT/CS
+    register: !ref isa/registers/SEGMENT/CS
   - name: SAVED_DS
-    register: isa/registers/SEGMENT/DS
+    register: !ref isa/registers/SEGMENT/DS
   - name: SAVED_SS
-    register: isa/registers/SEGMENT/SS
+    register: !ref isa/registers/SEGMENT/SS
   - name: SAVED_XS
-    register: isa/registers/SEGMENT/XS
+    register: !ref isa/registers/SEGMENT/XS
 payload_slots:
   - name: ERROR_CODE
     description: "Event-specific error code. Its unassigned bits are zero."

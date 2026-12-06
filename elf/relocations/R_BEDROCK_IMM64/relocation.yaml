@@ -6,4 +6,4 @@ overflow: wrap
 notation: imm64
 places:
   - {operand: immediate}
-  - {form: isa/ea/EA/IMM}
+  - {form: !ref isa/ea/EA/IMM}

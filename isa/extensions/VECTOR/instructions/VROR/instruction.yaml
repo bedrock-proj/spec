@@ -3,54 +3,54 @@ description: Rotates each active integer element right by its count.
 implicit:
   vstatus:
     kind: register
-    register: isa/registers/STATE/VSTATUS
+    register: !ref isa/registers/STATE/VSTATUS
 operands:
   size: 'The operation size.'
   govern: 'The governing predicate. It selects the active elements.'
   count: 'The shift amount of each element: an immediate for every element, or the element with the same index.'
   dst: 'The elements that VROR rotates, and the location that receives the results.'
 forms:
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111101111001010zz0ppppvvvvvwwwww"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: count
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: dst
         letter: w
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
     implicit:
       vector_state_modified:
         kind: register
-        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "VROR.{size} {govern}, {count}, {dst}"
-  - opcode_space: isa/opcode_space#EXTRALONG
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111101111100100zzppppvvvvviiiiii"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: count
         letter: i
@@ -59,69 +59,69 @@ forms:
     implicit:
       vector_state_modified:
         kind: register
-        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "VROR.{size} {govern}, {count}, {dst}"
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "11111110000000100010zz1011ppppvvvvveeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: dst
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: count
         letter: e
         kind: ea
-        profile: isa/extensions/VECTOR/ea/VEA
+        profile: !ref isa/extensions/VECTOR/ea/VEA
         role: value
         width: size
     implicit:
       vector_state_modified:
         kind: register
-        register: isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
+        register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
     syntax: "VROR.{size} {govern}, {count}, {dst}"
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "11111110000000100010zz1100ppppvvvvveeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: count
         letter: v
         kind: register
-        group: isa/extensions/VECTOR/registers/VECTOR
+        group: !ref isa/extensions/VECTOR/registers/VECTOR
         width: size
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/extensions/VECTOR/ea/VEA
+        profile: !ref isa/extensions/VECTOR/ea/VEA
         role: value
         width: size
     syntax: "VROR.{size} {govern}, {count}, {dst}"
-  - opcode_space: isa/opcode_space#XXLONG
+  - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "11111110000000101100zz100ppppiiiiiieeeeeee"
     fields:
       - operand: size
         letter: z
         kind: size
-        table: isa/size#SIZE_BWLQ
+        table: !ref isa/size#SIZE_BWLQ
       - operand: govern
         letter: p
         kind: register
-        group: isa/extensions/VECTOR/registers/PREDICATE
+        group: !ref isa/extensions/VECTOR/registers/PREDICATE
       - operand: count
         letter: i
         kind: immediate
@@ -129,7 +129,7 @@ forms:
       - operand: dst
         letter: e
         kind: ea
-        profile: isa/extensions/VECTOR/ea/VEA
+        profile: !ref isa/extensions/VECTOR/ea/VEA
         role: value
         width: size
     syntax: "VROR.{size} {govern}, {count}, {dst}"

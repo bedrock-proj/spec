@@ -1,4 +1,4 @@
 description: "A write sets reserved bits or changes hardware-managed bits that the write must preserve."
 selector: 0x41
-frame_type: isa/event/frame_types/BASIC
+frame_type: !ref isa/event/frame_types/BASIC
 saved_pc: current

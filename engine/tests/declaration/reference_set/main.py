@@ -5,14 +5,17 @@ from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.declaration.reference_set.main import SpecificationReferenceSetDeclaration
 from bedrock.declaration.reference_set.member_set import SpecificationMemberSetDeclaration
+from bedrock.declaration.reference_text import SpecificationReferenceText
 
 REFERENCE_SET = TypeAdapter[SpecificationReferenceSetDeclaration](SpecificationReferenceSetDeclaration)
-GENERAL = "isa/registers/GENERAL"
+GENERAL = SpecificationReferenceText("isa/registers/GENERAL")
 
 
 def test_one_reference() -> None:
-    value = REFERENCE_SET.validate_python("isa/registers/STATE/FLAGS")
-    assert value == SpecificationReferenceDeclaration.model_validate("isa/registers/STATE/FLAGS")
+    value = REFERENCE_SET.validate_python(SpecificationReferenceText("isa/registers/STATE/FLAGS"))
+    assert value == SpecificationReferenceDeclaration.model_validate(
+        SpecificationReferenceText("isa/registers/STATE/FLAGS")
+    )
 
 
 def test_member_range() -> None:

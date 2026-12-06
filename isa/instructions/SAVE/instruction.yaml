@@ -7,16 +7,16 @@ implicit:
     kind: memory
     address: record
     access: write
-    record: isa/state_records/USER
+    record: !ref isa/state_records/USER
 operands:
   record: 'Holds the offset of the record in the segment that $\mathtt{DS}$ selects.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101011000rrrr"
     fields:
       - operand: record
         letter: r
         kind: register
-        group: isa/registers/GENERAL
+        group: !ref isa/registers/GENERAL
         role: address
     syntax: "SAVE {record}"

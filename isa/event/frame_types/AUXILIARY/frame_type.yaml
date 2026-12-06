@@ -1,3 +1,3 @@
 code: 3
 description: "Error code, address context and auxiliary information."
-payload_slots: [isa/event/frame#ERROR_CODE, isa/event/frame#FAULT_EA, isa/event/frame#FAULT_LINEAR, isa/event/frame#EVENT_AUX]
+payload_slots: [!ref isa/event/frame#ERROR_CODE, !ref isa/event/frame#FAULT_EA, !ref isa/event/frame#FAULT_LINEAR, !ref isa/event/frame#EVENT_AUX]

@@ -1,5 +1,5 @@
 description: "A memory access that must be aligned is misaligned."
 selector: 0x25
-frame_type: isa/event/frame_types/PAGE
+frame_type: !ref isa/event/frame_types/PAGE
 saved_pc: current
-error_code: isa/event/error_codes/PAGE
+error_code: !ref isa/event/error_codes/PAGE

@@ -8,8 +8,8 @@ notation: brdisp32s
 places:
   - operand: relative_target
     instructions:
-      - isa/instructions/JMP
-      - isa/instructions/Jcc
-      - isa/extensions/VECTOR/instructions/BPANY
-      - isa/extensions/VECTOR/instructions/BPALL
-      - isa/extensions/VECTOR/instructions/BPNONE
+      - !ref isa/instructions/JMP
+      - !ref isa/instructions/Jcc
+      - !ref isa/extensions/VECTOR/instructions/BPANY
+      - !ref isa/extensions/VECTOR/instructions/BPALL
+      - !ref isa/extensions/VECTOR/instructions/BPNONE

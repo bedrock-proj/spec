@@ -4,16 +4,16 @@ privilege: supervisor
 implicit:
   status:
     kind: register
-    register: isa/registers/STATE/STATUS
+    register: !ref isa/registers/STATE/STATUS
 operands:
   src: 'The new value of $\mathtt{STATUS}$.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101010010ssss"
     fields:
       - operand: src
         letter: s
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#W
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#W
     syntax: "WRSTATUS {src}"

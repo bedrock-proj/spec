@@ -4,19 +4,19 @@ privilege: supervisor
 implicit:
   ptcr:
     kind: register
-    register: isa/control_registers/PTCR
+    register: !ref isa/control_registers/PTCR
   ascr:
     kind: register
-    register: isa/control_registers/ASCR
+    register: !ref isa/control_registers/ASCR
 operands:
   src: 'The new value of $\mathtt{PTCR}$.'
 forms:
-  - opcode_space: isa/opcode_space#MEDIUM
+  - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101001001pppp"
     fields:
       - operand: src
         letter: p
         kind: register
-        group: isa/registers/GENERAL
-        width: isa/size#Q
+        group: !ref isa/registers/GENERAL
+        width: !ref isa/size#Q
     syntax: "SWPT {src}"
