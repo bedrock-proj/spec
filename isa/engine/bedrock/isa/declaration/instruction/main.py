@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Annotated, Generic, Literal, Self, TypeVar, cast
 
-from pydantic import Field, ValidationInfo, model_validator
+from pydantic import Discriminator, Tag, ValidationInfo, model_validator
 
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.list_collection import ListCollection
@@ -27,10 +27,15 @@ FormT = TypeVar(
 )
 
 
-# A root that is not a mapping, or whose `operands` is not, has no operand names here; validating it reports the shape.
-def _operand_names(data: object) -> frozenset[str]:
-    operands = cast(dict[str, object], data).get("operands") if isinstance(data, dict) else None
-    return frozenset(cast(dict[str, object], operands)) if isinstance(operands, dict) else frozenset()
+# A root without `operands`, or that is not a mapping, has no operands. A root whose `operands` is not a mapping has no
+# scope: validating `operands` reports the shape alone, and the names go unchecked.
+def _operand_names(data: object) -> frozenset[str] | None:
+    operands: object = cast(dict[str, object], data).get("operands", {}) if isinstance(data, dict) else {}
+    return frozenset(cast(dict[str, object], operands)) if isinstance(operands, dict) else None
+
+
+def _observed(value: object) -> str:
+    return "word" if value == "computed" else "name"
 
 
 # A module closes this frame with its form type, and adds the keys its instructions have (FP `fflags`).
@@ -43,10 +48,14 @@ class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
     title: LatexString
     description: LatexString
     repeat: Literal["rep", "repcc"] | None = None
-    # `computed` is a reserved word, never an operand name (D9); trying it first keeps it the word.
-    repcc_observes: Annotated[
-        Literal["computed"] | InstructionOperandName | None, Field(union_mode="left_to_right")
-    ] = None
+    # `computed` is a reserved word, never an operand name (D9).
+    repcc_observes: (
+        Annotated[
+            Annotated[Literal["computed"], Tag("word")] | Annotated[InstructionOperandName, Tag("name")],
+            Discriminator(_observed),
+        ]
+        | None
+    ) = None
     privilege: Literal["supervisor"] | None = None
     required_cpuid: SpecificationReferenceDeclaration | None = None
     aliases: ListCollection[InstructionAliasDeclaration] = ()
@@ -59,7 +68,11 @@ class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
     @model_validator(mode="before")
     @classmethod
     def _open_operand_scope(cls, data: object, info: ValidationInfo) -> object:
-        InstructionOperandScope.open(info, _operand_names(data))
+        names = _operand_names(data)
+        if names is None:
+            InstructionOperandScope.close(info)
+        else:
+            InstructionOperandScope.open(info, names)
         return data
 
     @model_validator(mode="after")
@@ -67,7 +80,7 @@ class GenericInstructionDeclaration(Declaration, Generic[FormT]):  # noqa: UP046
         scope = InstructionOperandScope.of(info)
         unused = scope.names - scope.used if scope is not None else frozenset[str]()
         if unused:
-            raise ValueError(f"operands no place names: {sorted(unused)}")
+            raise ValueError(f"operands that no place names: {sorted(unused)}")
         return self
 
 

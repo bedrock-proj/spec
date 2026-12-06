@@ -8,7 +8,7 @@ from bedrock.fptransa.declaration.instruction.accuracy_contract.property import 
     InstructionAccuracyContractPropertyDeclaration,
 )
 from bedrock.fptransa.declaration.instruction.main import InstructionDeclaration
-from tests.specification import ISA, error_places, read_mapping, replaced
+from tests.specification import ISA, read_mapping, replaced
 
 FPTRANSA = ISA / "extensions/FPTRANSA"
 FILES = sorted(FPTRANSA.glob("instructions/*/instruction.yaml"))
@@ -55,6 +55,6 @@ def test_needs_an_accuracy_contract() -> None:
 def test_rejects_a_name_that_is_not_an_operand() -> None:
     path: tuple[str | int, ...] = ("forms", 0, "fields", 1, "operand")
     data = replaced(read_mapping(FPTRANSA / "instructions/FETOXA/instruction.yaml"), path, "nope")
-    with pytest.raises(ValidationError) as caught:
+    with pytest.raises(ValidationError, match="not an operand of the instruction: 'nope'") as caught:
         validate(InstructionDeclaration, data)
-    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]
+    assert [error["loc"] for error in caught.value.errors()] == [path]

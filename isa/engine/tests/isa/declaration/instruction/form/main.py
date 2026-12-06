@@ -6,7 +6,7 @@ from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.instruction.form.main import InstructionFormDeclaration
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
-from tests.specification import ISA, error_places, read_mapping, replaced
+from tests.specification import ISA, read_mapping, replaced
 
 
 def _forms(path: str) -> list[InstructionFormDeclaration]:
@@ -125,22 +125,32 @@ def test_overlaps_and_sums_are_one_record() -> None:
 
 
 @pytest.mark.parametrize(
-    ("path", "value"),
+    ("path", "value", "loc"),
     [
-        (("forms", 1, "fields", 0, "operand"), "nope"),
-        (("forms", 1, "fields", 1, "width"), "nope"),
-        (("forms", 0, "fixed", 1, "operand"), "nope"),
-        (("forms", 0, "fixed", 2, "width"), "nope"),
-        (("forms", 3, "payload", 0, "operand"), "nope"),
-        (("forms", 3, "payload", 0, "width"), "nope"),
-        (("forms", 1, "syntax"), "ADD.{nope} {src}, {dst}"),
+        (("forms", 1, "fields", 0, "operand"), "nope", ("forms", 1, "fields", 0, "operand")),
+        (("forms", 1, "fields", 1, "width"), "nope", ("forms", 1, "fields", 1, "width", "name")),
+        (("forms", 0, "fixed", 1, "operand"), "nope", ("forms", 0, "fixed", 1, "operand")),
+        (("forms", 0, "fixed", 2, "width"), "nope", ("forms", 0, "fixed", 2, "width")),
+        (("forms", 3, "payload", 0, "operand"), "nope", ("forms", 3, "payload", 0, "operand")),
+        (("forms", 3, "payload", 0, "width"), "nope", ("forms", 3, "payload", 0, "width")),
+        (("forms", 1, "syntax"), "ADD.{nope} {src}, {dst}", ("forms", 1, "syntax")),
     ],
 )
-def test_rejects_a_name_that_is_not_an_operand(path: tuple[str | int, ...], value: str) -> None:
+def test_rejects_a_name_that_is_not_an_operand(
+    path: tuple[str | int, ...], value: str, loc: tuple[str | int, ...]
+) -> None:
     data = replaced(read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, value)
-    with pytest.raises(ValidationError) as caught:
+    with pytest.raises(ValidationError, match="not an operand of the instruction: 'nope'") as caught:
         validate(InstructionDeclaration, data)
-    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]
+    assert [error["loc"] for error in caught.value.errors()] == [loc]
+
+
+def test_width_written_with_a_slash_is_a_reference() -> None:
+    path = ("forms", 1, "fields", 1, "width")
+    data = replaced(read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, "isa/size#Q#")
+    with pytest.raises(ValidationError, match="not a reference") as caught:
+        validate(InstructionDeclaration, data)
+    assert [error["loc"] for error in caught.value.errors()] == [(*path, "reference")]
 
 
 @pytest.mark.parametrize(
@@ -153,6 +163,6 @@ def test_rejects_a_name_that_is_not_an_operand(path: tuple[str | int, ...], valu
 )
 def test_a_relation_names_operands(instruction: str, path: tuple[str | int, ...]) -> None:
     data = replaced(read_mapping(ISA / "instructions" / instruction / "instruction.yaml"), path, "nope")
-    with pytest.raises(ValidationError) as caught:
+    with pytest.raises(ValidationError, match="not an operand of the instruction: 'nope'") as caught:
         validate(InstructionDeclaration, data)
-    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]
+    assert [error["loc"] for error in caught.value.errors()] == [path]

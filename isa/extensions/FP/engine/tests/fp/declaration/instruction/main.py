@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.fp.declaration.instruction.main import InstructionDeclaration
-from tests.specification import ISA
+from tests.specification import ISA, read_mapping, replaced
 
 FP = ISA / "extensions/FP"
 
@@ -56,3 +56,16 @@ def test_rejects_a_vector_word(operand: dict[str, object]) -> None:
     form = {"opcode_space": "isa/opcode_space#SHORT", "encoding": "0", "syntax": "NOP", key: [operand]}
     with pytest.raises(ValidationError):
         InstructionDeclaration.model_validate({"title": "t", "description": "d", "forms": [form]})
+
+
+# No FP instruction writes `fflags.read` as a condition; FMOVcc's `flags.read` does, and `fflags` reads the same way.
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [(("flags", "read", "condition"), "nope"), (("fflags", "read"), {"condition": "nope"})],
+    ids=["flags", "fflags"],
+)
+def test_condition_names_an_operand(path: tuple[str, ...], value: object) -> None:
+    data = replaced(read_mapping(FP / "instructions/FMOVcc/instruction.yaml"), path, value)
+    with pytest.raises(ValidationError, match="not an operand of the instruction: 'nope'") as caught:
+        validate(InstructionDeclaration, data)
+    assert [error["loc"] for error in caught.value.errors()] == [(path[0], "read", "condition", "condition")]

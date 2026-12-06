@@ -9,7 +9,6 @@ from copy import deepcopy
 from pathlib import Path
 from typing import cast
 
-from pydantic import ValidationError
 from ruamel.yaml import YAML
 
 SPECIFICATION = Path(__file__).resolve().parents[2]
@@ -66,20 +65,3 @@ def at(data: object, path: Iterable[str | int]) -> object:
             else cast(list[object], data)[cast(int, step)]
         )
     return data
-
-
-def error_places(error: ValidationError, data: object, message: str) -> list[tuple[str | int, ...]]:
-    """The places in `data` of the errors whose message holds `message`: each location without the labels of the
-    union branches it passes."""
-    places: list[tuple[str | int, ...]] = []
-    for line in error.errors():
-        if message not in line["msg"]:
-            continue
-        place: list[str | int] = []
-        node = data
-        for step in line["loc"]:
-            if isinstance(node, dict) and step in node or isinstance(node, list) and isinstance(step, int):
-                place.append(step)
-                node = at(data, place)
-        places.append(tuple(place))
-    return places

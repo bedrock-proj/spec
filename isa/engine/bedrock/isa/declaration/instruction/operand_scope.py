@@ -23,6 +23,12 @@ class InstructionOperandScope:
             cast(dict[str, object], info.context)[_KEY] = cls(names)
 
     @classmethod
+    def close(cls, info: ValidationInfo) -> None:
+        """Take the scope out of the validation context, when there is one."""
+        if info.context is not None:
+            cast(dict[str, object], info.context).pop(_KEY, None)
+
+    @classmethod
     def of(cls, info: ValidationInfo) -> Self | None:
         """The scope the instruction root put into the validation context, if any."""
         if info.context is None:

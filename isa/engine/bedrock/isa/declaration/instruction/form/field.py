@@ -3,13 +3,18 @@
 from collections.abc import Sequence
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Discriminator, Field, Tag
 
 from bedrock.declaration.layout.field.letter import BitLayoutFieldLetter
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.declaration.set import ScalarSetDeclaration
 from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName
+
+
+def _written(value: object) -> str:
+    written_reference = isinstance(value, str) and "/" in value
+    return "reference" if written_reference or isinstance(value, SpecificationReferenceDeclaration) else "name"
 
 
 # A field is a layout field (D5) whose pattern is the form's `encoding`, but it names an operand where a layout field
@@ -28,10 +33,15 @@ class InstructionFormFieldDeclaration(Declaration):
     group: SpecificationReferenceDeclaration | None = None
     profile: SpecificationReferenceDeclaration | None = None
     table: SpecificationReferenceDeclaration | None = None
-    # A name has no `/`, so it never reads as a reference; trying the reference first keeps `isa/size#Q` a reference.
-    width: Annotated[
-        SpecificationReferenceDeclaration | InstructionOperandName | None, Field(union_mode="left_to_right")
-    ] = None
+    # A reference has a `/` and an operand name has none.
+    width: (
+        Annotated[
+            Annotated[SpecificationReferenceDeclaration, Tag("reference")]
+            | Annotated[InstructionOperandName, Tag("name")],
+            Discriminator(_written),
+        ]
+        | None
+    ) = None
     signed: bool = False
     role: Literal["address", "control_target", "value"] | None = None
     value: Literal["bitmap", "enumeration"] | None = None

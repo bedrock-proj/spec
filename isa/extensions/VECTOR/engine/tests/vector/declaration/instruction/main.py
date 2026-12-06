@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from bedrock.declaration.main import load, validate
 from bedrock.vector.declaration.instruction.main import InstructionDeclaration
-from tests.specification import ISA, error_places, read_mapping, replaced
+from tests.specification import ISA, read_mapping, replaced
 
 VECTOR = ISA / "extensions/VECTOR"
 FILES = sorted(VECTOR.glob("instructions/*/instruction.yaml"))
@@ -34,9 +34,17 @@ def test_rejects_an_fp_key() -> None:
         )
 
 
-def test_rejects_a_name_that_is_not_an_operand() -> None:
-    path: tuple[str | int, ...] = ("forms", 0, "fixed", 0, "base")
+@pytest.mark.parametrize(
+    "path",
+    [
+        ("forms", 0, "fixed", 0, "base"),
+        ("forms", 1, "fixed", 1, "index"),
+        ("forms", 5, "fixed", 0, "displacement"),
+        ("forms", 0, "fixed", 0, "stride"),
+    ],
+)
+def test_rejects_a_name_that_is_not_an_operand(path: tuple[str | int, ...]) -> None:
     data = replaced(read_mapping(VECTOR / "instructions/VGATHER/instruction.yaml"), path, "nope")
-    with pytest.raises(ValidationError) as caught:
+    with pytest.raises(ValidationError, match="not an operand of the instruction: 'nope'") as caught:
         validate(InstructionDeclaration, data)
-    assert error_places(caught.value, data, "not an operand of the instruction: 'nope'") == [path]
+    assert [error["loc"] for error in caught.value.errors()] == [path]
