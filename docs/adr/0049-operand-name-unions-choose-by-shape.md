@@ -26,3 +26,4 @@ Decided by the user (C).
 ## Consequences
 
 - A branch that is not chosen is not tried, so it cannot add a name to the used names (0044).
+- Amended by 0053: `width` chooses its branch by the `!ref` tag, and its name branch adds the name grammar before the operand check; "by the shape of the value" no longer holds for `width`.

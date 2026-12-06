@@ -5,7 +5,7 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | Number | Title | Status |
 |---|---|---|
 | 0001 | [Record decisions in ADRs](0001-record-decisions-in-adrs.md) | Accepted |
-| 0002 | [The schema, not YAML tags, types the values](0002-schema-types-yaml-values.md) | Accepted |
+| 0002 | [The schema, not YAML tags, types the values](0002-schema-types-yaml-values.md) | Superseded by 0053 |
 | 0003 | [D1: An instruction form has one encoding](0003-d1-instruction-form-has-one-encoding.md) | Accepted |
 | 0004 | [D2: `width: size` follows the form's size operand](0004-d2-size-width-follows-size-operand.md) | Accepted |
 | 0005 | [D3: `variants[].bytes` sets the byte count of the payload item of the same key](0005-d3-variant-bytes-size-payload.md) | Accepted |
@@ -56,3 +56,4 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0050 | [Step 2 reads D6, D11 and the form letters strictly](0050-step-2-reads-d6-d11-and-form-letters-strictly.md) | Accepted |
 | 0051 | [The `operands` key is a type that rejects `computed`](0051-the-operands-key-is-a-type-that-rejects-computed.md) | Accepted |
 | 0052 | [One helper finds repeated items, on `collections.Counter`](0052-one-helper-finds-repeated-items.md) | Accepted |
+| 0053 | [References carry a `!ref` tag](0053-references-carry-a-ref-tag.md) | Accepted |

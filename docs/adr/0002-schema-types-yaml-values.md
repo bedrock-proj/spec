@@ -1,6 +1,6 @@
 # 0002. The schema, not YAML tags, types the values
 
-Status: Accepted
+Status: Superseded by 0053
 Date: 2026-12-06
 Source: YAML schema inventory (header); conversation of 2026-12-06 (session 6e17efab, messages 521–651)
 
