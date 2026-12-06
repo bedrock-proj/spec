@@ -12,7 +12,7 @@ The engine reads one YAML declaration file as the types the schema inventory giv
 
 Every part of a declaration file is a subclass of `Declaration`, a pydantic `BaseModel` with `extra="forbid"`, `frozen=True` and `strict=True`: it rejects keys it does not name, takes no coercion, and cannot be changed after reading. Every model class is written out in a source file so that mypy and pyright see it. A file is read by the function `load(declaration, path)`, which reads YAML with ruamel.yaml (safe, pure) and validates it as the given class. `load` is a function rather than a method so that a model has no names besides pydantic's `model_*`, and a YAML key such as C ABI `memory_order`'s `load` can be a field.
 
-The static-type requirement is the user's. Pydantic was the builder's recommendation from the tools already present; strict, frozen and `load` as a function are the builder's call.
+The static-type requirement is the user's. Pydantic, already a dependency, was used without a recorded choice; that, strict, frozen and `load` as a function are the builder's call.
 
 ## Options considered
 

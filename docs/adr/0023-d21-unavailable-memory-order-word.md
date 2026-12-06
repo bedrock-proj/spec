@@ -16,6 +16,8 @@ Decided by the user, who said `null` there is unintuitive and suggested `unavail
 
 ## Options considered
 
+These were not laid out as options: the builder kept `null` (message 849) and the user proposed `unavailable` (message 861); the row "Reads as" is from the builder's report after the change (message 934).
+
 | Criterion | Keep `null` | The word `unavailable` |
 |---|---|---|
 | YAML | None | 5 places |

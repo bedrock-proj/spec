@@ -12,7 +12,7 @@ D7 (0009) adds a `size` operand to the `operands` of 282 instructions, and each 
 
 Every added `size` operand has the same sentence, `'The operation size.'`, in the way `order` shares one. It is the one new sentence the decisions make.
 
-Decided by the user. The user first picked a sentence per instruction; that was withdrawn because it would generate 282 new sentences, and the principle of not generating natural-language sentences was recorded. The user then chose one shared sentence.
+Decided by the user. The user first picked a sentence per instruction, then said to generate as few natural-language sentences as possible; that choice, which would generate 282 new sentences, was withdrawn. The user then chose one shared sentence.
 
 ## Options considered
 

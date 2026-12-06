@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-06
-Source: YAML schema inventory (header); conversation of 2026-12-06 (session 6e17efab)
+Source: YAML schema inventory (header); conversation of 2026-12-06 (session 6e17efab, messages 521–651)
 
 ## Context
 
@@ -24,7 +24,7 @@ Decided by the user. The user first chose tags (B), then changed to the schema (
 | Freeze | Kept | Reversed |
 | Schema | Must list hundreds of places; a check that rejects keys the schema does not name is required, since YAML and schema can drift | Still needed for structure (layouts, sets); smaller but not gone |
 | Reading a file alone | Does not tell whether a value is a reference | Does |
-| Where the judgment lives | In one place, the engine | Split between YAML and engine |
+| Where the judgment lives | In one place, the engine | Not recorded |
 
 ruamel.yaml and PyYAML can both attach a reading function to a tag (option B).
 

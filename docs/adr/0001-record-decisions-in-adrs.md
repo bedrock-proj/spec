@@ -30,6 +30,5 @@ Decided by the user. The location, the language and the format are the builder's
 
 ## Consequences
 
-- A decision is not finished until its ADR is written.
 - Decisions that were never written with their alternatives say `Not recorded.` under Options considered rather than reconstructing them.
 - A changed decision gets a new ADR; the old one stays, with its status changed.

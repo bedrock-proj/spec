@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-06
-Source: Engine structure design ("How an extension widens the base", §3, §6); conversation of 2026-12-06 (session a37913f7, messages 190–374; session b32f3130, messages 1188–2292; session 1c58a540); commit ab90345cb
+Source: Engine structure design ("How an extension widens the base", §3, §6); conversation of 2026-12-06 (session a37913f7, messages 190–374; session b32f3130, messages 1188–2292; session 1c58a540, messages 1188–1695); commit ab90345cb
 
 ## Context
 

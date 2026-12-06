@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-06
-Source: Engine structure design (failure criteria, §2, §3); conversation of 2026-12-06 (session a37913f7, messages 425–606 and 2868–2927; session b32f3130; session 27bc2151)
+Source: Engine structure design (failure criteria, §2, §3); conversation of 2026-12-06 (session a37913f7, messages 425–606 and 2868–2927; session b32f3130, messages 984–1135; session 27bc2151, messages 1566–1574)
 
 ## Context
 

@@ -31,5 +31,5 @@ A check function run after loading (C) was left out for the reasons 0033 gives: 
 ## Consequences
 
 - The design, plan and implementation of step 2 follow this record.
-- A test must pin the context use so that a pydantic upgrade that breaks it fails.
+- The context use is not shown in pydantic's documentation; a pydantic version change may break it.
 - Proposed with this, not yet decided: the EA letter rule "every variant's letters are fields, and every field letter appears in some variant", which the `EXT` form needs.
