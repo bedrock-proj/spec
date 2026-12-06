@@ -1,10 +1,12 @@
+from typing import cast
+
 import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.isa.declaration.page_table.main import PageTableDeclaration, PageTableFormatDeclaration
-from tests.specification import ISA
+from tests.specification import ISA, at, read_mapping, replaced
 
 
 def test_page_table_reads() -> None:
@@ -27,3 +29,10 @@ def test_rejects_a_per_format_layout() -> None:
         PageTableFormatDeclaration.model_validate(
             {"name": "LA45", "selector": "isa/control_registers/PTCR#TT.LA45", "root_level": "L3", "va_layout": {}}
         )
+
+
+def test_linear_address_layout_is_checked() -> None:
+    data = read_mapping(ISA / "page_table.yaml")
+    pattern = cast(str, at(data, ("linear_address", "pattern")))
+    with pytest.raises(ValidationError):
+        validate(PageTableDeclaration, replaced(data, ("linear_address", "pattern"), pattern + "z"))

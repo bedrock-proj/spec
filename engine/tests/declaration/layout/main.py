@@ -19,6 +19,7 @@ PTCR_LIKE = {
             "description": "Format.",
             "values": [{"name": "LA45", "value": 0b010, "description": "LA45."}],
         },
+        {"name": "PRESENT", "letter": "P", "description": "Present."},
     ],
 }
 
@@ -31,7 +32,7 @@ def _pattern(data: object) -> GenericBitLayoutPatternDeclaration[BitLayoutFieldD
 
 def test_layout_reads_fields_and_enumerators() -> None:
     layout = _pattern(PTCR_LIKE)
-    assert [field.letter for field in layout.fields] == ["R", "T"]
+    assert [field.letter for field in layout.fields] == ["R", "T", "P"]
     assert layout.fields[1].values[0].value == 2
 
 
@@ -71,3 +72,27 @@ def test_field_takes_the_kind_words_of_its_layout() -> None:
         adapter.validate_python(
             {"pattern": "A", "fields": [{"name": "A", "letter": "A", "description": "d", "kind": "presence"}]}
         )
+
+
+def _field(name: str, letter: str) -> dict[str, str]:
+    return {"name": name, "letter": letter, "description": "d"}
+
+
+def test_rejects_a_pattern_letter_without_a_field() -> None:
+    with pytest.raises(ValidationError):
+        LAYOUT.validate_python({"pattern": "AB", "fields": [_field("A", "A")]})
+
+
+def test_rejects_a_field_letter_not_in_the_pattern() -> None:
+    with pytest.raises(ValidationError):
+        LAYOUT.validate_python({"pattern": "A", "fields": [_field("A", "A"), _field("B", "B")]})
+
+
+def test_rejects_a_repeated_letter() -> None:
+    with pytest.raises(ValidationError):
+        LAYOUT.validate_python({"pattern": "AA", "fields": [_field("X", "A"), _field("Y", "A")]})
+
+
+def test_rejects_a_repeated_field_name() -> None:
+    with pytest.raises(ValidationError):
+        LAYOUT.validate_python({"pattern": "AB", "fields": [_field("X", "A"), _field("X", "B")]})
