@@ -32,3 +32,11 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0026 | [D24: `allowed` names table entries](0026-d24-allowed-names-table-entries.md) | Accepted |
 | 0027 | [D25: A table field takes only values in its table](0027-d25-table-fields-take-only-table-values.md) | Accepted |
 | 0028 | [D26: Accuracy contract values are LaTeX math](0028-d26-accuracy-contract-latex.md) | Accepted |
+| 0029 | [Declarations are strict, frozen pydantic models](0029-strict-pydantic-declarations.md) | Accepted |
+| 0030 | [The engine code sits beside the data it reads](0030-engine-beside-its-data.md) | Accepted |
+| 0031 | [The import contract code is in its own `tools/` root](0031-import-contracts-in-tools-root.md) | Accepted |
+| 0032 | [Engine types follow the schema inventory one to one](0032-types-follow-the-schema-inventory.md) | Accepted |
+| 0033 | [Extensions close open frames, only where they widen a place](0033-extensions-close-open-frames.md) | Accepted |
+| 0034 | [Fragment files have fragment types](0034-fragment-types.md) | Accepted |
+| 0035 | [Loading a file checks it and the names inside it](0035-load-one-file-and-its-names.md) | Accepted |
+| 0036 | [A parent node's type knows its children's class](0036-parent-node-knows-child-class.md) | Accepted |
