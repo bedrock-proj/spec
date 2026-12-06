@@ -15,3 +15,12 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0009 | [D7: The instruction's root `operands` define every operand](0009-d7-root-operands-define-every-operand.md) | Accepted |
 | 0010 | [D8: `fixed` and `payload` are lists of items with `operand`](0010-d8-fixed-and-payload-are-operand-lists.md) | Accepted |
 | 0011 | [D9: `computed` in `repcc_observes` is a reserved word](0011-d9-computed-is-a-reserved-word.md) | Accepted |
+| 0012 | [D10: Flag names are fields of the register with that role](0012-d10-flag-names-come-from-the-role-register.md) | Accepted |
+| 0013 | [D11: An instruction alias names the operand it fixes](0013-d11-instruction-aliases-fix-a-table-operand.md) | Accepted |
+| 0014 | [D12: Places that point at a field by its letter keep the letter](0014-d12-letter-references-stay-letters.md) | Accepted |
+| 0015 | [D13: An unnamed register slot takes its register's name](0015-d13-register-slots-take-register-names.md) | Accepted |
+| 0016 | [D14: A page table descriptor's names resolve in its own layout](0016-d14-descriptor-names-resolve-in-its-layout.md) | Accepted |
+| 0017 | [D15: Helper C types stay strings and resolve by name](0017-d15-helper-c-types-resolve-by-name.md) | Accepted |
+| 0018 | [D16: Assembly statements have an assembly code type](0018-d16-assembly-code-type.md) | Accepted |
+| 0019 | [D17: plt forms are a list with a property-bit selector](0019-d17-plt-forms-list-collection.md) | Accepted |
+| 0020 | [D18: One sentence describes every `size` operand](0020-d18-one-size-operand-description.md) | Accepted |
