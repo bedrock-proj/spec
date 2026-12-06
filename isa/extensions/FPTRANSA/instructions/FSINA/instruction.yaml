@@ -22,7 +22,7 @@ accuracy_contract:
   properties:
     - symmetry: odd
     - monotonic: nondecreasing
-    - range: '[-sqrt(2)/2, sqrt(2)/2]'
+    - range: '[-\sqrt{2}/2, \sqrt{2}/2]'
 implicit:
   fstatus:
     kind: register

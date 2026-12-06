@@ -182,7 +182,7 @@ For example, while \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, \texttt{FS
 \texttt{0x00800000} has the exact tiny result $2^{-149}$ (\texttt{0x00000001}). While
 \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 0, it generates no cause and writes \texttt{0x00000001}. While
 \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is 1, it generates \BedrockRef{isa/registers/STATE/FFLAGS#UF}, raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} and does not write its destination.
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} and does not write its destination.
 
 \subsubsection{Exception Causes}\label{bedrock-section:data_formats:exception-causes}
 
@@ -216,7 +216,7 @@ After the operation finds its causes, it tests each generated cause against its 
 \BedrockRef{isa/registers/STATE/FSTATUS}:
 \begin{itemize}
 \item If the enable bit of a generated cause is 1, the instruction raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}. It does not write its destination,
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION}. It does not write its destination,
 \BedrockRef{isa/registers/STATE/FLAGS} or \BedrockRef{isa/registers/STATE/FFLAGS}.
 \item Otherwise, the instruction writes its destination and the flags that its description gives. It sets the flag of
 each generated cause in \BedrockRef{isa/registers/STATE/FFLAGS} and does not change the other flags in that register.

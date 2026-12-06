@@ -27,10 +27,10 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          - start: 0x2
-            end: 0x5
-          - start: 0xa
-            end: 0xf
+          - start: EQ
+            end: UGE
+          - start: ULE
+            end: GT
       - operand: govern
         letter: p
         kind: register
@@ -62,10 +62,10 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          - start: 0x2
-            end: 0x5
-          - start: 0xa
-            end: 0xf
+          - start: EQ
+            end: UGE
+          - start: ULE
+            end: GT
       - operand: govern
         letter: p
         kind: register

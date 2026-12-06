@@ -158,7 +158,7 @@ natural alignment and the accesses that must be naturally
 aligned.
 
 A load or a store to normal memory is tear-free when all of its bytes lie in one access-atomicity granule.
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} gives the size of a
+\BedrockRef{isa/cpuid/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} gives the size of a
 granule. A tear-free load reads its bytes from one memory event. A tear-free store makes one memory write event.
 
 A load to normal memory that is not tear-free can read its bytes from more than one write. A store to normal memory that
@@ -166,7 +166,7 @@ is not tear-free can enter coherence as more than one part. Each part is coheren
 one access have no order among themselves. Each part keeps the order that the rules of this chapter give the access with
 the other accesses. When a byte of a scalar store would raise a synchronous fault, the store writes no byte.
 
-For example, when \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} is
+For example, when \BedrockRef{isa/cpuid/IMPLEMENTATION/ACCESS_ATOMICITY/PARAMETERS#ATOMICITY_GRANULE_BYTES} is
 16, a 4-byte load at \texttt{0x1006} lies in the granule \texttt{0x1000} through \texttt{0x100F} and is tear-free. A 4-byte
 load at \texttt{0x100E} covers bytes \texttt{0x100E} through \texttt{0x1011}. It can return bytes \texttt{0x100E} and
 \texttt{0x100F} from one write and bytes \texttt{0x1010} and \texttt{0x1011} from another write.
@@ -174,7 +174,7 @@ load at \texttt{0x100E} covers bytes \texttt{0x100E} through \texttt{0x1011}. It
 \subsection{Cache-Maintenance Blocks}\label{bedrock-section:memory_model:cache-maintenance-blocks}
 
 A cache-maintenance block is a range of physical addresses. Its size $G$ is the value that
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports. A
+\BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports. A
 cache-maintenance instruction computes and translates its effective address, and it does not read memory at that
 address. For the physical address $A$ of the result, it operates on the block from $\lfloor A / G \rfloor G$ through
 $\lfloor A / G \rfloor G + G - 1$. The size $G$ divides the size of every leaf. The block lies in one page. Before

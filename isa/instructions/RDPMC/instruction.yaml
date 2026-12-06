@@ -16,5 +16,5 @@ forms:
       - operand: counter_id
         kind: cpuid_index
         bytes: 2
-        leaf: isa/cpuid/classes/IMPLEMENTATION/PERFORMANCE_COUNTERS
+        leaf: isa/cpuid/IMPLEMENTATION/PERFORMANCE_COUNTERS
     syntax: "RDPMC {counter_id}, {dst}"

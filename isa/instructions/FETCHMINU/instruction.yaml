@@ -1,6 +1,6 @@
 title: "Atomic Fetch Unsigned Minimum"
 description: Atomically stores the unsigned minimum of memory and the value and returns the old value.
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#ATOMIC
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#ATOMIC
 operands:
   size: 'The operation size.'
   order: 'The memory order of the operation.'
@@ -18,9 +18,6 @@ forms:
         letter: o
         kind: table
         table: isa/memory_order
-        allowed:
-          start: 0x0
-          end: 0x4
       - operand: value
         letter: s
         kind: register

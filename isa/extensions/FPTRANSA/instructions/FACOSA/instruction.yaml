@@ -19,7 +19,7 @@ accuracy_contract:
   properties:
     - monotonic: nonincreasing
       over: '[-1, 1]'
-    - range: '[0, pi]'
+    - range: '[0, \pi]'
 implicit:
   fstatus:
     kind: register

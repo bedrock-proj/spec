@@ -17,8 +17,8 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          start: 0x2
-          end: 0xf
+          start: EQ
+          end: GT
       - operand: dst
         letter: r
         kind: register

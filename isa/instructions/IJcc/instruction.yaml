@@ -21,9 +21,9 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          - 0x0
-          - start: 0x2
-            end: 0xf
+          - T
+          - start: EQ
+            end: GT
       - operand: index
         letter: i
         kind: register
@@ -49,9 +49,9 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          - 0x0
-          - start: 0x2
-            end: 0xf
+          - T
+          - start: EQ
+            end: GT
       - operand: index
         letter: i
         kind: register

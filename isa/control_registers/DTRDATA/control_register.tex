@@ -21,7 +21,7 @@ is rejected. A write to \BedrockRef{isa/trigger_slot#CONFIG} that changes a bit 
 current \BedrockRef{isa/trigger_slot#CONFIG} value with only \BedrockRef{isa/trigger_slot#CONFIG.VALID}
 cleared.
 
-A rejected write raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. It changes neither the slot nor
+A rejected write raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}. It changes neither the slot nor
 \BedrockRef{isa/control_registers/DTRSEL}. A successful \BedrockRef{isa/instructions/WRCR} to
 \BedrockRef{isa/control_registers/DTRDATA} replaces the selected staged word or activates the complete staged slot, in
 one step.

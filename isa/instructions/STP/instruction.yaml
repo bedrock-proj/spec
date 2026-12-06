@@ -1,6 +1,6 @@
 title: "Store Pair"
 description: Stores one register pair as a 128-bit memory value.
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#LDSTP
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#LDSTP
 operands:
   src: 'The register pair that STP stores.'
   memory: 'The 16-byte location that receives the pair.'

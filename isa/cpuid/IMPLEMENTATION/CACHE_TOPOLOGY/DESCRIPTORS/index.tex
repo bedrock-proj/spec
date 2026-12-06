@@ -1,0 +1,15 @@
+With $N$ descriptors, the descriptors are indices 2 through $N + 1$, and \texttt{MAX\_INDEX} is $N + 1$. Software reads
+the header of the leaf first and reads indices 2 through \texttt{MAX\_INDEX}.
+
+The descriptors are in increasing order of cache level, then cache type. No two descriptors have the same cache type
+and cache level.
+
+For example, the descriptor \texttt{0x0000000000000185} has
+\BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#TYPE} 1 (data),
+\BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#LEVEL} 1
+and \BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#LINE_LOG2} 6. It is a level-1 data cache
+with 64-byte lines. The descriptor
+\texttt{0x000000000000018B} has \BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#TYPE} 3
+(unified), \BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#LEVEL} 2 and
+\BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/DESCRIPTORS#LINE_LOG2} 6. It is a level-2 unified cache with
+64-byte lines.

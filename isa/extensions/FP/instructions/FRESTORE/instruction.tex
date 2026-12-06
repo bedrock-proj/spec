@@ -39,8 +39,8 @@ gives. It makes all of its checks before it changes state. The record is in the 
 
 \BedrockSemanticsItem{Events}
 An address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The load raises the events of the checks that the
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}. The load raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives. A bit of the record that must be 0 and is 1 raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, as the
+\BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS}, as the
 \nameref{bedrock-section:state_records:record-access} section of the \nameref{bedrock-chapter:state_records} chapter
 gives. When \BedrockRef{isa/extensions/FP/instructions/FRESTORE} raises an event, it changes no state. 

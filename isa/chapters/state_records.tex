@@ -28,7 +28,7 @@ the record that holds no register value is 0. These bits are:
 \item the reserved bits of a packed slot
 \item the reserved bits of the register that a value field of a packed slot holds
 \end{itemize}
-A bit that is not 0 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. The description of each restore instruction gives its
+A bit that is not 0 raises \BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS}. The description of each restore instruction gives its
 other checks. The instruction then replaces the state of its owner in one commit. A fault
 changes no state.
 

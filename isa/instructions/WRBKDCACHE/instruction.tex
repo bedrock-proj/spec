@@ -14,7 +14,7 @@ its block, as the \nameref{bedrock-section:memory_model:cache-policies} section 
 \nameref{bedrock-chapter:memory_model} chapter order \BedrockRef{isa/instructions/WRBKDCACHE} as a write to every byte
 of its block, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
 
-For example, \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} is 64,
+For example, \BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} is 64,
 and the effective address translates to the physical address \texttt{0x12345}. \BedrockRef{isa/instructions/WRBKDCACHE}
 operates on the block from \texttt{0x12340} through \texttt{0x1237F}.
 

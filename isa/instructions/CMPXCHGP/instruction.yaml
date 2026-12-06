@@ -1,6 +1,6 @@
 title: "Compare And Exchange Pair"
 description: Atomically compares and conditionally exchanges a 128-bit memory value using two register pairs.
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#CMPXCHGP
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#CMPXCHGP
 flags:
   write:
     Z: computed
@@ -20,9 +20,6 @@ forms:
         letter: o
         kind: table
         table: isa/memory_order
-        allowed:
-          start: 0x0
-          end: 0x4
       - operand: expected
         letter: x
         kind: register_pair

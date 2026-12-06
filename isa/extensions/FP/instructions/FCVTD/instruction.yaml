@@ -37,7 +37,7 @@ forms:
         kind: size
         size: isa/extensions/FP/size#H
     syntax: "FCVTD.{size} {src}, {dst}"
-    required_cpuid: isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT
+    required_cpuid: isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
   - opcode_space: isa/opcode_space#LONG
     encoding: "111110111010001001ssssdddd"
     fields:
@@ -151,7 +151,7 @@ forms:
         kind: size
         size: isa/extensions/FP/size#H
     syntax: "FCVTD.{size} {src}, {dst}"
-    required_cpuid: isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT
+    required_cpuid: isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
   - opcode_space: isa/opcode_space#LONG
     encoding: "111110111000001ddddeeeeeee"
     fields:
@@ -192,7 +192,7 @@ forms:
         kind: size
         size: isa/extensions/FP/size#H
     syntax: "FCVTD.{size} {src}, {dst}"
-    required_cpuid: isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT
+    required_cpuid: isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
   - opcode_space: isa/opcode_space#LONG
     encoding: "111110111000101sssseeeeeee"
     fields:

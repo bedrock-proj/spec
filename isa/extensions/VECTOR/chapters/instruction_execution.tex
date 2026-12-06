@@ -40,7 +40,7 @@ failure that leaves the element pending, such as a translation fault or a bus er
 
 A store of \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} can become irrevocable before the store completes.
 A failure after that point does not leave the element pending. The instruction writes 1 to the bit of the element in
-\texttt{completion}. The failure raises \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_IMPRECISE} at a
+\texttt{completion}. The failure raises \BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_IMPRECISE} at a
 later element-completion boundary or instruction boundary.
 
 The architectural state of a partly completed instruction is its registers, \texttt{completion} and memory. No other
@@ -56,7 +56,7 @@ The instruction then continues with the other pending elements.
 
 For example, VLEN is 128, and the \texttt{govern} of a \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} of the
 size \texttt{L} has bits 0, 4 and 8 set. Elements 0 and 1 load, and their bits in \texttt{completion} become 1.
-The load of element 2 raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} with the saved
+The load of element 2 raises \BedrockRef{isa/event/EXCEPTION/PAGE_NOT_PRESENT} with the saved
 \BedrockRef{isa/registers/SPECIAL/PC} at the instruction. The handler writes the value of element 2 to the destination,
 sets bit 8 of \texttt{completion} and returns. The next execution finds no pending element. The instruction ends
 without a load of element 2.

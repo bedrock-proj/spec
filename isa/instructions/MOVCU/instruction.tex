@@ -16,7 +16,7 @@ domain needs. In supervisor mode, a user-domain access also needs that permissio
 For example, in supervisor mode while \BedrockRef{isa/control_registers/PTCR#PE} is 1, \texttt{MOVCU.L} copies the
 \texttt{src} \texttt{R2} to a memory \texttt{dst}. The effective permissions of the page of \texttt{dst} give write
 permission but not user-domain permission. The store raises
-\BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}. \texttt{MOV.L} with the same operands makes the
+\BedrockRef{isa/event/EXCEPTION/PAGE_PERMISSION_VIOLATION}. \texttt{MOV.L} with the same operands makes the
 store in the current domain, which in supervisor mode is not the user domain.
 
 A memory operand does not have to be naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}

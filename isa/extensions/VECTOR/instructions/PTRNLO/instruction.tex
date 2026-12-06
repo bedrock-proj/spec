@@ -18,9 +18,9 @@ The element size is \texttt{size}. The element count depends on the VLEN that
 section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Events}
-An element count less than 2 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}. In that
+An element count less than 2 raises \BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}. In that
 case, \BedrockRef{isa/extensions/VECTOR/instructions/PTRNLO} changes no state.
 
 For example, when VLEN is 64 and the size is \texttt{Q}, the element count is 1.
 \BedrockRef{isa/extensions/VECTOR/instructions/PTRNLO} raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
+\BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.

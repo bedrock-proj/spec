@@ -23,8 +23,8 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          start: 0x2
-          end: 0xf
+          start: EQ
+          end: GT
       - operand: rhs
         letter: s
         kind: register
@@ -52,8 +52,8 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          start: 0x2
-          end: 0xf
+          start: EQ
+          end: GT
       - operand: rhs
         letter: s
         kind: register

@@ -44,7 +44,7 @@ When an instruction has more than one exception, the processor raises the first 
 \begin{enumerate}
 \item An event of the decode checks, in the order of the \nameref{bedrock-section:encoding:decode-results} section of
 the \nameref{bedrock-chapter:encoding} chapter.
-\item \BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION}.
+\item \BedrockRef{isa/event/EXCEPTION/PRIVILEGE_VIOLATION}.
 \item An event of the checks of the operands that the instruction description gives.
 \item The evaluation of the condition of an instruction with a condition. A false condition stops the instruction, and
 the instruction makes no access of a later step.
@@ -77,7 +77,7 @@ before the fetch, and its writes stay after a fault of the fetch.
 For example, when \BedrockRef{isa/instructions/CALL} transfers control to an address in a page that is not present,
 \BedrockRef{isa/instructions/CALL} writes the continuation \BedrockRef{isa/registers/SPECIAL/PC} to stack memory, decrements
 \BedrockRef{isa/registers/SPECIAL/SP} by 8 and writes the new \BedrockRef{isa/registers/SPECIAL/PC}. The fetch at the
-new \BedrockRef{isa/registers/SPECIAL/PC} raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} with the new
+new \BedrockRef{isa/registers/SPECIAL/PC} raises \BedrockRef{isa/event/EXCEPTION/PAGE_NOT_PRESENT} with the new
 \BedrockRef{isa/registers/SPECIAL/PC} as its saved \BedrockRef{isa/registers/SPECIAL/PC}. The continuation
 \BedrockRef{isa/registers/SPECIAL/PC} is at the address in \BedrockRef{isa/registers/SPECIAL/SP} when the handler
 starts.

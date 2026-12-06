@@ -21,7 +21,7 @@ and \BedrockRef{isa/control_registers/UXS} hold valid segment values and the sav
 \BedrockRef{isa/registers/STATE/STATUS#EA}, \BedrockRef{isa/registers/STATE/STATUS#EDEPTH},
 \BedrockRef{isa/registers/STATE/STATUS#UO} and every reserved bit clear. When the candidate
 bank is not valid, the \BedrockRef{isa/instructions/WRCR} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register.
 
 Software stages a context by writing \BedrockRef{isa/control_registers/UPC}, \BedrockRef{isa/control_registers/USP},
 \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS}, \BedrockRef{isa/control_registers/USS},

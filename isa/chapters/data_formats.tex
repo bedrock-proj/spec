@@ -190,12 +190,12 @@ aligned, and the \texttt{W} value at \texttt{0x1003} is not.
 A memory operand does not have to be naturally aligned, except in these accesses:
 \begin{itemize}
 \item The memory operand of an atomic read-modify-write instruction. A misaligned operand raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} before the instruction writes memory or commits a
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT} before the instruction writes memory or commits a
 result.
 \item The record of a state-record instruction. The record address must be a multiple of the alignment of the record,
 which the \nameref{bedrock-chapter:state_records} chapter gives. A misaligned record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} before the instruction reads or writes the record.
-\item An access to MMIO. A misaligned MMIO access raises \BedrockRef{isa/event/classes/EXCEPTION/MMIO_ALIGNMENT_FAULT}.
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT} before the instruction reads or writes the record.
+\item An access to MMIO. A misaligned MMIO access raises \BedrockRef{isa/event/EXCEPTION/MMIO_ALIGNMENT_FAULT}.
 \end{itemize}
 An instruction can also require alignment. Its description then states the requirement and the event.
 
@@ -209,7 +209,7 @@ operation.
 \item An unsigned immediate is an unsigned integer of its encoded width. The instruction zero-extends it to the width of
 the operation.
 \item An enumerated value selects one entry of a list that the instruction description gives. A value that the list
-does not give raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
+does not give raises \BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
 \item A bitmap gives one bit for each item that the instruction description names.
 \end{itemize}
 For example, the signed 8-bit immediate \texttt{0xF0} is $-16$, and in a \texttt{Q} operation it is

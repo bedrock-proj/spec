@@ -39,7 +39,7 @@ order of their own, and the \nameref{bedrock-chapter:memory_model} chapter order
 
 \BedrockSemanticsItem{Events}
 When $r$ is not 0 and $f$ is not less than $N$, \BedrockRef{isa/extensions/VECTOR/instructions/PLOOP} raises
-\BedrockRef{isa/event/classes/EXCEPTION/VECTOR_LOOP_OFFSET_OUT_OF_RANGE} and changes no state. The load of a memory
+\BedrockRef{isa/event/EXCEPTION/VECTOR_LOOP_OFFSET_OUT_OF_RANGE} and changes no state. The load of a memory
 \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives.
 When the load raises an event, \BedrockRef{isa/registers/SPECIAL/PC} does not change. The fetch at the new
 \BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}, as the

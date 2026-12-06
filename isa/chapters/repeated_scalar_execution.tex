@@ -36,9 +36,9 @@ This fetch is an instruction fetch, and the address translation rules for an ins
 body.
 \item The processor checks that the Repeat field of the body allows the body for this \texttt{REP} or
 \BedrockRef{isa/instructions/REPcc}. A body that the field does not allow raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
+\BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
 \item In user mode, the processor checks that the body is not a supervisor instruction. A supervisor instruction raises
-\BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION}.
+\BedrockRef{isa/event/EXCEPTION/PRIVILEGE_VIOLATION}.
 \item If the counter is zero, the processor executes no iteration and does not change the counter.
 \BedrockRef{isa/registers/SPECIAL/PC} receives the address of the instruction after the body.
 \item Otherwise the repeat starts, and the first iteration follows.
@@ -48,9 +48,9 @@ The steps 1 to 4 occur also when the counter is zero.
 For example, when \texttt{R3} holds 0 and the processor executes \texttt{REP R3, (MOV.Q R0, [R2++])}, the processor
 fetches, decodes and checks \texttt{MOV.Q}. It makes no store and does not change \texttt{R2} or \texttt{R3}. Execution continues
 at the instruction after \texttt{MOV.Q}. When the body is \BedrockRef{isa/instructions/SYSCALL} instead, step 3 raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, although the counter is zero. When the body is
+\BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, although the counter is zero. When the body is
 \BedrockRef{isa/instructions/MOVUC} in user mode, step 4 raises
-\BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION}, although the counter is zero.
+\BedrockRef{isa/event/EXCEPTION/PRIVILEGE_VIOLATION}, although the counter is zero.
 
 \subsection{Repeat State}\label{bedrock-section:repeated_scalar_execution:repeat-state}
 
@@ -155,7 +155,7 @@ next instruction.
 
 An iteration that raises an exception makes no change and does not decrement the counter. The iterations before it stay
 committed. The boundary between two iterations is an instruction boundary for interrupts and
-\BedrockRef{isa/event/classes/NMI} events. An event at that boundary sees the counter after the decrement of the last
+\BedrockRef{isa/event/NMI} events. An event at that boundary sees the counter after the decrement of the last
 iteration.
 
 After \BedrockRef{isa/instructions/ERET} returns to the saved \BedrockRef{isa/registers/SPECIAL/PC}, the processor
@@ -171,14 +171,14 @@ during the second iteration. The processor admits it after that iteration commit
 \BedrockRef{isa/registers/SPECIAL/PC} is \texttt{0x2000}, \texttt{R1} is \texttt{0x1002} and \texttt{R2} is 14. After
 the handler, \BedrockRef{isa/instructions/ERET} returns to \texttt{0x2000}. The new repeat starts with 14 in \texttt{R2},
 and its first iteration reads the byte at \texttt{0x1002}. If the third iteration raises
-\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} instead, the saved \BedrockRef{isa/registers/SPECIAL/PC} is
+\BedrockRef{isa/event/EXCEPTION/PAGE_NOT_PRESENT} instead, the saved \BedrockRef{isa/registers/SPECIAL/PC} is
 also \texttt{0x2000}, \texttt{R1} stays \texttt{0x1002} and \texttt{R2} stays 14.
 
 For example, \BedrockRef{isa/registers/STATE/STATUS#TF} is 1, \BedrockRef{isa/registers/STATE/STATUS#RF} is 0 and
 \texttt{R3} holds 2. The processor executes \texttt{REP R3, (MOV.Q R0, [R2++])} at \texttt{0x2000}. After the first
-iteration, \texttt{R3} is 1, and \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} saves \texttt{0x2000}. After
+iteration, \texttt{R3} is 1, and \BedrockRef{isa/event/EXCEPTION/SINGLE_STEP} saves \texttt{0x2000}. After
 \BedrockRef{isa/instructions/ERET}, the \texttt{REP} starts again and executes one iteration. \texttt{R3} becomes 0, the
-repeat ends, and \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} saves the address of the instruction after
+repeat ends, and \BedrockRef{isa/event/EXCEPTION/SINGLE_STEP} saves the address of the instruction after
 \texttt{MOV.Q}.
 
 \subsection{Combined Iterations}\label{bedrock-section:repeated_scalar_execution:combined-iterations}
@@ -191,12 +191,12 @@ and restart. Each iteration of a group is still one instruction in program order
 
 When an iteration of a group raises an event, the iterations before it in the group stay committed. That iteration and
 the iterations after it in the group make no change. The processor admits an interrupt or an
-\BedrockRef{isa/event/classes/NMI} at the end of a group, which is a boundary between two iterations. The event then
+\BedrockRef{isa/event/NMI} at the end of a group, which is a boundary between two iterations. The event then
 sees the counter after the last iteration of the group.
 
 For example, \texttt{R3} holds 8 and \texttt{R2} holds \texttt{0x3000}. An implementation executes
 \texttt{REP R3, (MOV.Q R0, [R2++])} at \texttt{0x2000} as two groups of four iterations. An interrupt that becomes pending
 during the first group enters after that group. The saved \BedrockRef{isa/registers/SPECIAL/PC} is \texttt{0x2000},
 \texttt{R3} is 4 and \texttt{R2} is \texttt{0x3020}. If instead the store of the sixth iteration raises
-\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}, five iterations stay committed, \texttt{R3} is 3 and
+\BedrockRef{isa/event/EXCEPTION/PAGE_NOT_PRESENT}, five iterations stay committed, \texttt{R3} is 3 and
 \texttt{R2} is \texttt{0x3028}.

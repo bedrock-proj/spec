@@ -19,17 +19,17 @@ accuracy_contract:
       result: '+1'
     - source: '-0'
       result: '+1'
-    - source: '+inf'
-      result: '+inf'
-    - source: '-inf'
-      result: '+inf'
+    - source: '+\infty'
+      result: '+\infty'
+    - source: '-\infty'
+      result: '+\infty'
   properties:
     - symmetry: even
     - monotonic: nonincreasing
-      over: '(-inf, 0]'
+      over: '(-\infty, 0]'
     - monotonic: nondecreasing
-      over: '[0, +inf)'
-    - range: '[1, +inf)'
+      over: '[0, +\infty)'
+    - range: '[1, +\infty)'
 implicit:
   fstatus:
     kind: register

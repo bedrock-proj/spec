@@ -1,9 +1,9 @@
 events:
-  default: isa/event/classes/EXCEPTION/INVALID_OPCODE
-  reserved_value: isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING
-  unavailable: isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION
-  operand_relation: isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION
-  truncated: isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION
+  default: isa/event/EXCEPTION/INVALID_OPCODE
+  reserved_value: isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING
+  unavailable: isa/event/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION
+  operand_relation: isa/event/EXCEPTION/INVALID_OPERAND_RELATION
+  truncated: isa/event/EXCEPTION/TRUNCATED_INSTRUCTION
 spaces:
   EXTRASHORT:
     header: "0"

@@ -7,7 +7,7 @@ requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no resi
 \BedrockRef{isa/instructions/LRET} reads the 16-byte long return record from stack memory at the addresses that the
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. A reserved \BedrockRef{isa/registers/formats/SEGMENT} in
-the \texttt{CS} slot of the record raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+the \texttt{CS} slot of the record raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.
 \BedrockRef{isa/instructions/LRET} then changes neither \BedrockRef{isa/registers/SEGMENT/CS},
 \BedrockRef{isa/registers/SPECIAL/PC} nor \BedrockRef{isa/registers/SPECIAL/SP}. Otherwise
 \BedrockRef{isa/instructions/LRET} writes the \texttt{CS} slot to \BedrockRef{isa/registers/SEGMENT/CS} and the
@@ -22,7 +22,7 @@ at \texttt{0x7FE8} holds the valid \BedrockRef{isa/registers/formats/SEGMENT} \t
 \BedrockRef{isa/instructions/LRET} writes \texttt{0x1FFE} to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x401003}
 to \BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/registers/SPECIAL/SP} then holds \texttt{0x7FF0}. When the
 \texttt{CS} slot holds the reserved value \texttt{0x101}, \BedrockRef{isa/instructions/LRET} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. \BedrockRef{isa/registers/SPECIAL/SP} keeps
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}. \BedrockRef{isa/registers/SPECIAL/SP} keeps
 \texttt{0x7FE0}.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -39,15 +39,15 @@ Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} se
 \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 \BedrockSemanticsItem{Events}
-A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+A 16-byte access in MMIO raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives.
 
 \BedrockRef{isa/instructions/LRET} raises these events of its own, in this order:
 \begin{enumerate}
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when \BedrockRef{isa/registers/LINK/LPA#A} is
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} when \BedrockRef{isa/registers/LINK/LPA#A} is
 1, before \BedrockRef{isa/instructions/LRET} accesses stack memory.
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when the \texttt{CS} slot of the record is a
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} when the \texttt{CS} slot of the record is a
 reserved \BedrockRef{isa/registers/formats/SEGMENT}, after the load of the record.
 \end{enumerate}
 A memory load of the record raises the events of the checks that the \nameref{bedrock-chapter:address_translation}

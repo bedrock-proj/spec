@@ -7,7 +7,7 @@ checks and the TLB change of a \BedrockRef{isa/instructions/WRCR} to \texttt{PTC
 changes form one page-table switch.
 
 For example, \texttt{page\_table} holds \texttt{0x0000000000400005}, and \texttt{context} holds
-\texttt{0x00000000FFFF0042}. When \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS}
+\texttt{0x00000000FFFF0042}. When \BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS}
 reports \BedrockRef{isa/control_registers/PTCR#TT.LA45}, \BedrockRef{isa/instructions/SWPTA} writes
 \texttt{0x0000000000400005} to \texttt{PTCR}. It reads \texttt{context} as the value \texttt{0x0042} and writes
 \texttt{0x0000000000420001} to \BedrockRef{isa/control_registers/ASCR}.

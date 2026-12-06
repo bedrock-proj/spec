@@ -29,8 +29,8 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          start: 0x2
-          end: 0xf
+          start: EQ
+          end: GT
     payload:
       - operand: target
         kind: relative_target
@@ -44,8 +44,8 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          start: 0x2
-          end: 0xf
+          start: EQ
+          end: GT
     payload:
       - operand: target
         kind: relative_target
@@ -59,8 +59,8 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          start: 0x2
-          end: 0xf
+          start: EQ
+          end: GT
       - operand: target
         letter: e
         kind: ea
@@ -77,8 +77,8 @@ forms:
         kind: table
         table: isa/condition_code
         allowed:
-          start: 0x2
-          end: 0xf
+          start: EQ
+          end: GT
       - operand: target
         letter: r
         kind: register

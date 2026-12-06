@@ -2,7 +2,7 @@ title: "CRC-32C Update"
 description: Updates a 32-bit CRC-32C accumulator with selected source bytes.
 repeat: repcc
 repcc_observes: dst
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#CRC
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#CRC
 operands:
   size: 'The operation size.'
   src: 'The data that CRC32C consumes.'

@@ -1,6 +1,6 @@
 title: "Move Acquire"
 description: Loads from memory with acquire ordering.
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#MOVACQREL
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#MOVACQREL
 operands:
   size: 'The operation size.'
   memory: 'The location that MOVACQ loads.'

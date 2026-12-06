@@ -17,12 +17,12 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+A 16-byte access in MMIO raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives.
 
 An effective address of \texttt{memory} that is not a multiple of 16 raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The access raises the events of the checks that the
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}. The access raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives, in the order of the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter. When the store
 raises an event, \BedrockRef{isa/instructions/STP} writes no byte.

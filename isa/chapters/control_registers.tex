@@ -9,7 +9,7 @@
 \item[read/write] \BedrockRef{isa/instructions/WRCR} writes the register, as the description of the register gives.
 \item[read-only] \BedrockRef{isa/instructions/WRCR} has no control register at the selector. A
 \BedrockRef{isa/instructions/WRCR} to the selector raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR} and does not change the register.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_SELECTOR} and does not change the register.
 \end{description}
 A read/write register can be read-only while other state has a given value. The description of such a register gives
 that state.
@@ -21,14 +21,14 @@ description of the register names reserved. Every reserved bit follows these rul
 \begin{itemize}
 \item A read of the register gives zero in the bit.
 \item A \BedrockRef{isa/instructions/WRCR} that writes one to the bit raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS} and does not change the register.
+\BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS} and does not change the register.
 \end{itemize}
 
 \subsection{Field Values}\label{bedrock-section:control_registers:field-values}
 
 A field that names a value table takes the values that the table lists. Every other value of the field is reserved. A
 \BedrockRef{isa/instructions/WRCR} that writes a reserved value to such a field raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. The reset value of a
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} and does not change the register. The reset value of a
 field can be a reserved value. A \BedrockRef{isa/instructions/WRCR} cannot write that value back.
 
 \BedrockFragment{isa/control_registers}{formats}

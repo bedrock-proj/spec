@@ -26,7 +26,7 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/instructions/XCHG} raises no event of its own. A memory operand in MMIO, which
 \BedrockRef{isa/instructions/XCHG} reads and writes, raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/XCHG} reads it.
+\BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/XCHG} reads it.
 The access raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives, in the
 order of the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of that chapter.
 When the load or the store raises an event, neither operand changes.

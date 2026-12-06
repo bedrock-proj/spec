@@ -50,7 +50,7 @@ example an extended EA descriptor and the width of an EA displacement. The requi
 length of its opcode space plus the length of each payload that it selects. A combination of operands whose required
 length is more than the longest encoded length that $L$ can give has no encoding. When an instruction stream selects
 such a combination, the required length is longer than the encoded length, and the instruction raises
-\BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION}. An extrashort or short instruction has no payload and
+\BedrockRef{isa/event/EXCEPTION/TRUNCATED_INSTRUCTION}. An extrashort or short instruction has no payload and
 no padding.
 
 An extended instruction can be longer than its required length. A padding byte can hold any value, and the processor
@@ -86,26 +86,26 @@ An unassigned or reserved encoding has no behavior other than the event that thi
 conditions in order. It raises the event of the first condition that is true and no event of a later condition.
 \begin{enumerate}
 \item The fault of that instruction fetch, when instruction fetch cannot access a byte of the record.
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPCODE}, when $L$ has the invalid value.
-\item \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION}, when the encoded length is shorter than the
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_OPCODE}, when $L$ has the invalid value.
+\item \BedrockRef{isa/event/EXCEPTION/TRUNCATED_INSTRUCTION}, when the encoded length is shorter than the
 opcode space.
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPCODE}, when no form of the opcode space matches the fixed bits.
-\item \BedrockRef{isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}, when a CPUID bit that the matching
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_OPCODE}, when no form of the opcode space matches the fixed bits.
+\item \BedrockRef{isa/event/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}, when a CPUID bit that the matching
 form requires is 0.
-\item \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, when a field holds a value that its
+\item \BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, when a field holds a value that its
 operand does not allow, or when two fields have a sum that the form forbids.
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM}, when an EA compact selector matches no EA form.
-\item \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION}, when the required length is longer than the
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_ADDRESSING_FORM}, when an EA compact selector matches no EA form.
+\item \BedrockRef{isa/event/EXCEPTION/TRUNCATED_INSTRUCTION}, when the required length is longer than the
 encoded length.
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_ADDRESSING_FORM}, when an extended EA descriptor matches no EA
-form, or \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, when the descriptor matches an EA form
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_ADDRESSING_FORM}, when an extended EA descriptor matches no EA
+form, or \BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}, when the descriptor matches an EA form
 that its operand excludes or when a payload holds a value that its operand does not allow. Decode checks the payloads in
 the order of the \nameref{bedrock-section:encoding:payload-order} section and raises the event of the first payload
 that fails its check.
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_OPERAND_RELATION}, when two operands that must differ name the
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_OPERAND_RELATION}, when two operands that must differ name the
 same state.
 \end{enumerate}
-An instruction that raises \BedrockRef{isa/event/classes/EXCEPTION/TRUNCATED_INSTRUCTION} changes no architectural
+An instruction that raises \BedrockRef{isa/event/EXCEPTION/TRUNCATED_INSTRUCTION} changes no architectural
 state.
 
 \subsection{Assembly Length}\label{bedrock-section:encoding:assembly-length}

@@ -1,25 +1,25 @@
 \BedrockRef{isa/event/error_codes/MACHINE_CHECK#RETRY_SAFE} is 1 only in a
-\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_PRECISE} event.
+\BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_PRECISE} event.
 \BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY} is
 \BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY.CORRECTED} only in a
-\BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_IMPRECISE} event. The processor generates only the combinations in
+\BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_IMPRECISE} event. The processor generates only the combinations in
 the table. The last column gives the continuation of each combination.
 \begin{BedrockReferenceTable}{Machine-Check Continuations}{L{1.70in}L{1.10in}L{0.90in}L{1.70in}}{\textbf{Event} & \textbf{\BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY}} & \textbf{\BedrockRef{isa/event/error_codes/MACHINE_CHECK#RETRY_SAFE}} & \textbf{Continuation}}
-  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_IMPRECISE} &
+  \BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_IMPRECISE} &
   \BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY.CORRECTED} & 0 & The corrected operation took effect.
   Execution can continue at the saved \BedrockRef{isa/registers/SPECIAL/PC}.\\
-  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_IMPRECISE} &
+  \BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_IMPRECISE} &
   \BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY.RECOVERABLE} & 0 & The saved state is the state at the
   delivery boundary. It does not identify the responsible operation.\\
-  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_IMPRECISE} &
+  \BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_IMPRECISE} &
   \BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY.FATAL} & 0 & The saved state is for diagnosis only.\\
-  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_PRECISE} &
+  \BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_PRECISE} &
   \BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY.RECOVERABLE} & 0 & A retry of the responsible instruction
   can repeat an external effect.\\
-  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_PRECISE} &
+  \BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_PRECISE} &
   \BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY.RECOVERABLE} & 1 & A retry of the responsible instruction
   cannot repeat an external effect.\\
-  \BedrockRef{isa/event/classes/EXCEPTION/MACHINE_CHECK_PRECISE} &
+  \BedrockRef{isa/event/EXCEPTION/MACHINE_CHECK_PRECISE} &
   \BedrockRef{isa/event/error_codes/MACHINE_CHECK#SEVERITY.FATAL} & 0 & The saved state is for diagnosis only.\\
 \end{BedrockReferenceTable}
 A fatal machine check gives no continuation.

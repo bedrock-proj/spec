@@ -28,10 +28,10 @@ the rules of the \nameref{bedrock-chapter:memory_model} chapter, as the
 
 \BedrockSemanticsItem{Events}
 An address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}, after the other checks of the access, in the order that the
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}, after the other checks of the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A 16-byte access in MMIO raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+\BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. The access raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives. \BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE}

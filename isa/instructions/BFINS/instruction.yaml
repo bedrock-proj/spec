@@ -2,7 +2,7 @@ title: "Bit Field Insert"
 description: Inserts the low bits of the source into a bit field of the destination.
 repeat: repcc
 repcc_observes: dst
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#BF
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BF
 operands:
   size: 'The operation size.'
   lsb: 'The position of the lowest bit of the bit field in $\mathtt{dst}$.'

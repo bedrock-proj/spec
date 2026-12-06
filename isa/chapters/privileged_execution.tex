@@ -10,7 +10,7 @@ that it returns to. A reset gives \BedrockRef{isa/registers/STATE/STATUS} its re
 \subsection{Privilege Modes}\label{bedrock-section:privileged_execution:privilege-modes}
 
 Supervisor mode can execute every instruction. In user mode, each instruction in this list raises
-\BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION}:
+\BedrockRef{isa/event/EXCEPTION/PRIVILEGE_VIOLATION}:
 \BedrockFragment{isa/instructions}{supervisor}
 
 The Privilege field of each instruction description gives the same mode. An instruction that the list does not give can
@@ -50,7 +50,7 @@ handler.
 \item It sets \BedrockRef{isa/registers/STATE/STATUS#PM} and \BedrockRef{isa/registers/STATE/STATUS#EA} to 1, and it
 clears \BedrockRef{isa/registers/STATE/STATUS#IE}, \BedrockRef{isa/registers/STATE/STATUS#TF} and
 \BedrockRef{isa/registers/STATE/STATUS#RF}.
-\item For an \BedrockRef{isa/event/classes/NMI}, it sets \BedrockRef{isa/registers/STATE/STATUS#NI} to 1. For any other
+\item For an \BedrockRef{isa/event/NMI}, it sets \BedrockRef{isa/registers/STATE/STATUS#NI} to 1. For any other
 event, it keeps \BedrockRef{isa/registers/STATE/STATUS#NI}.
 \item It sets \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} and \BedrockRef{isa/registers/STATE/STATUS#UO} as the
 origin of the event gives.
@@ -72,7 +72,7 @@ change that its description gives.
 \item[Failed event] The saved \BedrockRef{isa/registers/SPECIAL/PC} of the event whose delivery failed.
 \item[Error code] The error code of the event gives the saved \BedrockRef{isa/registers/SPECIAL/PC}.
 \end{description}
-For an interrupt or an \BedrockRef{isa/event/classes/NMI}, the saved \BedrockRef{isa/registers/SPECIAL/PC} is the
+For an interrupt or an \BedrockRef{isa/event/NMI}, the saved \BedrockRef{isa/registers/SPECIAL/PC} is the
 address of the next instruction that the interrupted context executes. The
 \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives the saved \BedrockRef{isa/registers/SPECIAL/PC} of an
 event during a repeat.
@@ -125,7 +125,7 @@ A supervisor-origin or nested entry adds 1 to \BedrockRef{isa/registers/STATE/ST
 \BedrockRef{isa/registers/STATE/STATUS#UO}.
 
 For example, when a user program accesses a page that is not present, the user-origin entry of
-\BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT} saves the context of the program in the user context bank. The
+\BedrockRef{isa/event/EXCEPTION/PAGE_NOT_PRESENT} saves the context of the program in the user context bank. The
 entry stores the 32-byte payload below \BedrockRef{isa/control_registers/FSP} and sets
 \BedrockRef{isa/registers/STATE/STATUS#EDEPTH} to 1. When the handler then accesses another page that is not present,
 the nested entry stores a 96-byte
@@ -139,10 +139,10 @@ The origin of an event selects the stack of its entry:
 \item A user-origin entry loads \BedrockRef{isa/registers/SEGMENT/SS} and \BedrockRef{isa/registers/SPECIAL/SP} from one
 configured stack pair. The event selects the pair:
 \begin{itemize}
-\item \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} selects \BedrockRef{isa/control_registers/SSS} and
+\item \BedrockRef{isa/event/EXCEPTION/SYSTEM_CALL} selects \BedrockRef{isa/control_registers/SSS} and
 \BedrockRef{isa/control_registers/SSP}.
 \item A maskable interrupt selects \BedrockRef{isa/control_registers/ISS} and \BedrockRef{isa/control_registers/ISP}.
-\item Any other exception and an \BedrockRef{isa/event/classes/NMI} select \BedrockRef{isa/control_registers/FSS} and
+\item Any other exception and an \BedrockRef{isa/event/NMI} select \BedrockRef{isa/control_registers/FSS} and
 \BedrockRef{isa/control_registers/FSP}.
 \end{itemize}
 \item A supervisor-origin or nested entry keeps \BedrockRef{isa/registers/SEGMENT/SS} and uses the current
@@ -157,13 +157,13 @@ Event entry and \BedrockRef{isa/instructions/ERET} do not change the configured 
 
 The stage at which a delivery fails selects the delivery-failure event:
 \begin{description}
-\item[\BedrockRef{isa/event/classes/EXCEPTION/EVENT_ENTRY_STATE_FAILURE}] \BedrockRef{isa/control_registers/EPC},
+\item[\BedrockRef{isa/event/EXCEPTION/EVENT_ENTRY_STATE_FAILURE}] \BedrockRef{isa/control_registers/EPC},
 \BedrockRef{isa/control_registers/ECS}, \BedrockRef{isa/control_registers/EDS} or
 \BedrockRef{isa/control_registers/EXS} fails its check.
-\item[\BedrockRef{isa/event/classes/EXCEPTION/EVENT_STACK_STATE_FAILURE}] The selected stack fails its check.
-\item[\BedrockRef{isa/event/classes/EXCEPTION/EVENT_FRAME_ADDRESS_FAILURE}] The range of memory that the entry stores
+\item[\BedrockRef{isa/event/EXCEPTION/EVENT_STACK_STATE_FAILURE}] The selected stack fails its check.
+\item[\BedrockRef{isa/event/EXCEPTION/EVENT_FRAME_ADDRESS_FAILURE}] The range of memory that the entry stores
 fails its check.
-\item[\BedrockRef{isa/event/classes/EXCEPTION/EVENT_FRAME_STORE_FAILURE}] A store of the entry fails.
+\item[\BedrockRef{isa/event/EXCEPTION/EVENT_FRAME_STORE_FAILURE}] A store of the entry fails.
 \end{description}
 
 The delivery-failure event saves the same context as the failed delivery. Its error code gives the event whose delivery
@@ -199,8 +199,8 @@ writes.
 
 \subsection{System Calls}\label{bedrock-section:privileged_execution:system-calls}
 
-\BedrockRef{isa/instructions/SYSCALL} raises \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} in user mode and in
-supervisor mode. The frame type of \BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} has no payload slot. The mode
+\BedrockRef{isa/instructions/SYSCALL} raises \BedrockRef{isa/event/EXCEPTION/SYSTEM_CALL} in user mode and in
+supervisor mode. The frame type of \BedrockRef{isa/event/EXCEPTION/SYSTEM_CALL} has no payload slot. The mode
 selects the entry:
 \begin{itemize}
 \item In user mode, the entry is a user-origin entry. It saves the interrupted context in the user context bank, loads

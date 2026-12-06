@@ -21,13 +21,13 @@ accuracy_contract:
       result: '+1'
     - source: '-0'
       result: '+1'
-    - source: '+inf'
-      result: '+inf'
-    - source: '-inf'
+    - source: '+\infty'
+      result: '+\infty'
+    - source: '-\infty'
       result: '+0'
   properties:
     - monotonic: nondecreasing
-    - range: '[0, +inf)'
+    - range: '[0, +\infty)'
 implicit:
   fstatus:
     kind: register

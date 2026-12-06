@@ -5,9 +5,9 @@ read-modify-write reports \BedrockRef{isa/event/error_codes/PAGE#ACCESS} as a wr
 
 An event that the processor finds during a page-table walk reports the level of the PTE in
 \BedrockRef{isa/event/error_codes/PAGE#WALK_LEVEL}. An event that it finds before a walk reports 0, and so
-do \BedrockRef{isa/event/classes/EXCEPTION/PHYSICAL_ADDRESS_FAULT},
-\BedrockRef{isa/event/classes/EXCEPTION/MMIO_ALIGNMENT_FAULT}
-and \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+do \BedrockRef{isa/event/EXCEPTION/PHYSICAL_ADDRESS_FAULT},
+\BedrockRef{isa/event/EXCEPTION/MMIO_ALIGNMENT_FAULT}
+and \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 An instruction can translate an address without an access to it. An event of that translation reports
 \BedrockRef{isa/event/error_codes/PAGE#ACCESS} as

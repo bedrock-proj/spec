@@ -12,7 +12,7 @@ fences of the \nameref{bedrock-chapter:memory_model} chapter order \BedrockRef{i
 to every byte of its block, as the \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section of that
 chapter gives.
 
-For example, \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports
+For example, \BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports
 64, and the effective address of \texttt{address} translates to the physical address \texttt{0x12345}.
 \BedrockRef{isa/instructions/INVDCACHE} then operates on the block from \texttt{0x12340} through \texttt{0x1237F}. It
 discards each copy of that block in a data cache or a unified cache and does not write back its modified bytes.

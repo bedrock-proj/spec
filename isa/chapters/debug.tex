@@ -11,22 +11,22 @@ Each debug event names the reason for the stop. There is no general debug event 
 
 These debug events occur after their instruction completes:
 \begin{itemize}
-\item \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}, which \BedrockRef{isa/registers/STATE/STATUS#TF} selects.
-\item \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}, which \BedrockRef{isa/instructions/BKPT} raises.
+\item \BedrockRef{isa/event/EXCEPTION/SINGLE_STEP}, which \BedrockRef{isa/registers/STATE/STATUS#TF} selects.
+\item \BedrockRef{isa/event/EXCEPTION/EXPLICIT_BREAKPOINT}, which \BedrockRef{isa/instructions/BKPT} raises.
 \end{itemize}
 
 These debug events occur before their instruction takes effect, so a return executes the instruction again:
 \begin{itemize}
-\item \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT}.
-\item \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_READ_WATCHPOINT}.
-\item \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_WRITE_WATCHPOINT}.
-\item \BedrockRef{isa/event/classes/EXCEPTION/ATOMIC_MEMORY_WATCHPOINT}.
+\item \BedrockRef{isa/event/EXCEPTION/EXECUTION_BREAKPOINT}.
+\item \BedrockRef{isa/event/EXCEPTION/MEMORY_READ_WATCHPOINT}.
+\item \BedrockRef{isa/event/EXCEPTION/MEMORY_WRITE_WATCHPOINT}.
+\item \BedrockRef{isa/event/EXCEPTION/ATOMIC_MEMORY_WATCHPOINT}.
 \end{itemize}
 
 \subsection{Trigger Slots}\label{bedrock-section:debug:trigger-slots}
 
 Each logical processor has an array of trigger slots.
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/DEBUG_TRIGGERS/PARAMETERS#SLOT_COUNT} gives the number of slots. The slots
+\BedrockRef{isa/cpuid/IMPLEMENTATION/DEBUG_TRIGGERS/PARAMETERS#SLOT_COUNT} gives the number of slots. The slots
 are numbered from 0. Each slot has three 64-bit words. The bank of a word is the number that selects the word in the
 slot:
 \BedrockFragment{isa/trigger_slot}{words}
@@ -82,16 +82,16 @@ check that it uses. \BedrockRef{isa/trigger_slot#CONFIG.MATCH_USER} is the bit o
 \BedrockRef{isa/trigger_slot#CONFIG.MATCH_SUPERVISOR} is the bit of the supervisor domain.
 \end{itemize}
 
-A match on an execution raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT}. A match on a data
-access raises \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_READ_WATCHPOINT} for a read,
-\BedrockRef{isa/event/classes/EXCEPTION/MEMORY_WRITE_WATCHPOINT} for a write and
-\BedrockRef{isa/event/classes/EXCEPTION/ATOMIC_MEMORY_WATCHPOINT} for an atomic read-modify-write. When more than one
+A match on an execution raises \BedrockRef{isa/event/EXCEPTION/EXECUTION_BREAKPOINT}. A match on a data
+access raises \BedrockRef{isa/event/EXCEPTION/MEMORY_READ_WATCHPOINT} for a read,
+\BedrockRef{isa/event/EXCEPTION/MEMORY_WRITE_WATCHPOINT} for a write and
+\BedrockRef{isa/event/EXCEPTION/ATOMIC_MEMORY_WATCHPOINT} for an atomic read-modify-write. When more than one
 slot matches, the slot with the lowest number raises the event, and the error code of the event gives that slot. The
 value that an access reads or writes has no effect on a match.
 
 For example, slot 2 holds the write watchpoint of the previous example. A 4-byte user-mode store to \texttt{0x1006}
 writes the bytes \texttt{0x1006} through \texttt{0x1009}. The bytes \texttt{0x1006} and \texttt{0x1007} are in the
-range, so the store raises \BedrockRef{isa/event/classes/EXCEPTION/MEMORY_WRITE_WATCHPOINT} with
+range, so the store raises \BedrockRef{isa/event/EXCEPTION/MEMORY_WRITE_WATCHPOINT} with
 \BedrockRef{isa/event/error_codes/MEMORY_WATCHPOINT#ACCESS_SIZE} 4. A 4-byte store to \texttt{0x1008} and a
 4-byte load from \texttt{0x1004} do not match.
 
@@ -108,14 +108,14 @@ access.
 \end{enumerate}
 An event from steps 1 through 4 comes before a trigger event. Step 1 includes the decode checks, the privilege check
 and each check of an operand value that the description of the instruction gives, such as the divisor check that raises
-\BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO}. A trigger event comes before
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} and before the events that occur after the
+\BedrockRef{isa/event/EXCEPTION/DIVIDE_BY_ZERO}. A trigger event comes before
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} and before the events that occur after the
 instruction completes.
 
 For example, slot 0 is an execution breakpoint for the address of a \BedrockRef{isa/instructions/BKPT}. The processor
-raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} for the \BedrockRef{isa/instructions/BKPT}. After
+raises \BedrockRef{isa/event/EXCEPTION/EXECUTION_BREAKPOINT} for the \BedrockRef{isa/instructions/BKPT}. After
 the return, the \BedrockRef{isa/instructions/BKPT} executes with \BedrockRef{isa/registers/STATE/STATUS#RF} 1 and
-raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}.
+raises \BedrockRef{isa/event/EXCEPTION/EXPLICIT_BREAKPOINT}.
 
 A trigger event occurs before any memory access or device access of the instruction and before any result of the
 instruction commits. A matching access has no effect:
@@ -145,11 +145,11 @@ iterations before it committed. After a return, the \texttt{REP} or \BedrockRef{
 as a new repeat, so its address matches again.
 
 For example, slot 1 is an execution breakpoint for the address of a \texttt{REP} at \texttt{0x2000}. When the repeat
-starts, the processor raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} before the first iteration.
+starts, the processor raises \BedrockRef{isa/event/EXCEPTION/EXECUTION_BREAKPOINT} before the first iteration.
 The entry sets \BedrockRef{isa/registers/STATE/STATUS#RF} in the saved \BedrockRef{isa/registers/STATE/STATUS}. After
 the return, the repeat starts again without the event. When an interrupt arrives after the second iteration, the saved
 \BedrockRef{isa/registers/STATE/STATUS#RF} of the interrupt is 0. After the interrupt handler returns, the
-\texttt{REP} starts again, and slot 1 raises \BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} again. An
+\texttt{REP} starts again, and slot 1 raises \BedrockRef{isa/event/EXCEPTION/EXECUTION_BREAKPOINT} again. An
 interrupt handler that sets \BedrockRef{isa/registers/STATE/STATUS#RF} in the saved
 \BedrockRef{isa/registers/STATE/STATUS} prevents this event.
 
@@ -164,23 +164,23 @@ trace units of a repeat.
 The processor samples \BedrockRef{isa/registers/STATE/STATUS#TF} and \BedrockRef{isa/registers/STATE/STATUS#RF} at
 the start of each trace unit. When the sampled \BedrockRef{isa/registers/STATE/STATUS#TF} is 1 and the sampled
 \BedrockRef{isa/registers/STATE/STATUS#RF} is 0, the processor commits the trace unit and then raises
-\BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}. The saved \BedrockRef{isa/registers/SPECIAL/PC} is the start of
+\BedrockRef{isa/event/EXCEPTION/SINGLE_STEP}. The saved \BedrockRef{isa/registers/SPECIAL/PC} is the start of
 the next trace unit.
 
 For example, when \BedrockRef{isa/instructions/WRSTATUS} sets \BedrockRef{isa/registers/STATE/STATUS#TF}, the sampled
 \BedrockRef{isa/registers/STATE/STATUS#TF} of the \BedrockRef{isa/instructions/WRSTATUS} is 0. The
-\BedrockRef{isa/instructions/WRSTATUS} raises no \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}. The next
-instruction raises \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} after it commits.
+\BedrockRef{isa/instructions/WRSTATUS} raises no \BedrockRef{isa/event/EXCEPTION/SINGLE_STEP}. The next
+instruction raises \BedrockRef{isa/event/EXCEPTION/SINGLE_STEP} after it commits.
 
 When the sampled \BedrockRef{isa/registers/STATE/STATUS#RF} is 1, the trace unit raises no
-\BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP} and no trigger event. \BedrockRef{isa/registers/STATE/STATUS#RF}
-does not suppress \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT}. When the sampled
+\BedrockRef{isa/event/EXCEPTION/SINGLE_STEP} and no trigger event. \BedrockRef{isa/registers/STATE/STATUS#RF}
+does not suppress \BedrockRef{isa/event/EXCEPTION/EXPLICIT_BREAKPOINT}. When the sampled
 \BedrockRef{isa/registers/STATE/STATUS#RF} is 1 and the trace unit commits, the processor clears
 \BedrockRef{isa/registers/STATE/STATUS#RF}. When an event occurs before the trace unit commits,
 \BedrockRef{isa/registers/STATE/STATUS#RF} stays 1.
 
-A trace unit that commits and then raises \BedrockRef{isa/event/classes/EXCEPTION/EXPLICIT_BREAKPOINT} or
-\BedrockRef{isa/event/classes/EXCEPTION/SYSTEM_CALL} raises no \BedrockRef{isa/event/classes/EXCEPTION/SINGLE_STEP}. The
+A trace unit that commits and then raises \BedrockRef{isa/event/EXCEPTION/EXPLICIT_BREAKPOINT} or
+\BedrockRef{isa/event/EXCEPTION/SYSTEM_CALL} raises no \BedrockRef{isa/event/EXCEPTION/SINGLE_STEP}. The
 entry of that event clears \BedrockRef{isa/registers/STATE/STATUS#TF}. A sampled \BedrockRef{isa/registers/STATE/STATUS#RF}
 of 1 is cleared before the entry saves \BedrockRef{isa/registers/STATE/STATUS}, as for every trace unit that commits.
 
@@ -191,7 +191,7 @@ unit of the instruction, so the instruction raises no trigger event. A handler t
 match again.
 
 For example, slot 3 is an execution breakpoint for the instruction at \texttt{0x3000}. The processor raises
-\BedrockRef{isa/event/classes/EXCEPTION/EXECUTION_BREAKPOINT} with the saved \BedrockRef{isa/registers/SPECIAL/PC}
+\BedrockRef{isa/event/EXCEPTION/EXECUTION_BREAKPOINT} with the saved \BedrockRef{isa/registers/SPECIAL/PC}
 \texttt{0x3000} and saved \BedrockRef{isa/registers/STATE/STATUS#RF} 1. After the return, the instruction at
 \texttt{0x3000} executes, and \BedrockRef{isa/registers/STATE/STATUS#RF} becomes 0 when it commits. The next execution
 of the instruction at \texttt{0x3000} raises the event again.

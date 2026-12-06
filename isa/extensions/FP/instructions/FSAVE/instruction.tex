@@ -30,6 +30,6 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/FP/instructions/FSAVE} raises only the events of its access to the record. An address that is
-not a multiple of the alignment of the record raises \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. The store
+not a multiple of the alignment of the record raises \BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}. The store
 raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. A fault leaves the
 memory unchanged. 

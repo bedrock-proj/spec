@@ -1,17 +1,17 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/CFI/instructions/PLRET} takes these steps in order:
 \begin{enumerate}
-\item It raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while
+\item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} while
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero.
-\item It raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while
+\item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} while
 \BedrockRef{isa/registers/LINK/LPA#A} is 1, which means that a resident continuation is active.
 \item It reads the \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN} at \texttt{SP}.
 \item It computes the PA of the continuation \texttt{PC} and \texttt{CS} of the record in the long-return domain,
 bound to \texttt{SS} and to the current \texttt{SP}, as the \BedrockRef{isa/extensions/CFI/registers/LINK_KEY}
 description gives.
-\item It raises \BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when that PA differs from the PA
+\item It raises \BedrockRef{isa/event/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when that PA differs from the PA
 of the record.
-\item It raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when the \texttt{CS} value of the record
+\item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} when the \texttt{CS} value of the record
 is a reserved segment value.
 \item It releases the record, which increments \texttt{SP} by 24.
 \item It writes the \texttt{CS} value of the record to \BedrockRef{isa/registers/SEGMENT/CS} and the continuation
@@ -25,7 +25,7 @@ slot, the segment value $c_0$ in its \texttt{CS} slot, and the PA of \texttt{0x1
 $c_0$ is not reserved, \BedrockRef{isa/extensions/CFI/instructions/PLRET} writes
 \texttt{0x8000} to \texttt{SP}, $c_0$ to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x1003} to the \texttt{PC}.
 When $c_0$ is reserved, \BedrockRef{isa/extensions/CFI/instructions/PLRET} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{SP}
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{SP}
 keeps \texttt{0x7FE8}.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -38,11 +38,11 @@ own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with other
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/CFI/instructions/PLRET} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item,
-\BedrockRef{isa/event/classes/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when the authentication fails and
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} for a reserved \texttt{CS} value. The read of the record
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item,
+\BedrockRef{isa/event/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when the authentication fails and
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} for a reserved \texttt{CS} value. The read of the record
 raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. The 24-byte load
-of the record in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+of the record in MMIO raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/extensions/CFI/instructions/PLRET}
 raises an event, it changes no state. The fetch at the new \texttt{PC} checks the new \texttt{PC}, as the

@@ -10,12 +10,12 @@ the instruction set gives the same sentence.
 \item[Assembler Syntax] One line for each assembler spelling of each form. The
 \nameref{bedrock-section:instruction_reference:assembler-syntax} section gives the notation.
 \item[Privilege] \texttt{Unprivileged} or \texttt{Supervisor}. In user mode, a \texttt{Supervisor} instruction raises
-\BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION}, as the
+\BedrockRef{isa/event/EXCEPTION/PRIVILEGE_VIOLATION}, as the
 \nameref{bedrock-section:privileged_execution:privilege-modes} section of the
 \nameref{bedrock-chapter:privileged_execution} chapter gives.
 \item[Required CPUID] The CPUID fields that every form of the instruction requires. When the forms require different
 fields, this line is absent and each form gives its own line. When a required field is 0, decode raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}, as the
+\BedrockRef{isa/event/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION}, as the
 \nameref{bedrock-section:encoding:decode-results} section of the \nameref{bedrock-chapter:encoding} chapter gives. An
 instruction that requires no field has no line.
 \item[Repeat] Whether \texttt{REP} or \BedrockRef{isa/instructions/REPcc} can repeat the instruction. For

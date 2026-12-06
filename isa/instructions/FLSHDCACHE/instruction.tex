@@ -15,7 +15,7 @@ gives. The program-order rules and the fences of the \nameref{bedrock-chapter:me
 \BedrockRef{isa/instructions/FLSHDCACHE} as a write to every byte of its block, as the
 \nameref{bedrock-section:memory_model:cache-maintenance-blocks} section gives.
 
-For example, \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports
+For example, \BedrockRef{isa/cpuid/IMPLEMENTATION/CACHE_TOPOLOGY/MAINTENANCE#MAINTENANCE_GRANULE_BYTES} reports
 64, and the effective address of \texttt{address} translates to the physical address \texttt{0x12345}.
 \BedrockRef{isa/instructions/FLSHDCACHE} then operates on the block from \texttt{0x12340} through \texttt{0x1237F}. It
 writes the dirty bytes of each copy of that block in a data cache or a unified cache into normal-memory coherence and

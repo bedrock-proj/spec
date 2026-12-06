@@ -44,7 +44,7 @@ section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 \BedrockSemanticsItem{Events}
 When \BedrockRef{isa/registers/LINK/LPA#A} is 1, \BedrockRef{isa/instructions/CALL} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses \texttt{target} or stack memory.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses \texttt{target} or stack memory.
 A memory \texttt{target} or the store of the record raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the

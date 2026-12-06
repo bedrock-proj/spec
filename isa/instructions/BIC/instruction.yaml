@@ -2,7 +2,7 @@ title: "Bit Clear"
 description: Clears destination bits selected by the source operand.
 repeat: repcc
 repcc_observes: dst
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#BIC
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BIC
 operands:
   size: 'The operation size.'
   src: 'The mask of the bits that BIC clears in $\mathtt{dst}$.'

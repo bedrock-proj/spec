@@ -2,7 +2,7 @@ title: "Reverse Bits"
 description: Reverses bit order within the selected operand width.
 repeat: repcc
 repcc_observes: dst
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#REVBIT
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#REVBIT
 operands:
   size: 'The operation size.'
   dst: 'The value whose bits REVBIT reverses, and the location of the result.'

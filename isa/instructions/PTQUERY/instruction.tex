@@ -29,7 +29,7 @@ The format that \BedrockRef{isa/control_registers/PTCR#TT} selects gives the lev
 level above that level is unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor. For example,
 when \BedrockRef{isa/control_registers/PTCR#TT} holds \BedrockRef{isa/control_registers/PTCR#TT.LA45}, an
 \BedrockRef{isa/page_table#L4} query is unsuccessful. When \BedrockRef{isa/control_registers/PTCR#TT} holds a format
-that \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} does not report, every query is
+that \BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} does not report, every query is
 unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor.
 
 The walk ignores \BedrockRef{isa/control_registers/PTCR#PE}. It does not set the \BedrockRef{isa/page_table#LEAF.A} bit
@@ -37,5 +37,5 @@ or the \BedrockRef{isa/page_table#LEAF.D} bit, and it does not change a TLB entr
 
 \BedrockSemanticsItem{Events}
 For a memory \texttt{src}, a segment pre-translation that does not cover the byte raises
-\BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION}. \BedrockRef{isa/instructions/PTQUERY} then changes no
+\BedrockRef{isa/event/EXCEPTION/SEGMENT_BOUNDS_VIOLATION}. \BedrockRef{isa/instructions/PTQUERY} then changes no
 state. A failure of the walk raises no event.

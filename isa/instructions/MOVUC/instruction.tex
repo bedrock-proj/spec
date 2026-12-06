@@ -16,7 +16,7 @@ domain needs. In supervisor mode, a user-domain access also needs that permissio
 
 For example, in supervisor mode while \BedrockRef{isa/control_registers/PTCR#PE} is 1, \texttt{MOVUC.L} copies a memory
 \texttt{src} to the \texttt{dst} \texttt{R1}. The effective permissions of the page of \texttt{src} give read permission
-but not user-domain permission. The load raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
+but not user-domain permission. The load raises \BedrockRef{isa/event/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
 \texttt{MOV.L} with the same operands makes the load in the current domain, which in supervisor mode is not the user
 domain.
 

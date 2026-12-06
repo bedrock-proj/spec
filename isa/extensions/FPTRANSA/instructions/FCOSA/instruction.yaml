@@ -21,10 +21,10 @@ accuracy_contract:
   properties:
     - symmetry: even
     - monotonic: nondecreasing
-      over: '[-pi/4, 0]'
+      over: '[-\pi/4, 0]'
     - monotonic: nonincreasing
-      over: '[0, pi/4]'
-    - range: '[sqrt(2)/2, 1]'
+      over: '[0, \pi/4]'
+    - range: '[\sqrt{2}/2, 1]'
 implicit:
   fstatus:
     kind: register

@@ -8,7 +8,7 @@ The instruction joins the causes of all active elements into one set. It tests e
 bit in \BedrockRef{isa/registers/STATE/FSTATUS} once:
 \begin{itemize}
 \item If the enable bit of a cause in the set is 1, the instruction raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION}. It does not write any destination element or
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION}. It does not write any destination element or
 \BedrockRef{isa/registers/STATE/FFLAGS}.
 \item Otherwise, the instruction writes all of its destination elements. It sets the flag of each cause in the set in
 \BedrockRef{isa/registers/STATE/FFLAGS}.

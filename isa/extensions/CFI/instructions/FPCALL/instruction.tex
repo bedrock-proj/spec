@@ -1,9 +1,9 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/extensions/CFI/instructions/FPCALL} takes these steps in order:
 \begin{enumerate}
-\item It raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while
+\item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} while
 \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero.
-\item It raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} while
+\item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} while
 \BedrockRef{isa/registers/LINK/LPA#A} is 1, which means that a resident continuation is active.
 \item It takes the new \texttt{PC} from \texttt{target}. A relative \texttt{target} gives the address of this
 instruction plus its signed displacement. A register \texttt{target} gives the value of the register. An EA
@@ -32,7 +32,7 @@ PA of \texttt{0x1003} bound to \texttt{SS} and \texttt{0x7FF0} to \BedrockRef{is
 \texttt{PC} is then \texttt{0x5000}, and the bytes at \texttt{0x7FF0} through \texttt{0x7FFF} keep their values. A
 second \BedrockRef{isa/extensions/CFI/instructions/FPCALL} that executes while \BedrockRef{isa/registers/LINK/LPA#A} is
 still 1 raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION}, and \texttt{SP} keeps \texttt{0x7FF0}.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION}, and \texttt{SP} keeps \texttt{0x7FF0}.
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/extensions/CFI/instructions/FPCALL} does not access the 16 bytes of stack memory that the decrement of
@@ -47,7 +47,7 @@ its own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with o
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/CFI/instructions/FPCALL} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item. The
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item. The
 load of a memory \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation}
 chapter gives. When \BedrockRef{isa/extensions/CFI/instructions/FPCALL} raises an event, it changes no state. The
 fetch at the new \texttt{PC} checks the new \texttt{PC}, as the

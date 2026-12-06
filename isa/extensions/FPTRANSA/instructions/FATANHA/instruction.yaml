@@ -22,9 +22,9 @@ accuracy_contract:
     - source: '-0'
       result: '-0'
     - source: '+1'
-      result: '+inf'
+      result: '+\infty'
     - source: '-1'
-      result: '-inf'
+      result: '-\infty'
   properties:
     - symmetry: odd
     - monotonic: nondecreasing

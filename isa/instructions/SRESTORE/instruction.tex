@@ -17,7 +17,7 @@ For example, the record holds \texttt{0x0000000000000051}. Its \texttt{STATUS} v
 \BedrockRef{isa/registers/STATE/STATUS#EA} are 1, and its \texttt{DFA} value is 0.
 \BedrockRef{isa/instructions/SRESTORE} gives \texttt{STATUS} the value \texttt{0x0051} and \texttt{DFA} the value 0.
 When the record holds \texttt{0x0000000000000050}, \texttt{EA} is 0 and \texttt{EDEPTH} is 1, so
-\BedrockRef{isa/instructions/SRESTORE} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} and changes
+\BedrockRef{isa/instructions/SRESTORE} raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} and changes
 no state.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -31,17 +31,17 @@ reserved bits of the record. The load has no memory order of its own.
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free, and the
 \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses. In MMIO, a record of a size other than 1,
-2, 4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+2, 4 or 8 bytes raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 \BedrockSemanticsItem{Events}
 A record address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} comes
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT} comes
 after the other checks of the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A bit of the record that holds no register value and is
-not 0 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. A saved value that breaks a rule above
-raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS} comes before
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. The reads also raise the events of the checks
+not 0 raises \BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS}. A saved value that breaks a rule above
+raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.
+\BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS} comes before
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}. The reads also raise the events of the checks
 that the \nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/instructions/SRESTORE} raises
 an event, it changes no state.

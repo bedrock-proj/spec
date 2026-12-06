@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/POP} reads the value record from stack memory and writes its value to \texttt{dst}. For a
 segment register \texttt{dst}, \BedrockRef{isa/instructions/POP} first checks the value. A reserved
-\BedrockRef{isa/registers/formats/SEGMENT} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+\BedrockRef{isa/registers/formats/SEGMENT} raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.
 \BedrockRef{isa/instructions/POP} reads the record with the values of \BedrockRef{isa/registers/SEGMENT/SS} and
 \BedrockRef{isa/registers/SPECIAL/SP} before the instruction, also when \texttt{dst} is
 \BedrockRef{isa/registers/SEGMENT/SS}, as the \nameref{bedrock-section:instruction_execution:stack-memory} section of
@@ -12,7 +12,7 @@ For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x8000}, and th
 \BedrockRef{isa/registers/SEGMENT/SS} reads the record through the old \texttt{SS}. It writes
 \texttt{0x0000000000005200} to \texttt{SS}, and \texttt{SP} then holds \texttt{0x8008}. When the record holds
 \texttt{0x0000000000000100}, a reserved segment register value, \BedrockRef{isa/instructions/POP} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. \texttt{SS} and \texttt{SP} then keep their values.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}. \texttt{SS} and \texttt{SP} then keep their values.
 
 \BedrockSemanticsItem{Memory Accesses}
 The value record is one 8-byte load. The \nameref{bedrock-section:instruction_execution:stack-memory} section of the
@@ -31,11 +31,11 @@ Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} se
 \BedrockSemanticsItem{Events}
 When \texttt{dst} is a segment register and the value of the record is a reserved
 \BedrockRef{isa/registers/formats/SEGMENT}, \BedrockRef{isa/instructions/POP} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} after the load of the record. A memory
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} after the load of the record. A memory
 load of the record raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter
 gives for the access, in the order that the
 \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,
 \BedrockRef{isa/instructions/POP} changes neither \BedrockRef{isa/registers/SPECIAL/SP} nor \texttt{dst}.
 \BedrockRef{isa/instructions/POP} also changes neither of them when it raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.

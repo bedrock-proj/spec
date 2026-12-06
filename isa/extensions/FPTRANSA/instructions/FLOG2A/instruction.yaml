@@ -20,14 +20,14 @@ accuracy_contract:
     - source: '+1'
       result: '+0'
     - source: '+0'
-      result: '-inf'
+      result: '-\infty'
     - source: '-0'
-      result: '-inf'
-    - source: '+inf'
-      result: '+inf'
+      result: '-\infty'
+    - source: '+\infty'
+      result: '+\infty'
   properties:
     - monotonic: nondecreasing
-      over: '(0, +inf)'
+      over: '(0, +\infty)'
 implicit:
   fstatus:
     kind: register

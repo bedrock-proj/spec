@@ -20,9 +20,9 @@ is at \texttt{0x2003}. \BedrockRef{isa/instructions/REPcc} writes a repeat state
 \BedrockRef{isa/instructions/REPcc} raises the events that the
 \nameref{bedrock-section:repeated_scalar_execution:starting-a-repeat} section of the
 \nameref{bedrock-chapter:repeated_scalar_execution} chapter gives.
-It raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} when the
+It raises \BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} when the
 \nameref{bedrock-section:repeated_scalar_execution:repeat-eligibility} section does not allow \texttt{body} for
 \BedrockRef{isa/instructions/REPcc} with \texttt{cc}. It raises
-\BedrockRef{isa/event/classes/EXCEPTION/PRIVILEGE_VIOLATION} when the current privilege does not allow \texttt{body}.
+\BedrockRef{isa/event/EXCEPTION/PRIVILEGE_VIOLATION} when the current privilege does not allow \texttt{body}.
 The \nameref{bedrock-section:repeated_scalar_execution:events-during-a-repeat} section gives the events of the
 iterations.

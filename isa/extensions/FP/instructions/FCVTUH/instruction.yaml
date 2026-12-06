@@ -6,7 +6,7 @@ fflags:
     NV: accrued
     OF: accrued
     NX: accrued
-required_cpuid: isa/extensions/FP/cpuid/indices/FEATURES#FP16_CONVERT
+required_cpuid: isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
 implicit:
   fstatus:
     kind: register

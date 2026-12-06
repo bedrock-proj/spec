@@ -1,6 +1,6 @@
 title: "Move Release"
 description: Stores to memory with release ordering.
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#MOVACQREL
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#MOVACQREL
 operands:
   size: 'The operation size.'
   src: 'The value that MOVREL stores.'

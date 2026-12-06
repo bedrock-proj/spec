@@ -6,7 +6,7 @@ result to the same register.
 \subsection{Query Model}\label{bedrock-section:cpuid:query-model}
 
 A query selector names a discovery class, a leaf in that class and a result index in that leaf.
-\BedrockFragment{isa/cpuid/classes}{selector}
+\BedrockFragment{isa/cpuid}{selector}
 
 \BedrockRef{isa/instructions/CPUID} is unprivileged. A result applies only to the logical processor that returned it.
 The results of a logical processor stay the same until that logical processor is reset.
@@ -29,8 +29,8 @@ what 1 and 0 mean. A predicate that is 1 permits the behavior that its descripti
 behavior still apply, such as the privilege and operand checks of an instruction.
 
 The availability bit of an extension is its predicate in the
-\BedrockRef{isa/cpuid/classes/EXTENSION/DIRECTORY/FEATURES} index of
-\BedrockRef{isa/cpuid/classes/EXTENSION/DIRECTORY}. When the availability bit of an extension is 1, the
+\BedrockRef{isa/cpuid/EXTENSION/DIRECTORY/FEATURES} index of
+\BedrockRef{isa/cpuid/EXTENSION/DIRECTORY}. When the availability bit of an extension is 1, the
 availability bit of each extension that it depends on is 1. An instruction form requires these predicates:
 \begin{itemize}
 \item the availability bit of each extension that declares the form or its instruction,
@@ -43,14 +43,14 @@ The Required CPUID entry of an instruction lists these predicates for all its fo
 \subsection{Classes and Leaves}\label{bedrock-section:cpuid:classes-and-leaves}
 
 This specification defines these classes:
-\BedrockFragment{isa/cpuid/classes}{classes}
+\BedrockFragment{isa/cpuid}{classes}
 
 Classes \texttt{0x80000000} through \texttt{0xFFFFFFFF} are implementation-defined. An implementation reports features, counters and instructions that this specification does not
 define only in these classes.
 
-\BedrockFragment{isa/cpuid/classes}{directory}
+\BedrockFragment{isa/cpuid}{directory}
 
 The Indexes column gives the indices that this specification defines in each leaf. For a leaf with a range of indices,
 the \texttt{MAX\_INDEX} that the implementation reports can be smaller than the end of the range.
 
-\BedrockFragment{isa/cpuid/classes}{leaves}
+\BedrockFragment{isa/cpuid}{leaves}

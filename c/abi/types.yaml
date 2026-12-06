@@ -105,5 +105,6 @@ types:
     bytes: 16
     align: 8
   - name: "max_align_t"
+    return_class: c/abi/registers/return#INDIRECT
     bytes: 16
     align: 16

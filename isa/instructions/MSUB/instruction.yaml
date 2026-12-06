@@ -2,7 +2,7 @@ title: "Multiply Subtract"
 description: Subtracts the low product of two sources from the destination.
 repeat: repcc
 repcc_observes: dst
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#MADDSUB
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#MADDSUB
 operands:
   size: 'The operation size.'
   lhs: 'The multiplicand.'

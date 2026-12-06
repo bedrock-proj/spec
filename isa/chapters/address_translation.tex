@@ -22,18 +22,18 @@ $(\mathit{base} + o_k) \bmod 2^{64}$.
 address is $o_k$.
 \end{description}
 When a check fails for any covered offset, the access raises
-\BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION} before it reads or writes memory.
+\BedrockRef{isa/event/EXCEPTION/SEGMENT_BOUNDS_VIOLATION} before it reads or writes memory.
 
 For example, a translated window with the value \texttt{0x0000000000011400} has $\mathit{base} = \texttt{0x10000}$ and
 $\mathit{span} = \texttt{0x4000}$. It gives the linear address \texttt{0x10100} to an 8-byte access at the effective
 address \texttt{0x100}. An 8-byte access at \texttt{0x3FFC} covers the offsets \texttt{0x3FFC} through
 \texttt{0x4003}. The offset \texttt{0x4000} is not less than $\mathit{span}$, so the access raises
-\BedrockRef{isa/event/classes/EXCEPTION/SEGMENT_BOUNDS_VIOLATION}.
+\BedrockRef{isa/event/EXCEPTION/SEGMENT_BOUNDS_VIOLATION}.
 
 When \BedrockRef{isa/control_registers/PTCR#PE} is 0, the linear address must be less than
 $2^{\mathrm{PABITS}}$, where PABITS is the value in
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}. An access to a larger address raises
-\BedrockRef{isa/event/classes/EXCEPTION/PHYSICAL_ADDRESS_FAULT}.
+\BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}. An access to a larger address raises
+\BedrockRef{isa/event/EXCEPTION/PHYSICAL_ADDRESS_FAULT}.
 
 \subsection{Paging}\label{bedrock-section:address_translation:paging}
 
@@ -44,7 +44,7 @@ descriptors in every format.
 
 The linear address of a format is canonical when each bit above the root index equals the top bit of the root index.
 Paging translates only a canonical linear address. A noncanonical linear address raises
-\BedrockRef{isa/event/classes/EXCEPTION/NONCANONICAL_ADDRESS}. The table gives each format.
+\BedrockRef{isa/event/EXCEPTION/NONCANONICAL_ADDRESS}. The table gives each format.
 \BedrockFragment{isa/page_table}{formats}
 
 A table object of a level is an array of 8-byte descriptors. The index field of the level has $w$ bits, so the table
@@ -77,11 +77,11 @@ whose \BedrockRef{isa/page_table#LEAF.PFN} is \texttt{0x200}, the walk translate
 
 At each level, the walk checks the descriptor in this order:
 \begin{enumerate}
-\item The descriptor is present. Otherwise the access raises \BedrockRef{isa/event/classes/EXCEPTION/PAGE_NOT_PRESENT}.
+\item The descriptor is present. Otherwise the access raises \BedrockRef{isa/event/EXCEPTION/PAGE_NOT_PRESENT}.
 \item The descriptor is structurally valid. Otherwise the access raises
-\BedrockRef{isa/event/classes/EXCEPTION/MALFORMED_PAGE_TABLE_ENTRY}.
+\BedrockRef{isa/event/EXCEPTION/MALFORMED_PAGE_TABLE_ENTRY}.
 \item The permissions that the walk has accumulated allow the access. Otherwise the access raises
-\BedrockRef{isa/event/classes/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
+\BedrockRef{isa/event/EXCEPTION/PAGE_PERMISSION_VIOLATION}.
 \end{enumerate}
 The walk completes these checks at a level before it reads the descriptor of the next lower level.
 
@@ -231,7 +231,7 @@ instruction-fetch event before the processor decodes the instruction.
 
 The platform gives each physical address one class: normal or device. With paging enabled, an access through a leaf
 with a normal-class \BedrockRef{isa/page_table#LEAF.AM} to a device address raises
-\BedrockRef{isa/event/classes/EXCEPTION/MEMORY_TYPE_FAULT}. An access through a leaf with an MMIO-class
+\BedrockRef{isa/event/EXCEPTION/MEMORY_TYPE_FAULT}. An access through a leaf with an MMIO-class
 \BedrockRef{isa/page_table#LEAF.AM} follows the MMIO rules at both physical classes. With paging disabled, an access
 to a device address follows the MMIO rules, and an access to a normal address is a normal access.
 
@@ -241,12 +241,12 @@ range and translation checks before it makes the MMIO access. It makes the acces
 split it. Other MMIO accesses follow these rules:
 \begin{itemize}
 \item A load or a store of an allowed size that is not aligned to its size raises
-\BedrockRef{isa/event/classes/EXCEPTION/MMIO_ALIGNMENT_FAULT}.
+\BedrockRef{isa/event/EXCEPTION/MMIO_ALIGNMENT_FAULT}.
 \item An atomic access, a read-modify-write access, a repeated access or any other access raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. The processor raises it before it checks the
+\BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}. The processor raises it before it checks the
 alignment and before the access has an effect.
 \item A prefetch has no effect.
-\item An instruction fetch raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+\item An instruction fetch raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 \end{itemize}
 
 When one memory operand has more than one failure, the processor reports the first in this order:

@@ -2,7 +2,7 @@ title: "Bit Field Extract Unsigned"
 description: Extracts a bit field and zero-extends it.
 repeat: repcc
 repcc_observes: dst
-required_cpuid: isa/cpuid/classes/BASE/INSTRUCTIONS/FEATURES#BF
+required_cpuid: isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BF
 operands:
   size: 'The operation size.'
   lsb: 'The position of the lowest bit of the bit field.'

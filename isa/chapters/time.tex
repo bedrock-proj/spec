@@ -8,7 +8,7 @@ deadline timer posts an interrupt identity to the interrupt file when the timeba
 \subsection{Timebase}\label{bedrock-section:time:timebase}
 
 \BedrockRef{isa/registers/INTERNAL/TIMEBASE} holds the timebase as an unsigned value. It advances by one at each tick.
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} gives the number of ticks in one
+\BedrockRef{isa/cpuid/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} gives the number of ticks in one
 second. After the value $2^{64} - 1$, the next value is 0.
 
 The rate of the timebase does not depend on the clock frequency of the processor. It does not depend on
@@ -38,7 +38,7 @@ When the timebase reaches the deadline of an armed timer, the timer expires. Exp
 the interrupt file and clears \BedrockRef{isa/registers/INTERNAL/DEADLINE_CONTROL#ARMED} as one transition. After an
 expiry, the timer stays disarmed until the next \BedrockRef{isa/instructions/TARM}.
 
-For example, when \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} is 25000000, one
+For example, when \BedrockRef{isa/cpuid/IMPLEMENTATION/TIMEBASE/PARAMETERS#TICKS_PER_SECOND} is 25000000, one
 millisecond is 25000 ticks. The timer expires at the deadline $D$ and stays disarmed. To get the next interrupt one
 millisecond later, the interrupt handler executes \BedrockRef{isa/instructions/TARM} with the deadline $D + 25000$.
 

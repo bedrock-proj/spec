@@ -18,12 +18,12 @@ event of the case:
 \item No control register is writable at the selector \texttt{dst}. This case applies when no register has the
 selector, when the register is read-only, or when the description of the register gives that
 \BedrockRef{isa/instructions/WRCR} has no register at the selector in the current state. The event is
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_SELECTOR}.
 \item A reserved bit of the value is 1, as the \nameref{bedrock-section:control_registers:reserved-bits} section of the
 \nameref{bedrock-chapter:control_registers} chapter gives. The event is
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}.
+\BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS}.
 \item A field of the value holds a value that the value table of the field does not give. The event is
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.
 \item The value does not meet another condition that the description of the register gives. The event is the event
 that the description gives for the condition.
 \end{enumerate}
@@ -31,11 +31,11 @@ When \BedrockRef{isa/instructions/WRCR} raises an event, the register and every 
 state of it stay unchanged.
 
 For example, \BedrockRef{isa/instructions/WRCR} with the \texttt{dst} \texttt{0x0003} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR} for every value, because no control register has that
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_SELECTOR} for every value, because no control register has that
 selector. \BedrockRef{isa/instructions/WRCR} to \BedrockRef{isa/control_registers/PTCR} with the value
-\texttt{0x8000000000000000} raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}, because bit 63 of
+\texttt{0x8000000000000000} raises \BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS}, because bit 63 of
 \texttt{PTCR} is reserved. The \texttt{TT} value \texttt{0b000} of that value is not in the value table of \texttt{TT}
 either. \BedrockRef{isa/instructions/WRCR} tests the reserved bits first. With the value
 \texttt{0x0000000000000001}, the value of \BedrockRef{isa/control_registers/PTCR#TT} is \texttt{0b000}, which the value
 table of \texttt{TT} does not give. \BedrockRef{isa/instructions/WRCR} then raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.

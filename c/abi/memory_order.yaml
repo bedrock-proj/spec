@@ -7,22 +7,22 @@ orders:
   consume:
     instruction_order: isa/memory_order#ACQUIRE
     load: [access, isa/instructions/AFENCE]
-    store: null
+    store: unavailable
     fence: [isa/instructions/AFENCE]
   acquire:
     instruction_order: isa/memory_order#ACQUIRE
     load: [access, isa/instructions/AFENCE]
-    store: null
+    store: unavailable
     fence: [isa/instructions/AFENCE]
   release:
     instruction_order: isa/memory_order#RELEASE
-    load: null
+    load: unavailable
     store: [isa/instructions/AFENCE, access]
     fence: [isa/instructions/AFENCE]
   acq_rel:
     instruction_order: isa/memory_order#ACQREL
-    load: null
-    store: null
+    load: unavailable
+    store: unavailable
     fence: [isa/instructions/AFENCE]
   seq_cst:
     instruction_order: isa/memory_order#SEQCST

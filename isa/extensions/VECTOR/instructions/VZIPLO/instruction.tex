@@ -20,8 +20,8 @@ writes $a_0$, $b_0$ and $a_1$ to elements 0, 1 and 2. Element 3 is inactive and 
 
 \BedrockSemanticsItem{Events}
 When the element count is less than 2, \BedrockRef{isa/extensions/VECTOR/instructions/VZIPLO} raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no state.
+\BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING} and changes no state.
 
 For example, when VLEN is 64 and the size is \texttt{Q}, the element count is 1.
 \BedrockRef{isa/extensions/VECTOR/instructions/VZIPLO} raises
-\BedrockRef{isa/event/classes/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.
+\BedrockRef{isa/event/EXCEPTION/RESERVED_INSTRUCTION_ENCODING}.

@@ -1,50 +1,32 @@
 root: isa/control_registers/PTCR#ROOT_PAGE
-levels:
-  - name: L4
-  - name: L3
-  - name: L2
-  - name: L1
+linear_address:
+  pattern: "ssssssssdddddddddddcccccccccccbbbbbbbbbbbaaaaaaaaaoooooooooooooo"
+  fields:
+    - name: SIGN
+      letter: s
+      kind: sign
+    - name: L4
+      letter: d
+      kind: index
+    - name: L3
+      letter: c
+      kind: index
+    - name: L2
+      letter: b
+      kind: index
+    - name: L1
+      letter: a
+      kind: index
+    - name: OFFSET
+      letter: o
+      kind: offset
 formats:
   - name: LA45
     selector: isa/control_registers/PTCR#TT.LA45
-    va_layout:
-      pattern: "ssssssssssssssssssscccccccccccbbbbbbbbbbbaaaaaaaaaoooooooooooooo"
-      fields:
-        - name: SIGN
-          letter: s
-          kind: sign
-          description: Sign extension of the top bit of the root index.
-        - level: L3
-          letter: c
-        - level: L2
-          letter: b
-        - level: L1
-          letter: a
-        - name: OFFSET
-          letter: o
-          kind: offset
-          description: Byte offset in an L1 leaf.
+    root_level: L3
   - name: LA56
     selector: isa/control_registers/PTCR#TT.LA56
-    va_layout:
-      pattern: "ssssssssdddddddddddcccccccccccbbbbbbbbbbbaaaaaaaaaoooooooooooooo"
-      fields:
-        - name: SIGN
-          letter: s
-          kind: sign
-          description: Sign extension of the top bit of the root index.
-        - level: L4
-          letter: d
-        - level: L3
-          letter: c
-        - level: L2
-          letter: b
-        - level: L1
-          letter: a
-        - name: OFFSET
-          letter: o
-          kind: offset
-          description: Byte offset in an L1 leaf.
+    root_level: L4
 descriptors:
   LEAF:
     title: "leaf descriptor"

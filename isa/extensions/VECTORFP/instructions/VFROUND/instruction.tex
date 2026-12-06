@@ -34,7 +34,7 @@ with no \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registe
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} gives the quiet NaN \texttt{0x7FC00001} for element 2 and
 generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. The joined set is \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
 \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 1, \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} and writes none of the elements.
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} and writes none of the elements.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. A memory \texttt{dst} is one store of its active elements. The
@@ -50,10 +50,10 @@ order of their own, and the \nameref{bedrock-chapter:memory_model} chapter order
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each element that the operand accesses. A memory operand with an active element in MMIO raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+\BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFROUND} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,

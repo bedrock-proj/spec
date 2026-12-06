@@ -23,10 +23,10 @@ accuracy_contract:
     - source: '-0'
       result: '-0'
     - source: '-1'
-      result: '-inf'
+      result: '-\infty'
   properties:
     - monotonic: nondecreasing
-      over: '(-1, +inf)'
+      over: '(-1, +\infty)'
 implicit:
   fstatus:
     kind: register

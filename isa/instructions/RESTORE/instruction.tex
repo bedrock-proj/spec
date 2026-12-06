@@ -12,7 +12,7 @@ For example, \texttt{R1} holds \texttt{0x2000}. The record at \texttt{0x2000} ho
 0. \BedrockRef{isa/instructions/RESTORE} with the \texttt{record} \texttt{R1}
 reads that record, and \texttt{R1} then holds \texttt{0x3000}. When the slot of \texttt{GS2} holds
 \texttt{0x0000000000000100}, a reserved segment value, \BedrockRef{isa/instructions/RESTORE} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{R1} keeps \texttt{0x2000}.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{R1} keeps \texttt{0x2000}.
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/instructions/RESTORE} reads the record as the \nameref{bedrock-section:state_records:record-access}
@@ -25,15 +25,15 @@ reserved bits of the record. The load has no memory order of its own.
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the load is tear-free, and the
 \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses. In MMIO, a record of a size other than 1,
-2, 4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+2, 4 or 8 bytes raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 \BedrockSemanticsItem{Events}
 A record address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} comes
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT} comes
 after the other checks of the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A bit of the record that holds no register value and is not
-0 raises \BedrockRef{isa/event/classes/EXCEPTION/RESERVED_CONTROL_BITS}. A GS value that is not a valid segment value
-raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. The reads also raise the events of the checks
+0 raises \BedrockRef{isa/event/EXCEPTION/RESERVED_CONTROL_BITS}. A GS value that is not a valid segment value
+raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}. The reads also raise the events of the checks
 that the \nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/instructions/RESTORE} raises
 an event, it changes no state.

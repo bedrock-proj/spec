@@ -5,24 +5,24 @@
 \texttt{dst}. When the translation fails, \BedrockRef{isa/instructions/VTOP} writes 0 to \texttt{dst}.
 
 With paging disabled, the translation succeeds when the address is less than $2^{\mathrm{PABITS}}$ for
-\BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}. The result is then the address. With
+\BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}. The result is then the address. With
 paging enabled, \BedrockRef{isa/instructions/VTOP} first checks that the address is canonical. It then walks the page
 table from the root in \BedrockRef{isa/control_registers/PTCR} without the permission checks, as the
 \nameref{bedrock-section:address_translation:paging} section of the \nameref{bedrock-chapter:address_translation}
 chapter gives. Each
 descriptor on which the walk continues must be a valid table pointer. A valid leaf gives the byte address from its
 \BedrockRef{isa/page_table#LEAF.PFN} and the offset bits of its level, as for a memory access. A noncanonical address,
-an address that does not fit \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} or a failed
+an address that does not fit \BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} or a failed
 walk makes the translation fail.
 
 \BedrockRef{isa/instructions/VTOP} reads no translated byte. It does not set the \BedrockRef{isa/page_table#TABLE.A} bit
 of a table pointer or the \BedrockRef{isa/page_table#LEAF.A} and \BedrockRef{isa/page_table#LEAF.D} bits of a leaf.
 It does not change a TLB entry.
 
-For example, paging is disabled, and \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} is
+For example, paging is disabled, and \BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} is
 40. When \texttt{src} holds \texttt{0x000000FFFFFFFFFF}, \BedrockRef{isa/instructions/VTOP} writes
 \texttt{0x000000FFFFFFFFFF} to \texttt{dst}. When \texttt{src} holds \texttt{0x0000010000000000}, the address does not
-fit \BedrockRef{isa/cpuid/classes/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}, and
+fit \BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS}, and
 \BedrockRef{isa/instructions/VTOP} writes 0 to \texttt{dst}.
 
 \BedrockSemanticsItem{Events}

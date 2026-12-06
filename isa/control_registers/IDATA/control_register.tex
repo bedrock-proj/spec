@@ -5,7 +5,7 @@ the selected word:
 \item Bank zero reads the pending bits and is read-only. While bank zero is selected, \BedrockRef{isa/instructions/WRCR}
 has no control register at the \BedrockRef{isa/control_registers/IDATA} selector. A \BedrockRef{isa/instructions/WRCR}
 to \BedrockRef{isa/control_registers/IDATA} in this state raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_SELECTOR}.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_SELECTOR}.
 \item Bank one reads as zero. A write sets each pending bit whose source bit is one.
 \item Bank two reads as zero. A write clears each pending bit whose source bit is one.
 \item Bank three reads the enable bits. A write replaces the selected enable word.

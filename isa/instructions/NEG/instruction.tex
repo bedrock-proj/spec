@@ -29,7 +29,7 @@ section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 \BedrockRef{isa/instructions/NEG} raises no event of its own for any value of its operands.
 
 A memory \texttt{dst} in MMIO, which \BedrockRef{isa/instructions/NEG} reads and writes, raises
-\BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/NEG} reads it,
+\BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before \BedrockRef{isa/instructions/NEG} reads it,
 as the \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for each access, in the order of the

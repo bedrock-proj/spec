@@ -18,11 +18,11 @@ byte. The store has no memory order of its own.
 \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the store is tear-free, and the
 \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses. In MMIO, a record of a size other than 1,
-2, 4 or 8 bytes raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
+2, 4 or 8 bytes raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}.
 
 \BedrockSemanticsItem{Events}
 A record address that is not a multiple of the alignment of the record raises
-\BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/classes/EXCEPTION/ALIGNMENT_FAULT} comes
+\BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT}. \BedrockRef{isa/event/EXCEPTION/ALIGNMENT_FAULT} comes
 after the other checks of the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. The writes also raise the events of the checks that the

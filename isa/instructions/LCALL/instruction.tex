@@ -10,7 +10,7 @@ instruction. A memory \texttt{target} gives the offset from memory. A register o
 offset directly.
 \item It reads the complete \texttt{segment} register as the new value of \BedrockRef{isa/registers/SEGMENT/CS}. A
 reserved \BedrockRef{isa/registers/formats/SEGMENT} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}.
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.
 \item It writes the 16-byte long return record to stack memory at the addresses that the
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. \BedrockRef{isa/registers/SPECIAL/SP} then holds its
@@ -21,7 +21,7 @@ holds the value of \BedrockRef{isa/registers/SEGMENT/CS} before the instruction.
 \BedrockRef{isa/registers/SPECIAL/PC}, as the \nameref{bedrock-section:instruction_execution:control-transfers} section
 of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
 \end{enumerate}
-When \BedrockRef{isa/instructions/LCALL} raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}, it
+When \BedrockRef{isa/instructions/LCALL} raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}, it
 changes neither \BedrockRef{isa/registers/SEGMENT/CS}, \BedrockRef{isa/registers/SPECIAL/PC},
 \BedrockRef{isa/registers/SPECIAL/SP} nor stack memory.
 
@@ -35,7 +35,7 @@ then holds \texttt{0x7FE0}, \BedrockRef{isa/registers/SEGMENT/CS} holds \texttt{
 \BedrockRef{isa/registers/SPECIAL/PC} holds \texttt{0x1000}. When \texttt{R1} holds \texttt{0x101}, whose
 \BedrockRef{isa/registers/formats/SEGMENT#E} is 1, \BedrockRef{isa/registers/formats/SEGMENT#M} is 0 and
 \BedrockRef{isa/registers/formats/SEGMENT#B} is 1, the value is reserved. \BedrockRef{isa/instructions/LCALL} then
-raises \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE}. \BedrockRef{isa/registers/SEGMENT/CS},
+raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}. \BedrockRef{isa/registers/SEGMENT/CS},
 \BedrockRef{isa/registers/SPECIAL/PC}, \BedrockRef{isa/registers/SPECIAL/SP} and stack memory do not change.
 
 \BedrockRef{isa/instructions/LCALL} is an indirect control transfer. The
@@ -59,15 +59,15 @@ the \nameref{bedrock-chapter:effective_address} chapter selects. Each stack acce
 section of the \nameref{bedrock-chapter:instruction_execution} chapter gives.
 
 \BedrockSemanticsItem{Events}
-A 16-byte access in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
+A 16-byte access in MMIO raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives.
 
 \BedrockRef{isa/instructions/LCALL} raises these events of its own, in this order:
 \begin{enumerate}
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} when \BedrockRef{isa/registers/LINK/LPA#A} is
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} when \BedrockRef{isa/registers/LINK/LPA#A} is
 1, before \BedrockRef{isa/instructions/LCALL} accesses \texttt{target} or stack memory.
-\item \BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_VALUE} when the value of \texttt{segment} is a reserved
+\item \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} when the value of \texttt{segment} is a reserved
 \BedrockRef{isa/registers/formats/SEGMENT}, after the load of a memory \texttt{target} and before the store of the
 record.
 \end{enumerate}

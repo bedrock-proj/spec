@@ -43,7 +43,7 @@ the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
 When \BedrockRef{isa/registers/LINK/LPA#A} is 1, \BedrockRef{isa/instructions/FCALL} raises
-\BedrockRef{isa/event/classes/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses \texttt{target}. A memory
+\BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} before it accesses \texttt{target}. A memory
 \texttt{target} raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for
 the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. When an access raises an event,

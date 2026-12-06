@@ -2,10 +2,10 @@ sizes:
   - name: MAX_VLEN
     title: Maximum vector length
     bytes:
-      field: isa/extensions/VECTOR/cpuid/indices/PARAMETERS#MAX_VLEN_LOG2_QUADWORDS
+      field: isa/extensions/VECTOR/cpuid/PARAMETERS#MAX_VLEN_LOG2_QUADWORDS
       unit: isa/size#Q
   - name: MAX_PLEN
     title: Maximum predicate length
     bytes:
-      field: isa/extensions/VECTOR/cpuid/indices/PARAMETERS#MAX_VLEN_LOG2_QUADWORDS
+      field: isa/extensions/VECTOR/cpuid/PARAMETERS#MAX_VLEN_LOG2_QUADWORDS
       unit: isa/size#B

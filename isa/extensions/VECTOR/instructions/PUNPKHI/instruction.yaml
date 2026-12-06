@@ -20,8 +20,8 @@ forms:
         kind: size
         table: isa/size#SIZE_BWLQ
         allowed:
-          start: 0x0
-          end: 0x2
+          start: B
+          end: L
       - operand: src
         letter: p
         kind: register

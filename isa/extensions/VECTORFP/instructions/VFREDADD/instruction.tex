@@ -53,11 +53,11 @@ order of their own, and the \nameref{bedrock-chapter:memory_model} chapter order
 
 \BedrockSemanticsItem{Events}
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} raises
-\BedrockRef{isa/event/classes/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
+\BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
 In that case, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} does not write \texttt{dst} and does not change
 \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand accesses. A memory operand
-with an active element in MMIO raises \BedrockRef{isa/event/classes/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
+with an active element in MMIO raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
 \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,

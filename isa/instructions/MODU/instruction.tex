@@ -21,9 +21,9 @@ Each memory access uses the segment that the \nameref{bedrock-section:effective_
 section of the \nameref{bedrock-chapter:effective_address} chapter selects.
 
 \BedrockSemanticsItem{Events}
-When $s$ is 0, \BedrockRef{isa/instructions/MODU} raises \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} and
+When $s$ is 0, \BedrockRef{isa/instructions/MODU} raises \BedrockRef{isa/event/EXCEPTION/DIVIDE_BY_ZERO} and
 does not write \texttt{dst}. \BedrockRef{isa/instructions/MODU} tests the divisor after it reads \texttt{src}. Each
-event of the read of a memory \texttt{src} comes before \BedrockRef{isa/event/classes/EXCEPTION/DIVIDE_BY_ZERO} in the
+event of the read of a memory \texttt{src} comes before \BedrockRef{isa/event/EXCEPTION/DIVIDE_BY_ZERO} in the
 order of the \nameref{bedrock-section:instruction_execution:exception-order} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter.
 
