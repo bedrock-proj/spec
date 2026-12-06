@@ -1,7 +1,9 @@
 """`form.yaml` under `ea/<profile>/`: one effective-address form."""
 
 from collections.abc import Sequence
-from typing import Generic, Literal, TypeVar
+from typing import Generic, Literal, Self, TypeVar
+
+from pydantic import model_validator
 
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.main import Declaration
@@ -27,6 +29,35 @@ class GenericEaFormDeclaration(Declaration, Generic[KindT]):  # noqa: UP046
     variants: Sequence[EaFormVariantDeclaration]
     fields: Sequence[EaFormFieldDeclaration] = ()
     address: EaFormAddressDeclaration | None = None
+
+    @model_validator(mode="after")
+    def _letters_match(self) -> Self:
+        letters = [field.letter for field in self.fields]
+        repeated = sorted({letter for letter in letters if letter in letters[letters.index(letter) + 1 :]})
+        if repeated:
+            raise ValueError(f"field letters written twice in a form: {repeated}")
+        for index, variant in enumerate(self.variants):
+            marked = {bit for bit in variant.encoding if bit not in "01_"}
+            if marked - set(letters):
+                raise ValueError(f"variant {index} has encoding letters with no field: {sorted(marked - set(letters))}")
+            if set(letters) - marked:
+                raise ValueError(
+                    f"variant {index} has field letters not in the encoding: {sorted(set(letters) - marked)}"
+                )
+        return self
+
+    @model_validator(mode="after")
+    def _address_fields_are_letters(self) -> Self:
+        if self.address is not None:
+            letters = {field.letter for field in self.fields}
+            for name, term in (
+                ("base", self.address.base),
+                ("index", self.address.index),
+                ("segment", self.address.segment),
+            ):
+                if term is not None and term.field is not None and term.field not in letters:
+                    raise ValueError(f"address {name} field {term.field!r} is not a field letter of the form")
+        return self
 
 
 class EaFormDeclaration(GenericEaFormDeclaration[EaFormKind]):

@@ -3,10 +3,10 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.ea.form.main import EaFormDeclaration
-from tests.specification import ISA, item_files
+from tests.specification import ISA, item_files, read_mapping, replaced
 
 FILES = item_files((ISA / "ea").glob("*/*/form.yaml"))
 
@@ -64,3 +64,27 @@ def test_immediate_form_reads() -> None:
 def test_rejects_an_fp_word() -> None:
     with pytest.raises(ValidationError):
         EaFormDeclaration.model_validate({"title": "t", "kind": "float_immediate", "description": "d", "variants": []})
+
+
+def _gprdisp() -> dict[str, object]:
+    return read_mapping(ISA / "ea/EA/GPRDISP/form.yaml")
+
+
+def test_rejects_a_variant_without_a_field_letter() -> None:
+    with pytest.raises(ValidationError, match=r"variant 0 .*letters not in the encoding: \['d'\]"):
+        validate(EaFormDeclaration, replaced(_gprdisp(), ("variants", 0, "encoding"), "1rrrr00"))
+
+
+def test_rejects_a_variant_letter_without_a_field() -> None:
+    with pytest.raises(ValidationError, match=r"variant 0 .*encoding letters with no field: \['x'\]"):
+        validate(EaFormDeclaration, replaced(_gprdisp(), ("variants", 0, "encoding"), "1rrrrdx"))
+
+
+def test_rejects_a_repeated_field_letter() -> None:
+    with pytest.raises(ValidationError, match=r"field letters written twice in a form: \['r'\]"):
+        validate(EaFormDeclaration, replaced(_gprdisp(), ("fields", 1, "letter"), "r"))
+
+
+def test_rejects_an_address_field_that_is_not_a_letter_of_the_form() -> None:
+    with pytest.raises(ValidationError, match=r"address base field 'x' is not a field letter of the form"):
+        validate(EaFormDeclaration, replaced(_gprdisp(), ("address", "base", "field"), "x"))
