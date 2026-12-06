@@ -40,7 +40,7 @@ The builder's calls, which the user approved with the design:
 
 Where a child type differs per module, the declaration is an open frame with the child type as its parameter, closed per module: the rule of 0033, which the user decided.
 
-Decided as the two lists say.
+Decided by the user; the builder's calls are listed above.
 
 ## Options considered
 

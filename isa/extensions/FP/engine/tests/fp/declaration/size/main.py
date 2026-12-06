@@ -15,7 +15,7 @@ def test_floating_point_sizes_read() -> None:
         ("S", "binary32"),
         ("D", "binary64"),
     ]
-    assert size.sets["SIZE_HSD"] == {"H": 1, "S": 2, "D": 3}
+    assert size.sets["SIZE_HSD"].encodings == {"H": 1, "S": 2, "D": 3}
 
 
 def test_rejects_a_size_without_format() -> None:
