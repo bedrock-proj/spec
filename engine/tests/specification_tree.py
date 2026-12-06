@@ -96,7 +96,8 @@ def _tagged(data: object) -> int:
     if isinstance(data, TaggedSpecificationReference):
         return 1
     if isinstance(data, dict):
-        return sum(_tagged(item) for item in cast(dict[object, object], data).values())
+        mapping = cast(dict[object, object], data)
+        return sum(_tagged(key) + _tagged(item) for key, item in mapping.items())
     if isinstance(data, list):
         return sum(_tagged(item) for item in cast(list[object], data))
     return 0

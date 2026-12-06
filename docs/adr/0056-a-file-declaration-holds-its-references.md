@@ -12,22 +12,19 @@ Engine code cannot find the references by walking a declaration's fields: `model
 
 ## Decision
 
-Each declaration read from a file holds the references written in that file. A reference adds itself to its file's list while it is validated, through that file's validation context. `load` returns what it did, and its callers do not change. Decided by the user ("자기 레퍼런스 자기가 들고 있으면 되잖아").
+Each declaration read from a file holds the references written in that file. A reference adds itself to its file's list while it is validated, through that file's validation context, and `read_declaration` hands the list to the file's declaration, which keeps it in a pydantic `PrivateAttr` (a frozen model accepts one) and gives it as the read-only `references`. Only the declaration validated from the file takes the list, never a declaration nested inside the file. A declaration with no file holds none. `load` returns what it did, and its callers do not change.
 
-How the list reaches the declaration is the builder's proposal, which the user approved ("그렇게 해"):
-
-- `read_declaration` makes an empty list for each file and puts it into that file's context with the reading. `SpecificationReferenceDeclaration` has an after-validator that adds the reference to the list when a reading validates it.
-- When the file has validated, `read_declaration` hands the list to the declaration it validated, and only to that one, never to a declaration nested inside the file. `validate` with a directory does the same for a `DirectoryDeclaration`.
-- `DirectoryDeclaration` keeps the list in a pydantic `PrivateAttr`, which a frozen model accepts, and gives it as the read-only `references`, in the order the references were validated. A declaration with no file, or one validated without a directory, holds none.
+The user rejected the three options below and proposed that a declaration hold its own references ("자기 레퍼런스 자기가 들고 있으면 되잖아"). The builder proposed the shape: a list in each file's context, handed to the file's declaration as a `PrivateAttr`, with `load` unchanged. The user answered "그렇게 해". Decided by the user; the shape is the builder's proposal, which the user approved.
 
 ## Options considered
 
-The user was shown three ways for `load` to give the references, and chose the fourth, the declarations holding them:
+The user was shown three ways for `load` to give the references, A to C, and rejected them; D is what the user proposed:
 
 | Criterion | A. A separate function returns the declaration and the references | B. `load` returns the declaration and the references | C. `load` fills a list its caller passes in | D. Each file's declaration holds its references |
 |---|---|---|---|---|
-| Callers changed | None | Every call of `load` (144, in tests and `tools/`) | None | None |
+| Callers changed | None | Every file that calls `load` (76 files, 144 calls) | None | None |
 | Functions added | One | None | None | None; `DirectoryDeclaration` gets `references` and `hold` |
+| How the list goes out | Returned by the new function beside the declaration | Returned by `load` beside the declaration | Through an argument; dropped when none is passed | Held by each file's declaration; `load` returns only the declaration |
 | Where the list lives | Beside the root declaration, one for every file read, each reference with its file | As A | In the caller, as A | In each file's declaration; a reference's file is the declaration that holds it |
 
 ## Consequences
@@ -36,6 +33,9 @@ The user was shown three ways for `load` to give the references, and chose the f
 - A reference validated in a union branch that pydantic then discards would be held although the declaration does not keep it. `engine/tests/specification_tree.py` checks, for every file the nine starting points read, that its declaration holds exactly the reference objects in its own data, by identity, and as many as the file's `!ref` values: 4,709 in all.
 - pydantic's `==` compares private attributes. A declaration loaded from a file with references is not equal to the same data validated without a directory.
 - The builder made these calls while building, and the user has not confirmed them yet:
+  - `validate` with a directory hands the list to the declaration it validated when that is a `DirectoryDeclaration`; without a directory nothing is held.
+  - `references` gives the references in the order they were validated.
+  - `hold` raises when the declaration already holds its references, so a loaded declaration's references are not replaced.
   - `DeclarationReading.context(references)` takes the file's list, and `DeclarationReading.references(info)` gives it to a reference's validator.
   - `DirectoryDeclaration.hold(references)` is a public method: pyright strict reports a private attribute set from outside its class. `hold` and `references` are two more names that a YAML key cannot be a field for; no file has either key.
   - `bedrock.declaration.reading` imports `SpecificationReferenceDeclaration` under `TYPE_CHECKING`, and `validate` imports `DirectoryDeclaration` when it runs, to break the import cycles with `bedrock.declaration.main`.

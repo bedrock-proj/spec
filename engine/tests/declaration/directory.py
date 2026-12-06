@@ -1,6 +1,8 @@
 from pathlib import Path
 from typing import Annotated
 
+import pytest
+
 from bedrock.declaration.child import Child
 from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.main import Declaration, load, read_yaml, validate
@@ -67,8 +69,9 @@ def test_validate_without_a_directory_holds_none(tmp_path: Path) -> None:
     assert validate(_Pairs, read_yaml(tmp_path / "pairs.yaml")).references == ()
 
 
-def test_only_references_are_held(tmp_path: Path) -> None:
+def test_a_declaration_takes_its_references_once(tmp_path: Path) -> None:
     _write(tmp_path)
     file = load(_File, tmp_path)
-    assert len(file.references) == 2
-    assert all(isinstance(reference, SpecificationReferenceDeclaration) for reference in file.references)
+    with pytest.raises(ValueError, match="already holds"):
+        file.hold([])
+    assert _held(file) == [id(file.pair.first), id(file.pair.second)]
