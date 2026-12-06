@@ -36,3 +36,14 @@ def test_linear_address_layout_is_checked() -> None:
     pattern = cast(str, at(data, ("linear_address", "pattern")))
     with pytest.raises(ValidationError):
         validate(PageTableDeclaration, replaced(data, ("linear_address", "pattern"), pattern + "z"))
+
+
+def test_rejects_a_root_level_that_is_not_an_index_field() -> None:
+    data = read_mapping(ISA / "page_table.yaml")
+    with pytest.raises(ValidationError, match="root level 'OFFSET'"):
+        validate(PageTableDeclaration, replaced(data, ("formats", 0, "root_level"), "OFFSET"))
+
+
+def test_a_reference_linear_address_skips_the_root_level_check() -> None:
+    data = replaced(read_mapping(ISA / "page_table.yaml"), ("linear_address",), "isa/registers/X")
+    validate(PageTableDeclaration, replaced(data, ("formats", 0, "root_level"), "OFFSET"))

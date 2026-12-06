@@ -1,9 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.elf.declaration.properties import ProgramPropertiesDeclaration
-from tests.specification import ELF
+from tests.specification import ELF, read_mapping, replaced
 
 
 def test_properties_are_one_record() -> None:
@@ -20,3 +20,9 @@ def test_rejects_an_unknown_merge() -> None:
         ProgramPropertiesDeclaration.model_validate(
             {"data": "isa/size#L", "properties": [{"name": "P", "type": 0, "merge": "xor", "description": "d"}]}
         )
+
+
+def test_rejects_a_bits_of_that_is_not_a_property() -> None:
+    data = read_mapping(ELF / "properties.yaml")
+    with pytest.raises(ValidationError, match="bits_of 'NOPE'"):
+        validate(ProgramPropertiesDeclaration, replaced(data, ("properties", 2, "bits_of"), "NOPE"))

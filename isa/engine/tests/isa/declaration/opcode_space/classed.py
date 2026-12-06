@@ -1,12 +1,12 @@
 import pytest
 from pydantic import ValidationError
 
-from bedrock.declaration.main import load
+from bedrock.declaration.main import load, validate
 from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.set import ScalarSetDeclaration
 from bedrock.isa.declaration.opcode_space.classed import OpcodeSpaceClassedSpaceDeclaration
 from bedrock.isa.declaration.opcode_space.main import OpcodeSpaceDeclaration
-from tests.specification import ISA
+from tests.specification import ISA, read_mapping, replaced
 
 
 def test_classed_spaces_read() -> None:
@@ -26,3 +26,9 @@ def test_custom_is_optional() -> None:
 def test_rejects_a_custom_word() -> None:
     with pytest.raises(ValidationError):
         OpcodeSpaceClassedSpaceDeclaration.model_validate({"classes": [255], "bytes": 5, "custom": "yes"})
+
+
+def test_rejects_a_length_field_that_is_not_a_header_letter() -> None:
+    data = read_mapping(ISA / "opcode_space.yaml")
+    with pytest.raises(ValidationError, match="length field 'X'"):
+        validate(OpcodeSpaceDeclaration, replaced(data, ("classed", "length", "field"), "X"))

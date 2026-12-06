@@ -1,7 +1,9 @@
 """`size.yaml`: a module's sizes and the size tables that encode them."""
 
 from collections.abc import Mapping
-from typing import Generic, TypeVar
+from typing import Generic, Self, TypeVar
+
+from pydantic import model_validator
 
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
@@ -15,6 +17,15 @@ class GenericSizeDeclaration(Declaration, Generic[SizeT]):  # noqa: UP046
 
     sizes: ListCollection[SizeT]
     sets: Mapping[str, Mapping[str, int]] = {}
+
+    @model_validator(mode="after")
+    def _set_keys_are_sizes(self) -> Self:
+        names = {size.name for size in self.sizes}
+        for table, encoding in self.sets.items():
+            unknown = sorted(set(encoding) - names)
+            if unknown:
+                raise ValueError(f"size set {table!r} has keys that are not sizes: {unknown}")
+        return self
 
 
 class SizeDeclaration(GenericSizeDeclaration[OperandSizeDeclaration]):

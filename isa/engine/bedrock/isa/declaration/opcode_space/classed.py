@@ -1,6 +1,9 @@
 """`classed` in `opcode_space.yaml`: the spaces a shared header, a length field and a class number choose."""
 
 from collections.abc import Mapping
+from typing import Self
+
+from pydantic import model_validator
 
 from bedrock.declaration.bit_string import BitString
 from bedrock.declaration.layout.field.letter import BitLayoutFieldLetter
@@ -31,3 +34,10 @@ class OpcodeSpaceClassedDeclaration(Declaration):
     length: OpcodeSpaceClassedLengthDeclaration
     class_bits: int
     spaces: Mapping[str, OpcodeSpaceClassedSpaceDeclaration]
+
+    @model_validator(mode="after")
+    def _length_field_is_a_header_letter(self) -> Self:
+        letters = {char for char in self.header if char not in "01_"}
+        if self.length.field not in letters:
+            raise ValueError(f"length field {self.length.field!r} is not a letter of the header {self.header!r}")
+        return self

@@ -1,8 +1,11 @@
 """`page_table.yaml`: the paging formats, the linear address they translate and the descriptors of a walk."""
 
 from collections.abc import Mapping
+from typing import Self
 
-from bedrock.declaration.layout.main import BitLayoutDeclaration
+from pydantic import model_validator
+
+from bedrock.declaration.layout.main import BitLayoutDeclaration, GenericBitLayoutPatternDeclaration
 from bedrock.declaration.list_collection import ListCollection
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
@@ -28,3 +31,15 @@ class PageTableDeclaration(Declaration):
     linear_address: BitLayoutDeclaration[PageTableLinearAddressBitLayoutFieldDeclaration]
     formats: ListCollection[PageTableFormatDeclaration]
     descriptors: Mapping[str, PageTableDescriptorDeclaration]
+
+    @model_validator(mode="after")
+    def _root_levels_are_index_fields(self) -> Self:
+        if not isinstance(self.linear_address, GenericBitLayoutPatternDeclaration):
+            return self
+        levels = {field.name for field in self.linear_address.fields if field.kind == "index"}
+        for format_ in self.formats:
+            if format_.root_level not in levels:
+                raise ValueError(
+                    f"format {format_.name!r} root level {format_.root_level!r} is not an index field of the address"
+                )
+        return self
