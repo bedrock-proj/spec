@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import model_validator
 
 from bedrock.declaration.main import Declaration
-from bedrock.declaration.reference_text import SpecificationReferenceText
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 
 _PATTERN = re.compile(
     r"(?P<spec>isa|elf|c/abi)(?P<path>(?:/[A-Za-z0-9_]+)*)(?:#(?P<members>[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*))?"
@@ -28,7 +28,7 @@ class SpecificationReferenceDeclaration(Declaration):
     def _parse(cls, value: object) -> object:
         if isinstance(value, str):
             raise ValueError(f"a reference is written `!ref <path>`, not as plain text: {value!r}")
-        if not isinstance(value, SpecificationReferenceText):
+        if not isinstance(value, TaggedSpecificationReference):
             return value
         match = _PATTERN.fullmatch(value.text)
         if match is None:

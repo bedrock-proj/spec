@@ -3,8 +3,8 @@ from pydantic import ValidationError
 
 from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
-from bedrock.declaration.reference_text import SpecificationReferenceText
 from bedrock.declaration.set import ScalarSetDeclaration
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 
 
 def test_one_scalar() -> None:
@@ -51,12 +51,15 @@ def test_name_range() -> None:
 
 def test_references_are_parsed() -> None:
     members = ScalarSetDeclaration[SpecificationReferenceDeclaration].model_validate(
-        [SpecificationReferenceText("isa/registers/GENERAL/R0"), SpecificationReferenceText("isa/registers/GENERAL/R1")]
+        [
+            TaggedSpecificationReference("isa/registers/GENERAL/R0"),
+            TaggedSpecificationReference("isa/registers/GENERAL/R1"),
+        ]
     )
     assert members.values == frozenset(
         (
-            SpecificationReferenceDeclaration.model_validate(SpecificationReferenceText("isa/registers/GENERAL/R0")),
-            SpecificationReferenceDeclaration.model_validate(SpecificationReferenceText("isa/registers/GENERAL/R1")),
+            SpecificationReferenceDeclaration.model_validate(TaggedSpecificationReference("isa/registers/GENERAL/R0")),
+            SpecificationReferenceDeclaration.model_validate(TaggedSpecificationReference("isa/registers/GENERAL/R1")),
         )
     )
 

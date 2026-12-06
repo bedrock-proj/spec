@@ -3,7 +3,7 @@ from pydantic import ValidationError
 
 from bedrock.declaration.layout.main import GenericBitLayoutPatternDeclaration
 from bedrock.declaration.main import load, validate
-from bedrock.declaration.reference_text import SpecificationReferenceText
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 from bedrock.isa.declaration.page_table.descriptor import PageTableDescriptorSelectorDeclaration
 from bedrock.isa.declaration.page_table.main import PageTableDeclaration
 from tests.specification import ISA, read_mapping, replaced
@@ -42,6 +42,6 @@ def test_a_reference_layout_skips_the_name_checks() -> None:
     data = replaced(
         read_mapping(ISA / "page_table.yaml"),
         ("descriptors", "LEAF", "layout"),
-        SpecificationReferenceText("isa/registers/X"),
+        TaggedSpecificationReference("isa/registers/X"),
     )
     validate(PageTableDeclaration, replaced(data, ("descriptors", "LEAF", "frame"), "NOPE"))

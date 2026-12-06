@@ -11,7 +11,7 @@ The YAML had no tags: the engine's schema said which values are references, and 
 ## Decision
 
 - Every reference in the YAML is written `!ref <path>`. The tag is required: a reference place rejects a string without it, and a tagged value in any other place is rejected as not text.
-- The loader reads a tagged scalar as `SpecificationReferenceText`, a frozen class holding the text that is not a `str`; `SpecificationReferenceDeclaration` takes only that class and parses its text as before, so a grammar error keeps its pydantic location. A tag on a mapping or a list is a read error.
+- The loader reads a tagged scalar as `TaggedSpecificationReference`, a frozen class holding the text that is not a `str`; `SpecificationReferenceDeclaration` takes only that class and parses its text as before, so a grammar error keeps its pydantic location. A tag on a mapping or a list is a read error.
 - The places that take a reference or something else choose by the tag: `width` (reference or operand name) and layouts (reference or pattern).
 - The two places that take a reference or a name, `width` and `excluded`, give their names the grammar `[A-Za-z0-9_]+`, so a reference written without its tag is not read as a name.
 - The tags were added by a script: before every scalar value that is a whole reference by the grammar and has `/` or `#`, as text, leaving every other byte. The engine then read all 877 files.

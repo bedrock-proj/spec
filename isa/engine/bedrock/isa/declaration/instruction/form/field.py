@@ -9,13 +9,13 @@ from bedrock.declaration.layout.field.letter import BitLayoutFieldLetter
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.name import DeclarationName
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
-from bedrock.declaration.reference_text import SpecificationReferenceText
 from bedrock.declaration.set import ScalarSetDeclaration
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 from bedrock.isa.declaration.instruction.operand_name import InstructionOperandName, name_an_operand
 
 
 def _written(value: object) -> str:
-    written_reference = isinstance(value, (SpecificationReferenceText, SpecificationReferenceDeclaration))
+    written_reference = isinstance(value, (TaggedSpecificationReference, SpecificationReferenceDeclaration))
     return "reference" if written_reference else "name"
 
 

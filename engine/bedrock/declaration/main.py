@@ -11,7 +11,7 @@ from ruamel.yaml.error import YAMLError
 
 from bedrock.declaration.load_error import DeclarationLoadError
 from bedrock.declaration.reading import CHILD_FAILED, DeclarationReading
-from bedrock.declaration.reference_text import SpecificationReferenceText
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 
 # `DirectoryDeclaration` is a `Declaration`, defined below; its module imports this one. The functions name it only in
 # their type parameters' bounds, which Python evaluates only when asked.
@@ -20,9 +20,9 @@ if TYPE_CHECKING:
 
 
 def read_yaml(path: Path) -> object:
-    """The YAML file at `path` as plain data, with `!ref` values as `SpecificationReferenceText`."""
+    """The YAML file at `path` as plain data, with `!ref` values as `TaggedSpecificationReference`."""
     yaml = YAML(typ="safe", pure=True)
-    yaml.register_class(SpecificationReferenceText)  # pyright: ignore[reportUnknownMemberType]
+    yaml.register_class(TaggedSpecificationReference)  # pyright: ignore[reportUnknownMemberType]
     # ruamel.yaml leaves `load` unannotated; this is the one place the engine calls it.
     return cast(object, yaml.load(path))  # pyright: ignore[reportUnknownMemberType]
 

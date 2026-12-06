@@ -6,7 +6,7 @@ from ruamel.yaml.constructor import ConstructorError
 
 from bedrock.declaration.latex_string import LatexString
 from bedrock.declaration.main import read_yaml
-from bedrock.declaration.reference_text import SpecificationReferenceText
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 
 
 def _read(tmp_path: Path, text: str) -> object:
@@ -18,8 +18,8 @@ def _read(tmp_path: Path, text: str) -> object:
 def test_reads_a_tagged_scalar_in_a_block_and_in_a_flow_list(tmp_path: Path) -> None:
     data = _read(tmp_path, "a: !ref isa/size#Q\nb: [!ref isa/ea/EA/IMM, !ref 'c/abi/types']\n")
     assert data == {
-        "a": SpecificationReferenceText("isa/size#Q"),
-        "b": [SpecificationReferenceText("isa/ea/EA/IMM"), SpecificationReferenceText("c/abi/types")],
+        "a": TaggedSpecificationReference("isa/size#Q"),
+        "b": [TaggedSpecificationReference("isa/ea/EA/IMM"), TaggedSpecificationReference("c/abi/types")],
     }
 
 
@@ -31,4 +31,4 @@ def test_a_tag_on_a_mapping_or_list_is_an_error(tmp_path: Path, text: str) -> No
 
 def test_a_tagged_value_is_not_text() -> None:
     with pytest.raises(ValidationError):
-        TypeAdapter[LatexString](LatexString).validate_python(SpecificationReferenceText("isa/size"))
+        TypeAdapter[LatexString](LatexString).validate_python(TaggedSpecificationReference("isa/size"))

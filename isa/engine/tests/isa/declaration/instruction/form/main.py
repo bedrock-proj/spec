@@ -4,7 +4,7 @@ from pydantic import ValidationError
 from bedrock.declaration.main import load, validate
 from bedrock.declaration.range import InclusiveRangeDeclaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
-from bedrock.declaration.reference_text import SpecificationReferenceText
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 from bedrock.isa.declaration.instruction.form.field import InstructionFormFieldDeclaration
 from bedrock.isa.declaration.instruction.form.main import InstructionFormDeclaration
 from bedrock.isa.declaration.instruction.main import InstructionDeclaration
@@ -17,7 +17,7 @@ def _forms(path: str) -> list[InstructionFormDeclaration]:
 
 def _form(**keys: object) -> dict[str, object]:
     return {
-        "opcode_space": SpecificationReferenceText("isa/opcode_space#SHORT"),
+        "opcode_space": TaggedSpecificationReference("isa/opcode_space#SHORT"),
         "encoding": "0",
         "syntax": "NOP",
         **keys,
@@ -25,7 +25,7 @@ def _form(**keys: object) -> dict[str, object]:
 
 
 def _ref(text: str) -> SpecificationReferenceDeclaration:
-    return SpecificationReferenceDeclaration.model_validate(SpecificationReferenceText(text))
+    return SpecificationReferenceDeclaration.model_validate(TaggedSpecificationReference(text))
 
 
 def test_an_operand_is_a_field_in_one_form_and_fixed_in_another() -> None:
@@ -155,7 +155,7 @@ def test_rejects_a_name_that_is_not_an_operand(
 def test_a_tagged_width_is_a_reference() -> None:
     path = ("forms", 1, "fields", 1, "width")
     data = replaced(
-        read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, SpecificationReferenceText("isa/size#Q#")
+        read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, TaggedSpecificationReference("isa/size#Q#")
     )
     with pytest.raises(ValidationError, match="not a reference") as caught:
         validate(InstructionDeclaration, data)
@@ -225,7 +225,9 @@ def test_tbd_form_still_rejects_a_repeated_letter() -> None:
 
 def test_a_tagged_width_without_a_slash_is_a_reference() -> None:
     path = ("forms", 1, "fields", 1, "width")
-    data = replaced(read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, SpecificationReferenceText("isa#Q"))
+    data = replaced(
+        read_mapping(ISA / "instructions/ADD/instruction.yaml"), path, TaggedSpecificationReference("isa#Q")
+    )
     width = validate(InstructionDeclaration, data).forms[1].fields[1].width
     assert width == _ref("isa#Q")
 

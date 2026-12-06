@@ -2,12 +2,12 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
-from bedrock.declaration.reference_text import SpecificationReferenceText
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 
 
 def test_path_without_members() -> None:
     reference = SpecificationReferenceDeclaration.model_validate(
-        SpecificationReferenceText("isa/registers/formats/FLAGS")
+        TaggedSpecificationReference("isa/registers/formats/FLAGS")
     )
     assert (reference.spec, reference.path, reference.members) == (
         "isa",
@@ -18,7 +18,7 @@ def test_path_without_members() -> None:
 
 def test_members_after_hash() -> None:
     reference = SpecificationReferenceDeclaration.model_validate(
-        SpecificationReferenceText(
+        TaggedSpecificationReference(
             "elf/properties#GNU_PROPERTY_BEDROCK_FEATURE_1_AND.GNU_PROPERTY_BEDROCK_FEATURE_1_CFI"
         )
     )
@@ -27,12 +27,12 @@ def test_members_after_hash() -> None:
 
 
 def test_c_abi_spec_takes_two_segments() -> None:
-    reference = SpecificationReferenceDeclaration.model_validate(SpecificationReferenceText("c/abi/types"))
+    reference = SpecificationReferenceDeclaration.model_validate(TaggedSpecificationReference("c/abi/types"))
     assert (reference.spec, reference.path) == ("c/abi", ("types",))
 
 
 def test_spec_root_has_an_empty_path() -> None:
-    assert SpecificationReferenceDeclaration.model_validate(SpecificationReferenceText("isa")).path == ()
+    assert SpecificationReferenceDeclaration.model_validate(TaggedSpecificationReference("isa")).path == ()
 
 
 @pytest.mark.parametrize(
@@ -40,7 +40,7 @@ def test_spec_root_has_an_empty_path() -> None:
 )
 def test_rejects_a_string_that_is_not_a_reference(text: str) -> None:
     with pytest.raises(ValidationError):
-        SpecificationReferenceDeclaration.model_validate(SpecificationReferenceText(text))
+        SpecificationReferenceDeclaration.model_validate(TaggedSpecificationReference(text))
 
 
 def test_rejects_a_reference_written_as_plain_text() -> None:

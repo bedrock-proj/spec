@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from bedrock.declaration.layout.field.main import BitLayoutFieldDeclaration
-from bedrock.declaration.reference_text import SpecificationReferenceText
+from bedrock.declaration.tagged_reference import TaggedSpecificationReference
 
 
 def test_field_has_a_name_a_letter_and_a_description() -> None:
@@ -31,7 +31,7 @@ def test_every_layout_field_takes_the_common_keys() -> None:
             "allowed": [0, 1],
             "value": 0,
             "tbd": True,
-            "state": SpecificationReferenceText("isa/registers/STATE/FLAGS"),
+            "state": TaggedSpecificationReference("isa/registers/STATE/FLAGS"),
             "slots": {"start": "R0", "end": "R15"},
             "initial": 0,
         }
