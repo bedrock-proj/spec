@@ -18,6 +18,8 @@ Loading one file:
 
 Anything that needs another file is the next step: reference paths, `flags` names (D10), `table` values (D11), C types (D15), expanding state record slots and checking the expanded names for duplicates (D13), and merging an extension's declaration into the base's.
 
+Loading a declaration also reads its child files (0055). Each file is checked as above, on its own.
+
 Decided by the user (option B).
 
 ## Options considered
@@ -26,7 +28,7 @@ Decided by the user (option B).
 |---|---|---|---|
 | Work | Check keys, types and words; parse references | A, plus check that names looked up in the same file exist | B, plus resolve references against other files |
 | Names in the same file | Next step | Checked | Checked |
-| Done with one file | Yes | Yes | No |
+| Checks done with one file | Yes | Yes | No |
 | A typo such as `{dts}` in `syntax` is caught | Next step | At load | At load |
 | Tools | pydantic, a reference grammar (lark or regular expressions) | A, plus pydantic `model_validator(mode="after")` | A separate step that loads files together |
 
