@@ -12,7 +12,7 @@ Source: Conversation of 2026-12-07 (Rust declaration types, instruction and EA f
 
 - Each of these files is a table, `Table<Item>`: `fields` and `table`.
   - `fields` is a list collection of the table's fields, each with `bits`. A field is `Field<Item>`, a field of the table of `Item`s, so an entry's `encoding` keys are fields of its own table.
-  - `table` is a list collection of the entries. Each entry has `encoding`, a map from a field name to its code in that field, a bit string as long as the field's `bits` (0079).
+  - `table` is a list collection of the entries. Each entry has `encoding`, a map from a field name to its code in that field, a value that fits in the field's `bits` (0079, 0084).
 - The sizes keep their set names as field names: `SIZE_BWLQ` 2 bits, `SIZE_LQ` 1, `SIZE_BW` 1; FP `SIZE_SD` 1, `SIZE_HSD` 2, `SIZE_TZZ_HSD` 3.
 - The condition code, memory order and float condition tables have one field each, named after the operand that takes it: `cc` 4 bits, `order` 3 bits, FP `cc` 4 bits.
 - A field's `table` names a field of a table: `isa/size#SIZE_BWLQ`, `isa/condition_code#cc`, `isa/memory/memory_order#order`, `isa/extensions/FP/float_condition#cc`. The 42 places that named the condition code, memory order and float condition tables now name their field.

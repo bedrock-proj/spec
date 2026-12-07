@@ -1,4 +1,4 @@
-indices: 1
+index: 1
 description: "Presence of the CYCLE counter."
 layout:
   pattern: "_______________________________________________________________P"

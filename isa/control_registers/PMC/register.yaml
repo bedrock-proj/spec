@@ -1,5 +1,5 @@
 description: "Performance-monitor enable."
-encoding: {selector: "0001000100000000"}
+encoding: {selector: 0b0001000100000000}
 layout:
   pattern: "_______________________________________________________________E"
   fields:

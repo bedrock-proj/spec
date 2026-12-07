@@ -1,2 +1,2 @@
 description: "Common architectural event-entry program counter."
-encoding: {selector: "0000000100010000"}
+encoding: {selector: 0b0000000100010000}

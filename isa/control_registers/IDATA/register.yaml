@@ -1,2 +1,2 @@
 description: "The 64-identity interrupt-file slot ISEL.SLOT selects, through the pending or enable view ISEL.BANK selects."
-encoding: {selector: "0000001100000100"}
+encoding: {selector: 0b0000001100000100}

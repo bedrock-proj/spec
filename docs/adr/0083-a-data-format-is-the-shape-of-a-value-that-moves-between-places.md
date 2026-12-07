@@ -14,6 +14,7 @@ Source: Conversation of 2026-12-07 (what goes into `data_formats`)
 - A layout of one place's own bits stays with that place: a register's own layout, a record slot, an event's error code (written only to the frame's `ERROR_CODE` slot), a cpuid index, a trigger slot, a page table descriptor and the linear address.
 - A value without fields, such as an integer, is not a data format; the size table gives it.
 - Applied: SEGMENT (segment registers, segment control registers, and values that LJMP, LCALL and POP move through memory) and CLASS_BITMAP (FCLASS's result in a register, VFCLASS's in an element) stay. FP gains `BINARY16`, `BINARY32` and `BINARY64`, each a layout of `S`, `E` and `T`, from the most significant bit, with the field descriptions the chapter uses. FP's size entries name them with `format: !ref isa/extensions/FP/data_formats/BINARY32`; the word enum is gone, and the widths `w` and `t` come from the layouts.
+- The base gains `EVENT_CODE` (an event's class and selector, written to the event frame and to `UINFO`) and `CPUID_SELECTOR` (the class, leaf and index that CPUID reads from a register) (0085).
 - The YAML was reopened for this change. The new titles and descriptions use the chapter's words.
 
 Decided by the user: a rule for what goes into `data_formats` ("data_formats에 넣을 거 안 넣을 거 구분하는 기준을 둬야"), the floating-point formats visible there ("보여야 할 게 안 보이는 것처럼 느껴지니까"), and this rule (C2, "ㅇㅇ C2로 ㄱㄱ").

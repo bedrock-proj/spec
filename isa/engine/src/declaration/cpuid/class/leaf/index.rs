@@ -3,7 +3,7 @@ pub mod number_field;
 use bedrock_declaration::declaration;
 use bedrock_declaration::layout::bit_layout::BitLayout;
 use bedrock_declaration::set::Set;
-use bedrock_declaration::value::integer::Integer;
+use bedrock_declaration::value::field_value::FieldValue;
 use bedrock_declaration::value::text::Latex as LatexText;
 
 use crate::declaration::cpuid::class::leaf::index::number_field::NumberField;
@@ -11,8 +11,8 @@ use crate::declaration::cpuid::class::leaf::index::number_field::NumberField;
 #[declaration]
 #[yaml(file = "index.yaml")]
 pub struct Index {
-    #[yaml(key = "indices")]
-    indices: Set<Integer>,
+    #[yaml(key = "index")]
+    index: Set<FieldValue>,
     #[yaml(key = "description")]
     description: LatexText,
     #[yaml(key = "layout")]

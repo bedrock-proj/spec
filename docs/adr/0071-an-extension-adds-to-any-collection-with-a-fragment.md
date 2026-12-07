@@ -15,7 +15,7 @@ What a fragment adds is always items of a collection: registers, events, and a l
 - An extension may add to any base item. No place says that it takes a fragment.
 - Every collection (directory collection, list collection, map collection, ordered list) holds items that are either new items or fragments. The key `augments` chooses which (0038). A list collection keeps its fragments apart from its items, since a fragment has no `name` to key it.
 - A fragment of `T` is `Fragment<T>`: `augments: T` (a reference; its type is the target's) and `T`'s addition, flattened.
-- `T`'s addition holds, for each field of `T`, that field's addition, optional. A collection's addition is the collection itself; a bit string's addition is a bit string whose letters fill empty places; a value's addition is `Nothing`, an enum with no branches, so a fragment that writes a value fails. The macro gives every record its addition (0076); no type is written by hand.
+- `T`'s addition holds, for each field of `T`, that field's addition, optional. A collection's addition is the collection itself; a bit pattern's addition is a bit pattern whose letters fill empty places; a value's addition is `Nothing`, an enum with no branches, so a fragment that writes a value fails. The macro gives every record its addition (0076); no type is written by hand.
 - A module child that is itself an addition with no `augments` of its own is typed as that addition: CFI's `frame` child is `<Record as Augmentable>::Addition`, and each slot item in it is a fragment.
 - The kind-specific fragment types are gone: `register::fragment`, `register::group::fragment`, the register group enum, `record::fragment` with `layout_slot_fragment`, and `event::class::fragment`. Each extension module types its children with the base types (`DirectoryCollection<Group>`, `DirectoryCollection<Class>`, `DirectoryCollection<Register>`).
 
@@ -33,5 +33,5 @@ Decided by the user: fragments can be put anywhere, and no place has to say that
 ## Consequences
 
 - The node tree joins a fragment to its base item collection by collection (0048).
-- A layout's `pattern` is read as a bit string whose empty places a fragment may fill (0073).
+- A layout's `pattern` is read as a bit pattern whose empty places a fragment may fill (0073).
 - A reference place has its target's type, so its addition also reads; no data writes one.

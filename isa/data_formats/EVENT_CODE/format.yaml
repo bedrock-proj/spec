@@ -1,0 +1,11 @@
+title: "event code"
+description: "The class value of the event and its selector in that class."
+layout:
+  pattern: "CCCCCCCCSSSSSSSSSSSSSSSSSSSSSSSS"
+  fields:
+    - name: CLASS
+      letter: C
+      description: "The class value of the event."
+    - name: SELECTOR
+      letter: S
+      description: "The selector of the event in its class."

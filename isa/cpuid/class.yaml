@@ -1,3 +1,5 @@
-- BASE
-- EXTENSION
-- IMPLEMENTATION
+field: !ref isa/data_formats/CPUID_SELECTOR#CLASS
+classes:
+  - BASE
+  - EXTENSION
+  - IMPLEMENTATION

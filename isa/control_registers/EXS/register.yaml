@@ -1,3 +1,3 @@
 description: "Architectural event-entry context-segment value."
-encoding: {selector: "0000000100010011"}
+encoding: {selector: 0b0000000100010011}
 format: !ref isa/data_formats/SEGMENT

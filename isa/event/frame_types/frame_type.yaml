@@ -1,4 +1,6 @@
-- BASIC
-- ERROR
-- PAGE
-- AUXILIARY
+field: !ref isa/event/frame#FRAME_CONTROL.FRAME_TYPE
+frame_types:
+  - BASIC
+  - ERROR
+  - PAGE
+  - AUXILIARY

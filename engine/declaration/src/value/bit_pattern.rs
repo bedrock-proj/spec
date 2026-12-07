@@ -9,15 +9,15 @@ use crate::failure::failures::Failures;
 use crate::failure::kind::Kind;
 use crate::reading::context::Context;
 use crate::reading::from_yaml::FromYaml;
-use crate::value::bit_string::bit::Bit;
+use crate::value::bit_pattern::bit::Bit;
 use crate::value::letter::LetterLiteral;
 
 #[declaration(scalar)]
-pub struct BitString {
+pub struct BitPattern {
     bits: Vec<Bit>,
 }
 
-impl FromYaml for BitStringLiteral {
+impl FromYaml for BitPatternLiteral {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
         let (text, _) = context.untagged_scalar(yaml)?;
         text.chars()
@@ -35,6 +35,6 @@ impl FromYaml for BitStringLiteral {
 }
 
 /// A fragment's pattern writes letters in the blank bits (0071).
-impl Augmentable for BitString {
-    type Addition = BitString;
+impl Augmentable for BitPattern {
+    type Addition = BitPattern;
 }

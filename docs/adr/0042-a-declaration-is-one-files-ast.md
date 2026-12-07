@@ -23,7 +23,7 @@ The user decided:
 - An optional child whose file is absent is none. A required child whose file is absent is an error. A child field takes no key in its parent's file; a YAML key for it is an error.
 - A list file holds its items: each name in the list is an item, read at `<name>/` from the item type's file. The names come from the list's data. Names under a key of a record are read the same way, beside that record's file (0080).
 - Locations and kinds come only from the types. Nothing is derived from a name or from whether a file exists.
-- Reading starts at nine places: the base module (`isa/`), what each of the six extensions adds in its directory (`isa/extensions/<name>/`, without its `extension.yaml`), the ELF ABI (`elf/`) and the C ABI (`c/abi/`). Together they read each of the 889 YAML files once.
+- Reading starts at nine places: the base module (`isa/`), what each of the six extensions adds in its directory (`isa/extensions/<name>/`, without its `extension.yaml`), the ELF ABI (`elf/`) and the C ABI (`c/abi/`). Together they read each of the 891 YAML files once.
 - The base `extensions` list, `isa/extensions/extension.yaml`, holds each `isa/extensions/<name>/extension.yaml` as an item, read with a base type. The base never reads what an extension adds. The user made this change on 2026-12-06 while designing step 3.
 - An extension with types of its own has its own declaration type. WAIT has none; it uses a base declaration whose only child is `instructions/` of the base type.
 - Every file that fails is collected, and all are reported at once.
@@ -91,7 +91,7 @@ Where the children are held (the user chose B):
 
 ## Consequences
 
-- A test of `bedrock_c_abi` reads from the nine starting points and checks that each of the 889 YAML files is read exactly once. It counts the files with `Context::take_read_paths`, which exists only under the feature `read-log`.
+- A test of `bedrock_c_abi` reads from the nine starting points and checks that each of the 891 YAML files is read exactly once. It counts the files with `Context::take_read_paths`, which exists only under the feature `read-log`.
 - Checks that need another file (references, `flags`, `table`, C types, D13, merging an extension) are the node tree, step 3 (0043).
 - A directory that no list names is not reported.
 - The base's extension record keeps `description` and `depends` and has no children.

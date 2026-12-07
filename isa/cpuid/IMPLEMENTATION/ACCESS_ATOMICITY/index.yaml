@@ -1,1 +1,3 @@
-- PARAMETERS
+field: !ref isa/data_formats/CPUID_SELECTOR#INDEX
+indices:
+  - PARAMETERS

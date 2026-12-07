@@ -1,6 +1,6 @@
 use bedrock_declaration::declaration;
 use bedrock_declaration::layout::bit_layout::BitLayout;
-use bedrock_declaration::value::integer::Integer;
+use bedrock_declaration::value::field_value::FieldValue;
 use bedrock_declaration::value::text::Latex as LatexText;
 
 #[declaration]
@@ -12,7 +12,7 @@ pub struct Descriptor {
     #[yaml(key = "layout")]
     layout: BitLayout<Kind>,
     #[yaml(key = "selector")]
-    selector: Integer,
+    selector: FieldValue,
 }
 
 #[declaration]

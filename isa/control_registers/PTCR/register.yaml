@@ -1,5 +1,5 @@
 description: "Page-table root and translation control."
-encoding: {selector: "0000000000000000"}
+encoding: {selector: 0b0000000000000000}
 layout:
   pattern: "________RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR__________TTTP"
   fields:

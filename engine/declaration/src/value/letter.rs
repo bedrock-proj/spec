@@ -16,7 +16,7 @@ pub struct Letter {
 }
 
 impl LetterLiteral {
-    /// A letter of a bit string.
+    /// A letter of a bit pattern.
     #[must_use]
     pub(crate) fn of(character: char) -> Option<Self> {
         character

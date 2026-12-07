@@ -1,3 +1,5 @@
-- CYCLE
-- INSTRET
-- PTWALK
+field: !ref isa/data_formats/CPUID_SELECTOR#INDEX
+indices:
+  - CYCLE
+  - INSTRET
+  - PTWALK

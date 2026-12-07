@@ -1,3 +1,5 @@
-- EXCEPTION
-- INTERRUPT
-- NMI
+field: !ref isa/data_formats/EVENT_CODE#CLASS
+classes:
+  - EXCEPTION
+  - INTERRUPT
+  - NMI

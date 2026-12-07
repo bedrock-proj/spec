@@ -1,4 +1,4 @@
-indices: {start: 2, end: 0xFFFF}
+index: {start: 2, end: 0xFFFF}
 description: "Dense array of cache descriptors."
 layout:
   pattern: "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIICCCCCCCCCCCCCCCCSSSSLLLLLLVVVVTT"

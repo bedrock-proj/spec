@@ -1,4 +1,4 @@
-indices: 1
+index: 1
 description: "Floating-point feature bits."
 layout:
   pattern: "_______________________________________________________________F"

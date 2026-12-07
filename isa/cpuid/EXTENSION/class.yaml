@@ -1,2 +1,2 @@
-value: 1
+value: 0x00000001
 description: "Optional extensions. Each advertised extension has one discovery leaf."

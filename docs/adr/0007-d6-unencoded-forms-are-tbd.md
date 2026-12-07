@@ -10,7 +10,7 @@ Source: Inventory D6 and its application notes; conversation of 2026-12-06 (sess
 
 ## Decision
 
-A form whose encoding is not decided has no `encoding` and has `tbd: true`, the same shape as a layout field's `tbd: true`. `encoding` takes only a bit string. For a `tbd: true` form step 2 does not check that the field letters are in the pattern; the letters stay for when the encoding is decided.
+A form whose encoding is not decided has no `encoding` and has `tbd: true`, the same shape as a layout field's `tbd: true`. `encoding` takes only a bit pattern. For a `tbd: true` form step 2 does not check that the field letters are in the pattern; the letters stay for when the encoding is decided.
 
 Decided by the user.
 
@@ -19,7 +19,7 @@ Decided by the user.
 | Criterion | `tbd: true` on the form, no `encoding` | Keep `encoding: tbd` |
 |---|---|---|
 | YAML | 37 places change | None |
-| Schema | `encoding` is only a bit string; it may be absent only when `tbd: true` | `encoding` is a bit string or the reserved word `tbd`, which must be told apart before the pattern |
+| Schema | `encoding` is only a bit pattern; it may be absent only when `tbd: true` | `encoding` is a bit string or the reserved word `tbd`, which must be told apart before the pattern |
 | Shape of "TBD" | Same as a layout field's `tbd: true` | Form and field write it differently |
 
 ## Consequences

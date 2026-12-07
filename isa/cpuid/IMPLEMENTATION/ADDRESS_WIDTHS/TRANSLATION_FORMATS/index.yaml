@@ -1,4 +1,4 @@
-indices: 2
+index: 2
 description: "Page-table formats that PTCR.TT can select."
 layout:
   pattern: "____________________________________________________________CB__"

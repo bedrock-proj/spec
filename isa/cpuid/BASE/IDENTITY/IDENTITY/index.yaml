@@ -1,4 +1,4 @@
-indices: 1
+index: 1
 description: "Vendor, architecture and implementation identifiers."
 layout:
   pattern: "VVVVVVVVVVVVVVVVAAAAAAAAAAAAAAAAIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII"

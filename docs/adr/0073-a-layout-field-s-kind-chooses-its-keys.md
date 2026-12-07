@@ -10,7 +10,7 @@ A layout is `{pattern, fields}`. Every field has `name`, `letter` and `descripti
 
 ## Decision
 
-- `BitLayout<Kind>` is `{pattern: BitString, fields: ListCollection<LayoutField<Kind>>}`. `Kind` defaults to `Nothing` (0076): a layout with no kinds fails on a `kind` key.
+- `BitLayout<Kind>` is `{pattern: BitPattern, fields: ListCollection<LayoutField<Kind>>}`. `Kind` defaults to `Nothing` (0076): a layout with no kinds fails on a `kind` key.
 - `LayoutField<Kind>` is `{letter, description, values?, kind?}`, its `kind` flattened. `Kind` is a branch chosen by the tag `kind`, as a form item's `kind` is (0062), and a branch holds that kind's keys: `PresenceField {slots: Set<Slot>, initial}`, `ValueField {state: Register}`, `NumberField {allowed?, value?, tbd?}`.
 - A reference to a layout field has the field's type: `availability` and `required_cpuid` point at CPUID index fields and are `LayoutField<index::Kind>`.
 

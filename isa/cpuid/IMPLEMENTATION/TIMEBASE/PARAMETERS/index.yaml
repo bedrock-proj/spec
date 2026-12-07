@@ -1,4 +1,4 @@
-indices: 1
+index: 1
 description: "Timebase rate."
 layout:
   pattern: "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"

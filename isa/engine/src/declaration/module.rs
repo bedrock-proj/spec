@@ -4,12 +4,12 @@ use bedrock_declaration::table::Table;
 
 use crate::declaration::condition_code::ConditionCode;
 use crate::declaration::control_registers::ControlRegisters;
-use crate::declaration::cpuid::class::Class;
+use crate::declaration::cpuid::classes::Classes as CpuidClasses;
 use crate::declaration::data_format::Format;
 use crate::declaration::ea::profile::Profile;
-use crate::declaration::event::class::Class as EventClass;
+use crate::declaration::event::classes::Classes as EventClasses;
 use crate::declaration::event::error_code::ErrorCode;
-use crate::declaration::event::frame_type::FrameType;
+use crate::declaration::event::frame_types::FrameTypes;
 use crate::declaration::extension::Extension;
 use crate::declaration::instruction::Instruction;
 use crate::declaration::memory::memory_order::MemoryOrder;
@@ -27,20 +27,20 @@ pub struct Module {
     condition_code: Table<ConditionCode>,
     #[child(directory = "control_registers", part = "control_register")]
     control_registers: ControlRegisters,
-    #[child(directory = "cpuid", list = "class.yaml")]
-    cpuid: DirectoryCollection<Class>,
+    #[child(directory = "cpuid", part = "class")]
+    cpuid: CpuidClasses,
     #[child(directory = "ea", list = "profile.yaml")]
     ea: DirectoryCollection<Profile>,
     #[child(directory = "event/error_codes", list = "error_code.yaml")]
     error_codes: DirectoryCollection<ErrorCode>,
-    #[child(directory = "event", list = "class.yaml")]
-    event_classes: DirectoryCollection<EventClass>,
+    #[child(directory = "event", part = "class")]
+    event_classes: EventClasses,
     #[child(directory = "extensions", list = "extension.yaml")]
     extensions: DirectoryCollection<Extension>,
     #[child(directory = "event", part = "record")]
     frame: Record,
-    #[child(directory = "event/frame_types", list = "frame_type.yaml")]
-    frame_types: DirectoryCollection<FrameType>,
+    #[child(directory = "event/frame_types", part = "frame_type")]
+    frame_types: FrameTypes,
     #[child(directory = "instructions", list = "instruction.yaml")]
     instructions: DirectoryCollection<Instruction>,
     #[child(directory = "memory", part = "memory_order")]

@@ -17,24 +17,27 @@ pub struct Integer {
 
 impl FromYaml for IntegerLiteral {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
-        let (text, style) = context.untagged_scalar(yaml)?;
-        let value = if style == ScalarStyle::Plain {
-            if let Some(digits) = text.strip_prefix("0x") {
-                u64::from_str_radix(digits, 16).ok()
-            } else if let Some(digits) = text.strip_prefix("0b") {
-                u64::from_str_radix(digits, 2).ok()
-            } else if text.bytes().all(|byte| byte.is_ascii_digit()) {
-                text.parse().ok()
-            } else {
-                None
-            }
+        read_number(yaml, context).map(|value| Self { value })
+    }
+}
+
+/// Reads a plain decimal, `0x` or `0b` number.
+pub(crate) fn read_number(yaml: &MarkedYamlOwned, context: &Context) -> Result<u64, Failures> {
+    let (text, style) = context.untagged_scalar(yaml)?;
+    let value = if style == ScalarStyle::Plain {
+        if let Some(digits) = text.strip_prefix("0x") {
+            u64::from_str_radix(digits, 16).ok()
+        } else if let Some(digits) = text.strip_prefix("0b") {
+            u64::from_str_radix(digits, 2).ok()
+        } else if text.bytes().all(|byte| byte.is_ascii_digit()) {
+            text.parse().ok()
         } else {
             None
-        };
-        value
-            .map(|value| Self { value })
-            .ok_or_else(|| Failure::at(yaml, context, Kind::Integer(text.to_owned())).into())
-    }
+        }
+    } else {
+        None
+    };
+    value.ok_or_else(|| Failure::at(yaml, context, Kind::Integer(text.to_owned())).into())
 }
 
 impl Augmentable for Integer {

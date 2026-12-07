@@ -3,4 +3,4 @@ array:
     start: 0
     end: 31
 description: "Vector register."
-encoding_base: {Vn: "00000"}
+encoding_base: {Vn: 0b00000}

@@ -11,16 +11,16 @@ table:
   - name: B
     title: Byte
     bytes: 1
-    encoding: {SIZE_BWLQ: "00", SIZE_BW: "0"}
+    encoding: {SIZE_BWLQ: 0b00, SIZE_BW: 0b0}
   - name: W
     title: Word
     bytes: 2
-    encoding: {SIZE_BWLQ: "01", SIZE_BW: "1", SIZE_WL: "0"}
+    encoding: {SIZE_BWLQ: 0b01, SIZE_BW: 0b1, SIZE_WL: 0b0}
   - name: L
     title: Long
     bytes: 4
-    encoding: {SIZE_BWLQ: "10", SIZE_LQ: "0", SIZE_WL: "1"}
+    encoding: {SIZE_BWLQ: 0b10, SIZE_LQ: 0b0, SIZE_WL: 0b1}
   - name: Q
     title: Quad
     bytes: 8
-    encoding: {SIZE_BWLQ: "11", SIZE_LQ: "1"}
+    encoding: {SIZE_BWLQ: 0b11, SIZE_LQ: 0b1}

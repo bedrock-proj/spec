@@ -1,4 +1,4 @@
-indices: 1
+index: 1
 description: "Cache-maintenance properties."
 layout:
   pattern: "________________________________________________GGGGGGGGGGGGGGGG"

@@ -8,7 +8,7 @@ use bedrock_declaration::collection::Map as MapCollection;
 use bedrock_declaration::collection::OrderedList;
 use bedrock_declaration::declaration;
 use bedrock_declaration::layout::layout_field::LayoutField;
-use bedrock_declaration::value::bit_string::BitString;
+use bedrock_declaration::value::bit_pattern::BitPattern;
 use bedrock_declaration::value::boolean::Boolean;
 use bedrock_declaration::value::text::Format as FormatText;
 
@@ -26,7 +26,7 @@ pub struct Form<Payload = payload::Payload> {
     #[yaml(key = "opcode_space")]
     opcode_space: Space,
     #[yaml(key = "encoding")]
-    encoding: Option<BitString>,
+    encoding: Option<BitPattern>,
     #[yaml(key = "tbd")]
     tbd: Option<Boolean>,
     #[yaml(key = "operands")]

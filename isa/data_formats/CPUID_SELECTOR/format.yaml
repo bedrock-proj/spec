@@ -1,0 +1,14 @@
+title: "CPUID query selector"
+description: "A discovery class, a leaf in that class and a result index in that leaf."
+layout:
+  pattern: "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCLLLLLLLLLLLLLLLLIIIIIIIIIIIIIIII"
+  fields:
+    - name: CLASS
+      letter: C
+      description: "CPUID information class."
+    - name: LEAF
+      letter: L
+      description: "Information leaf within the selected class."
+    - name: INDEX
+      letter: I
+      description: "Result index within the selected leaf."

@@ -9,7 +9,7 @@ use bedrock_declaration::layout::layout_field::LayoutField;
 use bedrock_declaration::map::Map;
 use bedrock_declaration::set::range::Range;
 use bedrock_declaration::table::field::Field as TableField;
-use bedrock_declaration::value::bit_string::BitString;
+use bedrock_declaration::value::field_value::FieldValue;
 use bedrock_declaration::value::integer::Integer;
 use bedrock_declaration::value::text::Latex as LatexText;
 
@@ -25,9 +25,9 @@ pub struct Register {
     #[yaml(key = "array")]
     array: Option<MapCollection<Range<Integer>>>,
     #[yaml(key = "encoding")]
-    encoding: Option<Map<TableField<Register>, BitString>>,
+    encoding: Option<Map<TableField<Register>, FieldValue>>,
     #[yaml(key = "encoding_base")]
-    encoding_base: Option<Map<TableField<Register>, BitString>>,
+    encoding_base: Option<Map<TableField<Register>, FieldValue>>,
     #[yaml(key = "layout")]
     layout: Option<BitLayout>,
     #[yaml(key = "format")]

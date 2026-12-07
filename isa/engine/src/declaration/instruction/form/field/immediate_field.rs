@@ -2,7 +2,7 @@ use bedrock_declaration::declaration;
 use bedrock_declaration::reference::Reference;
 use bedrock_declaration::set::Set;
 use bedrock_declaration::value::boolean::Boolean;
-use bedrock_declaration::value::integer::Integer;
+use bedrock_declaration::value::field_value::FieldValue;
 
 use crate::declaration::instruction::operand::Operand;
 use crate::declaration::instruction::operand::width::Width;
@@ -18,7 +18,7 @@ pub struct ImmediateField {
     #[yaml(key = "value")]
     value: Option<Value>,
     #[yaml(key = "allowed")]
-    allowed: Option<Set<Integer>>,
+    allowed: Option<Set<FieldValue>>,
 }
 
 #[declaration]

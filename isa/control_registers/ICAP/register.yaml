@@ -1,5 +1,5 @@
 description: "Implemented interrupt-identity capability."
-encoding: {selector: "0000001100000000"}
+encoding: {selector: 0b0000001100000000}
 access: read_only
 layout:
   pattern: "________________________________________MMMMMMMMMMMMMMMMMMMMMMMM"

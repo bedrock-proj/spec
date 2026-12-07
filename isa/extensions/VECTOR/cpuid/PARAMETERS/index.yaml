@@ -1,4 +1,4 @@
-indices: 1
+index: 1
 description: "Vector length bound."
 layout:
   pattern: "____________________________________________________________VVVV"

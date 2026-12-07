@@ -1,5 +1,5 @@
 use bedrock_declaration::declaration;
-use bedrock_declaration::value::integer::Integer;
+use bedrock_declaration::value::field_value::FieldValue;
 use bedrock_declaration::value::text::Latex as LatexText;
 
 use crate::declaration::event::error_code::ErrorCode;
@@ -11,7 +11,7 @@ pub struct Event {
     #[yaml(key = "description")]
     description: LatexText,
     #[yaml(key = "selector")]
-    selector: Integer,
+    selector: FieldValue,
     #[yaml(key = "frame_type")]
     frame_type: FrameType,
     #[yaml(key = "saved_pc")]

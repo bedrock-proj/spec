@@ -19,7 +19,7 @@ Ten places in the YAML add to a base item and name it with `augments` (0034). In
   }
   ```
 
-- The node kinds that take additions implement it. A fragment adds to collections only (0071), so `augmented` joins collection by collection: added items follow the base item's, a name the base item already has fails, and a bit string's letters fill only its empty places. Four kinds take additions in the data:
+- The node kinds that take additions implement it. A fragment adds to collections only (0071), so `augmented` joins collection by collection: added items follow the base item's, a name the base item already has fails, and a bit pattern's letters fill only its empty places. Four kinds take additions in the data:
   - register group: adds registers (`HIDDEN` and `STATE`, 5 places);
   - event class: adds events (`EXCEPTION`, 3 places);
   - control register: a layout fragment (`UINFO`);

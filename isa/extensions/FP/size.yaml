@@ -10,14 +10,14 @@ table:
     title: Half
     bytes: 2
     format: !ref isa/extensions/FP/data_formats/BINARY16
-    encoding: {SIZE_HSD: "01", SIZE_TZZ_HSD: "101"}
+    encoding: {SIZE_HSD: 0b01, SIZE_TZZ_HSD: 0b101}
   - name: S
     title: Single
     bytes: 4
     format: !ref isa/extensions/FP/data_formats/BINARY32
-    encoding: {SIZE_SD: "0", SIZE_HSD: "10", SIZE_TZZ_HSD: "110"}
+    encoding: {SIZE_SD: 0b0, SIZE_HSD: 0b10, SIZE_TZZ_HSD: 0b110}
   - name: D
     title: Double
     bytes: 8
     format: !ref isa/extensions/FP/data_formats/BINARY64
-    encoding: {SIZE_SD: "1", SIZE_HSD: "11", SIZE_TZZ_HSD: "111"}
+    encoding: {SIZE_SD: 0b1, SIZE_HSD: 0b11, SIZE_TZZ_HSD: 0b111}

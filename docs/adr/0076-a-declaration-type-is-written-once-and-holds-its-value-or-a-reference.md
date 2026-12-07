@@ -21,7 +21,7 @@ A place that takes a `T` also takes a reference to something that yields a `T`, 
   - a `!ref` scalar is a reference by path (0033);
   - an untagged scalar at a record place, or at a place chosen by a tag key, is a reference by name, looked up from the base its place gives (0061, 0075);
   - anything else is the literal form.
-- A value type whose literal is one scalar (`Integer`, `Boolean`, `Letter`, `BitString`, LaTeX and math text) takes `#[declaration(scalar)]`: its literal's reading is written by hand, and the macro gives out the enum and the reference branch.
+- A value type whose literal is one scalar (`Integer`, `FieldValue`, `Boolean`, `Letter`, `BitPattern`, LaTeX and math text) takes `#[declaration(scalar)]`: its literal's reading is written by hand, and the macro gives out the enum and the reference branch.
 - A value's addition is `Nothing`, an enum with no branches: a fragment that writes a value fails (0071).
 - A directory collection's key defaults to `Name`, the name of the item's directory.
 

@@ -12,8 +12,9 @@ use bedrock_declaration::reference::Reference;
 use bedrock_declaration::reference::path::Path as ReferencePath;
 use bedrock_declaration::set::Set;
 use bedrock_declaration::set::range::Range;
-use bedrock_declaration::value::bit_string::BitString;
+use bedrock_declaration::value::bit_pattern::BitPattern;
 use bedrock_declaration::value::boolean::Boolean;
+use bedrock_declaration::value::field_value::FieldValue;
 use bedrock_declaration::value::integer::Integer;
 use bedrock_declaration::value::letter::Letter;
 use bedrock_declaration::value::text::{Format, Latex};
@@ -207,6 +208,18 @@ fn an_integer_is_decimal_hexadecimal_or_binary_up_to_64_bits() {
 }
 
 #[test]
+fn a_field_value_is_a_number_and_a_quoted_bit_string_fails() {
+    let FieldValue::Literal(value) = read::<FieldValue>("0b0101").expect("a field value") else {
+        panic!("a literal");
+    };
+    assert_eq!(*value.value(), 5);
+    assert_eq!(
+        failure_kinds::<FieldValue>("\"0101\""),
+        [Kind::Integer("0101".to_owned())]
+    );
+}
+
+#[test]
 fn a_quoted_or_negative_integer_fails() {
     assert_eq!(
         failure_kinds::<Integer>("'5'"),
@@ -251,7 +264,7 @@ fn a_reference_has_a_path_and_the_tag_ref() {
 }
 
 #[test]
-fn booleans_letters_and_bit_strings_read_their_characters() {
+fn booleans_letters_and_bit_patterns_read_their_characters() {
     assert!(matches!(
         read::<Boolean>("true").expect("a boolean"),
         Boolean::Literal(_)
@@ -268,11 +281,11 @@ fn booleans_letters_and_bit_strings_read_their_characters() {
         failure_kinds::<Letter>("TT"),
         [Kind::Letter("TT".to_owned())]
     );
-    let BitString::Literal(bits) = read::<BitString>("\"01_aZ\"").expect("a bit string") else {
+    let BitPattern::Literal(bits) = read::<BitPattern>("\"01_aZ\"").expect("a bit pattern") else {
         panic!("a literal");
     };
     assert_eq!(bits.bits().len(), 5);
-    assert_eq!(failure_kinds::<BitString>("\"012\""), [Kind::Bit('2')]);
+    assert_eq!(failure_kinds::<BitPattern>("\"012\""), [Kind::Bit('2')]);
 }
 
 #[test]

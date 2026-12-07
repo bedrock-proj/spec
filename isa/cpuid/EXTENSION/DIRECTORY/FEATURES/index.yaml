@@ -1,4 +1,4 @@
-indices: 1
+index: 1
 description: "Optional-extension availability bits."
 layout:
   pattern: "__________________________________________________________CWEVPF"

@@ -1,5 +1,5 @@
 description: "User-origin outer-event code."
-encoding: {selector: "0000000100001111"}
+encoding: {selector: 0b0000000100001111}
 layout:
   pattern: "________________________________EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
   fields:

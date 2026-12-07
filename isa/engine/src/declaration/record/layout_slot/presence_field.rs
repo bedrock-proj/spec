@@ -1,6 +1,6 @@
 use bedrock_declaration::declaration;
 use bedrock_declaration::set::Set;
-use bedrock_declaration::value::integer::Integer;
+use bedrock_declaration::value::field_value::FieldValue;
 
 use crate::declaration::record::Slot;
 
@@ -9,5 +9,5 @@ pub struct PresenceField {
     #[yaml(key = "slots")]
     slots: Set<Slot>,
     #[yaml(key = "initial")]
-    initial: Integer,
+    initial: FieldValue,
 }
