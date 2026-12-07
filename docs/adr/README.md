@@ -47,3 +47,13 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0041 | [A same-file check fails at its place](0041-a-failure-is-at-its-place.md) | Accepted |
 | 0042 | [A declaration is the AST of one file](0042-a-declaration-is-one-files-ast.md) | Accepted |
 | 0043 | [The node tree joins the modules and checks what crosses files](0043-the-node-tree.md) | Accepted |
+| 0044 | [The engine is Rust, with crates beside the data](0044-the-engine-is-rust-with-crates-beside-the-data.md) | Accepted |
+| 0045 | [YAML is read by saphyr and `FromYaml`](0045-yaml-is-read-by-saphyr-and-fromyaml.md) | Accepted |
+| 0046 | [References know their kind and keep their target](0046-references-know-their-kind-and-keep-their-target.md) | Accepted |
+| 0047 | [Extensions widen places with open declarations](0047-extensions-widen-places-with-open-declarations.md) | Accepted |
+| 0048 | [One `Augment` trait joins additions](0048-one-augment-trait-joins-additions.md) | Accepted |
+| 0049 | [Nodes are stored per kind](0049-nodes-are-stored-per-kind.md) | Accepted |
+| 0050 | [Failures use thiserror and miette](0050-failures-use-thiserror-and-miette.md) | Accepted |
+| 0051 | [Types and names](0051-types-and-names.md) | Accepted |
+| 0052 | [Method names](0052-method-names.md) | Accepted |
+| 0053 | [No identifier becomes a string](0053-no-identifier-becomes-a-string.md) | Accepted |

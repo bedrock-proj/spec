@@ -1,0 +1,73 @@
+# 0044. The engine is Rust, with crates beside the data
+
+Status: Accepted
+Date: 2026-12-07
+Source: Conversation of 2026-12-07 (session c7c8f8f5), design approved 2026-12-07
+
+## Context
+
+The Python engine was deleted in commit 858d57ba5. It worked, but the user found its structure bad:
+
+1. Reference kinds were spread through the node code, and a resolved target was kept nowhere; each use searched again.
+2. One "no module" value meant both the base module and the ABIs.
+3. Four separate pieces of code joined what an extension adds to a base item.
+4. One node type for modules did too much.
+5. A path part was written twice, as a literal and in the child mark.
+6. A mutable field could not be narrowed in a subtype, which forced freeze and covariance workarounds.
+7. The ABI entry point changed the tree it was given.
+8. Tables found objects by their identity (template registers, reference owners).
+9. The extension node had special handling.
+
+The end of the work is the generators of the ten final products. `memory_order.yaml` exists in both `isa/` and `c/abi/` with different schemas. Most extension YAML uses the base's kinds; some kinds exist only in an extension (`float_condition` in FP, `landing` in CFI).
+
+## Decision
+
+- The engine is written in Rust, and its structure is designed again; the deleted engine's structure and tests are not consulted. Each of the problems above must be impossible in the new structure.
+- The root `Cargo.toml` is a workspace. Each crate sits beside the data it reads:
+
+| Directory | Crate | Holds | Depends on |
+|---|---|---|---|
+| `engine/declaration/` | `bedrock_declaration` | Step 1, `FromYaml` with its reading context and failures, and the shared declaration types (text, assembly code, bit strings, `Reference<K>`, `Id<K>`, `Resolve<K>`, reference sets, integer sets, layouts and layout fields, enumerated values, list collections) | `bedrock_derive` |
+| `engine/derive/` | `bedrock_derive` | The proc-macro `#[derive(FromYaml)]`; a proc-macro needs a crate of its own | |
+| `isa/engine/` | `bedrock_isa` | The base module's declarations, and the marker types of the kinds the base defines | `bedrock_declaration` |
+| `isa/extensions/<X>/engine/` | `bedrock_cfi`, `bedrock_fp`, `bedrock_fptransa`, `bedrock_vector`, `bedrock_vectorfp` | That extension's declarations, and the marker types of the kinds it defines first | `bedrock_isa` and the extension crates in its `depends` only |
+| `engine/assembly/` | `bedrock_assembly` | The ISA node types, the closed `NodeId`, building the ISA tree (passes 1 and 2), the `Augment` trait and its implementations, step 3 failure kinds, the checks across modules | Every ISA crate |
+| `elf/engine/` | `bedrock_elf` | The ELF ABI's declarations and nodes, the `elf` root | `bedrock_assembly` |
+| `c/abi/engine/` | `bedrock_c_abi` | The C ABI's declarations and nodes, the `c/abi` root | `bedrock_elf` |
+
+- A module crate holds declarations only, no nodes. A kind an extension widens (FP's `STATE/FFLAGS` takes `role: fflags`, which only FP accepts, and is a child of the base `STATE` group) is one node kind without the base knowing the extension only if its node type is in a crate that knows every module: the assembly crate (0049). The ELF and C ABI nodes are in their own crates.
+- WAIT has no kind of its own and no crate. What it adds (instructions) is read with base types, and the assembly crate attaches it.
+- An extension depends on the base and on the extensions in its `depends` only. Cargo's dependencies enforce this; there is no separate check.
+- The ABI crates are above the assembly crate: assembly ← elf ← c_abi. An ABI reference points at the assembly crate's closed enums.
+- There is no shared node crate. `Resolve<K>` is in `bedrock_declaration`, since `Reference<K>::resolve` uses it. `Augment` is in the assembly crate, since its implementations and the loop that uses it are there. The step 3 failure kinds are in the assembly crate, since the ABI crates depend on it.
+- A generator sits above the crate whose tree it reads; one that needs all three roots sits above `bedrock_c_abi`. The generators are designed separately.
+- Tools: `rustfmt`, and `clippy` with `-D warnings` and `clippy::pedantic` on. Edition 2024, a stable toolchain pinned in `rust-toolchain.toml`. Unit tests are in each crate; the test that reads the 885 real files is an integration test of `bedrock_c_abi`; failure cases are inline YAML pieces or a copy of the data changed with `tempfile`; tests use `rstest`, and `insta` where needed.
+
+Decided by the user: Rust and a new structure; the crates beside the data, the base in the same shape as an extension, and ELF and C ABI each under their own directory; module crates without nodes; ELF and C ABI nodes in their own crates; the ABI crates above the assembly crate. The rest of this record is the design the user approved on 2026-12-07.
+
+The builder's calls: the three crates under `engine/` and their names (`bedrock_declaration`, `bedrock_derive`, `bedrock_assembly`); no shared node crate; an ISA crate is named `bedrock_<directory in lower case>`; `clippy::pedantic` on.
+
+## Options considered
+
+Which language: not recorded.
+
+Where the crates sit:
+
+| Criterion | Beside the data | One `crates/` at the root |
+|---|---|---|
+| One extension's code | In its directory | Split: its data in `isa/extensions/<X>/`, its code in `crates/` |
+| Adding or removing an extension | One directory | Its code in `crates/` handled separately |
+| Taking a specification directory away | Its code goes with it | Its code stays |
+
+Where the ABI crates sit:
+
+| Criterion | Above the assembly crate | Below the assembly crate |
+|---|---|---|
+| How an ABI sees ISA nodes | The assembly crate's closed enums | Traits in the base ("the instruction / register … of some module"), seen as `dyn` |
+| Fields only an extension has | Reached | Not reached |
+| Traits | None for this | One more for each kind |
+
+## Consequences
+
+- The base crate never names an extension crate; Cargo rejects the dependency.
+- Step 3's ISA tree is built in the assembly crate, and the ABI crates add their roots above it (0049).
