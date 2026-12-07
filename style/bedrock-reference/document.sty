@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{bedrock-reference/document}[2026/12/04 Bedrock reference document geometry, fonts, headings, and front matter]
+\ProvidesPackage{bedrock-reference/document}[2026/12/07 Bedrock reference document geometry, fonts, headings, front matter, and chapter assembly]
 
 \RequirePackage[T1]{fontenc}
 \RequirePackage{helvet}
@@ -18,6 +18,7 @@
 \RequirePackage{titlesec}
 \RequirePackage[table]{xcolor}
 \RequirePackage{hyperref}
+\RequirePackage{import}
 
 \providecommand{\BedrockArchitectureName}{Bedrock}
 \providecommand{\BedrockDocumentTitle}{Bedrock Reference}
@@ -120,5 +121,35 @@
     \clearpage
   }%
   \pagenumbering{arabic}}
+
+% A root names each chapter in order with \BedrockChapter. Each extension's chapters.tex,
+% read by \BedrockExtension in the preamble, declares the sections it adds to a chapter
+% (\BedrockSection) and the chapters it adds (\BedrockNewChapter). Paths are relative to
+% the file that names them.
+\newcommand{\bedrock@extension}{}
+\newcommand{\bedrock@extension@chapters}{}
+\newcommand{\bedrock@extended@chapters}{}
+\newcommand{\BedrockExtension}[1]{%
+  \def\bedrock@extension{#1}%
+  \subimport{#1}{chapters}}
+\@onlypreamble\BedrockExtension
+\newcommand{\BedrockSection}[2]{%
+  \ifcsdef{bedrock@sections@#1}{}{\listgadd{\bedrock@extended@chapters}{#1}}%
+  \csxappto{bedrock@sections@#1}{\noexpand\subimport{\bedrock@extension}{#2}}}
+\@onlypreamble\BedrockSection
+\newcommand{\BedrockNewChapter}[1]{%
+  \xappto\bedrock@extension@chapters{\noexpand\clearpage\noexpand\subimport{\bedrock@extension}{#1}}}
+\@onlypreamble\BedrockNewChapter
+\newcommand{\BedrockChapter}[2]{%
+  \clearpage
+  \subimport{#1}{#2}%
+  \csuse{bedrock@sections@#2}%
+  \csgdef{bedrock@chapter@#2}{}}
+\newcommand{\BedrockExtensionChapters}{\bedrock@extension@chapters}
+\newcommand{\bedrock@check@chapter}[1]{%
+  \ifcsdef{bedrock@chapter@#1}{}{%
+    \PackageError{bedrock-reference}{An extension adds sections to chapter `#1', which the document does not have}
+      {Name the chapter with \protect\BedrockChapter, or correct the name in \protect\BedrockSection.}}}
+\AtEndDocument{\forlistloop{\bedrock@check@chapter}{\bedrock@extended@chapters}}
 
 \endinput

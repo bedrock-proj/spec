@@ -1,0 +1,33 @@
+\documentclass[10pt,twoside]{article}
+\newcommand{\BedrockDocumentTitle}{Bedrock Programmer's Reference Manual}
+\newcommand{\BedrockRunningTitle}{PROGRAMMER'S REFERENCE MANUAL}
+\usepackage{bedrock-reference}
+\input{references}
+\BedrockTerms{terms}
+\input{extension_list}
+\begin{document}
+\BedrockMakeTitlePage{Bedrock Programmer's Reference Manual}{}{}
+\BedrockFrontMatter
+\BedrockChapter{chapters/}{overview}
+\BedrockChapter{chapters/}{terminology}
+\BedrockChapter{chapters/}{registers}
+\BedrockChapter{chapters/}{data_formats}
+\BedrockChapter{chapters/}{control_registers}
+\BedrockChapter{chapters/}{encoding}
+\BedrockChapter{chapters/}{effective_address}
+\BedrockChapter{chapters/}{address_translation}
+\BedrockChapter{chapters/}{memory_model}
+\BedrockChapter{chapters/}{instruction_execution}
+\BedrockChapter{chapters/}{flags}
+\BedrockChapter{chapters/}{repeated_scalar_execution}
+\BedrockChapter{chapters/}{privileged_execution}
+\BedrockChapter{chapters/}{time}
+\BedrockChapter{chapters/}{events}
+\BedrockChapter{chapters/}{debug}
+\BedrockChapter{chapters/}{cpuid}
+\BedrockChapter{chapters/}{state_records}
+\BedrockChapter{chapters/}{instruction_reference}
+\appendix
+\BedrockChapter{chapters/}{field_index}
+\BedrockExtensionChapters
+\end{document}

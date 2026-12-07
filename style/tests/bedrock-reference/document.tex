@@ -2,6 +2,7 @@
 \newcommand{\BedrockDocumentTitle}{Bedrock Document Style Test}
 \newcommand{\BedrockRunningTitle}{DOCUMENT TEST}
 \usepackage{bedrock-reference}
+\BedrockExtension{tests/bedrock-reference/document/extension/}
 \begin{document}
 \BedrockMakeTitlePage{Document Style Test}{Subtitle Line}{Revision 1}
 \BedrockFrontMatter
@@ -16,4 +17,6 @@ Paragraph text using the Bedrock page geometry, Helvetica body font, running hea
 Subsection text.
 \subsubsection{Subsubsection Layout}
 Subsubsection text under part, section, and subsection headings.
+\BedrockChapter{tests/bedrock-reference/document/chapters/}{base}
+\BedrockExtensionChapters
 \end{document}
