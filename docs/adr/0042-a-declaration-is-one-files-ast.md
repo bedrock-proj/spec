@@ -16,9 +16,10 @@ The three top directories, `isa/`, `elf/` and `c/abi/`, have no file of their ow
 
 The user decided:
 
-- A declaration is the AST of one file. It has its own file, or none. A declaration with no file holds only children: `isa/`, `elf/`, `c/abi/`, `isa/event/`, `isa/registers/`, an extension's directory and others.
+- A declaration is the AST of one file. It has its own file, or none. A declaration with no file holds only children: `isa/`, `elf/`, `c/abi/`, an extension's directory and others.
 - The same file name can be different types in different directories: `isa/registers/GENERAL/register.yaml` is a list, `isa/registers/GENERAL/R{n}/register.yaml` a register. The child field above it says which.
-- A child is a field. Its type is the child's declaration type, required or optional. The field gives the child's directory, relative to the parent's (`.` for the same one). The file is the child type's own file.
+- A child is a field. Its type is the child's declaration type, required or optional. The field gives the child's directory, relative to the parent's (`.` for the same one). The file is the child type's own file. A table's file is named by the field that holds it (0058).
+- A child's directory may be more than one level below its parent's (`registers/formats`). A module holds the children of its `registers/` and `event/` directories itself; those directories have no declaration of their own. The user made this change on 2026-12-07.
 - An optional child whose file is absent is none. A required child whose file is absent is an error. A child field takes no key in its parent's file; a YAML key for it is an error.
 - A list file holds its items: each name in the list is an item, read at `<name>/` from the item type's file. The names come from the list's data.
 - Locations and kinds come only from the types. Nothing is derived from a name or from whether a file exists.
@@ -32,6 +33,7 @@ The builder's calls, which the user approved with the design:
 
 - A file that is not YAML, or whose root has the wrong shape, has nothing below it read; a list file's item names are then unknown. No directory is searched.
 - A listed name whose directory or file is absent is a missing required child. A directory the list does not name is not checked: finding one would mean searching the directory and telling it from the other child directories there.
+- Each crate's module declaration is `module::Module` (the base, FP, VECTOR, CFI). The base declaration whose only child is `instructions/` is `instructions::Instructions<Instruction>`, generic over the instruction type: WAIT uses it as it is, FPTRANSA and VECTORFP with their instruction types. The user approved these names on 2026-12-07.
 
 Decided by the user; the builder's calls are listed above.
 
@@ -50,6 +52,15 @@ Directories with no file of their own, `isa/`, `elf/` and `c/abi/` (the user cho
 |---|---|---|---|
 | YAML | Changed; the freeze would be lifted | Unchanged | Unchanged |
 | What the root is | A declaration of the new file | A root of its own, apart from the declarations | A declaration like the others |
+
+The directories `registers/` and `event/` of a module, which have no file of their own (the user chose B on 2026-12-07):
+
+| Criterion | A. A declaration for each directory | B. The module holds their children |
+|---|---|---|
+| Types | One for `registers/`, one for the base `event/`, one for an extension's `event/` | None |
+| The module's children | One for each directory | One for each child of the two directories (`registers`, `register_formats`, `event_classes`, `error_codes`, `frame`, `frame_types`) |
+| A child's directory | One level (`formats`, `error_codes`) | Up to two levels (`registers/formats`, `event/error_codes`) |
+| Paths (0043) | The same | The same |
 
 Files that exist in some directories only, such as an event's `error_code.yaml` (the user chose C):
 

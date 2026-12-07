@@ -10,7 +10,7 @@ In FPTRANSA's `accuracy_contract`, `reference`, `domain`, `special_values` and `
 
 ## Decision
 
-`anchors`' `source` and `result` and `properties`' `over` and `range` are LaTeX math written without `$`, like `notation`. The words the renderer replaced become LaTeX: `inf` to `\infty`, `pi` to `\pi`, `sqrt(2)` to `\sqrt{2}`. 53 places.
+`anchors`' `source` and `result` and `properties`' `over` and `range` are LaTeX math written without `$`. The words the renderer replaced become LaTeX: `inf` to `\infty`, `pi` to `\pi`, `sqrt(2)` to `\sqrt{2}`. 53 places.
 
 Decided by the user, who first said the accuracy contract is LaTeX and pointed to the built document, then said to change the values to LaTeX.
 

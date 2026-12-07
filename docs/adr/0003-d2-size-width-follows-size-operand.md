@@ -22,4 +22,4 @@ Not recorded. The user stated the meaning; no alternatives were laid out.
 
 ## Consequences
 
-- With D7, the lookup is the same as for every other operand name: the root `operands` (D7).
+- With D7, the lookup is the same as for every other operand name: the form's `operands`, then the root `operands` (0059).

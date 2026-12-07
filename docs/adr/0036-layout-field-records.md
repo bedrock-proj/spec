@@ -8,7 +8,7 @@ Source: Engine structure design §3; conversation of 2026-12-06 (session 27bc215
 
 The inventory writes the page table's linear address field as `{name, letter, kind}` with no description (D22). The engine then read it as the common layout field, so the linear address field took `description`, `values` and the other common keys, and the common field's `description` had become optional (it was required before). Context layout fields (cpuid index, event frame, state record) always have `kind` in the data, while general layout fields have none; one record with an optional `kind` cannot say "required in context, absent in general".
 
-Instruction and EA form fields are written in the YAML as layout field lists (D5), but form fields use `operand` instead of `name` (D7), have no description, take `value` as a word {bitmap, enumeration} and `allowed` as an integer set or a name set; EA fields have no description and take `allowed` as a name list. A shared parent for `letter` alone would group by shape (0051).
+Instruction and EA form fields are maps keyed by letter (0059), not layout field lists; form fields use `operand` instead of `name` (D7), have no description, take `value` as a word {bitmap, enumeration} and `allowed` as an integer set or a name set; EA fields have no description and take `allowed` as a name list.
 
 ## Decision
 

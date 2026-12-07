@@ -6,9 +6,9 @@ Source: Engine structure design ("How an extension widens the base", §3, §6); 
 
 ## Context
 
-Extensions add keys to base records (instruction `fflags`, `accuracy_contract`; fixed `base`, `index`, `displacement`, `stride`, `scaled`; payload `values`; size `format`), add words to base places (register `role: fflags`, EA form `kind: float_immediate`, fixed `kind: address`, payload `kind: float_constant` and `displacement`), and add a branch (size `bytes: {field, unit}`). VECTORFP stands on FP and VECTOR (0020). The base must not know extensions, each extension writes its own additions in its own place, and the types should match the inventory one to one (0051).
+Extensions add keys to base records (instruction `fflags`, `accuracy_contract`; fixed `base`, `index`, `displacement`, `stride`, `scaled`; payload `values`; size `format`), add words to base places (EA form `kind: float_immediate`, payload `kind: float_constant`). VECTORFP stands on FP and VECTOR (0020). The base must not know extensions, each extension writes its own additions in its own place, and the types should match the inventory one to one (0051).
 
-The design gave the fixed `kind: address` branch and the payload `kind: displacement` branch to VECTOR. They were in the base, so the base instruction accepted these VECTOR words and FP's payload accepted `displacement`. Only VECTOR instructions use them (2 places each); VECTORFP does not, and uses only the FP key `fflags` (30 places).
+The design gave the fixed address branch and the payload `kind: displacement` branch to VECTOR. They were in the base, so the base instruction accepted these VECTOR words and FP's payload accepted `displacement`. Only VECTOR instructions use them (2 places each); VECTORFP does not, and uses only the FP key `fflags` (30 places).
 
 ## Decision
 
@@ -16,7 +16,8 @@ The design gave the fixed `kind: address` branch and the payload `kind: displace
 - The base's types reject extension keys and words; an extension's types take only its own and those of the extensions it depends on. No separate check function: a file that breaks ownership fails when it is read.
 - The base knows no extension; an extension knows only the extensions in its `depends`.
 - VECTORFP takes exactly the keys and words of FP and VECTOR. A test checks it.
-- The fixed `kind: address` branch and the payload `kind: displacement` branch are VECTOR's. The base rejects them, and FP's payload takes no `displacement`. VECTOR instructions are read with VECTOR's types.
+- VECTOR's gather and scatter forms write their address in `syntax`; `fixed` has no address keys (0066).
+- The payload `kind: displacement` is the base's: base relative targets use it (0060).
 
 How a type takes the words and keys of its module is 0047.
 

@@ -19,12 +19,12 @@ Ten places in the YAML add to a base item and name it with `augments` (0034). In
   }
   ```
 
-- Four kinds implement it:
+- The node kinds that take additions implement it. A fragment adds to collections only (0071), so `augmented` joins collection by collection: added items follow the base item's, a name the base item already has fails, and a bit string's letters fill only its empty places. Four kinds take additions in the data:
   - register group: adds registers (`HIDDEN` and `STATE`, 5 places);
   - event class: adds events (`EXCEPTION`, 3 places);
   - control register: a layout fragment (`UINFO`);
   - event frame slot: a slot layout fragment (`FRAME_CONTROL`).
-- The trait, its four implementations and the `Addition` types are in the assembly crate with the node types (0044). An `Addition` holds borrows of the added declarations and their module, so it can hold an extension's declaration type (an FP register) while the base knows no extension.
+- The trait, its implementations and the `Addition` types are in the assembly crate with the node types (0044). An `Addition` holds borrows of the added declarations and their module, so it can hold an extension's declaration type (an FP register) while the base knows no extension.
 - One loop in the assembly crate, in module order, resolves the `augments` references and puts `augmented` nodes in place of their targets. That loop keeps the rules of 0043 listed above.
 - Joining needs the target, so pass 1 resolves the ten `augments` references itself, seen from the base. Pass 2 does not resolve them again (0046).
 

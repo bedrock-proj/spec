@@ -12,8 +12,8 @@ The schema inventory gives, for every kind of YAML file, every place and its typ
 
 Types:
 
-- A record of the inventory is one type and a place is one field. A record the inventory writes as one is not split by key combinations or by `kind` words; which keys go with which `kind` is not in the inventory, so the types do not check it.
-- Branches exist only where the inventory writes `A | B`, as an enum. A branch that is a record is a type in a file of its own; the enum is in the file of the type that has the place.
+- A record of the inventory is one type and a place is one field. A record the inventory writes as one is not split by key combinations.
+- Branches exist only where the inventory writes `A | B`, as an enum: told apart by a key, or by the word of `kind` where the inventory gives each word its keys (form fields and payload items, 0062). A branch that is a record is a type in a file of its own; the enum is in the file of the type that has the place.
 - The inventory's shared types are made once, in `bedrock_declaration` (0044).
 - No constraint goes into a type that the inventory does not state.
 - No shared type is made because fields repeat; a parent needs an is-a relation and code that uses it.
@@ -44,5 +44,5 @@ The design names these alternatives without their costs:
 
 ## Consequences
 
-- Two modules' types of one kind have the same short name in different paths (`isa::Role`, `fp::Role`).
+- Two modules' types of one kind have the same short name in different paths (`isa::Role`, `fp::Role`: each module's `registers/role.yaml`, 0011).
 - A field whose YAML key is a Rust keyword names its key in an attribute (0045).

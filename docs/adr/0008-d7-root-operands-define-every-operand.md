@@ -10,7 +10,7 @@ Operands came into being in three places: a field's `name`, a key of `fixed` and
 
 ## Decision
 
-The root `operands` define the operands. The items of a form's `fields`, `fixed` and `payload` point at a definition with `operand:`, and a form may use only some operands. `size` is an operand too: the 282 instructions with a `size` item get a `size` description in `operands` (D18). Every name inside a form (`syntax` placeholders, `width`, `repcc_observes`, `overlaps` and `sums`, the `base`, `index`, `displacement` and `stride` of `fixed`, `flags.read.condition`) is looked up in the root `operands`.
+The root `operands` define the operands; a form's `operands` may also define some (0059). The items of a form's `fields`, `fixed` and `payload` point at a definition with `operand:`, and a form may use only some operands. `size` is an operand too: the 282 instructions with a `size` item get a `size` description in `operands` (D18). Every name inside a form (`syntax` placeholders, `width`, `repcc_observes`, `overlaps` and `sums`, `flags.read.condition`) is looked up by the scopes of 0059: a form's `operands`, then the root's.
 
 Decided by the user: the root definition, with the YAML changed, and `size` as an operand (option 1).
 

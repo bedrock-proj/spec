@@ -10,7 +10,7 @@ got, tlsdesc and plt hold assembly statements as strings ("MOV.Q [PC + symbol@go
 
 ## Decision
 
-The assembly statements (got `relaxations` `original` and `relaxed`, 8; tlsdesc `sequences` `descriptor`, `relaxed` and `call.assembly`, 6; the instructions of plt `forms`, 3; plt `padding`, 1) have an assembly code type, not text. For now step 2 keeps the string and does not resolve the instructions, registers or notations in it. An instruction's `syntax` is a template with operand placeholders and is not this type.
+The assembly statements (got `relaxations` `original` and `relaxed`, 8; tlsdesc `sequences` `descriptor`, `relaxed` and `call.assembly`, 6; the instructions of plt `forms`, 3; plt `padding`, 1) have an assembly code type, not text. For now step 2 keeps the string and does not resolve the instructions, registers or notations in it. An instruction's `syntax` is a template with operand placeholders and is not this type; it is format text (0064).
 
 Decided by the user. The user first chose text (option 1), then said that anything written as an assembly instruction should not stay a string but be an assembly code type that does nothing for now; `padding` the same (option 1 of the padding question).
 
@@ -38,4 +38,5 @@ The statements:
 
 ## Consequences
 
+- The type is `value::text::Assembly` in `bedrock_declaration`, read as its string (0044).
 - The engine has one shared assembly string type.

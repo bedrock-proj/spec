@@ -29,4 +29,5 @@ The user ruled out option 3 (no new names); the follow-up asked between 2 and 1 
 
 ## Consequences
 
+- The helper's places name their base: `#[yaml(key = "returns", base = "c/abi/types")]`, and the same on `parameters` (0061). Each string is read as a name under `c/abi/types`.
 - The lookup crosses files and is outside the same-file checks (0040). Step 3 checks that every C type a helper returns or takes is the `name` of a type in `c/abi/types`, not an alias.

@@ -9,16 +9,15 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0003 | [D2: `width: size` follows the form's size operand](0003-d2-size-width-follows-size-operand.md) | Accepted |
 | 0004 | [D3: `variants[].bytes` sets the byte count of the payload item of the same key](0004-d3-variant-bytes-size-payload.md) | Accepted |
 | 0005 | [D4: A payload item carries its byte count](0005-d4-payload-carries-its-byte-count.md) | Accepted |
-| 0006 | [D5: Encoding fields are written as layout field lists](0006-d5-encoding-fields-are-layout-field-lists.md) | Accepted |
 | 0007 | [D6: A form whose encoding is not decided is `tbd: true`](0007-d6-unencoded-forms-are-tbd.md) | Accepted |
 | 0008 | [D7: The instruction's root `operands` define every operand](0008-d7-root-operands-define-every-operand.md) | Accepted |
 | 0009 | [D8: `fixed` and `payload` are lists of items with `operand`](0009-d8-fixed-and-payload-are-operand-lists.md) | Accepted |
 | 0010 | [D9: `computed` in `repcc_observes` is a reserved word](0010-d9-computed-is-a-reserved-word.md) | Accepted |
-| 0011 | [D10: Flag names are fields of the register with that role](0011-d10-flag-names-come-from-the-role-register.md) | Accepted |
+| 0011 | [D10: Flag names are fields of the register the module names for them](0011-d10-flag-names-come-from-the-role-register.md) | Accepted |
 | 0012 | [D11: An instruction alias names the operand it fixes](0012-d11-instruction-aliases-fix-a-table-operand.md) | Accepted |
-| 0013 | [D12: Places that point at a field by its letter keep the letter](0013-d12-letter-references-stay-letters.md) | Accepted |
+| 0013 | [D12: The place that points at a field by its letter keeps the letter](0013-d12-letter-references-stay-letters.md) | Accepted |
 | 0014 | [D13: An unnamed register slot takes its register's name](0014-d13-register-slots-take-register-names.md) | Accepted |
-| 0015 | [D14: A page table descriptor's names resolve in its own layout](0015-d14-descriptor-names-resolve-in-its-layout.md) | Accepted |
+| 0015 | [D14: A page table descriptor marks its fields' roles with `kind`](0015-d14-descriptor-field-roles-are-kinds.md) | Accepted |
 | 0016 | [D15: Helper C types stay strings and resolve by name](0016-d15-helper-c-types-resolve-by-name.md) | Accepted |
 | 0017 | [D16: Assembly statements have an assembly code type](0017-d16-assembly-code-type.md) | Accepted |
 | 0018 | [D17: plt forms are a list with a property-bit selector](0018-d17-plt-forms-list-collection.md) | Accepted |
@@ -38,7 +37,6 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0032 | [Step 2 reads D6, D11 and the form letters strictly](0032-step-2-reads-d6-d11-and-form-letters-strictly.md) | Accepted |
 | 0033 | [References carry a `!ref` tag](0033-references-carry-a-ref-tag.md) | Accepted |
 | 0034 | [An extension's addition to a base item names it with `augments`](0034-augments-names-the-base-item.md) | Accepted |
-| 0035 | [Fragment files have fragment types](0035-fragment-files.md) | Accepted |
 | 0036 | [Layout fields: the linear address field is its own record](0036-layout-field-records.md) | Accepted |
 | 0037 | [Extensions own their words and keys](0037-extensions-own-their-words-and-keys.md) | Accepted |
 | 0038 | [A key chooses a branch](0038-a-key-chooses-a-branch.md) | Accepted |
@@ -57,3 +55,28 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0051 | [Types and names](0051-types-and-names.md) | Accepted |
 | 0052 | [Method names](0052-method-names.md) | Accepted |
 | 0053 | [No identifier becomes a string](0053-no-identifier-becomes-a-string.md) | Accepted |
+| 0054 | [Word means only the size W](0054-word-means-only-the-size-w.md) | Accepted |
+| 0055 | [The framings are invariants](0055-the-framings-are-invariants.md) | Accepted |
+| 0056 | [Stack records, state records and the event frame are records](0056-stack-records-state-records-and-the-event-frame-are-records.md) | Accepted |
+| 0057 | [A control register is a register](0057-a-control-register-is-a-register.md) | Accepted |
+| 0058 | [A table encodes its entries in named fields](0058-a-table-encodes-its-entries-in-named-fields.md) | Accepted |
+| 0059 | [Form fields are keyed by their letter](0059-form-fields-are-keyed-by-their-letter.md) | Accepted |
+| 0060 | [An operand's role is apart from its encoding](0060-an-operand-s-role-is-apart-from-its-encoding.md) | Accepted |
+| 0061 | [A reference may be relative to a base its place names](0061-a-reference-may-be-relative-to-a-base-its-place-names.md) | Accepted |
+| 0062 | [A form item's kind chooses its record](0062-a-form-item-s-kind-chooses-its-record.md) | Accepted |
+| 0063 | [A map's keys name what exists](0063-a-map-s-keys-name-what-exists.md) | Accepted |
+| 0064 | [Text with placeholders is format text](0064-text-with-placeholders-is-format-text.md) | Accepted |
+| 0065 | [An autoupdate writes only its direction](0065-an-autoupdate-writes-only-its-direction.md) | Accepted |
+| 0066 | [A gather or scatter address is written in its syntax](0066-a-gather-or-scatter-address-is-written-in-its-syntax.md) | Accepted |
+| 0067 | [A size the encoding selects is a table field](0067-a-size-the-encoding-selects-is-a-table-field.md) | Accepted |
+| 0068 | [An implementation-given register width is a word](0068-an-implementation-given-register-width-is-a-word.md) | Accepted |
+| 0069 | [An accuracy contract has no notation](0069-an-accuracy-contract-has-no-notation.md) | Accepted |
+| 0070 | [An anchor's results are keyed by operand](0070-an-anchor-s-results-are-keyed-by-operand.md) | Accepted |
+| 0071 | [An extension adds to any collection with a fragment](0071-an-extension-adds-to-any-collection-with-a-fragment.md) | Accepted |
+| 0072 | [A register names a shared format with `format`](0072-a-register-names-a-shared-format-with-format.md) | Accepted |
+| 0073 | [A layout field's kind chooses its keys](0073-a-layout-field-s-kind-chooses-its-keys.md) | Accepted |
+| 0074 | [A table field gives a payload's length](0074-a-table-field-gives-a-payload-s-length.md) | Accepted |
+| 0075 | [A set is an item, a range or a list of sets](0075-a-set-is-an-item-a-range-or-a-list-of-sets.md) | Accepted |
+| 0076 | [A declaration type is written once and holds its value or a reference](0076-a-declaration-type-is-written-once-and-holds-its-value-or-a-reference.md) | Accepted |
+| 0077 | [An enum's variants say what chooses them](0077-an-enum-s-variants-say-what-chooses-them.md) | Accepted |
+| 0078 | [The ABI declarations](0078-the-abi-declarations.md) | Accepted |

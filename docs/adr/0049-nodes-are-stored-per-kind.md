@@ -13,11 +13,11 @@ Step 3 turns the declaration tree into the node tree (0043): pass 1 builds the t
 Shape:
 
 - Each node kind has its own type (`instruction::Node` in the assembly crate). The ISA node types are in the assembly crate; the ELF and C ABI node types are in their crates (0044).
-- A node of a kind an extension widens has a declaration field that is a closed enum of every module's declaration of that kind: a register node's declaration is the base's, CFI's, FP's or VECTOR's register declaration.
+- A node of a kind an extension widens holds its declaration as a trait object of that kind (0077): an instruction node's declaration is `&'d dyn AnyInstruction`, the base's, FP's or FPTRANSA's instruction declaration. No type lists the modules; a new module needs no change in the assembly crate's types.
 - A node borrows its declaration (`&'d`) and holds its children's `Id`s and its module. The declaration tree outlives the node tree; tree and node types have the lifetime parameter `'d`.
 - The N nodes of a template register (`R{n}`) borrow one declaration.
 - A tree has one `Vec` for each kind; `Id<K>` is an index into the `Vec` of kind `K`.
-- The table from path to node gives a closed enum, `NodeId`, of that tree's crate. The ISA table is in the assembly crate. The ELF and C ABI crates each have the table of their root and a `NodeId` of their own that wraps the lower step's `NodeId` in one variant. The crate turns a `NodeId` into an `Id<K>` by one impl for each kind. References inside the ABIs (`code_model` → relocations, `call_relocation` → `elf` relocations, `types.return_class` → `c/abi/registers/return#INDIRECT`) and into the ISA are resolved through these tables.
+- A tree has a table from path to node for each kind, `Path → Id<K>`. A reference knows its target's kind (0046) and resolves in that kind's table. A place that takes any of several kinds (`Reference<dyn Entry>`, 0077) resolves in the table of that trait, which holds every node whose kind implements it as `&dyn`. No type lists the kinds. The ISA tables are in the assembly crate; the ELF and C ABI crates add the tables of their root and reach the ISA's through the tree they are given. References inside the ABIs (`code_model` → relocations, `call_relocation` → `elf` relocations, `types.return_class` → `c/abi/registers/return#INDIRECT`) and into the ISA are resolved through these tables.
 - An ISA node holds its `Module`: the base or an extension's `Id`. ABI nodes are in their crate's own `Vec`s, so no value means both the base and an ABI.
 
 Pass 1:
@@ -32,9 +32,9 @@ Stacking the trees:
 - `bedrock_assembly` builds the `isa` tree. `bedrock_elf` takes it and builds a tree with the `elf` root added; `bedrock_c_abi` adds `c/abi` the same way.
 - A tree it is given is not changed. The new type owns or borrows the lower tree, and pass 2 and the checks run only on the files of the added root.
 
-Decided by the user: a type for each node kind; for a kind an extension widens, a declaration field that is a closed enum of every module's declaration of that kind; ISA node types in the assembly crate and ABI node types in their crates; a `Vec` for each kind with `Id<K>` as the index; nodes borrow declarations; the ABI crates above the assembly crate; pass 1 and pass 2. The rest of this record is the design the user approved on 2026-12-07.
+Decided by the user: a type for each node kind; for a kind an extension widens, a declaration field that is a trait object of that kind, and no closed enum of node kinds ("응, 바꿔", 2026-12-07, replacing the closed enum of every module's declaration); ISA node types in the assembly crate and ABI node types in their crates; a `Vec` for each kind with `Id<K>` as the index; nodes borrow declarations; the ABI crates above the assembly crate; pass 1 and pass 2. The rest of this record is the design the user approved on 2026-12-07.
 
-The builder's calls: the ELF and C ABI path tables and their `NodeId`s wrapping the lower one, and the ABI references resolved through them; the path part's name as a literal in `#[child(directory, part)]`; the extension node as one kind that borrows both declarations; whether a stacked tree owns or borrows the lower tree (open).
+The builder's calls: a path table for each kind and for each trait a place takes, the ABI tables reaching the lower tree's, and the ABI references resolved through them; the path part's name as a literal in `#[child(directory, part)]`; the extension node as one kind that borrows both declarations; whether a stacked tree owns or borrows the lower tree (open).
 
 ## Options considered
 
@@ -47,9 +47,21 @@ Storage:
 
 Nodes of a kind an extension widens:
 
-| Criterion | One node type for each kind in the assembly crate, its declaration a closed enum | A `Vec` for each module's type |
+| Criterion | One node type for each kind in the assembly crate, its declaration a trait object | Its declaration a closed enum of every module's | A `Vec` for each module's type |
+|---|---|---|---|
+| A new module | No change in the assembly crate's types | A variant added to each widened kind's enum | A new `Vec` |
+| What lists the modules | Nothing | Each enum | The tree's fields |
+| Reading a field only one module has | Through the trait | A `match` on the enum | Directly |
+| Type parameters in the base | None | None | Every place that can hold nodes of several modules is generic over the assembly crate's enum; the parameters spread through the base |
+
+How a path finds its node:
+
+| Criterion | A table for each kind and for each trait | One table giving a closed `NodeId` of every kind |
 |---|---|---|
-| Type parameters in the base | Not recorded | Every place that can hold nodes of several modules is generic over the assembly crate's enum; the parameters spread through the base |
+| What lists the kinds | Nothing | `NodeId` |
+| A reference to one kind | Looked up in that kind's table | A `match` from `NodeId` to `Id<K>` |
+| A place taking several kinds | The trait's table, `&dyn` | A `match` over the variants it takes |
+| A stacked tree | Adds its tables; the lower tree's stay | Its `NodeId` wraps the lower one in a variant |
 
 Nodes and declarations:
 

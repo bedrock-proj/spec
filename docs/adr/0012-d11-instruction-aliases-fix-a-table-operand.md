@@ -6,7 +6,7 @@ Source: Inventory D11 and its application notes; conversation of 2026-12-06 (ses
 
 ## Context
 
-Only REPcc has `aliases`: `{name: REP, value: T}`, meaning REPcc with `cc` fixed to `T` of `isa/condition_code`. The YAML did not say which operand `T` is a value of, and descending from the instruction's root does not reach `T`. The form's `cc` field (`kind: table`, `table: isa/condition_code`) already names a table entry in `excluded: [F]`.
+Only REPcc has `aliases`: `{name: REP, value: T}`, meaning REPcc with `cc` fixed to `T` of `isa/condition_code`. The YAML did not say which operand `T` is a value of, and descending from the instruction's root does not reach `T`. The form's `cc` field (`kind: table`, `table: isa/condition_code#cc`) already names a table entry in `excluded: [F]`.
 
 ## Decision
 

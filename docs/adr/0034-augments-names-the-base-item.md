@@ -6,7 +6,7 @@ Source: Design "3단계: 노드 트리" (working document), decision 2c; convers
 
 ## Context
 
-The node tree joins what an extension adds to a base item: registers to a base register group, events to a base event class, and the bits CFI names in a base control register and a base frame slot. Ten places in the YAML add to a base item: five extension register group directories (`HIDDEN` in CFI, FP and VECTOR, `STATE` in FP and VECTOR), three extension event class directories (`EXCEPTION` in CFI, FP and VECTOR), and the two fragment files of 0035.
+The node tree joins what an extension adds to a base item: registers to a base register group, events to a base event class, and the bits CFI names in a base control register and a base frame slot. Ten places in the YAML add to a base item: five extension register group directories (`HIDDEN` in CFI, FP and VECTOR, `STATE` in FP and VECTOR), three extension event class directories (`EXCEPTION` in CFI, FP and VECTOR), CFI `control_registers/UINFO/register.yaml`, and CFI `event/record.yaml`.
 
 Until commit `e4195dce8` ("Settle the declaration schema…", 2026-12-05) these ten places wrote `augments: <base target>`. That commit removed all ten, and no ADR decided it. From then on, the only link between an addition and its base item was the same name on both sides.
 
@@ -16,7 +16,7 @@ The user decided:
 
 - An extension's addition to a base item says so in the YAML with `augments: !ref <base target>`, never inferred from equal names.
 - The extension register group directories (5) and event class directories (3) write it in a file of the same name as the base record: `group.yaml` and `class.yaml` ("group.yaml·class.yaml (권장)"). A register group's record and its `augments` record share the file name `group.yaml` and are told apart by the key `augments` (0038).
-- CFI `event/frame.yaml` writes it on the slot item ("슬롯 항목마다 (권장)"): `augments: !ref isa/event/frame#FRAME_CONTROL`. CFI `control_registers/UINFO/control_register.yaml` writes it once at the top of the file: `augments: !ref isa/control_registers/UINFO`.
+- CFI `event/record.yaml` writes it on the slot item ("슬롯 항목마다 (권장)"): `augments: !ref isa/event/frame#FRAME_CONTROL`. CFI `control_registers/UINFO/register.yaml` writes it once at the top of the file: `augments: !ref isa/control_registers/UINFO`.
 - The YAML, frozen, was reopened for exactly these ten edits and is frozen again after them.
 
 ## Options considered

@@ -10,7 +10,7 @@ The YAML had no tags: the engine's schema said which values are references, and 
 
 ## Decision
 
-- Every reference in the YAML is written `!ref <path>`. The tag is required: a reference place rejects a string without it, and a tagged value in any other place is rejected as not text.
+- Every reference in the YAML is written `!ref <path>`; a path starting with `./` is relative to a base its place names (0061). The tag is required: a reference place rejects a string without it, and a tagged value in any other place is rejected as not text.
 - A tag on a mapping or a list is a read error.
 - The places that take a reference or something else choose by the tag: `width` (reference or operand name) and layouts (reference or pattern).
 - The two places that take a reference or a name, `width` and `excluded`, give their names the grammar `[A-Za-z0-9_]+`, so a reference written without its tag is not read as a name.

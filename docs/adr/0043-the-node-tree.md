@@ -14,10 +14,10 @@ The user decided:
 
 - **Roots.** The tree has three roots, `isa`, `elf` and `c/abi`, named as a reference starts. There is no notion of chosen extensions: `isa/extensions/extension.yaml` lists every extension, the tree is always the whole specification, and a listed extension whose addition is not given is an error.
 - **Path parts.** A file read in its parent's directory is a path part named by a literal (`size`, `frame`, `properties`, `return`, …). A list file is transparent: its items are children of the directory. No path part is made from a file name.
-- **Members.** A member (`#name`) is not a node. The node a reference's path reaches returns the record inside its declaration (a layout field, a size, a size set, an opcode space, a named value, a return class, a frame slot, a program property or bit).
+- **Members.** A member (`#name`) is not a node. The node a reference's path reaches returns the record inside its declaration (a layout field, a table entry, a table field, an opcode space, a named value, a return class, a frame slot, a program property or bit).
 - **Extensions.** What an extension owns is found only under its node, `isa/extensions/<X>/…`. What it adds to a base item (0034) is found only by the base item's path, and the group or class directory that adds is no node under the extension. Items are added after the base item's own in module order; a name the base item already has is an error. A layout fragment writes its letters on bits the base pattern leaves `_`. A node holds the base declaration and the fragment declarations, and a method gives the joined layout.
 - **Module order.** Extensions are joined in `depends` order, and those of one rank in list order.
-- **Frame fragment slots.** A slot of CFI's `event/frame.yaml` writes `augments` and its layout, and no `name`: the slot it adds to is the one `augments` names. The fragment's `slots` is a plain list, not a list collection (0031).
+- **Frame fragment slots.** A slot of CFI's `event/record.yaml` writes `augments` and its layout, and no `name`: the slot it adds to is the one `augments` names. The fragment's `slots` is a plain list, not a list collection (0031).
 - **Errors.** Step 3 has three stages: joining the modules, resolving the references, and the checks that cross files. Each stage collects every failure and stops before the next stage starts.
 
 The builder made these calls and listed them for the user's review, without options put to the user. The user approved the scopes.

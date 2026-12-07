@@ -14,7 +14,7 @@ Step 2, reading one file:
 
 - checks keys (unknown keys rejected), value types and fixed words;
 - parses reference strings (`isa/…`, `elf/…`, `c/abi/…`, `#member.member`) into references without checking what they point at;
-- checks that the names looked up in the same file exist: instruction root `operands` (D7, D9), form field `letter` (D12), duplicate operands in one form (D8), a page table descriptor's layout (D14), size `sets` into `sizes`, properties `bits_of`, exactly one plt form without `selector` (D17), and any other inventory lookup that stays in the same file.
+- checks that the names looked up in the same file exist: instruction root `operands` (D7, D9), EA `address` field letters (D12), duplicate operands in one form (D8), table `encoding` keys into `fields` (0058), properties `bits_of`, exactly one plt form without `selector` (D17), and any other inventory lookup that stays in the same file.
 
 Anything that needs another file is step 3, the node tree (0043): reference paths, `flags` names (D10), `table` values (D11), C types (D15), expanding state record slots and checking the expanded names for duplicates (D13), and merging an extension's declaration into the base's.
 

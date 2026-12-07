@@ -27,3 +27,4 @@ Decided by the user, who first suggested dropping variants altogether and then l
 
 - Applied to the YAML on 2026-12-06: instruction forms went from 778 to 793 (with D4–D8, 456 files changed in all). A comparison of the YAML before and after, normalized by two independent pieces of code, found no difference; PyYAML (YAML 1.1) and ruamel (YAML 1.2) read the same values from every changed file.
 - How EA variants use the fields of their form is 0028.
+- The instruction forms that differ only in a payload's length are one form again, with a table field that gives the length (0074).

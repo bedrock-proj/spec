@@ -17,9 +17,9 @@ Step 1:
 
 Step 2:
 
-- A trait of the engine's own, `FromYaml`, with one method `read_yaml`, takes a YAML node and the reading `Context` and returns the value or a `failure::List`. Every declaration type has `#[derive(FromYaml)]`, a proc-macro of the engine's own. The generated code:
+- A trait of the engine's own, `FromYaml`, with one method `read_yaml`, takes a YAML node and the reading `Context` and returns the value or `Failures`. Every declaration type is written under `#[declaration]`, a proc-macro of the engine's own (0076). The generated code:
   - rejects keys it does not name and takes no coercion (0039);
-  - takes a field's name as its YAML key, with an attribute only where they differ (a Rust keyword);
+  - takes each field's YAML key from an attribute on the field, never from the field's name (0053);
   - reads an optional key as `Option<T>`;
   - reads a branch union as an enum: one marking key takes that branch, several fail, none takes the default (0038). Some places choose by shape (scalar, mapping, list) or by the `!ref` tag (`width`, layouts, 0033).
 - Child files (0042):
@@ -29,17 +29,17 @@ Step 2:
   - A child field's key written in the YAML fails.
   - A list file reads each name's item from `<name>/` with the item type's file.
   - Locations and kinds come only from the types, never from a name or from whether a file exists.
-- Names in the same file (0008–0010, 0013, 0015, 0018, 0029–0032, 0040, 0041):
+- Names in the same file (0008–0010, 0013, 0018, 0029–0032, 0040, 0041):
   - A place's type checks itself against a name table held in `Context`; its failure is at that place's span.
   - A root record puts its name tables into `Context` before reading, and after reading runs the closing checks, such as an operand that is not used (0029).
 - References:
   - A `!ref` scalar is read as `Reference<K>` (0046). Only the path grammar is checked, not the target (0033, 0040).
-  - An untagged string at a reference place fails. A tag at another place, and a tag on a mapping or a list, fail.
+  - An untagged scalar at a record place is a reference by name (0076). Another tag, and a tag on a mapping or a list, fail.
 - Reading starts at nine places: `isa/`, the six extension directories `isa/extensions/<X>/` (without `extension.yaml`), `elf/` and `c/abi/`. Together they read each of the 885 files once (0042).
-- The two fragment files (0035), CFI `control_registers/UINFO/control_register.yaml` and CFI `event/frame.yaml`, are read with fragment types. The ten `augments` places are as 0034.
+- A collection's item with `augments` is a fragment (0071). The ten `augments` places are as 0034.
 - Which keys and words a module's types take is 0037; how an extension widens a base place is 0047. How failures are collected is 0050.
 
-Decided by the user: the three steps; a trait and derive of the engine's own; the names `FromYaml` and `read_yaml`. The rest of this record is the design the user approved on 2026-12-07.
+Decided by the user: the three steps; a trait and macro of the engine's own; the names `FromYaml` and `read_yaml`. The rest of this record is the design the user approved on 2026-12-07.
 
 The builder's calls: the first implementation task checks that a `!ref` scalar stays `Tagged` in saphyr and that a span gives line and column; if not, step 1 builds the tree from saphyr-parser's events.
 

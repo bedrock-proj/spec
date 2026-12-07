@@ -12,6 +12,8 @@ Source: Conversation of 2026-12-06 (session b32f3130, messages 453–1199, where
 
 Every union told apart by a key follows one rule. The union has a table from the key that marks a branch to that branch, and an optional default branch. A mapping that writes exactly one marking key takes that branch; one that writes several takes none; one that writes none takes the default.
 
+A union told apart by the word of one key instead has a table from each word of that key to its branch; the key is required and is not a field of the branch. An instruction form field is chosen by its `kind` (0062).
+
 Decided by the user.
 
 ## Options considered
