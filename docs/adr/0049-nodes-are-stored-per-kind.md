@@ -42,20 +42,20 @@ Storage:
 
 | Criterion | A `Vec` for each kind, `Id<K>` its index | One array of an enum |
 |---|---|---|
-| Taking a node out | Typed by `Id<K>` | A `match` each time |
-| A wrong kind | Rejected by the types | A run-time error |
+| Taking a node out | Not recorded | A `match` each time |
+| A wrong kind | Not recorded | A run-time error |
 
 Nodes of a kind an extension widens:
 
 | Criterion | One node type for each kind in the assembly crate, its declaration a closed enum | A `Vec` for each module's type |
 |---|---|---|
-| Type parameters in the base | None | Every place that can hold nodes of several modules is generic over the assembly crate's enum; the parameters spread through the base |
+| Type parameters in the base | Not recorded | Every place that can hold nodes of several modules is generic over the assembly crate's enum; the parameters spread through the base |
 
 Nodes and declarations:
 
 | Criterion | A node borrows its declaration (`&'d`); pass 2 walks the declaration tree once | Content and children owned apart |
 |---|---|---|
-| Types made for each declaration | None beyond the node type of its kind | Two generated types |
+| Types made for each declaration | Not recorded | Two generated types |
 | A template register (`R{n}`) | N nodes borrow one declaration | Its declaration copied, or kept apart |
 | Lifetime parameter | `'d` on tree and node types | Not recorded |
 

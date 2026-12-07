@@ -48,7 +48,7 @@ The builder's calls: the first implementation task checks that a `!ref` scalar s
 | Criterion | A trait and proc-macro derive of the engine's own | serde | Written by hand for each type |
 |---|---|---|---|
 | Tags | Not recorded | Not in serde's data model | Not recorded |
-| Context (the directory for child files, the same file's names) | Passed in `Context` | Cannot be received; the workarounds grow as large as the derive | Passed in `Context` |
+| Context (the directory for child files, the same file's names) | Passed in `Context` | Cannot be received; the workarounds grow as large as the derive | Not recorded |
 | A missed unknown-key check | Cannot happen; generated | Not recorded | Not stopped by the structure |
 | Code written | One derive | The workarounds | One reader for each type |
 
