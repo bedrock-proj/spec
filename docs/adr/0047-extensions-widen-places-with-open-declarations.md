@@ -32,5 +32,4 @@ The builder's calls: none in this record.
 
 ## Consequences
 
-- A base word added later reaches every extension through its `Base` variant.
 - The base crate never names an extension's word.

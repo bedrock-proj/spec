@@ -28,7 +28,7 @@ Ten places in the YAML add to a base item and name it with `augments` (0034). In
 - One loop in the assembly crate, in module order, resolves the `augments` references and puts `augmented` nodes in place of their targets. That loop keeps the rules of 0043 listed above.
 - Joining needs the target, so pass 1 resolves the ten `augments` references itself, seen from the base. Pass 2 does not resolve them again (0046).
 
-Decided by the user: one trait. The rest of this record is the design the user approved on 2026-12-07.
+Decided by the user: one trait, `Augment`, and one loop in the assembly crate. The rest of this record is the design the user approved on 2026-12-07.
 
 The builder's calls: pass 1 resolves the `augments` references.
 

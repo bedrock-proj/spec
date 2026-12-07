@@ -18,7 +18,7 @@ The Python engine was deleted in commit 858d57ba5. It worked, but the user found
 8. Tables found objects by their identity (template registers, reference owners).
 9. The extension node had special handling.
 
-The end of the work is the generators of the ten final products. `memory_order.yaml` exists in both `isa/` and `c/abi/` with different schemas. Most extension YAML uses the base's kinds; some kinds exist only in an extension (`float_condition` in FP, `landing` in CFI).
+The end of the work is the generators of the ten final products. Most extension YAML uses the base's kinds; some kinds exist only in an extension (`float_condition` in FP, `landing` in CFI).
 
 ## Decision
 
@@ -43,9 +43,9 @@ The end of the work is the generators of the ten final products. `memory_order.y
 - A generator sits above the crate whose tree it reads; one that needs all three roots sits above `bedrock_c_abi`. The generators are designed separately.
 - Tools: `rustfmt`, and `clippy` with `-D warnings` and `clippy::pedantic` on. Edition 2024, a stable toolchain pinned in `rust-toolchain.toml`. Unit tests are in each crate; the test that reads the 885 real files is an integration test of `bedrock_c_abi`; failure cases are inline YAML pieces or a copy of the data changed with `tempfile`; tests use `rstest`, and `insta` where needed.
 
-Decided by the user: Rust and a new structure; the crates beside the data, the base in the same shape as an extension, and ELF and C ABI each under their own directory; module crates without nodes; ELF and C ABI nodes in their own crates; the ABI crates above the assembly crate. The rest of this record is the design the user approved on 2026-12-07.
+Decided by the user: Rust and a new structure; the crates beside the data, keeping the base clean and giving each extension only its own knowledge, the base in the same shape as an extension, and ELF and C ABI each under their own directory; a crate named by its directory in lower case (`bedrock_<directory in lower case>`); module crates without nodes; ELF and C ABI nodes in their own crates; the ABI crates above the assembly crate. The rest of this record is the design the user approved on 2026-12-07.
 
-The builder's calls: the three crates under `engine/` and their names (`bedrock_declaration`, `bedrock_derive`, `bedrock_assembly`); no shared node crate; an ISA crate is named `bedrock_<directory in lower case>`; `clippy::pedantic` on.
+The builder's calls: the three crates under `engine/` and their names (`bedrock_declaration`, `bedrock_derive`, `bedrock_assembly`); no shared node crate; `clippy::pedantic` on.
 
 ## Options considered
 
@@ -64,8 +64,8 @@ Where the ABI crates sit:
 | Criterion | Above the assembly crate | Below the assembly crate |
 |---|---|---|
 | How an ABI sees ISA nodes | The assembly crate's closed enums | Traits in the base ("the instruction / register … of some module"), seen as `dyn` |
-| Fields only an extension has | Reached | Not reached |
-| Traits | None for this | One more for each kind |
+| Fields only an extension has | Not recorded | Not reached |
+| Traits | Not recorded | One more for each kind |
 
 ## Consequences
 

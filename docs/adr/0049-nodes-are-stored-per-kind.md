@@ -32,7 +32,7 @@ Stacking the trees:
 - `bedrock_assembly` builds the `isa` tree. `bedrock_elf` takes it and builds a tree with the `elf` root added; `bedrock_c_abi` adds `c/abi` the same way.
 - A tree it is given is not changed. The new type owns or borrows the lower tree, and pass 2 and the checks run only on the files of the added root.
 
-Decided by the user: a type for each node kind; ISA node types in the assembly crate and ABI node types in their crates; a `Vec` for each kind with `Id<K>` as the index; nodes borrow declarations; the ABI crates above the assembly crate; pass 1 and pass 2. The rest of this record is the design the user approved on 2026-12-07.
+Decided by the user: a type for each node kind; for a kind an extension widens, a declaration field that is a closed enum of every module's declaration of that kind; ISA node types in the assembly crate and ABI node types in their crates; a `Vec` for each kind with `Id<K>` as the index; nodes borrow declarations; the ABI crates above the assembly crate; pass 1 and pass 2. The rest of this record is the design the user approved on 2026-12-07.
 
 The builder's calls: the ELF and C ABI path tables and their `NodeId`s wrapping the lower one, and the ABI references resolved through them; the path part's name as a literal in `#[child(directory, part)]`; the extension node as one kind that borrows both declarations; whether a stacked tree owns or borrows the lower tree (open).
 
@@ -57,7 +57,7 @@ Nodes and declarations:
 |---|---|---|
 | Types made for each declaration | None beyond the node type of its kind | Two generated types |
 | A template register (`R{n}`) | N nodes borrow one declaration | Its declaration copied, or kept apart |
-| Lifetime parameter | `'d` on tree and node types | None |
+| Lifetime parameter | `'d` on tree and node types | Not recorded |
 
 ## Consequences
 

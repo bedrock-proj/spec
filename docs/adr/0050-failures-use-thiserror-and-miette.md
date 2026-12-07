@@ -12,20 +12,20 @@ A failure is at its place (0041): the file and the span of the value that fails.
 
 - Each step's failure kinds are a thiserror enum: steps 1 and 2 (reading), and step 3's assembling, references and checks. Every failure has a file, a span, a kind and a message.
 - miette shows the YAML piece with the failing span underlined, and reports one stage's failures together with `#[related]`.
-- Step 2 reads all nine starting points and ends after collecting the failures of every file. Within one record, too, it collects every place that fails.
+- Step 2 reads all nine starting points and ends after collecting the failures of every file (0042). Within one record, too, it collects every place that fails.
 - Tests check a failure's kind (its enum variant) and its place, not the message a person reads.
 
-Decided by the user: thiserror and miette; a stage's failures reported together with `#[related]`. The rest of this record is the design the user approved on 2026-12-07.
+Decided by the user: thiserror and miette; a stage's failures reported together with `#[related]`; step 2 collecting the failures of every file before it ends (0042). The rest of this record is the design the user approved on 2026-12-07.
 
-The builder's calls: step 2 collects every file's failures and every failing place within a record; tests check the kind and the place.
+The builder's calls: step 2 collects every failing place within one record; tests check the kind and the place.
 
 ## Options considered
 
 | Criterion | thiserror and miette | annotate-snippets | One line for each failure |
 |---|---|---|---|
-| The YAML piece | Shown, underlined | Shown | Not shown |
+| The YAML piece | Shown, underlined | Not recorded | Not shown |
 | Code for collecting and rendering | miette's | Written by hand | Not recorded |
 
 ## Consequences
 
-- A test does not change when a message is reworded.
+- The step 3 failure kinds are in the assembly crate (0044).

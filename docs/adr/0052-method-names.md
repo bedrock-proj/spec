@@ -6,7 +6,7 @@ Source: Conversation of 2026-12-07 (session c7c8f8f5), design approved 2026-12-0
 
 ## Context
 
-The design names the methods of its traits and types (`read_yaml`, `resolve`, `augmented`, `of`). No rule said how a method is named.
+The design names the methods of its traits and types (`read_yaml`, `resolve`, `augmented`, `of`).
 
 ## Decision
 

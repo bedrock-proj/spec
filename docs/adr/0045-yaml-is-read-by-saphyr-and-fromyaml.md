@@ -17,7 +17,7 @@ Step 1:
 
 Step 2:
 
-- A trait of the engine's own, `FromYaml`, with one method `read_yaml`, takes a YAML node and the reading `Context` and returns the value or its failures. Every declaration type has `#[derive(FromYaml)]`, a proc-macro of the engine's own. The generated code:
+- A trait of the engine's own, `FromYaml`, with one method `read_yaml`, takes a YAML node and the reading `Context` and returns the value or a `failure::List`. Every declaration type has `#[derive(FromYaml)]`, a proc-macro of the engine's own. The generated code:
   - rejects keys it does not name and takes no coercion (0039);
   - takes a field's name as its YAML key, with an attribute only where they differ (a Rust keyword);
   - reads an optional key as `Option<T>`;
@@ -47,7 +47,7 @@ The builder's calls: the first implementation task checks that a `!ref` scalar s
 
 | Criterion | A trait and proc-macro derive of the engine's own | serde | Written by hand for each type |
 |---|---|---|---|
-| Tags | Kept in the saphyr tree | Not in serde's data model | Kept in the saphyr tree |
+| Tags | Not recorded | Not in serde's data model | Not recorded |
 | Context (the directory for child files, the same file's names) | Passed in `Context` | Cannot be received; the workarounds grow as large as the derive | Passed in `Context` |
 | A missed unknown-key check | Cannot happen; generated | Not recorded | Not stopped by the structure |
 | Code written | One derive | The workarounds | One reader for each type |
