@@ -20,12 +20,11 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RegisterGroupNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RegisterGroupNode(Node[RegisterGroupDeclaration]):
     """A register group: `declaration` is its `group.yaml`, `register_list` the list file beside it. `registers` are its
     own, then those of each augmentation in module order."""
 
-    declaration: RegisterGroupDeclaration
     register_list: GenericItemCollectionDeclaration[DirectoryDeclaration]
     registers: Mapping[str, RegisterNode]
     augmentations: tuple[RegisterGroupAugmentation, ...] = ()
@@ -34,7 +33,7 @@ class RegisterGroupNode(Node):
     def children(self) -> Mapping[str, Node]:
         return self.registers
 
-    def augment(self, augmentations: Sequence[RegisterGroupAugmentation]) -> Self:
+    def augmented(self, augmentations: Sequence[RegisterGroupAugmentation]) -> Self:
         """This group with the registers of `augmentations` after its own. A name it already has keeps its first
         register; `check_repeated_names` reports it."""
         registers = dict(self.registers)

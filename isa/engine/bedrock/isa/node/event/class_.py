@@ -16,11 +16,10 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ProcessorEventClassNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ProcessorEventClassNode(Node[ProcessorEventClassDeclaration]):
     """An event class: `events` are its own, then those of each augmentation in module order."""
 
-    declaration: ProcessorEventClassDeclaration
     events: Mapping[str, ProcessorEventNode]
     augmentations: tuple[ProcessorEventClassAugmentation, ...] = ()
 
@@ -28,7 +27,7 @@ class ProcessorEventClassNode(Node):
     def children(self) -> Mapping[str, Node]:
         return self.events
 
-    def augment(self, augmentations: Sequence[ProcessorEventClassAugmentation]) -> Self:
+    def augmented(self, augmentations: Sequence[ProcessorEventClassAugmentation]) -> Self:
         """This class with the events of `augmentations` after its own. A name it already has keeps its first event;
         `check_repeated_names` reports it."""
         events = dict(self.events)

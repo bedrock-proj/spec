@@ -14,11 +14,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ProcessorEventNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ProcessorEventNode(Node[ProcessorEventDeclaration]):
     """An event: its frame type and shared error code are references; its own error code is its own record."""
-
-    declaration: ProcessorEventDeclaration
 
     @property
     def files(self) -> Iterator[NodeFile]:

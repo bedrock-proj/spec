@@ -16,12 +16,11 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ExtensionNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ExtensionNode(Node[ExtensionDeclaration]):
     """`isa/extensions/<X>`: `declaration` is the extension's `extension.yaml`, read from the base module's list, and
     `addition` what the extension adds in its directory, whose children are this node's."""
 
-    declaration: ExtensionDeclaration
     addition: ExtensionAdditionNode
 
     @property
@@ -44,3 +43,8 @@ class ExtensionNode(Node):
 
     def check(self, tree: "SpecificationTree") -> Iterator[NodeFailure]:
         return self.addition.check(tree)
+
+    def freeze(self) -> None:
+        # The addition is no node of the walk; its children are, through this node.
+        super(ExtensionNode, self).freeze()
+        self.addition.freeze()

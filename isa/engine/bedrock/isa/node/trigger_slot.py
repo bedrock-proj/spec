@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class TriggerSlotNode(Node):
+@dataclass(slots=True, kw_only=True)
+class TriggerSlotNode(Node[TriggerSlotDeclaration]):
     """The words of a trigger slot, whose layouts may refer to register formats."""
-
-    declaration: TriggerSlotDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

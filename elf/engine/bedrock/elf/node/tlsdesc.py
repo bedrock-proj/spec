@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class TlsDescriptorNode(Node):
+@dataclass(slots=True, kw_only=True)
+class TlsDescriptorNode(Node[TlsDescriptorDeclaration]):
     """The TLS descriptor: the call of each code sequence names a relocation node."""
-
-    declaration: TlsDescriptorDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

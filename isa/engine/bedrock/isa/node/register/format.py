@@ -15,11 +15,9 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RegisterFormatNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RegisterFormatNode(Node[RegisterFormatDeclaration]):
     """A register format: `#<field>` is a field of its layout, and `#<field>.<value>` a value of that field."""
-
-    declaration: RegisterFormatDeclaration
 
     def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         return NodeBitLayout(self.declaration.layout).find_member(names, tree)

@@ -11,11 +11,10 @@ from bedrock.c_abi.node.registers.return_ import RegisterReturnNode
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CallRegistersNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CallRegistersNode(Node[CallRegistersDeclaration]):
     """Which registers a call preserves, and which a value returns in."""
 
-    declaration: CallRegistersDeclaration
     preservation: RegisterPreservationNode
     return_: RegisterReturnNode
 

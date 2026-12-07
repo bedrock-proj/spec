@@ -8,11 +8,9 @@ from bedrock.c_abi.declaration.stack import CallStackDeclaration
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CallStackNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CallStackNode(Node[CallStackDeclaration]):
     """The stack of a call, with no reference to other files."""
-
-    declaration: CallStackDeclaration
 
     @classmethod
     def of(cls, declaration: CallStackDeclaration, name: str, directory: Path, module: Path | None) -> Self:

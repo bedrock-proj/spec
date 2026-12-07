@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class AtomicsNode(Node):
+@dataclass(slots=True, kw_only=True)
+class AtomicsNode(Node[AtomicsDeclaration]):
     """The atomic operations: each lowering and each read-modify-write names an instruction."""
-
-    declaration: AtomicsDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

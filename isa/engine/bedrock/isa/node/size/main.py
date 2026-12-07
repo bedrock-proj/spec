@@ -14,11 +14,9 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class SizeNode(Node):
+@dataclass(slots=True, kw_only=True)
+class SizeNode(Node[GenericSizeDeclaration[GenericOperandSizeDeclaration[object]]]):
     """The sizes of a module: `#<name>` is a size or a size set."""
-
-    declaration: GenericSizeDeclaration[GenericOperandSizeDeclaration[object]]
 
     def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         if len(names) != 1:

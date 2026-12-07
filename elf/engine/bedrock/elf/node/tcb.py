@@ -8,11 +8,9 @@ from bedrock.elf.declaration.tcb import TcbDeclaration
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class TcbNode(Node):
+@dataclass(slots=True, kw_only=True)
+class TcbNode(Node[TcbDeclaration]):
     """The thread control block, with no reference to other files."""
-
-    declaration: TcbDeclaration
 
     @classmethod
     def of(cls, declaration: TcbDeclaration, name: str, directory: Path, module: Path | None) -> Self:

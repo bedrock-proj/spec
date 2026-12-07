@@ -22,13 +22,12 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ProcessorEventFrameNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ProcessorEventFrameNode(Node[ProcessorEventFrameDeclaration]):
     """The event frame and the fragments extensions add to its slots, by the name of the slot each one's `augments`
     names, in module order. `#<slot>` is a slot or a payload slot, and `#<slot>.<field>` a field of a slot's joined
     layout."""
 
-    declaration: ProcessorEventFrameDeclaration
     augmentations: Mapping[str, tuple[ProcessorEventFrameAugmentation, ...]] = field(
         default_factory=dict[str, tuple[ProcessorEventFrameAugmentation, ...]]
     )
@@ -53,7 +52,7 @@ class ProcessorEventFrameNode(Node):
             layout = join_bit_layouts(layout, fragment)
         return layout
 
-    def augment(self, augmentations: Mapping[str, Sequence[ProcessorEventFrameAugmentation]]) -> Self:
+    def augmented(self, augmentations: Mapping[str, Sequence[ProcessorEventFrameAugmentation]]) -> Self:
         """This frame with `augmentations`, by the name of the slot they add to, after its own."""
         joined = dict(self.augmentations)
         for name, slot_augmentations in augmentations.items():

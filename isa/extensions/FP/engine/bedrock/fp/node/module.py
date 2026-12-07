@@ -23,12 +23,11 @@ from bedrock.node.main import Node
 from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ModuleNode(ExtensionAdditionNode):
+@dataclass(slots=True, kw_only=True)
+class ModuleNode(ExtensionAdditionNode[ModuleDeclaration]):
     """What FP adds: its conditions, sizes, CPUID indices, EA profiles, state records, instructions, register groups
     and register formats. Its event class directories are augmentations of base event classes."""
 
-    declaration: ModuleDeclaration
     float_condition: FloatConditionNode
     size: SizeNode
     cpuid: ItemCollectionNode[CpuidIndexNode]

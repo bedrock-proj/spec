@@ -10,7 +10,7 @@ from bedrock.node.reference import NodeReference
 from bedrock.vector.declaration.size.operand import OperandSizeBytesDeclaration
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(slots=True, kw_only=True)
 class SizeNode(IsaSizeNode):
     """VECTOR's sizes: a size whose bytes a parameter gives names a field of a CPUID index and the size it counts
     in. It is made with the base `of` from VECTOR's size declaration."""

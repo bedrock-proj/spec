@@ -17,11 +17,9 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class StackRecordNode(Node):
+@dataclass(slots=True, kw_only=True)
+class StackRecordNode(Node[StackRecordDeclaration]):
     """A stack record: a slot that saves a register takes the register's name (D13)."""
-
-    declaration: StackRecordDeclaration
 
     def expand_slots(self, tree: "SpecificationTree") -> list[str]:
         """The names of the slots in order: a register slot's is its register's name."""

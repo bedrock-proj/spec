@@ -9,11 +9,9 @@ from bedrock.fp.declaration.float_condition import FloatConditionDeclaration
 from bedrock.isa.node.field_table import FieldTableNode
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class FloatConditionNode(FieldTableNode):
+@dataclass(slots=True, kw_only=True)
+class FloatConditionNode(FieldTableNode[FloatConditionDeclaration]):
     """The floating-point conditions, a table that condition fields of FP name."""
-
-    declaration: FloatConditionDeclaration
 
     @property
     def entry_names(self) -> Sequence[str]:

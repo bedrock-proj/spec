@@ -13,11 +13,9 @@ from bedrock.node.reference import NodeReference
 from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RegisterPreservationNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RegisterPreservationNode(Node[RegisterPreservationDeclaration]):
     """The preserved and the volatile registers, each a register or members of a register group."""
-
-    declaration: RegisterPreservationDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

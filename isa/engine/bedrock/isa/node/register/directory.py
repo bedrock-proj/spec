@@ -13,11 +13,10 @@ from bedrock.node.item_collection import ItemCollectionNode
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RegisterDirectoryNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RegisterDirectoryNode(Node[RegisterDirectoryDeclaration]):
     """The register groups by name, then `formats`."""
 
-    declaration: RegisterDirectoryDeclaration
     groups: Mapping[str, RegisterGroupNode]
     formats: ItemCollectionNode[RegisterFormatNode]
 

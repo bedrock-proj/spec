@@ -8,11 +8,9 @@ from bedrock.elf.declaration.got import GotDeclaration
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class GotNode(Node):
+@dataclass(slots=True, kw_only=True)
+class GotNode(Node[GotDeclaration]):
     """The global offset table, with no reference to other files."""
-
-    declaration: GotDeclaration
 
     @classmethod
     def of(cls, declaration: GotDeclaration, name: str, directory: Path, module: Path | None) -> Self:

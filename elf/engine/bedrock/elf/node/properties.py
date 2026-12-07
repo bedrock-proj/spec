@@ -16,12 +16,10 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ProgramPropertiesNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ProgramPropertiesNode(Node[ProgramPropertiesDeclaration]):
     """The program properties: `#<property>` is a property, `#<property>.<bit>` one of its bits. `data` names the size
     of a property's data, and a bit may name the extension it stands for."""
-
-    declaration: ProgramPropertiesDeclaration
 
     def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         properties = [property_ for property_ in self.declaration.properties if property_.name == names[0]]

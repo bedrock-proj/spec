@@ -10,11 +10,9 @@ from bedrock.isa.node.instruction.main import InstructionNode
 from bedrock.node.item_collection import ItemCollectionNode
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ModuleExtensionNode(ExtensionAdditionNode):
+@dataclass(slots=True, kw_only=True)
+class ModuleExtensionNode(ExtensionAdditionNode[ModuleExtensionDeclaration]):
     """What WAIT adds: its instructions."""
-
-    declaration: ModuleExtensionDeclaration
 
     @classmethod
     def of(cls, declaration: ModuleExtensionDeclaration, name: str, directory: Path) -> Self:

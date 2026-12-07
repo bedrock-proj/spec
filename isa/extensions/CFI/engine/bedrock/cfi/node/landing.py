@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ControlTransferLandingNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ControlTransferLandingNode(Node[ControlTransferLandingDeclaration]):
     """The instructions that pass the landing check, each an instruction node."""
-
-    declaration: ControlTransferLandingDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

@@ -22,11 +22,10 @@ from bedrock.node.main import Node
 from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class SpecificationNode(Node):
+@dataclass(slots=True, kw_only=True)
+class SpecificationNode(Node[SpecificationDeclaration]):
     """`elf`: the files of the ELF ABI, each under the literal path part its field's mark reads it from."""
 
-    declaration: SpecificationDeclaration
     dwarf: DwarfNode
     got: GotNode
     header: ElfHeaderNode
@@ -84,13 +83,14 @@ class SpecificationNode(Node):
     def build_tree(
         cls, declaration: SpecificationDeclaration, directory: Path, isa: SpecificationTree
     ) -> SpecificationTree:
-        """`isa` with the ELF ABI `declaration`, read at `directory`, as the root `elf`.
+        """`isa` with the ELF ABI `declaration`, read at `directory`, added as the root `elf` and frozen.
 
         Two stages run, each to its end, and a stage that fails raises `SpecificationTreeError` with the failures of
         every file (ADR 0058): resolving every reference of the ELF files, seen from everywhere, and the checks that
         look into other files.
         """
-        tree = isa.add_root("elf", cls.of(declaration, directory))
-        tree.check_references_from_everywhere("elf")
-        tree.check_nodes("elf")
-        return tree
+        isa.add_root("elf", cls.of(declaration, directory))
+        isa.freeze("elf")
+        isa.check_references_from_everywhere("elf")
+        isa.check_nodes("elf")
+        return isa

@@ -15,11 +15,9 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CpuidIndexNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CpuidIndexNode(Node[CpuidIndexDeclaration]):
     """A CPUID index: `#<field>` is a field of the word it returns."""
-
-    declaration: CpuidIndexDeclaration
 
     def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         return NodeBitLayout(self.declaration.layout).find_member(names, tree)

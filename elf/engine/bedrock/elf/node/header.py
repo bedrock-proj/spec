@@ -8,11 +8,9 @@ from bedrock.elf.declaration.header import ElfHeaderDeclaration
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ElfHeaderNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ElfHeaderNode(Node[ElfHeaderDeclaration]):
     """The ELF header fields, with no reference to other files."""
-
-    declaration: ElfHeaderDeclaration
 
     @classmethod
     def of(cls, declaration: ElfHeaderDeclaration, name: str, directory: Path, module: Path | None) -> Self:

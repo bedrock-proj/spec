@@ -15,11 +15,9 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class OpcodeSpaceNode(Node):
+@dataclass(slots=True, kw_only=True)
+class OpcodeSpaceNode(Node[OpcodeSpaceDeclaration]):
     """The opcode spaces: `#<name>` is a space its header chooses, or one a header and a class number choose."""
-
-    declaration: OpcodeSpaceDeclaration
 
     def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         if len(names) != 1:

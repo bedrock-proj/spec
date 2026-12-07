@@ -13,12 +13,10 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CMemoryOrdersNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CMemoryOrdersNode(Node[CMemoryOrdersDeclaration]):
     """The C memory orders: each names an order of the instruction set and the instructions around a load, a store
     and a fence."""
-
-    declaration: CMemoryOrdersDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

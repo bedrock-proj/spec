@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class TlsNode(Node):
+@dataclass(slots=True, kw_only=True)
+class TlsNode(Node[TlsDeclaration]):
     """The TLS models: each relocation a model lists is a relocation node."""
-
-    declaration: TlsDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

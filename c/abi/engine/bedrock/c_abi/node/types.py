@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CTypesNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CTypesNode(Node[CTypesDeclaration]):
     """The C types: each names the class it returns in."""
-
-    declaration: CTypesDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

@@ -13,11 +13,9 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class MemoryOrderNode(FieldTableNode):
+@dataclass(slots=True, kw_only=True)
+class MemoryOrderNode(FieldTableNode[MemoryOrderDeclaration]):
     """The memory orders, a table that memory order fields name; `#<name>` is an order."""
-
-    declaration: MemoryOrderDeclaration
 
     @property
     def entry_names(self) -> Sequence[str]:

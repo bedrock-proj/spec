@@ -20,12 +20,11 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ControlRegisterNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ControlRegisterNode(Node[ControlRegisterDeclaration]):
     """A control register and the fragments extensions add to it, in module order. `layout` joins them; `#<field>` is
     a field of the joined layout, and `#<field>.<value>` a value of that field."""
 
-    declaration: ControlRegisterDeclaration
     augmentations: tuple[ControlRegisterAugmentation, ...] = ()
 
     def join_layout(self) -> BitLayoutDeclaration[BitLayoutFieldDeclaration] | None:
@@ -41,7 +40,7 @@ class ControlRegisterNode(Node):
             layout = join_bit_layouts(layout, fragment)
         return layout
 
-    def augment(self, augmentations: Sequence[ControlRegisterAugmentation]) -> Self:
+    def augmented(self, augmentations: Sequence[ControlRegisterAugmentation]) -> Self:
         """This node with `augmentations` after its own."""
         return replace(self, augmentations=(*self.augmentations, *augmentations))
 

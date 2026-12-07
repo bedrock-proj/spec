@@ -13,11 +13,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RelocationNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RelocationNode(Node[RelocationDeclaration]):
     """A relocation: an instruction place names an EA form or instructions."""
-
-    declaration: RelocationDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

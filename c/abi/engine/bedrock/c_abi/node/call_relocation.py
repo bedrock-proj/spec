@@ -12,11 +12,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CallRelocationNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CallRelocationNode(Node[CallRelocationDeclaration]):
     """The call instruction, and a relocation for each form of a call."""
-
-    declaration: CallRelocationDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

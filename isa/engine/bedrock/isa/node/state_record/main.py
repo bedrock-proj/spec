@@ -21,11 +21,9 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class StateRecordNode(Node):
+@dataclass(slots=True, kw_only=True)
+class StateRecordNode(Node[StateRecordDeclaration]):
     """A state record: a slot for a set of registers is one slot for each register, named for it (D13)."""
-
-    declaration: StateRecordDeclaration
 
     def expand_slots(self, tree: "SpecificationTree") -> tuple[list[str], list[str]]:
         """The names of the slots in order, each register slot expanded, and the names a member set names that its

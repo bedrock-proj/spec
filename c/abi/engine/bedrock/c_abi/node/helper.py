@@ -8,11 +8,9 @@ from bedrock.c_abi.declaration.helper import RuntimeHelperDeclaration
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RuntimeHelperNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RuntimeHelperNode(Node[RuntimeHelperDeclaration]):
     """A runtime helper. Its C types are names of `c/abi/types`, which the root checks (D15)."""
-
-    declaration: RuntimeHelperDeclaration
 
     @classmethod
     def of(cls, declaration: RuntimeHelperDeclaration, name: str, directory: Path, module: Path | None) -> Self:

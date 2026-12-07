@@ -18,11 +18,9 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class EaFormNode(Node):
+@dataclass(slots=True, kw_only=True)
+class EaFormNode(Node[GenericEaFormDeclaration[object]]):
     """An EA form: its fields select from register groups and size sets, and its address names registers."""
-
-    declaration: GenericEaFormDeclaration[object]
 
     @property
     def references(self) -> Iterator[NodeReference]:

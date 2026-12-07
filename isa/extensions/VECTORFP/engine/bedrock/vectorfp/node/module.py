@@ -14,11 +14,9 @@ from bedrock.node.tree import SpecificationTree
 from bedrock.vectorfp.declaration.module import ModuleDeclaration
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ModuleNode(ExtensionAdditionNode):
+@dataclass(slots=True, kw_only=True)
+class ModuleNode(ExtensionAdditionNode[ModuleDeclaration]):
     """What VECTORFP adds: its instructions, which take FP's `fflags`."""
-
-    declaration: ModuleDeclaration
 
     def check(self, tree: SpecificationTree) -> Iterator[NodeFailure]:
         """Every instruction's `fflags` names fields of the register whose role is `fflags` (D10)."""

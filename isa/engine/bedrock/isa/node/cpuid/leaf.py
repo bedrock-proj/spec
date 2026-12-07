@@ -12,11 +12,10 @@ from bedrock.node.item_collection import ItemCollectionNode
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CpuidLeafNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CpuidLeafNode(Node[CpuidLeafDeclaration]):
     """A CPUID leaf: its indices, listed beside it, are its children."""
 
-    declaration: CpuidLeafDeclaration
     indices: Mapping[str, CpuidIndexNode]
 
     @property

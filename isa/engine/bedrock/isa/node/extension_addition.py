@@ -2,8 +2,8 @@
 
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from typing import Generic
 
-from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.isa.node.control_register_augmentation import ControlRegisterAugmentation
 from bedrock.isa.node.event.class_augmentation import ProcessorEventClassAugmentation
 from bedrock.isa.node.event.frame.augmentation import ProcessorEventFrameAugmentation
@@ -12,11 +12,11 @@ from bedrock.isa.node.register.extension_directory import RegisterExtensionDirec
 from bedrock.isa.node.register.group_augmentation import RegisterGroupAugmentation
 from bedrock.node.file import NodeFile
 from bedrock.node.item_collection import ItemCollectionNode
-from bedrock.node.main import Node
+from bedrock.node.main import DeclarationT, Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ExtensionAdditionNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ExtensionAdditionNode(Node[DeclarationT], Generic[DeclarationT]):  # noqa: UP046
     """What an extension adds under `isa/extensions/<X>/`, made by the extension's package from its declaration, every
     node with the extension's directory as `module`. The base module's entry point joins it to the extension's item in
     its list, whose node then has these children (ADR 0058).
@@ -26,7 +26,6 @@ class ExtensionAdditionNode(Node):
     base items they name.
     """
 
-    declaration: DirectoryDeclaration
     instructions: ItemCollectionNode[InstructionNode]
     registers: RegisterExtensionDirectoryNode | None = None
     register_group_augmentations: tuple[RegisterGroupAugmentation, ...] = ()

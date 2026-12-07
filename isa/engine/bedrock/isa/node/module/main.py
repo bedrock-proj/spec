@@ -1,7 +1,7 @@
 """`isa/` as the root node, joined to what every extension adds; and the entry point that builds and checks it."""
 
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from typing import Self
@@ -47,12 +47,11 @@ from bedrock.node.tree import SpecificationTree
 _BASE: frozenset[Path] = frozenset()
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ModuleNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ModuleNode(Node[ModuleDeclaration]):
     """`isa`: the files of the base module, each under the literal path part its field's mark reads it from, and the
     extensions. Each extension's additions to base items are joined to those items."""
 
-    declaration: ModuleDeclaration
     condition_code: ConditionCodeNode
     memory_order: MemoryOrderNode
     opcode_space: OpcodeSpaceNode
@@ -204,13 +203,14 @@ class ModuleNode(Node):
         failures: list[NodeFailure] = []
         extensions = cls._extensions(declaration, directory / "extensions", additions, failures)
         root = cls.of(declaration, directory, extensions)
-        base = SpecificationTree({"isa": root})
-        order, scopes = cls._module_order(base, extensions, failures)
-        root = cls._augmented(root, base, order, failures)
+        tree = SpecificationTree({"isa": root})
+        order, scopes = cls._module_order(tree, extensions, failures)
+        cls._augment(root, tree, order, failures)
         failed = SpecificationTreeError.of("extensions under isa do not join the base module", failures)
         if failed is not None:
             raise failed
-        tree = SpecificationTree({"isa": root}, scopes, base.resolved)
+        tree.scopes = scopes
+        tree.freeze("isa")
         tree.check_references("isa")
         tree.check_nodes("isa")
         return tree
@@ -308,10 +308,11 @@ class ModuleNode(Node):
         return names[0]
 
     @classmethod
-    def _augmented(
+    def _augment(
         cls, root: Self, tree: SpecificationTree, order: Sequence[ExtensionNode], failures: list[NodeFailure]
-    ) -> Self:
-        # `root` with the augmentations of every extension, in module order, joined to the base items they name.
+    ) -> None:
+        # Join the augmentations of every extension, in module order, to the base items they name: each joined item is
+        # a new node, put in its parent's place.
         groups: dict[str, list[RegisterGroupAugmentation]] = {}
         classes: dict[str, list[ProcessorEventClassAugmentation]] = {}
         controls: dict[str, list[ControlRegisterAugmentation]] = {}
@@ -343,34 +344,28 @@ class ModuleNode(Node):
                     continue
                 if isinstance(slot, ProcessorEventFrameLayoutSlotDeclaration):
                     frames.setdefault(slot.name, []).append(frame)
-        new_groups = dict(root.registers.groups)
         for name, group_augmentations in groups.items():
-            failures.extend(new_groups[name].check_repeated_names(group_augmentations))
-            new_groups[name] = new_groups[name].augment(group_augmentations)
-        new_classes = dict(root.event.classes)
+            group_node = root.registers.groups[name]
+            failures.extend(group_node.check_repeated_names(group_augmentations))
+            root.registers.groups = {**root.registers.groups, name: group_node.augmented(group_augmentations)}
         for name, class_augmentations in classes.items():
-            failures.extend(new_classes[name].check_repeated_names(class_augmentations))
-            new_classes[name] = new_classes[name].augment(class_augmentations)
-        new_controls = dict(root.control_registers.items)
+            class_node = root.event.classes[name]
+            failures.extend(class_node.check_repeated_names(class_augmentations))
+            root.event.classes = {**root.event.classes, name: class_node.augmented(class_augmentations)}
         for name, control_augmentations in controls.items():
-            new_controls[name] = new_controls[name].augment(control_augmentations)
+            control_node = root.control_registers.items[name].augmented(control_augmentations)
+            root.control_registers.items = {**root.control_registers.items, name: control_node}
             try:
-                new_controls[name].join_layout()
+                control_node.join_layout()
             except ValueError as error:
                 failures.extend(
-                    NodeFailure(control.file.path, "augment_layout", str(error)) for control in controls[name]
+                    NodeFailure(control.file.path, "augment_layout", str(error)) for control in control_augmentations
                 )
-        frame_node = root.event.frame.augment(frames)
+        root.event.frame = root.event.frame.augmented(frames)
         for name, frame_augmentations in frames.items():
             try:
-                frame_node.join_slot_layout(name)
+                root.event.frame.join_slot_layout(name)
             except ValueError as error:
                 failures.extend(
                     NodeFailure(frame.file.path, "augment_layout", str(error)) for frame in frame_augmentations
                 )
-        return replace(
-            root,
-            registers=replace(root.registers, groups=new_groups),
-            event=replace(root.event, classes=new_classes, frame=frame_node),
-            control_registers=replace(root.control_registers, items=new_controls),
-        )

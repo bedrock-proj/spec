@@ -14,11 +14,9 @@ from bedrock.node.item_collection import ItemCollectionNode
 from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ModuleNode(ExtensionAdditionNode):
+@dataclass(slots=True, kw_only=True)
+class ModuleNode(ExtensionAdditionNode[ModuleDeclaration]):
     """What FPTRANSA adds: its instructions, which take FP's `fflags`."""
-
-    declaration: ModuleDeclaration
 
     def check(self, tree: SpecificationTree) -> Iterator[NodeFailure]:
         """Every instruction's `fflags` names fields of the register whose role is `fflags` (D10)."""

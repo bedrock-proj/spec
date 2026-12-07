@@ -16,12 +16,10 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class DwarfNode(Node):
+@dataclass(slots=True, kw_only=True)
+class DwarfNode(Node[DwarfDeclaration]):
     """The DWARF numbers: the return address column and each run of registers name registers, one by one or as
     members of a group."""
-
-    declaration: DwarfDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

@@ -19,13 +19,11 @@ if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RegisterNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RegisterNode(Node[GenericRegisterDeclaration[object]]):
     """A register. A register that `array` numbers (`R{n}`) is one node for each number, named with the number in
     place of its placeholder (`R0`); they share the declaration and the directory. `#<field>` is a field of its
     layout."""
-
-    declaration: GenericRegisterDeclaration[object]
 
     def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         layout = self.declaration.layout

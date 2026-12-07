@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class PltNode(Node):
+@dataclass(slots=True, kw_only=True)
+class PltNode(Node[PltDeclaration]):
     """The PLT forms: a form's selector is a bit of a program property."""
-
-    declaration: PltDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

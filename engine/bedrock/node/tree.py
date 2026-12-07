@@ -1,9 +1,9 @@
 """The specification tree: the root node of each specification, and the resolution of references among its nodes."""
 
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Self, overload
+from typing import overload
 
 from bedrock.declaration.main import Declaration
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
@@ -15,22 +15,27 @@ from bedrock.node.reference import NodeReference
 from bedrock.node.reference_error import SpecificationReferenceError
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class SpecificationTree:
     """The root node of each specification, by the name a reference starts with (`isa`, `elf`, `c/abi`).
 
     `scopes` maps each extension's directory to the extensions seen from it: itself and the extensions it depends on,
     directly or not. The base module sees no extension. `resolved` holds the identity of every reference resolved so
-    far, shared by the trees made from this one.
+    far.
     """
 
     roots: Mapping[str, Node]
     scopes: Mapping[Path, frozenset[Path]] = field(default_factory=dict[Path, frozenset[Path]])
     resolved: set[int] = field(default_factory=set[int])
 
-    def add_root(self, spec: str, root: Node) -> Self:
-        """This tree with `root` as the root of `spec`, sharing the references resolved so far."""
-        return replace(self, roots={**self.roots, spec: root})
+    def add_root(self, spec: str, root: Node) -> None:
+        """Make `root` the root of `spec`."""
+        self.roots = {**self.roots, spec: root}
+
+    def freeze(self, spec: str) -> None:
+        """Stop every change to the nodes under `spec`, once it is joined."""
+        for node in self.walk(spec):
+            node.freeze()
 
     def find_root[NodeT: Node](self, spec: str, kind: type[NodeT]) -> NodeT:
         """The root of `spec`, which is a `kind`."""

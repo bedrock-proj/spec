@@ -20,12 +20,11 @@ from bedrock.node.item_collection import ItemCollectionNode
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ModuleNode(ExtensionAdditionNode):
+@dataclass(slots=True, kw_only=True)
+class ModuleNode(ExtensionAdditionNode[ModuleDeclaration]):
     """What CFI adds: `landing`, its stack and state records, its instructions and register groups. Its control
     register fragments, its frame fragment and its event class directories are augmentations of base items."""
 
-    declaration: ModuleDeclaration
     landing: ControlTransferLandingNode
     stack_records: ItemCollectionNode[StackRecordNode]
     state_records: ItemCollectionNode[StateRecordNode]

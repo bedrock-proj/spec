@@ -12,11 +12,10 @@ from bedrock.node.item_collection import ItemCollectionNode
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CpuidClassNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CpuidClassNode(Node[CpuidClassDeclaration]):
     """A CPUID class: its leaves, listed beside it, are its children."""
 
-    declaration: CpuidClassDeclaration
     leaves: Mapping[str, CpuidLeafNode]
 
     @property

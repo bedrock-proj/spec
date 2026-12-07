@@ -13,11 +13,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class PageTableNode(Node):
+@dataclass(slots=True, kw_only=True)
+class PageTableNode(Node[PageTableDeclaration]):
     """The page table: its root names a control register field, and each format's selector a value of one."""
-
-    declaration: PageTableDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

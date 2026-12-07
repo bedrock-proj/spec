@@ -19,12 +19,11 @@ from bedrock.vector.declaration.module import ModuleDeclaration
 from bedrock.vector.node.size.main import SizeNode
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ModuleNode(ExtensionAdditionNode):
+@dataclass(slots=True, kw_only=True)
+class ModuleNode(ExtensionAdditionNode[ModuleDeclaration]):
     """What VECTOR adds: its sizes, CPUID indices, EA profiles, state records, instructions and register groups. Its
     event class directories are augmentations of base event classes."""
 
-    declaration: ModuleDeclaration
     size: SizeNode
     cpuid: ItemCollectionNode[CpuidIndexNode]
     ea: ItemCollectionNode[EaProfileNode]

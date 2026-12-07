@@ -19,11 +19,10 @@ from bedrock.node.main import Node
 from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class SpecificationNode(Node):
+@dataclass(slots=True, kw_only=True)
+class SpecificationNode(Node[SpecificationDeclaration]):
     """`c/abi`: the files of the C ABI, each under the literal path part its field's mark reads it from."""
 
-    declaration: SpecificationDeclaration
     atomics: AtomicsNode
     call_relocation: CallRelocationNode
     memory_order: CMemoryOrdersNode
@@ -78,13 +77,15 @@ class SpecificationNode(Node):
     def build_tree(
         cls, declaration: SpecificationDeclaration, directory: Path, elf: SpecificationTree
     ) -> SpecificationTree:
-        """`elf`, the tree of `isa` and `elf`, with the C ABI `declaration`, read at `directory`, as the root `c/abi`.
+        """`elf`, the tree of `isa` and `elf`, with the C ABI `declaration`, read at `directory`, added as the root
+        `c/abi` and frozen.
 
         Two stages run, each to its end, and a stage that fails raises `SpecificationTreeError` with the failures of
         every file (ADR 0058): resolving every reference of the C ABI files, seen from everywhere, and the checks that
         look into other files.
         """
-        tree = elf.add_root("c/abi", cls.of(declaration, directory))
-        tree.check_references_from_everywhere("c/abi")
-        tree.check_nodes("c/abi")
-        return tree
+        elf.add_root("c/abi", cls.of(declaration, directory))
+        elf.freeze("c/abi")
+        elf.check_references_from_everywhere("c/abi")
+        elf.check_nodes("c/abi")
+        return elf

@@ -2,18 +2,18 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Generic
 
 from bedrock.declaration.reference import SpecificationReferenceDeclaration
 from bedrock.isa.declaration.size.set import SizeSetDeclaration
-from bedrock.node.main import Node
+from bedrock.node.main import DeclarationT, Node
 
 if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class FieldTableNode(Node):
+@dataclass(slots=True, kw_only=True)
+class FieldTableNode(Node[DeclarationT], Generic[DeclarationT]):  # noqa: UP046
     """A table a field's `table` names without members: its entries by name, in table order (D11, D24, D25). A size
     set, the other thing `table` names, is a member of a size file."""
 

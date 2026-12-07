@@ -152,6 +152,16 @@ def test_the_whole_specification_builds_and_every_file_has_one_place() -> None:
     assert len(tree.resolved) == references
 
 
+def test_a_built_tree_refuses_every_change() -> None:
+    tree = whole_tree(SPECIFICATION)
+    nodes = [node for spec in ("isa", "elf", "c/abi") for node in tree.walk(spec)]
+    root = tree.find_root("isa", bedrock.isa.node.module.main.ModuleNode)
+    nodes.extend(extension.addition for extension in root.extensions.items.values())
+    for node in nodes:
+        with pytest.raises(AttributeError):
+            node.name = "changed"
+
+
 def test_an_augmented_register_is_found_by_the_base_path_only() -> None:
     tree = isa_tree(SPECIFICATION)
     vstatus = tree.look_up(reference("registers/STATE/VSTATUS"))

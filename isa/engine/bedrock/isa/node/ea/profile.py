@@ -18,11 +18,10 @@ from bedrock.node.reference import NodeReference
 type _Profile = GenericEaProfileDeclaration[GenericEaFormCollectionDeclaration[GenericEaFormDeclaration[object]]]
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class EaProfileNode(Node):
+@dataclass(slots=True, kw_only=True)
+class EaProfileNode(Node[_Profile]):
     """An EA profile: its forms, listed beside it, are its children."""
 
-    declaration: _Profile
     forms: Mapping[str, EaFormNode]
 
     @property

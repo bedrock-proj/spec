@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ProcessorEventFrameTypeNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ProcessorEventFrameTypeNode(Node[ProcessorEventFrameTypeDeclaration]):
     """A frame type: each of its payload slots is a payload slot of the frame."""
-
-    declaration: ProcessorEventFrameTypeDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

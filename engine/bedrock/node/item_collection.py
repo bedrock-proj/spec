@@ -12,11 +12,10 @@ from bedrock.node.main import Node
 ItemT = TypeVar("ItemT", bound=Node, covariant=True)
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ItemCollectionNode(Node, Generic[ItemT]):  # noqa: UP046
+@dataclass(slots=True, kw_only=True)
+class ItemCollectionNode(Node[GenericItemCollectionDeclaration[DirectoryDeclaration]], Generic[ItemT]):  # noqa: UP046
     """The directory of a list file: each listed name is a child, in order."""
 
-    declaration: GenericItemCollectionDeclaration[DirectoryDeclaration]
     items: Mapping[str, ItemT]
 
     @property

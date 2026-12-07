@@ -76,12 +76,10 @@ def _names(allowed: ScalarSetDeclaration[int] | ScalarSetDeclaration[str]) -> Sc
     return cast(ScalarSetDeclaration[str], allowed)
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class InstructionNode(Node):
+@dataclass(slots=True, kw_only=True)
+class InstructionNode(Node[_Instruction]):
     """An instruction of any module: the places of its forms take registers, groups, EA profiles and forms, tables,
     sizes, opcode spaces, CPUID leaves and fields, and records."""
-
-    declaration: _Instruction
 
     @property
     def references(self) -> Iterator[NodeReference]:

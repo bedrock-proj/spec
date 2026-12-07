@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ProcessorEventErrorCodeNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ProcessorEventErrorCodeNode(Node[ProcessorEventErrorCodeDeclaration]):
     """An error code that events refer to."""
-
-    declaration: ProcessorEventErrorCodeDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

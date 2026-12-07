@@ -15,11 +15,9 @@ from bedrock.node.reference import NodeReference
 from bedrock.node.tree import SpecificationTree
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RegisterReturnNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RegisterReturnNode(Node[RegisterReturnDeclaration]):
     """The return classes: `#<class>` is a class, whose registers are a register or members of a register group."""
-
-    declaration: RegisterReturnDeclaration
 
     def find_member(self, names: Sequence[str], tree: SpecificationTree) -> Declaration | None:
         return self.declaration.classes.get(names[0]) if len(names) == 1 else None

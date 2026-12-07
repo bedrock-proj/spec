@@ -15,11 +15,10 @@ from bedrock.node.item_collection import ItemCollectionNode
 from bedrock.node.main import Node
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ProcessorEventDirectoryNode(Node):
+@dataclass(slots=True, kw_only=True)
+class ProcessorEventDirectoryNode(Node[ProcessorEventDirectoryDeclaration]):
     """The event classes by name, then `frame`, `error_codes` and `frame_types`."""
 
-    declaration: ProcessorEventDirectoryDeclaration
     classes: Mapping[str, ProcessorEventClassNode]
     frame: ProcessorEventFrameNode
     error_codes: ItemCollectionNode[ProcessorEventErrorCodeNode]

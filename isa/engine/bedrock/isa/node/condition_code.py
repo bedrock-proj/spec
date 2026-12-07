@@ -9,11 +9,9 @@ from bedrock.isa.declaration.condition_code import ConditionCodeDeclaration
 from bedrock.isa.node.field_table import FieldTableNode
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ConditionCodeNode(FieldTableNode):
+@dataclass(slots=True, kw_only=True)
+class ConditionCodeNode(FieldTableNode[ConditionCodeDeclaration]):
     """The condition codes, a table that condition fields name."""
-
-    declaration: ConditionCodeDeclaration
 
     @property
     def entry_names(self) -> Sequence[str]:

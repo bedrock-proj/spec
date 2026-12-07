@@ -11,11 +11,9 @@ from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CodeModelNode(Node):
+@dataclass(slots=True, kw_only=True)
+class CodeModelNode(Node[CodeModelDeclaration]):
     """A code model: each of its relocations is a relocation node."""
-
-    declaration: CodeModelDeclaration
 
     @property
     def references(self) -> Iterator[NodeReference]:

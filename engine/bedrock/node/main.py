@@ -1,9 +1,9 @@
 """A node of the specification tree: a directory or a file that a reference path names."""
 
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Generic, TypeVar
 
 from bedrock.declaration.directory import DirectoryDeclaration
 from bedrock.declaration.main import Declaration
@@ -15,22 +15,42 @@ from bedrock.node.reference import NodeReference
 if TYPE_CHECKING:
     from bedrock.node.tree import SpecificationTree
 
+# Covariant, so that a node of any kind is a `Node`: no node code sets `declaration`, and a frozen node refuses it.
+DeclarationT = TypeVar("DeclarationT", bound=DirectoryDeclaration, covariant=True, default=DirectoryDeclaration)
 
-# Nodes are made children first and never change; a child's place in its parent's mapping is its path part.
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Node:
+
+# Nodes are made children first. Joining the extensions makes new nodes and puts them in their parents' places; then
+# `freeze` stops every change. A child's place in its parent's mapping is its path part.
+@dataclass(slots=True, kw_only=True)
+class Node(Generic[DeclarationT]):  # noqa: UP046
     """A node made from the declaration read at `directory`. `name` is its part of a reference path: an item's name
     from its list, or a literal its parent's class writes. `module` is the directory of the extension that owns it, or
     `None` for the base module and the ABIs.
 
-    Each kind of node is a subclass that narrows `declaration`, names its children, and states the references at its
-    places with the kinds they take.
+    Each kind of node is a subclass that gives the type of its `declaration`, names its children, and states the
+    references at its places with the kinds they take.
     """
 
+    # First, so that it is set before any field a frozen node would refuse.
+    _frozen: bool = field(default=False, init=False, repr=False, compare=False)
     name: str
     directory: Path
     module: Path | None
-    declaration: DirectoryDeclaration
+    declaration: DeclarationT
+
+    def __setattr__(self, name: str, value: object) -> None:
+        # A frozen node refuses every change; until then a field is set as in any dataclass.
+        try:
+            frozen = self._frozen
+        except AttributeError:
+            frozen = False
+        if frozen:
+            raise AttributeError("a frozen node does not change")
+        object.__setattr__(self, name, value)
+
+    def freeze(self) -> None:
+        """Stop every change to this node, once the tree it is in is joined."""
+        self._frozen = True
 
     @property
     def children(self) -> Mapping[str, "Node"]:

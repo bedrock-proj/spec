@@ -31,13 +31,12 @@ type _GroupCollection = GenericRegisterExtensionGroupCollectionDeclaration[
 ]
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RegisterExtensionDirectoryNode(Node):
+@dataclass(slots=True, kw_only=True)
+class RegisterExtensionDirectoryNode(Node[DirectoryDeclaration]):
     """The register groups an extension adds, by name, then `formats` when it adds formats. A group directory that
     adds registers to a base group is no node here: it is an augmentation of that group (ADR 0057), found by the base
     group's path."""
 
-    declaration: DirectoryDeclaration
     group_list: _GroupCollection
     groups: Mapping[str, RegisterGroupNode]
     formats: ItemCollectionNode[RegisterFormatNode] | None = None
