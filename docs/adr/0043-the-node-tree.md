@@ -20,7 +20,7 @@ The user decided:
 - **Frame fragment slots.** A slot of CFI's `event/frame.yaml` writes `augments` and its layout, and no `name`: the slot it adds to is the one `augments` names. The fragment's `slots` is a plain list, not a list collection (0031).
 - **Errors.** Step 3 has three stages: joining the modules, resolving the references, and the checks that cross files. Each stage collects every failure and stops before the next stage starts.
 
-The builder made these calls, and the user confirmed them on 2026-12-07:
+The builder made these calls and listed them for the user's review, without options put to the user. The user approved the scopes.
 
 - **Scopes.** Each extension sees itself and the closure of its `depends`; the base sees no extension; the files of the ELF ABI and the C ABI are resolved seen from everywhere. A reference to a node its module does not see is a failure. An `augments` reference is resolved seen from the base, so it can name only a base item. A member set names the registers of its group that its module sees; from an ABI every register is seen.
 - **Pairing.** An addition is paired with the list item whose directory, `isa/extensions/` joined with the item's name from the list, is the directory the addition was read at. A listed extension with no addition fails in its `extension.yaml`; an addition that no listed extension pairs fails; a `depends` cycle fails in each extension's `extension.yaml`.
@@ -39,8 +39,6 @@ The builder made these calls, and the user confirmed them on 2026-12-07:
 | Joined layout | Y2: the node holds base and fragments; a method joins | Y1: a new base declaration made with every field written again |
 | When to stop | E2: after each stage that fails | E1: chained failures mixed in; E3: one failure a run |
 | A frame fragment slot's `name` | None; the slot is the one `augments` names | Kept and checked to equal the slot's name: a key that only repeats `augments`. Kept and not read: a key nothing reads or checks |
-
-The builder's calls were made without options put to the user.
 
 ## Consequences
 
