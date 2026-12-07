@@ -1,0 +1,20 @@
+[package]
+name = "bedrock_declaration"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bedrock_derive = { version = "0.1.0", path = "../derive" }
+derive-visitor = "0.4.0"
+indexmap = "2.14.2"
+miette = { version = "7.6.0", features = ["fancy"] }
+saphyr = "0.4.1"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+insta = "1.49.0"
+rstest = "0.29.1"
+tempfile = "3.27.0"

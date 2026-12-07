@@ -1,0 +1,2 @@
+disallowed-methods = ["std::any::type_name", "std::any::type_name_of_val"]
+disallowed-macros = ["std::stringify", "std::module_path", "std::file"]

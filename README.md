@@ -13,6 +13,24 @@ The table lists what each directory holds.
 | `elf/` | The ELF ABI: its declarations and prose |
 | `c/abi/` | The C ABI: its declarations, prose and example assembly |
 | `style/` | The LaTeX style of the reference manual |
+| `engine/declaration/` | The first stage of reading and the declaration types that all modules share |
+| `engine/derive/` | The `#[derive(FromYaml)]` macro |
+
+## Checks
+
+The engine is a Cargo workspace. CI runs these three commands, and each must pass.
+
+```bash
+cargo fmt --check
+```
+
+```bash
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+```bash
+cargo test --workspace
+```
 
 ## License
 
