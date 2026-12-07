@@ -1,0 +1,14 @@
+description: "User-return FLAGS, STATUS, and validity state."
+encoding: 0x010E
+layout:
+  pattern: "_______________________________VSSSSSSSSSSSSSSSSFFFFFFFFFFFFFFFF"
+  fields:
+    - name: V
+      letter: V
+      description: Complete user-return bank contains a valid return context.
+    - name: STATUS
+      letter: S
+      description: Saved user STATUS value.
+    - name: FLAGS
+      letter: F
+      description: Saved user FLAGS value.

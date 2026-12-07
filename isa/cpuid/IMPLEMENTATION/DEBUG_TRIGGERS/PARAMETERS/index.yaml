@@ -1,10 +1,10 @@
 indices: 1
-description: "Debug-trigger slot count."
+description: "Debug-trigger count."
 layout:
   pattern: "________________________________________________SSSSSSSSSSSSSSSS"
   fields:
-    - name: SLOT_COUNT
+    - name: TRIGGER_COUNT
       letter: S
       kind: number
       allowed: {start: 4}
-      description: 'Exact number of slots that DTRSEL.SLOT accepts.'
+      description: 'Exact number of triggers that DTRSEL.TRIGGER accepts.'

@@ -1,3 +1,0 @@
-description: "User-return code-segment value."
-selector: 0x010A
-layout: !ref isa/registers/formats/SEGMENT

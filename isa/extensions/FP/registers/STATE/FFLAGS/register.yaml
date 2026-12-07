@@ -1,5 +1,4 @@
 description: Accrued IEEE 754 floating-point exception flags.
-role: fflags
 layout:
   pattern: "___________IZOUX"
   fields:

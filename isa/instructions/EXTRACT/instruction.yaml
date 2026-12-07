@@ -3,30 +3,38 @@ description: Extracts a selected-width value from a concatenated pair of Rn regi
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  high: 'The high half of the $2n$-bit value that EXTRACT shifts.'
-  dst: 'The low half of that value, and the location that receives the result.'
-  count: 'The number of bits that EXTRACT shifts the $2n$-bit value right by.'
+  size:
+    description: 'The operation size.'
+    role: size
+  high:
+    description: 'The high half of the $2n$-bit value that EXTRACT shifts.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The low half of that value, and the location that receives the result.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  count:
+    description: 'The number of bits that EXTRACT shifts the $2n$-bit value right by.'
+    role: value
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100000001zz000hhhhlllliiiiiii"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: high
-        letter: h
+      h:
+        operand: high
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: l
+      l:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: count
-        letter: i
+      i:
+        operand: count
         kind: immediate
         signed: false
     syntax: "EXTRACT.{size} {count}, {high}, {dst}"

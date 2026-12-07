@@ -25,10 +25,10 @@ What a calculation subtracts depends on what the field holds:
 \item A field that an instruction adds to its own address gets $\mathit{place}$ subtracted. The displacement of a
 PC-relative effective address and the relative target of a branch or a call are such fields. $\mathit{place}$ is the
 address of the field.
-\item A data word that holds the distance from itself to a target gets $\mathit{place}$ subtracted.
+\item A data field that holds the distance from itself to a target gets $\mathit{place}$ subtracted.
 \item An absolute field gets nothing subtracted. A field relative to the GOT base, to the image base or to the start
 of a section gets that base subtracted.
-\item A field of a data word can hold the difference of two addresses that a relaxation can move. A second relocation
+\item A data field can hold the difference of two addresses that a relaxation can move. A second relocation
 at the same place then subtracts the second address. \nameref{bedrock-section:relocations:linker-relaxation} gives
 these pairs.
 \end{itemize}
@@ -79,7 +79,7 @@ relocation of a private type that it does not implement.
 The relocations form these families:
 \begin{itemize}
 \item \BedrockRef{elf/relocations/R_BEDROCK_ABS8} through \BedrockRef{elf/relocations/R_BEDROCK_DISP64} write absolute
-data words, immediates and effective-address payloads.
+data fields, immediates and effective-address payloads.
 \item \BedrockRef{elf/relocations/R_BEDROCK_PCREL8S} through \BedrockRef{elf/relocations/R_BEDROCK_SECTION_REL64} write
 values relative to the place, or to the start of a section.
 \item \BedrockRef{elf/relocations/R_BEDROCK_GOT64} through \BedrockRef{elf/relocations/R_BEDROCK_PLT64} refer to the
@@ -89,7 +89,7 @@ entries, and offsets from the table base.
 operations of the dynamic loader.
 \item \BedrockRef{elf/relocations/R_BEDROCK_TLS_OFFSET32S} through \BedrockRef{elf/relocations/R_BEDROCK_TLSDESC}
 implement the thread-local storage models.
-\item \BedrockRef{elf/relocations/R_BEDROCK_PLTPCREL32S} writes the distance from a data word to the PLT entry of a
+\item \BedrockRef{elf/relocations/R_BEDROCK_PLTPCREL32S} writes the distance from a data field to the PLT entry of a
 symbol.
 \item \BedrockRef{elf/relocations/R_BEDROCK_SIZE32} and \BedrockRef{elf/relocations/R_BEDROCK_SIZE64} write the size
 of a symbol.
@@ -115,7 +115,7 @@ any other symbol, the link fails. When debugging information locates a thread-lo
 
 A relocation writes its field only at the places that the table gives:
 \begin{itemize}
-\item A data word is a word in a section, of the width of the field. It may start at any byte address, and it holds
+\item A data field is a field in a section. It may start at any byte address, and it holds
 its value in little-endian byte order. A 6-bit field is bits 5 through 0 of one byte, and the relocation keeps bits 7
 and 6 of that byte. A ULEB128 field is a number in the unsigned LEB128 encoding of DWARF. The object gives the field a
 length of $n$ bytes, and the field is then an unsigned field of $7n$ bits. A relocation does not change the length of
@@ -153,15 +153,15 @@ relocation that meets all of these conditions:
 \begin{itemize}
 \item It has a notation.
 \item Its field has the width of the operand field at that place.
-\item In a data word or an absolute field, its calculation is $\mathit{symbol} + \mathit{addend}$.
+\item In a data field or an absolute field, its calculation is $\mathit{symbol} + \mathit{addend}$.
 \item In a field that the instruction adds to its own address, its calculation is
 $\mathit{symbol} + \mathit{addend} - \mathit{place}$.
 \end{itemize}
 No two relocations meet these conditions for the same field. For example, \texttt{CALL func} with a 32-bit target
 payload selects \BedrockRef{elf/relocations/R_BEDROCK_CALL32S}.
 
-A data word that holds the distance from itself to a symbol uses an annotation. For example, a 32-bit data word with
-\texttt{func@pcrel32s} holds the distance from the word to \texttt{func}.
+A data field that holds the distance from itself to a symbol uses an annotation. For example, a 32-bit data field with
+\texttt{func@pcrel32s} holds the distance from the field to \texttt{func}.
 
 \subsection{Linker Relaxation}\label{bedrock-section:relocations:linker-relaxation}
 
@@ -220,7 +220,7 @@ effective-address form. It does not mark a relocation of an instruction whose so
 addresses of the section, the assembler does not compute their difference. What it does depends on the field that
 holds the difference:
 \begin{itemize}
-\item In a field of a data word, it emits a label-difference pair for the difference. It gives a ULEB128 field enough
+\item In a data field, it emits a label-difference pair for the difference. It gives a ULEB128 field enough
 bytes for the difference before relaxation.
 \item In an instruction field that the instruction adds to its own address, it emits the relocation of that field whose
 calculation subtracts $\mathit{place}$.

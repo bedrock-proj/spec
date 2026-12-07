@@ -1,32 +1,39 @@
 title: "Atomic Fetch Or"
 description: Atomically ORs the value with memory and returns the old memory value in the value register.
 operands:
-  size: 'The operation size.'
-  order: 'The memory order of the operation.'
-  value: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
-  memory: 'The location that FETCHOR reads and replaces.'
+  size:
+    description: 'The operation size.'
+    role: size
+  order:
+    description: 'The memory order of the operation.'
+    role: value
+  value:
+    description: 'The second operand of the operation, and the register that receives the old value at $\mathtt{memory}$.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  memory:
+    description: 'The location that FETCHOR reads and replaces.'
+    role: value
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100010010zz0010ooosssseeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: order
-        letter: o
+      z:
+        operand: size
         kind: table
-        table: !ref isa/memory_order
-      - operand: value
-        letter: s
+        table: !ref isa/size#SIZE_BWLQ
+      o:
+        operand: order
+        kind: table
+        table: !ref isa/memory_order#order
+      s:
+        operand: value
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: memory
-        letter: e
+      e:
+        operand: memory
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "FETCHOR.{size}/{order} {value}, {memory}"

@@ -4,25 +4,31 @@ repeat: repcc
 repcc_observes: dst
 required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BIC
 operands:
-  size: 'The operation size.'
-  src: 'The mask of the bits that BIC clears in $\mathtt{dst}$.'
-  dst: 'The value whose bits BIC clears, and the location that receives the result.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The mask of the bits that BIC clears in $\mathtt{dst}$.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The value whose bits BIC clears, and the location that receives the result.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000101010011zz000000ssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "BIC.{size} {src}, {dst}"

@@ -8,13 +8,15 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
-  dst: 'The vector register that VCLR clears.'
+  dst:
+    description: 'The vector register that VCLR clears.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/VECTOR
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111110100110100000000vvvvv"
     fields:
-      - operand: dst
-        letter: v
+      v:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
     syntax: "VCLR {dst}"

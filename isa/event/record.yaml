@@ -1,0 +1,56 @@
+title: "event frame"
+description: "The record of an event that the processor writes on the stack at event entry."
+align: 16
+slots:
+  - name: FRAME_CONTROL
+    description: "Frame shape, saved nesting state, saved FLAGS and saved STATUS."
+    layout:
+      pattern: "SSSSSSSSSSSSSSSSFFFFFFFFFFFFFFFF___________________DTTTTZZZZZZZZ"
+      fields:
+        - name: STATUS
+          letter: S
+          kind: value
+          state: !ref isa/registers/STATE/STATUS
+          description: "Saved STATUS value, including EDEPTH and UO."
+        - name: FLAGS
+          letter: F
+          kind: value
+          state: !ref isa/registers/STATE/FLAGS
+          description: "Saved FLAGS value."
+        - name: SAVED_DFA
+          letter: D
+          kind: value
+          state: !ref isa/registers/HIDDEN/DFA
+          description: "Prior delivery-failure-active state."
+        - name: FRAME_TYPE
+          letter: T
+          kind: frame_type
+          description: "Payload layout code. It does not classify the event."
+        - name: FRAME_SIZE
+          letter: Z
+          kind: frame_size
+          description: "Total allocated frame size in 8-byte units."
+  - name: EVENT_INFO
+    description: "The event code."
+    layout:
+      pattern: "________________________________CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      fields:
+        - name: EVENT_CODE
+          letter: C
+          kind: event_code
+          description: "Class in bits 31..24, selector in bits 23..0."
+  - registers: !ref isa/registers/SPECIAL/PC
+  - registers: !ref isa/registers/SPECIAL/SP
+  - registers: !ref isa/registers/SEGMENT/CS
+  - registers: !ref isa/registers/SEGMENT/DS
+  - registers: !ref isa/registers/SEGMENT/SS
+  - registers: !ref isa/registers/SEGMENT/XS
+payload_slots:
+  - name: ERROR_CODE
+    description: "Event-specific error code. Its unassigned bits are zero."
+  - name: FAULT_EA
+    description: "Numeric effective address before segment pre-translation."
+  - name: FAULT_LINEAR
+    description: "Address after segment pre-translation."
+  - name: EVENT_AUX
+    description: "Delivery-failure, machine-check or bus-failure auxiliary information."

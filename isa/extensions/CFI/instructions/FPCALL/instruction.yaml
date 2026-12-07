@@ -20,39 +20,39 @@ implicit:
     kind: register
     register: !ref isa/extensions/CFI/registers/LINK_KEY/LKH
 operands:
-  target: 'The address that FPCALL calls.'
+  target:
+    description: 'The address that FPCALL calls.'
+    role: control_target
+    group: !ref isa/registers/GENERAL
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "100000011110010000"
+    encoding: "10000001111001000z"
+    fields:
+      z:
+        payload: target
+        kind: table
+        table: !ref isa/size#SIZE_WL
     payload:
       - operand: target
-        kind: relative_target
-        bytes: 2
-    syntax: "FPCALL {target}"
-  - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "100000011110010001"
-    payload:
-      - operand: target
-        kind: relative_target
-        bytes: 4
+        kind: displacement
+        signed: true
+        base: !ref isa/registers/SPECIAL/PC
     syntax: "FPCALL {target}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "10000001110eeeeeee"
     fields:
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: ea
         profile: !ref isa/ea/EA
-        role: control_target
         width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "FPCALL {target}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "10000001111000rrrr"
     fields:
-      - operand: target
-        letter: r
+      r:
+        operand: target
         kind: register
-        group: !ref isa/registers/GENERAL
         width: !ref isa/size#Q
     syntax: "FPCALL {target}"

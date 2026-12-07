@@ -7,38 +7,47 @@ flags:
     C: zero
     V: zero
 operands:
-  size: 'The operation size.'
-  order: 'The memory order of the operation.'
-  expected: 'The value that CMPXCHG compares with memory, and the register that receives the value that it reads.'
-  desired: 'The value that CMPXCHG stores when the comparison succeeds.'
-  memory: 'The location that CMPXCHG reads, compares and conditionally writes.'
+  size:
+    description: 'The operation size.'
+    role: size
+  order:
+    description: 'The memory order of the operation.'
+    role: value
+  expected:
+    description: 'The value that CMPXCHG compares with memory, and the register that receives the value that it reads.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  desired:
+    description: 'The value that CMPXCHG stores when the comparison succeeds.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  memory:
+    description: 'The location that CMPXCHG reads, compares and conditionally writes.'
+    role: value
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100010100zzoooxxxxddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: order
-        letter: o
+      z:
+        operand: size
         kind: table
-        table: !ref isa/memory_order
-      - operand: expected
-        letter: x
+        table: !ref isa/size#SIZE_BWLQ
+      o:
+        operand: order
+        kind: table
+        table: !ref isa/memory_order#order
+      x:
+        operand: expected
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: desired
-        letter: d
+      d:
+        operand: desired
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: memory
-        letter: e
+      e:
+        operand: memory
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "CMPXCHG.{size}/{order} {expected}, {desired}, {memory}"

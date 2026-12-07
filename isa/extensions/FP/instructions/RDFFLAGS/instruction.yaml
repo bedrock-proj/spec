@@ -3,14 +3,16 @@ description: Reads the accrued floating-point exception flags into an Rn registe
 fflags:
   read: [NV, DZ, OF, UF, NX]
 operands:
-  dst: 'The general register that receives the value of FFLAGS.'
+  dst:
+    description: 'The general register that receives the value of FFLAGS.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101001111dddd"
     fields:
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "RDFFLAGS {dst}"

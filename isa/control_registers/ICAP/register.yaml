@@ -1,0 +1,10 @@
+description: "Implemented interrupt-identity capability."
+encoding: 0x0300
+access: read_only
+layout:
+  pattern: "________________________________________MMMMMMMMMMMMMMMMMMMMMMMM"
+  fields:
+    - name: MAX_ID
+      letter: M
+      description: Highest implemented interrupt identity.
+reset: implementation

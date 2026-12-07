@@ -3,25 +3,30 @@ description: Writes the high half of the unsigned product of the 64-bit destinat
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  src: 'The multiplier.'
-  dst: 'The multiplicand, and the location that receives the high half of the product.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The multiplier.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The multiplicand, and the location that receives the high half of the product.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1100011101ssssdddd"
     fields:
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
     syntax: "MULHU.{size} {src}, {dst}"

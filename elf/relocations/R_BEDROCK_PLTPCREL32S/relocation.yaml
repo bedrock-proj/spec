@@ -1,5 +1,5 @@
 number: 45
-description: "PC-relative address of the PLT entry of the symbol in a 32-bit data word."
+description: "PC-relative address of the PLT entry of the symbol in a 32-bit data field."
 calculation: "plt(symbol) + addend - place"
 bits: 32
 signed: true

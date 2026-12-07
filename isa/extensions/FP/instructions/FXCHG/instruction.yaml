@@ -6,20 +6,24 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  first: 'One of the two F registers that FXCHG exchanges.'
-  second: 'The other of the two F registers that FXCHG exchanges.'
+  first:
+    description: 'One of the two F registers that FXCHG exchanges.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: !ref isa/size#Q
+  second:
+    description: 'The other of the two F registers that FXCHG exchanges.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1010100000llllrrrr"
     fields:
-      - operand: first
-        letter: l
+      l:
+        operand: first
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/size#Q
-      - operand: second
-        letter: r
+      r:
+        operand: second
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/size#Q
     syntax: "FXCHG {first}, {second}"

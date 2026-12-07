@@ -8,28 +8,36 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  lhs: 'The first source of the result predicate elements.'
-  rhs: 'The second source of the result predicate elements.'
-  dst: 'The predicate register that receives the result.'
+  size:
+    description: 'The operation size.'
+    role: size
+  lhs:
+    description: 'The first source of the result predicate elements.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  rhs:
+    description: 'The second source of the result predicate elements.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  dst:
+    description: 'The predicate register that receives the result.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111101111111000zz100ppppqqqqhhhh"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: lhs
-        letter: p
+      p:
+        operand: lhs
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: rhs
-        letter: q
+      q:
+        operand: rhs
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: h
+      h:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
     syntax: "PUZIPHI.{size} {lhs}, {rhs}, {dst}"

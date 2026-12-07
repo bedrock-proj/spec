@@ -1,0 +1,11 @@
+description: "Runtime debug-trigger and bank selector."
+encoding: 0x0400
+layout:
+  pattern: "______________________________________________BBSSSSSSSSSSSSSSSS"
+  fields:
+    - name: BANK
+      letter: B
+      description: Selects the slot of the trigger that DTRDATA reads and writes (the bank of a TRIGGER slot).
+    - name: TRIGGER
+      letter: S
+      description: Selects a trigger.

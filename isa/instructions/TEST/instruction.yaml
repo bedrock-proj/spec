@@ -9,63 +9,61 @@ flags:
     C: zero
     V: zero
 operands:
-  size: 'The operation size.'
-  rhs: 'The value that TEST ANDs with $\mathtt{lhs}$.'
-  lhs: 'The value that TEST ANDs with $\mathtt{rhs}$.'
+  size:
+    description: 'The operation size.'
+    role: size
+  rhs:
+    description: 'The value that TEST ANDs with $\mathtt{lhs}$.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  lhs:
+    description: 'The value that TEST ANDs with $\mathtt{rhs}$.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "00111zssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_LQ
-      - operand: rhs
-        letter: s
+      s:
+        operand: rhs
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: lhs
-        letter: d
+      d:
+        operand: lhs
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "TEST.{size} {rhs}, {lhs}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111001111zz010sssseeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: rhs
-        letter: s
+      s:
+        operand: rhs
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: lhs
-        letter: e
+      e:
+        operand: lhs
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
     syntax: "TEST.{size} {rhs}, {lhs}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "01111zzddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: rhs
-        letter: e
+      e:
+        operand: rhs
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-      - operand: lhs
-        letter: d
+      d:
+        operand: lhs
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "TEST.{size} {rhs}, {lhs}"

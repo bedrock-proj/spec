@@ -15,20 +15,24 @@ implicit:
     kind: register
     register: !ref isa/registers/INTERNAL/DEADLINE_CONTROL
 operands:
-  deadline: 'The absolute timebase value at which the timer expires.'
-  identity: 'The interrupt identity that the timer posts.'
+  deadline:
+    description: 'The absolute timebase value at which the timer expires.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  identity:
+    description: 'The interrupt identity that the timer posts.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1100000100ddddiiii"
     fields:
-      - operand: deadline
-        letter: d
+      d:
+        operand: deadline
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: identity
-        letter: i
+      i:
+        operand: identity
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "TARM {deadline}, {identity}"

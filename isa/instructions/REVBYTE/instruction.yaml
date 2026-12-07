@@ -3,90 +3,60 @@ description: Reverses byte order within the selected operand width and writes th
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  dst: 'The value whose bytes REVBYTE reverses, and the location of the result.'
+  size:
+    description: 'The operation size.'
+    role: size
+  dst:
+    description: 'The value whose bytes REVBYTE reverses, and the location of the result.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#SHORT
-    encoding: "1011000001rrrr"
+    encoding: "10110000zzrrrr"
     fields:
-      - operand: dst
-        letter: r
+      z:
+        operand: size
+        kind: table
+        table: !ref isa/size#SIZE_BWLQ
+        allowed: [W, L, Q]
+      r:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#W
-    syntax: "REVBYTE.{size} {dst}"
-  - opcode_space: !ref isa/opcode_space#SHORT
-    encoding: "1011000010rrrr"
-    fields:
-      - operand: dst
-        letter: r
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#L
-    syntax: "REVBYTE.{size} {dst}"
-  - opcode_space: !ref isa/opcode_space#SHORT
-    encoding: "1011000011rrrr"
-    fields:
-      - operand: dst
-        letter: r
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#Q
     syntax: "REVBYTE.{size} {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101001011eeeeeee"
     fields:
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#W
     syntax: "REVBYTE.{size} {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101001100eeeeeee"
     fields:
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#L
     syntax: "REVBYTE.{size} {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101001101eeeeeee"
     fields:
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
     syntax: "REVBYTE.{size} {dst}"

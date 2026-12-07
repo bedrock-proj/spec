@@ -9,20 +9,24 @@ implicit:
     kind: register
     register: !ref isa/control_registers/ASCR
 operands:
-  page_table: 'The new value of $\mathtt{PTCR}$.'
-  context: 'The ASID of the new address-space context.'
+  page_table:
+    description: 'The new value of $\mathtt{PTCR}$.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  context:
+    description: 'The ASID of the new address-space context.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#W
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1100000110ppppaaaa"
     fields:
-      - operand: page_table
-        letter: p
+      p:
+        operand: page_table
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: context
-        letter: a
+      a:
+        operand: context
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#W
     syntax: "SWPTA {page_table}, {context}"

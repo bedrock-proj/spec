@@ -6,7 +6,7 @@ signed: true
 overflow: check
 notation: plt32s
 places:
-  - operand: relative_target
+  - operand: displacement
     instructions:
       - !ref isa/instructions/CALL
       - !ref isa/instructions/CALLcc

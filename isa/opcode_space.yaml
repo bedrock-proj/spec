@@ -4,34 +4,25 @@ events:
   unavailable: !ref isa/event/EXCEPTION/UNAVAILABLE_INSTRUCTION_EXTENSION
   operand_relation: !ref isa/event/EXCEPTION/INVALID_OPERAND_RELATION
   truncated: !ref isa/event/EXCEPTION/TRUNCATED_INSTRUCTION
+class_bits: 8
 spaces:
   EXTRASHORT:
-    header: "0"
     bytes: 1
   SHORT:
-    header: "10"
     bytes: 2
-classed:
-  header: "11LLLL"
-  length:
-    field: L
-    base: 3
-    invalid: [15]
-  class_bits: 8
-  spaces:
-    MEDIUM:
-      classes: {start: 0, end: 239}
-      bytes: 3
-    LONG:
-      classes: {start: 240, end: 251}
-      bytes: 4
-    EXTRALONG:
-      classes: {start: 252, end: 253}
-      bytes: 5
-    XXLONG:
-      classes: {start: 254, end: 254}
-      bytes: 6
-    CUSTOM:
-      classes: {start: 255, end: 255}
-      bytes: 5
-      custom: true
+  MEDIUM:
+    classes: {start: 0, end: 239}
+    bytes: 3
+  LONG:
+    classes: {start: 240, end: 251}
+    bytes: 4
+  EXTRALONG:
+    classes: {start: 252, end: 253}
+    bytes: 5
+  XXLONG:
+    classes: {start: 254, end: 254}
+    bytes: 6
+  CUSTOM:
+    classes: {start: 255, end: 255}
+    bytes: 5
+    custom: true

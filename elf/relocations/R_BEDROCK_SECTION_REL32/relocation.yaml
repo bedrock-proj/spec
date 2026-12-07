@@ -1,5 +1,5 @@
 number: 22
-description: "Offset from the start of the defining section in a 32-bit data word."
+description: "Offset from the start of the defining section in a 32-bit data field."
 calculation: "symbol + addend - section_base"
 bits: 32
 overflow: check

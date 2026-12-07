@@ -1,0 +1,6 @@
+title: "long return record"
+description: "The return record of a long call."
+align: 8
+slots:
+  - registers: !ref isa/registers/SPECIAL/PC
+  - registers: !ref isa/registers/SEGMENT/CS

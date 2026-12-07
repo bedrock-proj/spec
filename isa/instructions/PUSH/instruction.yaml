@@ -11,20 +11,21 @@ implicit:
     access: write
     record: !ref isa/stack_records/VALUE
 operands:
-  src: 'The register whose value PUSH writes to stack memory.'
+  src:
+    description: 'The register whose value PUSH writes to stack memory.'
+    role: value
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0001101"
     fixed:
       - operand: src
-        kind: register
         register: !ref isa/registers/SEGMENT/CS
     syntax: "PUSH {src}"
   - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "011rrrr"
     fields:
-      - operand: src
-        letter: r
+      r:
+        operand: src
         kind: register
         group: !ref isa/registers/GENERAL
         width: !ref isa/size#Q
@@ -32,8 +33,8 @@ forms:
   - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "10111000001sss"
     fields:
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
         group: !ref isa/registers/SEGMENT
     syntax: "PUSH {src}"

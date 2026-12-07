@@ -24,33 +24,34 @@ implicit:
     kind: register
     register: !ref isa/extensions/CFI/registers/LINK_KEY/LKH
 operands:
-  segment: 'The general register whose whole value is the new CS value.'
-  target: 'The offset of the address that PLCALL calls.'
+  segment:
+    description: 'The general register whose whole value is the new CS value.'
+    role: value
+    group: !ref isa/registers/GENERAL
+  target:
+    description: 'The offset of the address that PLCALL calls.'
+    role: control_target
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111100100000010rrrreeeeeee"
     fields:
-      - operand: segment
-        letter: r
+      r:
+        operand: segment
         kind: register
-        group: !ref isa/registers/GENERAL
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: ea
         profile: !ref isa/ea/EA
-        role: control_target
-        width: !ref isa/size#Q
     syntax: "PLCALL {segment}, {target}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1000001010ssssdddd"
     fields:
-      - operand: segment
-        letter: s
+      s:
+        operand: segment
         kind: register
-        group: !ref isa/registers/GENERAL
-      - operand: target
-        letter: d
+      d:
+        operand: target
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "PLCALL {segment}, {target}"

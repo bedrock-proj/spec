@@ -15,24 +15,30 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  src: 'The value that FCVTUH converts.'
-  dst: 'Receives the converted value.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that FCVTUH converts.'
+    role: value
+  dst:
+    description: 'Receives the converted value.'
+    role: value
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101110110000zzssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
         group: !ref isa/extensions/FP/registers/FLOAT
         width: !ref isa/extensions/FP/size#H
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
         group: !ref isa/registers/GENERAL
         width: size
@@ -40,17 +46,17 @@ forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101110110001zzssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
         group: !ref isa/registers/GENERAL
         width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
         group: !ref isa/extensions/FP/registers/FLOAT
         width: !ref isa/extensions/FP/size#H
@@ -58,39 +64,37 @@ forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101101000zzddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
         group: !ref isa/extensions/FP/registers/FLOAT
         width: !ref isa/extensions/FP/size#H
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
         width: size
     syntax: "FCVTUH.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101101001zzsssseeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
         group: !ref isa/extensions/FP/registers/FLOAT
         width: !ref isa/extensions/FP/size#H
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
         width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "FCVTUH.{size} {src}, {dst}"

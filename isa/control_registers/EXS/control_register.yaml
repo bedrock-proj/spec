@@ -1,3 +1,0 @@
-description: "Architectural event-entry context-segment value."
-selector: 0x0113
-layout: !ref isa/registers/formats/SEGMENT

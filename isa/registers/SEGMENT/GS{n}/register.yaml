@@ -2,6 +2,6 @@ array:
   n:
     start: 0
     end: 4
-description: "General segment register {n}."
+description: "General segment register."
 encoding_base: 3
-layout: !ref isa/registers/formats/SEGMENT
+format: !ref isa/registers/formats/SEGMENT

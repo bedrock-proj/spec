@@ -1,3 +1,0 @@
-description: "User-return context-segment value."
-selector: 0x010D
-layout: !ref isa/registers/formats/SEGMENT

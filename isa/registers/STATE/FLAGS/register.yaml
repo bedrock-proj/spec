@@ -1,5 +1,4 @@
 description: Integer condition flags.
-role: flags
 layout:
   pattern: "____________ZNCV"
   fields:

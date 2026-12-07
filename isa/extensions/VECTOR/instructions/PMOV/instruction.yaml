@@ -5,23 +5,27 @@ implicit:
     kind: register
     register: !ref isa/registers/STATE/VSTATUS
 operands:
-  src: 'The predicate value that PMOV copies.'
-  dst: 'The location that receives the predicate value.'
+  src:
+    description: 'The predicate value that PMOV copies.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  dst:
+    description: 'The location that receives the predicate value.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
 forms:
   - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "1111111000000011000000000000000ppppeeeeeee"
     fields:
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
         width: dst
-        excluded: [!ref isa/ea/EA/IMM]
-      - operand: dst
-        letter: p
+        excluded: [!ref ./IMM]
+      p:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
     implicit:
       vector_state_modified:
         kind: register
@@ -30,15 +34,13 @@ forms:
   - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "1111111000000011000000000000001ppppeeeeeee"
     fields:
-      - operand: src
-        letter: p
+      p:
+        operand: src
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
         width: src
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "PMOV {src}, {dst}"

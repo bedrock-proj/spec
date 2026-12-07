@@ -7,14 +7,16 @@ flags:
     C: copied
     V: copied
 operands:
-  src: 'The value that WRFLAGS writes to FLAGS.'
+  src:
+    description: 'The value that WRFLAGS writes to FLAGS.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#W
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101001100ssss"
     fields:
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#W
     syntax: "WRFLAGS {src}"

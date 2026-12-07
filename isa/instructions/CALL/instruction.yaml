@@ -15,39 +15,39 @@ implicit:
     access: write
     record: !ref isa/stack_records/NEAR_RETURN
 operands:
-  target: 'Gives the address that CALL calls.'
+  target:
+    description: 'Gives the address that CALL calls.'
+    role: control_target
+    group: !ref isa/registers/GENERAL
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "111011110000000010"
+    encoding: "11101111000000001z"
+    fields:
+      z:
+        payload: target
+        kind: table
+        table: !ref isa/size#SIZE_WL
     payload:
       - operand: target
-        kind: relative_target
-        bytes: 2
-    syntax: "CALL {target}"
-  - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "111011110000000011"
-    payload:
-      - operand: target
-        kind: relative_target
-        bytes: 4
+        kind: displacement
+        signed: true
+        base: !ref isa/registers/SPECIAL/PC
     syntax: "CALL {target}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101000010eeeeeee"
     fields:
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: ea
         profile: !ref isa/ea/EA
-        role: control_target
         width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "CALL {target}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101000010rrrr"
     fields:
-      - operand: target
-        letter: r
+      r:
+        operand: target
         kind: register
-        group: !ref isa/registers/GENERAL
         width: !ref isa/size#Q
     syntax: "CALL {target}"

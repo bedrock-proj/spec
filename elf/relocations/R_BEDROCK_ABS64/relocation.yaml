@@ -1,5 +1,5 @@
 number: 4
-description: "Absolute address in a 64-bit data word."
+description: "Absolute address in a 64-bit data field."
 calculation: "symbol + addend"
 bits: 64
 overflow: wrap

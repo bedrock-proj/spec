@@ -1,5 +1,5 @@
 number: 24
-description: "Address of the GOT slot in a 64-bit data word."
+description: "Address of the GOT slot in a 64-bit data field."
 calculation: "got(symbol) + addend"
 bits: 64
 overflow: wrap

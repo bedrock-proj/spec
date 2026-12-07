@@ -3,44 +3,44 @@ description: Writes the high selected-width half of the carryless source-by-dest
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  src: 'The multiplier polynomial.'
-  dst: 'The multiplicand polynomial, and the location that receives the high half of the product.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The multiplier polynomial.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The multiplicand polynomial, and the location that receives the high half of the product.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111100101011011ddddeeeeeee"
     fields:
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
     syntax: "CLMULH.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1001011011ssssdddd"
     fields:
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
     syntax: "CLMULH.{size} {src}, {dst}"

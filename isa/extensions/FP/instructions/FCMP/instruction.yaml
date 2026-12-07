@@ -21,44 +21,46 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  lhs: 'The value that FCMP compares.'
-  rhs: 'The value that FCMP compares $\mathtt{lhs}$ with.'
+  size:
+    description: 'The operation size.'
+    role: size
+  lhs:
+    description: 'The value that FCMP compares.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
+  rhs:
+    description: 'The value that FCMP compares $\mathtt{lhs}$ with.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "101000z111ssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: rhs
-        letter: s
+      s:
+        operand: rhs
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: lhs
-        letter: d
+      d:
+        operand: lhs
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
     syntax: "FCMP.{size} {rhs}, {lhs}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111100100z0111ddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: rhs
-        letter: e
+      e:
+        operand: rhs
         kind: ea
         profile: !ref isa/extensions/FP/ea/FEA
-        role: value
-        width: size
-      - operand: lhs
-        letter: d
+      d:
+        operand: lhs
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
     syntax: "FCMP.{size} {rhs}, {lhs}"

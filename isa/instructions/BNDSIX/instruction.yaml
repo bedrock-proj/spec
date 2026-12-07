@@ -9,55 +9,57 @@ flags:
     C: zero
     V: computed
 operands:
-  size: 'The operation size.'
-  lo: 'The inclusive lower bound of the interval.'
-  hi: 'The exclusive upper bound of the interval.'
-  value: 'The value that BNDSIX checks against the interval.'
+  size:
+    description: 'The operation size.'
+    role: size
+  lo:
+    description: 'The inclusive lower bound of the interval.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  hi:
+    description: 'The exclusive upper bound of the interval.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  value:
+    description: 'The value that BNDSIX checks against the interval.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100010000zz001llllhhhheeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: lo
-        letter: l
+      l:
+        operand: lo
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: hi
-        letter: h
+      h:
+        operand: hi
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: value
-        letter: e
+      e:
+        operand: value
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
     syntax: "BNDSIX.{size} {lo}, {value}, {hi}"
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100000000zz000001llllvvvvhhhh"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: lo
-        letter: l
+      l:
+        operand: lo
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: value
-        letter: v
+      v:
+        operand: value
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: hi
-        letter: h
+      h:
+        operand: hi
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "BNDSIX.{size} {lo}, {value}, {hi}"

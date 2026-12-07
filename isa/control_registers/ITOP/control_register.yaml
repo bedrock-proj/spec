@@ -1,9 +1,0 @@
-description: "Highest-priority eligible interrupt identity."
-selector: 0x0302
-access: read_only
-layout:
-  pattern: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
-  fields:
-    - name: TOP
-      letter: T
-      description: Lowest eligible identity, or zero when none is eligible.

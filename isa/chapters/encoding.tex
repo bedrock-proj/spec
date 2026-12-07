@@ -127,7 +127,9 @@ the instruction whose syntax line the line writes, an EA form of the profile of 
 that takes the value of each operand. The \nameref{bedrock-section:instruction_reference:expressions-and-literals}
 section of the \nameref{bedrock-chapter:instruction_reference} chapter gives the values that a width takes. When the
 value of an operand is not known at assembly, the Assembler Contract of the Bedrock ELF ABI specification gives the
-width of its payload.
+width of its payload. A size after a payload operand, which the
+\nameref{bedrock-section:instruction_reference:instruction-statements} section gives, leaves only the encodings whose
+payload has that length.
 
 For example, \texttt{ADD.Q 8, SP} has an extrashort form of 1 byte, a short form with \texttt{imm8} of 2 bytes, and a
 medium form with \texttt{imm16s} of 5 bytes. The assembler emits the extrashort form. In
@@ -137,6 +139,8 @@ the same address with the same required length. Each line writes the syntax line
 emits the form that the line writes.
 
 A disassembler writes \texttt{LEN n,} before an instruction whose encoded length $n$ is more than its required length.
+A disassembler writes \texttt{!} and a size after a payload operand whose payload is longer than the shortest payload
+that takes its value.
 
 \subsection{Representative Encodings}\label{bedrock-section:encoding:representative-encodings}
 

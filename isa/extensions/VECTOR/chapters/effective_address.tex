@@ -12,10 +12,10 @@ $2^{64}$. \BedrockRef{isa/extensions/VECTOR/instructions/VGATHER} and
 \BedrockRef{isa/extensions/VECTOR/instructions/VSCATTER} do not use \BedrockRef{isa/extensions/VECTOR/ea/VEA}. The
 \nameref{bedrock-section:effective_address:gather-and-scatter-addresses} section gives their addresses.
 
-Predicate activity does not change the autoupdate amounts of \BedrockRef{isa/extensions/VECTOR/ea/VEA}.
+An autoupdate of a \BedrockRef{isa/extensions/VECTOR/ea/VEA} form changes a base register by $\mathrm{VLEN} / 8$ and an
+index register by the element count. Predicate activity does not change these amounts.
 
-Each section gives one autoupdate form of \BedrockRef{isa/extensions/VECTOR/ea/VEA}, with its Update line and its
-generation figure.
+Each section gives one autoupdate form of \BedrockRef{isa/extensions/VECTOR/ea/VEA}, with its generation figure.
 \BedrockFragment{isa/extensions/VECTOR/ea/VEA}{updates}
 
 \subsubsection{Gather and Scatter Addresses}\label{bedrock-section:effective_address:gather-and-scatter-addresses}

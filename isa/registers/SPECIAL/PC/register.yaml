@@ -1,3 +1,2 @@
 description: Program counter.
-role: program_counter
 reset: !ref isa/control_registers/BOOTPC

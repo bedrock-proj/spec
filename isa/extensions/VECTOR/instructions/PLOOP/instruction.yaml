@@ -11,39 +11,48 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  remaining: 'The general register that holds the unsigned count of elements that remain.'
-  offset: 'The general register that holds the unsigned index of the first element of the chunk.'
-  predicate: 'The predicate register that receives the predicate of the chunk.'
-  target: 'The address that PLOOP transfers control to when no element remains.'
+  size:
+    description: 'The operation size.'
+    role: size
+  remaining:
+    description: 'The general register that holds the unsigned count of elements that remain.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  offset:
+    description: 'The general register that holds the unsigned index of the first element of the chunk.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  predicate:
+    description: 'The predicate register that receives the predicate of the chunk.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  target:
+    description: 'The address that PLOOP transfers control to when no element remains.'
+    role: control_target
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "11111110000000101010zz0rrrrssssppppeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: remaining
-        letter: r
+      r:
+        operand: remaining
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: offset
-        letter: s
+      s:
+        operand: offset
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: predicate
-        letter: p
+      p:
+        operand: predicate
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: ea
         profile: !ref isa/ea/EA
-        role: control_target
-        width: !ref isa/size#Q
     syntax: "PLOOP.{size} {remaining}, {offset}, {predicate}, {target}"
     overlaps:
       - operands: [remaining, offset]

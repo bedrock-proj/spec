@@ -1,4 +1,3 @@
 description: "Default data segment."
 encoding: 0
-role: data_segment
-layout: !ref isa/registers/formats/SEGMENT
+format: !ref isa/registers/formats/SEGMENT

@@ -5,77 +5,77 @@ flags:
   read:
     condition: cc
 operands:
-  size: 'The operation size.'
-  cc: 'The condition that selects whether MOVcc copies.'
-  src: 'The value that MOVcc copies when the condition is true.'
-  dst: 'The location that receives the value when the condition is true.'
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The condition that selects whether MOVcc copies.'
+    role: value
+  src:
+    description: 'The value that MOVcc copies when the condition is true.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The location that receives the value when the condition is true.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100010001zz011ccccsssseeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: cc
-        letter: c
+      z:
+        operand: size
         kind: table
-        table: !ref isa/condition_code
-      - operand: src
-        letter: s
+        table: !ref isa/size#SIZE_BWLQ
+      c:
+        operand: cc
+        kind: table
+        table: !ref isa/condition_code#cc
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "MOV{cc}.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111100010001zz010ccccddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: cc
-        letter: c
+      z:
+        operand: size
         kind: table
-        table: !ref isa/condition_code
-      - operand: src
-        letter: e
+        table: !ref isa/size#SIZE_BWLQ
+      c:
+        operand: cc
+        kind: table
+        table: !ref isa/condition_code#cc
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "MOV{cc}.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101000101zzccccssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: cc
-        letter: c
+      z:
+        operand: size
         kind: table
-        table: !ref isa/condition_code
-      - operand: src
-        letter: s
+        table: !ref isa/size#SIZE_BWLQ
+      c:
+        operand: cc
+        kind: table
+        table: !ref isa/condition_code#cc
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "MOV{cc}.{size} {src}, {dst}"

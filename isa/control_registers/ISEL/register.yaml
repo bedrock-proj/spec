@@ -1,0 +1,11 @@
+description: "Indirect interrupt-file bank and slot selector."
+encoding: 0x0303
+layout:
+  pattern: "____________________________________________BBWWWWWWWWWWWWWWWWWW"
+  fields:
+    - name: BANK
+      letter: B
+      description: View of the selected slot through IDATA.
+    - name: SLOT
+      letter: W
+      description: Selected 64-identity slot.

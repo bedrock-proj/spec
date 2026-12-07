@@ -6,22 +6,28 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  dst: 'The F register that receives the constant.'
-  fconst_id: 'The ID of the constant that FMOVCR writes.'
+  size:
+    description: 'The operation size.'
+    role: size
+  dst:
+    description: 'The F register that receives the constant.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
+  fconst_id:
+    description: 'The ID of the constant that FMOVCR writes.'
+    role: value
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101100100z00dddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
     payload:
       - operand: fconst_id
         kind: float_constant

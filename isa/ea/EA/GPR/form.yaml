@@ -2,8 +2,9 @@ title: "Register Memory"
 kind: memory
 description: Register base.
 fields:
-  - name: base
-    letter: r
+  r:
+    name: base
+    kind: register
     group: !ref isa/registers/GENERAL
 address:
   base:

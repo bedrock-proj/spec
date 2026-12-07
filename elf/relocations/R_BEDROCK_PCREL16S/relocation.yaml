@@ -1,5 +1,5 @@
 number: 14
-description: "PC-relative address in a 16-bit displacement or data word."
+description: "PC-relative address in a 16-bit displacement or data field."
 calculation: "symbol + addend - place"
 bits: 16
 signed: true

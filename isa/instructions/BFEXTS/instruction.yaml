@@ -4,37 +4,47 @@ repeat: repcc
 repcc_observes: dst
 required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#BF
 operands:
-  size: 'The operation size.'
-  lsb: 'The position of the lowest bit of the bit field.'
-  width: 'The width of the bit field minus 1.'
-  src: 'The value that holds the bit field.'
-  dst: 'Receives the extracted bit field.'
+  size:
+    description: 'The operation size.'
+    role: size
+  lsb:
+    description: 'The position of the lowest bit of the bit field.'
+    role: value
+  width:
+    description: 'The width of the bit field minus 1.'
+    role: value
+  src:
+    description: 'The value that holds the bit field.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'Receives the extracted bit field.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000011zzllllllwwwwwwssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: lsb
-        letter: l
+      l:
+        operand: lsb
         kind: immediate
         signed: false
-      - operand: width
-        letter: w
+      w:
+        operand: width
         kind: immediate
         signed: false
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "BFEXTS.{size} {lsb}, {width}, {src}, {dst}"
     sums:
       - operands: [lsb, width]

@@ -21,80 +21,76 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  lo: 'The low bound of the interval.'
-  value: 'The value that FBNDXI checks.'
-  hi: 'The high bound of the interval.'
+  size:
+    description: 'The operation size.'
+    role: size
+  lo:
+    description: 'The low bound of the interval.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
+  value:
+    description: 'The value that FBNDXI checks.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
+  hi:
+    description: 'The high bound of the interval.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111001100101000010zllllvvvvhhhh"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: lo
-        letter: l
+      l:
+        operand: lo
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: value
-        letter: v
+      v:
+        operand: value
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: hi
-        letter: h
+      h:
+        operand: hi
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
     syntax: "FBNDXI.{size} {lo}, {value}, {hi}"
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111001100100010zllllhhhhvvvvvvv"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: lo
-        letter: l
+      l:
+        operand: lo
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: hi
-        letter: h
+      h:
+        operand: hi
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: value
-        letter: v
+      v:
+        operand: value
         kind: ea
         profile: !ref isa/extensions/FP/ea/FEA
-        role: value
-        width: size
     syntax: "FBNDXI.{size} {lo}, {value}, {hi}"
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111001100010zvvvvlllllllhhhhhhh"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: value
-        letter: v
+      v:
+        operand: value
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: lo
-        letter: l
+      l:
+        operand: lo
         kind: ea
         profile: !ref isa/extensions/FP/ea/FEA
-        role: value
-        width: size
-      - operand: hi
-        letter: h
+      h:
+        operand: hi
         kind: ea
         profile: !ref isa/extensions/FP/ea/FEA
-        role: value
-        width: size
     syntax: "FBNDXI.{size} {lo}, {value}, {hi}"

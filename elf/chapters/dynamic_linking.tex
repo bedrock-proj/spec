@@ -138,7 +138,7 @@ reach starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND}. The foll
 that an indirect control transfer of the same object reaches. It also puts one at each address that leaves the object.
 The addresses that leave the object include the address of each symbol that a static linker can put in
 \texttt{.dynsym}.
-\item The resolver or the fast function that the function word of a TLS descriptor names starts with
+\item The resolver or the fast function that the function slot of a TLS descriptor names starts with
 \BedrockRef{isa/extensions/CFI/instructions/CFILAND}. This rule also applies to a function that only the loader
 defines.
 \item A static linker makes each PLT entry in the CFI form of \nameref{bedrock-section:dynamic_linking:plt-layout}.

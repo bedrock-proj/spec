@@ -1,0 +1,1 @@
+fflags: !ref isa/extensions/FP/registers/STATE/FFLAGS

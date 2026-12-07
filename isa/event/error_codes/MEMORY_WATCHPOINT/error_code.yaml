@@ -18,6 +18,6 @@ layout:
     - name: OPERAND
       letter: O
       description: "Zero-based place of the explicit operand among the operands of the form that can address memory, in syntax order. It is 0xff for an implicit data access."
-    - name: TRIGGER_SLOT
+    - name: TRIGGER
       letter: S
-      description: "Zero-based winning trigger-slot number."
+      description: "Zero-based winning trigger number."

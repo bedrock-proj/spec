@@ -1,17 +1,23 @@
-sizes:
+fields:
+  - name: SIZE_SD
+    bits: 1
+  - name: SIZE_HSD
+    bits: 2
+  - name: SIZE_TZZ_HSD
+    bits: 3
+table:
   - name: H
     title: Half
     bytes: 2
     format: binary16
+    encoding: {SIZE_HSD: 1, SIZE_TZZ_HSD: 5}
   - name: S
     title: Single
     bytes: 4
     format: binary32
+    encoding: {SIZE_SD: 0, SIZE_HSD: 2, SIZE_TZZ_HSD: 6}
   - name: D
     title: Double
     bytes: 8
     format: binary64
-sets:
-  SIZE_SD: {S: 0, D: 1}
-  SIZE_HSD: {H: 1, S: 2, D: 3}
-  SIZE_TZZ_HSD: {H: 5, S: 6, D: 7}
+    encoding: {SIZE_SD: 1, SIZE_HSD: 3, SIZE_TZZ_HSD: 7}

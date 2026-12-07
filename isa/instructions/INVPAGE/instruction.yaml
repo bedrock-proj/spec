@@ -6,24 +6,24 @@ implicit:
     kind: register
     register: !ref isa/control_registers/ASCR
 operands:
-  address: 'The linear address of the page whose translations INVPAGE invalidates: the value of a register or an immediate, or the linear address of a memory byte. INVPAGE does not read the byte.'
+  address:
+    description: 'The linear address of the page whose translations INVPAGE invalidates: the value of a register or an immediate, or the linear address of a memory byte. INVPAGE does not read the byte.'
+    role: address
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101000110eeeeeee"
     fields:
-      - operand: address
-        letter: e
+      e:
+        operand: address
         kind: ea
         profile: !ref isa/ea/EA
-        role: address
-        width: !ref isa/size#Q
     syntax: "INVPAGE {address}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101000110rrrr"
     fields:
-      - operand: address
-        letter: r
+      r:
+        operand: address
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "INVPAGE {address}"

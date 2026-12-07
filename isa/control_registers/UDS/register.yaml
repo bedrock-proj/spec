@@ -1,0 +1,3 @@
+description: "User-return data-segment value."
+encoding: 0x010B
+format: !ref isa/registers/formats/SEGMENT

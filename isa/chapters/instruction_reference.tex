@@ -177,6 +177,11 @@ the group in place of the integer literal. For example, the EA operand of
 value.
 \item In place of any other operand name, such as \texttt{pt\_level}, it has an expression.
 \end{itemize}
+After a payload operand, the line can have \texttt{!} and a size suffix name. The size is the length of the payload,
+or the format of a floating-point payload. A size that no form of the instruction gives to the payload is an error.
+Without the size, the assembler selects the length that the \nameref{bedrock-section:encoding:assembly-length} section
+gives. For example, \texttt{JMP target!L} encodes the displacement in 4 bytes.
+
 When the displacement of an address is 0, the line can leave out the \texttt{+} and the displacement. The assembler then
 encodes an EA form with a displacement of 0 or an extended form without a displacement.
 
@@ -234,18 +239,18 @@ A floating-point value is in the format of the operation size of the instruction
 \item An optional sign and a decimal or hexadecimal floating constant of the C language (ISO/IEC 9899:2018 6.4.4.2)
 without a suffix. The assembler converts it to the format with round to nearest, ties to even. For example,
 \texttt{0.1} in the \texttt{S} format is \texttt{0x3DCCCCCD}, and \texttt{0x1.8p1} is 3.
-\item \texttt{!} and an integer literal. The literal is the encoding of the value in the format, and it is less than
-$2^w$ for a format of $w$ bits. This form can give any encoding, an infinity or a NaN included. For example,
-\texttt{!0x7FC00000} in the \texttt{S} format is the quiet NaN with that encoding.
-\item \texttt{!}, the size suffix name of a format, and an integer literal. This form is for a floating-point
-immediate whose payload has another format than the operation size. The literal is the encoding of the value in the
-named format, and the payload has that format. The instruction converts the value to the operation size when it
-executes. For example, \texttt{FADD.D !S0x7FFFFFFF, F1} has the \texttt{S} NaN \texttt{0x7FFFFFFF} in a 32-bit
-payload.
+\item An integer literal. The literal is the encoding of the value in the format, and it is less than $2^w$ for a format
+of $w$ bits. This form can give any encoding, an infinity or a NaN included. For example, \texttt{0x7FC00000} in the
+\texttt{S} format is the quiet NaN with that encoding, and \texttt{1} is an encoding, not the value 1.
 \end{itemize}
-A disassembler writes a finite value as a hexadecimal floating constant equal to the value, and any other value as
-\texttt{!} and a hexadecimal literal. When the payload has another format and its value does not convert exactly to
-the operation size, the disassembler writes \texttt{!}, the name of the payload format and a hexadecimal literal.
+A floating constant has a \texttt{.} or an exponent, and an integer literal has neither. When a size after the operand
+names another format than the operation size, the value is in the named format, and the instruction converts it to the
+operation size when it executes. For example, \texttt{FADD.D 0x7FFFFFFF!S, F1} has the \texttt{S} NaN
+\texttt{0x7FFFFFFF} in a 32-bit payload.
+
+A disassembler writes a finite value as a hexadecimal floating constant equal to the value, and any other value as a
+hexadecimal literal. When the payload has another format and its value does not convert exactly to the operation size,
+the disassembler writes \texttt{!} and the name of the payload format after the value.
 
 \subsubsection{Names}\label{bedrock-section:instruction_reference:names}
 

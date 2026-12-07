@@ -4,11 +4,13 @@ description: "Explicit segment, zero base and predecremented scaled index."
 variants:
   - encoding: "1sss10010001iiii"
 fields:
-  - name: segment
-    letter: s
+  s:
+    name: segment
+    kind: register
     group: !ref isa/registers/SEGMENT
-  - name: index
-    letter: i
+  i:
+    name: index
+    kind: register
     group: !ref isa/registers/GENERAL
 address:
   segment:

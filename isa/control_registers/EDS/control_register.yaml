@@ -1,3 +1,0 @@
-description: "Architectural event-entry data-segment value."
-selector: 0x0112
-layout: !ref isa/registers/formats/SEGMENT

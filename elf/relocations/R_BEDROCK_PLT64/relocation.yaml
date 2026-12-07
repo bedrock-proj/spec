@@ -1,5 +1,5 @@
 number: 33
-description: "Address of the PLT entry in a 64-bit data word."
+description: "Address of the PLT entry in a 64-bit data field."
 calculation: "plt(symbol) + addend"
 bits: 64
 overflow: wrap

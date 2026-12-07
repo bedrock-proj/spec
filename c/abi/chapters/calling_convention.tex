@@ -27,11 +27,11 @@ The stack grows toward lower addresses. Just before the call instruction, \Bedro
 modulo 16 is 8 for \texttt{CALL} and \texttt{FCALL} and 0 for \texttt{PCALL} and \texttt{FPCALL}. So at the entry of
 every callee, \texttt{SP} is a multiple of 16, and the first stack argument is at \texttt{[SP+16]}. The figures show
 the stack at the entry of a callee that \texttt{CALL} entered and of a callee that \texttt{PCALL} entered. Each row is
-one 8-byte word, and the offsets are from \texttt{SP} at the entry. After \texttt{CALL}, the word at \texttt{[SP]}
-holds the return PC, and the word at \texttt{[SP+8]} is alignment padding. After \texttt{PCALL}, the 16 bytes at
+one 8-byte slot, and the offsets are from \texttt{SP} at the entry. After \texttt{CALL}, the slot at \texttt{[SP]}
+holds the return PC, and the slot at \texttt{[SP+8]} is alignment padding. After \texttt{PCALL}, the 16 bytes at
 \texttt{[SP]} hold the protected near return record. \texttt{FCALL} and \texttt{FPCALL} move \texttt{SP} by the same
 amount as \texttt{CALL} and \texttt{PCALL}, but they write no stack memory. After them, the return address is in
-\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA}, and the words below the first stack
+\BedrockRef{isa/registers/LINK/LPC} and \BedrockRef{isa/registers/LINK/LPA}, and the slots below the first stack
 argument hold unspecified values.
 
 \BedrockFragment{isa/stack_records/NEAR_RETURN}{callee_entry}
@@ -46,8 +46,8 @@ context where \texttt{SP} is only a multiple of 8, such as an event handler, ali
 \subsection{Frame Pointer}\label{bedrock-section:calling_convention:frame-pointer}
 
 A function that keeps a frame pointer uses the preserved register \BedrockRef{isa/registers/GENERAL/R15} for it.
-\texttt{R15} holds the address of the frame record of the function. The word at \texttt{[R15]} holds the
-\texttt{R15} of the caller, and the word at \texttt{[R15+8]} holds the return PC of the frame. The frame record of the
+\texttt{R15} holds the address of the frame record of the function. The slot at \texttt{[R15]} holds the
+\texttt{R15} of the caller, and the slot at \texttt{[R15+8]} holds the return PC of the frame. The frame record of the
 outermost frame holds 0 as the \texttt{R15} of the caller. A function that keeps no frame pointer uses \texttt{R15} as
 an ordinary preserved register.
 

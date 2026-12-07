@@ -3,47 +3,45 @@ description: Writes zero to the selected-width destination.
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  dst: 'The location that CLR writes 0 to.'
+  size:
+    description: 'The operation size.'
+    role: size
+  dst:
+    description: 'The location that CLR writes 0 to.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "111rrrr"
     fields:
-      - operand: dst
-        letter: r
+      r:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
     syntax: "CLR.{size} {dst}"
   - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "1011000000rrrr"
     fields:
-      - operand: dst
-        letter: r
+      r:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#L
     syntax: "CLR.{size} {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11100zz0111eeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "CLR.{size} {dst}"

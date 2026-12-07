@@ -1,0 +1,11 @@
+description: "Address-space identifier control."
+encoding: 0x0001
+layout:
+  pattern: "________________________________AAAAAAAAAAAAAAAA_______________E"
+  fields:
+    - name: ASID
+      letter: A
+      description: Current address-space identifier.
+    - name: AE
+      letter: E
+      description: Address-space identifier matching enable.

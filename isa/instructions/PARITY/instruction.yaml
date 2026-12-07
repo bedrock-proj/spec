@@ -3,44 +3,46 @@ description: Computes the parity of the source and writes the parity bit to an R
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  src: 'The value whose 1 bits PARITY counts.'
-  dst: 'The register that receives the parity bit.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value whose 1 bits PARITY counts.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The register that receives the parity bit.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111001011zz110ddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "PARITY.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "10011zz110ssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "PARITY.{size} {src}, {dst}"

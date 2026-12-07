@@ -3,44 +3,46 @@ description: Writes the low selected-width half of the carryless source-by-desti
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  src: 'The multiplier polynomial.'
-  dst: 'The multiplicand polynomial, and the location that receives the low half of the product.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The multiplier polynomial.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The multiplicand polynomial, and the location that receives the low half of the product.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111001010zz010ddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "CLMUL.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "10010zz010ssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "CLMUL.{size} {src}, {dst}"

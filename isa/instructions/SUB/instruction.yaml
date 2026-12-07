@@ -3,47 +3,49 @@ description: Subtracts the source operand from the destination operand.
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  src: 'The value that SUB subtracts from $\mathtt{dst}$.'
-  dst: 'The minuend, and the location that receives the difference.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that SUB subtracts from $\mathtt{dst}$.'
+    role: value
+    group: !ref isa/registers/GENERAL
+  dst:
+    description: 'The minuend, and the location that receives the difference.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0001111"
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
       - operand: src
-        kind: value
         value: 8
       - operand: dst
-        kind: register
         register: !ref isa/registers/SPECIAL/SP
-        width: size
     syntax: "SUB.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "00010zssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_LQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
         width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "SUB.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "100101iiiiiiii"
     fields:
-      - operand: src
-        letter: i
+      i:
+        operand: src
         kind: immediate
         signed: false
         width: size
@@ -52,100 +54,73 @@ forms:
           end: 0xff
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
       - operand: dst
-        kind: register
         register: !ref isa/registers/SPECIAL/SP
-        width: size
     syntax: "SUB.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "111011110000001000"
+    encoding: "11101111000000100z"
+    fields:
+      z:
+        payload: src
+        kind: table
+        table: !ref isa/size#SIZE_WL
     payload:
       - operand: src
         kind: immediate
-        bytes: 2
         signed: true
         width: size
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
       - operand: dst
-        kind: register
         register: !ref isa/registers/SPECIAL/SP
-        width: size
-    syntax: "SUB.{size} {src}, {dst}"
-  - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "111011110000001001"
-    payload:
-      - operand: src
-        kind: immediate
-        bytes: 4
-        signed: true
-        width: size
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#Q
-      - operand: dst
-        kind: register
-        register: !ref isa/registers/SPECIAL/SP
-        width: size
     syntax: "SUB.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "00010zzsssseeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
         width: size
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "SUB.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "01010zzddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
         width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "SUB.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11110110000000001zzeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     payload:
       - operand: src
         kind: immediate
@@ -156,18 +131,16 @@ forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11110110000000010zzeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
         allowed: [W, L, Q]
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     payload:
       - operand: src
         kind: immediate
@@ -178,17 +151,15 @@ forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101100000000110zeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_LQ
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     payload:
       - operand: src
         kind: immediate
@@ -199,13 +170,11 @@ forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101001111eeeeeee"
     fields:
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     payload:
       - operand: src
         kind: immediate
@@ -214,6 +183,5 @@ forms:
         width: size
     fixed:
       - operand: size
-        kind: size
         size: !ref isa/size#Q
     syntax: "SUB.{size} {src}, {dst}"

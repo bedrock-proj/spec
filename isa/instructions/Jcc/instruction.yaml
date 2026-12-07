@@ -8,93 +8,90 @@ implicit:
     kind: register
     register: !ref isa/registers/SPECIAL/PC
 operands:
-  size: 'The operation size.'
-  cc: 'The condition that selects whether Jcc transfers control.'
-  target: 'The address that Jcc transfers control to when the condition is true.'
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The condition that selects whether Jcc transfers control.'
+    role: value
+  target:
+    description: 'The address that Jcc transfers control to when the condition is true.'
+    role: control_target
+    group: !ref isa/registers/GENERAL
 forms:
   - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "11cccciiiiiiii"
     fields:
-      - operand: cc
-        letter: c
+      c:
+        operand: cc
         kind: table
-        table: !ref isa/condition_code
+        table: !ref isa/condition_code#cc
         allowed:
           start: EQ
           end: GT
-      - operand: target
-        letter: i
-        kind: relative_target
+      i:
+        operand: target
+        kind: displacement
+        signed: true
+        base: !ref isa/registers/SPECIAL/PC
     syntax: "J{cc} {target}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "11101110000010cccc"
+    encoding: "1110111000001zcccc"
     fields:
-      - operand: cc
-        letter: c
+      z:
+        payload: target
         kind: table
-        table: !ref isa/condition_code
+        table: !ref isa/size#SIZE_WL
+      c:
+        operand: cc
+        kind: table
+        table: !ref isa/condition_code#cc
         allowed:
           start: EQ
           end: GT
     payload:
       - operand: target
-        kind: relative_target
-        bytes: 2
-    syntax: "J{cc} {target}"
-  - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "11101110000011cccc"
-    fields:
-      - operand: cc
-        letter: c
-        kind: table
-        table: !ref isa/condition_code
-        allowed:
-          start: EQ
-          end: GT
-    payload:
-      - operand: target
-        kind: relative_target
-        bytes: 4
+        kind: displacement
+        signed: true
+        base: !ref isa/registers/SPECIAL/PC
     syntax: "J{cc} {target}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11110110001001zcccceeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_LQ
-      - operand: cc
-        letter: c
+      z:
+        operand: size
         kind: table
-        table: !ref isa/condition_code
+        table: !ref isa/size#SIZE_LQ
+      c:
+        operand: cc
+        kind: table
+        table: !ref isa/condition_code#cc
         allowed:
           start: EQ
           end: GT
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: ea
         profile: !ref isa/ea/EA
-        role: control_target
         width: size
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "J{cc}.{size} {target}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11110110011000001zccccrrrr"
     fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_LQ
-      - operand: cc
-        letter: c
+      z:
+        operand: size
         kind: table
-        table: !ref isa/condition_code
+        table: !ref isa/size#SIZE_LQ
+      c:
+        operand: cc
+        kind: table
+        table: !ref isa/condition_code#cc
         allowed:
           start: EQ
           end: GT
-      - operand: target
-        letter: r
+      r:
+        operand: target
         kind: register
-        group: !ref isa/registers/GENERAL
         width: size
     syntax: "J{cc}.{size} {target}"

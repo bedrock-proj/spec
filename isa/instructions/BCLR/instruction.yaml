@@ -9,64 +9,61 @@ flags:
     C: zero
     V: zero
 operands:
-  bit: 'The bit index. Its low six bits select the bit of $\mathtt{dst}$ that BCLR changes.'
-  dst: 'The Q value that holds the selected bit, and the location of the result.'
+  bit:
+    description: 'The bit index. Its low six bits select the bit of $\mathtt{dst}$ that BCLR changes.'
+    role: value
+    group: !ref isa/registers/GENERAL
+  dst:
+    description: 'The Q value that holds the selected bit, and the location of the result.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111100110000001bbbbeeeeeee"
     fields:
-      - operand: bit
-        letter: b
+      b:
+        operand: bit
         kind: register
-        group: !ref isa/registers/GENERAL
         width: !ref isa/size#Q
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "BCLR {bit}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111011100001iiiiiieeeeeee"
     fields:
-      - operand: bit
-        letter: i
+      i:
+        operand: bit
         kind: immediate
         signed: false
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "BCLR {bit}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1000000001bbbbeeee"
     fields:
-      - operand: bit
-        letter: b
+      b:
+        operand: bit
         kind: register
-        group: !ref isa/registers/GENERAL
         width: !ref isa/size#Q
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "BCLR {bit}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111011001101001eeeeiiiiii"
     fields:
-      - operand: bit
-        letter: i
+      i:
+        operand: bit
         kind: immediate
         signed: false
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "BCLR {bit}, {dst}"

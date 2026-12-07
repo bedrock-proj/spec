@@ -6,14 +6,16 @@ implicit:
     kind: register
     register: !ref isa/registers/STATE/STATUS
 operands:
-  src: 'The new value of $\mathtt{STATUS}$.'
+  src:
+    description: 'The new value of $\mathtt{STATUS}$.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#W
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101010010ssss"
     fields:
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#W
     syntax: "WRSTATUS {src}"

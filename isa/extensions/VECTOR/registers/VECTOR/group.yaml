@@ -1,5 +1,5 @@
 title: "vector registers"
 description: Vector registers V0 through V31.
-width: !ref isa/extensions/VECTOR/size#MAX_VLEN
+width: implementation
 notation:
   single: Vn

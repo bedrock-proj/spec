@@ -8,33 +8,40 @@ flags:
     C: zero
     V: zero
 operands:
-  order: 'The memory order of the operation.'
-  expected: 'The 128-bit value that CMPXCHGP compares with memory, and the register pair that receives the value that it reads.'
-  desired: 'The 128-bit value that CMPXCHGP stores when the comparison succeeds.'
-  memory: 'The 16-byte location that CMPXCHGP reads, compares and conditionally writes.'
+  order:
+    description: 'The memory order of the operation.'
+    role: value
+  expected:
+    description: 'The 128-bit value that CMPXCHGP compares with memory, and the register pair that receives the value that it reads.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  desired:
+    description: 'The 128-bit value that CMPXCHGP stores when the comparison succeeds.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  memory:
+    description: 'The 16-byte location that CMPXCHGP reads, compares and conditionally writes.'
+    role: value
+    width: expected
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000101100000oooxxxdddeeeeeee"
     fields:
-      - operand: order
-        letter: o
+      o:
+        operand: order
         kind: table
-        table: !ref isa/memory_order
-      - operand: expected
-        letter: x
+        table: !ref isa/memory_order#order
+      x:
+        operand: expected
         kind: register_pair
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: desired
-        letter: d
+      d:
+        operand: desired
         kind: register_pair
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: memory
-        letter: e
+      e:
+        operand: memory
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: expected
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "CMPXCHGP/{order} {expected}, {desired}, {memory}"

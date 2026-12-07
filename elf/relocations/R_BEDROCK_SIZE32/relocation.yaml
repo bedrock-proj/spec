@@ -1,5 +1,5 @@
 number: 46
-description: "Size of the symbol in a 32-bit data word."
+description: "Size of the symbol in a 32-bit data field."
 calculation: "symbol_size + addend"
 bits: 32
 overflow: check

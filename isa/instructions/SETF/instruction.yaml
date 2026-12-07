@@ -7,13 +7,15 @@ flags:
     C: copied
     V: copied
 operands:
-  flags_bitmap: 'The value that SETF writes to FLAGS.'
+  flags_bitmap:
+    description: 'The value that SETF writes to FLAGS.'
+    role: value
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101110010001mmmm"
     fields:
-      - operand: flags_bitmap
-        letter: m
+      m:
+        operand: flags_bitmap
         kind: immediate
         signed: false
         value: bitmap

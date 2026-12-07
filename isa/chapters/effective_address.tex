@@ -112,7 +112,7 @@ writes after the commit.
 
 A postincrement form uses the current temporary value of the register and then increments it. A predecrement form
 decrements the temporary value first and then uses the result. The scale applies to an index register after its
-update. The Update line in the section of each form gives the amount for its profile.
+update. An autoupdate changes a base register by the scale and an index register by one.
 
 One register can supply both terms. For example, in $[R1 + R1{+}{+} * \mathit{scale}]$, the base term and the index term both use the
 current temporary value of \BedrockRef{isa/registers/GENERAL/R1}. Then the processor increments

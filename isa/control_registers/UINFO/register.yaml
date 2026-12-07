@@ -1,0 +1,8 @@
+description: "User-origin outer-event code."
+encoding: 0x010F
+layout:
+  pattern: "________________________________EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+  fields:
+    - name: EVENT_CODE
+      letter: E
+      description: Code for the outer user-origin event and its optional payload shape.

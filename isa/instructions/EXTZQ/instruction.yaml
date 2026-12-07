@@ -3,130 +3,51 @@ description: Zero-extends the selected source width to a quadword destination.
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  src: 'The value that EXTZQ extends.'
-  dst: 'The location that receives the extended value.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that EXTZQ extends.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The location that receives the extended value.'
+    role: value
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
-    encoding: "111100110100000sssseeeeeee"
+    encoding: "1111001101zz000sssseeeeeee"
     fields:
-      - operand: src
-        letter: s
+      z:
+        operand: size
+        kind: table
+        table: !ref isa/size#SIZE_BWLQ
+        allowed: [B, W, L]
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: e
+      e:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#B
+        excluded: [!ref ./IMM]
     syntax: "EXTZQ.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
-    encoding: "111100110101000sssseeeeeee"
+    encoding: "1111000011zzsssssssddddddd"
     fields:
-      - operand: src
-        letter: s
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: e
+      z:
+        operand: size
+        kind: table
+        table: !ref isa/size#SIZE_BWLQ
+        allowed: [B, W, L]
+      s:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#W
-    syntax: "EXTZQ.{size} {src}, {dst}"
-  - opcode_space: !ref isa/opcode_space#LONG
-    encoding: "111100110110000sssseeeeeee"
-    fields:
-      - operand: src
-        letter: s
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: e
+      d:
+        operand: dst
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#L
-    syntax: "EXTZQ.{size} {src}, {dst}"
-  - opcode_space: !ref isa/opcode_space#LONG
-    encoding: "111100001100sssssssddddddd"
-    fields:
-      - operand: src
-        letter: s
-        kind: ea
-        profile: !ref isa/ea/EA
-        role: value
-        width: size
-      - operand: dst
-        letter: d
-        kind: ea
-        profile: !ref isa/ea/EA
-        role: value
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#B
-    syntax: "EXTZQ.{size} {src}, {dst}"
-  - opcode_space: !ref isa/opcode_space#LONG
-    encoding: "111100001101sssssssddddddd"
-    fields:
-      - operand: src
-        letter: s
-        kind: ea
-        profile: !ref isa/ea/EA
-        role: value
-        width: size
-      - operand: dst
-        letter: d
-        kind: ea
-        profile: !ref isa/ea/EA
-        role: value
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#W
-    syntax: "EXTZQ.{size} {src}, {dst}"
-  - opcode_space: !ref isa/opcode_space#LONG
-    encoding: "111100001110sssssssddddddd"
-    fields:
-      - operand: src
-        letter: s
-        kind: ea
-        profile: !ref isa/ea/EA
-        role: value
-        width: size
-      - operand: dst
-        letter: d
-        kind: ea
-        profile: !ref isa/ea/EA
-        role: value
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#L
+        excluded: [!ref ./IMM]
     syntax: "EXTZQ.{size} {src}, {dst}"

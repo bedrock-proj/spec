@@ -1,5 +1,5 @@
 number: 48
-description: "Offset of a thread-local symbol in the TLS segment of its object, in a 32-bit data word."
+description: "Offset of a thread-local symbol in the TLS segment of its object, in a 32-bit data field."
 calculation: "tls_module_offset(symbol) + addend"
 bits: 32
 overflow: check

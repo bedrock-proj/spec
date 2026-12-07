@@ -9,15 +9,14 @@ fflags:
 accuracy_contract:
   contract_id: 7
   reference: '$\arctan(x)$ in radians'
-  notation: '\arctan({x})'
   domain: "all finite values and signed infinity after DAZ"
   special_values:
     - "Zero source: the result is the source."
   anchors:
     - source: '+0'
-      result: '+0'
+      result: {dst: '+0'}
     - source: '-0'
-      result: '-0'
+      result: {dst: '-0'}
   properties:
     - symmetry: odd
     - monotonic: nondecreasing
@@ -30,25 +29,31 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  src: 'The source value $x$ of the reference function.'
-  dst: 'Receives the approximation.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The source value $x$ of the reference function.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
+  dst:
+    description: 'Receives the approximation.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111100111z0101100ssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
     syntax: "FATANA.{size} {src}, {dst}"

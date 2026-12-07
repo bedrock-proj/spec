@@ -10,14 +10,16 @@ implicit:
     access: write
     record: !ref isa/stack_records/PAIR
 operands:
-  src: 'The pair of F registers that FPUSHP pushes.'
+  src:
+    description: 'The pair of F registers that FPUSHP pushes.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "0100iii"
     fields:
-      - operand: src
-        letter: i
+      i:
+        operand: src
         kind: register_pair
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/size#Q
     syntax: "FPUSHP {src}"

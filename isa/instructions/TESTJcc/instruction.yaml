@@ -5,67 +5,53 @@ implicit:
     kind: register
     register: !ref isa/registers/SPECIAL/PC
 operands:
-  size: 'The operation size.'
-  cc: 'The condition that TESTJcc tests on the result of the bitwise AND.'
-  rhs: 'The second value of the bitwise AND.'
-  lhs: 'The first value of the bitwise AND.'
-  target: 'The displacement of the address that TESTJcc transfers control to when the condition is true.'
+  size:
+    description: 'The operation size.'
+    role: size
+  cc:
+    description: 'The condition that TESTJcc tests on the result of the bitwise AND.'
+    role: value
+  rhs:
+    description: 'The second value of the bitwise AND.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  lhs:
+    description: 'The first value of the bitwise AND.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
+  target:
+    description: 'The displacement of the address that TESTJcc transfers control to when the condition is true.'
+    role: control_target
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
-    encoding: "111101000010zzccccssssdddd"
+    encoding: "11110100001yzzccccssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: cc
-        letter: c
+      y:
+        payload: target
         kind: table
-        table: !ref isa/condition_code
+        table: !ref isa/size#SIZE_BW
+      z:
+        operand: size
+        kind: table
+        table: !ref isa/size#SIZE_BWLQ
+      c:
+        operand: cc
+        kind: table
+        table: !ref isa/condition_code#cc
         allowed:
           start: EQ
           end: GT
-      - operand: rhs
-        letter: s
+      s:
+        operand: rhs
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: lhs
-        letter: d
+      d:
+        operand: lhs
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     payload:
       - operand: target
-        kind: relative_target
-        bytes: 1
-    syntax: "TESTJ{cc}.{size} {rhs}, {lhs}, {target}"
-  - opcode_space: !ref isa/opcode_space#LONG
-    encoding: "111101000011zzccccssssdddd"
-    fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: cc
-        letter: c
-        kind: table
-        table: !ref isa/condition_code
-        allowed:
-          start: EQ
-          end: GT
-      - operand: rhs
-        letter: s
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: lhs
-        letter: d
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-    payload:
-      - operand: target
-        kind: relative_target
-        bytes: 2
+        kind: displacement
+        signed: true
+        base: !ref isa/registers/SPECIAL/PC
     syntax: "TESTJ{cc}.{size} {rhs}, {lhs}, {target}"

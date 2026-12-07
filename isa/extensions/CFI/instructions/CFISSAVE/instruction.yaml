@@ -8,14 +8,15 @@ implicit:
     access: write
     record: !ref isa/extensions/CFI/state_records/SUPERVISOR
 operands:
-  record: 'The general register that holds the address of the record.'
+  record:
+    description: 'The general register that holds the address of the record.'
+    role: address
+    group: !ref isa/registers/GENERAL
 forms:
   - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "0111000001rrrr"
     fields:
-      - operand: record
-        letter: r
+      r:
+        operand: record
         kind: register
-        group: !ref isa/registers/GENERAL
-        role: address
     syntax: "CFISSAVE {record}"

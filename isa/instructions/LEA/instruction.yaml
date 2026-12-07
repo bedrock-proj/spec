@@ -3,44 +3,46 @@ description: Computes the source effective address without reading memory and wr
 repeat: repcc
 repcc_observes: dst
 operands:
-  size: 'The operation size.'
-  src: 'The effective address whose offset LEA writes, or the register that LEA copies.'
-  dst: 'The register that receives the offset or the value.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The effective address whose offset LEA writes, or the register that LEA copies.'
+    role: address
+    group: !ref isa/registers/GENERAL
+    width: size
+  dst:
+    description: 'The register that receives the offset or the value.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "00111zzddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: address
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "LEA.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "10011zz010ssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: size
     syntax: "LEA.{size} {src}, {dst}"

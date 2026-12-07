@@ -8,387 +8,172 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  govern: 'The governing predicate. It selects the elements that VGATHER loads.'
-  completion: 'The completion predicate. It records each element that VGATHER has loaded.'
-  dst: 'The vector register that receives the loaded elements.'
-  base: 'The general register that gives the base of each element offset.'
-  stride: 'The general register that gives the signed distance between the offsets of adjacent elements.'
-  index: 'The vector register whose elements give the offset of each element.'
-  disp: 'The displacement that VGATHER adds to the offset of each element.'
-  address: 'The address of each element, as the Gather and Scatter Addresses section gives it for the address form.'
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the elements that VGATHER loads.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  completion:
+    description: 'The completion predicate. It records each element that VGATHER has loaded.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  dst:
+    description: 'The vector register that receives the loaded elements.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    width: size
+  base:
+    description: 'The general register that gives the base of each element offset.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  stride:
+    description: 'The general register that gives the signed distance between the offsets of adjacent elements.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  index:
+    description: 'The vector register whose elements give the offset of each element.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    width: size
+  disp:
+    description: 'The displacement that VGATHER adds to the offset of each element.'
+    role: address
 forms:
   - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010000zz0bbbbppppccccssssvvvvv"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: base
-        letter: b
+      b:
+        operand: base
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: govern
-        letter: p
+      p:
+        operand: govern
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
+      c:
+        operand: completion
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: stride
-        letter: s
+      s:
+        operand: stride
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: dst
-        letter: v
+      v:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-    fixed:
-      - operand: address
-        kind: address
-        base: base
-        stride: stride
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
+    syntax: "VGATHER.{size} {govern}, {completion}, [{base} + {stride}], {dst}"
     overlaps:
       - operands: [govern, completion]
   - opcode_space: !ref isa/opcode_space#XXLONG
-    encoding: "111111100000010001000000ppppccccvvvvvxxxxx"
+    encoding: "11111110000001000100000zppppccccvvvvvxxxxx"
     fields:
-      - operand: govern
-        letter: p
+      z:
+        operand: size
+        kind: table
+        table: !ref isa/size#SIZE_LQ
+      p:
+        operand: govern
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
+      c:
+        operand: completion
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: v
+      v:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: index
-        letter: x
+      x:
+        operand: index
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#L
-      - operand: address
-        kind: address
-        index: index
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
+    syntax: "VGATHER.{size} {govern}, {completion}, [{index}], {dst}"
     overlaps:
       - operands: [govern, completion]
-      - operands: [address, dst]
-  - opcode_space: !ref isa/opcode_space#XXLONG
-    encoding: "111111100000010001000001ppppccccvvvvvxxxxx"
-    fields:
-      - operand: govern
-        letter: p
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: v
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: index
-        letter: x
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-    fixed:
-      - operand: size
-        kind: size
-        size: !ref isa/size#Q
-      - operand: address
-        kind: address
-        index: index
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
-    overlaps:
-      - operands: [govern, completion]
-      - operands: [address, dst]
+      - operands: [index, dst]
   - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010010zzbbbbppppccccvvvvvxxxxx"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: base
-        letter: b
+      b:
+        operand: base
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: govern
-        letter: p
+      p:
+        operand: govern
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
+      c:
+        operand: completion
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: v
+      v:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: index
-        letter: x
+      x:
+        operand: index
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-    fixed:
-      - operand: address
-        kind: address
-        base: base
-        index: index
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
+    syntax: "VGATHER.{size} {govern}, {completion}, [{base} + {index}], {dst}"
     overlaps:
       - operands: [govern, completion]
-      - operands: [address, dst]
+      - operands: [index, dst]
   - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "111111100000010011zzbbbbppppccccvvvvvxxxxx"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: base
-        letter: b
+      b:
+        operand: base
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: govern
-        letter: p
+      p:
+        operand: govern
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
+      c:
+        operand: completion
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: v
+      v:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: index
-        letter: x
+      x:
+        operand: index
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-    fixed:
-      - operand: address
-        kind: address
-        base: base
-        index: index
-        scaled: true
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
+    syntax: "VGATHER.{size} {govern}, {completion}, [{base} + {index} * scale], {dst}"
     overlaps:
       - operands: [govern, completion]
-      - operands: [address, dst]
+      - operands: [index, dst]
   - opcode_space: !ref isa/opcode_space#XXLONG
-    encoding: "111111100000010100zzbbbbppppccccvvvvvxxxxx"
+    encoding: "1111111000000101yyzzbbbbppppccccvvvvvxxxxx"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      y:
+        payload: disp
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: base
-        letter: b
+      z:
+        operand: size
+        kind: table
+        table: !ref isa/size#SIZE_BWLQ
+      b:
+        operand: base
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: govern
-        letter: p
+      p:
+        operand: govern
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
+      c:
+        operand: completion
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: v
+      v:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: index
-        letter: x
+      x:
+        operand: index
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
     payload:
       - operand: disp
         kind: displacement
-        bytes: 1
         signed: true
-    fixed:
-      - operand: address
-        kind: address
-        base: base
-        index: index
-        scaled: true
-        displacement: disp
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
+    syntax: "VGATHER.{size} {govern}, {completion}, [{base} + {index} * scale + {disp}], {dst}"
     overlaps:
       - operands: [govern, completion]
-      - operands: [address, dst]
-  - opcode_space: !ref isa/opcode_space#XXLONG
-    encoding: "111111100000010101zzbbbbppppccccvvvvvxxxxx"
-    fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: base
-        letter: b
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: govern
-        letter: p
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: v
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: index
-        letter: x
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-    payload:
-      - operand: disp
-        kind: displacement
-        bytes: 2
-        signed: true
-    fixed:
-      - operand: address
-        kind: address
-        base: base
-        index: index
-        scaled: true
-        displacement: disp
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
-    overlaps:
-      - operands: [govern, completion]
-      - operands: [address, dst]
-  - opcode_space: !ref isa/opcode_space#XXLONG
-    encoding: "111111100000010110zzbbbbppppccccvvvvvxxxxx"
-    fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: base
-        letter: b
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: govern
-        letter: p
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: v
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: index
-        letter: x
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-    payload:
-      - operand: disp
-        kind: displacement
-        bytes: 4
-        signed: true
-    fixed:
-      - operand: address
-        kind: address
-        base: base
-        index: index
-        scaled: true
-        displacement: disp
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
-    overlaps:
-      - operands: [govern, completion]
-      - operands: [address, dst]
-  - opcode_space: !ref isa/opcode_space#XXLONG
-    encoding: "111111100000010111zzbbbbppppccccvvvvvxxxxx"
-    fields:
-      - operand: size
-        letter: z
-        kind: size
-        table: !ref isa/size#SIZE_BWLQ
-      - operand: base
-        letter: b
-        kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: govern
-        letter: p
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: completion
-        letter: c
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: dst
-        letter: v
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: index
-        letter: x
-        kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-    payload:
-      - operand: disp
-        kind: displacement
-        bytes: 8
-        signed: false
-    fixed:
-      - operand: address
-        kind: address
-        base: base
-        index: index
-        scaled: true
-        displacement: disp
-        width: size
-    syntax: "VGATHER.{size} {govern}, {completion}, {address}, {dst}"
-    overlaps:
-      - operands: [govern, completion]
-      - operands: [address, dst]
+      - operands: [index, dst]

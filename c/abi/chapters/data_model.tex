@@ -24,14 +24,14 @@ value of the enumeration. Otherwise it has the representation of the first type 
 A stored \texttt{\_Bool} holds 0 or 1. The representation of false has every bit clear. The representation of true
 has bit 0 set and every other bit clear.
 
-\texttt{\_\_int128} and \texttt{unsigned \_\_int128} place their low 64-bit word at the lower address. An ordinary load
+\texttt{\_\_int128} and \texttt{unsigned \_\_int128} place their low 64 bits at the lower address. An ordinary load
 or store of a 128-bit integer can be two 64-bit memory accesses.
 
 \texttt{\_BitInt(N)} and \texttt{unsigned \_BitInt(N)} have a size and an alignment that depend on N:
 \begin{itemize}
 \item When N is at most 64, they have the size and the alignment of the smallest standard integer type that holds N
 bits.
-\item When N is from 65 through 128, they have 16 bytes and an alignment of 16, and their low 64-bit word is at
+\item When N is from 65 through 128, they have 16 bytes and an alignment of 16, and their low 64 bits are at
 the lower address.
 \item When N is larger than 128, they are 16-byte chunks with an alignment of 16. The chunk with the lowest bits is at
 the lowest address.
@@ -51,7 +51,7 @@ has the address 0, and every bit of its representation is 0. A pointer result wi
 \texttt{long double} stays a C type of its own, separate from \texttt{double}. \texttt{\_Float16} is binary16, and
 \texttt{\_\_bf16} is the bfloat16 format, which has the upper 16 bits of the binary32 format. Arithmetic on
 \texttt{\_Float16} and \texttt{\_\_bf16} converts the operands to \texttt{float}. \texttt{\_Float128} is binary128 and
-places its low 64-bit word at the lower address. This ABI does not define the decimal floating-point types or the
+places its low 64 bits at the lower address. This ABI does not define the decimal floating-point types or the
 imaginary types.
 
 A complex object holds its real part and then its imaginary part. Each part has the representation of the real type

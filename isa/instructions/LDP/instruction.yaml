@@ -2,22 +2,25 @@ title: "Load Pair"
 description: Loads one 128-bit memory value into a register pair.
 required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#LDSTP
 operands:
-  memory: 'The 16-byte value that LDP loads.'
-  dst: 'The register pair that receives the value.'
+  memory:
+    description: 'The 16-byte value that LDP loads.'
+    role: value
+    width: dst
+  dst:
+    description: 'The register pair that receives the value.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000101010111000000dddeeeeeee"
     fields:
-      - operand: memory
-        letter: e
+      e:
+        operand: memory
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: dst
-        excluded: [!ref isa/ea/EA/IMM]
-      - operand: dst
-        letter: d
+        excluded: [!ref ./IMM]
+      d:
+        operand: dst
         kind: register_pair
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "LDP {memory}, {dst}"

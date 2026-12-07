@@ -12,14 +12,15 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  record: 'The register that holds the address of the record.'
+  record:
+    description: 'The register that holds the address of the record.'
+    role: address
+    group: !ref isa/registers/GENERAL
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101011100rrrr"
     fields:
-      - operand: record
-        letter: r
+      r:
+        operand: record
         kind: register
-        group: !ref isa/registers/GENERAL
-        role: address
     syntax: "FSAVE {record}"

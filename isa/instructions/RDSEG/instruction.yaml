@@ -1,32 +1,33 @@
 title: "Read Segment Register"
 description: Reads an SREG or the current CS value into an Rn register.
 operands:
-  src: 'The segment register that RDSEG reads.'
-  dst: 'Receives the value of the segment register.'
+  src:
+    description: 'The segment register that RDSEG reads.'
+    role: value
+    group: !ref isa/registers/SEGMENT
+  dst:
+    description: 'Receives the value of the segment register.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101111111sssdddd"
     fields:
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/SEGMENT
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "RDSEG {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "11101101010000dddd"
     fields:
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     fixed:
       - operand: src
-        kind: register
         register: !ref isa/registers/SEGMENT/CS
     syntax: "RDSEG {src}, {dst}"

@@ -1,5 +1,5 @@
 number: 44
-description: "Function and argument words of a TLS descriptor."
+description: "Function and argument slots of a TLS descriptor."
 calculation: "tls_descriptor(symbol)"
 bits: 128
 places:

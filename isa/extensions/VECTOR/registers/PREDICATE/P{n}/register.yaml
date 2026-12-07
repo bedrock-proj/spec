@@ -2,5 +2,5 @@ array:
   n:
     start: 0
     end: 15
-description: "Predicate register {n}."
+description: "Predicate register."
 encoding_base: 0

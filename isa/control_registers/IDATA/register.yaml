@@ -1,0 +1,2 @@
+description: "The 64-identity interrupt-file slot ISEL.SLOT selects, through the pending or enable view ISEL.BANK selects."
+encoding: 0x0304

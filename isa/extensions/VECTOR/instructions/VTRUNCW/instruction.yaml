@@ -8,31 +8,39 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  govern: 'The governing predicate. It selects the active elements.'
-  src: 'The vector register whose elements VTRUNCW truncates.'
-  dst: 'The vector register that receives the truncated values.'
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  src:
+    description: 'The vector register whose elements VTRUNCW truncates.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    width: size
+  dst:
+    description: 'The vector register that receives the truncated values.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    width: !ref isa/size#W
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111101111010000zz0ppppvvvvvwwwww"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
         allowed: [L, Q]
-      - operand: govern
-        letter: p
+      p:
+        operand: govern
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: src
-        letter: v
+      v:
+        operand: src
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: dst
-        letter: w
+      w:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: !ref isa/size#W
     syntax: "VTRUNCW.{size} {govern}, {src}, {dst}"

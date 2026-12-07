@@ -2,5 +2,5 @@ array:
   n:
     start: 0
     end: 15
-description: "General-purpose register {n}."
+description: "General-purpose register."
 encoding_base: 0

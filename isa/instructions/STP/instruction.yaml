@@ -2,22 +2,25 @@ title: "Store Pair"
 description: Stores one register pair as a 128-bit memory value.
 required_cpuid: !ref isa/cpuid/BASE/INSTRUCTIONS/FEATURES#LDSTP
 operands:
-  src: 'The register pair that STP stores.'
-  memory: 'The 16-byte location that receives the pair.'
+  src:
+    description: 'The register pair that STP stores.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  memory:
+    description: 'The 16-byte location that receives the pair.'
+    role: value
+    width: src
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111000101011000000000ssseeeeeee"
     fields:
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register_pair
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: memory
-        letter: e
+      e:
+        operand: memory
         kind: ea
         profile: !ref isa/ea/EA
-        role: value
-        width: src
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "STP {src}, {memory}"

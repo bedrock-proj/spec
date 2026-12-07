@@ -1,16 +1,17 @@
 title: "Wake Address Waiters"
 description: Wakes all waiters armed on the addressed location.
 operands:
-  address: 'The location whose physical address selects the monitors that WAKE disarms. WAKE uses only its address.'
+  address:
+    description: 'The location whose physical address selects the monitors that WAKE disarms. WAKE uses only its address.'
+    role: address
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "11111110010001000000000000000000000eeeeeee"
     fields:
-      - operand: address
-        letter: e
+      e:
+        operand: address
         kind: ea
         profile: !ref isa/ea/EA
-        role: address
-        width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "WAKE {address}"

@@ -5,24 +5,30 @@ implicit:
     kind: register
     register: !ref isa/registers/STATE/VSTATUS
 operands:
-  size: 'The operation size.'
-  src: 'The predicate that PLAST scans.'
-  dst: 'The general register that receives the index.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The predicate that PLAST scans.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  dst:
+    description: 'The general register that receives the index.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11111010010100zz11rrrrpppp"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
-      - operand: dst
-        letter: r
+      r:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: src
-        letter: p
+      p:
+        operand: src
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
     syntax: "PLAST.{size} {src}, {dst}"

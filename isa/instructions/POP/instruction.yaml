@@ -11,13 +11,15 @@ implicit:
     access: read
     record: !ref isa/stack_records/VALUE
 operands:
-  dst: 'The register that receives the value that POP reads from stack memory.'
+  dst:
+    description: 'The register that receives the value that POP reads from stack memory.'
+    role: value
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRASHORT
     encoding: "100rrrr"
     fields:
-      - operand: dst
-        letter: r
+      r:
+        operand: dst
         kind: register
         group: !ref isa/registers/GENERAL
         width: !ref isa/size#Q
@@ -25,8 +27,8 @@ forms:
   - opcode_space: !ref isa/opcode_space#SHORT
     encoding: "10111000010sss"
     fields:
-      - operand: dst
-        letter: s
+      s:
+        operand: dst
         kind: register
         group: !ref isa/registers/SEGMENT
     syntax: "POP {dst}"

@@ -8,33 +8,34 @@ implicit:
     kind: register
     register: !ref isa/registers/SEGMENT/CS
 operands:
-  segment: 'The register that holds the new value of CS.'
-  target: 'The offset that LJMP transfers control to in the new code segment.'
+  segment:
+    description: 'The register that holds the new value of CS.'
+    role: value
+    group: !ref isa/registers/GENERAL
+  target:
+    description: 'The offset that LJMP transfers control to in the new code segment.'
+    role: control_target
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111100111000011rrrreeeeeee"
     fields:
-      - operand: segment
-        letter: r
+      r:
+        operand: segment
         kind: register
-        group: !ref isa/registers/GENERAL
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: ea
         profile: !ref isa/ea/EA
-        role: control_target
-        width: !ref isa/size#Q
     syntax: "LJMP {segment}, {target}"
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "1100000010ssssdddd"
     fields:
-      - operand: segment
-        letter: s
+      s:
+        operand: segment
         kind: register
-        group: !ref isa/registers/GENERAL
-      - operand: target
-        letter: d
+      d:
+        operand: target
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "LJMP {segment}, {target}"

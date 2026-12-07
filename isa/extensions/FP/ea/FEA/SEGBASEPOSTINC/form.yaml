@@ -4,11 +4,13 @@ description: "Explicit segment with a postincremented register base."
 variants:
   - encoding: "1sss1000bbbb0000"
 fields:
-  - name: segment
-    letter: s
+  s:
+    name: segment
+    kind: register
     group: !ref isa/registers/SEGMENT
-  - name: base
-    letter: b
+  b:
+    name: base
+    kind: register
     group: !ref isa/registers/GENERAL
 address:
   segment:

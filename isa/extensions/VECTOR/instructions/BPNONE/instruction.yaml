@@ -8,33 +8,37 @@ implicit:
     kind: register
     register: !ref isa/registers/STATE/VSTATUS
 operands:
-  src: 'The predicate whose packed predicate value BPNONE tests.'
-  target: 'The address that BPNONE transfers control to.'
+  src:
+    description: 'The predicate whose packed predicate value BPNONE tests.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  target:
+    description: 'The address that BPNONE transfers control to.'
+    role: control_target
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101001110000000100pppp"
     fields:
-      - operand: src
-        letter: p
+      p:
+        operand: src
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
     payload:
       - operand: target
-        kind: relative_target
+        kind: displacement
+        signed: true
+        base: !ref isa/registers/SPECIAL/PC
         bytes: 4
     syntax: "BPNONE {src}, {target}"
   - opcode_space: !ref isa/opcode_space#XXLONG
     encoding: "1111111000000011000000000000011ppppeeeeeee"
     fields:
-      - operand: src
-        letter: p
+      p:
+        operand: src
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: ea
         profile: !ref isa/ea/EA
-        role: control_target
         width: !ref isa/size#Q
-        excluded: [!ref isa/ea/EA/IMM]
+        excluded: [!ref ./IMM]
     syntax: "BPNONE {src}, {target}"

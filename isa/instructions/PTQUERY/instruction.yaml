@@ -12,52 +12,55 @@ implicit:
     kind: register
     register: !ref isa/control_registers/PTCR
 operands:
-  pt_level: 'The page-table level of the descriptor that PTQUERY reads.'
-  src: 'The linear address that selects the walk: the value of a register or an immediate, or the linear address of a memory byte. PTQUERY does not read the byte.'
-  dst: 'The register that receives the raw descriptor, or 0.'
+  pt_level:
+    description: 'The page-table level of the descriptor that PTQUERY reads.'
+    role: value
+  src:
+    description: 'The linear address that selects the walk: the value of a register or an immediate, or the linear address of a memory byte. PTQUERY does not read the byte.'
+    role: address
+    group: !ref isa/registers/GENERAL
+  dst:
+    description: 'The register that receives the raw descriptor, or 0.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101101100iiiddddeeeeeee"
     fields:
-      - operand: pt_level
-        letter: i
+      i:
+        operand: pt_level
         kind: immediate
         signed: false
         value: enumeration
         allowed:
           start: 1
           end: 4
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/ea/EA
-        role: address
         width: !ref isa/size#B
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "PTQUERY {pt_level}, {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111101100111000iiissssdddd"
     fields:
-      - operand: pt_level
-        letter: i
+      i:
+        operand: pt_level
         kind: immediate
         signed: false
         value: enumeration
         allowed:
           start: 1
           end: 4
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/registers/GENERAL
         width: !ref isa/size#Q
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "PTQUERY {pt_level}, {src}, {dst}"

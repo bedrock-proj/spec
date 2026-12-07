@@ -1,3 +1,0 @@
-description: "Maskable-interrupt stack-segment value."
-selector: 0x0210
-layout: !ref isa/registers/formats/SEGMENT

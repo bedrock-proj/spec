@@ -15,44 +15,46 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  src: 'The value that FADD adds to $\mathtt{dst}$.'
-  dst: 'The first operand, and the register that receives the sum.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The value that FADD adds to $\mathtt{dst}$.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
+  dst:
+    description: 'The first operand, and the register that receives the sum.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
     encoding: "101000z010ssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
     syntax: "FADD.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111100100z0010ddddeeeeeee"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: src
-        letter: e
+      e:
+        operand: src
         kind: ea
         profile: !ref isa/extensions/FP/ea/FEA
-        role: value
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
     syntax: "FADD.{size} {src}, {dst}"

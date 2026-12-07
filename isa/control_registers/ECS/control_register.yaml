@@ -1,3 +1,0 @@
-description: "Architectural event-entry code-segment value."
-selector: 0x0111
-layout: !ref isa/registers/formats/SEGMENT

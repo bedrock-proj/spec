@@ -8,31 +8,39 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  govern: 'The governing predicate. It selects the active elements.'
-  src: 'The vector register whose source elements VEXTSQ extends.'
-  dst: 'The vector register that receives the extended elements.'
+  size:
+    description: 'The operation size.'
+    role: size
+  govern:
+    description: 'The governing predicate. It selects the active elements.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+  src:
+    description: 'The vector register whose source elements VEXTSQ extends.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    width: size
+  dst:
+    description: 'The vector register that receives the extended elements.'
+    role: value
+    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "11111101111001111zz0ppppvvvvvwwwww"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/size#SIZE_BWLQ
         allowed: [B, W, L]
-      - operand: govern
-        letter: p
+      p:
+        operand: govern
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/PREDICATE
-      - operand: src
-        letter: v
+      v:
+        operand: src
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: size
-      - operand: dst
-        letter: w
+      w:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/VECTOR/registers/VECTOR
-        width: !ref isa/size#Q
     syntax: "VEXTSQ.{size} {govern}, {src}, {dst}"

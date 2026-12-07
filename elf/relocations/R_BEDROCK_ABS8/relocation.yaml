@@ -1,5 +1,5 @@
 number: 1
-description: "Absolute address in an 8-bit data word."
+description: "Absolute address in an 8-bit data field."
 calculation: "symbol + addend"
 bits: 8
 overflow: check

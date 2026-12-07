@@ -8,14 +8,13 @@ fflags:
 accuracy_contract:
   contract_id: 6
   reference: '$\arccos(x)$ in radians'
-  notation: '\arccos({x})'
   domain: 'finite $x$ with $|x| \le 1$ after DAZ'
   special_values:
     - 'Source $+1$: the result is positive zero.'
     - "Finite source with magnitude greater than one, or either infinity: the result is the default NaN."
   anchors:
     - source: '+1'
-      result: '+0'
+      result: {dst: '+0'}
   properties:
     - monotonic: nonincreasing
       over: '[-1, 1]'
@@ -28,25 +27,31 @@ implicit:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED
 operands:
-  size: 'The operation size.'
-  src: 'The source value $x$ of the reference function.'
-  dst: 'Receives the approximation.'
+  size:
+    description: 'The operation size.'
+    role: size
+  src:
+    description: 'The source value $x$ of the reference function.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
+  dst:
+    description: 'Receives the approximation.'
+    role: value
+    group: !ref isa/extensions/FP/registers/FLOAT
+    width: size
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111100111z0101000ssssdddd"
     fields:
-      - operand: size
-        letter: z
-        kind: size
+      z:
+        operand: size
+        kind: table
         table: !ref isa/extensions/FP/size#SIZE_SD
-      - operand: src
-        letter: s
+      s:
+        operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
-      - operand: dst
-        letter: d
+      d:
+        operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: size
     syntax: "FACOSA.{size} {src}, {dst}"

@@ -1,5 +1,5 @@
 number: 47
-description: "Size of the symbol in a 64-bit data word."
+description: "Size of the symbol in a 64-bit data field."
 calculation: "symbol_size + addend"
 bits: 64
 overflow: wrap

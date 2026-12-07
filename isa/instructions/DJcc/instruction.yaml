@@ -8,52 +8,54 @@ implicit:
     kind: register
     register: !ref isa/registers/SPECIAL/PC
 operands:
-  cc: 'The condition that DJcc tests in addition to the counter.'
-  counter: 'The counter that DJcc decrements.'
-  target: 'The address that DJcc transfers control to.'
+  cc:
+    description: 'The condition that DJcc tests in addition to the counter.'
+    role: value
+  counter:
+    description: 'The counter that DJcc decrements.'
+    role: value
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
+  target:
+    description: 'The address that DJcc transfers control to.'
+    role: control_target
+    group: !ref isa/registers/GENERAL
+    width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11110110100ccccrrrreeeeeee"
     fields:
-      - operand: cc
-        letter: c
+      c:
+        operand: cc
         kind: table
-        table: !ref isa/condition_code
+        table: !ref isa/condition_code#cc
         allowed:
           - T
           - start: EQ
             end: GT
-      - operand: counter
-        letter: r
+      r:
+        operand: counter
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: ea
         profile: !ref isa/ea/EA
-        role: control_target
-        width: !ref isa/size#Q
     syntax: "DJ{cc} {counter}, {target}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11110100010000ccccrrrreeee"
     fields:
-      - operand: cc
-        letter: c
+      c:
+        operand: cc
         kind: table
-        table: !ref isa/condition_code
+        table: !ref isa/condition_code#cc
         allowed:
           - T
           - start: EQ
             end: GT
-      - operand: counter
-        letter: r
+      r:
+        operand: counter
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
-      - operand: target
-        letter: e
+      e:
+        operand: target
         kind: register
-        group: !ref isa/registers/GENERAL
-        width: !ref isa/size#Q
     syntax: "DJ{cc} {counter}, {target}"

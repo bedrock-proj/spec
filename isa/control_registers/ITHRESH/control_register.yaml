@@ -1,8 +1,0 @@
-description: "Interrupt-identity priority threshold."
-selector: 0x0301
-layout:
-  pattern: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
-  fields:
-    - name: THRESHOLD
-      letter: T
-      description: An identity numerically less than the threshold passes it. Every identity passes a threshold of zero.

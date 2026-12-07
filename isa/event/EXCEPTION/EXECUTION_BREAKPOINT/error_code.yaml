@@ -3,6 +3,6 @@ description: "The execution trigger that matched."
 layout:
   pattern: "________________________________________________SSSSSSSSSSSSSSSS"
   fields:
-    - name: TRIGGER_SLOT
+    - name: TRIGGER
       letter: S
-      description: "Zero-based trigger-slot number."
+      description: "Zero-based trigger number."
