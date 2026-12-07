@@ -8,11 +8,11 @@ Source: Conversation of 2026-12-06 (session 27bc2151), after the engine rebuild 
 
 The YAML schema decisions (D1–D26) and the engine structure decisions were made in conversation and written into working documents that are not committed. The repository kept their results (the YAML, the engine code) and a few code comments, but not the reasons or the options that were turned down.
 
-The next steps (same-file name checks, the node tree and loader) bring decisions whose reasons the code cannot show. The first of them checks names by changing pydantic's validation context during validation, a use the pydantic documentation does not show; read without its reason, it looks like a hack to remove.
+The next steps (same-file name checks, the node tree and its checks) bring decisions whose reasons the code cannot show.
 
 ## Decision
 
-Record each decision as an Architecture Decision Record in `docs/adr/NNNN-<kebab-title>.md`, in English, committed. `docs/adr/README.md` lists them. The decisions made so far are written backwards from their records (0003–0042).
+Record each decision as an Architecture Decision Record in `docs/adr/NNNN-<kebab-title>.md`, in English, committed. `docs/adr/README.md` lists them.
 
 Each record has a Status (`Accepted`), a Date, a Source, and the sections Context, Decision, Options considered and Consequences. Options considered lists only options found in the records, each with its costs on the same criteria; where none was recorded it says so. Decision ends by saying who decided.
 
