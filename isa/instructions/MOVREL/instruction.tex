@@ -9,7 +9,7 @@ For example, \texttt{MOVREL.W} with the \texttt{src} \texttt{R2}, which holds \t
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/instructions/MOVREL} writes \texttt{memory} with one store that has the ordering of
-\BedrockRef{isa/memory_order#RELEASE}. Earlier
+\BedrockRef{isa/memory/memory_order#RELEASE}. Earlier
 memory operations of the same \gls{LOGICAL_PROCESSOR} are ordered before the store. The store has no
 acquire ordering and no place in the global sequentially consistent order. A memory operand does not have to be
 naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}

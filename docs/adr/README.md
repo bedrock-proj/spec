@@ -80,3 +80,8 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0076 | [A declaration type is written once and holds its value or a reference](0076-a-declaration-type-is-written-once-and-holds-its-value-or-a-reference.md) | Accepted |
 | 0077 | [An enum's variants say what chooses them](0077-an-enum-s-variants-say-what-chooses-them.md) | Accepted |
 | 0078 | [The ABI declarations](0078-the-abi-declarations.md) | Accepted |
+| 0079 | [An encoding's codes are bit strings of declared fields](0079-an-encoding-s-codes-are-bit-strings-of-declared-fields.md) | Accepted |
+| 0080 | [A directory collection's names may be under a key](0080-a-directory-collection-s-names-may-be-under-a-key.md) | Accepted |
+| 0081 | [The engine reads the YAML, and LaTeX reads the TeX files](0081-the-engine-reads-yaml-and-latex-reads-the-tex-files.md) | Accepted |
+| 0082 | [The memory tables and the data formats have directories of their own](0082-memory-tables-and-data-formats-have-directories-of-their-own.md) | Accepted |
+| 0083 | [A data format is the shape of a value that moves between places](0083-a-data-format-is-the-shape-of-a-value-that-moves-between-places.md) | Accepted |

@@ -1,5 +1,5 @@
 description: "Opaque platform boot configuration preserved by warm reset."
-encoding: 0x1001
+encoding: {selector: "0001000000000001"}
 reset:
   warm: preserve
   cold: platform

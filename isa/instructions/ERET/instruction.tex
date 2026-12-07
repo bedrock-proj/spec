@@ -34,7 +34,7 @@ A direct user entry and a U-bank return restore the context from the user contex
 \begin{enumerate}
 \item It checks that \BedrockRef{isa/control_registers/UCS}, \BedrockRef{isa/control_registers/UDS},
 \BedrockRef{isa/control_registers/USS} and \BedrockRef{isa/control_registers/UXS} each hold a valid
-\BedrockRef{isa/registers/formats/SEGMENT}. It also checks that \BedrockRef{isa/control_registers/UCTL#STATUS} has
+\BedrockRef{isa/data_formats/SEGMENT}. It also checks that \BedrockRef{isa/control_registers/UCTL#STATUS} has
 \texttt{PM}, \texttt{EA}, \texttt{EDEPTH} and \texttt{UO} all 0.
 \item It writes, in one commit, \BedrockRef{isa/control_registers/UPC} to \BedrockRef{isa/registers/SPECIAL/PC},
 \BedrockRef{isa/control_registers/USP} to \BedrockRef{isa/registers/SPECIAL/SP}, \BedrockRef{isa/control_registers/UCS},
@@ -58,7 +58,7 @@ its \texttt{FRAME\_TYPE} and \texttt{FRAME\_SIZE} name a frame type of the
 \texttt{EDEPTH}, \texttt{UO} and every reserved bit of the saved \BedrockRef{isa/registers/STATE/STATUS} are 0.
 \item It reads the complete frame. It checks that the \texttt{SAVED\_CS}, \texttt{SAVED\_DS}, \texttt{SAVED\_SS} and
 \texttt{SAVED\_XS} slots of the \BedrockRef{isa/event/frame} each hold a valid
-\BedrockRef{isa/registers/formats/SEGMENT}.
+\BedrockRef{isa/data_formats/SEGMENT}.
 \item It writes, in one commit, \texttt{SAVED\_PC} to \texttt{PC}, \texttt{SAVED\_SP} to \texttt{SP}, the four saved
 segment values to \texttt{CS}, \texttt{DS}, \texttt{SS} and \texttt{XS},
 \BedrockRef{isa/event/frame#FRAME_CONTROL.STATUS} to \BedrockRef{isa/registers/STATE/STATUS} and

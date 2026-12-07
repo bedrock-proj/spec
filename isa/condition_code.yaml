@@ -3,58 +3,58 @@ fields:
     bits: 4
 table:
   - name: T
-    encoding: {cc: 0b0000}
+    encoding: {cc: "0000"}
     description: "Always true."
   - name: F
-    encoding: {cc: 0b0001}
+    encoding: {cc: "0001"}
     description: "Always false."
   - name: EQ
-    encoding: {cc: 0b0010}
+    encoding: {cc: "0010"}
     aliases: [Z]
     description: "Equal: FLAGS.Z is set."
   - name: NE
-    encoding: {cc: 0b0011}
+    encoding: {cc: "0011"}
     aliases: [NZ]
     description: "Not equal: FLAGS.Z is clear."
   - name: ULT
-    encoding: {cc: 0b0100}
+    encoding: {cc: "0100"}
     aliases: [C]
     description: "Unsigned lower: FLAGS.C is set."
   - name: UGE
-    encoding: {cc: 0b0101}
+    encoding: {cc: "0101"}
     aliases: [NC]
     description: "Unsigned higher or same: FLAGS.C is clear."
   - name: MI
-    encoding: {cc: 0b0110}
+    encoding: {cc: "0110"}
     aliases: [N]
     description: "Minus: FLAGS.N is set."
   - name: PL
-    encoding: {cc: 0b0111}
+    encoding: {cc: "0111"}
     aliases: [NN]
     description: "Plus: FLAGS.N is clear."
   - name: VS
-    encoding: {cc: 0b1000}
+    encoding: {cc: "1000"}
     aliases: [V]
     description: "Overflow: FLAGS.V is set."
   - name: VC
-    encoding: {cc: 0b1001}
+    encoding: {cc: "1001"}
     aliases: [NV]
     description: "No overflow: FLAGS.V is clear."
   - name: ULE
-    encoding: {cc: 0b1010}
+    encoding: {cc: "1010"}
     description: "Unsigned lower or same: FLAGS.C is set or FLAGS.Z is set."
   - name: UGT
-    encoding: {cc: 0b1011}
+    encoding: {cc: "1011"}
     description: "Unsigned higher: FLAGS.C is clear and FLAGS.Z is clear."
   - name: LT
-    encoding: {cc: 0b1100}
+    encoding: {cc: "1100"}
     description: "Signed less than: FLAGS.N differs from FLAGS.V."
   - name: GE
-    encoding: {cc: 0b1101}
+    encoding: {cc: "1101"}
     description: "Signed greater than or equal: FLAGS.N equals FLAGS.V."
   - name: LE
-    encoding: {cc: 0b1110}
+    encoding: {cc: "1110"}
     description: "Signed less than or equal: FLAGS.Z is set, or FLAGS.N differs from FLAGS.V."
   - name: GT
-    encoding: {cc: 0b1111}
+    encoding: {cc: "1111"}
     description: "Signed greater than: FLAGS.Z is clear and FLAGS.N equals FLAGS.V."

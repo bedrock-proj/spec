@@ -15,7 +15,7 @@ A payload item has `bytes` (0005). In 14 groups of forms of 14 instructions, the
 - `isa/size.yaml` has the field `SIZE_WL` (1 bit: W 0, L 1).
 - In assembly, a payload operand may be followed by `!` and a size name: the length of the payload, or the format of a floating-point payload. Without it the assembler selects the shortest encoding. A disassembler writes it when the payload is longer than the shortest that takes the value.
 - A floating-point immediate is a C floating constant (it has a `.` or an exponent) for a value, or an integer literal for an encoding. `!` before a literal is gone: `FADD.D 0x7FFFFFFF!S, F1`.
-- Types: `TableField` has `operand` and `payload`, both `Option<Operand>`; `DisplacementPayload` and `ImmediatePayload` have `bytes: Option<Integer>`. Control register and CPUID index payloads keep `bytes` required.
+- Types: `TableField` has `operand` and `payload`, both `Option<Operand>`; `DisplacementPayload` and `ImmediatePayload` have `bytes: Option<Integer>`. The CPUID index payload keeps `bytes` required; the control register selector is a layout field (0079).
 
 Decided by the user: a field gives the payload's length ("명령 자체의 크기와 무관한 페이로드 크기에 대해서 필드로 지정하는 방법 없음?"), a size after the operand in assembly ("displacement 뒤에 size specifier 받으면 됨"), which may be left out, written with `!` after the token so that B, W, L and Q fit too ("!하고 사이즈 지정자 넣는 걸 토큰 뒤로 빼서"), an integer literal as an encoding and a value told by its point ("소수점인지로 판단하게"), and the whole plan ("A로 하자 앞 얘기도 승임"). The builder's calls: the key name `payload`, `SIZE_WL`, the letters, and `signed: true` for the 8-byte displacements.
 

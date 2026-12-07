@@ -1,5 +1,5 @@
 description: "Architectural event-delivery control."
-encoding: 0x0002
+encoding: {selector: "0000000000000010"}
 layout:
   pattern: "____________________________________________________MMMMN______V"
   fields:

@@ -6,7 +6,7 @@ requires \BedrockRef{isa/registers/LINK/LPA#A} to be 0, which means that no resi
 
 \BedrockRef{isa/instructions/LRET} reads the 16-byte long return record from stack memory at the addresses that the
 \nameref{bedrock-section:instruction_execution:stack-memory} section of the
-\nameref{bedrock-chapter:instruction_execution} chapter gives. A reserved \BedrockRef{isa/registers/formats/SEGMENT} in
+\nameref{bedrock-chapter:instruction_execution} chapter gives. A reserved \BedrockRef{isa/data_formats/SEGMENT} in
 the \texttt{CS} slot of the record raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.
 \BedrockRef{isa/instructions/LRET} then changes neither \BedrockRef{isa/registers/SEGMENT/CS},
 \BedrockRef{isa/registers/SPECIAL/PC} nor \BedrockRef{isa/registers/SPECIAL/SP}. Otherwise
@@ -18,7 +18,7 @@ value before \BedrockRef{isa/instructions/LRET} plus 16.
 
 For example, \BedrockRef{isa/registers/SPECIAL/SP} holds \texttt{0x7FE0}. The
 \BedrockRef{isa/stack_records/LONG_RETURN#PC} slot at \texttt{0x7FE0} holds \texttt{0x401003}, and the \texttt{CS} slot
-at \texttt{0x7FE8} holds the valid \BedrockRef{isa/registers/formats/SEGMENT} \texttt{0x1FFE}.
+at \texttt{0x7FE8} holds the valid \BedrockRef{isa/data_formats/SEGMENT} \texttt{0x1FFE}.
 \BedrockRef{isa/instructions/LRET} writes \texttt{0x1FFE} to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x401003}
 to \BedrockRef{isa/registers/SPECIAL/PC}. \BedrockRef{isa/registers/SPECIAL/SP} then holds \texttt{0x7FF0}. When the
 \texttt{CS} slot holds the reserved value \texttt{0x101}, \BedrockRef{isa/instructions/LRET} raises
@@ -48,7 +48,7 @@ A 16-byte access in MMIO raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO
 \item \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} when \BedrockRef{isa/registers/LINK/LPA#A} is
 1, before \BedrockRef{isa/instructions/LRET} accesses stack memory.
 \item \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} when the \texttt{CS} slot of the record is a
-reserved \BedrockRef{isa/registers/formats/SEGMENT}, after the load of the record.
+reserved \BedrockRef{isa/data_formats/SEGMENT}, after the load of the record.
 \end{enumerate}
 A memory load of the record raises the events of the checks that the \nameref{bedrock-chapter:address_translation}
 chapter gives for the access, in the order that the \nameref{bedrock-section:instruction_execution:exception-order}

@@ -9,7 +9,7 @@ into normal-memory coherence throughout the coherence domain. It invalidates the
 state and the prefetch state of the block on the executing \gls{LOGICAL_PROCESSOR}. Then it serializes
 later instruction fetch. \BedrockRef{isa/instructions/SYNCCACHE} does not read or write the bytes of the block. Before
 its cache operation, \BedrockRef{isa/instructions/SYNCCACHE} completes the pending
-\BedrockRef{isa/page_table#LEAF.CP.WRITE_COMBINING} stores to its block, as the
+\BedrockRef{isa/memory/page_table#LEAF.CP.WRITE_COMBINING} stores to its block, as the
 \nameref{bedrock-section:memory_model:cache-policies} section of the \nameref{bedrock-chapter:memory_model} chapter
 gives. The program-order rules and the fences of the \nameref{bedrock-chapter:memory_model} chapter order
 \BedrockRef{isa/instructions/SYNCCACHE} as a write to every byte of its block, as the

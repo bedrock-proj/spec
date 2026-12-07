@@ -1,33 +1,37 @@
-- PTCR
-- ASCR
-- ECR
-- UPC
-- USP
-- UCS
-- UDS
-- USS
-- UXS
-- UCTL
-- UINFO
-- EPC
-- ECS
-- EDS
-- EXS
-- SSS
-- SSP
-- ISS
-- ISP
-- FSS
-- FSP
-- DSS
-- DSP
-- ICAP
-- ITHRESH
-- ITOP
-- ISEL
-- IDATA
-- DTRSEL
-- DTRDATA
-- BOOTPC
-- BOOTCFG
-- PMC
+fields:
+  - name: selector
+    bits: 16
+registers:
+  - PTCR
+  - ASCR
+  - ECR
+  - UPC
+  - USP
+  - UCS
+  - UDS
+  - USS
+  - UXS
+  - UCTL
+  - UINFO
+  - EPC
+  - ECS
+  - EDS
+  - EXS
+  - SSS
+  - SSP
+  - ISS
+  - ISP
+  - FSS
+  - FSP
+  - DSS
+  - DSP
+  - ICAP
+  - ITHRESH
+  - ITOP
+  - ISEL
+  - IDATA
+  - DTRSEL
+  - DTRDATA
+  - BOOTPC
+  - BOOTCFG
+  - PMC

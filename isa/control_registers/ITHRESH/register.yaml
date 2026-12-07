@@ -1,5 +1,5 @@
 description: "Interrupt-identity priority threshold."
-encoding: 0x0301
+encoding: {selector: "0000001100000001"}
 layout:
   pattern: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"
   fields:

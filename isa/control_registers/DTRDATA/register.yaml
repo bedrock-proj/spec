@@ -1,2 +1,2 @@
 description: "The TRIGGER slot DTRSEL selects: CONFIG, LOW or HIGH of trigger DTRSEL.TRIGGER."
-encoding: 0x0401
+encoding: {selector: "0000010000000001"}

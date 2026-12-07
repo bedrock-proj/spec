@@ -3,5 +3,5 @@ array:
     start: 0
     end: 4
 description: "General segment register."
-encoding_base: 3
-format: !ref isa/registers/formats/SEGMENT
+encoding_base: {SREG: "011"}
+format: !ref isa/data_formats/SEGMENT

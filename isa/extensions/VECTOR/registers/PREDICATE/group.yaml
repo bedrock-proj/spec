@@ -1,5 +1,6 @@
 title: "predicate registers"
 description: Predicate registers P0 through P15.
 width: implementation
-notation:
-  single: Pn
+fields:
+  - name: Pn
+    bits: 4

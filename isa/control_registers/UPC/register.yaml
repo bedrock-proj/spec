@@ -1,2 +1,2 @@
 description: "User-return program counter."
-encoding: 0x0108
+encoding: {selector: "0000000100001000"}

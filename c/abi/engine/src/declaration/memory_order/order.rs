@@ -4,7 +4,7 @@ use bedrock_declaration::collection::OrderedList;
 use bedrock_declaration::declaration;
 use bedrock_declaration::reference::Reference;
 use bedrock_isa::declaration::instruction::any_instruction::AnyInstruction;
-use bedrock_isa::declaration::memory_order::MemoryOrder as InstructionOrder;
+use bedrock_isa::declaration::memory::memory_order::MemoryOrder as InstructionOrder;
 
 use crate::declaration::memory_order::order::sequence::Sequence;
 

@@ -1,5 +1,5 @@
 description: "Runtime debug-trigger and bank selector."
-encoding: 0x0400
+encoding: {selector: "0000010000000000"}
 layout:
   pattern: "______________________________________________BBSSSSSSSSSSSSSSSS"
   fields:

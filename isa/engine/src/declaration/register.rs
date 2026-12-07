@@ -1,4 +1,3 @@
-pub mod format;
 pub mod group;
 pub mod reset;
 pub mod role;
@@ -7,12 +6,15 @@ use bedrock_declaration::collection::Map as MapCollection;
 use bedrock_declaration::declaration;
 use bedrock_declaration::layout::bit_layout::BitLayout;
 use bedrock_declaration::layout::layout_field::LayoutField;
+use bedrock_declaration::map::Map;
 use bedrock_declaration::set::range::Range;
+use bedrock_declaration::table::field::Field as TableField;
+use bedrock_declaration::value::bit_string::BitString;
 use bedrock_declaration::value::integer::Integer;
 use bedrock_declaration::value::text::Latex as LatexText;
 
 use crate::declaration::cpuid::class::leaf::index::Kind as IndexKind;
-use crate::declaration::register::format::Format;
+use crate::declaration::data_format::Format;
 use crate::declaration::register::reset::Reset;
 
 #[declaration]
@@ -23,9 +25,9 @@ pub struct Register {
     #[yaml(key = "array")]
     array: Option<MapCollection<Range<Integer>>>,
     #[yaml(key = "encoding")]
-    encoding: Option<Integer>,
+    encoding: Option<Map<TableField<Register>, BitString>>,
     #[yaml(key = "encoding_base")]
-    encoding_base: Option<Integer>,
+    encoding_base: Option<Map<TableField<Register>, BitString>>,
     #[yaml(key = "layout")]
     layout: Option<BitLayout>,
     #[yaml(key = "format")]

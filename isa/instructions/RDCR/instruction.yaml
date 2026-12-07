@@ -11,14 +11,13 @@ operands:
     group: !ref isa/registers/GENERAL
     width: !ref isa/size#Q
 forms:
-  - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "11101101000001dddd"
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111100000011ccccccccccccccccdddd"
     fields:
+      c:
+        operand: src
+        kind: control_register
       d:
         operand: dst
         kind: register
-    payload:
-      - operand: src
-        kind: control_register
-        bytes: 2
     syntax: "RDCR {src}, {dst}"

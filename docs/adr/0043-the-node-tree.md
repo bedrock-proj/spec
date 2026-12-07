@@ -13,7 +13,7 @@ Step 2 reads each file into a declaration that holds its child files (0042) and 
 The user decided:
 
 - **Roots.** The tree has three roots, `isa`, `elf` and `c/abi`, named as a reference starts. There is no notion of chosen extensions: `isa/extensions/extension.yaml` lists every extension, the tree is always the whole specification, and a listed extension whose addition is not given is an error.
-- **Path parts.** A file read in its parent's directory is a path part named by a literal (`size`, `frame`, `properties`, `return`, …). A list file is transparent: its items are children of the directory. No path part is made from a file name.
+- **Path parts.** A file read in its parent's directory is a path part named by a literal (`size`, `frame`, `properties`, `return`, …). A list file, and a list of names under a record's key (0080), is transparent: its items are children of the directory. No path part is made from a file name.
 - **Members.** A member (`#name`) is not a node. The node a reference's path reaches returns the record inside its declaration (a layout field, a table entry, a table field, an opcode space, a named value, a return class, a frame slot, a program property or bit).
 - **Extensions.** What an extension owns is found only under its node, `isa/extensions/<X>/…`. What it adds to a base item (0034) is found only by the base item's path, and the group or class directory that adds is no node under the extension. Items are added after the base item's own in module order; a name the base item already has is an error. A layout fragment writes its letters on bits the base pattern leaves `_`. A node holds the base declaration and the fragment declarations, and a method gives the joined layout.
 - **Module order.** Extensions are joined in `depends` order, and those of one rank in list order.
@@ -43,4 +43,4 @@ The builder made these calls and listed them for the user's review, without opti
 ## Consequences
 
 - The whole specification builds: 917 nodes hold the 885 YAML files, and each of the 4,719 references resolves.
-- References in TeX are not resolved; that is not step 3.
+- References in TeX are not resolved; LaTeX resolves them (0081).

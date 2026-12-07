@@ -1,18 +1,18 @@
 use bedrock_declaration::augment::augmentable::Augmentable;
 use bedrock_declaration::collection::Directory as DirectoryCollection;
 use bedrock_declaration::declaration;
+use bedrock_isa::declaration::control_registers::ControlRegisters;
 use bedrock_isa::declaration::event::class::Class as EventClass;
 use bedrock_isa::declaration::instruction::Instruction;
 use bedrock_isa::declaration::record::Record;
-use bedrock_isa::declaration::register::Register;
 use bedrock_isa::declaration::register::group::Group;
 
 use crate::declaration::landing::Landing;
 
 #[declaration]
 pub struct Module {
-    #[child(directory = "control_registers", list = "control_register.yaml")]
-    control_registers: DirectoryCollection<Register>,
+    #[child(directory = "control_registers", part = "control_register")]
+    control_registers: <ControlRegisters as Augmentable>::Addition,
     #[child(directory = "event", list = "class.yaml")]
     event_classes: DirectoryCollection<EventClass>,
     #[child(directory = "event", part = "record")]

@@ -11,12 +11,12 @@ table from the root in \BedrockRef{isa/control_registers/PTCR} without the permi
 \nameref{bedrock-section:address_translation:paging} section of the \nameref{bedrock-chapter:address_translation}
 chapter gives. Each
 descriptor on which the walk continues must be a valid table pointer. A valid leaf gives the byte address from its
-\BedrockRef{isa/page_table#LEAF.PFN} and the offset bits of its level, as for a memory access. A noncanonical address,
+\BedrockRef{isa/memory/page_table#LEAF.PFN} and the offset bits of its level, as for a memory access. A noncanonical address,
 an address that does not fit \BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} or a failed
 walk makes the translation fail.
 
-\BedrockRef{isa/instructions/VTOP} reads no translated byte. It does not set the \BedrockRef{isa/page_table#TABLE.A} bit
-of a table pointer or the \BedrockRef{isa/page_table#LEAF.A} and \BedrockRef{isa/page_table#LEAF.D} bits of a leaf.
+\BedrockRef{isa/instructions/VTOP} reads no translated byte. It does not set the \BedrockRef{isa/memory/page_table#TABLE.A} bit
+of a table pointer or the \BedrockRef{isa/memory/page_table#LEAF.A} and \BedrockRef{isa/memory/page_table#LEAF.D} bits of a leaf.
 It does not change a TLB entry.
 
 For example, paging is disabled, and \BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/PARAMETERS#PABITS} is

@@ -3,14 +3,14 @@ use bedrock_declaration::declaration;
 use bedrock_declaration::map::Map;
 use bedrock_declaration::table::entry::Entry;
 use bedrock_declaration::table::field::Field as TableField;
-use bedrock_declaration::value::integer::Integer;
+use bedrock_declaration::value::bit_string::BitString;
 use bedrock_declaration::value::name::Name;
 use bedrock_declaration::value::text::Latex as LatexText;
 
 #[declaration]
 pub struct ConditionCode {
     #[yaml(key = "encoding")]
-    encoding: Map<TableField<ConditionCode>, Integer>,
+    encoding: Map<TableField<ConditionCode>, BitString>,
     #[yaml(key = "aliases")]
     aliases: Option<OrderedList<Name>>,
     #[yaml(key = "description")]

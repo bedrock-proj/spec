@@ -11,8 +11,8 @@ An instruction's implicit `register` pointed at a register (579 places) or a con
 ## Decision
 
 - A control register is read with the register's type. Its `selector` is its `encoding`, and `access` is a key of the register type.
-- The control registers stay in `isa/control_registers/`, which has a chapter of its own; they are not a register group. Their files are `register.yaml` and `register.tex`, the register type's own files (0042). The list files keep their names.
-- RDCR's and WRCR's payload `kind: control_register` and the DWARF row `control_registers: selector` are unchanged; they name the root's `control_registers` child, and the word `selector` is the term debugging.tex uses for the encoding.
+- The control registers stay in `isa/control_registers/`, which has a chapter of its own; they are not a register group. Their files are `register.yaml` and `register.tex`, the register type's own files (0042). The list files keep their names; the base's is a record with the selector field and the names (0079, 0080).
+- The DWARF row `control_registers: selector` is unchanged; it names the root's `control_registers` child, and the word `selector` is the term debugging.tex uses for the encoding. RDCR and WRCR take the selector in a layout field `kind: control_register` (0079).
 - An instruction's implicit `register` is a register.
 - The YAML was reopened for this change; no sentence was added.
 

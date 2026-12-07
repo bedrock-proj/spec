@@ -14,7 +14,7 @@ state.
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/extensions/WAIT/instructions/WAIT} reads \texttt{memory} with one load that has the ordering of
-\BedrockRef{isa/memory_order#ACQUIRE}. Later memory operations of the same logical processor are ordered after the
+\BedrockRef{isa/memory/memory_order#ACQUIRE}. Later memory operations of the same logical processor are ordered after the
 load. The load uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. The load does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.

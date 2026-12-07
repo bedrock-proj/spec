@@ -27,7 +27,7 @@ Step 2:
   - The child type gives the file name, as an associated constant.
   - A required child whose file is absent fails; an optional child is `Option`.
   - A child field's key written in the YAML fails.
-  - A list file reads each name's item from `<name>/` with the item type's file.
+  - A list file, or a list of names under a record's key (0080), reads each name's item from `<name>/` with the item type's file.
   - Locations and kinds come only from the types, never from a name or from whether a file exists.
 - Names in the same file (0008–0010, 0013, 0018, 0029–0032, 0040, 0041):
   - A place's type checks itself against a name table held in `Context`; its failure is at that place's span.
@@ -35,7 +35,7 @@ Step 2:
 - References:
   - A `!ref` scalar is read as `Reference<K>` (0046). Only the path grammar is checked, not the target (0033, 0040).
   - An untagged scalar at a record place is a reference by name (0076). Another tag, and a tag on a mapping or a list, fail.
-- Reading starts at nine places: `isa/`, the six extension directories `isa/extensions/<X>/` (without `extension.yaml`), `elf/` and `c/abi/`. Together they read each of the 885 files once (0042).
+- Reading starts at nine places: `isa/`, the six extension directories `isa/extensions/<X>/` (without `extension.yaml`), `elf/` and `c/abi/`. Together they read each of the 889 files once (0042).
 - A collection's item with `augments` is a fragment (0071). The ten `augments` places are as 0034.
 - Which keys and words a module's types take is 0037; how an extension widens a base place is 0047. How failures are collected is 0050.
 

@@ -1,5 +1,5 @@
 description: "Indirect interrupt-file bank and slot selector."
-encoding: 0x0303
+encoding: {selector: "0000001100000011"}
 layout:
   pattern: "____________________________________________BBWWWWWWWWWWWWWWWWWW"
   fields:

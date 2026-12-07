@@ -2,7 +2,7 @@
 \BedrockRef{isa/instructions/WFENCE} is a fence on the \gls{LOGICAL_PROCESSOR} that executes it. The
 table of the \nameref{bedrock-section:memory_model:fences} section of the \nameref{bedrock-chapter:memory_model} chapter
 gives the access pairs that \BedrockRef{isa/instructions/WFENCE} orders. \BedrockRef{isa/instructions/WFENCE} completes
-every earlier pending \BedrockRef{isa/page_table#LEAF.CP.WRITE_COMBINING} store, as the
+every earlier pending \BedrockRef{isa/memory/page_table#LEAF.CP.WRITE_COMBINING} store, as the
 \nameref{bedrock-section:memory_model:cache-policies} section of the \nameref{bedrock-chapter:memory_model} chapter
 gives. \BedrockRef{isa/instructions/WFENCE} makes no memory access and changes no register or flag.
 

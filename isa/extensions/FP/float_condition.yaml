@@ -3,50 +3,50 @@ fields:
     bits: 4
 table:
   - name: F
-    encoding: {cc: 0b0000}
+    encoding: {cc: "0000"}
     description: "Never true."
   - name: GT
-    encoding: {cc: 0b0001}
+    encoding: {cc: "0001"}
     description: "Greater than (IEEE 754 compareSignalingGreater)."
   - name: EQ
-    encoding: {cc: 0b0010}
+    encoding: {cc: "0010"}
     description: "Equal (IEEE 754 compareQuietEqual)."
   - name: GE
-    encoding: {cc: 0b0011}
+    encoding: {cc: "0011"}
     description: "Greater than or equal (IEEE 754 compareSignalingGreaterEqual)."
   - name: LT
-    encoding: {cc: 0b0100}
+    encoding: {cc: "0100"}
     description: "Less than (IEEE 754 compareSignalingLess)."
   - name: LG
-    encoding: {cc: 0b0101}
+    encoding: {cc: "0101"}
     description: "Less than or greater than."
   - name: LE
-    encoding: {cc: 0b0110}
+    encoding: {cc: "0110"}
     description: "Less than or equal (IEEE 754 compareSignalingLessEqual)."
   - name: OR
-    encoding: {cc: 0b0111}
+    encoding: {cc: "0111"}
     description: "Ordered (IEEE 754 compareQuietOrdered)."
   - name: UN
-    encoding: {cc: 0b1000}
+    encoding: {cc: "1000"}
     description: "Unordered (IEEE 754 compareQuietUnordered)."
   - name: UGT
-    encoding: {cc: 0b1001}
+    encoding: {cc: "1001"}
     description: "Unordered or greater than (IEEE 754 compareSignalingGreaterUnordered)."
   - name: UEQ
-    encoding: {cc: 0b1010}
+    encoding: {cc: "1010"}
     description: "Unordered or equal."
   - name: UGE
-    encoding: {cc: 0b1011}
+    encoding: {cc: "1011"}
     description: "Unordered, greater than or equal (IEEE 754 compareSignalingNotLess)."
   - name: ULT
-    encoding: {cc: 0b1100}
+    encoding: {cc: "1100"}
     description: "Unordered or less than (IEEE 754 compareSignalingLessUnordered)."
   - name: NE
-    encoding: {cc: 0b1101}
+    encoding: {cc: "1101"}
     description: "Not equal (IEEE 754 compareQuietNotEqual)."
   - name: ULE
-    encoding: {cc: 0b1110}
+    encoding: {cc: "1110"}
     description: "Unordered, less than or equal (IEEE 754 compareSignalingNotGreater)."
   - name: T
-    encoding: {cc: 0b1111}
+    encoding: {cc: "1111"}
     description: "Always true."

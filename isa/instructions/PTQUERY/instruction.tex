@@ -21,19 +21,19 @@ valid leaf at an earlier level stops the walk before the requested level.
 \item \BedrockRef{isa/instructions/PTQUERY} stops after it reads the descriptor of the requested level, whether that
 descriptor is a valid table pointer, a valid leaf or neither.
 \item \BedrockRef{isa/instructions/PTQUERY} gives the raw descriptor of the requested level. The check of a table
-pointer uses the level of that descriptor. The walk keeps the complete \BedrockRef{isa/page_table#TABLE.NEXT_TABLE}
+pointer uses the level of that descriptor. The walk keeps the complete \BedrockRef{isa/memory/page_table#TABLE.NEXT_TABLE}
 value.
 \end{enumerate}
 
 The format that \BedrockRef{isa/control_registers/PTCR#TT} selects gives the level where the walk starts. A query of a
 level above that level is unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor. For example,
 when \BedrockRef{isa/control_registers/PTCR#TT} holds \BedrockRef{isa/control_registers/PTCR#TT.LA45}, an
-\BedrockRef{isa/page_table#L4} query is unsuccessful. When \BedrockRef{isa/control_registers/PTCR#TT} holds a format
+\BedrockRef{isa/memory/page_table#L4} query is unsuccessful. When \BedrockRef{isa/control_registers/PTCR#TT} holds a format
 that \BedrockRef{isa/cpuid/IMPLEMENTATION/ADDRESS_WIDTHS/TRANSLATION_FORMATS} does not report, every query is
 unsuccessful before \BedrockRef{isa/instructions/PTQUERY} reads a descriptor.
 
-The walk ignores \BedrockRef{isa/control_registers/PTCR#PE}. It does not set the \BedrockRef{isa/page_table#LEAF.A} bit
-or the \BedrockRef{isa/page_table#LEAF.D} bit, and it does not change a TLB entry.
+The walk ignores \BedrockRef{isa/control_registers/PTCR#PE}. It does not set the \BedrockRef{isa/memory/page_table#LEAF.A} bit
+or the \BedrockRef{isa/memory/page_table#LEAF.D} bit, and it does not change a TLB entry.
 
 \BedrockSemanticsItem{Events}
 For a memory \texttt{src}, a segment pre-translation that does not cover the byte raises

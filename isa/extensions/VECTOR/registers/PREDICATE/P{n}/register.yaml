@@ -3,4 +3,4 @@ array:
     start: 0
     end: 15
 description: "Predicate register."
-encoding_base: 0
+encoding_base: {Pn: "0000"}

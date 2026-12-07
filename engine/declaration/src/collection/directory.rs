@@ -19,7 +19,7 @@ use crate::reading::from_fields::FromFields;
 use crate::reading::from_yaml::FromYaml;
 use crate::value::name::Name;
 
-/// Items named by a list file, each read from `<name>/<its file>`.
+/// Items named by a list, in a list file or under a key, each read from `<name>/<its file>`.
 #[derive(Debug, Drive)]
 pub struct Directory<Item: Declared, Key: Declared = Name> {
     items: Vec<(Key, Element<Item>)>,
@@ -41,8 +41,38 @@ where
 {
     fn read_directory(directory: &Path, list: &str, asked_at: &Place) -> Result<Self, Failures> {
         let names: Names<Key> = Context::read_file(&directory.join(list), Some(asked_at))?;
+        names.read_items(directory)
+    }
+}
+
+/// Names under a key of a record, each read from `<name>/<its file>` beside the record's file.
+impl<Item, Key> FromYaml for Directory<Item, Key>
+where
+    Item: Declared + Declaration,
+    Item::Addition: FromFields,
+    Key: Declared + FromYaml,
+{
+    fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
+        let names = Names::<Key>::read_yaml(yaml, context)?;
+        names.read_items(context.directory())
+    }
+}
+
+/// The names of a list, each read as a key.
+struct Names<Key> {
+    names: Vec<(Key, String, Place)>,
+}
+
+impl<Key> Names<Key> {
+    /// Reads the item of each name from `<name>/<its file>` under `directory`.
+    fn read_items<Item>(self, directory: &Path) -> Result<Directory<Item, Key>, Failures>
+    where
+        Item: Declared + Declaration,
+        Item::Addition: FromFields,
+        Key: Declared,
+    {
         let mut failures = Failures::default();
-        let items = names
+        let items = self
             .names
             .into_iter()
             .filter_map(|(key, text, place)| {
@@ -52,13 +82,8 @@ where
                     .map(|item| (key, item))
             })
             .collect();
-        failures.into_result().map(|()| Self { items })
+        failures.into_result().map(|()| Directory { items })
     }
-}
-
-/// The names of a list file, each read as a key.
-struct Names<Key> {
-    names: Vec<(Key, String, Place)>,
 }
 
 impl<Key: FromYaml> FromYaml for Names<Key> {

@@ -1,5 +1,5 @@
 description: "Address-space identifier control."
-encoding: 0x0001
+encoding: {selector: "0000000000000001"}
 layout:
   pattern: "________________________________AAAAAAAAAAAAAAAA_______________E"
   fields:

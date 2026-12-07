@@ -3,19 +3,19 @@ use bedrock_declaration::declaration;
 use bedrock_declaration::table::Table;
 
 use crate::declaration::condition_code::ConditionCode;
+use crate::declaration::control_registers::ControlRegisters;
 use crate::declaration::cpuid::class::Class;
+use crate::declaration::data_format::Format;
 use crate::declaration::ea::profile::Profile;
 use crate::declaration::event::class::Class as EventClass;
 use crate::declaration::event::error_code::ErrorCode;
 use crate::declaration::event::frame_type::FrameType;
 use crate::declaration::extension::Extension;
 use crate::declaration::instruction::Instruction;
-use crate::declaration::memory_order::MemoryOrder;
+use crate::declaration::memory::memory_order::MemoryOrder;
+use crate::declaration::memory::page_table::PageTable;
 use crate::declaration::opcode_space::OpcodeSpace;
-use crate::declaration::page_table::PageTable;
 use crate::declaration::record::Record;
-use crate::declaration::register::Register;
-use crate::declaration::register::format::Format;
 use crate::declaration::register::group::Group;
 use crate::declaration::register::role::Role;
 use crate::declaration::size::Size;
@@ -25,8 +25,8 @@ use crate::declaration::trigger::Trigger;
 pub struct Module {
     #[child(directory = ".", part = "condition_code")]
     condition_code: Table<ConditionCode>,
-    #[child(directory = "control_registers", list = "control_register.yaml")]
-    control_registers: DirectoryCollection<Register>,
+    #[child(directory = "control_registers", part = "control_register")]
+    control_registers: ControlRegisters,
     #[child(directory = "cpuid", list = "class.yaml")]
     cpuid: DirectoryCollection<Class>,
     #[child(directory = "ea", list = "profile.yaml")]
@@ -43,14 +43,14 @@ pub struct Module {
     frame_types: DirectoryCollection<FrameType>,
     #[child(directory = "instructions", list = "instruction.yaml")]
     instructions: DirectoryCollection<Instruction>,
-    #[child(directory = ".", part = "memory_order")]
+    #[child(directory = "memory", part = "memory_order")]
     memory_order: Table<MemoryOrder>,
     #[child(directory = ".", part = "opcode_space")]
     opcode_space: OpcodeSpace,
-    #[child(directory = ".", part = "page_table")]
+    #[child(directory = "memory", part = "page_table")]
     page_table: PageTable,
-    #[child(directory = "registers/formats", list = "format.yaml")]
-    register_formats: DirectoryCollection<Format>,
+    #[child(directory = "data_formats", list = "format.yaml")]
+    data_formats: DirectoryCollection<Format>,
     #[child(directory = "registers", part = "role")]
     register_role: Role,
     #[child(directory = "registers", list = "register.yaml")]

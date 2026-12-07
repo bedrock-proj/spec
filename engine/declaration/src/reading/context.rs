@@ -19,6 +19,12 @@ use crate::reading::from_fields::FromFields;
 use crate::reading::from_yaml::FromYaml;
 use crate::reference::path::Path;
 
+#[cfg(feature = "read-log")]
+thread_local! {
+    /// The paths of the files read on this thread (0042).
+    static READ_PATHS: std::cell::RefCell<Vec<PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 /// What reading one file knows: the file's text, its directory and the base of names.
 #[derive(Debug)]
 pub struct Context {
@@ -47,6 +53,8 @@ impl Context {
                 .into());
             }
         };
+        #[cfg(feature = "read-log")]
+        READ_PATHS.with_borrow_mut(|paths| paths.push(path.to_path_buf()));
         let mut context = Self {
             source: NamedSource::new(path.display().to_string(), Arc::clone(&text)),
             text: Arc::clone(&text),
@@ -57,6 +65,14 @@ impl Context {
         };
         let document = context.load()?;
         T::read_yaml(&document, &mut context)
+    }
+
+    /// Takes the paths of the files this thread has read so far, in the order read, so a test can
+    /// check that each file is read once (0042).
+    #[cfg(feature = "read-log")]
+    #[must_use]
+    pub fn take_read_paths() -> Vec<PathBuf> {
+        READ_PATHS.with_borrow_mut(std::mem::take)
     }
 
     /// Reads a module root, a record of child files only, from `directory` (0045).

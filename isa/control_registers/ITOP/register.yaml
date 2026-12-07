@@ -1,5 +1,5 @@
 description: "Highest-priority eligible interrupt identity."
-encoding: 0x0302
+encoding: {selector: "0000001100000010"}
 access: read_only
 layout:
   pattern: "________________________________________TTTTTTTTTTTTTTTTTTTTTTTT"

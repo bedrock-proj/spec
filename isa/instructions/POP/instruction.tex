@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
 \BedrockRef{isa/instructions/POP} reads the value record from stack memory and writes its value to \texttt{dst}. For a
 segment register \texttt{dst}, \BedrockRef{isa/instructions/POP} first checks the value. A reserved
-\BedrockRef{isa/registers/formats/SEGMENT} raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.
+\BedrockRef{isa/data_formats/SEGMENT} raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}.
 \BedrockRef{isa/instructions/POP} reads the record with the values of \BedrockRef{isa/registers/SEGMENT/SS} and
 \BedrockRef{isa/registers/SPECIAL/SP} before the instruction, also when \texttt{dst} is
 \BedrockRef{isa/registers/SEGMENT/SS}, as the \nameref{bedrock-section:instruction_execution:stack-memory} section of
@@ -30,7 +30,7 @@ Each stack access uses the segment that \BedrockRef{isa/registers/SEGMENT/SS} se
 
 \BedrockSemanticsItem{Events}
 When \texttt{dst} is a segment register and the value of the record is a reserved
-\BedrockRef{isa/registers/formats/SEGMENT}, \BedrockRef{isa/instructions/POP} raises
+\BedrockRef{isa/data_formats/SEGMENT}, \BedrockRef{isa/instructions/POP} raises
 \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} after the load of the record. A memory
 load of the record raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter
 gives for the access, in the order that the

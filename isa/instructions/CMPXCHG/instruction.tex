@@ -22,9 +22,9 @@ gives. The effective address of \texttt{memory} must be a multiple of the select
 The memory order that \texttt{order} selects applies to the whole operation for both outcomes of the comparison. A
 successful comparison makes a memory write, and that write carries the selected order to the observers of the write.
 A failed comparison makes no memory write and starts no release sequence. Its read is then the ordering event of the
-operation. With \BedrockRef{isa/memory_order#ACQUIRE}, later memory operations are ordered after that read. With
-\BedrockRef{isa/memory_order#RELEASE}, earlier memory operations are ordered before that read.
-\BedrockRef{isa/memory_order#ACQREL} applies both of these orders. \BedrockRef{isa/memory_order#SEQCST} applies both
+operation. With \BedrockRef{isa/memory/memory_order#ACQUIRE}, later memory operations are ordered after that read. With
+\BedrockRef{isa/memory/memory_order#RELEASE}, earlier memory operations are ordered before that read.
+\BedrockRef{isa/memory/memory_order#ACQREL} applies both of these orders. \BedrockRef{isa/memory/memory_order#SEQCST} applies both
 of them and places that read in the global sequentially consistent order.
 
 Each memory access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation}

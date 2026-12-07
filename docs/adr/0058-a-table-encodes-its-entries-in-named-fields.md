@@ -12,11 +12,11 @@ Source: Conversation of 2026-12-07 (Rust declaration types, instruction and EA f
 
 - Each of these files is a table, `Table<Item>`: `fields` and `table`.
   - `fields` is a list collection of the table's fields, each with `bits`. A field is `Field<Item>`, a field of the table of `Item`s, so an entry's `encoding` keys are fields of its own table.
-  - `table` is a list collection of the entries. Each entry has `encoding`, a map from a field name to its code in that field.
+  - `table` is a list collection of the entries. Each entry has `encoding`, a map from a field name to its code in that field, a bit string as long as the field's `bits` (0079).
 - The sizes keep their set names as field names: `SIZE_BWLQ` 2 bits, `SIZE_LQ` 1, `SIZE_BW` 1; FP `SIZE_SD` 1, `SIZE_HSD` 2, `SIZE_TZZ_HSD` 3.
 - The condition code, memory order and float condition tables have one field each, named after the operand that takes it: `cc` 4 bits, `order` 3 bits, FP `cc` 4 bits.
-- A field's `table` names a field of a table: `isa/size#SIZE_BWLQ`, `isa/condition_code#cc`, `isa/memory_order#order`, `isa/extensions/FP/float_condition#cc`. The 42 places that named the condition code, memory order and float condition tables now name their field.
-- Each table keeps its file: `size.yaml`, `condition_code.yaml`, `memory_order.yaml`, `float_condition.yaml`. The module root's field that holds the table names it (`#[child(directory = ".", part = "size")]`), as it names every other part. The entry type names no file, so `dyn Entry` is a type (0077).
+- A field's `table` names a field of a table: `isa/size#SIZE_BWLQ`, `isa/condition_code#cc`, `isa/memory/memory_order#order`, `isa/extensions/FP/float_condition#cc`. The 42 places that named the condition code, memory order and float condition tables now name their field.
+- Each table keeps its file: `size.yaml`, `condition_code.yaml`, `memory_order.yaml` (in `isa/memory/`, 0082), `float_condition.yaml`. The module root's field that holds the table names it (`#[child(directory = ".", part = "size")]`), as it names every other part. The entry type names no file, so `dyn Entry` is a type (0077).
 - The YAML was reopened for these changes; no sentence was added. The names of the entries are unchanged, and every reference to a size or to a size set is unchanged.
 
 Decided by the user: the root of a table file is a table ("B로 가면"); `fields` with a name and `bits`, and `table` with the entries' codes as a map ("fields: 해서 필드 이름 … bits: 2 … table[].value: MapCollection<Integer>"); `encoding` in place of `value` ("encoding으로 바꾸고"); the operand names as the single field names ("각각 이름 있잖아 cc랑 order"); one shape for every table, each table keeping its file ("a 랑 i ㄱㄱ"); no file name on the entry type ("그대로 냅둬"). The builder named the trait `Entry` after D24's table entries.

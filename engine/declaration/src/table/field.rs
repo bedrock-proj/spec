@@ -2,7 +2,8 @@ use bedrock_declaration::declaration;
 
 use crate::value::integer::Integer;
 
-/// A field of the table of `Item`s: the bits an entry's encoding gives it.
+/// A field of the encoding of `Item`s, in a table or beside a collection: the bits an item's
+/// encoding gives it.
 #[declaration]
 pub struct Field<Item> {
     #[yaml(key = "bits")]

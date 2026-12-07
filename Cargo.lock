@@ -66,9 +66,14 @@ dependencies = [
 name = "bedrock_c_abi"
 version = "0.1.0"
 dependencies = [
+ "bedrock_cfi",
  "bedrock_declaration",
  "bedrock_elf",
+ "bedrock_fp",
+ "bedrock_fptransa",
  "bedrock_isa",
+ "bedrock_vector",
+ "bedrock_vectorfp",
  "derive-getters",
  "derive-visitor",
 ]

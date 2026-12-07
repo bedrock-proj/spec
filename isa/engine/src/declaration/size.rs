@@ -3,6 +3,7 @@ use bedrock_declaration::declaration;
 use bedrock_declaration::map::Map;
 use bedrock_declaration::table::entry::Entry;
 use bedrock_declaration::table::field::Field as TableField;
+use bedrock_declaration::value::bit_string::BitString;
 use bedrock_declaration::value::integer::Integer;
 use bedrock_declaration::value::text::Latex as LatexText;
 
@@ -13,7 +14,7 @@ pub struct Size<Keys = ()> {
     #[yaml(key = "bytes")]
     bytes: Integer,
     #[yaml(key = "encoding")]
-    encoding: Map<TableField<Size<Keys>>, Integer>,
+    encoding: Map<TableField<Size<Keys>>, BitString>,
     #[yaml(flatten)]
     keys: Keys,
 }

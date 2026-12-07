@@ -1,5 +1,6 @@
 title: "segment registers"
 description: Segment registers. SREG encodings select DS, SS, XS and GS0 through GS4.
 width: 64
-notation:
-  single: SREG
+fields:
+  - name: SREG
+    bits: 3

@@ -1,2 +1,2 @@
 description: "Maskable-interrupt stack top."
-encoding: 0x0211
+encoding: {selector: "0000001000010001"}

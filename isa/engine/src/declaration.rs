@@ -1,14 +1,15 @@
 pub mod condition_code;
+pub mod control_registers;
 pub mod cpuid;
+pub mod data_format;
 pub mod ea;
 pub mod event;
 pub mod extension;
 pub mod instruction;
 pub mod instructions;
-pub mod memory_order;
+pub mod memory;
 pub mod module;
 pub mod opcode_space;
-pub mod page_table;
 pub mod record;
 pub mod register;
 pub mod size;

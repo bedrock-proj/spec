@@ -9,7 +9,7 @@ defines it. \BedrockRef{isa/extensions/FP/instructions/FCLASS} writes the floati
 A class other than a NaN has one bit in the bitmap for $S = 0$ and one bit for $S = 1$. A quiet NaN and a signaling NaN
 each have one bit for both signs. In the bitmap of a value, the bit of its class and sign is 1 and every other bit is 0.
 The figure and the table give the position of each bit.
-\BedrockFragment{isa/extensions/FP/registers/formats/CLASS_BITMAP}{layout}
+\BedrockFragment{isa/extensions/FP/data_formats/CLASS_BITMAP}{layout}
 
 For example, when \texttt{FCLASS.S} reads the \texttt{S} value \texttt{0x80000000}, $E$ and $T$ are 0 and $S$ is 1. The
 value is a negative zero. \BedrockRef{isa/extensions/FP/instructions/FCLASS} writes \texttt{0x0000000000000008}, in

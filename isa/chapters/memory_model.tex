@@ -124,26 +124,26 @@ The program-order rules of this section apply to each byte of an access separate
 
 \subsection{Cache Policies}\label{bedrock-section:memory_model:cache-policies}
 
-\BedrockRef{isa/page_table#LEAF.CP} of a leaf selects the cache policy of an access to normal memory. Every policy
+\BedrockRef{isa/memory/page_table#LEAF.CP} of a leaf selects the cache policy of an access to normal memory. Every policy
 uses the same coherence order, multi-copy atomicity, access atomicity, atomic operations and fences. A policy changes
 only how caches keep copies of the bytes and how stores combine. The policies are:
 \begin{description}
-\item[\BedrockRef{isa/page_table#LEAF.CP.WRITE_BACK}] A read or an instruction fetch can put a coherent copy into a cache. A
+\item[\BedrockRef{isa/memory/page_table#LEAF.CP.WRITE_BACK}] A read or an instruction fetch can put a coherent copy into a cache. A
 store can complete into a coherent dirty copy in a cache. Caches can keep clean copies and dirty copies.
-\item[\BedrockRef{isa/page_table#LEAF.CP.UNCACHED}] A read or an instruction fetch enters coherence and does not keep a copy.
+\item[\BedrockRef{isa/memory/page_table#LEAF.CP.UNCACHED}] A read or an instruction fetch enters coherence and does not keep a copy.
 A store enters coherence before it completes and does not keep a copy. Caches keep no copy.
-\item[\BedrockRef{isa/page_table#LEAF.CP.WRITE_THROUGH}] A read or an instruction fetch can put a clean coherent copy into a
+\item[\BedrockRef{isa/memory/page_table#LEAF.CP.WRITE_THROUGH}] A read or an instruction fetch can put a clean coherent copy into a
 cache. A store enters coherence before it completes and does not keep a dirty copy. Caches keep only clean copies.
-\item[\BedrockRef{isa/page_table#LEAF.CP.WRITE_COMBINING}] A read or an instruction fetch enters coherence and does not keep
+\item[\BedrockRef{isa/memory/page_table#LEAF.CP.WRITE_COMBINING}] A read or an instruction fetch enters coherence and does not keep
 a copy. A store can combine with adjacent byte writes before it enters coherence. The combined stores keep each byte
 write and the program order of the writes to each byte. Caches keep no copy.
 \end{description}
 
-Two mappings of one physical byte with different \BedrockRef{isa/page_table#LEAF.CP} values use the same coherence
+Two mappings of one physical byte with different \BedrockRef{isa/memory/page_table#LEAF.CP} values use the same coherence
 order of that byte. A load, an instruction fetch or an atomic operation through either mapping observes the same
 physical value under the ordering rules.
 
-These instructions complete the pending \BedrockRef{isa/page_table#LEAF.CP.WRITE_COMBINING} stores:
+These instructions complete the pending \BedrockRef{isa/memory/page_table#LEAF.CP.WRITE_COMBINING} stores:
 \begin{itemize}
 \item \BedrockRef{isa/instructions/WFENCE} and \BedrockRef{isa/instructions/AFENCE} complete every earlier pending
 store.
@@ -203,7 +203,7 @@ changed bytes.
 \end{enumerate}
 To execute changed bytes on the logical processor that stored them, software executes
 \BedrockRef{isa/instructions/SYNCCACHE} for each block that holds changed bytes and then branches to the changed bytes.
-Both sequences apply at every \BedrockRef{isa/page_table#LEAF.CP} value of the mappings of the changed bytes.
+Both sequences apply at every \BedrockRef{isa/memory/page_table#LEAF.CP} value of the mappings of the changed bytes.
 
 \subsection{Atomic Operations}\label{bedrock-section:memory_model:atomic-operations}
 
@@ -213,22 +213,22 @@ Each atomic operation writes memory, except a \BedrockRef{isa/instructions/CMPXC
 value that the read took. For each byte that the operation covers, no other write to that byte comes between the write
 that the read takes and the write of the operation in the coherence order of the byte.
 These instructions are atomic read-modify-write operations:
-\BedrockFragment{isa/memory_order}{atomics}
+\BedrockFragment{isa/memory/memory_order}{atomics}
 
 Each of these instructions has a memory-order operand. The operand selects the ordering of the operation with the other
 memory operations of the same logical processor. A code that the table does not give is reserved.
-\BedrockFragment{isa/memory_order}{orders}
+\BedrockFragment{isa/memory/memory_order}{orders}
 
-An atomic write with \BedrockRef{isa/memory_order#RELEASE} or a stronger order starts a release sequence. The sequence
+An atomic write with \BedrockRef{isa/memory/memory_order#RELEASE} or a stronger order starts a release sequence. The sequence
 continues through each atomic read-modify-write operation that writes the same location and directly follows it in
 coherence order. It ends before the first write to the location that is not such an operation. When an operation with
-\BedrockRef{isa/memory_order#ACQUIRE} or a stronger order takes its value from a member of the sequence, the effects
+\BedrockRef{isa/memory/memory_order#ACQUIRE} or a stronger order takes its value from a member of the sequence, the effects
 ordered before the start of the sequence are ordered before the effects ordered after that operation.
 
 For example, logical processor 0 stores 1 to \texttt{y} and then executes \BedrockRef{isa/instructions/FETCHADD} with
-\BedrockRef{isa/memory_order#RELEASE}, which adds 1 to \texttt{x}. Logical processor 1 executes
-\BedrockRef{isa/instructions/FETCHADD} with \BedrockRef{isa/memory_order#RELAXED}, which adds 1 to \texttt{x}. Logical
-processor 2 executes \BedrockRef{isa/instructions/FETCHADD} with \BedrockRef{isa/memory_order#ACQUIRE}, which adds 0 to
+\BedrockRef{isa/memory/memory_order#RELEASE}, which adds 1 to \texttt{x}. Logical processor 1 executes
+\BedrockRef{isa/instructions/FETCHADD} with \BedrockRef{isa/memory/memory_order#RELAXED}, which adds 1 to \texttt{x}. Logical
+processor 2 executes \BedrockRef{isa/instructions/FETCHADD} with \BedrockRef{isa/memory/memory_order#ACQUIRE}, which adds 0 to
 \texttt{x}, and then loads \texttt{y}. The operation of logical processor 1 directly follows the operation of logical
 processor 0 in the coherence order of \texttt{x}. When logical processor 2 reads 2 from \texttt{x}, its load of
 \texttt{y} returns 1.
@@ -266,7 +266,7 @@ processor 2 gets 1 from \texttt{y}, logical processor 2 gets 1 from \texttt{x}.
 
 \subsection{Global Sequentially Consistent Order}\label{bedrock-section:memory_model:global-sequentially-consistent-order}
 
-Every \BedrockRef{isa/instructions/AFENCE} and every atomic operation with \BedrockRef{isa/memory_order#SEQCST} are in
+Every \BedrockRef{isa/instructions/AFENCE} and every atomic operation with \BedrockRef{isa/memory/memory_order#SEQCST} are in
 one global total order. This order agrees with the order that each logical processor keeps between its accesses and with
 the coherence order of each location.
 

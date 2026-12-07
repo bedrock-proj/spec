@@ -7,9 +7,9 @@ use bedrock_declaration::collection::Map as MapCollection;
 use bedrock_declaration::declaration;
 use bedrock_declaration::layout::layout_field::LayoutField;
 
-use crate::declaration::page_table::descriptor::Descriptor;
-use crate::declaration::page_table::format::Format;
-use crate::declaration::page_table::linear_address::LinearAddress;
+use crate::declaration::memory::page_table::descriptor::Descriptor;
+use crate::declaration::memory::page_table::format::Format;
+use crate::declaration::memory::page_table::linear_address::LinearAddress;
 
 #[declaration]
 #[yaml(file = "page_table.yaml")]

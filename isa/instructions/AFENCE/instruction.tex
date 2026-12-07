@@ -5,7 +5,7 @@ gives the access pairs that \BedrockRef{isa/instructions/AFENCE} orders. The sam
 \BedrockRef{isa/instructions/AFENCE}. Every \BedrockRef{isa/instructions/AFENCE} is in the global order of the
 \nameref{bedrock-section:memory_model:global-sequentially-consistent-order} section of that chapter.
 
-\BedrockRef{isa/instructions/AFENCE} completes every earlier pending \BedrockRef{isa/page_table#LEAF.CP.WRITE_COMBINING}
+\BedrockRef{isa/instructions/AFENCE} completes every earlier pending \BedrockRef{isa/memory/page_table#LEAF.CP.WRITE_COMBINING}
 store, as the \nameref{bedrock-section:memory_model:cache-policies} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives. \BedrockRef{isa/instructions/AFENCE} also orders normal-memory
 accesses with MMIO accesses, as the \nameref{bedrock-section:memory_model:mmio-ordering} section of the

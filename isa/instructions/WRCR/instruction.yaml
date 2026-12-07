@@ -11,14 +11,13 @@ operands:
     description: 'The selector of the control register that WRCR writes.'
     role: value
 forms:
-  - opcode_space: !ref isa/opcode_space#MEDIUM
-    encoding: "11101101010001ssss"
+  - opcode_space: !ref isa/opcode_space#EXTRALONG
+    encoding: "11111100000100ccccccccccccccccssss"
     fields:
+      c:
+        operand: dst
+        kind: control_register
       s:
         operand: src
         kind: register
-    payload:
-      - operand: dst
-        kind: control_register
-        bytes: 2
     syntax: "WRCR {src}, {dst}"

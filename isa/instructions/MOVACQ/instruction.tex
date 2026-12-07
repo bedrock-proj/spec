@@ -10,7 +10,7 @@ For example, the bytes at \texttt{memory} are \texttt{0xF0} and then \texttt{0xD
 
 \BedrockSemanticsItem{Memory Accesses}
 \BedrockRef{isa/instructions/MOVACQ} reads \texttt{memory} with one load that has the ordering of
-\BedrockRef{isa/memory_order#ACQUIRE}. Later
+\BedrockRef{isa/memory/memory_order#ACQUIRE}. Later
 memory operations of the same \gls{LOGICAL_PROCESSOR} are ordered after the load. The load has no
 release ordering and no place in the global sequentially consistent order. A memory operand does not have to be
 naturally aligned, as the \nameref{bedrock-section:data_formats:alignment}

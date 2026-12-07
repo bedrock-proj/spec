@@ -1,6 +1,8 @@
 title: "general-purpose registers"
 description: General-purpose registers R0 through R15.
 width: 64
-notation:
-  single: Rn
-  pair: PAIRn
+fields:
+  - name: Rn
+    bits: 4
+  - name: PAIRn
+    bits: 3

@@ -1,2 +1,2 @@
 description: "User-origin system-call initial stack top."
-encoding: 0x0201
+encoding: {selector: "0000001000000001"}

@@ -3,4 +3,4 @@ array:
     start: 0
     end: 15
 description: "Floating-point register."
-encoding_base: 0
+encoding_base: {Fn: "0000"}

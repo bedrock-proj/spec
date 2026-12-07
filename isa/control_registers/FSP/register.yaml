@@ -1,2 +1,2 @@
 description: "Fault and exception stack top."
-encoding: 0x0221
+encoding: {selector: "0000001000100001"}

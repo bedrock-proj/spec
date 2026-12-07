@@ -168,6 +168,13 @@ pub struct Root {
     absent: Option<Access>,
 }
 
+#[declaration]
+#[yaml(file = "shelf.yaml")]
+pub struct Shelf {
+    #[yaml(key = "samples")]
+    samples: Directory<Sample>,
+}
+
 fn read<T: FromYaml>(yaml: &str) -> Result<T, Failures> {
     let directory = TempDir::new().expect("a temporary directory");
     let file = directory.path().join("value.yaml");
@@ -607,6 +614,24 @@ fn children_are_read_from_their_files() {
         read.access(),
         Access::Literal(AccessLiteral::Read)
     ));
+}
+
+#[test]
+fn names_under_a_key_are_read_beside_the_file() {
+    let directory = TempDir::new().expect("a temporary directory");
+    let root = directory.path();
+    write(root, "shelf.yaml", "samples: [A, B]");
+    write(root, "A/sample.yaml", "count: 1");
+    write(root, "B/sample.yaml", "augments: !ref isa/A");
+    assert!(Shelf::read_from(root).is_ok());
+    write(root, "shelf.yaml", "samples: [A, C]");
+    let failures = Shelf::read_from(root).expect_err("C is missing");
+    let kinds: Vec<&Kind> = failures
+        .failures()
+        .iter()
+        .map(bedrock_declaration::Failure::kind)
+        .collect();
+    assert!(matches!(kinds[..], [Kind::File(_)]));
 }
 
 #[test]

@@ -2,9 +2,9 @@ use bedrock_declaration::collection::Directory as DirectoryCollection;
 use bedrock_declaration::declaration;
 use bedrock_declaration::table::Table;
 use bedrock_isa::declaration::cpuid::class::leaf::index::Index;
+use bedrock_isa::declaration::data_format::Format;
 use bedrock_isa::declaration::event::class::Class as EventClass;
 use bedrock_isa::declaration::record::Record;
-use bedrock_isa::declaration::register::format::Format;
 use bedrock_isa::declaration::register::group::Group;
 
 use crate::declaration::ea::profile::Profile;
@@ -25,8 +25,8 @@ pub struct Module {
     float_condition: Table<FloatCondition>,
     #[child(directory = "instructions", list = "instruction.yaml")]
     instructions: DirectoryCollection<Instruction>,
-    #[child(directory = "registers/formats", list = "format.yaml")]
-    register_formats: DirectoryCollection<Format>,
+    #[child(directory = "data_formats", list = "format.yaml")]
+    data_formats: DirectoryCollection<Format>,
     #[child(directory = "registers", part = "role")]
     register_role: Role,
     #[child(directory = "registers", list = "register.yaml")]

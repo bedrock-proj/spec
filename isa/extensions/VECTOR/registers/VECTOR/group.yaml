@@ -1,5 +1,6 @@
 title: "vector registers"
 description: Vector registers V0 through V31.
 width: implementation
-notation:
-  single: Vn
+fields:
+  - name: Vn
+    bits: 5

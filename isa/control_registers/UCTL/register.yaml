@@ -1,5 +1,5 @@
 description: "User-return FLAGS, STATUS, and validity state."
-encoding: 0x010E
+encoding: {selector: "0000000100001110"}
 layout:
   pattern: "_______________________________VSSSSSSSSSSSSSSSSFFFFFFFFFFFFFFFF"
   fields:

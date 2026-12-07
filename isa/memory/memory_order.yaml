@@ -3,17 +3,17 @@ fields:
     bits: 3
 table:
   - name: RELAXED
-    encoding: {order: 0}
+    encoding: {order: "000"}
     description: "Atomicity only. No ordering is imposed on unrelated memory operations."
   - name: ACQUIRE
-    encoding: {order: 1}
+    encoding: {order: "001"}
     description: "Later memory operations by the same logical processor are ordered after the atomic operation."
   - name: RELEASE
-    encoding: {order: 2}
+    encoding: {order: "010"}
     description: "Earlier memory operations by the same logical processor are ordered before the atomic operation."
   - name: ACQREL
-    encoding: {order: 3}
+    encoding: {order: "011"}
     description: "Applies both acquire and release ordering."
   - name: SEQCST
-    encoding: {order: 4}
+    encoding: {order: "100"}
     description: "Applies acquire-release ordering and participates in the single global sequentially consistent order."

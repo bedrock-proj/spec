@@ -32,7 +32,7 @@ forms:
       o:
         operand: order
         kind: table
-        table: !ref isa/memory_order#order
+        table: !ref isa/memory/memory_order#order
       x:
         operand: expected
         kind: register_pair

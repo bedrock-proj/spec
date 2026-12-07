@@ -1,2 +1,2 @@
 description: "Double-fault stack top."
-encoding: 0x0231
+encoding: {selector: "0000001000110001"}

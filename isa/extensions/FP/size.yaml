@@ -9,15 +9,15 @@ table:
   - name: H
     title: Half
     bytes: 2
-    format: binary16
-    encoding: {SIZE_HSD: 1, SIZE_TZZ_HSD: 5}
+    format: !ref isa/extensions/FP/data_formats/BINARY16
+    encoding: {SIZE_HSD: "01", SIZE_TZZ_HSD: "101"}
   - name: S
     title: Single
     bytes: 4
-    format: binary32
-    encoding: {SIZE_SD: 0, SIZE_HSD: 2, SIZE_TZZ_HSD: 6}
+    format: !ref isa/extensions/FP/data_formats/BINARY32
+    encoding: {SIZE_SD: "0", SIZE_HSD: "10", SIZE_TZZ_HSD: "110"}
   - name: D
     title: Double
     bytes: 8
-    format: binary64
-    encoding: {SIZE_SD: 1, SIZE_HSD: 3, SIZE_TZZ_HSD: 7}
+    format: !ref isa/extensions/FP/data_formats/BINARY64
+    encoding: {SIZE_SD: "1", SIZE_HSD: "11", SIZE_TZZ_HSD: "111"}

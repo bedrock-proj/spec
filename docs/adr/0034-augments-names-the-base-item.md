@@ -29,5 +29,5 @@ The user decided:
 
 ## Consequences
 
-- Reading starts at the same nine places (0042) and reads 885 YAML files, each once. The declarations hold 4,719 references.
+- Reading starts at the same nine places (0042) and reads 889 YAML files, each once. The declarations hold 4,719 references.
 - The node tree resolves each `augments` reference, seen from the base module, to find the base item to add to (0043).

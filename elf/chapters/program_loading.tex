@@ -23,14 +23,14 @@ that its own header states. A byte of a mapped page that no segment covers has a
 
 The \texttt{p\_flags} of a \texttt{PT\_LOAD} decide the leaf descriptors of the pages of the segment. The table lists
 every value of \texttt{p\_flags} that a loader accepts and gives the \texttt{AM} value of the leaf for each. Each of
-these leaf descriptors also has \BedrockRef{isa/page_table#LEAF.P} and \BedrockRef{isa/page_table#LEAF.U} set to 1. A
+these leaf descriptors also has \BedrockRef{isa/memory/page_table#LEAF.P} and \BedrockRef{isa/memory/page_table#LEAF.U} set to 1. A
 loader does not load an image with a \texttt{PT\_LOAD} whose \texttt{p\_flags} the table does not list.
 
 \begin{BedrockReferenceTable}{ELF Segment Permission Mapping}{L{2.40in}L{3.00in}}{\textbf{ELF Flags} & \textbf{Leaf AM}}
-  \texttt{PF\_R} & \BedrockRef{isa/page_table#LEAF.AM.R}\\
-  \texttt{PF\_R|PF\_W} & \BedrockRef{isa/page_table#LEAF.AM.RW}\\
-  \texttt{PF\_R|PF\_X} & \BedrockRef{isa/page_table#LEAF.AM.RX}\\
-  \texttt{PF\_X} & \BedrockRef{isa/page_table#LEAF.AM.X}\\
+  \texttt{PF\_R} & \BedrockRef{isa/memory/page_table#LEAF.AM.R}\\
+  \texttt{PF\_R|PF\_W} & \BedrockRef{isa/memory/page_table#LEAF.AM.RW}\\
+  \texttt{PF\_R|PF\_X} & \BedrockRef{isa/memory/page_table#LEAF.AM.RX}\\
+  \texttt{PF\_X} & \BedrockRef{isa/memory/page_table#LEAF.AM.X}\\
 \end{BedrockReferenceTable}
 
 \subsection{Execution Environment}\label{bedrock-section:program_loading:execution-environment}

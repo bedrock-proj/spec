@@ -5,7 +5,7 @@
 holds. It checks the record and then gives each register of the record the value that the record holds for it, in one
 commit. Besides the checks of the \nameref{bedrock-section:state_records:record-access} section of the
 \nameref{bedrock-chapter:state_records} chapter, \BedrockRef{isa/instructions/RESTORE} checks that each GS value of the
-record is a valid \BedrockRef{isa/registers/formats/SEGMENT}.
+record is a valid \BedrockRef{isa/data_formats/SEGMENT}.
 
 For example, \texttt{R1} holds \texttt{0x2000}. The record at \texttt{0x2000} holds \texttt{0x3000} in the slot of
 \texttt{R1} and \texttt{0x0000000000005200} in the slot of \texttt{GS2}, and the slots of the other GS registers hold
