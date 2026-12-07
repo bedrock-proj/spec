@@ -31,3 +31,19 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0025 | [D24: `allowed` names table entries](0025-d24-allowed-names-table-entries.md) | Accepted |
 | 0026 | [D25: A table field takes only values in its table](0026-d25-table-fields-take-only-table-values.md) | Accepted |
 | 0027 | [D26: Accuracy contract values are LaTeX math](0027-d26-accuracy-contract-latex.md) | Accepted |
+| 0028 | [EA variants encode every field of their form; `EXT` is split](0028-ea-variants-encode-every-field.md) | Accepted |
+| 0029 | [Every root operand is used](0029-every-root-operand-is-used.md) | Accepted |
+| 0030 | [Layout and EA form letters and names do not repeat](0030-layout-and-ea-letters-and-names-do-not-repeat.md) | Accepted |
+| 0031 | [Names in a list collection do not repeat](0031-list-collection-names-do-not-repeat.md) | Accepted |
+| 0032 | [Step 2 reads D6, D11 and the form letters strictly](0032-step-2-reads-d6-d11-and-form-letters-strictly.md) | Accepted |
+| 0033 | [References carry a `!ref` tag](0033-references-carry-a-ref-tag.md) | Accepted |
+| 0034 | [An extension's addition to a base item names it with `augments`](0034-augments-names-the-base-item.md) | Accepted |
+| 0035 | [Fragment files have fragment types](0035-fragment-files.md) | Accepted |
+| 0036 | [Layout fields: the linear address field is its own record](0036-layout-field-records.md) | Accepted |
+| 0037 | [Extensions own their words and keys](0037-extensions-own-their-words-and-keys.md) | Accepted |
+| 0038 | [A key chooses a branch](0038-a-key-chooses-a-branch.md) | Accepted |
+| 0039 | [Declarations are strict](0039-declarations-are-strict.md) | Accepted |
+| 0040 | [Step 2 checks a file and the names inside it](0040-step-2-checks-one-file-and-its-names.md) | Accepted |
+| 0041 | [A same-file check fails at its place](0041-a-failure-is-at-its-place.md) | Accepted |
+| 0042 | [A declaration is the AST of one file](0042-a-declaration-is-one-files-ast.md) | Accepted |
+| 0043 | [The node tree joins the modules and checks what crosses files](0043-the-node-tree.md) | Accepted |
