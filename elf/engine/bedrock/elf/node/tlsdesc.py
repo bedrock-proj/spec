@@ -17,6 +17,7 @@ class TlsDescriptorNode(Node):
 
     declaration: TlsDescriptorDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for sequence in self.declaration.sequences:
             yield NodeReference(sequence.call.relocation, nodes=(RelocationNode,))

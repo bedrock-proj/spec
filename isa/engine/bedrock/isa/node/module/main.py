@@ -69,6 +69,7 @@ class ModuleNode(Node):
     stack_records: ItemCollectionNode[StackRecordNode]
     state_records: ItemCollectionNode[StateRecordNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {
             "condition_code": self.condition_code,
@@ -88,7 +89,8 @@ class ModuleNode(Node):
             "state_records": self.state_records,
         }
 
-    def all_registers(self) -> list[RegisterNode]:
+    @property
+    def registers_of_all_modules(self) -> list[RegisterNode]:
         """The registers of every module, each declaration once: the base groups with their augmentations, then the
         groups each extension adds, in list order."""
         groups = [*self.registers.groups.values()]
@@ -101,7 +103,8 @@ class ModuleNode(Node):
                 registers.setdefault(id(register.declaration), register)
         return list(registers.values())
 
-    def all_instructions(self) -> list[InstructionNode]:
+    @property
+    def instructions_of_all_modules(self) -> list[InstructionNode]:
         """The instructions of the base module, then those of each extension, in list order."""
         modules = [
             self.instructions,
@@ -109,7 +112,7 @@ class ModuleNode(Node):
         ]
         return [instruction for module in modules for instruction in module.items.values()]
 
-    def flag_failures(
+    def check_flags(
         self,
         instruction: InstructionNode,
         flags: GenericInstructionFlagsDeclaration[object],
@@ -118,8 +121,8 @@ class ModuleNode(Node):
     ) -> Iterator[NodeFailure]:
         """The names `flags` reads and writes are fields of the layout of the one register whose role is `role`
         (D10)."""
-        path = instruction.file(instruction.declaration).path
-        registers = [register for register in self.all_registers() if register.declaration.role == role]
+        path = instruction.make_file(instruction.declaration).path
+        registers = [register for register in self.registers_of_all_modules if register.declaration.role == role]
         if len(registers) != 1:
             yield NodeFailure(path, "flag_register", f"{len(registers)} registers have the role {role}, not one")
             return
@@ -127,7 +130,7 @@ class ModuleNode(Node):
         if layout is None:
             yield NodeFailure(path, "flag_register", f"the register whose role is {role} has no layout")
             return
-        names = {field.name for field in NodeBitLayout(layout).pattern(tree).fields}
+        names = {field.name for field in NodeBitLayout(layout).resolve_pattern(tree).fields}
         read = () if isinstance(flags.read, InstructionFlagsConditionDeclaration) else flags.read
         unknown = [name for name in (*read, *flags.write) if name not in names]
         if unknown:
@@ -138,17 +141,17 @@ class ModuleNode(Node):
         """No two registers have one role, and every instruction's `flags` names fields of the `flags` register
         (D10)."""
         roles: dict[object, list[RegisterNode]] = {}
-        for register in self.all_registers():
+        for register in self.registers_of_all_modules:
             if register.declaration.role is not None:
                 roles.setdefault(register.declaration.role, []).append(register)
         for role, registers in roles.items():
             if len(registers) > 1:
                 for register in registers:
-                    path = register.file(register.declaration).path
+                    path = register.make_file(register.declaration).path
                     yield NodeFailure(path, "role_repeated", f"{len(registers)} registers have the role {role}")
-        for instruction in self.all_instructions():
+        for instruction in self.instructions_of_all_modules:
             if instruction.declaration.flags is not None:
-                yield from self.flag_failures(instruction, instruction.declaration.flags, "flags", tree)
+                yield from self.check_flags(instruction, instruction.declaration.flags, "flags", tree)
 
     @classmethod
     def of(cls, declaration: ModuleDeclaration, directory: Path, extensions: ItemCollectionNode[ExtensionNode]) -> Self:
@@ -188,7 +191,7 @@ class ModuleNode(Node):
         )
 
     @classmethod
-    def tree(
+    def build_tree(
         cls, declaration: ModuleDeclaration, directory: Path, additions: Sequence[ExtensionAdditionNode]
     ) -> SpecificationTree:
         """The tree of `isa`: the base module `declaration`, read at `directory`, with each extension of its list
@@ -208,7 +211,7 @@ class ModuleNode(Node):
         if failed is not None:
             raise failed
         tree = SpecificationTree({"isa": root}, scopes, base.resolved)
-        tree.check_references("isa", scoped=True)
+        tree.check_references("isa")
         tree.check_nodes("isa")
         return tree
 
@@ -253,9 +256,9 @@ class ModuleNode(Node):
             depended: list[Path] = []
             for reference in extension.declaration.depends:
                 try:
-                    target = tree.target(NodeReference(reference, nodes=(ExtensionNode,)))
+                    target = tree.resolve_node_reference(NodeReference(reference, nodes=(ExtensionNode,)))
                 except SpecificationReferenceError as error:
-                    path = extension.file(extension.declaration).path
+                    path = extension.make_file(extension.declaration).path
                     failures.append(NodeFailure(path, error.kind, str(error), reference.text))
                     continue
                 if isinstance(target, ExtensionNode):
@@ -266,7 +269,7 @@ class ModuleNode(Node):
             sorter.prepare()
         except CycleError as error:
             for place in dict.fromkeys(error.args[1]):
-                path = nodes[place].file(nodes[place].declaration).path
+                path = nodes[place].make_file(nodes[place].declaration).path
                 failures.append(NodeFailure(path, "extension_cycle", "the extensions' `depends` run in a cycle"))
             return list(nodes.values()), {}
         order: list[ExtensionNode] = []
@@ -292,7 +295,7 @@ class ModuleNode(Node):
     ) -> str | None:
         # The name in `items` of the base item an augmentation names.
         try:
-            target = tree.target(expected, _BASE)
+            target = tree.resolve_node_reference(expected, _BASE)
         except SpecificationReferenceError as error:
             failures.append(NodeFailure(file.path, error.kind, str(error), expected.reference.text))
             return None
@@ -334,7 +337,7 @@ class ModuleNode(Node):
                 expected = NodeReference(frame.augments, members=(ProcessorEventFrameLayoutSlotDeclaration,))
                 # Only the base frame has members of this kind, and the base module sees no other frame.
                 try:
-                    slot = tree.target(expected, _BASE)
+                    slot = tree.resolve_node_reference(expected, _BASE)
                 except SpecificationReferenceError as error:
                     failures.append(NodeFailure(frame.file.path, error.kind, str(error), frame.augments.text))
                     continue
@@ -342,25 +345,25 @@ class ModuleNode(Node):
                     frames.setdefault(slot.name, []).append(frame)
         new_groups = dict(root.registers.groups)
         for name, group_augmentations in groups.items():
-            new_groups[name], repeated = new_groups[name].augmented(group_augmentations)
-            failures.extend(repeated)
+            failures.extend(new_groups[name].check_repeated_names(group_augmentations))
+            new_groups[name] = new_groups[name].augment(group_augmentations)
         new_classes = dict(root.event.classes)
         for name, class_augmentations in classes.items():
-            new_classes[name], repeated = new_classes[name].augmented(class_augmentations)
-            failures.extend(repeated)
+            failures.extend(new_classes[name].check_repeated_names(class_augmentations))
+            new_classes[name] = new_classes[name].augment(class_augmentations)
         new_controls = dict(root.control_registers.items)
         for name, control_augmentations in controls.items():
-            new_controls[name] = new_controls[name].augmented(control_augmentations)
+            new_controls[name] = new_controls[name].augment(control_augmentations)
             try:
-                new_controls[name].layout()
+                new_controls[name].join_layout()
             except ValueError as error:
                 failures.extend(
                     NodeFailure(control.file.path, "augment_layout", str(error)) for control in controls[name]
                 )
-        frame_node = root.event.frame.augmented(frames)
+        frame_node = root.event.frame.augment(frames)
         for name, frame_augmentations in frames.items():
             try:
-                frame_node.slot_layout(name)
+                frame_node.join_slot_layout(name)
             except ValueError as error:
                 failures.extend(
                     NodeFailure(frame.file.path, "augment_layout", str(error)) for frame in frame_augmentations

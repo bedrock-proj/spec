@@ -17,6 +17,7 @@ class ControlTransferLandingNode(Node):
 
     declaration: ControlTransferLandingDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for instruction in self.declaration.instructions:
             yield NodeReference(instruction, nodes=(InstructionNode,))

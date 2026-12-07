@@ -21,11 +21,12 @@ class RegisterFormatNode(Node):
 
     declaration: RegisterFormatDeclaration
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
-        return NodeBitLayout(self.declaration.layout).member(names, tree)
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+        return NodeBitLayout(self.declaration.layout).find_member(names, tree)
 
+    @property
     def references(self) -> Iterator[NodeReference]:
-        return NodeBitLayout(self.declaration.layout).references()
+        return NodeBitLayout(self.declaration.layout).references
 
     @classmethod
     def of(cls, declaration: RegisterFormatDeclaration, name: str, directory: Path, module: Path | None) -> Self:

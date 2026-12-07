@@ -25,18 +25,21 @@ class EaProfileNode(Node):
     declaration: _Profile
     forms: Mapping[str, EaFormNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return self.forms
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
-        yield self.file(self.declaration.forms)
+        yield self.make_file(self.declaration)
+        yield self.make_file(self.declaration.forms)
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         yield NodeReference(self.declaration.default_event, nodes=(ProcessorEventNode,))
 
     @classmethod
     def of(cls, declaration: _Profile, name: str, directory: Path, module: Path | None) -> Self:
         """The node of `declaration`, read at `directory`."""
-        forms = ItemCollectionNode.item_nodes(declaration.forms, directory, module, EaFormNode.of)
+        forms = ItemCollectionNode.build_items(declaration.forms, directory, module, EaFormNode.of)
         return cls(name=name, directory=directory, module=module, declaration=declaration, forms=forms)

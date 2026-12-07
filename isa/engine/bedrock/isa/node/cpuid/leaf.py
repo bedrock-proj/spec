@@ -19,13 +19,15 @@ class CpuidLeafNode(Node):
     declaration: CpuidLeafDeclaration
     indices: Mapping[str, CpuidIndexNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return self.indices
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
+        yield self.make_file(self.declaration)
         if self.declaration.indices is not None:
-            yield self.file(self.declaration.indices)
+            yield self.make_file(self.declaration.indices)
 
     @classmethod
     def of(cls, declaration: CpuidLeafDeclaration, name: str, directory: Path, module: Path | None) -> Self:
@@ -33,6 +35,6 @@ class CpuidLeafNode(Node):
         indices: Mapping[str, CpuidIndexNode] = (
             {}
             if declaration.indices is None
-            else ItemCollectionNode.item_nodes(declaration.indices, directory, module, CpuidIndexNode.of)
+            else ItemCollectionNode.build_items(declaration.indices, directory, module, CpuidIndexNode.of)
         )
         return cls(name=name, directory=directory, module=module, declaration=declaration, indices=indices)

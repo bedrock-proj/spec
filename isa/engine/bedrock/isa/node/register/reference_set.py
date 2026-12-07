@@ -19,6 +19,7 @@ class NodeRegisterReferenceSet:
 
     registers: SpecificationReferenceSetDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         """The register, or the group of the member set."""
         if isinstance(self.registers, SpecificationReferenceDeclaration):
@@ -26,12 +27,12 @@ class NodeRegisterReferenceSet:
         else:
             yield NodeReference(self.registers.collection, nodes=(RegisterGroupNode,))
 
-    def failures(self, tree: SpecificationTree, path: Path) -> Iterator[NodeFailure]:
+    def check_members(self, tree: SpecificationTree, path: Path) -> Iterator[NodeFailure]:
         """A member set names registers of its group, every register seen, as from an ABI; a failure is in the file at
         `path`."""
         if isinstance(self.registers, SpecificationReferenceDeclaration):
             return
         group = tree.resolve(self.registers.collection, RegisterGroupNode)
-        absent = group.chosen(self.registers.members, None)[1]
+        absent = group.expand(self.registers.members, None)[1]
         if absent:
             yield NodeFailure(path, "member_unresolved", f"{absent} are no registers of {group.name}")

@@ -32,6 +32,7 @@ class SpecificationNode(Node):
     helpers: ItemCollectionNode[RuntimeHelperNode]
     registers: CallRegistersNode
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {
             "atomics": self.atomics,
@@ -52,7 +53,7 @@ class SpecificationNode(Node):
             ]
             if unknown:
                 message = f"{list(dict.fromkeys(unknown))} are no names of C types"
-                yield NodeFailure(helper.file(helper.declaration).path, "c_type_unresolved", message)
+                yield NodeFailure(helper.make_file(helper.declaration).path, "c_type_unresolved", message)
 
     @classmethod
     def of(cls, declaration: SpecificationDeclaration, directory: Path) -> Self:
@@ -74,14 +75,16 @@ class SpecificationNode(Node):
         )
 
     @classmethod
-    def tree(cls, declaration: SpecificationDeclaration, directory: Path, elf: SpecificationTree) -> SpecificationTree:
+    def build_tree(
+        cls, declaration: SpecificationDeclaration, directory: Path, elf: SpecificationTree
+    ) -> SpecificationTree:
         """`elf`, the tree of `isa` and `elf`, with the C ABI `declaration`, read at `directory`, as the root `c/abi`.
 
         Two stages run, each to its end, and a stage that fails raises `SpecificationTreeError` with the failures of
         every file (ADR 0058): resolving every reference of the C ABI files, seen from everywhere, and the checks that
         look into other files.
         """
-        tree = elf.with_root("c/abi", cls.of(declaration, directory))
-        tree.check_references("c/abi", scoped=False)
+        tree = elf.add_root("c/abi", cls.of(declaration, directory))
+        tree.check_references_from_everywhere("c/abi")
         tree.check_nodes("c/abi")
         return tree

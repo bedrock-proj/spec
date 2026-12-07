@@ -15,6 +15,7 @@ class ConditionCodeNode(FieldTableNode):
 
     declaration: ConditionCodeDeclaration
 
+    @property
     def entry_names(self) -> Sequence[str]:
         return [condition.name for condition in self.declaration.conditions]
 

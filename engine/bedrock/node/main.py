@@ -32,28 +32,36 @@ class Node:
     module: Path | None
     declaration: DirectoryDeclaration
 
+    @property
     def children(self) -> Mapping[str, "Node"]:
         """The children by their path parts, in order."""
         return {}
 
-    def child(self, name: str) -> "Node | None":
-        """The child whose path part is `name`, if any."""
-        return self.children().get(name)
+    def is_seen_from(self, scope: frozenset[Path] | None) -> bool:
+        """Whether this node is seen from a module whose scope is `scope`, or from everywhere when `scope` is `None`. A
+        node of the base module or an ABI is seen from everywhere, an extension's node from the modules that see it."""
+        return self.module is None or scope is None or self.module in scope
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+    def find_child(self, name: str) -> "Node | None":
+        """The child whose path part is `name`, if any."""
+        return self.children.get(name)
+
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         """The record that `#<names>` names in this node, if any. `tree` resolves a layout that refers to a register
         format."""
         return None
 
-    def file(self, declaration: DirectoryDeclaration, directory: Path | None = None) -> NodeFile:
+    def make_file(self, declaration: DirectoryDeclaration, directory: Path | None = None) -> NodeFile:
         """`declaration`, read at `directory` or this node's directory, as a file of this node's module."""
         return NodeFile(declaration, self.directory if directory is None else directory, self.module)
 
+    @property
     def files(self) -> Iterator[NodeFile]:
         """The declaration files this node holds: its own, and the files below it that are no node of their own (a
         list file whose items are children, the node's own record, what an extension adds to it)."""
-        yield self.file(self.declaration)
+        yield self.make_file(self.declaration)
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         """The references written in the files this node holds, each with the kinds its place takes."""
         return iter(())

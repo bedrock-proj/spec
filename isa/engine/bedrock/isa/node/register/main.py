@@ -27,21 +27,22 @@ class RegisterNode(Node):
 
     declaration: GenericRegisterDeclaration[object]
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         layout = self.declaration.layout
-        return None if layout is None else NodeBitLayout(layout).member(names, tree)
+        return None if layout is None else NodeBitLayout(layout).find_member(names, tree)
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         declaration = self.declaration
         if declaration.layout is not None:
-            yield from NodeBitLayout(declaration.layout).references()
+            yield from NodeBitLayout(declaration.layout).references
         if isinstance(declaration.reset, SpecificationReferenceDeclaration):
             yield NodeReference(declaration.reset, nodes=(ControlRegisterNode,))
         if declaration.availability is not None:
             yield NodeReference(declaration.availability, members=(GenericBitLayoutFieldDeclaration,))
 
     @classmethod
-    def expanded(
+    def expand_template(
         cls, declaration: GenericRegisterDeclaration[object], name: str, directory: Path, module: Path | None
     ) -> Mapping[str, "RegisterNode"]:
         """The nodes of `declaration`, read at `directory` under the name `name`, by their names in order: one, or one

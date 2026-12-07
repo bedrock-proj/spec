@@ -17,6 +17,7 @@ class CTypesNode(Node):
 
     declaration: CTypesDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for type_ in self.declaration.types:
             yield NodeReference(type_.return_class, members=(RegisterReturnClassDeclaration,))

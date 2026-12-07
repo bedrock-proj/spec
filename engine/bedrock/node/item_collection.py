@@ -19,6 +19,7 @@ class ItemCollectionNode(Node, Generic[ItemT]):  # noqa: UP046
     declaration: GenericItemCollectionDeclaration[DirectoryDeclaration]
     items: Mapping[str, ItemT]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return self.items
 
@@ -36,11 +37,11 @@ class ItemCollectionNode(Node, Generic[ItemT]):  # noqa: UP046
             directory=directory,
             module=module,
             declaration=declaration,
-            items=ItemCollectionNode.item_nodes(declaration, directory, module, item),
+            items=ItemCollectionNode.build_items(declaration, directory, module, item),
         )
 
     @staticmethod
-    def item_nodes[DeclarationT: DirectoryDeclaration, NodeT: Node](
+    def build_items[DeclarationT: DirectoryDeclaration, NodeT: Node](
         declaration: GenericItemCollectionDeclaration[DeclarationT],
         directory: Path,
         module: Path | None,

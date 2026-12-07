@@ -24,20 +24,23 @@ class ExtensionNode(Node):
     declaration: ExtensionDeclaration
     addition: ExtensionAdditionNode
 
+    @property
     def children(self) -> Mapping[str, Node]:
-        return self.addition.children()
+        return self.addition.children
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
-        return self.addition.member(names, tree)
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+        return self.addition.find_member(names, tree)
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
-        yield from self.addition.files()
+        yield self.make_file(self.declaration)
+        yield from self.addition.files
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for depended in self.declaration.depends:
             yield NodeReference(depended, nodes=(ExtensionNode,))
-        yield from self.addition.references()
+        yield from self.addition.references
 
     def check(self, tree: "SpecificationTree") -> Iterator[NodeFailure]:
         return self.addition.check(tree)

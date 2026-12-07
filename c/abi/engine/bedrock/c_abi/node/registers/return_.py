@@ -21,18 +21,21 @@ class RegisterReturnNode(Node):
 
     declaration: RegisterReturnDeclaration
 
-    def member(self, names: Sequence[str], tree: SpecificationTree) -> Declaration | None:
+    def find_member(self, names: Sequence[str], tree: SpecificationTree) -> Declaration | None:
         return self.declaration.classes.get(names[0]) if len(names) == 1 else None
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         yield NodeReference(self.declaration.sret_address, nodes=(RegisterNode,))
         for class_ in self.declaration.classes.values():
-            yield from NodeRegisterReferenceSet(class_.registers).references()
+            yield from NodeRegisterReferenceSet(class_.registers).references
 
     def check(self, tree: SpecificationTree) -> Iterator[NodeFailure]:
         """A member set names registers of its group."""
         for class_ in self.declaration.classes.values():
-            yield from NodeRegisterReferenceSet(class_.registers).failures(tree, self.file(self.declaration).path)
+            yield from NodeRegisterReferenceSet(class_.registers).check_members(
+                tree, self.make_file(self.declaration).path
+            )
 
     @classmethod
     def of(cls, declaration: RegisterReturnDeclaration, name: str, directory: Path, module: Path | None) -> Self:

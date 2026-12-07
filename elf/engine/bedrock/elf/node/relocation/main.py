@@ -19,6 +19,7 @@ class RelocationNode(Node):
 
     declaration: RelocationDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for place in self.declaration.places:
             if isinstance(place, RelocationPlaceDeclaration):

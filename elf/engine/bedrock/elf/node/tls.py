@@ -17,6 +17,7 @@ class TlsNode(Node):
 
     declaration: TlsDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for model in self.declaration.models:
             for relocation in model.relocations:

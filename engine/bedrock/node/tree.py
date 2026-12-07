@@ -1,6 +1,6 @@
 """The specification tree: the root node of each specification, and the resolution of references among its nodes."""
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Self, overload
@@ -28,26 +28,20 @@ class SpecificationTree:
     scopes: Mapping[Path, frozenset[Path]] = field(default_factory=dict[Path, frozenset[Path]])
     resolved: set[int] = field(default_factory=set[int])
 
-    def with_root(self, spec: str, root: Node) -> Self:
+    def add_root(self, spec: str, root: Node) -> Self:
         """This tree with `root` as the root of `spec`, sharing the references resolved so far."""
         return replace(self, roots={**self.roots, spec: root})
 
-    def root[NodeT: Node](self, spec: str, kind: type[NodeT]) -> NodeT:
+    def find_root[NodeT: Node](self, spec: str, kind: type[NodeT]) -> NodeT:
         """The root of `spec`, which is a `kind`."""
         root = self.roots[spec]
         if not isinstance(root, kind):
             raise TypeError(f"the root of {spec} is not of the kind asked for")
         return root
 
-    def scope(self, module: Path | None) -> frozenset[Path]:
+    def find_scope(self, module: Path | None) -> frozenset[Path]:
         """The extensions seen from `module`, the directory of an extension or `None` for the base module."""
         return frozenset() if module is None else self.scopes.get(module, frozenset({module}))
-
-    @staticmethod
-    def sees(scope: frozenset[Path] | None, node: Node) -> bool:
-        """Whether `node` is seen from a module whose scope is `scope`, or from everywhere when `scope` is `None`. A
-        node of the base module or an ABI is seen from everywhere, an extension's node from the modules that see it."""
-        return node.module is None or scope is None or node.module in scope
 
     def walk(self, spec: str) -> Iterator[Node]:
         """Every node under the root of `spec`, each before its children."""
@@ -55,9 +49,9 @@ class SpecificationTree:
         while pending:
             node = pending.pop()
             yield node
-            pending.extend(reversed(list(node.children().values())))
+            pending.extend(reversed(list(node.children.values())))
 
-    def node(self, reference: SpecificationReferenceDeclaration, scope: frozenset[Path] | None = None) -> Node:
+    def look_up(self, reference: SpecificationReferenceDeclaration, scope: frozenset[Path] | None = None) -> Node:
         """The node `reference`'s path names, seen from `scope` (every node when `None`), without its members.
 
         Raise `SpecificationReferenceError` when there is none.
@@ -67,30 +61,32 @@ class SpecificationTree:
             raise SpecificationReferenceError("reference_unresolved", f"no {reference.spec} in the tree")
         walked: str = reference.spec
         for part in reference.path:
-            child = node.child(part)
+            child = node.find_child(part)
             if child is None:
                 raise SpecificationReferenceError("reference_unresolved", f"no {part} in {walked}")
             walked = f"{walked}/{part}"
-            if not SpecificationTree.sees(scope, child):
+            if not child.is_seen_from(scope):
                 raise SpecificationReferenceError(
                     "reference_scope", f"{walked} belongs to an extension this module does not depend on"
                 )
             node = child
         return node
 
-    def target(self, expected: NodeReference, scope: frozenset[Path] | None = None) -> Node | Declaration:
+    def resolve_node_reference(
+        self, expected: NodeReference, scope: frozenset[Path] | None = None
+    ) -> Node | Declaration:
         """The node or record `expected.reference` names, seen from `scope`, which is of a kind its place takes.
         Mark the reference resolved.
 
         Raise `SpecificationReferenceError` when there is none, or when it is of no kind the place takes.
         """
         reference = expected.reference
-        node = self.node(reference, scope)
+        node = self.look_up(reference, scope)
         target: Node | Declaration
         if reference.members:
             if not expected.members:
                 raise SpecificationReferenceError("reference_member", "this place takes a reference without members")
-            member = node.member(reference.members, self)
+            member = node.find_member(reference.members, self)
             if member is None:
                 raise SpecificationReferenceError("reference_unresolved", f"no member {'.'.join(reference.members)}")
             if not isinstance(member, expected.members):
@@ -122,7 +118,7 @@ class SpecificationTree:
         """The node `reference` names, of the kind `kind` or of one of the kinds it lists. Mark the reference
         resolved. Raise `SpecificationReferenceError` when there is none."""
         kinds = kind if isinstance(kind, tuple) else (kind,)
-        node = self.target(NodeReference(reference, nodes=kinds))
+        node = self.resolve_node_reference(NodeReference(reference, nodes=kinds))
         if not isinstance(node, Node):
             raise SpecificationReferenceError("reference_kind", "the reference names a member, not a node")
         return node
@@ -132,35 +128,44 @@ class SpecificationTree:
     ) -> DeclarationT:
         """The record `reference`'s members name, of the kind `kind`. Mark the reference resolved. Raise
         `SpecificationReferenceError` when there is none."""
-        member = self.target(NodeReference(reference, members=(kind,)))
+        member = self.resolve_node_reference(NodeReference(reference, members=(kind,)))
         if not isinstance(member, kind):
             raise SpecificationReferenceError("reference_kind", "the reference names a node, not a member")
         return member
 
-    def check_references(self, spec: str, scoped: bool) -> None:
+    def check_references(self, spec: str) -> None:
         """Resolve the references of every node under `spec`, each with the kinds its place takes, seen from the module
-        of its file when `scoped`, and from everywhere otherwise. Every reference in a file a node holds must be
-        resolved: one that no node states, and that was not resolved before, fails too.
+        of its file. Every reference in a file a node holds must be resolved: one that no node states, and that was not
+        resolved before, fails too.
 
         Raise `SpecificationTreeError` with the failures of every file.
         """
+        self._check_references(spec, lambda file: self.find_scope(file.module))
+
+    def check_references_from_everywhere(self, spec: str) -> None:
+        """Resolve the references of every node under `spec` as `check_references` does, each seen from everywhere, as
+        the files of an ABI are."""
+        self._check_references(spec, lambda file: None)
+
+    def _check_references(self, spec: str, scope_of: Callable[[NodeFile], frozenset[Path] | None]) -> None:
+        # The references of every node under `spec`, each seen from the scope `scope_of` gives its file.
         nodes = list(self.walk(spec))
         owners: dict[int, tuple[NodeFile, SpecificationReferenceDeclaration]] = {}
         for node in nodes:
-            for file in node.files():
+            for file in node.files:
                 for reference in file.declaration.references:
                     owners[id(reference)] = (file, reference)
         failures: list[NodeFailure] = []
         stated: set[int] = set()
         for node in nodes:
-            for expected in node.references():
+            for expected in node.references:
                 owner = owners.get(id(expected.reference))
                 if owner is None:
                     raise ValueError(f"{node.directory}: a node states a reference that no file it holds has")
                 file = owner[0]
                 stated.add(id(expected.reference))
                 try:
-                    self.target(expected, self.scope(file.module) if scoped else None)
+                    self.resolve_node_reference(expected, scope_of(file))
                 except SpecificationReferenceError as error:
                     failures.append(NodeFailure(file.path, error.kind, str(error), expected.reference.text))
         for identity, (file, reference) in owners.items():

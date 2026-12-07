@@ -85,5 +85,7 @@ DOMAIN = ["A", "B", "C", "D"]
         ({"start": "C", "end": "B"}, [], ["C"]),
     ],
 )
-def test_chosen_names_members_of_a_domain_in_its_order(value: object, chosen: list[str], missing: list[str]) -> None:
-    assert ScalarSetDeclaration[str].model_validate(value).chosen(DOMAIN) == (chosen, missing)
+def test_expand_gives_the_members_of_a_domain_in_its_order(
+    value: object, chosen: list[str], missing: list[str]
+) -> None:
+    assert ScalarSetDeclaration[str].model_validate(value).expand(DOMAIN) == (chosen, missing)

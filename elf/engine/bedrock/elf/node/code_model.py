@@ -17,6 +17,7 @@ class CodeModelNode(Node):
 
     declaration: CodeModelDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for relocation in self.declaration.relocations:
             yield NodeReference(relocation, nodes=(RelocationNode,))

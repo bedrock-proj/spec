@@ -21,11 +21,12 @@ class OpcodeSpaceNode(Node):
 
     declaration: OpcodeSpaceDeclaration
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         if len(names) != 1:
             return None
         return self.declaration.spaces.get(names[0]) or self.declaration.classed.spaces.get(names[0])
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         events = self.declaration.events
         for event in (

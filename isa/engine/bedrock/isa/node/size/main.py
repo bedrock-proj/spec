@@ -20,7 +20,7 @@ class SizeNode(Node):
 
     declaration: GenericSizeDeclaration[GenericOperandSizeDeclaration[object]]
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         if len(names) != 1:
             return None
         sizes = [size for size in self.declaration.sizes if size.name == names[0]]

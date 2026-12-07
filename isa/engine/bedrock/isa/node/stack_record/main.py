@@ -23,7 +23,7 @@ class StackRecordNode(Node):
 
     declaration: StackRecordDeclaration
 
-    def slot_names(self, tree: "SpecificationTree") -> list[str]:
+    def expand_slots(self, tree: "SpecificationTree") -> list[str]:
         """The names of the slots in order: a register slot's is its register's name."""
         return [
             tree.resolve(slot.register_, RegisterNode).name
@@ -32,6 +32,7 @@ class StackRecordNode(Node):
             for slot in self.declaration.slots
         ]
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for slot in self.declaration.slots:
             if isinstance(slot, StackRecordRegisterSlotDeclaration):
@@ -39,10 +40,10 @@ class StackRecordNode(Node):
 
     def check(self, tree: "SpecificationTree") -> Iterator[NodeFailure]:
         """No two slots share a name (D13)."""
-        repeated = repeated_items(self.slot_names(tree))
+        repeated = repeated_items(self.expand_slots(tree))
         if repeated:
             yield NodeFailure(
-                self.file(self.declaration).path, "slot_repeated", f"slot names written twice: {repeated}"
+                self.make_file(self.declaration).path, "slot_repeated", f"slot names written twice: {repeated}"
             )
 
     @classmethod

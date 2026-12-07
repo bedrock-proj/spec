@@ -19,15 +19,17 @@ class CpuidClassNode(Node):
     declaration: CpuidClassDeclaration
     leaves: Mapping[str, CpuidLeafNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return self.leaves
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
-        yield self.file(self.declaration.leaves)
+        yield self.make_file(self.declaration)
+        yield self.make_file(self.declaration.leaves)
 
     @classmethod
     def of(cls, declaration: CpuidClassDeclaration, name: str, directory: Path, module: Path | None) -> Self:
         """The node of `declaration`, read at `directory`."""
-        leaves = ItemCollectionNode.item_nodes(declaration.leaves, directory, module, CpuidLeafNode.of)
+        leaves = ItemCollectionNode.build_items(declaration.leaves, directory, module, CpuidLeafNode.of)
         return cls(name=name, directory=directory, module=module, declaration=declaration, leaves=leaves)

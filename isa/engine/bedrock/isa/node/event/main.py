@@ -20,17 +20,19 @@ class ProcessorEventNode(Node):
 
     declaration: ProcessorEventDeclaration
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
+        yield self.make_file(self.declaration)
         if self.declaration.own_error_code is not None:
-            yield self.file(self.declaration.own_error_code)
+            yield self.make_file(self.declaration.own_error_code)
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         yield NodeReference(self.declaration.frame_type, nodes=(ProcessorEventFrameTypeNode,))
         if self.declaration.error_code is not None:
             yield NodeReference(self.declaration.error_code, nodes=(ProcessorEventErrorCodeNode,))
         if self.declaration.own_error_code is not None:
-            yield from NodeBitLayout(self.declaration.own_error_code.layout).references()
+            yield from NodeBitLayout(self.declaration.own_error_code.layout).references
 
     @classmethod
     def of(cls, declaration: ProcessorEventDeclaration, name: str, directory: Path, module: Path | None) -> Self:

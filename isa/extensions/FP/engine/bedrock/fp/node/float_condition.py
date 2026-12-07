@@ -15,6 +15,7 @@ class FloatConditionNode(FieldTableNode):
 
     declaration: FloatConditionDeclaration
 
+    @property
     def entry_names(self) -> Sequence[str]:
         return [condition.name for condition in self.declaration.conditions]
 

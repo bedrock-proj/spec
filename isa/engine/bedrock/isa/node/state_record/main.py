@@ -27,7 +27,7 @@ class StateRecordNode(Node):
 
     declaration: StateRecordDeclaration
 
-    def slot_names(self, tree: "SpecificationTree") -> tuple[list[str], list[str]]:
+    def expand_slots(self, tree: "SpecificationTree") -> tuple[list[str], list[str]]:
         """The names of the slots in order, each register slot expanded, and the names a member set names that its
         group lacks, as the module of this record sees the group."""
         names: list[str] = []
@@ -39,15 +39,16 @@ class StateRecordNode(Node):
                 names.append(tree.resolve(slot.registers, RegisterNode).name)
             else:
                 group = tree.resolve(slot.registers.collection, RegisterGroupNode)
-                chosen, absent = group.chosen(slot.registers.members, tree.scope(self.module))
+                chosen, absent = group.expand(slot.registers.members, tree.find_scope(self.module))
                 names.extend(chosen)
                 missing.extend(absent)
         return names, missing
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for slot in self.declaration.slots:
             if not isinstance(slot, StateRecordRegistersSlotDeclaration):
-                yield from NodeBitLayout(slot.layout).references()
+                yield from NodeBitLayout(slot.layout).references
             elif isinstance(slot.registers, SpecificationReferenceDeclaration):
                 yield NodeReference(slot.registers, nodes=(RegisterNode,))
             else:
@@ -56,8 +57,8 @@ class StateRecordNode(Node):
     def check(self, tree: "SpecificationTree") -> Iterator[NodeFailure]:
         """A member set names registers of its group; no two slots share a name once expanded; a presence field's
         `slots` names expanded slots, a range running in slot order (D13)."""
-        path = self.file(self.declaration).path
-        names, missing = self.slot_names(tree)
+        path = self.make_file(self.declaration).path
+        names, missing = self.expand_slots(tree)
         if missing:
             yield NodeFailure(path, "member_unresolved", f"register sets name registers their groups lack: {missing}")
         repeated = repeated_items(names)
@@ -66,7 +67,7 @@ class StateRecordNode(Node):
         for slot in self.declaration.slots:
             if isinstance(slot, StateRecordRegistersSlotDeclaration):
                 continue
-            for field in NodeBitLayout(slot.layout).pattern(tree).fields:
+            for field in NodeBitLayout(slot.layout).resolve_pattern(tree).fields:
                 if not isinstance(field, GenericBitLayoutFieldDeclaration) or field.slots is None:
                     continue
                 if isinstance(field.slots, str):

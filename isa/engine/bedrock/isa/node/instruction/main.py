@@ -83,6 +83,7 @@ class InstructionNode(Node):
 
     declaration: _Instruction
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         declaration = self.declaration
         if declaration.required_cpuid is not None:
@@ -109,18 +110,18 @@ class InstructionNode(Node):
     def check(self, tree: "SpecificationTree") -> Iterator[NodeFailure]:
         """An alias's `value` (D11), a field's `allowed` (D24) and its `excluded` names are entries of the field's
         `table`, a range running in table order."""
-        path = self.file(self.declaration).path
+        path = self.make_file(self.declaration).path
         for index, form in enumerate(self.declaration.forms):
             for field in form.fields:
                 if field.table is None:
                     continue
-                names = FieldTableNode.names(field.table, tree)
+                names = FieldTableNode.resolve_table_entry_names(field.table, tree)
                 where = f"form {index} field {field.operand}"
                 if field.allowed is not None:
                     allowed = _names(field.allowed)
                     if allowed is None:
                         yield NodeFailure(path, "table_name", f"{where} allows numbers; it names table entries")
-                    elif missing := allowed.chosen(names)[1]:
+                    elif missing := allowed.expand(names)[1]:
                         yield NodeFailure(path, "table_name", f"{where} allows {missing}, not in its table")
                 excluded = [name for name in field.excluded if isinstance(name, str) and name not in names]
                 if excluded:

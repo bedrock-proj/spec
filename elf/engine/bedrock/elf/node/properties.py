@@ -23,7 +23,7 @@ class ProgramPropertiesNode(Node):
 
     declaration: ProgramPropertiesDeclaration
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         properties = [property_ for property_ in self.declaration.properties if property_.name == names[0]]
         if not properties or len(names) > 2:
             return None
@@ -32,6 +32,7 @@ class ProgramPropertiesNode(Node):
         bits = [bit for bit in properties[0].bits if bit.name == names[1]]
         return bits[0] if bits else None
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         yield NodeReference(self.declaration.data, members=(GenericOperandSizeDeclaration,))
         for property_ in self.declaration.properties:

@@ -42,12 +42,14 @@ class RegisterExtensionDirectoryNode(Node):
     groups: Mapping[str, RegisterGroupNode]
     formats: ItemCollectionNode[RegisterFormatNode] | None = None
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return self.groups if self.formats is None else {**self.groups, "formats": self.formats}
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
-        yield self.file(self.group_list)
+        yield self.make_file(self.declaration)
+        yield self.make_file(self.group_list)
 
     @classmethod
     def of(
@@ -68,7 +70,7 @@ class RegisterExtensionDirectoryNode(Node):
             if isinstance(group.group, RegisterGroupAugmentsDeclaration):
                 registers: dict[str, RegisterNode] = {}
                 for item, register in group.registers.items.items():
-                    registers.update(RegisterNode.expanded(register, item, place / item, module))
+                    registers.update(RegisterNode.expand_template(register, item, place / item, module))
                 files = (NodeFile(group.group, place, module), NodeFile(group.registers, place, module))
                 augmentations.append(RegisterGroupAugmentation(group.group.augments, registers, files))
             else:

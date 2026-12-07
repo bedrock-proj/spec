@@ -24,33 +24,40 @@ class ProcessorEventClassNode(Node):
     events: Mapping[str, ProcessorEventNode]
     augmentations: tuple[ProcessorEventClassAugmentation, ...] = ()
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return self.events
 
-    def augmented(self, augmentations: Sequence[ProcessorEventClassAugmentation]) -> tuple[Self, list[NodeFailure]]:
-        """This class with the events of `augmentations` after its own, and a failure for each name an augmentation
-        repeats, in the augmentation's list file."""
+    def augment(self, augmentations: Sequence[ProcessorEventClassAugmentation]) -> Self:
+        """This class with the events of `augmentations` after its own. A name it already has keeps its first event;
+        `check_repeated_names` reports it."""
         events = dict(self.events)
-        failures: list[NodeFailure] = []
         for augmentation in augmentations:
             for name, event in augmentation.events.items():
-                if name in events:
-                    failure = NodeFailure(
+                events.setdefault(name, event)
+        return replace(self, events=events, augmentations=(*self.augmentations, *augmentations))
+
+    def check_repeated_names(self, augmentations: Sequence[ProcessorEventClassAugmentation]) -> Iterator[NodeFailure]:
+        """A failure for each name an augmentation repeats, of this class or of an augmentation before it, in the
+        augmentation's list file."""
+        names = set(self.events)
+        for augmentation in augmentations:
+            for name in augmentation.events:
+                if name in names:
+                    yield NodeFailure(
                         augmentation.files[-1].path, "augment_repeated", f"the class already has an event {name}"
                     )
-                    failures.append(failure)
-                else:
-                    events[name] = event
-        node = replace(self, events=events, augmentations=(*self.augmentations, *augmentations))
-        return node, failures
+                names.add(name)
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
+        yield self.make_file(self.declaration)
         if self.declaration.events is not None:
-            yield self.file(self.declaration.events)
+            yield self.make_file(self.declaration.events)
         for augmentation in self.augmentations:
             yield from augmentation.files
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         if self.declaration.frame_type is not None:
             yield NodeReference(self.declaration.frame_type, nodes=(ProcessorEventFrameTypeNode,))
@@ -61,6 +68,6 @@ class ProcessorEventClassNode(Node):
         events: Mapping[str, ProcessorEventNode] = (
             {}
             if declaration.events is None
-            else ItemCollectionNode.item_nodes(declaration.events, directory, module, ProcessorEventNode.of)
+            else ItemCollectionNode.build_items(declaration.events, directory, module, ProcessorEventNode.of)
         )
         return cls(name=name, directory=directory, module=module, declaration=declaration, events=events)

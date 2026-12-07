@@ -17,6 +17,7 @@ class AtomicsNode(Node):
 
     declaration: AtomicsDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for primitive in self.declaration.primitives:
             yield NodeReference(primitive.lowering.instruction, nodes=(InstructionNode,))

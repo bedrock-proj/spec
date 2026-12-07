@@ -28,7 +28,7 @@ class ControlRegisterNode(Node):
     declaration: ControlRegisterDeclaration
     augmentations: tuple[ControlRegisterAugmentation, ...] = ()
 
-    def layout(self) -> BitLayoutDeclaration[BitLayoutFieldDeclaration] | None:
+    def join_layout(self) -> BitLayoutDeclaration[BitLayoutFieldDeclaration] | None:
         """The layout with the fields of every fragment. Raise `ValueError` when a fragment does not join: when either
         layout is a reference, or as `join_bit_layouts` does."""
         layout = self.declaration.layout
@@ -41,24 +41,26 @@ class ControlRegisterNode(Node):
             layout = join_bit_layouts(layout, fragment)
         return layout
 
-    def augmented(self, augmentations: Sequence[ControlRegisterAugmentation]) -> Self:
+    def augment(self, augmentations: Sequence[ControlRegisterAugmentation]) -> Self:
         """This node with `augmentations` after its own."""
         return replace(self, augmentations=(*self.augmentations, *augmentations))
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
-        layout = self.layout()
-        return None if layout is None else NodeBitLayout(layout).member(names, tree)
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+        layout = self.join_layout()
+        return None if layout is None else NodeBitLayout(layout).find_member(names, tree)
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
+        yield self.make_file(self.declaration)
         for augmentation in self.augmentations:
             yield augmentation.file
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         if self.declaration.layout is not None:
-            yield from NodeBitLayout(self.declaration.layout).references()
+            yield from NodeBitLayout(self.declaration.layout).references
         for augmentation in self.augmentations:
-            yield from NodeBitLayout(augmentation.layout).references()
+            yield from NodeBitLayout(augmentation.layout).references
 
     @classmethod
     def of(cls, declaration: ControlRegisterDeclaration, name: str, directory: Path, module: Path | None) -> Self:

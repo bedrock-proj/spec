@@ -19,6 +19,7 @@ class CallRegistersNode(Node):
     preservation: RegisterPreservationNode
     return_: RegisterReturnNode
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {"preservation": self.preservation, "return": self.return_}
 

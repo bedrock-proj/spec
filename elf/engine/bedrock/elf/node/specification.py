@@ -39,6 +39,7 @@ class SpecificationNode(Node):
     code_models: ItemCollectionNode[CodeModelNode]
     relocations: ItemCollectionNode[RelocationNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {
             "dwarf": self.dwarf,
@@ -80,14 +81,16 @@ class SpecificationNode(Node):
         )
 
     @classmethod
-    def tree(cls, declaration: SpecificationDeclaration, directory: Path, isa: SpecificationTree) -> SpecificationTree:
+    def build_tree(
+        cls, declaration: SpecificationDeclaration, directory: Path, isa: SpecificationTree
+    ) -> SpecificationTree:
         """`isa` with the ELF ABI `declaration`, read at `directory`, as the root `elf`.
 
         Two stages run, each to its end, and a stage that fails raises `SpecificationTreeError` with the failures of
         every file (ADR 0058): resolving every reference of the ELF files, seen from everywhere, and the checks that
         look into other files.
         """
-        tree = isa.with_root("elf", cls.of(declaration, directory))
-        tree.check_references("elf", scoped=False)
+        tree = isa.add_root("elf", cls.of(declaration, directory))
+        tree.check_references_from_everywhere("elf")
         tree.check_nodes("elf")
         return tree

@@ -81,7 +81,7 @@ def isa_tree(root: Path, extensions: list[ExtensionAdditionNode] | None = None) 
     """The tree of `isa` under `root`, with `extensions` or every extension."""
     isa = root / "isa"
     declaration = load(bedrock.isa.declaration.module.main.ModuleDeclaration, isa)
-    return bedrock.isa.node.module.main.ModuleNode.tree(
+    return bedrock.isa.node.module.main.ModuleNode.build_tree(
         declaration, isa, additions(isa) if extensions is None else extensions
     )
 
@@ -89,10 +89,10 @@ def isa_tree(root: Path, extensions: list[ExtensionAdditionNode] | None = None) 
 def whole_tree(root: Path) -> SpecificationTree:
     """The trees of `isa`, `elf` and `c/abi` under `root`, one built on the other."""
     elf, c_abi = root / "elf", root / "c/abi"
-    tree = bedrock.elf.node.specification.SpecificationNode.tree(
+    tree = bedrock.elf.node.specification.SpecificationNode.build_tree(
         load(bedrock.elf.declaration.specification.SpecificationDeclaration, elf), elf, isa_tree(root)
     )
-    return bedrock.c_abi.node.specification.SpecificationNode.tree(
+    return bedrock.c_abi.node.specification.SpecificationNode.build_tree(
         load(bedrock.c_abi.declaration.specification.SpecificationDeclaration, c_abi), c_abi, tree
     )
 
@@ -141,7 +141,7 @@ def test_the_whole_specification_builds_and_every_file_has_one_place() -> None:
     files: dict[Path, NodeFile] = {}
     for spec in SPECIFICATIONS:
         for node in tree.walk(spec):
-            for file in node.files():
+            for file in node.files:
                 places.setdefault(file.path, set()).add(node.directory)
                 files[file.path] = file
     assert len([path for path in files if path.suffix == ".yaml"]) == 885
@@ -154,27 +154,27 @@ def test_the_whole_specification_builds_and_every_file_has_one_place() -> None:
 
 def test_an_augmented_register_is_found_by_the_base_path_only() -> None:
     tree = isa_tree(SPECIFICATION)
-    vstatus = tree.node(reference("registers/STATE/VSTATUS"))
+    vstatus = tree.look_up(reference("registers/STATE/VSTATUS"))
     assert isinstance(vstatus, RegisterNode)
     assert vstatus.module == SPECIFICATION / "isa/extensions/VECTOR"
     with pytest.raises(SpecificationReferenceError):
-        tree.node(reference("extensions/VECTOR/registers/STATE"))
+        tree.look_up(reference("extensions/VECTOR/registers/STATE"))
 
 
 def test_a_template_register_is_one_node_for_each_number() -> None:
     tree = isa_tree(SPECIFICATION)
-    assert isinstance(tree.node(reference("registers/GENERAL/R15")), RegisterNode)
+    assert isinstance(tree.look_up(reference("registers/GENERAL/R15")), RegisterNode)
     with pytest.raises(SpecificationReferenceError):
-        tree.node(reference("registers/GENERAL/R16"))
+        tree.look_up(reference("registers/GENERAL/R16"))
 
 
 def test_an_extension_reference_is_seen_only_from_the_modules_that_see_the_extension() -> None:
     tree = isa_tree(SPECIFICATION)
     fadd = reference("extensions/FP/instructions/FADD")
-    tree.node(fadd)
-    tree.node(fadd, tree.scope(SPECIFICATION / "isa/extensions/FPTRANSA"))
+    tree.look_up(fadd)
+    tree.look_up(fadd, tree.find_scope(SPECIFICATION / "isa/extensions/FPTRANSA"))
     with pytest.raises(SpecificationReferenceError) as caught:
-        tree.node(fadd, tree.scope(None))
+        tree.look_up(fadd, tree.find_scope(None))
     assert caught.value.kind == "reference_scope"
 
 
@@ -338,7 +338,7 @@ def test_a_reference_no_node_states_fails(monkeypatch: pytest.MonkeyPatch) -> No
     def no_references(self: bedrock.c_abi.node.types.CTypesNode) -> Iterator[NodeReference]:
         return iter(())
 
-    monkeypatch.setattr(bedrock.c_abi.node.types.CTypesNode, "references", no_references)
+    monkeypatch.setattr(bedrock.c_abi.node.types.CTypesNode, "references", property(no_references))
     assert failures(SPECIFICATION, whole_tree)[1] == {("c/abi/types.yaml", "reference_unchecked")}
 
 

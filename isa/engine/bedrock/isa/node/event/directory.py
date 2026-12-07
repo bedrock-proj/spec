@@ -25,12 +25,14 @@ class ProcessorEventDirectoryNode(Node):
     error_codes: ItemCollectionNode[ProcessorEventErrorCodeNode]
     frame_types: ItemCollectionNode[ProcessorEventFrameTypeNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {**self.classes, "frame": self.frame, "error_codes": self.error_codes, "frame_types": self.frame_types}
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
-        yield self.file(self.declaration.classes)
+        yield self.make_file(self.declaration)
+        yield self.make_file(self.declaration.classes)
 
     @classmethod
     def of(
@@ -42,7 +44,7 @@ class ProcessorEventDirectoryNode(Node):
             directory=directory,
             module=module,
             declaration=declaration,
-            classes=ItemCollectionNode.item_nodes(declaration.classes, directory, module, ProcessorEventClassNode.of),
+            classes=ItemCollectionNode.build_items(declaration.classes, directory, module, ProcessorEventClassNode.of),
             frame=ProcessorEventFrameNode.of(declaration.frame, "frame", directory, module),
             error_codes=ItemCollectionNode.of(
                 declaration.error_codes,

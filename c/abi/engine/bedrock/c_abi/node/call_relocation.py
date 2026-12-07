@@ -18,6 +18,7 @@ class CallRelocationNode(Node):
 
     declaration: CallRelocationDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         yield NodeReference(self.declaration.instruction, nodes=(InstructionNode,))
         forms = self.declaration.forms

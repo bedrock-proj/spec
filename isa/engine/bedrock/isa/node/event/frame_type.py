@@ -17,6 +17,7 @@ class ProcessorEventFrameTypeNode(Node):
 
     declaration: ProcessorEventFrameTypeDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for slot in self.declaration.payload_slots:
             yield NodeReference(slot, members=(ProcessorEventFramePayloadSlotDeclaration,))

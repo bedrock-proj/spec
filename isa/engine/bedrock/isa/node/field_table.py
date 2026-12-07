@@ -17,13 +17,14 @@ class FieldTableNode(Node):
     """A table a field's `table` names without members: its entries by name, in table order (D11, D24, D25). A size
     set, the other thing `table` names, is a member of a size file."""
 
+    @property
     def entry_names(self) -> Sequence[str]:
         """The names of the entries, in table order."""
         raise NotImplementedError
 
     @staticmethod
-    def names(table: SpecificationReferenceDeclaration, tree: "SpecificationTree") -> Sequence[str]:
+    def resolve_table_entry_names(table: SpecificationReferenceDeclaration, tree: "SpecificationTree") -> Sequence[str]:
         """The entry names of what `table` names: the sizes of a size set in its order, or the entries of a table."""
         if table.members:
             return list(tree.resolve_member(table, SizeSetDeclaration).encodings)
-        return tree.resolve(table, FieldTableNode).entry_names()
+        return tree.resolve(table, FieldTableNode).entry_names

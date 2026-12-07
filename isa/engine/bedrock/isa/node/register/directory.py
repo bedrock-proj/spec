@@ -21,12 +21,14 @@ class RegisterDirectoryNode(Node):
     groups: Mapping[str, RegisterGroupNode]
     formats: ItemCollectionNode[RegisterFormatNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {**self.groups, "formats": self.formats}
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
-        yield self.file(self.declaration.groups)
+        yield self.make_file(self.declaration)
+        yield self.make_file(self.declaration.groups)
 
     @classmethod
     def of(cls, declaration: RegisterDirectoryDeclaration, name: str, directory: Path, module: Path | None) -> Self:

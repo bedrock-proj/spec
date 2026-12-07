@@ -33,9 +33,9 @@ class ProcessorEventFrameNode(Node):
         default_factory=dict[str, tuple[ProcessorEventFrameAugmentation, ...]]
     )
 
-    def slot_layout(self, name: str) -> BitLayoutDeclaration[ProcessorEventFrameBitLayoutFieldDeclaration] | None:
+    def join_slot_layout(self, name: str) -> BitLayoutDeclaration[ProcessorEventFrameBitLayoutFieldDeclaration] | None:
         """The layout of the slot `name` with the fields of every fragment of it, or `None` for no layout slot of that
-        name. Raise `ValueError` when a fragment does not join, as `ControlRegisterNode.layout` does."""
+        name. Raise `ValueError` when a fragment does not join, as `ControlRegisterNode.join_layout` does."""
         slots = [
             slot
             for slot in self.declaration.slots
@@ -53,36 +53,38 @@ class ProcessorEventFrameNode(Node):
             layout = join_bit_layouts(layout, fragment)
         return layout
 
-    def augmented(self, augmentations: Mapping[str, Sequence[ProcessorEventFrameAugmentation]]) -> Self:
+    def augment(self, augmentations: Mapping[str, Sequence[ProcessorEventFrameAugmentation]]) -> Self:
         """This frame with `augmentations`, by the name of the slot they add to, after its own."""
         joined = dict(self.augmentations)
         for name, slot_augmentations in augmentations.items():
             joined[name] = (*joined.get(name, ()), *slot_augmentations)
         return replace(self, augmentations=joined)
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         slots = [slot for slot in self.declaration.slots if slot.name == names[0]]
         payload_slots = [slot for slot in self.declaration.payload_slots if slot.name == names[0]]
         if len(names) == 1:
             return slots[0] if slots else payload_slots[0] if payload_slots else None
-        layout = self.slot_layout(names[0])
-        return None if layout is None else NodeBitLayout(layout).member(names[1:], tree)
+        layout = self.join_slot_layout(names[0])
+        return None if layout is None else NodeBitLayout(layout).find_member(names[1:], tree)
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
+        yield self.make_file(self.declaration)
         for slot_augmentations in self.augmentations.values():
             for augmentation in slot_augmentations:
                 yield augmentation.file
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for slot in self.declaration.slots:
             if isinstance(slot, ProcessorEventFrameLayoutSlotDeclaration):
-                yield from NodeBitLayout(slot.layout).references()
+                yield from NodeBitLayout(slot.layout).references
             else:
                 yield NodeReference(slot.register_, nodes=(RegisterNode,))
         for slot_augmentations in self.augmentations.values():
             for augmentation in slot_augmentations:
-                yield from NodeBitLayout(augmentation.layout).references()
+                yield from NodeBitLayout(augmentation.layout).references
 
     @classmethod
     def of(cls, declaration: ProcessorEventFrameDeclaration, name: str, directory: Path, module: Path | None) -> Self:

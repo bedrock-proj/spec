@@ -17,8 +17,9 @@ class ProcessorEventErrorCodeNode(Node):
 
     declaration: ProcessorEventErrorCodeDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
-        return NodeBitLayout(self.declaration.layout).references()
+        return NodeBitLayout(self.declaration.layout).references
 
     @classmethod
     def of(

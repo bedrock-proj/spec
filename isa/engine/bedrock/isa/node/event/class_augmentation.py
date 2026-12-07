@@ -28,7 +28,7 @@ class ProcessorEventClassAugmentation:
         augmentations: list[ProcessorEventClassAugmentation] = []
         for name, directory_declaration in classes.items.items():
             place = directory / name
-            events = ItemCollectionNode.item_nodes(directory_declaration.events, place, module, ProcessorEventNode.of)
+            events = ItemCollectionNode.build_items(directory_declaration.events, place, module, ProcessorEventNode.of)
             files = (
                 NodeFile(directory_declaration.class_, place, module),
                 NodeFile(directory_declaration.events, place, module),

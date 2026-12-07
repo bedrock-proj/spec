@@ -17,6 +17,7 @@ class PltNode(Node):
 
     declaration: PltDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for form in self.declaration.forms:
             if form.selector is not None:

@@ -30,20 +30,22 @@ class ModuleNode(ExtensionAdditionNode):
     stack_records: ItemCollectionNode[StackRecordNode]
     state_records: ItemCollectionNode[StateRecordNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {
-            **ExtensionAdditionNode.children(self),
+            **super(ModuleNode, self).children,
             "landing": self.landing,
             "stack_records": self.stack_records,
             "state_records": self.state_records,
         }
 
+    @property
     def files(self) -> Iterator[NodeFile]:
         # The list files of the base items CFI adds to are CFI's own; the items' files go with the base items.
-        yield self.file(self.declaration)
-        yield self.file(self.declaration.control_registers, self.directory / "control_registers")
-        yield self.file(self.declaration.event, self.directory / "event")
-        yield self.file(self.declaration.event.classes, self.directory / "event")
+        yield self.make_file(self.declaration)
+        yield self.make_file(self.declaration.control_registers, self.directory / "control_registers")
+        yield self.make_file(self.declaration.event, self.directory / "event")
+        yield self.make_file(self.declaration.event.classes, self.directory / "event")
 
     @classmethod
     def of(cls, declaration: ModuleDeclaration, name: str, directory: Path) -> Self:

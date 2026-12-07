@@ -23,6 +23,7 @@ class NodeBitLayout:
 
     layout: _Layout
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         """The register format the layout refers to, and the state each field saves (a register or a control
         register)."""
@@ -38,7 +39,7 @@ class NodeBitLayout:
             if isinstance(field, GenericBitLayoutFieldDeclaration) and field.state is not None:
                 yield NodeReference(field.state, nodes=(RegisterNode, ControlRegisterNode))
 
-    def pattern(self, tree: "SpecificationTree") -> GenericBitLayoutPatternDeclaration[BitLayoutField]:
+    def resolve_pattern(self, tree: "SpecificationTree") -> GenericBitLayoutPatternDeclaration[BitLayoutField]:
         """The pattern written in place, or that of the register format the layout refers to."""
         # The register format node holds a layout and imports this module, so it is imported when this runs.
         from bedrock.isa.node.register.format import RegisterFormatNode
@@ -48,9 +49,9 @@ class NodeBitLayout:
             layout = tree.resolve(layout, RegisterFormatNode).declaration.layout
         return layout
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         """The field `names[0]` names, or with a second name, that field's value of that name."""
-        fields = [field for field in self.pattern(tree).fields if field.name == names[0]]
+        fields = [field for field in self.resolve_pattern(tree).fields if field.name == names[0]]
         if not fields or not isinstance(field := fields[0], Declaration):
             return None
         if len(names) == 1:

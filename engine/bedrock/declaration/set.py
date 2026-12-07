@@ -36,7 +36,7 @@ class ScalarSetDeclaration[ScalarT](Declaration):
                 members["values"].append(item)
         return members
 
-    def chosen(self, domain: Sequence[ScalarT]) -> tuple[list[ScalarT], list[ScalarT]]:
+    def expand(self, domain: Sequence[ScalarT]) -> tuple[list[ScalarT], list[ScalarT]]:
         """The members of `domain` this set names, in `domain`'s order, and the scalars it names that `domain` lacks. A
         range runs in `domain`'s order from `start` to `end`, or to the last member without `end`."""
         chosen: set[ScalarT] = set()
@@ -54,7 +54,7 @@ class ScalarSetDeclaration[ScalarT](Declaration):
                 missing.append(range_.start)
             chosen.update(domain[first : last + 1])
         for inner in self.sets:
-            members, absent = inner.chosen(domain)
+            members, absent = inner.expand(domain)
             chosen.update(members)
             missing.extend(absent)
         return [member for member in domain if member in chosen], missing

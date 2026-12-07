@@ -30,19 +30,21 @@ class ModuleNode(ExtensionAdditionNode):
     ea: ItemCollectionNode[EaProfileNode]
     state_records: ItemCollectionNode[StateRecordNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {
-            **ExtensionAdditionNode.children(self),
+            **super(ModuleNode, self).children,
             "size": self.size,
             "cpuid": self.cpuid,
             "ea": self.ea,
             "state_records": self.state_records,
         }
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
-        yield self.file(self.declaration.event, self.directory / "event")
-        yield self.file(self.declaration.event.classes, self.directory / "event")
+        yield self.make_file(self.declaration)
+        yield self.make_file(self.declaration.event, self.directory / "event")
+        yield self.make_file(self.declaration.event.classes, self.directory / "event")
 
     @classmethod
     def of(cls, declaration: ModuleDeclaration, name: str, directory: Path) -> Self:

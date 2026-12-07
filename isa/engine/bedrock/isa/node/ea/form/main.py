@@ -24,6 +24,7 @@ class EaFormNode(Node):
 
     declaration: GenericEaFormDeclaration[object]
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for field in self.declaration.fields:
             if field.group is not None:
@@ -38,11 +39,11 @@ class EaFormNode(Node):
 
     def check(self, tree: "SpecificationTree") -> Iterator[NodeFailure]:
         """A field's `allowed` names entries of its `table` (D24)."""
-        path = self.file(self.declaration).path
+        path = self.make_file(self.declaration).path
         for field in self.declaration.fields:
             if field.table is None or not field.allowed:
                 continue
-            names = FieldTableNode.names(field.table, tree)
+            names = FieldTableNode.resolve_table_entry_names(field.table, tree)
             unknown = [name for name in field.allowed if name not in names]
             if unknown:
                 message = f"field {field.name} allows {unknown}, which are not in its table"

@@ -19,13 +19,14 @@ class PageTableNode(Node):
 
     declaration: PageTableDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         yield NodeReference(self.declaration.root, members=(GenericBitLayoutFieldDeclaration,))
         for format_ in self.declaration.formats:
             yield NodeReference(format_.selector, members=(NamedValueDeclaration,))
-        yield from NodeBitLayout(self.declaration.linear_address).references()
+        yield from NodeBitLayout(self.declaration.linear_address).references
         for descriptor in self.declaration.descriptors.values():
-            yield from NodeBitLayout(descriptor.layout).references()
+            yield from NodeBitLayout(descriptor.layout).references
 
     @classmethod
     def of(cls, declaration: PageTableDeclaration, name: str, directory: Path, module: Path | None) -> Self:

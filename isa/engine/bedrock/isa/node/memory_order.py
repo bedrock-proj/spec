@@ -19,10 +19,11 @@ class MemoryOrderNode(FieldTableNode):
 
     declaration: MemoryOrderDeclaration
 
+    @property
     def entry_names(self) -> Sequence[str]:
         return [order.name for order in self.declaration.orders]
 
-    def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
+    def find_member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         orders = [order for order in self.declaration.orders if [order.name] == list(names)]
         return orders[0] if orders else None
 

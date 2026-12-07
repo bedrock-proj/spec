@@ -19,14 +19,15 @@ class RegisterPreservationNode(Node):
 
     declaration: RegisterPreservationDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for registers in (*self.declaration.preserved, *self.declaration.volatile):
-            yield from NodeRegisterReferenceSet(registers).references()
+            yield from NodeRegisterReferenceSet(registers).references
 
     def check(self, tree: SpecificationTree) -> Iterator[NodeFailure]:
         """A member set names registers of its group."""
         for registers in (*self.declaration.preserved, *self.declaration.volatile):
-            yield from NodeRegisterReferenceSet(registers).failures(tree, self.file(self.declaration).path)
+            yield from NodeRegisterReferenceSet(registers).check_members(tree, self.make_file(self.declaration).path)
 
     @classmethod
     def of(cls, declaration: RegisterPreservationDeclaration, name: str, directory: Path, module: Path | None) -> Self:

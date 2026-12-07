@@ -20,6 +20,7 @@ class CMemoryOrdersNode(Node):
 
     declaration: CMemoryOrdersDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for lowering in self.declaration.orders.values():
             yield NodeReference(lowering.instruction_order, members=(NamedValueDeclaration,))

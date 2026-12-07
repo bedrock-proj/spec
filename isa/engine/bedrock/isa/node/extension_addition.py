@@ -34,10 +34,12 @@ class ExtensionAdditionNode(Node):
     control_register_augmentations: tuple[ControlRegisterAugmentation, ...] = ()
     frame_augmentations: tuple[ProcessorEventFrameAugmentation, ...] = ()
 
+    @property
     def children(self) -> Mapping[str, Node]:
         if self.registers is None:
             return {"instructions": self.instructions}
         return {"instructions": self.instructions, "registers": self.registers}
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
+        yield self.make_file(self.declaration)

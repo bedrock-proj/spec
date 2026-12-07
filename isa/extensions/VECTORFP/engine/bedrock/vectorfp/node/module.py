@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
 
-from bedrock.fp.node.float_flags import float_flag_failures
+from bedrock.fp.node.float_flags import check_float_flags
 from bedrock.isa.node.extension_addition import ExtensionAdditionNode
 from bedrock.isa.node.instruction.main import InstructionNode
 from bedrock.node.failure import NodeFailure
@@ -23,7 +23,7 @@ class ModuleNode(ExtensionAdditionNode):
     def check(self, tree: SpecificationTree) -> Iterator[NodeFailure]:
         """Every instruction's `fflags` names fields of the register whose role is `fflags` (D10)."""
         flags = {name: item.fflags for name, item in self.declaration.instructions.items.items()}
-        yield from float_flag_failures(flags, self.instructions.items, tree)
+        yield from check_float_flags(flags, self.instructions.items, tree)
 
     @classmethod
     def of(cls, declaration: ModuleDeclaration, name: str, directory: Path) -> Self:

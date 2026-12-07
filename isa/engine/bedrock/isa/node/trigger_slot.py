@@ -17,10 +17,11 @@ class TriggerSlotNode(Node):
 
     declaration: TriggerSlotDeclaration
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for word in self.declaration.words:
             if word.layout is not None:
-                yield from NodeBitLayout(word.layout).references()
+                yield from NodeBitLayout(word.layout).references
 
     @classmethod
     def of(cls, declaration: TriggerSlotDeclaration, name: str, directory: Path, module: Path | None) -> Self:

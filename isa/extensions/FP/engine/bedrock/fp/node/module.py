@@ -7,7 +7,7 @@ from typing import Self
 
 from bedrock.fp.declaration.module import ModuleDeclaration
 from bedrock.fp.node.float_condition import FloatConditionNode
-from bedrock.fp.node.float_flags import float_flag_failures
+from bedrock.fp.node.float_flags import check_float_flags
 from bedrock.isa.node.cpuid.index import CpuidIndexNode
 from bedrock.isa.node.ea.profile import EaProfileNode
 from bedrock.isa.node.event.class_augmentation import ProcessorEventClassAugmentation
@@ -35,9 +35,10 @@ class ModuleNode(ExtensionAdditionNode):
     ea: ItemCollectionNode[EaProfileNode]
     state_records: ItemCollectionNode[StateRecordNode]
 
+    @property
     def children(self) -> Mapping[str, Node]:
         return {
-            **ExtensionAdditionNode.children(self),
+            **super(ModuleNode, self).children,
             "float_condition": self.float_condition,
             "size": self.size,
             "cpuid": self.cpuid,
@@ -45,15 +46,16 @@ class ModuleNode(ExtensionAdditionNode):
             "state_records": self.state_records,
         }
 
+    @property
     def files(self) -> Iterator[NodeFile]:
-        yield self.file(self.declaration)
-        yield self.file(self.declaration.event, self.directory / "event")
-        yield self.file(self.declaration.event.classes, self.directory / "event")
+        yield self.make_file(self.declaration)
+        yield self.make_file(self.declaration.event, self.directory / "event")
+        yield self.make_file(self.declaration.event.classes, self.directory / "event")
 
     def check(self, tree: SpecificationTree) -> Iterator[NodeFailure]:
         """Every instruction's `fflags` names fields of the register whose role is `fflags` (D10)."""
         flags = {name: item.fflags for name, item in self.declaration.instructions.items.items()}
-        yield from float_flag_failures(flags, self.instructions.items, tree)
+        yield from check_float_flags(flags, self.instructions.items, tree)
 
     @classmethod
     def of(cls, declaration: ModuleDeclaration, name: str, directory: Path) -> Self:

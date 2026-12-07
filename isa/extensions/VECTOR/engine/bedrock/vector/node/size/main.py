@@ -15,6 +15,7 @@ class SizeNode(IsaSizeNode):
     """VECTOR's sizes: a size whose bytes a parameter gives names a field of a CPUID index and the size it counts
     in. It is made with the base `of` from VECTOR's size declaration."""
 
+    @property
     def references(self) -> Iterator[NodeReference]:
         for size in self.declaration.sizes:
             if isinstance(size.bytes, OperandSizeBytesDeclaration):
