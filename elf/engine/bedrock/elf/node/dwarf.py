@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Self
 
 from bedrock.elf.declaration.dwarf import DwarfDeclaration
 from bedrock.isa.node.register.main import RegisterNode
-from bedrock.isa.node.register.reference_set import NodeRegisterSet
+from bedrock.isa.node.register.reference_set import NodeRegisterReferenceSet
 from bedrock.node.failure import NodeFailure
 from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
@@ -27,13 +27,13 @@ class DwarfNode(Node):
         yield NodeReference(self.declaration.return_address, nodes=(RegisterNode,))
         for number in self.declaration.numbers:
             if number.registers is not None:
-                yield from NodeRegisterSet(number.registers).references()
+                yield from NodeRegisterReferenceSet(number.registers).references()
 
     def check(self, tree: "SpecificationTree") -> Iterator[NodeFailure]:
         """A run's member set names registers of its group."""
         for number in self.declaration.numbers:
             if number.registers is not None:
-                yield from NodeRegisterSet(number.registers).failures(tree, self.file(self.declaration).path)
+                yield from NodeRegisterReferenceSet(number.registers).failures(tree, self.file(self.declaration).path)
 
     @classmethod
     def of(cls, declaration: DwarfDeclaration, name: str, directory: Path, module: Path | None) -> Self:

@@ -14,7 +14,7 @@ from bedrock.node.tree import SpecificationTree
 
 
 @dataclass(frozen=True, slots=True)
-class NodeRegisterSet:
+class NodeRegisterReferenceSet:
     """`registers`: a reference to one register, or a member set of a register group."""
 
     registers: SpecificationReferenceSetDeclaration

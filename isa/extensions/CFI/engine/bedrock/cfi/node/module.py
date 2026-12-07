@@ -72,7 +72,7 @@ class ModuleNode(ExtensionAdditionNode):
                 for item_name, item in declaration.control_registers.items.items()
             ),
             frame_augmentations=tuple(
-                ProcessorEventFrameAugmentation(slot.augments, slot.name, slot.layout, frame)
+                ProcessorEventFrameAugmentation(slot.augments, slot.layout, frame)
                 for slot in declaration.event.frame.slots
             ),
             landing=ControlTransferLandingNode.of(declaration.landing, "landing", directory, directory),

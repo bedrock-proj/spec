@@ -15,11 +15,6 @@ from bedrock.node.reference import NodeReference
 from bedrock.node.reference_error import SpecificationReferenceError
 
 
-def _sees(node: Node, scope: frozenset[Path] | None) -> bool:
-    # A node of the base module or an ABI is seen from everywhere; an extension's node from the modules that see it.
-    return node.module is None or scope is None or node.module in scope
-
-
 @dataclass(frozen=True, slots=True)
 class SpecificationTree:
     """The root node of each specification, by the name a reference starts with (`isa`, `elf`, `c/abi`).
@@ -50,8 +45,9 @@ class SpecificationTree:
 
     @staticmethod
     def sees(scope: frozenset[Path] | None, node: Node) -> bool:
-        """Whether `node` is seen from a module whose scope is `scope`, or from everywhere when `scope` is `None`."""
-        return _sees(node, scope)
+        """Whether `node` is seen from a module whose scope is `scope`, or from everywhere when `scope` is `None`. A
+        node of the base module or an ABI is seen from everywhere, an extension's node from the modules that see it."""
+        return node.module is None or scope is None or node.module in scope
 
     def walk(self, spec: str) -> Iterator[Node]:
         """Every node under the root of `spec`, each before its children."""
@@ -75,7 +71,7 @@ class SpecificationTree:
             if child is None:
                 raise SpecificationReferenceError("reference_unresolved", f"no {part} in {walked}")
             walked = f"{walked}/{part}"
-            if not _sees(child, scope):
+            if not SpecificationTree.sees(scope, child):
                 raise SpecificationReferenceError(
                     "reference_scope", f"{walked} belongs to an extension this module does not depend on"
                 )

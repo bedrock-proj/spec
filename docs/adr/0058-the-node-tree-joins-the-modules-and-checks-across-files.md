@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-06
-Source: Design "3단계: 노드 트리" (working document), decisions 1–6; conversations of 2026-12-06 (sessions 4919038d and c7c8f8f5)
+Source: Design "3단계: 노드 트리" (working document), decisions 1–6; conversations of 2026-12-06 and 2026-12-07 (sessions 4919038d and c7c8f8f5)
 
 ## Context
 
@@ -20,6 +20,7 @@ The user decided:
 - **Entry points (T2, I1).** Each extension's package builds the node of what it adds, with a parent type the base defines, and the base entry point joins each to its list item by directory. There are three entry points, as the import contracts allow: `isa` takes the base declaration and the extension nodes, `elf` takes its declaration and the `isa` tree, `c/abi` takes its declaration and the `elf` tree. All take loaded declarations; the caller loads the nine starting points.
 - **Nodes (N2).** A node is a frozen `dataclass(slots=True)` with `declaration` narrowed per kind. A join replaces the nodes from the root to the base item with `dataclasses.replace`. A resolved target is never stored in a node.
 - **References (5a, R1, V1, F3).** Node code resolves each reference with the kinds its place takes, checked with `isinstance`: `resolve(reference, kind) -> node`, overloaded for two or three kinds, and `resolve_member(reference, kind) -> record`. A field's `table` is a size set (a member) or a node of the base parent kind `FieldTableNode`, which `condition_code`, `memory_order` and FP's `float_condition` subclass, giving their entry names in order. Every reference a file's declaration holds must be resolved; one no code resolves is an error.
+- **Frame fragment slots.** A slot of CFI's `event/frame.yaml` writes `augments` and its layout, and no `name`: the slot it adds to is the one `augments` names. The key was removed from the YAML and from `ProcessorEventFrameFragmentSlotDeclaration`, and the fragment's `slots` is a plain list, not a list collection.
 - **Errors (E2, O1).** Each stage collects every failure and raises before the next stage starts. A stage raises `SpecificationTreeError`, an `ExceptionGroup` of one `ValidationError` for each file, of `PydanticCustomError`s whose type is the failure's kind, with the file's path as a note, as `DeclarationLoadError` does.
 
 Decided by the user.
@@ -31,7 +32,7 @@ The builder made these calls while the user slept, told to go on without questio
 - **Stages.** `isa` runs three stages: joining (pairing the additions, `depends`, the module order by `graphlib.TopologicalSorter`, resolving each `augments`, adding, joining layouts), then references, then checks. `elf` and `c/abi` run the last two, each on its own files, on a tree that shares the set of resolved references with the tree it was given.
 - **Pairing.** An addition is paired with the list item whose directory, `isa/extensions/` joined with the item's name from the list, is the directory the addition was read at. A listed extension with no addition fails with `extension_addition` in its `extension.yaml`; an addition no listed extension pairs fails with `extension_unlisted`; a `depends` cycle fails with `extension_cycle` in each extension's `extension.yaml`.
 - **Types of what an extension adds.** The base parent type is `ExtensionAdditionNode` (`bedrock.isa.node.extension_addition`); it has no builder, so that each subclass's `of` can take its own declaration. WAIT's node is `ModuleExtensionNode` (`bedrock.isa.node.module.extension`), after its declaration. Each other extension's is `ModuleNode` in `bedrock.<x>.node.module`. A list item's node, `ExtensionNode`, has its addition's children; the addition is not itself in the walk.
-- **Augmentations.** What an extension adds to a base item is a record, not a node: `RegisterGroupAugmentation`, `ProcessorEventClassAugmentation`, `ControlRegisterAugmentation`, `ProcessorEventFrameAugmentation`. The base item's node holds those that name it, and their files, after the join. A frame fragment slot's `name` must be the name of the slot its `augments` names (`augment_target`). A fragment pattern may not write `0` or `1` (`augment_layout`).
+- **Augmentations.** What an extension adds to a base item is a record, not a node: `RegisterGroupAugmentation`, `ProcessorEventClassAugmentation`, `ControlRegisterAugmentation`, `ProcessorEventFrameAugmentation`. The base item's node holds those that name it, and their files, after the join. A fragment pattern may not write `0` or `1` (`augment_layout`).
 - **Template registers.** A template register (`R{n}`, `F{n}`, …) is one node for each number, named by the number put in; all of them hold the template's file, at the template's directory.
 - **D10.** The root `isa` node checks that no two registers of all modules share a role (`role_repeated`) and that every instruction's `flags` names fields of the layout of the one register whose role is `flags` (`flag_register`, `flag_name`). FP, FPTRANSA and VECTORFP check `fflags` the same way with the role `fflags`, through `float_flag_failures` in FP's package.
 - **D11, D24.** An instruction field with a `table` takes only names of the table in `allowed`, `excluded` and the `value` of an alias of its operand (`table_name`); a range runs in table order. `allowed` written as numbers on such a field fails. An EA form field's `allowed` is checked the same way.
@@ -40,7 +41,7 @@ The builder made these calls while the user slept, told to go on without questio
 - **Member sets in the ABIs.** `elf/dwarf.yaml`, `c/abi/registers/preservation.yaml` and `return.yaml` check that a member set names registers of its group (`member_unresolved`).
 - **VECTOR's sizes.** VECTOR's `SizeNode` subclasses the base `SizeNode` and is built with the base `of`; it states the references of a size whose bytes a CPUID field gives.
 - **Module paths.** A node class's module has the path of its declaration's module with `node` for `declaration` (`bedrock.isa.node.size.main` for `bedrock.isa.declaration.size.main`). Types with no declaration of their own (the augmentation records, `FieldTableNode`, `ExtensionAdditionNode`, the helpers) sit beside the nodes that use them.
-- **Helpers.** `NodeBitLayout` (a layout's references and pattern) and `NodeRegisterSet` (a register or a member set) are frozen dataclasses in the ISA node package that node classes use. `join_bit_layouts` in the common package joins a fragment layout to its base.
+- **Helpers.** `NodeBitLayout` (a layout's references and pattern) and `NodeRegisterReferenceSet` (a register or a member set) are frozen dataclasses in the ISA node package that node classes use. `join_bit_layouts` in the common package joins a fragment layout to its base.
 - **Step-2 code.** `SpecificationReferenceDeclaration.text` gives a reference as YAML writes it, for messages. `ScalarSetDeclaration.chosen(domain)` gives the members of a domain a set names, in domain order, and the names it writes that the domain lacks.
 - **Import contract.** The common node package `bedrock.node` imports no specification or module, only `bedrock.declaration`.
 - **Tests.** `tools/tests/node_tree.py` loads the nine starting points, builds the three trees, and edits a copy of the YAML for each failure.
@@ -63,6 +64,7 @@ The builder made these calls while the user slept, told to go on without questio
 | Finding every reference | F3: each file's declaration holds its references (0056); a reference no code resolves fails | F1: a missed place is never checked; F2: a missed place is checked for a target, not for its kind |
 | When to stop | E2: after each stage that fails | E1: chained failures mixed in; E3: one failure a run |
 | Error shape | O1: as step 2 | O2: an exception class for each failure, a shape only step 3 has |
+| A frame fragment slot's `name` | Removed from the YAML; the slot is the one `augments` names | Kept and checked to equal the slot's name: a key that only repeats `augments`. Kept and not read: a key nothing reads or checks |
 
 The builder's calls were made without options put to the user.
 

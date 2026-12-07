@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Self
 
 from bedrock.c_abi.declaration.registers.preservation import RegisterPreservationDeclaration
-from bedrock.isa.node.register.reference_set import NodeRegisterSet
+from bedrock.isa.node.register.reference_set import NodeRegisterReferenceSet
 from bedrock.node.failure import NodeFailure
 from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
@@ -21,12 +21,12 @@ class RegisterPreservationNode(Node):
 
     def references(self) -> Iterator[NodeReference]:
         for registers in (*self.declaration.preserved, *self.declaration.volatile):
-            yield from NodeRegisterSet(registers).references()
+            yield from NodeRegisterReferenceSet(registers).references()
 
     def check(self, tree: SpecificationTree) -> Iterator[NodeFailure]:
         """A member set names registers of its group."""
         for registers in (*self.declaration.preserved, *self.declaration.volatile):
-            yield from NodeRegisterSet(registers).failures(tree, self.file(self.declaration).path)
+            yield from NodeRegisterReferenceSet(registers).failures(tree, self.file(self.declaration).path)
 
     @classmethod
     def of(cls, declaration: RegisterPreservationDeclaration, name: str, directory: Path, module: Path | None) -> Self:

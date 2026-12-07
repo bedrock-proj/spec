@@ -312,7 +312,7 @@ class ModuleNode(Node):
         groups: dict[str, list[RegisterGroupAugmentation]] = {}
         classes: dict[str, list[ProcessorEventClassAugmentation]] = {}
         controls: dict[str, list[ControlRegisterAugmentation]] = {}
-        frames: list[ProcessorEventFrameAugmentation] = []
+        frames: dict[str, list[ProcessorEventFrameAugmentation]] = {}
         for extension in order:
             addition = extension.addition
             for group in addition.register_group_augmentations:
@@ -332,19 +332,14 @@ class ModuleNode(Node):
                     controls.setdefault(name, []).append(control)
             for frame in addition.frame_augmentations:
                 expected = NodeReference(frame.augments, members=(ProcessorEventFrameLayoutSlotDeclaration,))
+                # Only the base frame has members of this kind, and the base module sees no other frame.
                 try:
                     slot = tree.target(expected, _BASE)
-                    owner = tree.node(frame.augments, _BASE)
                 except SpecificationReferenceError as error:
                     failures.append(NodeFailure(frame.file.path, error.kind, str(error), frame.augments.text))
                     continue
-                if owner is not root.event.frame:
-                    failures.append(NodeFailure(frame.file.path, "augment_target", "this names no slot of the frame"))
-                elif isinstance(slot, ProcessorEventFrameLayoutSlotDeclaration) and slot.name != frame.name:
-                    message = f"the slot {frame.name} adds to the slot {slot.name}"
-                    failures.append(NodeFailure(frame.file.path, "augment_target", message, frame.augments.text))
-                else:
-                    frames.append(frame)
+                if isinstance(slot, ProcessorEventFrameLayoutSlotDeclaration):
+                    frames.setdefault(slot.name, []).append(frame)
         new_groups = dict(root.registers.groups)
         for name, group_augmentations in groups.items():
             new_groups[name], repeated = new_groups[name].augmented(group_augmentations)
@@ -363,11 +358,13 @@ class ModuleNode(Node):
                     NodeFailure(control.file.path, "augment_layout", str(error)) for control in controls[name]
                 )
         frame_node = root.event.frame.augmented(frames)
-        for frame in frames:
+        for name, frame_augmentations in frames.items():
             try:
-                frame_node.slot_layout(frame.name)
+                frame_node.slot_layout(name)
             except ValueError as error:
-                failures.append(NodeFailure(frame.file.path, "augment_layout", str(error)))
+                failures.extend(
+                    NodeFailure(frame.file.path, "augment_layout", str(error)) for frame in frame_augmentations
+                )
         return replace(
             root,
             registers=replace(root.registers, groups=new_groups),

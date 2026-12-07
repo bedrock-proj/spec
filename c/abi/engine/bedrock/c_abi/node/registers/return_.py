@@ -8,7 +8,7 @@ from typing import Self
 from bedrock.c_abi.declaration.registers.return_ import RegisterReturnDeclaration
 from bedrock.declaration.main import Declaration
 from bedrock.isa.node.register.main import RegisterNode
-from bedrock.isa.node.register.reference_set import NodeRegisterSet
+from bedrock.isa.node.register.reference_set import NodeRegisterReferenceSet
 from bedrock.node.failure import NodeFailure
 from bedrock.node.main import Node
 from bedrock.node.reference import NodeReference
@@ -27,12 +27,12 @@ class RegisterReturnNode(Node):
     def references(self) -> Iterator[NodeReference]:
         yield NodeReference(self.declaration.sret_address, nodes=(RegisterNode,))
         for class_ in self.declaration.classes.values():
-            yield from NodeRegisterSet(class_.registers).references()
+            yield from NodeRegisterReferenceSet(class_.registers).references()
 
     def check(self, tree: SpecificationTree) -> Iterator[NodeFailure]:
         """A member set names registers of its group."""
         for class_ in self.declaration.classes.values():
-            yield from NodeRegisterSet(class_.registers).failures(tree, self.file(self.declaration).path)
+            yield from NodeRegisterReferenceSet(class_.registers).failures(tree, self.file(self.declaration).path)
 
     @classmethod
     def of(cls, declaration: RegisterReturnDeclaration, name: str, directory: Path, module: Path | None) -> Self:

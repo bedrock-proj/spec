@@ -1,7 +1,7 @@
 """`frame.yaml` under `event/` as a node: the event frame, with the fields extensions add to its slots."""
 
-from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Self
 
@@ -24,11 +24,14 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ProcessorEventFrameNode(Node):
-    """The event frame and the fragments extensions add to its slots, in module order. `#<slot>` is a slot or a
-    payload slot, and `#<slot>.<field>` a field of a slot's joined layout."""
+    """The event frame and the fragments extensions add to its slots, by the name of the slot each one's `augments`
+    names, in module order. `#<slot>` is a slot or a payload slot, and `#<slot>.<field>` a field of a slot's joined
+    layout."""
 
     declaration: ProcessorEventFrameDeclaration
-    augmentations: tuple[ProcessorEventFrameAugmentation, ...] = ()
+    augmentations: Mapping[str, tuple[ProcessorEventFrameAugmentation, ...]] = field(
+        default_factory=dict[str, tuple[ProcessorEventFrameAugmentation, ...]]
+    )
 
     def slot_layout(self, name: str) -> BitLayoutDeclaration[ProcessorEventFrameBitLayoutFieldDeclaration] | None:
         """The layout of the slot `name` with the fields of every fragment of it, or `None` for no layout slot of that
@@ -41,9 +44,7 @@ class ProcessorEventFrameNode(Node):
         if not slots:
             return None
         layout = slots[0].layout
-        for augmentation in self.augmentations:
-            if augmentation.name != name:
-                continue
+        for augmentation in self.augmentations.get(name, ()):
             fragment = augmentation.layout
             if not isinstance(layout, GenericBitLayoutPatternDeclaration):
                 raise ValueError(f"a fragment adds fields to slot {name}, whose layout is not written in place")
@@ -52,9 +53,12 @@ class ProcessorEventFrameNode(Node):
             layout = join_bit_layouts(layout, fragment)
         return layout
 
-    def augmented(self, augmentations: Sequence[ProcessorEventFrameAugmentation]) -> Self:
-        """This frame with `augmentations` after its own."""
-        return replace(self, augmentations=(*self.augmentations, *augmentations))
+    def augmented(self, augmentations: Mapping[str, Sequence[ProcessorEventFrameAugmentation]]) -> Self:
+        """This frame with `augmentations`, by the name of the slot they add to, after its own."""
+        joined = dict(self.augmentations)
+        for name, slot_augmentations in augmentations.items():
+            joined[name] = (*joined.get(name, ()), *slot_augmentations)
+        return replace(self, augmentations=joined)
 
     def member(self, names: Sequence[str], tree: "SpecificationTree") -> Declaration | None:
         slots = [slot for slot in self.declaration.slots if slot.name == names[0]]
@@ -66,8 +70,9 @@ class ProcessorEventFrameNode(Node):
 
     def files(self) -> Iterator[NodeFile]:
         yield self.file(self.declaration)
-        for augmentation in self.augmentations:
-            yield augmentation.file
+        for slot_augmentations in self.augmentations.values():
+            for augmentation in slot_augmentations:
+                yield augmentation.file
 
     def references(self) -> Iterator[NodeReference]:
         for slot in self.declaration.slots:
@@ -75,8 +80,9 @@ class ProcessorEventFrameNode(Node):
                 yield from NodeBitLayout(slot.layout).references()
             else:
                 yield NodeReference(slot.register_, nodes=(RegisterNode,))
-        for augmentation in self.augmentations:
-            yield from NodeBitLayout(augmentation.layout).references()
+        for slot_augmentations in self.augmentations.values():
+            for augmentation in slot_augmentations:
+                yield from NodeBitLayout(augmentation.layout).references()
 
     @classmethod
     def of(cls, declaration: ProcessorEventFrameDeclaration, name: str, directory: Path, module: Path | None) -> Self:

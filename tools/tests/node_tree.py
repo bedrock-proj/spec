@@ -256,11 +256,18 @@ CASES: dict[str, tuple[str, str, str, set[tuple[str, str]]]] = {
             ("isa/extensions/FP/state_records/USER/state_record.yaml", "slot_unresolved"),
         },
     ),
+    # EVENT_INFO's pattern writes the bit the fragment names.
     "frame slot": (
         "isa/extensions/CFI/event/frame.yaml",
         "!ref isa/event/frame#FRAME_CONTROL",
         "!ref isa/event/frame#EVENT_INFO",
-        {("isa/extensions/CFI/event/frame.yaml", "augment_target")},
+        {("isa/extensions/CFI/event/frame.yaml", "augment_layout")},
+    ),
+    "frame slot kind": (
+        "isa/extensions/CFI/event/frame.yaml",
+        "!ref isa/event/frame#FRAME_CONTROL",
+        "!ref isa/event/frame#SAVED_PC",
+        {("isa/extensions/CFI/event/frame.yaml", "reference_kind")},
     ),
     "fragment bits": (
         "isa/extensions/CFI/control_registers/UINFO/control_register.yaml",
