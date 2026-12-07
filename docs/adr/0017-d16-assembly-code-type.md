@@ -38,4 +38,4 @@ The statements:
 
 ## Consequences
 
-- The engine has one shared assembly string type (`bedrock.declaration.assembly_string`).
+- The engine has one shared assembly string type.
