@@ -1,0 +1,13 @@
+[package]
+name = "bedrock_vector"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bedrock_declaration = { version = "0.1.0", path = "../../../../engine/declaration" }
+bedrock_isa = { version = "0.1.0", path = "../../../engine" }
+derive-getters = "0.5.0"
+derive-visitor = "0.4.0"

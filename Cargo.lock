@@ -63,16 +63,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "bedrock_c_abi"
+version = "0.1.0"
+dependencies = [
+ "bedrock_declaration",
+ "bedrock_elf",
+ "bedrock_isa",
+ "derive-getters",
+ "derive-visitor",
+]
+
+[[package]]
+name = "bedrock_cfi"
+version = "0.1.0"
+dependencies = [
+ "bedrock_declaration",
+ "bedrock_isa",
+ "derive-getters",
+ "derive-visitor",
+]
+
+[[package]]
 name = "bedrock_declaration"
 version = "0.1.0"
 dependencies = [
  "bedrock_derive",
+ "derive-getters",
  "derive-visitor",
  "indexmap",
  "insta",
  "miette",
  "rstest",
  "saphyr",
+ "saphyr-parser",
  "tempfile",
  "thiserror",
 ]
@@ -84,6 +107,67 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "bedrock_elf"
+version = "0.1.0"
+dependencies = [
+ "bedrock_declaration",
+ "bedrock_isa",
+ "derive-getters",
+ "derive-visitor",
+]
+
+[[package]]
+name = "bedrock_fp"
+version = "0.1.0"
+dependencies = [
+ "bedrock_declaration",
+ "bedrock_isa",
+ "derive-getters",
+ "derive-visitor",
+]
+
+[[package]]
+name = "bedrock_fptransa"
+version = "0.1.0"
+dependencies = [
+ "bedrock_declaration",
+ "bedrock_fp",
+ "bedrock_isa",
+ "derive-getters",
+ "derive-visitor",
+]
+
+[[package]]
+name = "bedrock_isa"
+version = "0.1.0"
+dependencies = [
+ "bedrock_declaration",
+ "derive-getters",
+ "derive-visitor",
+]
+
+[[package]]
+name = "bedrock_vector"
+version = "0.1.0"
+dependencies = [
+ "bedrock_declaration",
+ "bedrock_isa",
+ "derive-getters",
+ "derive-visitor",
+]
+
+[[package]]
+name = "bedrock_vectorfp"
+version = "0.1.0"
+dependencies = [
+ "bedrock_declaration",
+ "bedrock_fp",
+ "bedrock_isa",
+ "derive-getters",
+ "derive-visitor",
 ]
 
 [[package]]
@@ -120,6 +204,17 @@ name = "core_detect"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
+
+[[package]]
+name = "derive-getters"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "74ef43543e701c01ad77d3a5922755c6a1d71b22d942cb8042be4994b380caff"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
 
 [[package]]
 name = "derive-visitor"

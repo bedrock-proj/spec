@@ -1,0 +1,32 @@
+use bedrock_declaration::declaration;
+use bedrock_declaration::value::integer::Integer;
+use bedrock_declaration::value::text::Latex as LatexText;
+
+use crate::declaration::event::error_code::ErrorCode;
+use crate::declaration::event::frame_type::FrameType;
+
+#[declaration]
+#[yaml(file = "event.yaml")]
+pub struct Event {
+    #[yaml(key = "description")]
+    description: LatexText,
+    #[yaml(key = "selector")]
+    selector: Integer,
+    #[yaml(key = "frame_type")]
+    frame_type: FrameType,
+    #[yaml(key = "saved_pc")]
+    saved_pc: SavedPc,
+    #[yaml(key = "error_code")]
+    #[child(part = "error_code")]
+    error_code: Option<ErrorCode>,
+}
+
+#[declaration]
+pub enum SavedPc {
+    #[yaml(word = "current")]
+    Current,
+    #[yaml(word = "failed")]
+    Failed,
+    #[yaml(word = "next")]
+    Next,
+}

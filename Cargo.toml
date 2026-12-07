@@ -1,6 +1,17 @@
 [workspace]
 resolver = "3"
-members = ["engine/declaration", "engine/derive"]
+members = [
+    "engine/declaration",
+    "engine/derive",
+    "isa/engine",
+    "isa/extensions/CFI/engine",
+    "isa/extensions/FP/engine",
+    "isa/extensions/FPTRANSA/engine",
+    "isa/extensions/VECTOR/engine",
+    "isa/extensions/VECTORFP/engine",
+    "elf/engine",
+    "c/abi/engine",
+]
 
 [workspace.package]
 edition = "2024"
