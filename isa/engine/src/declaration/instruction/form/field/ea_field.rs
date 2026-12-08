@@ -2,8 +2,8 @@ use bedrock_declaration::declaration;
 use bedrock_declaration::reference::Reference;
 use bedrock_declaration::set::Set;
 
-use crate::declaration::ea::profile::Profile;
-use crate::declaration::ea::profile::form::Form as EaForm;
+use crate::declaration::ea::profile::any_profile::AnyProfile;
+use crate::declaration::ea::profile::form::any_form::AnyForm;
 use crate::declaration::instruction::operand::Operand;
 use crate::declaration::instruction::operand::width::Width;
 
@@ -12,9 +12,9 @@ pub struct EaField {
     #[yaml(key = "operand")]
     operand: Operand,
     #[yaml(key = "profile")]
-    profile: Profile,
+    profile: Reference<dyn AnyProfile>,
     #[yaml(key = "width")]
     width: Option<Reference<dyn Width>>,
     #[yaml(key = "excluded", base = profile)]
-    excluded: Option<Set<EaForm>>,
+    excluded: Option<Set<Reference<dyn AnyForm>>>,
 }

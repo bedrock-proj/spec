@@ -11,16 +11,16 @@ operands:
   govern:
     description: 'The governing predicate. It selects the active elements.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   src:
     description: 'The elements that VCTZ reads, in the forms that have it.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: size
   dst:
     description: 'The location that receives the results, and in the form VCTZ $\mathtt{Pn},\ \mathtt{Vn}$ also the elements that VCTZ reads.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: size
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
@@ -57,7 +57,7 @@ forms:
       e:
         operand: src
         kind: ea
-        profile: !ref isa/extensions/VECTOR/ea/VEA
+        profile: !ref isa/ea/VEA
     implicit:
       vector_state_modified:
         kind: register
@@ -79,5 +79,5 @@ forms:
       e:
         operand: dst
         kind: ea
-        profile: !ref isa/extensions/VECTOR/ea/VEA
+        profile: !ref isa/ea/VEA
     syntax: "VCTZ.{size} {govern}, {src}, {dst}"

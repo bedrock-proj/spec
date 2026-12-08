@@ -13,16 +13,16 @@ implicit:
   stack:
     kind: stack
     access: write
-    record: !ref isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN
+    record: !ref isa/stack_records/PROTECTED_LONG_RETURN
   lpa:
     kind: register
     register: !ref isa/registers/LINK/LPA
   lkl:
     kind: register
-    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKL
+    register: !ref isa/registers/LINK_KEY/LKL
   lkh:
     kind: register
-    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKH
+    register: !ref isa/registers/LINK_KEY/LKH
 operands:
   segment:
     description: 'The general register whose whole value is the new CS value.'

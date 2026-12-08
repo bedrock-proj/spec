@@ -4,10 +4,10 @@
 \BedrockFlagCause{FFLAGS}{NX}{The numeric result of an active element is not equal to its exact result.}
 
 \BedrockSemanticsItem{Effect}
-For each active element, \BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} reads the element of \texttt{dst} and
+For each active element, \BedrockRef{isa/instructions/VFADD} reads the element of \texttt{dst} and
 the element of \texttt{src} with the same index. It adds the element of \texttt{src} to the element of \texttt{dst} and
-writes the rounded sum to the element of \texttt{dst}. \BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} reads
-both operands before it writes \texttt{dst}. When \BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} sets a flag in
+writes the rounded sum to the element of \texttt{dst}. \BedrockRef{isa/instructions/VFADD} reads
+both operands before it writes \texttt{dst}. When \BedrockRef{isa/instructions/VFADD} sets a flag in
 \BedrockRef{isa/registers/STATE/FFLAGS} and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
@@ -21,11 +21,11 @@ active elements. An inactive element follows the rules of the \nameref{bedrock-s
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each active element follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of
 the \nameref{bedrock-chapter:data_formats} chapter, with the element of \texttt{dst} first in operand order. The causes
-and the special results of an element are those of \BedrockRef{isa/extensions/FP/instructions/FADD}. The sum of two
+and the special results of an element are those of \BedrockRef{isa/instructions/FADD}. The sum of two
 infinities of opposite signs gives the default NaN. An exact sum of zero is $-0$ when both elements are negative, or
 when their signs differ and \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \BedrockRef{isa/registers/STATE/FSTATUS#RM.TOWARD_NEGATIVE}. Otherwise, it is $+0$.
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} joins the causes of all active elements into one set and tests
+\BedrockRef{isa/instructions/VFADD} joins the causes of all active elements into one set and tests
 the set against \BedrockRef{isa/registers/STATE/FSTATUS} once, as the
 \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
 
@@ -34,12 +34,12 @@ are active, and element 3 is inactive. Elements 0, 1 and 2 of \texttt{dst} are 1
 (\texttt{0x7F800000}) and 1. The elements of \texttt{src} with the same indices are $2^{-24}$ (\texttt{0x33800000}),
 $-\infty$ (\texttt{0xFF800000}) and $-1$ (\texttt{0xBF800000}). When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}, the exact sum $1 + 2^{-24}$ of element 0 lies halfway between
-1 and $1 + 2^{-23}$. \BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} gives 1 (\texttt{0x3F800000}) with
+1 and $1 + 2^{-23}$. \BedrockRef{isa/instructions/VFADD} gives 1 (\texttt{0x3F800000}) with
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}, the default NaN \texttt{0x7FC00000} with
 \BedrockRef{isa/registers/STATE/FFLAGS#NV}, and $+0$ (\texttt{0x00000000}). The joined set is
 \BedrockRef{isa/registers/STATE/FFLAGS#NV} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When
 \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} and \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0,
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} writes the three results and sets
+\BedrockRef{isa/instructions/VFADD} writes the three results and sets
 \BedrockRef{isa/registers/STATE/FFLAGS#NV} and \BedrockRef{isa/registers/STATE/FFLAGS#NX}. Element 3 of \texttt{dst}
 keeps its value. When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \BedrockRef{isa/registers/STATE/FSTATUS#RM.TOWARD_NEGATIVE}, element 2 gives $-0$ (\texttt{0x80000000}).
@@ -60,14 +60,14 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} raises
+\BedrockRef{isa/instructions/VFADD} raises
 \BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
 A memory operand raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives
 for each element that the operand accesses. A memory operand with an active element in MMIO raises
 \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} accesses memory, as the
+\BedrockRef{isa/instructions/VFADD} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFADD} changes neither \texttt{dst} nor
+\BedrockRef{isa/instructions/VFADD} changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.

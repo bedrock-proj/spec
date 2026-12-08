@@ -9,6 +9,6 @@ use crate::declaration::cpuid::class::leaf::Leaf;
 pub struct Leaves {
     #[yaml(key = "field")]
     field: LayoutField,
-    #[yaml(key = "leaves")]
+    #[yaml(key = "leaves", item = "leaf.yaml")]
     leaves: DirectoryCollection<Leaf>,
 }

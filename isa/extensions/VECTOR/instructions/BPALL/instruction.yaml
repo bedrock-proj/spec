@@ -14,7 +14,7 @@ operands:
   src:
     description: 'The predicate whose predicate elements BPALL tests.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   target:
     description: 'The address that BPALL transfers control to.'
     role: control_target

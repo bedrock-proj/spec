@@ -3,15 +3,15 @@
 \BedrockFlagCause{FFLAGS}{NX}{The rounded result of a conversion from an integer is inexact or overflows, or a valid conversion to an integer changes the value.}
 
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} converts \texttt{src} between the \texttt{H} format and another
+\BedrockRef{isa/instructions/FCVTUH} converts \texttt{src} between the \texttt{H} format and another
 representation and writes the converted value to \texttt{dst}. The other representation is an unsigned integer of the
 size that \texttt{size} selects. One operand is an F register and the other is a general register or memory. The F
 register has the \texttt{H} format and the other operand has the other representation. The
 \nameref{bedrock-section:data_formats:floating-point-conversions} section of the \nameref{bedrock-chapter:data_formats}
 chapter gives the converted value of every source. That section also gives the bits that
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} reads from and writes to a general register. An F register
+\BedrockRef{isa/instructions/FCVTUH} reads from and writes to a general register. An F register
 \texttt{dst} receives a converted floating-point value in the bits that the
-\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F
+\BedrockRef{isa/registers/FLOAT} gives for the format, with 0 in the bits above them. A write of an F
 register sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1. An immediate integer \texttt{src} is an unsigned
 integer of the size, as the \nameref{bedrock-section:data_formats:immediates} section of the
 \nameref{bedrock-chapter:data_formats} chapter gives.
@@ -21,22 +21,22 @@ generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/regis
 general register \texttt{dst} then holds \texttt{0x00000000000000FF}.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} applies the steps of the
+\BedrockRef{isa/instructions/FCVTUH} applies the steps of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
 chapter with the changes of the \nameref{bedrock-section:data_formats:floating-point-conversions} section of the
 \nameref{bedrock-chapter:data_formats} chapter. \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} and
 \BedrockRef{isa/registers/STATE/FSTATUS#DN} do not change the result. When
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} generates a cause and raises no event, it writes 1 to
+\BedrockRef{isa/instructions/FCVTUH} generates a cause and raises no event, it writes 1 to
 \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}, also when it writes no F register.
 
 For example, \texttt{FCVTUH.W} converts the unsigned integer 65535 to \texttt{H}. When
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}, the rounded
 value is $2^{16}$. This value is greater than the largest finite \texttt{H} value 65504, so
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/instructions/FCVTUH} generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and
 \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, it writes $+\infty$ (\texttt{0x7C00}). \texttt{FCVTUH.B} converts
 the \texttt{H} value $-65504$ (\texttt{0xFBFF}) to an unsigned integer. The value is less than the range, so
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
+\BedrockRef{isa/instructions/FCVTUH} generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. When
 \BedrockRef{isa/registers/STATE/FSTATUS#NV_EN} is 0, it writes 0.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -46,20 +46,20 @@ representation of the operand, in the byte order that the
 \nameref{bedrock-chapter:data_formats} chapter gives. An immediate operand makes no access. The access uses the segment
 that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand of
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} does not have to be naturally aligned, as the
+\BedrockRef{isa/instructions/FCVTUH} does not have to be naturally aligned, as the
 \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
 \nameref{bedrock-chapter:memory_model} chapter gives when the access is tear-free. The access has no memory order of its
 own.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} raises
+\BedrockRef{isa/instructions/FCVTUH} raises
 \BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
 to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the \nameref{bedrock-section:data_formats:exception-causes} section
 of the \nameref{bedrock-chapter:data_formats} chapter gives. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for the access, in the order that the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
-\BedrockRef{isa/extensions/FP/instructions/FCVTUH} changes neither \texttt{dst} nor
+\BedrockRef{isa/instructions/FCVTUH} changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.

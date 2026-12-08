@@ -13,8 +13,7 @@ use crate::declaration::relocation::bits::Bits;
 use crate::declaration::relocation::overflow::Overflow;
 use crate::declaration::relocation::place::Place;
 
-#[declaration]
-#[yaml(file = "relocation.yaml")]
+#[declaration(referable)]
 pub struct Relocation {
     #[yaml(key = "number")]
     number: Integer,

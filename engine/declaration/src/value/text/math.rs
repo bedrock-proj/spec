@@ -9,19 +9,20 @@ use crate::reading::from_yaml::FromYaml;
 
 #[declaration(scalar)]
 pub struct Math {
-    #[drive(skip)]
     source: String,
 }
 
-impl FromYaml for MathLiteral {
+impl FromYaml for Math {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
         let (text, _) = context.untagged_scalar(yaml)?;
         Ok(Self {
             source: text.to_owned(),
+            place: context.place(yaml),
         })
     }
 }
 
 impl Augmentable for Math {
     type Addition = Nothing;
+    type AdditionField = Option<Self::Addition>;
 }

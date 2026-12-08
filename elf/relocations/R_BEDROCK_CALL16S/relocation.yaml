@@ -11,5 +11,5 @@ places:
       - !ref isa/instructions/CALL
       - !ref isa/instructions/CALLcc
       - !ref isa/instructions/FCALL
-      - !ref isa/extensions/CFI/instructions/PCALL
-      - !ref isa/extensions/CFI/instructions/FPCALL
+      - !ref isa/instructions/PCALL
+      - !ref isa/instructions/FPCALL

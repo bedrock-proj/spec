@@ -29,7 +29,7 @@ register.
 \item In a frame that event entry starts, it is the event return-address column.
 \end{itemize}
 
-When \BedrockRef{isa/instructions/FCALL} or \BedrockRef{isa/extensions/CFI/instructions/FPCALL} starts a frame, the
+When \BedrockRef{isa/instructions/FCALL} or \BedrockRef{isa/instructions/FPCALL} starts a frame, the
 return address is in \BedrockRef{isa/registers/LINK/LPC}. While \texttt{LPC} holds it, the rule of the return-address
 column is the register rule that names \texttt{LPC}. After the frame saves \texttt{LPC} to another location, the rule
 gives that location. In the caller, the unwind description gives \texttt{LPC} and \BedrockRef{isa/registers/LINK/LPA}

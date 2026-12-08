@@ -11,7 +11,7 @@ operands:
   src:
     description: 'The predicate that PFIRST scans.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   dst:
     description: 'The general register that receives the index.'
     role: value

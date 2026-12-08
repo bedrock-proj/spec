@@ -11,20 +11,26 @@ use crate::reading::from_yaml::FromYaml;
 
 #[declaration(scalar)]
 pub struct Boolean {
-    #[drive(skip)]
     value: bool,
 }
 
-impl FromYaml for BooleanLiteral {
+impl FromYaml for Boolean {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
-        match context.untagged_scalar(yaml)? {
-            ("true", ScalarStyle::Plain) => Ok(Self { value: true }),
-            ("false", ScalarStyle::Plain) => Ok(Self { value: false }),
-            (text, _) => Err(Failure::at(yaml, context, Kind::Boolean(text.to_owned())).into()),
-        }
+        let value = match context.untagged_scalar(yaml)? {
+            ("true", ScalarStyle::Plain) => true,
+            ("false", ScalarStyle::Plain) => false,
+            (text, _) => {
+                return Err(Failure::at(yaml, context, Kind::Boolean(text.to_owned())).into());
+            }
+        };
+        Ok(Self {
+            value,
+            place: context.place(yaml),
+        })
     }
 }
 
 impl Augmentable for Boolean {
     type Addition = Nothing;
+    type AdditionField = Option<Self::Addition>;
 }

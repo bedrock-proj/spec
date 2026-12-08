@@ -3,7 +3,7 @@ use bedrock_declaration::set::Set;
 use bedrock_declaration::value::boolean::Boolean;
 use bedrock_declaration::value::integer::Integer;
 
-#[declaration]
+#[declaration(referable)]
 pub struct Space {
     #[yaml(key = "classes")]
     classes: Option<Set<Integer>>,

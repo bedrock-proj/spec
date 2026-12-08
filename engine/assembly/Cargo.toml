@@ -1,0 +1,23 @@
+[package]
+name = "bedrock_assembly"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bedrock_cfi = { version = "0.1.0", path = "../../isa/extensions/CFI/engine" }
+bedrock_declaration = { version = "0.1.0", path = "../declaration" }
+bedrock_fp = { version = "0.1.0", path = "../../isa/extensions/FP/engine" }
+bedrock_fptransa = { version = "0.1.0", path = "../../isa/extensions/FPTRANSA/engine" }
+bedrock_isa = { version = "0.1.0", path = "../../isa/engine" }
+bedrock_vector = { version = "0.1.0", path = "../../isa/extensions/VECTOR/engine" }
+bedrock_vectorfp = { version = "0.1.0", path = "../../isa/extensions/VECTORFP/engine" }
+
+derive-getters = "0.5.0"
+miette = { version = "7.6.0", features = ["fancy"] }
+thiserror = "2.0.21"
+
+[dev-dependencies]
+tempfile = "3.27.0"

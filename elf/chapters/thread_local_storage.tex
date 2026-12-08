@@ -85,16 +85,16 @@ displacement of the address instruction names the variable with a TLSDESC notati
 \texttt{LEA.Q [PC + x@tlsdesc\_gotpcrel32s], R0} and then \texttt{CALL [R0]} reaches the descriptor of \texttt{x}.
 
 In an image with \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, the function that the call instruction reaches
-starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND}, as
+starts with \BedrockRef{isa/instructions/CFILAND}, as
 \nameref{bedrock-section:dynamic_linking:landing-requirements} gives. The call does not change
 \BedrockRef{isa/registers/GENERAL/R0}, and the called function finds the address of the descriptor there. It returns
 the TLS offset of the instance in \BedrockRef{isa/registers/GENERAL/R0}. These registers have the same value after the
 call as before it: \BedrockRef{isa/registers/SEGMENT/GS0}, \BedrockRef{isa/registers/GENERAL/R8} through
-\BedrockRef{isa/registers/GENERAL/R15}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F8} through
-\BedrockRef{isa/extensions/FP/registers/FLOAT/F15}, \BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V16} through
-\BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V31}, and
-\BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P8} through
-\BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P15}.
+\BedrockRef{isa/registers/GENERAL/R15}, \BedrockRef{isa/registers/FLOAT/F8} through
+\BedrockRef{isa/registers/FLOAT/F15}, \BedrockRef{isa/registers/VECTOR/V16} through
+\BedrockRef{isa/registers/VECTOR/V31}, and
+\BedrockRef{isa/registers/PREDICATE/P8} through
+\BedrockRef{isa/registers/PREDICATE/P15}.
 
 The call may change \BedrockRef{isa/registers/STATE/FLAGS} and each general, floating-point, vector and predicate
 register that the list above does not give. The call keeps every other register. A resolver that cannot resolve the

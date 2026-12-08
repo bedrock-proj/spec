@@ -6,7 +6,7 @@ fflags:
     NV: accrued
     OF: accrued
     NX: accrued
-required_cpuid: !ref isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
+required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
 implicit:
   fstatus:
     kind: register
@@ -35,8 +35,8 @@ forms:
       s:
         operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#H
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#H
       d:
         operand: dst
         kind: register
@@ -58,8 +58,8 @@ forms:
       d:
         operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#H
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#H
     syntax: "FCVTUH.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101101000zzddddeeeeeee"
@@ -71,8 +71,8 @@ forms:
       d:
         operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#H
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#H
       e:
         operand: src
         kind: ea
@@ -89,8 +89,8 @@ forms:
       s:
         operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#H
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#H
       e:
         operand: dst
         kind: ea

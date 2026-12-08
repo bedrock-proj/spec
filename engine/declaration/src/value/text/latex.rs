@@ -9,19 +9,20 @@ use crate::reading::from_yaml::FromYaml;
 
 #[declaration(scalar)]
 pub struct Latex {
-    #[drive(skip)]
     source: String,
 }
 
-impl FromYaml for LatexLiteral {
+impl FromYaml for Latex {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
         let (text, _) = context.untagged_scalar(yaml)?;
         Ok(Self {
             source: text.to_owned(),
+            place: context.place(yaml),
         })
     }
 }
 
 impl Augmentable for Latex {
     type Addition = Nothing;
+    type AdditionField = Option<Self::Addition>;
 }

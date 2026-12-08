@@ -1,17 +1,17 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/WAIT/instructions/WAKE} calculates the effective address of \texttt{address}. It finds the
+\BedrockRef{isa/instructions/WAKE} calculates the effective address of \texttt{address}. It finds the
 physical address of the first byte at that effective address with the checks of a one-byte load. It wakes every logical
 processor whose monitor is armed at that physical address, as the
 \nameref{bedrock-section:memory_model:address-wait-protocol} section of the \nameref{bedrock-chapter:memory_model}
 chapter gives.
 
 For example, a \texttt{WAIT.Q} armed the monitor of a logical processor at the physical address \texttt{0x45000}. A
-\BedrockRef{isa/extensions/WAIT/instructions/WAKE} whose \texttt{address} has the physical address \texttt{0x45000}
-wakes that logical processor, and its monitor is no longer armed. A \BedrockRef{isa/extensions/WAIT/instructions/WAKE}
+\BedrockRef{isa/instructions/WAKE} whose \texttt{address} has the physical address \texttt{0x45000}
+wakes that logical processor, and its monitor is no longer armed. A \BedrockRef{isa/instructions/WAKE}
 whose \texttt{address} has the physical address \texttt{0x45004} wakes no logical processor, although that byte is one
 of the 8 bytes that the \texttt{WAIT.Q} read.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/WAIT/instructions/WAKE} raises no event of its own. A failed check of the one-byte load
+\BedrockRef{isa/instructions/WAKE} raises no event of its own. A failed check of the one-byte load
 raises the event of that check, as the \nameref{bedrock-chapter:address_translation} chapter gives.
-\BedrockRef{isa/extensions/WAIT/instructions/WAKE} then wakes no logical processor.
+\BedrockRef{isa/instructions/WAKE} then wakes no logical processor.

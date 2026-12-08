@@ -27,17 +27,17 @@ operands:
   lo:
     description: 'The low bound of the interval.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
   value:
     description: 'The value that FBNDXX checks.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
   hi:
     description: 'The high bound of the interval.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
@@ -46,7 +46,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       l:
         operand: lo
         kind: register
@@ -63,7 +63,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       l:
         operand: lo
         kind: register
@@ -73,7 +73,7 @@ forms:
       v:
         operand: value
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
     syntax: "FBNDXX.{size} {lo}, {value}, {hi}"
   - opcode_space: !ref isa/opcode_space#EXTRALONG
     encoding: "111111001100011zvvvvlllllllhhhhhhh"
@@ -81,16 +81,16 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       v:
         operand: value
         kind: register
       l:
         operand: lo
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
       h:
         operand: hi
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
     syntax: "FBNDXX.{size} {lo}, {value}, {hi}"

@@ -9,7 +9,6 @@ use crate::declaration::event::class::events::Events;
 use crate::declaration::event::frame_type::FrameType;
 
 #[declaration]
-#[yaml(file = "class.yaml")]
 pub struct Class {
     #[yaml(key = "value")]
     number: FieldValue,
@@ -17,6 +16,6 @@ pub struct Class {
     description: LatexText,
     #[yaml(key = "frame_type")]
     frame_type: Option<FrameType>,
-    #[child(part = "event")]
+    #[child(file = "event.yaml")]
     events: Option<Events>,
 }

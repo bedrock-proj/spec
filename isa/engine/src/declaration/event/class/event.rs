@@ -5,8 +5,7 @@ use bedrock_declaration::value::text::Latex as LatexText;
 use crate::declaration::event::error_code::ErrorCode;
 use crate::declaration::event::frame_type::FrameType;
 
-#[declaration]
-#[yaml(file = "event.yaml")]
+#[declaration(referable)]
 pub struct Event {
     #[yaml(key = "description")]
     description: LatexText,
@@ -17,7 +16,7 @@ pub struct Event {
     #[yaml(key = "saved_pc")]
     saved_pc: SavedPc,
     #[yaml(key = "error_code")]
-    #[child(part = "error_code")]
+    #[child(file = "error_code.yaml", part = "error_code")]
     error_code: Option<ErrorCode>,
 }
 

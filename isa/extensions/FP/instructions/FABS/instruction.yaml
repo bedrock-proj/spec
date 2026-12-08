@@ -14,12 +14,12 @@ operands:
   src:
     description: 'The value that FABS takes the magnitude of.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
   dst:
     description: 'Receives the result.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
@@ -28,7 +28,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       s:
         operand: src
         kind: register
@@ -46,11 +46,11 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       e:
         operand: src
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
       d:
         operand: dst
         kind: register
@@ -65,13 +65,13 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       s:
         operand: src
         kind: register
       e:
         operand: dst
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
         excluded: [!ref ./IMM]
     syntax: "FABS.{size} {src}, {dst}"

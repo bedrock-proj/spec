@@ -1,9 +1,9 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VINDEX} writes the index of each element of \texttt{dst} to that element,
+\BedrockRef{isa/instructions/VINDEX} writes the index of each element of \texttt{dst} to that element,
 as an unsigned integer of the element size. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
-For example, when VLEN is 128 and the size is \texttt{W}, \BedrockRef{isa/extensions/VECTOR/instructions/VINDEX} writes
+For example, when VLEN is 128 and the size is \texttt{W}, \BedrockRef{isa/instructions/VINDEX} writes
 0 through 7 to elements 0 through 7. When VLEN is 2048 and the size is \texttt{B}, element 255 is the last element, and
 it receives \texttt{0xFF}.
 
@@ -14,4 +14,4 @@ The element size is \texttt{size}. The element count depends on the VLEN that
 gives.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VINDEX} raises no event of its own.
+\BedrockRef{isa/instructions/VINDEX} raises no event of its own.

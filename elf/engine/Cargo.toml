@@ -7,8 +7,16 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+bedrock_assembly = { version = "0.1.0", path = "../../engine/assembly" }
 bedrock_declaration = { version = "0.1.0", path = "../../engine/declaration" }
 bedrock_isa = { version = "0.1.0", path = "../../isa/engine" }
 
 derive-getters = "0.5.0"
-derive-visitor = "0.4.0"
+
+[dev-dependencies]
+bedrock_cfi = { version = "0.1.0", path = "../../isa/extensions/CFI/engine" }
+bedrock_fp = { version = "0.1.0", path = "../../isa/extensions/FP/engine" }
+bedrock_fptransa = { version = "0.1.0", path = "../../isa/extensions/FPTRANSA/engine" }
+bedrock_vector = { version = "0.1.0", path = "../../isa/extensions/VECTOR/engine" }
+bedrock_vectorfp = { version = "0.1.0", path = "../../isa/extensions/VECTORFP/engine" }
+tempfile = "3.27.0"

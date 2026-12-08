@@ -6,7 +6,7 @@ implicit:
     kind: memory
     address: record
     access: write
-    record: !ref isa/extensions/CFI/state_records/SUPERVISOR
+    record: !ref isa/state_records/CFI_SUPERVISOR
 operands:
   record:
     description: 'The general register that holds the address of the record.'

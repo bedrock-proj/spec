@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDMINU} computes the least active element as an unsigned integer. When
+\BedrockRef{isa/instructions/VREDMINU} computes the least active element as an unsigned integer. When
 no element is active, the result is the element
-value whose bits are all 1. \BedrockRef{isa/extensions/VECTOR/instructions/VREDMINU} writes the result to \texttt{dst},
+value whose bits are all 1. \BedrockRef{isa/instructions/VREDMINU} writes the result to \texttt{dst},
 zero-extended to 64 bits as the
 \nameref{bedrock-section:data_formats:data-in-registers} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
@@ -16,9 +16,9 @@ It takes no part in the result.
 For example, when VLEN is 128 and the size is \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
 are active, and element 3 is inactive. \texttt{src} holds the elements \texttt{0xFFFFFFFF}, \texttt{0x00000002},
 \texttt{0x80000000} and \texttt{0x00000001}. The least active element as an unsigned integer is \texttt{0x00000002}.
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDMINU} writes \texttt{0x0000000000000002} to \texttt{dst}. Element 3
+\BedrockRef{isa/instructions/VREDMINU} writes \texttt{0x0000000000000002} to \texttt{dst}. Element 3
 holds a smaller value but takes no part in the result. When no governing bit of \texttt{govern} for the size \texttt{L}
-is 1, \BedrockRef{isa/extensions/VECTOR/instructions/VREDMINU} writes \texttt{0x00000000FFFFFFFF} to \texttt{dst}.
+is 1, \BedrockRef{isa/instructions/VREDMINU} writes \texttt{0x00000000FFFFFFFF} to \texttt{dst}.
 
 \BedrockSemanticsItem{Memory Accesses}
 A memory \texttt{src} is one load of its active elements. The
@@ -33,11 +33,11 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDMINU} raises no event of its own. A memory operand raises the events
+\BedrockRef{isa/instructions/VREDMINU} raises no event of its own. A memory operand raises the events
 of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand
 accesses. A memory operand with an active element in MMIO raises
 \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDMINU} accesses memory, as the
+\BedrockRef{isa/instructions/VREDMINU} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
-\BedrockRef{isa/extensions/VECTOR/instructions/VREDMINU} changes no state.
+\BedrockRef{isa/instructions/VREDMINU} changes no state.

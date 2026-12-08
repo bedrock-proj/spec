@@ -11,7 +11,7 @@ operands:
   src:
     description: 'The predicate whose predicate elements PCOUNT counts.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   dst:
     description: 'The general register that receives the count.'
     role: value

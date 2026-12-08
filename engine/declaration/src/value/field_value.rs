@@ -12,16 +12,19 @@ use crate::value::integer::read_number;
 /// gives its width (0084).
 #[declaration(scalar)]
 pub struct FieldValue {
-    #[drive(skip)]
     value: u64,
 }
 
-impl FromYaml for FieldValueLiteral {
+impl FromYaml for FieldValue {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
-        read_number(yaml, context).map(|value| Self { value })
+        read_number(yaml, context).map(|value| Self {
+            value,
+            place: context.place(yaml),
+        })
     }
 }
 
 impl Augmentable for FieldValue {
     type Addition = Nothing;
+    type AdditionField = Option<Self::Addition>;
 }

@@ -1,4 +1,4 @@
-\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} and \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH} are
+\BedrockRef{isa/registers/LINK_KEY/LKL} and \BedrockRef{isa/registers/LINK_KEY/LKH} are
 supervisor-only members of the L architectural-state family. Together they form one 128-bit
 pointer-authentication key for each context. They are not control registers. No \BedrockRef{isa/instructions/RDCR},
 \BedrockRef{isa/instructions/WRCR} or other instruction reads
@@ -8,7 +8,7 @@ When the combined value is zero, the key is unconfigured. A nonzero key enables 
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives. A nonzero key also permits the protected call and return
 instructions. Supervisor software moves both halves atomically with
-\BedrockRef{isa/extensions/CFI/instructions/CFISSAVE} and \BedrockRef{isa/extensions/CFI/instructions/CFISRESTORE}. A
+\BedrockRef{isa/instructions/CFISSAVE} and \BedrockRef{isa/instructions/CFISRESTORE}. A
 change of the key invalidates every protected continuation made with the earlier key.
 \BedrockRef{isa/instructions/CLRLINK} does not change the key.
 

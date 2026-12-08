@@ -1,5 +1,8 @@
 use bedrock_declaration::declaration;
+use bedrock_declaration::reference::Reference;
 use bedrock_declaration::value::integer::Integer;
+
+use crate::declaration::register::Register;
 
 #[declaration]
 #[yaml(shorthand)]
@@ -13,6 +16,9 @@ pub struct Reset {
 #[declaration]
 pub enum ColdResetValue {
     Value(Integer),
+    /// The value the register holds.
+    #[yaml(reference)]
+    Register(Reference<Register>),
     #[yaml(word = "implementation")]
     Implementation,
     #[yaml(word = "platform")]
@@ -22,6 +28,9 @@ pub enum ColdResetValue {
 #[declaration]
 pub enum WarmResetValue {
     Value(Integer),
+    /// The value the register holds.
+    #[yaml(reference)]
+    Register(Reference<Register>),
     #[yaml(word = "implementation")]
     Implementation,
     #[yaml(word = "preserve")]

@@ -23,7 +23,7 @@ Files and names:
 
 - A file holds one main type and a few small declarations used only in it.
 - The directories say what is done, the file name which type, and the nesting the main dependency between types. Path segments do not repeat a meaning; a literal repeat with a different meaning is fine (`ea/EA`). No file is named for a role.
-- A type name is short and its path gives the context: `instruction::Declaration`, `instruction::Node`. No type name has a module prefix.
+- A type name is short and its path gives the context: `declaration::instruction::Instruction`, `node::instruction::Instruction` (0087). No type name has a module prefix.
 - A directory's main type is in the file of the same name beside the directory: `size.rs` and `size/`. clippy's `mod_module_files` enforces it.
 - A data name that is a Rust keyword takes a trailing `_` instead of `r#`: `class_`.
 
@@ -39,7 +39,7 @@ The design names these alternatives without their costs:
 
 | Criterion | Chosen | Turned down |
 |---|---|---|
-| Type name | Short name and path (`instruction::Declaration`) | Full name (`InstructionDeclaration`) |
+| Type name | Short name and path (`declaration::instruction::Instruction`) | Full name (`InstructionDeclaration`) |
 | A directory's main type | `size.rs` beside `size/` | `size/mod.rs` |
 
 ## Consequences

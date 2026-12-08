@@ -63,9 +63,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "bedrock_assembly"
+version = "0.1.0"
+dependencies = [
+ "bedrock_cfi",
+ "bedrock_declaration",
+ "bedrock_fp",
+ "bedrock_fptransa",
+ "bedrock_isa",
+ "bedrock_vector",
+ "bedrock_vectorfp",
+ "derive-getters",
+ "miette",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "bedrock_c_abi"
 version = "0.1.0"
 dependencies = [
+ "bedrock_assembly",
  "bedrock_cfi",
  "bedrock_declaration",
  "bedrock_elf",
@@ -75,7 +93,7 @@ dependencies = [
  "bedrock_vector",
  "bedrock_vectorfp",
  "derive-getters",
- "derive-visitor",
+ "tempfile",
 ]
 
 [[package]]
@@ -85,7 +103,6 @@ dependencies = [
  "bedrock_declaration",
  "bedrock_isa",
  "derive-getters",
- "derive-visitor",
 ]
 
 [[package]]
@@ -94,7 +111,6 @@ version = "0.1.0"
 dependencies = [
  "bedrock_derive",
  "derive-getters",
- "derive-visitor",
  "indexmap",
  "insta",
  "miette",
@@ -118,10 +134,16 @@ dependencies = [
 name = "bedrock_elf"
 version = "0.1.0"
 dependencies = [
+ "bedrock_assembly",
+ "bedrock_cfi",
  "bedrock_declaration",
+ "bedrock_fp",
+ "bedrock_fptransa",
  "bedrock_isa",
+ "bedrock_vector",
+ "bedrock_vectorfp",
  "derive-getters",
- "derive-visitor",
+ "tempfile",
 ]
 
 [[package]]
@@ -131,7 +153,6 @@ dependencies = [
  "bedrock_declaration",
  "bedrock_isa",
  "derive-getters",
- "derive-visitor",
 ]
 
 [[package]]
@@ -142,7 +163,6 @@ dependencies = [
  "bedrock_fp",
  "bedrock_isa",
  "derive-getters",
- "derive-visitor",
 ]
 
 [[package]]
@@ -151,7 +171,6 @@ version = "0.1.0"
 dependencies = [
  "bedrock_declaration",
  "derive-getters",
- "derive-visitor",
 ]
 
 [[package]]
@@ -161,7 +180,6 @@ dependencies = [
  "bedrock_declaration",
  "bedrock_isa",
  "derive-getters",
- "derive-visitor",
 ]
 
 [[package]]
@@ -172,7 +190,6 @@ dependencies = [
  "bedrock_fp",
  "bedrock_isa",
  "derive-getters",
- "derive-visitor",
 ]
 
 [[package]]
@@ -199,12 +216,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "convert_case"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6245d59a3e82a7fc217c5828a6692dbc6dfb63a0c8c90495621f7b9d79704a0e"
-
-[[package]]
 name = "core_detect"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -222,28 +233,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "derive-visitor"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d47165df83b9707cbada3216607a5d66125b6a66906de0bc1216c0669767ca9e"
-dependencies = [
- "derive-visitor-macros",
-]
-
-[[package]]
-name = "derive-visitor-macros"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "427b39a85fecafea16b1a5f3f50437151022e35eb4fe038107f08adbf7f8def6"
-dependencies = [
- "convert_case",
- "itertools",
- "proc-macro2",
- "quote",
- "syn 1.0.109",
-]
-
-[[package]]
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -253,12 +242,6 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
-
-[[package]]
-name = "either"
-version = "1.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "encode_unicode"
@@ -493,15 +476,6 @@ name = "is_ci"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7655c9839580ee829dfacba1d1278c2b7883e50a277ff7541299489d6bdfdc45"
-
-[[package]]
-name = "itertools"
-version = "0.10.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0fd2260e829bddf4cb6ea802289de2f86d6a7a690192fbe91b3f46e0f2c8473"
-dependencies = [
- "either",
-]
 
 [[package]]
 name = "libc"
@@ -868,17 +842,6 @@ name = "supports-unicode"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b7401a30af6cb5818bb64852270bb722533397edcfc7344954a38f420819ece2"
-
-[[package]]
-name = "syn"
-version = "1.0.109"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237"
-dependencies = [
- "proc-macro2",
- "quote",
- "unicode-ident",
-]
 
 [[package]]
 name = "syn"

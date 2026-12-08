@@ -14,15 +14,15 @@ operands:
   govern:
     description: 'The governing predicate. It selects the elements that VGATHER loads.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   completion:
     description: 'The completion predicate. It records each element that VGATHER has loaded.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   dst:
     description: 'The vector register that receives the loaded elements.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: size
   base:
     description: 'The general register that gives the base of each element offset.'
@@ -37,7 +37,7 @@ operands:
   index:
     description: 'The vector register whose elements give the offset of each element.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: size
   disp:
     description: 'The displacement that VGATHER adds to the offset of each element.'

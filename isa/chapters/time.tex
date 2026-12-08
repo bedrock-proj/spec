@@ -15,7 +15,7 @@ The rate of the timebase does not depend on the clock frequency of the processor
 \BedrockRef{isa/control_registers/PMC#EN} or on \BedrockRef{isa/registers/PERFORMANCE/CYCLE}.
 \BedrockRef{isa/registers/PERFORMANCE/CYCLE} does not give elapsed time. The timebase continues to advance while the
 logical processor is in the halted state after \BedrockRef{isa/instructions/HALT} or blocks in
-\BedrockRef{isa/extensions/WAIT/instructions/WAIT}.
+\BedrockRef{isa/instructions/WAIT}.
 
 \BedrockRef{isa/instructions/RDTIME} reads the timebase. No instruction writes it. The timebase gives elapsed ticks. It
 does not give the time of day or a calendar date.

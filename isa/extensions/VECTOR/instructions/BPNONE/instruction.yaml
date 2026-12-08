@@ -11,7 +11,7 @@ operands:
   src:
     description: 'The predicate whose packed predicate value BPNONE tests.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   target:
     description: 'The address that BPNONE transfers control to.'
     role: control_target

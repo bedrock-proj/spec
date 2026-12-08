@@ -20,7 +20,7 @@ numbers:
     column: event_return_address
   - number: 32
     registers:
-      collection: !ref isa/extensions/FP/registers/FLOAT
+      collection: !ref isa/registers/FLOAT
       range: {start: F0, end: F15}
   - number: 48
     registers:
@@ -34,11 +34,11 @@ numbers:
     registers: !ref isa/registers/STATE/VSTATUS
   - number: 64
     registers:
-      collection: !ref isa/extensions/VECTOR/registers/VECTOR
+      collection: !ref isa/registers/VECTOR
       range: {start: V0, end: V31}
   - number: 96
     registers:
-      collection: !ref isa/extensions/VECTOR/registers/PREDICATE
+      collection: !ref isa/registers/PREDICATE
       range: {start: P0, end: P15}
   - number: 3072
     vendor_numbers: 1024

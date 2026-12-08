@@ -9,6 +9,6 @@ use crate::declaration::cpuid::class::leaf::index::Index;
 pub struct Indices {
     #[yaml(key = "field")]
     field: LayoutField,
-    #[yaml(key = "indices")]
+    #[yaml(key = "indices", item = "index.yaml")]
     indices: DirectoryCollection<Index>,
 }

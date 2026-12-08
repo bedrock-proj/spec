@@ -7,13 +7,12 @@ use bedrock_declaration::value::text::Latex as LatexText;
 
 use crate::declaration::cpuid::class::leaf::indices::Indices;
 
-#[declaration]
-#[yaml(file = "leaf.yaml")]
+#[declaration(referable)]
 pub struct Leaf {
     #[yaml(key = "leaf")]
     number: FieldValue,
     #[yaml(key = "description")]
     description: LatexText,
-    #[child(part = "index")]
+    #[child(file = "index.yaml")]
     indices: Option<Indices>,
 }

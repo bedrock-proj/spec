@@ -20,6 +20,7 @@ Four kinds of number code had no width in the data (0084): an event class's `val
 - An item keeps its key: `value`, `selector`, `leaf`, `code`. An index's `indices` becomes `index`, so the word `indices` names only the list.
 - A page table descriptor's `selector` goes into the field of its own layout whose kind is `selector`; nothing is added.
 - The last stage of step 3 checks that each code fits in the field its list names.
+- The root node `isa` checks that its frame's `event_code` field is as wide as the format whose field its event class list names (`isa/data_formats/EVENT_CODE`, 32 bits): the frame (`isa/event/frame`) and the class list (`isa/event/class.yaml`) are both children of its declaration, and no node is built at `isa/event` ("루트 isa 노드가 자기 자식으로 검사", 2026-12-08). UINFO's `EVENT_CODE` field names no format and is not checked.
 - Engine: `event::classes::Classes`, `event::class::events::Events`, `event::frame_types::FrameTypes`, `cpuid::classes::Classes`, `cpuid::class::leaves::Leaves`, `cpuid::class::leaf::indices::Indices`, each `{field: LayoutField<…>, <names>: DirectoryCollection<…>}`, read as a child part.
 
 Decided by the user: the field named by each list, not one declaration at the top, so that a code's field can be read from its list ("index.yaml에 index 필드 leaf.yaml에 leaf 필드 이렇게 해야지 그래야 어느 필드에 대한 인코딩인지 알 수가 있지"); the three CPUID widths in one layout ("세 개 묶어서 BitLayout 선언을 하나 하는 게 맞아 보이는데"), and the event code likewise; the list naming the field itself (①); the whole shape ("ㄱㄱ").
@@ -43,6 +44,15 @@ How a list names the field:
 | An item | `leaf: 1` | `encoding: {LEAF: 1}` |
 | A code under the wrong field | Cannot be written | Possible; checked in step 3 |
 | Engine | A reference to a layout field | A reference to a format, and a rule that looks the key up in it |
+
+How the width of the frame's event code is checked against `EVENT_CODE` (the user chose A, 2026-12-08):
+
+| Criterion | A. The root node `isa`, through its declaration's frame and class list | B. A new node at `isa/event` holding the event children | C. The field names its format by reference | D. No check |
+|---|---|---|---|---|
+| YAML | Unchanged | Unchanged, or one file for the new node | A key on the frame's and UINFO's `EVENT_CODE` fields | Unchanged |
+| Checked | The frame's field | The frame's field | The frame's and UINFO's fields | Nothing |
+| Engine | A check in the root node | A declaration type and node; FP, VECTOR and CFI module types change | A key on the layout field type and a check | Nothing |
+
 
 ## Consequences
 

@@ -10,6 +10,7 @@ use crate::declaration::memory::page_table::linear_address::field::Field;
 pub struct LinearAddress {
     #[yaml(key = "pattern")]
     pattern: BitPattern,
+    #[members]
     #[yaml(key = "fields")]
     fields: ListCollection<Field>,
 }

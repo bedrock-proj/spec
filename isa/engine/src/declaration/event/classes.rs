@@ -9,6 +9,6 @@ use crate::declaration::event::class::Class;
 pub struct Classes {
     #[yaml(key = "field")]
     field: LayoutField,
-    #[yaml(key = "classes")]
+    #[yaml(key = "classes", item = "class.yaml")]
     classes: DirectoryCollection<Class>,
 }

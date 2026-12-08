@@ -11,13 +11,15 @@ use crate::reading::from_yaml::FromYaml;
 
 #[declaration(scalar)]
 pub struct Integer {
-    #[drive(skip)]
     value: u64,
 }
 
-impl FromYaml for IntegerLiteral {
+impl FromYaml for Integer {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
-        read_number(yaml, context).map(|value| Self { value })
+        read_number(yaml, context).map(|value| Self {
+            value,
+            place: context.place(yaml),
+        })
     }
 }
 
@@ -42,4 +44,5 @@ pub(crate) fn read_number(yaml: &MarkedYamlOwned, context: &Context) -> Result<u
 
 impl Augmentable for Integer {
     type Addition = Nothing;
+    type AdditionField = Option<Self::Addition>;
 }

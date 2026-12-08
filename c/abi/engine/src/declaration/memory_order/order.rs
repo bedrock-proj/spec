@@ -11,7 +11,7 @@ use crate::declaration::memory_order::order::sequence::Sequence;
 #[declaration]
 pub struct Order {
     #[yaml(key = "instruction_order")]
-    instruction_order: InstructionOrder,
+    instruction_order: Reference<InstructionOrder>,
     #[yaml(key = "load")]
     load: Sequence,
     #[yaml(key = "store")]

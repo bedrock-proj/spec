@@ -5,7 +5,7 @@ implicit:
     kind: memory
     address: record
     access: write
-    record: !ref isa/extensions/VECTOR/state_records/USER
+    record: !ref isa/state_records/VECTOR_USER
   vector_modified:
     kind: register
     register: !ref isa/registers/HIDDEN/VECTOR_STATE_MODIFIED

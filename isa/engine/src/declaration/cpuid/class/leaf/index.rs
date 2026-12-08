@@ -9,7 +9,6 @@ use bedrock_declaration::value::text::Latex as LatexText;
 use crate::declaration::cpuid::class::leaf::index::number_field::NumberField;
 
 #[declaration]
-#[yaml(file = "index.yaml")]
 pub struct Index {
     #[yaml(key = "index")]
     index: Set<FieldValue>,

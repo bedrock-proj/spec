@@ -1,11 +1,11 @@
 preserved:
   - collection: !ref isa/registers/GENERAL
     range: {start: R8, end: R15}
-  - collection: !ref isa/extensions/FP/registers/FLOAT
+  - collection: !ref isa/registers/FLOAT
     range: {start: F8, end: F15}
-  - collection: !ref isa/extensions/VECTOR/registers/VECTOR
+  - collection: !ref isa/registers/VECTOR
     range: {start: V16, end: V31}
-  - collection: !ref isa/extensions/VECTOR/registers/PREDICATE
+  - collection: !ref isa/registers/PREDICATE
     range: {start: P8, end: P15}
   - collection: !ref isa/registers/STATE
     list: [FSTATUS, VSTATUS]
@@ -14,11 +14,11 @@ preserved:
 volatile:
   - collection: !ref isa/registers/GENERAL
     range: {start: R0, end: R7}
-  - collection: !ref isa/extensions/FP/registers/FLOAT
+  - collection: !ref isa/registers/FLOAT
     range: {start: F0, end: F7}
-  - collection: !ref isa/extensions/VECTOR/registers/VECTOR
+  - collection: !ref isa/registers/VECTOR
     range: {start: V0, end: V15}
-  - collection: !ref isa/extensions/VECTOR/registers/PREDICATE
+  - collection: !ref isa/registers/PREDICATE
     range: {start: P0, end: P7}
   - collection: !ref isa/registers/STATE
     list: [FLAGS, FFLAGS]

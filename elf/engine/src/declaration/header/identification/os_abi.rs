@@ -1,4 +1,6 @@
 use bedrock_declaration::declaration;
+use bedrock_declaration::failure::place::Place;
+use bedrock_declaration::set::range_end::RangeEnd;
 
 /// The operating system ABI of the ELF identification (`EI_OSABI`).
 #[declaration]
@@ -37,4 +39,9 @@ pub enum OsAbi {
     CloudAbi,
     #[yaml(word = "ELFOSABI_OPENVOS")]
     OpenVos,
+}
+
+/// A range of words names nothing to fill, so it hands nothing (D24).
+impl<Resolver> RangeEnd<Resolver> for OsAbi {
+    fn fill_range(_start: &Self, _end: &Self, _place: &Place, _resolver: &mut Resolver) {}
 }

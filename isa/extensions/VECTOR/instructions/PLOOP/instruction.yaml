@@ -27,7 +27,7 @@ operands:
   predicate:
     description: 'The predicate register that receives the predicate of the chunk.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   target:
     description: 'The address that PLOOP transfers control to when no element remains.'
     role: control_target

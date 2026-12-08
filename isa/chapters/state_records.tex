@@ -55,11 +55,11 @@ read the slot. The hidden state of the owner records whether the state is modifi
 when a saved value is the initial value.
 \end{itemize}
 
-For example, when the floating-point state is initial and \BedrockRef{isa/extensions/FP/instructions/FSAVE} writes a
-record with an all-clear bitmap, \BedrockRef{isa/extensions/FP/instructions/FRESTORE} of that record does not read the
+For example, when the floating-point state is initial and \BedrockRef{isa/instructions/FSAVE} writes a
+record with an all-clear bitmap, \BedrockRef{isa/instructions/FRESTORE} of that record does not read the
 slots of \texttt{F0} through \texttt{F15}, \BedrockRef{isa/registers/STATE/FFLAGS} and
-\BedrockRef{isa/registers/STATE/FSTATUS}. \BedrockRef{isa/extensions/FP/instructions/FRESTORE} sets each of these
-registers to its initial value. After \BedrockRef{isa/extensions/FP/instructions/FRESTORE}, the floating-point state is
+\BedrockRef{isa/registers/STATE/FSTATUS}. \BedrockRef{isa/instructions/FRESTORE} sets each of these
+registers to its initial value. After \BedrockRef{isa/instructions/FRESTORE}, the floating-point state is
 not modified.
 
 \subsection{Base User-State Record}\label{bedrock-section:state_records:base-user-state-record}

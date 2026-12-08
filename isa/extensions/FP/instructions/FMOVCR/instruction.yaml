@@ -12,7 +12,7 @@ operands:
   dst:
     description: 'The F register that receives the constant.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
   fconst_id:
     description: 'The ID of the constant that FMOVCR writes.'
@@ -24,7 +24,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       d:
         operand: dst
         kind: register

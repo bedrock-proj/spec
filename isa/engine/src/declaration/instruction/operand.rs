@@ -7,7 +7,7 @@ use bedrock_declaration::value::text::Latex as LatexText;
 use crate::declaration::instruction::operand::width::Width;
 use crate::declaration::register::group::Group;
 
-#[declaration]
+#[declaration(referable)]
 pub struct Operand {
     #[yaml(key = "description")]
     description: LatexText,

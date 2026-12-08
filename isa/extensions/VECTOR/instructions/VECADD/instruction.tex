@@ -1,5 +1,5 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VECADD} multiplies the signed value of \texttt{src} by the element count
+\BedrockRef{isa/instructions/VECADD} multiplies the signed value of \texttt{src} by the element count
 for the element size \texttt{size}. It adds the
 product to \texttt{dst} modulo $2^{64}$ and writes the sum to \texttt{dst}.
 
@@ -13,5 +13,5 @@ The element size is \texttt{size}. The element count depends on the VLEN that
 section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VECADD} raises no event of its own. An unsigned carry or a signed
+\BedrockRef{isa/instructions/VECADD} raises no event of its own. An unsigned carry or a signed
 overflow of the addition raises no event.

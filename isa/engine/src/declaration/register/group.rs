@@ -9,8 +9,7 @@ use bedrock_declaration::value::text::Latex as LatexText;
 
 use crate::declaration::register::Register;
 
-#[declaration]
-#[yaml(file = "group.yaml")]
+#[declaration(referable)]
 pub struct Group {
     #[yaml(key = "title")]
     title: LatexText,
@@ -18,9 +17,10 @@ pub struct Group {
     description: LatexText,
     #[yaml(key = "width")]
     width: Width,
+    #[members]
     #[yaml(key = "fields")]
     fields: Option<ListCollection<TableField<Register>>>,
-    #[child(list = "register.yaml")]
+    #[child(list = "register.yaml", item = "register.yaml")]
     registers: DirectoryCollection<Register, FormatText<Range<Integer>>>,
 }
 

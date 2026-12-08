@@ -17,15 +17,15 @@ The documents have three kinds of LaTeX. YAML values of type `text::Latex` hold 
 - `\BedrockChapter` inputs the chapter and then the sections the extensions add to it, in the order of the list. The ISA root puts the chapters the extensions add after `field_index`, in the appendix (`\BedrockExtensionChapters`). A section declared for a chapter the root does not name raises `\PackageError` at the end of the document.
 - The generator writes data files only:
   - the list of extensions;
-  - a table from each data path to its label and the text it shows, which `\BedrockRef` looks up as a LaTeX command;
+  - a map from each data path to its label and the text it shows, which `\BedrockRef` looks up as a LaTeX command;
   - a file for each fragment, which `\BedrockFragment` inputs.
 - A fragment that shows an item inputs the item's own TeX file, from the directory its YAML was read in, without reading it. Data gives the order of items; the TeX gives the order of chapters.
 - LaTeX resolves `\nameref` by its own labels. A generated fragment may give a table or figure a label made from its data path, so any TeX can refer to it.
-- Checks: `\BedrockRef` to a path not in the table raises `\PackageError`; the build fails on an undefined reference in the LaTeX log; a TeX file that the `-recorder` list (`.fls`) does not name is unused.
+- Checks: `\BedrockRef` to a path not in the map raises `\PackageError`; the build fails on an undefined reference in the LaTeX log; a TeX file that the `-recorder` list (`.fls`) does not name is unused.
 
 Decided by the user: the YAML untouched, the TeX holding the order from start to end, and `\BedrockRef` resolved through a document back end ("yaml은 안 건들고 tex가 순서부터 쭉 알아서 가지고 처음부터 끝까지 만들고 BedrockRef로 문서 백엔드 통해서 붙이는 식"); every TeX file on the document's side, though the item prose sits beside the data, since the two need not be separable ("조금 찝찝해도 그렇게 갈까 어차피 뗄 수 있어야 하는 것도 아니고"); one root for each of the three documents; each extension declaring its own sections, after the user questioned a root that imports the chapter files inside the extensions ("확장 안의 챕터들도 임포트하는 거 같거든 이거 맞을까"); the list of extensions assembled by the document back end once the front end is complete ("정확히는 프론트엔드가 완성된 뒤에"); the root named `document.tex`. Where the generated files and the output go is not decided.
 
-The builder's calls: the macro names; `\subimport` paths relative to the file that names them; the extensions' chapters after `field_index`, where the deleted generator put them; the generator writing a reference table and fragment files instead of rewriting the TeX; `\subimport` from the `import` package; the checks.
+The builder's calls: the macro names; `\subimport` paths relative to the file that names them; the extensions' chapters after `field_index`, where the deleted generator put them; the generator writing a reference map and fragment files instead of rewriting the TeX; `\subimport` from the `import` package; the checks.
 
 ## Options considered
 
@@ -49,7 +49,7 @@ How chapters and extension sections are found:
 
 How `\BedrockRef` gets its data:
 
-| Criterion | The generator writes a reference table and fragment files | The generator rewrites copies of the TeX |
+| Criterion | The generator writes a reference map and fragment files | The generator rewrites copies of the TeX |
 |---|---|---|
 | The TeX compiled | The sources | Copies |
 | The generator | Knows no TeX syntax | Parses and rewrites TeX |
@@ -66,5 +66,5 @@ Who owns the item prose:
 
 - The real-data test counts YAML files only.
 - `isa/chapters.tex`, `elf/chapters.tex` and `c/abi/chapters.tex` are replaced by the roots. `\BedrockChapter` takes the chapter's directory and name.
-- Until the document back end writes the list of extensions and the reference table, no document builds.
+- Until the document back end writes the list of extensions and the reference map, no document builds.
 - The chapters stay in each root's `chapters/` (`isa/chapters/`, `elf/chapters/`, `c/abi/chapters/`), and an extension's in `isa/extensions/<X>/chapters/`. Their file names carry no number: the root is the only place that gives their order (decided by the user: the chapter files moved beside their data moved back, "tex 옮긴 거 되돌리자", and no numbers, "번호 없이").

@@ -93,10 +93,10 @@ the symbol in the slot before it publishes the slot, and the slot does not chang
 \BedrockRef{isa/registers/SEGMENT/CS}.
 
 A call through a PLT entry keeps these registers unchanged: \BedrockRef{isa/registers/GENERAL/R0} through
-\BedrockRef{isa/registers/GENERAL/R7}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F0} through
-\BedrockRef{isa/extensions/FP/registers/FLOAT/F7}, \BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V0} through
-\BedrockRef{isa/extensions/VECTOR/registers/VECTOR/V7}, \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P0}
-through \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE/P3}, \BedrockRef{isa/registers/STATE/FLAGS} and every
+\BedrockRef{isa/registers/GENERAL/R7}, \BedrockRef{isa/registers/FLOAT/F0} through
+\BedrockRef{isa/registers/FLOAT/F7}, \BedrockRef{isa/registers/VECTOR/V0} through
+\BedrockRef{isa/registers/VECTOR/V7}, \BedrockRef{isa/registers/PREDICATE/P0}
+through \BedrockRef{isa/registers/PREDICATE/P3}, \BedrockRef{isa/registers/STATE/FLAGS} and every
 segment register.
 
 \subsection{GOT Relaxation}\label{bedrock-section:dynamic_linking:got-relaxation}
@@ -132,23 +132,23 @@ When no reference to the GOT slot of a symbol remains after relaxation, a static
 \subsection{Landing Requirements}\label{bedrock-section:dynamic_linking:landing-requirements}
 
 In an object with \texttt{GNU\_PROPERTY\_BEDROCK\_FEATURE\_1\_CFI}, each address that an indirect control transfer can
-reach starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND}. The following rules apply to these instructions:
+reach starts with \BedrockRef{isa/instructions/CFILAND}. The following rules apply to these instructions:
 \begin{itemize}
-\item The producer of a relocatable object puts \BedrockRef{isa/extensions/CFI/instructions/CFILAND} at each address
+\item The producer of a relocatable object puts \BedrockRef{isa/instructions/CFILAND} at each address
 that an indirect control transfer of the same object reaches. It also puts one at each address that leaves the object.
 The addresses that leave the object include the address of each symbol that a static linker can put in
 \texttt{.dynsym}.
 \item The resolver or the fast function that the function slot of a TLS descriptor names starts with
-\BedrockRef{isa/extensions/CFI/instructions/CFILAND}. This rule also applies to a function that only the loader
+\BedrockRef{isa/instructions/CFILAND}. This rule also applies to a function that only the loader
 defines.
 \item A static linker makes each PLT entry in the CFI form of \nameref{bedrock-section:dynamic_linking:plt-layout}.
 \item When an indirect control transfer can reach a veneer of a static linker, that veneer starts with
-\BedrockRef{isa/extensions/CFI/instructions/CFILAND}.
+\BedrockRef{isa/instructions/CFILAND}.
 \item When a veneer of a static linker reaches a target in the same image with an indirect control transfer, and that
-target does not start with \BedrockRef{isa/extensions/CFI/instructions/CFILAND}, the static linker makes a second
-veneer. The second veneer starts with \BedrockRef{isa/extensions/CFI/instructions/CFILAND} and reaches the target with
+target does not start with \BedrockRef{isa/instructions/CFILAND}, the static linker makes a second
+veneer. The second veneer starts with \BedrockRef{isa/instructions/CFILAND} and reaches the target with
 a direct control transfer. The first veneer reaches the second veneer in place of the target.
 \end{itemize}
 When a static linker proves that no indirect control transfer reaches the address of a
-\BedrockRef{isa/extensions/CFI/instructions/CFILAND}, it may replace that
-\BedrockRef{isa/extensions/CFI/instructions/CFILAND} with a \BedrockRef{isa/instructions/NOP}.
+\BedrockRef{isa/instructions/CFILAND}, it may replace that
+\BedrockRef{isa/instructions/CFILAND} with a \BedrockRef{isa/instructions/NOP}.

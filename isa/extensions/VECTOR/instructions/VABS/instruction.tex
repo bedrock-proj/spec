@@ -1,12 +1,12 @@
 \BedrockSemanticsItem{Effect}
-For each active element of $n$ bits, \BedrockRef{isa/extensions/VECTOR/instructions/VABS} reads the element as a signed
+For each active element of $n$ bits, \BedrockRef{isa/instructions/VABS} reads the element as a signed
 integer $x$. The result is $-x$ modulo $2^{n}$ when $x$ is negative, and $x$ when $x$ is zero or positive. As an
 unsigned integer, the $n$-bit result is $|x|$ for every $x$. For the least signed value $x = -2^{n-1}$, the result is
-the value that \BedrockRef{isa/extensions/VECTOR/instructions/VABS} reads, which is negative as a signed integer. In the
-form \BedrockRef{isa/extensions/VECTOR/instructions/VABS} \texttt{Pn, Vn},
-\BedrockRef{isa/extensions/VECTOR/instructions/VABS} reads the elements of \texttt{dst} and writes the results back to
-\texttt{dst}. In the other forms, \BedrockRef{isa/extensions/VECTOR/instructions/VABS} reads the elements of
-\texttt{src} and writes the results to \texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VABS} reads the
+the value that \BedrockRef{isa/instructions/VABS} reads, which is negative as a signed integer. In the
+form \BedrockRef{isa/instructions/VABS} \texttt{Pn, Vn},
+\BedrockRef{isa/instructions/VABS} reads the elements of \texttt{dst} and writes the results back to
+\texttt{dst}. In the other forms, \BedrockRef{isa/instructions/VABS} reads the elements of
+\texttt{src} and writes the results to \texttt{dst}. \BedrockRef{isa/instructions/VABS} reads the
 elements before it writes \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -19,7 +19,7 @@ active elements. An inactive element follows the rules of the \nameref{bedrock-s
 For example, when VLEN is 128 and the size is \texttt{L}, \texttt{govern} has bits 0 and 8 set. Elements 0 and 2 are
 active. \texttt{src} holds the elements \texttt{0xFFFFFFFE}, \texttt{0x11111111}, \texttt{0x80000000} and
 \texttt{0x22222222}. \texttt{dst} holds \texttt{0x12345678} in every element. Element 0 holds $-2$, and element 2 holds
-the least signed value $-2^{31}$. \BedrockRef{isa/extensions/VECTOR/instructions/VABS} writes \texttt{0x00000002},
+the least signed value $-2^{31}$. \BedrockRef{isa/instructions/VABS} writes \texttt{0x00000002},
 \texttt{0x12345678}, \texttt{0x80000000} and \texttt{0x12345678}.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -35,12 +35,12 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VABS} raises no event of its own. A memory operand raises the events of
+\BedrockRef{isa/instructions/VABS} raises no event of its own. A memory operand raises the events of
 the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand
 accesses. A memory operand with an active element in MMIO raises
 \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
-\BedrockRef{isa/extensions/VECTOR/instructions/VABS} accesses memory, as the
+\BedrockRef{isa/instructions/VABS} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event,
-\BedrockRef{isa/extensions/VECTOR/instructions/VABS} changes no state. When the store of \texttt{dst} raises an event,
+\BedrockRef{isa/instructions/VABS} changes no state. When the store of \texttt{dst} raises an event,
 no element of the memory changes.

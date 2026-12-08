@@ -23,6 +23,13 @@ pub trait FromFields: Sized {
             None => Err(Failure::at(fields.record(), context, Kind::MissingPart).into()),
         }
     }
+
+    /// Whether `fields` write every key this type requires: an item that does is read as the
+    /// type, and any other as its addition (0092). What it writes wrongly is left to reading.
+    #[must_use]
+    fn writes_required(_fields: &Fields<'_>, _context: &Context) -> bool {
+        true
+    }
 }
 
 impl FromFields for () {
@@ -34,6 +41,7 @@ impl FromFields for () {
     }
 }
 
+/// An optional part requires nothing.
 impl<T: FromFields> FromFields for Option<T> {
     fn read_fields(
         fields: &mut Fields<'_>,

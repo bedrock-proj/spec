@@ -11,11 +11,11 @@ operands:
   govern:
     description: 'The governing predicate. It selects the active elements.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   src:
     description: 'The elements that VREDXOR combines.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: size
   dst:
     description: 'The general register that receives the result.'
@@ -56,5 +56,5 @@ forms:
       e:
         operand: src
         kind: ea
-        profile: !ref isa/extensions/VECTOR/ea/VEA
+        profile: !ref isa/ea/VEA
     syntax: "VREDXOR.{size} {govern}, {src}, {dst}"

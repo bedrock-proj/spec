@@ -1,4 +1,5 @@
 pub mod any_field;
+pub mod any_table;
 pub mod entry;
 pub mod field;
 
@@ -9,8 +10,10 @@ use crate::table::field::Field;
 
 #[declaration]
 pub struct Table<Item> {
+    #[members]
     #[yaml(key = "fields")]
     fields: ListCollection<Field<Item>>,
+    #[members]
     #[yaml(key = "table")]
     table: ListCollection<Item>,
 }

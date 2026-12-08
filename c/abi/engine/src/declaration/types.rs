@@ -7,6 +7,7 @@ use crate::declaration::types::r#type::Type;
 
 #[declaration]
 pub struct Types {
+    #[members]
     #[yaml(key = "types")]
     types: ListCollection<Type>,
 }

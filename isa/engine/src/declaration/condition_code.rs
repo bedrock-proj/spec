@@ -17,4 +17,8 @@ pub struct ConditionCode {
     description: LatexText,
 }
 
-impl Entry for ConditionCode {}
+impl Entry for ConditionCode {
+    fn codes(&self) -> Option<&Map<TableField<Self>, FieldValue>> {
+        Some(self.encoding())
+    }
+}

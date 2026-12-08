@@ -6,8 +6,8 @@ use bedrock_declaration::declaration;
 use crate::declaration::trigger::slot::Slot;
 
 #[declaration]
-#[yaml(file = "trigger.yaml")]
 pub struct Trigger {
+    #[members]
     #[yaml(key = "slots")]
     slots: ListCollection<Slot>,
 }

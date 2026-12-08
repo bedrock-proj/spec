@@ -10,31 +10,45 @@ use crate::failure::kind::Kind;
 use crate::reading::context::Context;
 use crate::reading::from_yaml::FromYaml;
 use crate::value::bit_pattern::bit::Bit;
-use crate::value::letter::LetterLiteral;
+use crate::value::letter::Letter;
 
 #[declaration(scalar)]
 pub struct BitPattern {
     bits: Vec<Bit>,
 }
 
-impl FromYaml for BitPatternLiteral {
+impl FromYaml for BitPattern {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
         let (text, _) = context.untagged_scalar(yaml)?;
-        text.chars()
-            .map(|character| match character {
-                '0' => Ok(Bit::Zero),
-                '1' => Ok(Bit::One),
-                '_' => Ok(Bit::Blank),
-                _ => LetterLiteral::of(character)
-                    .map(Bit::Letter)
-                    .ok_or_else(|| Failure::at(yaml, context, Kind::Bit(character)).into()),
+        let spans = context.character_spans(yaml)?;
+        let mut failures = Failures::default();
+        let bits = text
+            .chars()
+            .zip(spans)
+            .filter_map(|(character, span)| {
+                let place = context.place_of(span);
+                match character {
+                    '0' => Some(Bit::Zero(place)),
+                    '1' => Some(Bit::One(place)),
+                    '_' => Some(Bit::Blank(place)),
+                    _ => Letter::of(character, place.clone())
+                        .map(Bit::Letter)
+                        .or_else(|| {
+                            failures.push(Failure::new(Kind::Bit(character), Some(place)));
+                            None
+                        }),
+                }
             })
-            .collect::<Result<_, Failures>>()
-            .map(|bits| Self { bits })
+            .collect();
+        failures.into_result().map(|()| Self {
+            bits,
+            place: context.place(yaml),
+        })
     }
 }
 
-/// A fragment's pattern writes letters in the blank bits (0071).
+/// An addition's pattern writes letters in the blank bits (0071).
 impl Augmentable for BitPattern {
     type Addition = BitPattern;
+    type AdditionField = Option<Self::Addition>;
 }

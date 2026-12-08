@@ -20,11 +20,11 @@ operands:
   src:
     description: 'The value that FMOVcc copies.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
   dst:
     description: 'The location that receives the copy when the condition is true.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11111000101000ccccssssdddd"
@@ -52,7 +52,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       c:
         operand: cc
         kind: table
@@ -60,7 +60,7 @@ forms:
       e:
         operand: src
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
         width: size
       d:
         operand: dst
@@ -77,7 +77,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       c:
         operand: cc
         kind: table
@@ -89,7 +89,7 @@ forms:
       e:
         operand: dst
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
         width: size
         excluded: [!ref ./IMM]
     syntax: "FMOV{cc}.{size} {src}, {dst}"

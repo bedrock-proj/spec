@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
-For each active element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VPERM} reads element $i$ of \texttt{src} as
-an unsigned integer $j$. When $j$ is less than the element count, \BedrockRef{isa/extensions/VECTOR/instructions/VPERM}
+For each active element $i$, \BedrockRef{isa/instructions/VPERM} reads element $i$ of \texttt{src} as
+an unsigned integer $j$. When $j$ is less than the element count, \BedrockRef{isa/instructions/VPERM}
 writes element $j$ of the old \texttt{dst} to element $i$ of \texttt{dst}. Otherwise, it writes 0 to element $i$ of
-\texttt{dst}. \BedrockRef{isa/extensions/VECTOR/instructions/VPERM} reads every element of \texttt{src} and of
+\texttt{dst}. \BedrockRef{isa/instructions/VPERM} reads every element of \texttt{src} and of
 \texttt{dst} before it writes any element of \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -15,9 +15,9 @@ active elements. An inactive element follows the rules of the \nameref{bedrock-s
 For example, when VLEN is 128 and the size is \texttt{L}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
 are active, and element 3 is inactive. The old \texttt{dst} holds the elements \texttt{0x11111111}, \texttt{0x22222222},
 \texttt{0x33333333} and \texttt{0x44444444}. \texttt{src} holds the indices 3, 0, 4 and 1.
-\BedrockRef{isa/extensions/VECTOR/instructions/VPERM} writes \texttt{0x44444444} and \texttt{0x11111111} to elements 0
+\BedrockRef{isa/instructions/VPERM} writes \texttt{0x44444444} and \texttt{0x11111111} to elements 0
 and 1. The index 4 of element 2 is not less than the element count 4, so
-\BedrockRef{isa/extensions/VECTOR/instructions/VPERM} writes 0 to element 2. Element 3 keeps \texttt{0x44444444}.
+\BedrockRef{isa/instructions/VPERM} writes 0 to element 2. Element 3 keeps \texttt{0x44444444}.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VPERM} raises no event of its own.
+\BedrockRef{isa/instructions/VPERM} raises no event of its own.

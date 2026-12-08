@@ -10,6 +10,6 @@ places:
     instructions:
       - !ref isa/instructions/JMP
       - !ref isa/instructions/Jcc
-      - !ref isa/extensions/VECTOR/instructions/BPANY
-      - !ref isa/extensions/VECTOR/instructions/BPALL
-      - !ref isa/extensions/VECTOR/instructions/BPNONE
+      - !ref isa/instructions/BPANY
+      - !ref isa/instructions/BPALL
+      - !ref isa/instructions/BPNONE

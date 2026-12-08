@@ -8,7 +8,6 @@ use crate::declaration::helper::operator::Operator;
 use crate::declaration::types::r#type::Type;
 
 #[declaration]
-#[yaml(file = "helper.yaml")]
 pub struct Helper {
     #[yaml(key = "description")]
     description: LatexText,

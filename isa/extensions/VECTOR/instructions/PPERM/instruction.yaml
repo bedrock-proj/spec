@@ -14,12 +14,12 @@ operands:
   index:
     description: 'The vector register whose elements select the source predicate element of each result element.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: size
   dst:
     description: 'The predicate that PPERM permutes, and the predicate register that receives the result.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
 forms:
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "11111010001000zz1ppppvvvvv"

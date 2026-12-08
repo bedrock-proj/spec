@@ -14,8 +14,8 @@ follows the rules of unwind information in \nameref{bedrock-section:calling_conv
 
 A C call uses \BedrockRef{isa/instructions/CALL}, and the callee returns with \BedrockRef{isa/instructions/RET}. A
 caller that knows that the callee makes no call can use \BedrockRef{isa/instructions/FCALL}. When the executable image
-has \texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION\_PROTECTED}, a caller uses \BedrockRef{isa/extensions/CFI/instructions/PCALL}
-in place of \texttt{CALL} and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} in place of \texttt{FCALL}.
+has \texttt{GNU\_PROPERTY\_BEDROCK\_CONTINUATION\_PROTECTED}, a caller uses \BedrockRef{isa/instructions/PCALL}
+in place of \texttt{CALL} and \BedrockRef{isa/instructions/FPCALL} in place of \texttt{FCALL}.
 \texttt{RET} returns from a function that any of these instructions entered. At the entry of a function that
 \texttt{CALL} or \texttt{PCALL} entered, and after every return, \BedrockRef{isa/registers/LINK/LPA#A} is 0. A
 function that \texttt{FCALL} or \texttt{FPCALL} entered makes no call, so it keeps
@@ -36,7 +36,7 @@ argument hold unspecified values.
 
 \BedrockFragment{isa/stack_records/NEAR_RETURN}{callee_entry}
 
-\BedrockFragment{isa/extensions/CFI/stack_records/PROTECTED_NEAR_RETURN}{callee_entry}
+\BedrockFragment{isa/stack_records/PROTECTED_NEAR_RETURN}{callee_entry}
 
 Between call boundaries, a function keeps \texttt{SP} at a multiple of 8, and an object with a declared alignment of 16
 or more keeps that alignment. The red zone and the fixed area for outgoing arguments have 0 bytes. A callee that

@@ -1,3 +1,5 @@
+pub mod any_role;
+
 use bedrock_declaration::declaration;
 
 use crate::declaration::register::Register;

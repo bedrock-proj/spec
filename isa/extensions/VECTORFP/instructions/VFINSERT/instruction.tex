@@ -1,14 +1,14 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} reads \texttt{index} as an unsigned 64-bit integer $j$. When
-$j$ is less than the element count, \BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} writes the value of
+\BedrockRef{isa/instructions/VFINSERT} reads \texttt{index} as an unsigned 64-bit integer $j$. When
+$j$ is less than the element count, \BedrockRef{isa/instructions/VFINSERT} writes the value of
 \texttt{src} in the format that \texttt{size} selects to element $j$ of \texttt{dst}.
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} reads that value from the bits of \texttt{src} that the
-\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size. Every other element of \texttt{dst} keeps its value.
+\BedrockRef{isa/instructions/VFINSERT} reads that value from the bits of \texttt{src} that the
+\BedrockRef{isa/registers/FLOAT} gives for that size. Every other element of \texttt{dst} keeps its value.
 A write of a vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, when VLEN is 256 and the size is \texttt{S}, the element count is 8. When \texttt{index} holds 7 and the
 \texttt{S} value of \texttt{src} is 1.5 (\texttt{0x3FC00000}),
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} writes \texttt{0x3FC00000} to element 7 of \texttt{dst}.
+\BedrockRef{isa/instructions/VFINSERT} writes \texttt{0x3FC00000} to element 7 of \texttt{dst}.
 Elements 0 through 6 keep their values.
 
 \BedrockSemanticsItem{Elements}
@@ -17,13 +17,13 @@ The element size is \texttt{size}. The element count depends on the VLEN that
 section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} copies bits. It applies no step of the
+\BedrockRef{isa/instructions/VFINSERT} copies bits. It applies no step of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
 chapter. It generates no cause and does not change \BedrockRef{isa/registers/STATE/FFLAGS}.
 
 \BedrockSemanticsItem{Events}
 An index $j$ that is not less than the element count raises
 \BedrockRef{isa/event/EXCEPTION/VECTOR_ELEMENT_INDEX_OUT_OF_RANGE}. In that case,
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFINSERT} changes no state.
+\BedrockRef{isa/instructions/VFINSERT} changes no state.
 
 For example, when VLEN is 256 and the size is \texttt{S}, the index 8 raises the event.

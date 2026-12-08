@@ -6,6 +6,8 @@ pub enum Choice {
     Word(LitStr),
     /// A key the mapping writes (0038).
     Key(LitStr),
+    /// A `!ref`: the variant holds a reference to a declaration of another type.
+    Reference,
     /// Nothing: the variant takes what no other one takes.
     Other,
 }
@@ -33,9 +35,12 @@ pub fn variants(item: &ItemEnum) -> Result<Vec<Variant>> {
                         } else if meta.path.is_ident("key") {
                             choice = Choice::Key(meta.value()?.parse()?);
                             Ok(())
+                        } else if meta.path.is_ident("reference") {
+                            choice = Choice::Reference;
+                            Ok(())
                         } else {
                             Err(meta.error(
-                                "a variant takes `#[yaml(word = ...)]` or `#[yaml(key = ...)]`",
+                                "a variant takes `#[yaml(word = ...)]`, `#[yaml(key = ...)]` or `#[yaml(reference)]`",
                             ))
                         }
                     })?;

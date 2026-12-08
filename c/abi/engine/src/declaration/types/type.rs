@@ -5,7 +5,7 @@ use bedrock_declaration::value::name::Name;
 
 use crate::declaration::registers::r#return::class::Class as ReturnClass;
 
-#[declaration]
+#[declaration(referable)]
 pub struct Type {
     #[yaml(key = "aliases")]
     aliases: Option<OrderedList<Name>>,

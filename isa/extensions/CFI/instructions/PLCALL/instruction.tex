@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/CFI/instructions/PLCALL} takes these steps in order:
+\BedrockRef{isa/instructions/PLCALL} takes these steps in order:
 \begin{enumerate}
 \item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} while
-\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero.
+\BedrockRef{isa/registers/LINK_KEY/LKH}:\BedrockRef{isa/registers/LINK_KEY/LKL} is zero.
 \item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} while
 \BedrockRef{isa/registers/LINK/LPA#A} is 1, which means that a resident continuation is active.
 \item It reads \texttt{target} as the new \texttt{PC} and the whole value of \texttt{segment} as the new
@@ -11,32 +11,32 @@ control-target value, as the \nameref{bedrock-section:effective_address:profiles
 \nameref{bedrock-chapter:effective_address} chapter gives.
 \item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} when the new \texttt{CS} value is a
 reserved segment value.
-\item It writes a \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN} to stack memory and
+\item It writes a \BedrockRef{isa/stack_records/PROTECTED_LONG_RETURN} to stack memory and
 decrements \texttt{SP} by 24. The record holds the address of the next instruction and the old \texttt{CS} value as
 the continuation. It also holds the PA of that continuation in the long-return domain, bound to \texttt{SS} and to the
-decremented \texttt{SP}, as the \BedrockRef{isa/extensions/CFI/registers/LINK_KEY} description gives. The PA fills
+decremented \texttt{SP}, as the \BedrockRef{isa/registers/LINK_KEY} description gives. The PA fills
 bits 62 through 0 of its slot, and bit 63 is 0.
 \item It writes the new \texttt{CS} value to \BedrockRef{isa/registers/SEGMENT/CS} and the new \texttt{PC}.
 \end{enumerate}
-\BedrockRef{isa/extensions/CFI/instructions/PLCALL} takes steps 1 and 2 before it accesses an operand or stack memory. The transfer is an indirect transfer, which the
+\BedrockRef{isa/instructions/PLCALL} takes steps 1 and 2 before it accesses an operand or stack memory. The transfer is an indirect transfer, which the
 \nameref{bedrock-section:instruction_execution:cfi-landing-checks} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter checks.
 
 For example, \texttt{SP} holds \texttt{0x8000} and \BedrockRef{isa/registers/SEGMENT/CS} holds the segment value $c_0$.
-\BedrockRef{isa/extensions/CFI/instructions/PLCALL} with the register \texttt{segment} \texttt{R3} and the register
+\BedrockRef{isa/instructions/PLCALL} with the register \texttt{segment} \texttt{R3} and the register
 \texttt{target} \texttt{R4} is at
 \texttt{0x1000}, and this form is 3 bytes long. \texttt{R3} holds a segment value $c_1$ that is not reserved, and
-\texttt{R4} holds \texttt{0x5000}. \BedrockRef{isa/extensions/CFI/instructions/PLCALL} writes the record to the
+\texttt{R4} holds \texttt{0x5000}. \BedrockRef{isa/instructions/PLCALL} writes the record to the
 addresses \texttt{0x7FE8} through \texttt{0x7FFF}.
 Its \texttt{PC} slot holds \texttt{0x1003}, its \texttt{CS} slot holds $c_0$, and its \texttt{PA} slot holds the PA of
 \texttt{0x1003} and $c_0$ bound to \texttt{SS} and \texttt{0x7FE8}. \texttt{SP} then holds \texttt{0x7FE8},
 \BedrockRef{isa/registers/SEGMENT/CS} holds $c_1$, and the \texttt{PC} is \texttt{0x5000}. When \texttt{R3} holds a
-reserved segment value, \BedrockRef{isa/extensions/CFI/instructions/PLCALL} raises
+reserved segment value, \BedrockRef{isa/instructions/PLCALL} raises
 \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} and writes no byte
 of the record.
 
 \BedrockSemanticsItem{Memory Accesses}
-\BedrockRef{isa/extensions/CFI/instructions/PLCALL} writes the record to stack memory, as the
+\BedrockRef{isa/instructions/PLCALL} writes the record to stack memory, as the
 \nameref{bedrock-section:instruction_execution:stack-memory} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives, with one store of 24 bytes. A memory form of
 \texttt{target} is one load of 8
@@ -50,7 +50,7 @@ their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them
 with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/CFI/instructions/PLCALL} raises
+\BedrockRef{isa/instructions/PLCALL} raises
 \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item, and
 \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} for a reserved new \texttt{CS} value. The load of a
 memory
@@ -58,7 +58,7 @@ memory
 \nameref{bedrock-chapter:address_translation} chapter gives. The 24-byte store of the record in MMIO raises
 \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/extensions/CFI/instructions/PLCALL} raises an
+\nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/instructions/PLCALL} raises an
 event, it writes no byte of the record and changes no register. The fetch at the new \texttt{PC} checks the new
 \texttt{PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the

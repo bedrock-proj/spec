@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} transfers control when at least one bit of the packed predicate
+\BedrockRef{isa/instructions/BPANY} transfers control when at least one bit of the packed predicate
 value of \texttt{src} is 1. Otherwise \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction, and
-\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} does not read \texttt{target}. Only the VLEN/8 bits of the packed
+\BedrockRef{isa/instructions/BPANY} does not read \texttt{target}. Only the VLEN/8 bits of the packed
 predicate value take part. The bits of \texttt{src} at VLEN/8 and above do not. A relative \texttt{target} gives the new
 \BedrockRef{isa/registers/SPECIAL/PC} as the address of this instruction plus its signed displacement. An EA
 \texttt{target} gives the new \BedrockRef{isa/registers/SPECIAL/PC} as its control-target value, as the
@@ -13,18 +13,18 @@ predicate value take part. The bits of \texttt{src} at VLEN/8 and above do not. 
 \nameref{bedrock-chapter:instruction_execution} chapter gives the write of \BedrockRef{isa/registers/SPECIAL/PC}.
 
 For example, when VLEN is 64, MAX\_VLEN is 128 and \texttt{src} holds \texttt{0x0002},
-\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} transfers control. When \texttt{src} holds \texttt{0x0100}, the
+\BedrockRef{isa/instructions/BPANY} transfers control. When \texttt{src} holds \texttt{0x0100}, the
 only set bit is bit 8, which is at VLEN/8. \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction.
 
 \BedrockSemanticsItem{Elements}
-\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} has no element size and no governing predicate.
+\BedrockRef{isa/instructions/BPANY} has no element size and no governing predicate.
 \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
 \BedrockSemanticsItem{Memory Accesses}
-When \BedrockRef{isa/extensions/VECTOR/instructions/BPANY} transfers control and \texttt{target} is a memory form,
-\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} reads the 8-byte target with one load. The
+When \BedrockRef{isa/instructions/BPANY} transfers control and \texttt{target} is a memory form,
+\BedrockRef{isa/instructions/BPANY} reads the 8-byte target with one load. The
 access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
 the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -33,7 +33,7 @@ gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment}
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/BPANY} raises no event of its own. The load of a memory \texttt{target}
+\BedrockRef{isa/instructions/BPANY} raises no event of its own. The load of a memory \texttt{target}
 raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. When the load
 raises an event, \BedrockRef{isa/registers/SPECIAL/PC} does not change. The fetch at the new
 \BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}. A fault of that fetch is an

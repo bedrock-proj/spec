@@ -1,27 +1,27 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FP/instructions/FCLASS} reads \texttt{src} in the format that \texttt{size} selects, from the
+\BedrockRef{isa/instructions/FCLASS} reads \texttt{src} in the format that \texttt{size} selects, from the
 bits of the register that the \nameref{bedrock-section:data_formats:floating-point-values-in-registers-and-memory}
 section of the \nameref{bedrock-chapter:data_formats} chapter gives. It finds the class of the value, as the
 \nameref{bedrock-section:data_formats:value-classes} section of the \nameref{bedrock-chapter:data_formats} chapter
-defines it. \BedrockRef{isa/extensions/FP/instructions/FCLASS} writes the floating-point class bitmap of the value to
+defines it. \BedrockRef{isa/instructions/FCLASS} writes the floating-point class bitmap of the value to
 \texttt{dst}, zero-extended to 64 bits.
 
 A class other than a NaN has one bit in the bitmap for $S = 0$ and one bit for $S = 1$. A quiet NaN and a signaling NaN
 each have one bit for both signs. In the bitmap of a value, the bit of its class and sign is 1 and every other bit is 0.
 The figure and the table give the position of each bit.
-\BedrockFragment{isa/extensions/FP/data_formats/CLASS_BITMAP}{layout}
+\BedrockFragment{isa/data_formats/CLASS_BITMAP}{layout}
 
 For example, when \texttt{FCLASS.S} reads the \texttt{S} value \texttt{0x80000000}, $E$ and $T$ are 0 and $S$ is 1. The
-value is a negative zero. \BedrockRef{isa/extensions/FP/instructions/FCLASS} writes \texttt{0x0000000000000008}, in
+value is a negative zero. \BedrockRef{isa/instructions/FCLASS} writes \texttt{0x0000000000000008}, in
 which only \texttt{NZERO} is 1.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FP/instructions/FCLASS} classifies the encoding of \texttt{src} as it is. It does not apply
+\BedrockRef{isa/instructions/FCLASS} classifies the encoding of \texttt{src} as it is. It does not apply
 the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
 \nameref{bedrock-chapter:data_formats} chapter. No mode in \BedrockRef{isa/registers/STATE/FSTATUS} changes the result.
 A signaling NaN \texttt{src} generates no exception cause. For example, when
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FP/instructions/FCLASS} still classifies a
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/instructions/FCLASS} still classifies a
 subnormal \texttt{src} as a subnormal value.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/FP/instructions/FCLASS} raises no event of its own.
+\BedrockRef{isa/instructions/FCLASS} raises no event of its own.

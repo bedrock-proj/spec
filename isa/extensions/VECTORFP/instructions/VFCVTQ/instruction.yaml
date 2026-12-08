@@ -24,16 +24,16 @@ operands:
   govern:
     description: 'The governing predicate. It selects the active elements.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   src:
     description: 'The vector register whose floating-point values VFCVTQ converts.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: size
   dst:
     description: 'The vector register that receives the signed integers.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: !ref isa/size#Q
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG
@@ -42,7 +42,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_HSD
+        table: !ref isa/size#SIZE_HSD
       p:
         operand: govern
         kind: register

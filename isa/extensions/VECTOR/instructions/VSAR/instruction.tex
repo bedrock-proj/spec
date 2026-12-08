@@ -1,10 +1,10 @@
 \BedrockSemanticsItem{Effect}
 An immediate \texttt{count} gives the count of every element. A vector or memory \texttt{count} gives the count of each
 element in the element of \texttt{count} with the same index. For each active element,
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAR} reads the low 6 bits of the count as an unsigned integer. The
-amount is that value modulo the element size in bits. \BedrockRef{isa/extensions/VECTOR/instructions/VSAR} shifts the
+\BedrockRef{isa/instructions/VSAR} reads the low 6 bits of the count as an unsigned integer. The
+amount is that value modulo the element size in bits. \BedrockRef{isa/instructions/VSAR} shifts the
 element of \texttt{dst} right by the amount and fills the vacated high bits with the sign bit of the element.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAR} reads \texttt{dst} and \texttt{count} before it writes
+\BedrockRef{isa/instructions/VSAR} reads \texttt{dst} and \texttt{count} before it writes
 \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -18,7 +18,7 @@ For example, when VLEN is 128 and the size is \texttt{L}, \texttt{govern} has bi
 are active, and element 3 is inactive. \texttt{dst} holds the elements \texttt{0x80000001}, \texttt{0x0000FFFF},
 \texttt{0x12345678} and \texttt{0x22222222}. A vector \texttt{count} holds 1, 33, 64 and 4. The amounts of elements 0, 1
 and 2 are 1, 1 and 0, because 33 modulo 32 is 1 and the low 6 bits of 64 are 0.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAR} writes \texttt{0xC0000000}, \texttt{0x00007FFF} and
+\BedrockRef{isa/instructions/VSAR} writes \texttt{0xC0000000}, \texttt{0x00007FFF} and
 \texttt{0x12345678} to elements 0, 1 and 2. Element 3 keeps \texttt{0x22222222}. When the size is \texttt{W} and the
 immediate \texttt{count} is 35, every active element has the amount 3.
 
@@ -38,12 +38,12 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAR} raises no event of its own. A memory operand raises the events of
+\BedrockRef{isa/instructions/VSAR} raises no event of its own. A memory operand raises the events of
 the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand
 accesses. A memory operand with an active element in MMIO raises
 \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAR} accesses memory, as the
+\BedrockRef{isa/instructions/VSAR} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When a load raises an event,
-\BedrockRef{isa/extensions/VECTOR/instructions/VSAR} changes no state. When the store of \texttt{dst} raises an event,
+\BedrockRef{isa/instructions/VSAR} changes no state. When the store of \texttt{dst} raises an event,
 no element of the memory changes.

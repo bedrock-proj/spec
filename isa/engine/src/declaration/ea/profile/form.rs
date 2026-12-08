@@ -14,7 +14,6 @@ use crate::declaration::ea::profile::form::field::Field;
 use crate::declaration::ea::profile::form::variant::Variant;
 
 #[declaration]
-#[yaml(file = "form.yaml")]
 pub struct Form<Kind = kind::Kind> {
     #[yaml(key = "title")]
     title: LatexText,
@@ -24,6 +23,7 @@ pub struct Form<Kind = kind::Kind> {
     kind: Kind,
     #[yaml(key = "role")]
     role: Option<Role>,
+    #[members]
     #[yaml(key = "fields")]
     fields: Option<MapCollection<Field>>,
     #[yaml(key = "address")]

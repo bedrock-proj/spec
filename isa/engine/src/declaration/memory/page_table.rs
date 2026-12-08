@@ -12,7 +12,6 @@ use crate::declaration::memory::page_table::format::Format;
 use crate::declaration::memory::page_table::linear_address::LinearAddress;
 
 #[declaration]
-#[yaml(file = "page_table.yaml")]
 pub struct PageTable {
     #[yaml(key = "root")]
     root: LayoutField,
@@ -20,6 +19,7 @@ pub struct PageTable {
     linear_address: LinearAddress,
     #[yaml(key = "formats")]
     formats: ListCollection<Format>,
+    #[members]
     #[yaml(key = "descriptors")]
     descriptors: MapCollection<Descriptor>,
 }

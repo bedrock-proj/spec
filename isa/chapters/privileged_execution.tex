@@ -56,10 +56,10 @@ event, it keeps \BedrockRef{isa/registers/STATE/STATUS#NI}.
 origin of the event gives.
 \end{itemize}
 Event entry does not change the \BedrockRef[general-purpose registers]{isa/registers/GENERAL}. It also does not change
-the floating-point state: the \BedrockRef{isa/extensions/FP/registers/FLOAT}, \BedrockRef{isa/registers/STATE/FFLAGS},
+the floating-point state: the \BedrockRef{isa/registers/FLOAT}, \BedrockRef{isa/registers/STATE/FFLAGS},
 \BedrockRef{isa/registers/STATE/FSTATUS} and \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}. It does not change the
-vector state: the \BedrockRef{isa/extensions/VECTOR/registers/VECTOR}, the
-\BedrockRef{isa/extensions/VECTOR/registers/PREDICATE}, \BedrockRef{isa/registers/STATE/VSTATUS} and
+vector state: the \BedrockRef{isa/registers/VECTOR}, the
+\BedrockRef{isa/registers/PREDICATE}, \BedrockRef{isa/registers/STATE/VSTATUS} and
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 The saved \BedrockRef{isa/registers/SPECIAL/PC} is the address at which the interrupted context continues after a

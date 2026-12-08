@@ -1,10 +1,10 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} reads the predicate elements of the old \texttt{dst} followed by
+\BedrockRef{isa/instructions/PSLICE} reads the predicate elements of the old \texttt{dst} followed by
 the predicate elements of \texttt{src} as one sequence, for the element size \texttt{size}. The indices of the sequence
 start at 0. Predicate element $i$ of the result is the element of that sequence with the index $i + k$, where $k$ is
 \texttt{count} as an unsigned integer. An index past the end of the sequence gives 0.
-\BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} writes the result to \texttt{dst} by the rules of the
-\nameref{bedrock-section:data_formats:predicates} section. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} reads
+\BedrockRef{isa/instructions/PSLICE} writes the result to \texttt{dst} by the rules of the
+\nameref{bedrock-section:data_formats:predicates} section. \BedrockRef{isa/instructions/PSLICE} reads
 \texttt{dst}, \texttt{src} and \texttt{count} before it writes \texttt{dst}. A write of a vector or predicate register
 writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -12,7 +12,7 @@ For example, when VLEN is 128 and the size is \texttt{L}, the old \texttt{dst} h
 elements are 1, 0, 1 and 1. \texttt{src} holds \texttt{0x0110}, whose predicate elements are 0, 1, 1 and 0. The sequence
 is 1, 0, 1, 1, 0, 1, 1 and 0. When \texttt{count} is 5, predicate elements 0, 1 and 2 of the result are elements 5, 6
 and 7 of the sequence, which are 1, 1 and 0. Predicate element 3 has the index 8, which is past the end of the sequence.
-That element is 0. \BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} writes \texttt{0x0011} to \texttt{dst}.
+That element is 0. \BedrockRef{isa/instructions/PSLICE} writes \texttt{0x0011} to \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
 The element size is \texttt{size}. The element count depends on the VLEN that
@@ -20,4 +20,4 @@ The element size is \texttt{size}. The element count depends on the VLEN that
 section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/PSLICE} raises no event of its own.
+\BedrockRef{isa/instructions/PSLICE} raises no event of its own.

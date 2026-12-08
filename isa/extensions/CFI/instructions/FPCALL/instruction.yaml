@@ -15,10 +15,10 @@ implicit:
     register: !ref isa/registers/LINK/LPA
   lkl:
     kind: register
-    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKL
+    register: !ref isa/registers/LINK_KEY/LKL
   lkh:
     kind: register
-    register: !ref isa/extensions/CFI/registers/LINK_KEY/LKH
+    register: !ref isa/registers/LINK_KEY/LKH
 operands:
   target:
     description: 'The address that FPCALL calls.'

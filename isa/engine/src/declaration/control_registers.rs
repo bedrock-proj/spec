@@ -8,8 +8,9 @@ use crate::declaration::register::Register;
 /// The control registers and the fields their encodings give bits to.
 #[declaration]
 pub struct ControlRegisters {
+    #[members]
     #[yaml(key = "fields")]
     fields: ListCollection<TableField<Register>>,
-    #[yaml(key = "registers")]
+    #[yaml(key = "registers", item = "register.yaml")]
     registers: DirectoryCollection<Register>,
 }

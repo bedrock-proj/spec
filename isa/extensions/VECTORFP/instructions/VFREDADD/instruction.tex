@@ -4,13 +4,13 @@
 \BedrockFlagCause{FFLAGS}{NX}{The rounded sum of an addition of the reduction is not equal to its exact sum.}
 
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} keeps a sum in the format of the element size. The sum starts
-as negative zero. For each active element in element order, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD}
+\BedrockRef{isa/instructions/VFREDADD} keeps a sum in the format of the element size. The sum starts
+as negative zero. For each active element in element order, \BedrockRef{isa/instructions/VFREDADD}
 adds the element to the sum, with the sum as the first operand and the element as the second operand. It rounds each
-addition once. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} does not reassociate the additions. When no
-element is active, the result is negative zero. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} writes the
+addition once. \BedrockRef{isa/instructions/VFREDADD} does not reassociate the additions. When no
+element is active, the result is negative zero. \BedrockRef{isa/instructions/VFREDADD} writes the
 result to \texttt{dst} as a value of the element size. \texttt{dst} receives the result in the bits that the
-\BedrockRef{isa/extensions/FP/registers/FLOAT} gives for that size, with 0 in the bits above them. A write of
+\BedrockRef{isa/registers/FLOAT} gives for that size, with 0 in the bits above them. A write of
 \texttt{dst} writes 1 to \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED}.
 
 For example, when VLEN is 128 and the size is \texttt{S}, \texttt{govern} has bits 0, 4 and 8 set. Elements 0, 1 and 2
@@ -18,11 +18,11 @@ are active, and element 3 is inactive. The elements of \texttt{src} are $2^{24}$
 When \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}, $-0 +
 2^{24}$ is $2^{24}$. Each of the two additions of 1 gives the exact sum $2^{24} + 1$. That sum rounds to $2^{24}$ and
 generates \BedrockRef{isa/registers/STATE/FFLAGS#NX}. The result is $2^{24}$ (\texttt{0x4B800000}), not the exact sum
-$2^{24} + 2$. \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} generates
+$2^{24} + 2$. \BedrockRef{isa/instructions/VFREDADD} generates
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0,
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} writes \texttt{0x4B800000} to \texttt{dst}. The NaN of
+\BedrockRef{isa/instructions/VFREDADD} writes \texttt{0x4B800000} to \texttt{dst}. The NaN of
 element 3 takes no part in the result. When \texttt{govern} has no governing bit set,
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} writes $-0$ (\texttt{0x80000000}). When only element 0 is
+\BedrockRef{isa/instructions/VFREDADD} writes $-0$ (\texttt{0x80000000}). When only element 0 is
 active, element 0 holds $+0$ and \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN}, the sum $-0 + (+0)$ is $+0$ (\texttt{0x00000000}).
 
@@ -35,8 +35,8 @@ and takes no part in the result.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
 Each addition follows the steps of the \nameref{bedrock-section:data_formats:floating-point-operations} section of the
-\nameref{bedrock-chapter:data_formats} chapter and the rules of \BedrockRef{isa/extensions/FP/instructions/FADD}.
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} joins the causes of all additions into one set and tests the
+\nameref{bedrock-chapter:data_formats} chapter and the rules of \BedrockRef{isa/instructions/FADD}.
+\BedrockRef{isa/instructions/VFREDADD} joins the causes of all additions into one set and tests the
 set once, as the \nameref{bedrock-section:data_formats:vector-floating-point-elements} section gives.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -52,15 +52,15 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} raises
+\BedrockRef{isa/instructions/VFREDADD} raises
 \BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause of the joined set has its enable bit set.
-In that case, \BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} does not write \texttt{dst} and does not change
+In that case, \BedrockRef{isa/instructions/VFREDADD} does not write \texttt{dst} and does not change
 \BedrockRef{isa/registers/STATE/FFLAGS}. A memory operand raises the events of the checks that the
 \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand accesses. A memory operand
 with an active element in MMIO raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} accesses memory, as the
+\BedrockRef{isa/instructions/VFREDADD} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
-\BedrockRef{isa/extensions/VECTORFP/instructions/VFREDADD} changes neither \texttt{dst} nor
+\BedrockRef{isa/instructions/VFREDADD} changes neither \texttt{dst} nor
 \BedrockRef{isa/registers/STATE/FFLAGS}, as the \nameref{bedrock-chapter:effective_address} chapter gives for a fault
 before the commit.

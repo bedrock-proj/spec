@@ -11,8 +11,7 @@ use crate::declaration::record::described_slot::DescribedSlot;
 use crate::declaration::record::layout_slot::LayoutSlot;
 use crate::declaration::record::registers_slot::RegistersSlot;
 
-#[declaration]
-#[yaml(file = "record.yaml")]
+#[declaration(referable)]
 pub struct Record {
     #[yaml(key = "title")]
     title: LatexText,
@@ -20,13 +19,15 @@ pub struct Record {
     description: LatexText,
     #[yaml(key = "align")]
     align: Integer,
+    #[members]
     #[yaml(key = "slots")]
     slots: OrderedList<Slot>,
+    #[members]
     #[yaml(key = "payload_slots")]
     payload_slots: Option<OrderedList<DescribedSlot>>,
 }
 
-#[declaration]
+#[declaration(referable)]
 pub enum Slot {
     #[yaml(key = "registers")]
     Registers(RegistersSlot),

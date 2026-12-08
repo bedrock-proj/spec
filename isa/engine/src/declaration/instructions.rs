@@ -3,8 +3,12 @@ use bedrock_declaration::declaration;
 
 use crate::declaration::instruction;
 
-#[declaration]
+#[declaration(root)]
 pub struct Instructions<Instruction = instruction::Instruction> {
-    #[child(directory = "instructions", list = "instruction.yaml")]
+    #[child(
+        directory = "instructions",
+        list = "instruction.yaml",
+        item = "instruction.yaml"
+    )]
     instructions: DirectoryCollection<Instruction>,
 }

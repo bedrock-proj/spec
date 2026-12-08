@@ -1,3 +1,4 @@
+pub mod any_profile;
 pub mod form;
 
 use bedrock_declaration::collection::Directory as DirectoryCollection;
@@ -9,7 +10,6 @@ use crate::declaration::ea::profile::form::Form;
 use crate::declaration::event::class::event::Event;
 
 #[declaration]
-#[yaml(file = "profile.yaml")]
 pub struct Profile<Kind = form::kind::Kind> {
     #[yaml(key = "description")]
     description: LatexText,
@@ -17,6 +17,6 @@ pub struct Profile<Kind = form::kind::Kind> {
     compact_bits: Integer,
     #[yaml(key = "default_event")]
     default_event: Event,
-    #[child(list = "form.yaml")]
+    #[child(list = "form.yaml", item = "form.yaml")]
     forms: DirectoryCollection<Form<Kind>>,
 }

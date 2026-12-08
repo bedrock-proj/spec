@@ -20,7 +20,6 @@ use crate::declaration::instruction::implicit::Implicit;
 use crate::declaration::instruction::operand::Operand;
 
 #[declaration]
-#[yaml(file = "instruction.yaml")]
 pub struct Instruction<Payload = form::payload::Payload, Keys = ()> {
     #[yaml(key = "title")]
     title: LatexText,
@@ -38,6 +37,7 @@ pub struct Instruction<Payload = form::payload::Payload, Keys = ()> {
     aliases: Option<ListCollection<Alias>>,
     #[yaml(key = "flags")]
     flags: Option<Flags>,
+    #[members]
     #[yaml(key = "operands")]
     operands: Option<MapCollection<Operand>>,
     #[yaml(key = "implicit")]

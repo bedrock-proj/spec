@@ -1,22 +1,22 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PSEL} reads \texttt{control}, \texttt{src} and \texttt{dst} as packed
+\BedrockRef{isa/instructions/PSEL} reads \texttt{control}, \texttt{src} and \texttt{dst} as packed
 predicate values, as the \nameref{bedrock-section:data_formats:predicates} section defines them. Where the bit of
 \texttt{control} is 1, the bit of the result at the same position is the bit of \texttt{src}. Where the bit of
 \texttt{control} is 0, the bit of the result is the bit of the old \texttt{dst}.
-\BedrockRef{isa/extensions/VECTOR/instructions/PSEL} writes the whole result to \texttt{dst}, including the bits between
+\BedrockRef{isa/instructions/PSEL} writes the whole result to \texttt{dst}, including the bits between
 the governing bits of each element size. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, when VLEN is 64, the packed predicate value has 8 bits. When \texttt{control} holds \texttt{0x0F},
 \texttt{src} holds \texttt{0x33} and \texttt{dst} holds \texttt{0x55},
-\BedrockRef{isa/extensions/VECTOR/instructions/PSEL} takes bits 3 through 0 from \texttt{src} and bits 7 through 4 from
+\BedrockRef{isa/instructions/PSEL} takes bits 3 through 0 from \texttt{src} and bits 7 through 4 from
 the old \texttt{dst}. It writes \texttt{0x53} to \texttt{dst}.
 
 \BedrockSemanticsItem{Elements}
-\BedrockRef{isa/extensions/VECTOR/instructions/PSEL} has no element size and no governing predicate. It operates on all
+\BedrockRef{isa/instructions/PSEL} has no element size and no governing predicate. It operates on all
 VLEN/8 bits of the packed predicate value. \BedrockRef{isa/registers/STATE/VSTATUS#VLEN} selects VLEN, as the
 \nameref{bedrock-section:data_formats:vector-elements} section of the \nameref{bedrock-chapter:data_formats} chapter
 gives.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/PSEL} raises no event of its own.
+\BedrockRef{isa/instructions/PSEL} raises no event of its own.

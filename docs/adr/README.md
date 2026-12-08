@@ -36,7 +36,6 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0031 | [Names in a list collection do not repeat](0031-list-collection-names-do-not-repeat.md) | Accepted |
 | 0032 | [Step 2 reads D6, D11 and the form letters strictly](0032-step-2-reads-d6-d11-and-form-letters-strictly.md) | Accepted |
 | 0033 | [References carry a `!ref` tag](0033-references-carry-a-ref-tag.md) | Accepted |
-| 0034 | [An extension's addition to a base item names it with `augments`](0034-augments-names-the-base-item.md) | Accepted |
 | 0036 | [Layout fields: the linear address field is its own record](0036-layout-field-records.md) | Accepted |
 | 0037 | [Extensions own their words and keys](0037-extensions-own-their-words-and-keys.md) | Accepted |
 | 0038 | [A key chooses a branch](0038-a-key-chooses-a-branch.md) | Accepted |
@@ -49,7 +48,7 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0045 | [YAML is read by saphyr and `FromYaml`](0045-yaml-is-read-by-saphyr-and-fromyaml.md) | Accepted |
 | 0046 | [References know their kind and keep their target](0046-references-know-their-kind-and-keep-their-target.md) | Accepted |
 | 0047 | [Extensions widen places with open declarations](0047-extensions-widen-places-with-open-declarations.md) | Accepted |
-| 0048 | [One `Augment` trait joins additions](0048-one-augment-trait-joins-additions.md) | Accepted |
+| 0048 | [One walk joins additions](0048-one-walk-joins-additions.md) | Accepted |
 | 0049 | [Nodes are stored per kind](0049-nodes-are-stored-per-kind.md) | Accepted |
 | 0050 | [Failures use thiserror and miette](0050-failures-use-thiserror-and-miette.md) | Accepted |
 | 0051 | [Types and names](0051-types-and-names.md) | Accepted |
@@ -72,12 +71,12 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0068 | [An implementation-given register width is a word](0068-an-implementation-given-register-width-is-a-word.md) | Accepted |
 | 0069 | [An accuracy contract has no notation](0069-an-accuracy-contract-has-no-notation.md) | Accepted |
 | 0070 | [An anchor's results are keyed by operand](0070-an-anchor-s-results-are-keyed-by-operand.md) | Accepted |
-| 0071 | [An extension adds to any collection with a fragment](0071-an-extension-adds-to-any-collection-with-a-fragment.md) | Accepted |
+| 0071 | [An extension adds to any collection with an addition](0071-an-extension-adds-to-any-collection-with-an-addition.md) | Accepted |
 | 0072 | [A register names a shared format with `format`](0072-a-register-names-a-shared-format-with-format.md) | Accepted |
 | 0073 | [A layout field's kind chooses its keys](0073-a-layout-field-s-kind-chooses-its-keys.md) | Accepted |
 | 0074 | [A table field gives a payload's length](0074-a-table-field-gives-a-payload-s-length.md) | Accepted |
 | 0075 | [A set is an item, a range or a list of sets](0075-a-set-is-an-item-a-range-or-a-list-of-sets.md) | Accepted |
-| 0076 | [A declaration type is written once and holds its value or a reference](0076-a-declaration-type-is-written-once-and-holds-its-value-or-a-reference.md) | Accepted |
+| 0076 | [A declaration type is written once, and a referable one holds its value or a reference](0076-a-declaration-type-is-written-once-and-a-referable-one-holds-its-value-or-a-reference.md) | Accepted |
 | 0077 | [An enum's variants say what chooses them](0077-an-enum-s-variants-say-what-chooses-them.md) | Accepted |
 | 0078 | [The ABI declarations](0078-the-abi-declarations.md) | Accepted |
 | 0079 | [An encoding's codes are values of declared fields](0079-an-encoding-s-codes-are-values-of-declared-fields.md) | Accepted |
@@ -87,3 +86,10 @@ Each decision about the declaration YAML and the engine that reads it, with its 
 | 0083 | [A data format is the shape of a value that moves between places](0083-a-data-format-is-the-shape-of-a-value-that-moves-between-places.md) | Accepted |
 | 0084 | [A field value is a number, and a bit pattern is a shape](0084-a-field-value-is-a-number-and-a-bit-pattern-is-a-shape.md) | Accepted |
 | 0085 | [A list names the field its items' codes go into](0085-a-list-names-the-field-its-items-codes-go-into.md) | Accepted |
+| 0086 | [The place names every child file](0086-the-place-names-every-child-file.md) | Accepted |
+| 0087 | [The node code has the shape of the declaration code](0087-the-node-code-has-the-shape-of-the-declaration-code.md) | Accepted |
+| 0088 | [Generated walks build the nodes and resolve the references](0088-generated-walks-build-the-nodes-and-resolve-the-references.md) | Accepted |
+| 0089 | [A reference's `Id` indexes its target type's `Paths`](0089-a-reference-s-id-indexes-its-target-type-s-paths.md) | Accepted |
+| 0090 | [A node resolves the names it holds; a name under a base is found in the base's node](0090-a-node-resolves-the-names-it-holds-and-a-name-under-a-base-is-found-in-the-base-s-node.md) | Accepted |
+| 0091 | [Every declaration keeps the place it was read at](0091-every-declaration-keeps-the-place-it-was-read-at.md) | Accepted |
+| 0092 | [Every module's declarations at one path are one declaration](0092-every-module-s-declarations-at-one-path-are-one-declaration.md) | Accepted |

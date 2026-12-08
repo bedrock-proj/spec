@@ -7,15 +7,15 @@ classes:
       collection: !ref isa/registers/GENERAL
       list: [R0, R1]
   FLOAT:
-    registers: !ref isa/extensions/FP/registers/FLOAT/F0
+    registers: !ref isa/registers/FLOAT/F0
   FLOAT_PAIR:
     registers:
-      collection: !ref isa/extensions/FP/registers/FLOAT
+      collection: !ref isa/registers/FLOAT
       list: [F0, F1]
   VECTOR:
-    registers: !ref isa/extensions/VECTOR/registers/VECTOR/V0
+    registers: !ref isa/registers/VECTOR/V0
   PREDICATE:
-    registers: !ref isa/extensions/VECTOR/registers/PREDICATE/P0
+    registers: !ref isa/registers/PREDICATE/P0
   INDIRECT:
     registers:
       collection: !ref isa/registers/GENERAL

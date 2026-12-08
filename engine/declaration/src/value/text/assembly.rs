@@ -10,19 +10,20 @@ use crate::reading::from_yaml::FromYaml;
 /// Assembly statements, kept as written; nothing in them is resolved yet (0017).
 #[declaration(scalar)]
 pub struct Assembly {
-    #[drive(skip)]
     source: String,
 }
 
-impl FromYaml for AssemblyLiteral {
+impl FromYaml for Assembly {
     fn read_yaml(yaml: &MarkedYamlOwned, context: &mut Context) -> Result<Self, Failures> {
         let (text, _) = context.untagged_scalar(yaml)?;
         Ok(Self {
             source: text.to_owned(),
+            place: context.place(yaml),
         })
     }
 }
 
 impl Augmentable for Assembly {
     type Addition = Nothing;
+    type AdditionField = Option<Self::Addition>;
 }

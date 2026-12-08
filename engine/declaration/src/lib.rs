@@ -3,6 +3,7 @@
 extern crate self as bedrock_declaration;
 
 pub mod augment;
+pub mod building;
 pub mod collection;
 pub mod failure;
 pub mod layout;

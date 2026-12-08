@@ -22,12 +22,12 @@ operands:
   src:
     description: 'The value that FDIV divides $\mathtt{dst}$ by.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
   dst:
     description: 'The first operand, and the register that receives the quotient.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
 forms:
   - opcode_space: !ref isa/opcode_space#MEDIUM
@@ -36,7 +36,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       s:
         operand: src
         kind: register
@@ -50,11 +50,11 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       e:
         operand: src
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
       d:
         operand: dst
         kind: register

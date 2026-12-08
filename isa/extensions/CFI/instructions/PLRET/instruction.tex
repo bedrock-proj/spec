@@ -1,13 +1,13 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/CFI/instructions/PLRET} takes these steps in order:
+\BedrockRef{isa/instructions/PLRET} takes these steps in order:
 \begin{enumerate}
 \item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} while
-\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}:\BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL} is zero.
+\BedrockRef{isa/registers/LINK_KEY/LKH}:\BedrockRef{isa/registers/LINK_KEY/LKL} is zero.
 \item It raises \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} while
 \BedrockRef{isa/registers/LINK/LPA#A} is 1, which means that a resident continuation is active.
-\item It reads the \BedrockRef{isa/extensions/CFI/stack_records/PROTECTED_LONG_RETURN} at \texttt{SP}.
+\item It reads the \BedrockRef{isa/stack_records/PROTECTED_LONG_RETURN} at \texttt{SP}.
 \item It computes the PA of the continuation \texttt{PC} and \texttt{CS} of the record in the long-return domain,
-bound to \texttt{SS} and to the current \texttt{SP}, as the \BedrockRef{isa/extensions/CFI/registers/LINK_KEY}
+bound to \texttt{SS} and to the current \texttt{SP}, as the \BedrockRef{isa/registers/LINK_KEY}
 description gives.
 \item It raises \BedrockRef{isa/event/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when that PA differs from the PA
 of the record.
@@ -17,19 +17,19 @@ is a reserved segment value.
 \item It writes the \texttt{CS} value of the record to \BedrockRef{isa/registers/SEGMENT/CS} and the continuation
 \texttt{PC} of the record to the \texttt{PC}.
 \end{enumerate}
-\BedrockRef{isa/extensions/CFI/instructions/PLRET} takes steps 1 and 2 before it accesses stack memory.
+\BedrockRef{isa/instructions/PLRET} takes steps 1 and 2 before it accesses stack memory.
 
 For example, \texttt{SP} holds \texttt{0x7FE8}. The record at \texttt{0x7FE8} holds \texttt{0x1003} in its \texttt{PC}
 slot, the segment value $c_0$ in its \texttt{CS} slot, and the PA of \texttt{0x1003} and $c_0$ bound to \texttt{SS} and
-\texttt{0x7FE8} in its \texttt{PA} slot. \BedrockRef{isa/extensions/CFI/instructions/PLRET} computes the same PA. When
-$c_0$ is not reserved, \BedrockRef{isa/extensions/CFI/instructions/PLRET} writes
+\texttt{0x7FE8} in its \texttt{PA} slot. \BedrockRef{isa/instructions/PLRET} computes the same PA. When
+$c_0$ is not reserved, \BedrockRef{isa/instructions/PLRET} writes
 \texttt{0x8000} to \texttt{SP}, $c_0$ to \BedrockRef{isa/registers/SEGMENT/CS} and \texttt{0x1003} to the \texttt{PC}.
-When $c_0$ is reserved, \BedrockRef{isa/extensions/CFI/instructions/PLRET} raises
+When $c_0$ is reserved, \BedrockRef{isa/instructions/PLRET} raises
 \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE}, and \texttt{SP}
 keeps \texttt{0x7FE8}.
 
 \BedrockSemanticsItem{Memory Accesses}
-\BedrockRef{isa/extensions/CFI/instructions/PLRET} reads the record from stack memory, as the
+\BedrockRef{isa/instructions/PLRET} reads the record from stack memory, as the
 \nameref{bedrock-section:instruction_execution:stack-memory} section of
 the \nameref{bedrock-chapter:instruction_execution} chapter gives, with one load of 24 bytes.
 The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} section of the
@@ -37,14 +37,14 @@ The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment} sectio
 own, and the \nameref{bedrock-chapter:memory_model} chapter orders it with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/CFI/instructions/PLRET} raises
+\BedrockRef{isa/instructions/PLRET} raises
 \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_TRANSITION} by the checks of the Effect item,
 \BedrockRef{isa/event/EXCEPTION/RETURN_AUTHENTICATION_FAILURE} when the authentication fails and
 \BedrockRef{isa/event/EXCEPTION/INVALID_CONTROL_VALUE} for a reserved \texttt{CS} value. The read of the record
 raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. The 24-byte load
 of the record in MMIO raises \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION}, as the
 \nameref{bedrock-section:address_translation:physical-memory-classes-and-mmio} section of the
-\nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/extensions/CFI/instructions/PLRET}
+\nameref{bedrock-chapter:address_translation} chapter gives. When \BedrockRef{isa/instructions/PLRET}
 raises an event, it changes no state. The fetch at the new \texttt{PC} checks the new \texttt{PC}, as the
 \nameref{bedrock-section:instruction_execution:control-transfers} section of the
 \nameref{bedrock-chapter:instruction_execution} chapter gives.

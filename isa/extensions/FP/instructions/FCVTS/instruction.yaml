@@ -31,34 +31,34 @@ forms:
       s:
         operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
+        group: !ref isa/registers/FLOAT
         width: size
       d:
         operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
     fixed:
       - operand: size
-        size: !ref isa/extensions/FP/size#H
+        size: !ref isa/size#H
     syntax: "FCVTS.{size} {src}, {dst}"
-    required_cpuid: !ref isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
+    required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111110111001001001ssssdddd"
     fields:
       s:
         operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
+        group: !ref isa/registers/FLOAT
         width: size
       d:
         operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
     fixed:
       - operand: size
-        size: !ref isa/extensions/FP/size#D
+        size: !ref isa/size#D
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101110010000zzssssdddd"
@@ -70,8 +70,8 @@ forms:
       s:
         operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
       d:
         operand: dst
         kind: register
@@ -93,8 +93,8 @@ forms:
       d:
         operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "1111101100000zzddddeeeeeee"
@@ -106,8 +106,8 @@ forms:
       d:
         operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
       e:
         operand: src
         kind: ea
@@ -124,8 +124,8 @@ forms:
       s:
         operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
       e:
         operand: dst
         kind: ea
@@ -139,36 +139,36 @@ forms:
       d:
         operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
       e:
         operand: src
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
         width: size
         excluded: [!ref ./IMM]
     fixed:
       - operand: size
-        size: !ref isa/extensions/FP/size#H
+        size: !ref isa/size#H
     syntax: "FCVTS.{size} {src}, {dst}"
-    required_cpuid: !ref isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
+    required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111110110110001ddddeeeeeee"
     fields:
       d:
         operand: dst
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
       e:
         operand: src
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
         width: size
         excluded: [!ref ./IMM]
     fixed:
       - operand: size
-        size: !ref isa/extensions/FP/size#D
+        size: !ref isa/size#D
     syntax: "FCVTS.{size} {src}, {dst}"
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111110110110100sssseeeeeee"
@@ -176,34 +176,34 @@ forms:
       s:
         operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
       e:
         operand: dst
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
         width: size
         excluded: [!ref ./IMM]
     fixed:
       - operand: size
-        size: !ref isa/extensions/FP/size#H
+        size: !ref isa/size#H
     syntax: "FCVTS.{size} {src}, {dst}"
-    required_cpuid: !ref isa/extensions/FP/cpuid/FEATURES#FP16_CONVERT
+    required_cpuid: !ref isa/cpuid/EXTENSION/FP/FEATURES#FP16_CONVERT
   - opcode_space: !ref isa/opcode_space#LONG
     encoding: "111110110110101sssseeeeeee"
     fields:
       s:
         operand: src
         kind: register
-        group: !ref isa/extensions/FP/registers/FLOAT
-        width: !ref isa/extensions/FP/size#S
+        group: !ref isa/registers/FLOAT
+        width: !ref isa/size#S
       e:
         operand: dst
         kind: ea
-        profile: !ref isa/extensions/FP/ea/FEA
+        profile: !ref isa/ea/FEA
         width: size
         excluded: [!ref ./IMM]
     fixed:
       - operand: size
-        size: !ref isa/extensions/FP/size#D
+        size: !ref isa/size#D
     syntax: "FCVTS.{size} {src}, {dst}"

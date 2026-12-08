@@ -1,7 +1,7 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/BPALL} transfers control when every predicate element of \texttt{src} for
+\BedrockRef{isa/instructions/BPALL} transfers control when every predicate element of \texttt{src} for
 the element size \texttt{size} is 1. Otherwise \BedrockRef{isa/registers/SPECIAL/PC} moves to the next instruction, and
-\BedrockRef{isa/extensions/VECTOR/instructions/BPALL} does not read \texttt{target}. Only the governing bits of
+\BedrockRef{isa/instructions/BPALL} does not read \texttt{target}. Only the governing bits of
 \texttt{src} for the element size take part. A relative \texttt{target} gives the new
 \BedrockRef{isa/registers/SPECIAL/PC} as the address of this instruction plus its signed displacement. An EA
 \texttt{target} gives the new \BedrockRef{isa/registers/SPECIAL/PC} as its control-target value, as the
@@ -22,8 +22,8 @@ The element size is \texttt{size}. The element count depends on the VLEN that
 section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Memory Accesses}
-When \BedrockRef{isa/extensions/VECTOR/instructions/BPALL} transfers control and \texttt{target} is a memory form,
-\BedrockRef{isa/extensions/VECTOR/instructions/BPALL} reads the 8-byte target with one load. The
+When \BedrockRef{isa/instructions/BPALL} transfers control and \texttt{target} is a memory form,
+\BedrockRef{isa/instructions/BPALL} reads the 8-byte target with one load. The
 access uses the segment that the \nameref{bedrock-section:effective_address:address-calculation} section of the
 \nameref{bedrock-chapter:effective_address} chapter selects. A memory operand does not have to be naturally aligned, as
 the \nameref{bedrock-section:data_formats:alignment} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -32,7 +32,7 @@ gives. The \nameref{bedrock-section:memory_model:access-atomicity-and-alignment}
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/BPALL} raises no event of its own. The load of a memory \texttt{target}
+\BedrockRef{isa/instructions/BPALL} raises no event of its own. The load of a memory \texttt{target}
 raises the events of the checks that the \nameref{bedrock-chapter:address_translation} chapter gives. When the load
 raises an event, \BedrockRef{isa/registers/SPECIAL/PC} does not change. The fetch at the new
 \BedrockRef{isa/registers/SPECIAL/PC} checks the new \BedrockRef{isa/registers/SPECIAL/PC}. A fault of that fetch is an

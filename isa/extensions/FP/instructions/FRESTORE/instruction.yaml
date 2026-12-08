@@ -12,7 +12,7 @@ implicit:
     kind: memory
     address: record
     access: read
-    record: !ref isa/extensions/FP/state_records/USER
+    record: !ref isa/state_records/FP_USER
   fp_modified:
     kind: register
     register: !ref isa/registers/HIDDEN/FP_STATE_MODIFIED

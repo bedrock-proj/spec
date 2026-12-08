@@ -4,6 +4,7 @@ use crate::failure::Failure;
 use crate::failure::failures::Failures;
 use crate::failure::kind::Kind;
 use crate::reading::context::Context;
+use crate::reading::file::from_names::FromNames;
 use crate::reading::from_fields::FromFields;
 use crate::reading::from_key::FromKey;
 
@@ -71,6 +72,22 @@ impl<'y> Fields<'y> {
     ) -> Result<T, Failures> {
         let value = self.take(key);
         T::read_key(value, key, self.record, context)
+    }
+
+    /// Reads the names under `key`, each with the item file `item` (0086).
+    ///
+    /// # Errors
+    /// When its names or their items fail, or the key is missing.
+    pub fn read_names<T: FromNames>(
+        &mut self,
+        key: &'static str,
+        item: &str,
+        context: &mut Context,
+    ) -> Result<T, Failures> {
+        match self.take(key) {
+            Some(value) => T::read_names(value, context, item),
+            None => T::read_missing(key, self.record, context),
+        }
     }
 
     /// Which of `keys` the mapping `yaml` writes: `None` when it is no mapping or writes none.

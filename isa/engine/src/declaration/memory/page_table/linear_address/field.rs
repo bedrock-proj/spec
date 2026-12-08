@@ -1,7 +1,7 @@
 use bedrock_declaration::declaration;
 use bedrock_declaration::value::letter::Letter;
 
-#[declaration]
+#[declaration(referable)]
 pub struct Field {
     #[yaml(key = "letter")]
     letter: Letter,

@@ -20,8 +20,10 @@ pub enum Kind {
     MissingKey(&'static str),
     #[error("a required part of this record is missing")]
     MissingPart,
-    #[error("a fragment adds to collections only; it cannot set a value")]
-    FragmentValue,
+    #[error("an addition adds to collections only; it cannot set a value")]
+    AdditionValue,
+    #[error("an addition in a list with no keys names the item it adds to; this one has no name")]
+    UnnamedAddition,
     #[error("the tag `{0}` is not `!ref`")]
     Tag(String),
     #[error("`!ref` tags only a scalar")]
@@ -40,6 +42,8 @@ pub enum Kind {
     Word(String),
     #[error("`{0}` is not a reference path")]
     Path(String),
+    #[error("`./` needs a base its place names")]
+    RelativeWithoutBase,
     #[error("the name `{0}` repeats")]
     Repeated(String),
     #[error("a placeholder is not closed")]

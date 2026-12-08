@@ -8,7 +8,7 @@ operands:
   src:
     description: 'The value to classify.'
     role: value
-    group: !ref isa/extensions/FP/registers/FLOAT
+    group: !ref isa/registers/FLOAT
     width: size
   dst:
     description: 'Receives the floating-point class bitmap of $\mathtt{src}$.'
@@ -22,7 +22,7 @@ forms:
       z:
         operand: size
         kind: table
-        table: !ref isa/extensions/FP/size#SIZE_SD
+        table: !ref isa/size#SIZE_SD
       s:
         operand: src
         kind: register

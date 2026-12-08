@@ -4,30 +4,30 @@
 \BedrockFlagCause{FFLAGS}{NX}{The result is not equal to the exact value of the reference function or overflows, or $\mathtt{FSTATUS.FTZ}$ replaces a tiny result with zero.}
 
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} reads \texttt{src} in the format that \texttt{size} selects.
+\BedrockRef{isa/instructions/FETOXM1A} reads \texttt{src} in the format that \texttt{size} selects.
 It writes an approximation of the reference function of its accuracy contract at that value to \texttt{dst}. The
 accuracy contract on this page gives the reference function, its domain, its special values, its anchors and its
 properties. When \texttt{src} is in the domain outside the special values and its reference value is finite and within
 the finite range of the format, the measured error of the result is not greater than the bound that the
 \nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives for the
 contract. The \nameref{bedrock-chapter:FPTRANSA/common_model} chapter defines the measured error. \texttt{dst} receives
-the result in the bits that the \BedrockRef{isa/extensions/FP/registers/FLOAT} gives for the format, with 0 in the bits
+the result in the bits that the \BedrockRef{isa/registers/FLOAT} gives for the format, with 0 in the bits
 above them. The write sets \BedrockRef{isa/registers/HIDDEN/FP_STATE_MODIFIED} to 1.
 
 For example, \texttt{FETOXM1A.S} reads \texttt{0x30800000}, which is $2^{-30}$. $e^{2^{-30}}$ rounded to \texttt{S} is
 1. The reference value $e^{2^{-30}} - 1$ has no intermediate rounding, and it is slightly greater than $2^{-30}$.
 $\mathrm{ulp}_F$ of the reference value is $2^{-53}$. When \texttt{S\_MAX\_ULP\_Q8\_8} of the contract is
 \texttt{0x0100}, the bound is 1 ULP. The \texttt{S} values \texttt{0x307FFFFF}, \texttt{0x30800000} and
-\texttt{0x30800001} meet the bound. \BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} generates
+\texttt{0x30800001} meet the bound. \BedrockRef{isa/instructions/FETOXM1A} generates
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} is 0, \texttt{dst}
 receives one of the \texttt{S} values that meet the bound in bits 31 through 0 and 0 in bits 63 through 32.
 
 \BedrockSemanticsItem{Floating-Point Behavior}
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} does not compute an exact result and round it. It replaces
+\BedrockRef{isa/instructions/FETOXM1A} does not compute an exact result and round it. It replaces
 steps 3 and 6 of the
 \nameref{bedrock-section:data_formats:floating-point-operations} section of the \nameref{bedrock-chapter:data_formats}
 chapter with the
-approximation. \BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} applies
+approximation. \BedrockRef{isa/instructions/FETOXM1A} applies
 \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} to \texttt{src} before it uses the value, as the
 \nameref{bedrock-chapter:FPTRANSA/common_model} chapter gives. A NaN \texttt{src} gives the NaN that the
 \nameref{bedrock-section:data_formats:nan-results} section of the \nameref{bedrock-chapter:data_formats} chapter
@@ -40,32 +40,32 @@ chapter gives for the direction of \BedrockRef{isa/registers/STATE/FSTATUS#RM}. 
 result.
 
 For example, \texttt{FETOXM1A.S} reads \texttt{0x80400000}, the subnormal value $-2^{-127}$. When
-\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} uses $-0$
+\BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, \BedrockRef{isa/instructions/FETOXM1A} uses $-0$
 and writes \texttt{0x80000000} with no cause. When \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 0, the reference
 value $e^{-2^{-127}} - 1$ is a tiny value next to $-2^{-127}$. $\mathrm{ulp}_F$ of the reference value is $2^{-149}$.
 With a bound of 1 ULP, the approximation is \texttt{0x80400000} or \texttt{0x803FFFFF}.
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
+\BedrockRef{isa/instructions/FETOXM1A} generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} and
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} and
-\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} writes
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \BedrockRef{isa/instructions/FETOXM1A} writes
 the approximation when \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0 and \texttt{0x80000000} when
 \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 1.
 
 For example, \texttt{FETOXM1A.S} reads \texttt{0x42B20000}, which is 89. The magnitude of the reference value $e^{89} -
 1 \approx 4.4896 \times 10^{38}$ is greater than the largest finite \texttt{S} value. The bound of the Effect item does
 not apply to this \texttt{src}. An approximation of that magnitude gives the overflow result, and
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
+\BedrockRef{isa/instructions/FETOXM1A} generates \BedrockRef{isa/registers/STATE/FFLAGS#OF} and
 \BedrockRef{isa/registers/STATE/FFLAGS#NX}. When \BedrockRef{isa/registers/STATE/FSTATUS#OF_EN} and
-\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} writes
+\BedrockRef{isa/registers/STATE/FSTATUS#NX_EN} are 0, \BedrockRef{isa/instructions/FETOXM1A} writes
 \texttt{0x7F800000} when \BedrockRef{isa/registers/STATE/FSTATUS#RM} is
 \BedrockRef{isa/registers/STATE/FSTATUS#RM.NEAREST_EVEN} and \texttt{0x7F7FFFFF} when
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} is \BedrockRef{isa/registers/STATE/FSTATUS#RM.TOWARD_ZERO}.
 
 \BedrockSemanticsItem{Events}
-When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} is 0,
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} raises
+When \texttt{PRESENT} of the accuracy contract of \BedrockRef{isa/instructions/FETOXM1A} is 0,
+\BedrockRef{isa/instructions/FETOXM1A} raises
 \BedrockRef{isa/event/EXCEPTION/INVALID_OPERAND_RELATION} before it accesses an operand or floating-point state,
 as the \nameref{bedrock-section:cpuid:fptransa-discovery} section of the \nameref{bedrock-chapter:cpuid} chapter gives.
-\BedrockRef{isa/extensions/FPTRANSA/instructions/FETOXM1A} raises
+\BedrockRef{isa/instructions/FETOXM1A} raises
 \BedrockRef{isa/event/EXCEPTION/FLOATING_POINT_EXCEPTION} when a cause that it generates has its enable bit set
 to 1 in \BedrockRef{isa/registers/STATE/FSTATUS}, as the
 \nameref{bedrock-section:data_formats:exception-causes} section of the \nameref{bedrock-chapter:data_formats} chapter

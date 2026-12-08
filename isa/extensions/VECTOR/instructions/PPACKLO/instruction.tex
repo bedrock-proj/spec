@@ -1,13 +1,13 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} reads the predicate elements of \texttt{src} for the element
+\BedrockRef{isa/instructions/PPACKLO} reads the predicate elements of \texttt{src} for the element
 size \texttt{size}. The result has predicate elements for half that size. For $i$ less than the source element count
 $C$, predicate element $i$ of the result is predicate element $i$ of \texttt{src}. For the other $i$, predicate element
-$i$ of the result is 0. \BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} writes the result to \texttt{dst} by the
+$i$ of the result is 0. \BedrockRef{isa/instructions/PPACKLO} writes the result to \texttt{dst} by the
 rules of the \nameref{bedrock-section:data_formats:predicates} section, for half the element size. A write of a vector
 or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 For example, when VLEN is 128 and the size is \texttt{W}, \texttt{src} holds \texttt{0x4411}. $C$ is 8, and predicate
-elements 0, 2, 5 and 7 of \texttt{src} are 1. \BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} writes
+elements 0, 2, 5 and 7 of \texttt{src} are 1. \BedrockRef{isa/instructions/PPACKLO} writes
 \texttt{0x00A5} to \texttt{dst}. For the size \texttt{B}, predicate elements 0, 2, 5 and 7 of \texttt{dst} are 1, and
 predicate elements 8 through 15 are 0.
 
@@ -17,4 +17,4 @@ The element size is \texttt{size}. The element count depends on the VLEN that
 section of the \nameref{bedrock-chapter:data_formats} chapter gives.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/PPACKLO} raises no event of its own.
+\BedrockRef{isa/instructions/PPACKLO} raises no event of its own.

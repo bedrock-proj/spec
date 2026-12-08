@@ -4,12 +4,12 @@ A value of a floating-point size is in the IEEE 754 binary interchange format th
 table also gives the width $w$ of the biased exponent field and the width $t$ of the trailing significand field of
 each format. The precision of a format is $p = t + 1$. The maximum exponent is $e_{\max} = 2^{w-1} - 1$, and the
 minimum exponent is $e_{\min} = 1 - e_{\max}$.
-\BedrockFragment{isa/extensions/FP/size}{formats}
+\BedrockFragment[FP]{isa/size}{formats}
 
 A floating-point value has three fields, from its most significant bit: the sign $S$ (1 bit), the biased exponent $E$
 ($w$ bits) and the trailing significand field $T$ ($t$ bits). The bias of a format is $e_{\max}$. The figure shows the
-fields of each format in a register of the \BedrockRef{isa/extensions/FP/registers/FLOAT}.
-\BedrockFragment{isa/extensions/FP/size}{format_fields}
+fields of each format in a register of the \BedrockRef{isa/registers/FLOAT}.
+\BedrockFragment[FP]{isa/size}{format_fields}
 
 The significand of a value is a binary number with one bit before the binary point and the $t$ bits of $T$ after it.
 In this chapter, $1.T$ is the significand with the bit 1 before the point, and $0.T$ is the significand with the bit 0
@@ -66,11 +66,11 @@ never gives a signaling NaN as its result. For example, quieting the \texttt{S} 
 
 The default NaN of a format is the quiet NaN with $S = 0$ and every payload bit 0. The table gives the encoding of the
 default NaN and of the values at the ends of each class, in each format.
-\BedrockFragment{isa/extensions/FP/size}{special_values}
+\BedrockFragment[FP]{isa/size}{special_values}
 
 \subsection{Floating-Point Values in Registers and Memory}\label{bedrock-section:data_formats:floating-point-values-in-registers-and-memory}
 
-The \BedrockRef{isa/extensions/FP/registers/FLOAT} gives the bits of a register that hold a value of each format. An
+The \BedrockRef{isa/registers/FLOAT} gives the bits of a register that hold a value of each format. An
 operation of a floating-point size reads only these bits of each register operand and ignores the bits above them.
 
 A floating-point value in memory has the byte order of an integer value of the same size. An access to it reads or
@@ -81,7 +81,7 @@ writes exactly the bytes of its size. For example, the \texttt{S} value \texttt{
 
 Unless the description of an instruction gives other rules, a floating-point operation of the instruction applies
 these steps in order. An instruction whose description defines its result bit by bit from an operand, such as
-\BedrockRef{isa/extensions/FP/instructions/FNEG}, does not apply them.
+\BedrockRef{isa/instructions/FNEG}, does not apply them.
 \begin{enumerate}
 \item Read each operand and find its class.
 \item If \BedrockRef{isa/registers/STATE/FSTATUS#DAZ} is 1, replace each subnormal operand with a zero of the same
@@ -105,9 +105,9 @@ representable in the destination format also does not apply it.
 
 The operands of an operation are in operand order. The destination operand is first when the operation reads it, and the
 other source operands follow it in the order of the assembler syntax. For example, the operand order of \texttt{FADD.S
-F1, F2} is \BedrockRef{isa/extensions/FP/registers/FLOAT/F2}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F1}, and the
-operand order of \texttt{FMADD.S F1, F2, F3} is \BedrockRef{isa/extensions/FP/registers/FLOAT/F3},
-\BedrockRef{isa/extensions/FP/registers/FLOAT/F1}, \BedrockRef{isa/extensions/FP/registers/FLOAT/F2}.
+F1, F2} is \BedrockRef{isa/registers/FLOAT/F2}, \BedrockRef{isa/registers/FLOAT/F1}, and the
+operand order of \texttt{FMADD.S F1, F2, F3} is \BedrockRef{isa/registers/FLOAT/F3},
+\BedrockRef{isa/registers/FLOAT/F1}, \BedrockRef{isa/registers/FLOAT/F2}.
 
 An operation whose result is a NaN selects that NaN as follows:
 \begin{enumerate}
@@ -122,7 +122,7 @@ A signaling NaN operand generates \BedrockRef{isa/registers/STATE/FFLAGS#NV}. A 
 \subsubsection{Rounding}\label{bedrock-section:data_formats:rounding}
 
 An operation rounds a finite exact mathematical result once, to the format of its destination. A fused multiply-add
-instruction, such as \BedrockRef{isa/extensions/FP/instructions/FMADD}, computes the complete expression with unbounded
+instruction, such as \BedrockRef{isa/instructions/FMADD}, computes the complete expression with unbounded
 range and precision and rounds only the final result.
 
 Unless the description of the instruction names a fixed direction, the rounding direction is the value of
@@ -175,7 +175,7 @@ A rounded value that is not zero and whose magnitude is less than $2^{e_{\min}}$
 \BedrockRef{isa/registers/STATE/FFLAGS#UF} when it is inexact. While \BedrockRef{isa/registers/STATE/FSTATUS#UF_EN} is
 1, a tiny result also generates \BedrockRef{isa/registers/STATE/FFLAGS#UF} when it is exact. The operation gives the
 subnormal value or zero that the rounding gives. An operation that selects one of its operands as its result, such as
-\BedrockRef{isa/extensions/FP/instructions/FMIN}, does not generate \BedrockRef{isa/registers/STATE/FFLAGS#UF} for
+\BedrockRef{isa/instructions/FMIN}, does not generate \BedrockRef{isa/registers/STATE/FFLAGS#UF} for
 that result.
 
 For example, while \BedrockRef{isa/registers/STATE/FSTATUS#FTZ} is 0, \texttt{FSUB.S} of \texttt{0x00800001} minus
@@ -191,9 +191,9 @@ enable bit in \BedrockRef{isa/registers/STATE/FSTATUS}.
 
 A rounding to an integral value in a fixed direction does not generate \BedrockRef{isa/registers/STATE/FFLAGS#NX} when
 it discards a fraction. These instructions round in a fixed direction:
-\BedrockRef{isa/extensions/FP/instructions/FROUND}, \BedrockRef{isa/extensions/FP/instructions/FTRUNC},
-\BedrockRef{isa/extensions/FP/instructions/FFLOOR}, \BedrockRef{isa/extensions/FP/instructions/FCEIL} and their vector
-forms. \BedrockRef{isa/extensions/FP/instructions/FINT} rounds in the direction of
+\BedrockRef{isa/instructions/FROUND}, \BedrockRef{isa/instructions/FTRUNC},
+\BedrockRef{isa/instructions/FFLOOR}, \BedrockRef{isa/instructions/FCEIL} and their vector
+forms. \BedrockRef{isa/instructions/FINT} rounds in the direction of
 \BedrockRef{isa/registers/STATE/FSTATUS#RM} and generates \BedrockRef{isa/registers/STATE/FFLAGS#NX} when its result is
 not equal to its source.
 

@@ -13,8 +13,8 @@ The table gives the volatile and the preserved registers of each kind of state.
 
 \BedrockFragment{c/abi/registers/preservation}{rows}
 
-A callee saves preserved floating-point registers with \BedrockRef{isa/extensions/FP/instructions/FPUSHP} and
-\BedrockRef{isa/extensions/FP/instructions/FPOPP}, or with other instructions that have the same effect. Each of the
+A callee saves preserved floating-point registers with \BedrockRef{isa/instructions/FPUSHP} and
+\BedrockRef{isa/instructions/FPOPP}, or with other instructions that have the same effect. Each of the
 two instructions moves one register pair. The preserved pairs are \texttt{FPAIR4} through \texttt{FPAIR7}. A callee
 saves only the pairs that hold a preserved register that it changes. A prologue that saves more than one pair pushes them in increasing pair index, and its epilogue pops them in
 decreasing pair index. For example, a function that changes \texttt{F9} and \texttt{F12} starts with
@@ -74,5 +74,5 @@ The C target interface gives the access to these registers from C.
 
 At the entry and at the return of a function, a volatile register that holds no argument and no result has an
 unspecified value. An ordinary C function does not change user-visible architectural state that this chapter does not
-give, such as \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKL}, \BedrockRef{isa/extensions/CFI/registers/LINK_KEY/LKH}
+give, such as \BedrockRef{isa/registers/LINK_KEY/LKL}, \BedrockRef{isa/registers/LINK_KEY/LKH}
 and \BedrockRef{isa/registers/STATE/STATUS}. The C target interface gives the operations that change such state.

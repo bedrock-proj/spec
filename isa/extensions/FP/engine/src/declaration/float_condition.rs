@@ -13,4 +13,8 @@ pub struct FloatCondition {
     description: LatexText,
 }
 
-impl Entry for FloatCondition {}
+impl Entry for FloatCondition {
+    fn codes(&self) -> Option<&Map<TableField<Self>, FieldValue>> {
+        Some(self.encoding())
+    }
+}

@@ -1,8 +1,8 @@
 \BedrockSemanticsItem{Effect}
 Let $k$ be \texttt{count} as an unsigned integer. For each active element $i$, when $i + k$ is less than the element
-count, \BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEDN} writes element $i + k$ of the old \texttt{dst} to
+count, \BedrockRef{isa/instructions/VSLIDEDN} writes element $i + k$ of the old \texttt{dst} to
 element $i$ of \texttt{dst}. Otherwise, it writes 0 to element $i$ of \texttt{dst}.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEDN} reads every element of \texttt{dst} before it writes any
+\BedrockRef{isa/instructions/VSLIDEDN} reads every element of \texttt{dst} before it writes any
 element of \texttt{dst}. A write of a vector or predicate register writes 1 to
 \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -14,8 +14,8 @@ active elements. An inactive element follows the rules of the \nameref{bedrock-s
 
 For example, when VLEN is 128 and the size is \texttt{L}, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$
 and $a_3$. \texttt{govern} has bits 4, 8 and 12 set, and \texttt{count} is 1. Element 0 is inactive and keeps $a_0$.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEDN} writes $a_2$ and $a_3$ to elements 1 and 2. It writes 0 to
+\BedrockRef{isa/instructions/VSLIDEDN} writes $a_2$ and $a_3$ to elements 1 and 2. It writes 0 to
 element 3, because $3 + 1$ is not less than the element count 4.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSLIDEDN} raises no event of its own.
+\BedrockRef{isa/instructions/VSLIDEDN} raises no event of its own.

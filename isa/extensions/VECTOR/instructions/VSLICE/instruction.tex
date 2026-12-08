@@ -1,9 +1,9 @@
 \BedrockSemanticsItem{Effect}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} reads the elements of the old \texttt{dst} followed by the
+\BedrockRef{isa/instructions/VSLICE} reads the elements of the old \texttt{dst} followed by the
 elements of \texttt{src} as one sequence, with indices from 0. Let $k$ be \texttt{count} as an unsigned integer. For
-each active element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes the element of the sequence with
+each active element $i$, \BedrockRef{isa/instructions/VSLICE} writes the element of the sequence with
 the index $i + k$ to element $i$ of \texttt{dst}. An index past the end of the sequence gives 0.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} reads both registers before it writes \texttt{dst}. A write of a
+\BedrockRef{isa/instructions/VSLICE} reads both registers before it writes \texttt{dst}. A write of a
 vector or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
 \BedrockSemanticsItem{Elements}
@@ -15,9 +15,9 @@ active elements. An inactive element follows the rules of the \nameref{bedrock-s
 For example, when VLEN is 128 and the size is \texttt{L}, the old \texttt{dst} holds the elements $a_0$, $a_1$, $a_2$
 and $a_3$. \texttt{src} holds $b_0$, $b_1$, $b_2$ and $b_3$. The sequence is $a_0$, $a_1$, $a_2$, $a_3$, $b_0$, $b_1$,
 $b_2$ and $b_3$. \texttt{govern} has bits 0, 4 and 8 set, and \texttt{count} is 6.
-\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes $b_2$ and $b_3$ to elements 0 and 1. The index 8 of
-element 2 is past the end of the sequence, so \BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} writes 0 to element
+\BedrockRef{isa/instructions/VSLICE} writes $b_2$ and $b_3$ to elements 0 and 1. The index 8 of
+element 2 is past the end of the sequence, so \BedrockRef{isa/instructions/VSLICE} writes 0 to element
 2. Element 3 is inactive and keeps $a_3$.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VSLICE} raises no event of its own.
+\BedrockRef{isa/instructions/VSLICE} raises no event of its own.

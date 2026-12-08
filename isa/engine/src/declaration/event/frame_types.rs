@@ -10,6 +10,6 @@ use crate::declaration::record::layout_slot::Kind as SlotKind;
 pub struct FrameTypes {
     #[yaml(key = "field")]
     field: LayoutField<SlotKind>,
-    #[yaml(key = "frame_types")]
+    #[yaml(key = "frame_types", item = "frame_type.yaml")]
     frame_types: DirectoryCollection<FrameType>,
 }

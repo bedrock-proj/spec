@@ -17,11 +17,11 @@ use crate::declaration::cpuid::class::leaf::index::Kind as IndexKind;
 use crate::declaration::data_format::Format;
 use crate::declaration::register::reset::Reset;
 
-#[declaration]
-#[yaml(file = "register.yaml")]
+#[declaration(referable)]
 pub struct Register {
     #[yaml(key = "description")]
     description: LatexText,
+    #[members]
     #[yaml(key = "array")]
     array: Option<MapCollection<Range<Integer>>>,
     #[yaml(key = "encoding")]

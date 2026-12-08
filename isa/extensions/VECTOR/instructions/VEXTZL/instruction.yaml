@@ -14,16 +14,16 @@ operands:
   govern:
     description: 'The governing predicate. It selects the active elements.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/PREDICATE
+    group: !ref isa/registers/PREDICATE
   src:
     description: 'The vector register whose source elements VEXTZL extends.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: size
   dst:
     description: 'The vector register that receives the extended elements.'
     role: value
-    group: !ref isa/extensions/VECTOR/registers/VECTOR
+    group: !ref isa/registers/VECTOR
     width: !ref isa/size#L
 forms:
   - opcode_space: !ref isa/opcode_space#EXTRALONG

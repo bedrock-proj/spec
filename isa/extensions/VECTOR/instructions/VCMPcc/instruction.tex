@@ -1,14 +1,14 @@
 \BedrockSemanticsItem{Effect}
-For each active element $i$, \BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} subtracts element $i$ of
+For each active element $i$, \BedrockRef{isa/instructions/VCMPcc} subtracts element $i$ of
 \texttt{rhs} from element $i$ of \texttt{lhs} at the element size. It finds the values of
 \BedrockRef{isa/registers/STATE/FLAGS#Z}, \BedrockRef{isa/registers/STATE/FLAGS#N},
 \BedrockRef{isa/registers/STATE/FLAGS#C} and \BedrockRef{isa/registers/STATE/FLAGS#V} that
 \BedrockRef{isa/instructions/CMP} writes for the same two values. It tests the condition that \texttt{cc} selects on
 these values, as the \nameref{bedrock-section:flags:conditions} section of the \nameref{bedrock-chapter:flags} chapter
 gives. Predicate element $i$ of the result is 1 when element $i$ is active and the condition is true. Otherwise,
-predicate element $i$ is 0. \BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} writes the result to \texttt{dst}, as
+predicate element $i$ is 0. \BedrockRef{isa/instructions/VCMPcc} writes the result to \texttt{dst}, as
 the \nameref{bedrock-section:data_formats:predicates} section of the \nameref{bedrock-chapter:data_formats} chapter
-gives for a predicate result. \BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} writes neither the differences nor
+gives for a predicate result. \BedrockRef{isa/instructions/VCMPcc} writes neither the differences nor
 \BedrockRef{isa/registers/STATE/FLAGS}, and it does not read \BedrockRef{isa/registers/STATE/FLAGS}. A write of a vector
 or predicate register writes 1 to \BedrockRef{isa/registers/HIDDEN/VECTOR_STATE_MODIFIED}.
 
@@ -23,10 +23,10 @@ For example, when VLEN is 128 and the size is \texttt{L}, \texttt{govern} has bi
 are active, and element 3 is inactive. \texttt{lhs} holds the elements \texttt{0x00000001}, \texttt{0x80000000},
 \texttt{0x00000005} and 0. \texttt{rhs} holds \texttt{0x00000002}, \texttt{0x00000001}, \texttt{0x00000005} and 0. With
 the condition \texttt{LT}, element 0 compares 1 with 2, and element 1 compares $-2^{31}$ with 1. Both conditions are
-true, and \BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} writes a predicate with bits 0 and 4 set. With the
+true, and \BedrockRef{isa/instructions/VCMPcc} writes a predicate with bits 0 and 4 set. With the
 condition \texttt{ULT}, element 1 compares $2^{31}$ with 1, and the condition is false.
-\BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} writes a predicate with only bit 0 set. With the condition
-\texttt{EQ}, \BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} writes a predicate with only bit 8 set. Element 3
+\BedrockRef{isa/instructions/VCMPcc} writes a predicate with only bit 0 set. With the condition
+\texttt{EQ}, \BedrockRef{isa/instructions/VCMPcc} writes a predicate with only bit 8 set. Element 3
 gives 0 because it is inactive.
 
 \BedrockSemanticsItem{Memory Accesses}
@@ -42,11 +42,11 @@ of the \nameref{bedrock-chapter:data_formats} chapter gives. The
 order of their own, and the \nameref{bedrock-chapter:memory_model} chapter orders them with other accesses.
 
 \BedrockSemanticsItem{Events}
-\BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} raises no event of its own. A memory operand raises the events of
+\BedrockRef{isa/instructions/VCMPcc} raises no event of its own. A memory operand raises the events of
 the checks that the \nameref{bedrock-chapter:address_translation} chapter gives for each element that the operand
 accesses. A memory operand with an active element in MMIO raises
 \BedrockRef{isa/event/EXCEPTION/UNSUPPORTED_MMIO_OPERATION} before
-\BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} accesses memory, as the
+\BedrockRef{isa/instructions/VCMPcc} accesses memory, as the
 \nameref{bedrock-section:address_translation:vector-memory-accesses} section of the
 \nameref{bedrock-chapter:address_translation} chapter gives. When an access raises an event,
-\BedrockRef{isa/extensions/VECTOR/instructions/VCMPcc} changes no state.
+\BedrockRef{isa/instructions/VCMPcc} changes no state.

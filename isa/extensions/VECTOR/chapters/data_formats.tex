@@ -1,6 +1,6 @@
 \subsection{Vector Elements}\label{bedrock-section:data_formats:vector-elements}
 
-Each of the \BedrockRef{isa/extensions/VECTOR/registers/VECTOR} holds MAX\_VLEN bits. A vector instruction uses the
+Each of the \BedrockRef{isa/registers/VECTOR} holds MAX\_VLEN bits. A vector instruction uses the
 low VLEN bits of the register. The \nameref{bedrock-chapter:registers} chapter defines VLEN and MAX\_VLEN. Byte $k$ of a
 vector register is bits $8k + 7$ through $8k$.
 
@@ -60,12 +60,12 @@ an instruction selects the source size, and the mnemonic gives the destination s
 Each element of such an operation is a container of the larger of the two sizes. The containers have the indices and the
 places of elements of that size. An active container reads the source value from its low bytes of the source size. It
 writes the result to its low bytes of the destination size and keeps its other bytes. For example,
-\BedrockRef{isa/extensions/VECTOR/instructions/VEXTZQ} with the size \texttt{B} has 8-byte containers. It reads byte 0
+\BedrockRef{isa/instructions/VEXTZQ} with the size \texttt{B} has 8-byte containers. It reads byte 0
 of each container and writes all 8 bytes.
 
 \subsubsection{Predicates}\label{bedrock-section:data_formats:predicates}
 
-Each of the \BedrockRef{isa/extensions/VECTOR/registers/PREDICATE} holds one bit for each byte of a vector register,
+Each of the \BedrockRef{isa/registers/PREDICATE} holds one bit for each byte of a vector register,
 which is $\mathrm{MAX\_VLEN} / 8$ bits. Bit $k$ of a predicate register corresponds to byte $k$ of a vector register.
 Instruction descriptions call the low $\mathrm{VLEN} / 8$ bits the packed predicate value.
 

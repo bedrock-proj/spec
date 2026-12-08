@@ -12,7 +12,7 @@ They differed in notation: the event frame had no `title` or `description`, and 
 
 ## Decision
 
-- Stack records, state records and the event frame are read with one type, the record. Its file is `record.yaml` (0042): `isa/stack_records/<X>/record.yaml`, `isa/state_records/<X>/record.yaml` and the extensions' alike, and `isa/event/record.yaml`, whose path part is `frame`. CFI's fragment is `isa/extensions/CFI/event/record.yaml`. Directories, list files and references are unchanged.
+- Stack records, state records and the event frame are read with one type, the record. Its file is `record.yaml` (0042): `isa/stack_records/<X>/record.yaml`, `isa/state_records/<X>/record.yaml` and the extensions' alike, and `isa/event/record.yaml`, whose path part is `frame`. CFI's addition to it is `isa/extensions/CFI/event/record.yaml`, joined at `isa/event` (0092). Directories, list files and references are unchanged.
 - A record has `title`, `description`, `align`, `slots` and optional `payload_slots`. A slot is a reference set `{registers}`, a described slot `{name, description}`, or a layout slot `{name, description, layout}` with an optional `description`. A layout field of a record takes the `kind` words `event_code`, `frame_size`, `frame_type`, `presence` and `value`.
 - The event frame has `title: "event frame"` and the `description` "The record of an event that the processor writes on the stack at event entry.", the first sentence of the event frames section with its subject dropped. Its six register slots have no `name` (0014).
 - The register slots of stack records and of the event frame are written `registers:` (12 places).

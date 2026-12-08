@@ -21,46 +21,70 @@ use crate::declaration::register::role::Role;
 use crate::declaration::size::Size;
 use crate::declaration::trigger::Trigger;
 
-#[declaration]
+#[declaration(root)]
 pub struct Module {
-    #[child(directory = ".", part = "condition_code")]
+    #[child(directory = ".", file = "condition_code.yaml", part = "condition_code")]
     condition_code: Table<ConditionCode>,
-    #[child(directory = "control_registers", part = "control_register")]
+    #[child(directory = "control_registers", file = "control_register.yaml", node)]
     control_registers: ControlRegisters,
-    #[child(directory = "cpuid", part = "class")]
+    #[child(directory = "cpuid", file = "class.yaml")]
     cpuid: CpuidClasses,
-    #[child(directory = "ea", list = "profile.yaml")]
+    #[child(directory = "ea", list = "profile.yaml", item = "profile.yaml")]
     ea: DirectoryCollection<Profile>,
-    #[child(directory = "event/error_codes", list = "error_code.yaml")]
+    #[child(
+        directory = "event/error_codes",
+        list = "error_code.yaml",
+        item = "error_code.yaml"
+    )]
     error_codes: DirectoryCollection<ErrorCode>,
-    #[child(directory = "event", part = "class")]
+    #[child(directory = "event", file = "class.yaml")]
     event_classes: EventClasses,
-    #[child(directory = "extensions", list = "extension.yaml")]
+    #[child(
+        directory = "extensions",
+        list = "extension.yaml",
+        item = "extension.yaml"
+    )]
     extensions: DirectoryCollection<Extension>,
-    #[child(directory = "event", part = "record")]
+    #[child(directory = "event", file = "record.yaml", part = "frame")]
     frame: Record,
-    #[child(directory = "event/frame_types", part = "frame_type")]
+    #[child(directory = "event/frame_types", file = "frame_type.yaml")]
     frame_types: FrameTypes,
-    #[child(directory = "instructions", list = "instruction.yaml")]
+    #[child(
+        directory = "instructions",
+        list = "instruction.yaml",
+        item = "instruction.yaml"
+    )]
     instructions: DirectoryCollection<Instruction>,
-    #[child(directory = "memory", part = "memory_order")]
+    #[child(
+        directory = "memory",
+        file = "memory_order.yaml",
+        part = "memory_order"
+    )]
     memory_order: Table<MemoryOrder>,
-    #[child(directory = ".", part = "opcode_space")]
+    #[child(directory = ".", file = "opcode_space.yaml", part = "opcode_space")]
     opcode_space: OpcodeSpace,
-    #[child(directory = "memory", part = "page_table")]
+    #[child(directory = "memory", file = "page_table.yaml", part = "page_table")]
     page_table: PageTable,
-    #[child(directory = "data_formats", list = "format.yaml")]
+    #[child(directory = "data_formats", list = "format.yaml", item = "format.yaml")]
     data_formats: DirectoryCollection<Format>,
-    #[child(directory = "registers", part = "role")]
+    #[child(directory = "registers", file = "role.yaml", part = "role")]
     register_role: Role,
-    #[child(directory = "registers", list = "register.yaml")]
+    #[child(directory = "registers", list = "register.yaml", item = "group.yaml")]
     registers: DirectoryCollection<Group>,
-    #[child(directory = ".", part = "size")]
+    #[child(directory = ".", file = "size.yaml", part = "size")]
     size: Table<Size>,
-    #[child(directory = "stack_records", list = "stack_record.yaml")]
+    #[child(
+        directory = "stack_records",
+        list = "stack_record.yaml",
+        item = "record.yaml"
+    )]
     stack_records: DirectoryCollection<Record>,
-    #[child(directory = "state_records", list = "state_record.yaml")]
+    #[child(
+        directory = "state_records",
+        list = "state_record.yaml",
+        item = "record.yaml"
+    )]
     state_records: DirectoryCollection<Record>,
-    #[child(directory = ".", part = "trigger")]
+    #[child(directory = ".", file = "trigger.yaml", part = "trigger")]
     trigger: Trigger,
 }

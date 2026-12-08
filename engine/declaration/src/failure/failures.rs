@@ -3,24 +3,34 @@ use thiserror::Error;
 
 use crate::failure::Failure;
 
-#[derive(Debug, Default, Error, Diagnostic)]
+/// The failures of one stage, all of them: of reading by default, or of another stage's
+/// `Failure` type (0043).
+#[derive(Debug, Error, Diagnostic)]
 #[error("{} failures", .failures.len())]
-pub struct Failures {
+pub struct Failures<Item: Diagnostic + 'static = Failure> {
     #[related]
-    failures: Vec<Failure>,
+    failures: Vec<Item>,
 }
 
-impl Failures {
-    pub fn push(&mut self, failure: Failure) {
+impl<Item: Diagnostic + 'static> Default for Failures<Item> {
+    fn default() -> Self {
+        Self {
+            failures: Vec::new(),
+        }
+    }
+}
+
+impl<Item: Diagnostic + 'static> Failures<Item> {
+    pub fn push(&mut self, failure: Item) {
         self.failures.push(failure);
     }
 
-    pub fn append(&mut self, mut other: Failures) {
+    pub fn append(&mut self, mut other: Self) {
         self.failures.append(&mut other.failures);
     }
 
     /// Keeps the value, or records its failures.
-    pub fn keep<T>(&mut self, result: Result<T, Failures>) -> Option<T> {
+    pub fn keep<T>(&mut self, result: Result<T, Self>) -> Option<T> {
         match result {
             Ok(value) => Some(value),
             Err(failures) => {
@@ -36,7 +46,7 @@ impl Failures {
     }
 
     #[must_use]
-    pub fn failures(&self) -> &[Failure] {
+    pub fn failures(&self) -> &[Item] {
         &self.failures
     }
 
@@ -44,7 +54,7 @@ impl Failures {
     ///
     /// # Errors
     /// The failures, when there are any.
-    pub fn into_result(self) -> Result<(), Failures> {
+    pub fn into_result(self) -> Result<(), Self> {
         if self.failures.is_empty() {
             Ok(())
         } else {
@@ -53,8 +63,8 @@ impl Failures {
     }
 }
 
-impl From<Failure> for Failures {
-    fn from(failure: Failure) -> Self {
+impl<Item: Diagnostic + 'static> From<Item> for Failures<Item> {
+    fn from(failure: Item) -> Self {
         Self {
             failures: vec![failure],
         }

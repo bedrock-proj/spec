@@ -109,9 +109,9 @@ instruction plus $N$.
 \end{itemize}
 These instructions change \BedrockRef{isa/registers/SPECIAL/SP} by another rule, and their descriptions give it:
 \begin{itemize}
-\item \BedrockRef{isa/instructions/FCALL} and \BedrockRef{isa/extensions/CFI/instructions/FPCALL} decrement
+\item \BedrockRef{isa/instructions/FCALL} and \BedrockRef{isa/instructions/FPCALL} decrement
 \BedrockRef{isa/registers/SPECIAL/SP} and do not access stack memory.
-\item \BedrockRef{isa/instructions/RET} and \BedrockRef{isa/extensions/CFI/instructions/PRET} increment
+\item \BedrockRef{isa/instructions/RET} and \BedrockRef{isa/instructions/PRET} increment
 \BedrockRef{isa/registers/SPECIAL/SP} and do not access stack memory when a resident link is active.
 \item \BedrockRef{isa/instructions/ERET} reads an event frame and restores \BedrockRef{isa/registers/SPECIAL/SP} from
 it. The \nameref{bedrock-chapter:events} chapter gives the event frame.

@@ -8,6 +8,9 @@ use crate::reading::from_yaml::FromYaml;
 
 /// A record field read from the value of its key, which may be missing.
 pub trait FromKey: Sized {
+    /// Whether a record that does not write the key is read as the record's addition (0092).
+    const REQUIRED: bool = true;
+
     /// # Errors
     /// When the value fails, or the key is missing and the field is required.
     fn read_key(
@@ -33,6 +36,8 @@ impl<T: FromYaml> FromKey for T {
 }
 
 impl<T: FromYaml> FromKey for Option<T> {
+    const REQUIRED: bool = false;
+
     fn read_key(
         value: Option<&MarkedYamlOwned>,
         _key: &'static str,

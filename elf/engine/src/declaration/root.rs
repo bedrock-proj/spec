@@ -13,28 +13,36 @@ use crate::declaration::tcb::Tcb;
 use crate::declaration::tls::Tls;
 use crate::declaration::tlsdesc::Tlsdesc;
 
-#[declaration]
+#[declaration(root)]
 pub struct Root {
-    #[child(directory = "code_models", list = "code_model.yaml")]
+    #[child(
+        directory = "code_models",
+        list = "code_model.yaml",
+        item = "code_model.yaml"
+    )]
     code_models: DirectoryCollection<CodeModel>,
-    #[child(directory = ".", part = "dwarf")]
+    #[child(directory = ".", file = "dwarf.yaml", part = "dwarf")]
     dwarf: Dwarf,
-    #[child(directory = ".", part = "got")]
+    #[child(directory = ".", file = "got.yaml", part = "got")]
     got: Got,
-    #[child(directory = ".", part = "header")]
+    #[child(directory = ".", file = "header.yaml", part = "header")]
     header: Header,
-    #[child(directory = ".", part = "plt")]
+    #[child(directory = ".", file = "plt.yaml", part = "plt")]
     plt: Plt,
-    #[child(directory = ".", part = "properties")]
+    #[child(directory = ".", file = "properties.yaml", part = "properties")]
     properties: Properties,
-    #[child(directory = "relocations", list = "relocation.yaml")]
+    #[child(
+        directory = "relocations",
+        list = "relocation.yaml",
+        item = "relocation.yaml"
+    )]
     relocations: DirectoryCollection<Relocation>,
-    #[child(directory = ".", part = "section_flags")]
+    #[child(directory = ".", file = "section_flags.yaml", part = "section_flags")]
     section_flags: SectionFlags,
-    #[child(directory = ".", part = "tcb")]
+    #[child(directory = ".", file = "tcb.yaml", part = "tcb")]
     tcb: Tcb,
-    #[child(directory = ".", part = "tls")]
+    #[child(directory = ".", file = "tls.yaml", part = "tls")]
     tls: Tls,
-    #[child(directory = ".", part = "tlsdesc")]
+    #[child(directory = ".", file = "tlsdesc.yaml", part = "tlsdesc")]
     tlsdesc: Tlsdesc,
 }
